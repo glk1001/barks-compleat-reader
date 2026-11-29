@@ -2,7 +2,7 @@
 
 The ring runs eye, wiki chip, overrides row, goto-page row, read portal, top to
 bottom, and the middle three appear only when they have something to show.
-Return from the tree enters at the portal; Up climbs.
+Return from the tree enters at the portal; Up climbs; Escape or Left goes back to the tree.
 """
 
 from __future__ import annotations
@@ -24,6 +24,15 @@ def test_return_enters_at_the_portal_and_escape_leaves(boot: AppBoot) -> None:
     d = boot(nodes.GHOST_OF_THE_GROTTO, cues=nodes.NO_CUES)
     d.focus_portal()
     d.key_then_wait(markers.EXITED_BOTTOM_FOCUS, "Escape")
+
+
+def test_left_leaves_as_escape_does_and_right_comes_back(boot: AppBoot) -> None:
+    """Right from the tree moves onto the title view, so Left there moves back."""
+    d = boot(nodes.GHOST_OF_THE_GROTTO, cues=nodes.NO_CUES)
+    d.focus_portal()
+    d.key_then_wait(markers.EXITED_BOTTOM_FOCUS, "Left")
+    d.key_then_wait(markers.ENTERED_BOTTOM_FOCUS, "Right")
+    d.key_then_wait(markers.EXITED_BOTTOM_FOCUS, "Left")
 
 
 def test_overrides_row_toggles(boot: AppBoot) -> None:

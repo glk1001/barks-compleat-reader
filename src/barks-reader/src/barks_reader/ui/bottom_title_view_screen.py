@@ -474,7 +474,7 @@ class BottomTitleViewScreen(NavExitMixin, FloatLayout):
         title portal image.
 
         Args:
-            on_exit_request: Called when the user asks to leave nav focus (Escape).
+            on_exit_request: Called when the user asks to leave nav focus (Escape or Left).
 
         """
         self._nav_on_exit_request = on_exit_request
@@ -503,7 +503,7 @@ class BottomTitleViewScreen(NavExitMixin, FloatLayout):
         toggle by mistake. The ring fades in with the content.
 
         Args:
-            on_exit_request: Called when the user asks to leave nav focus (Escape).
+            on_exit_request: Called when the user asks to leave nav focus (Escape or Left).
 
         """
         self._nav_on_exit_request = on_exit_request
@@ -534,14 +534,16 @@ class BottomTitleViewScreen(NavExitMixin, FloatLayout):
             self._move_nav_focus(1)
         elif key in (KEY_ENTER, KEY_NUMPAD_ENTER):
             self._activate_focused_widget()
-        elif is_escape_key(key):
-            self._request_nav_exit()
         elif (
             key in (KEY_LEFT, KEY_RIGHT)
             and self._nav_focused_widget is self.ids.goto_page_layout
             and self.can_step_goto_page
         ):
             self.step_goto_page(-1 if key == KEY_LEFT else 1)
+        elif is_escape_key(key) or key == KEY_LEFT:
+            # Right from the tree comes in here, so Left goes back: all but on a goto
+            # row with pages to step through, above, where it is the step back.
+            self._request_nav_exit()
         else:
             return False
         return True
@@ -650,7 +652,7 @@ class BottomTitleViewScreen(NavExitMixin, FloatLayout):
 
     def _request_nav_exit(self) -> None:
         super()._request_nav_exit()
-        # A deliberate Escape forgets the position: the next entry starts at the portal.
+        # A deliberate exit forgets the position: the next entry starts at the portal.
         self._last_nav_focused_widget = None
 
     def _title_has_wiki_page(self, title: Titles) -> bool:

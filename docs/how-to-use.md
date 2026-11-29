@@ -357,7 +357,8 @@ Keyboard navigation includes:
 On the bottom title panel, press <kbd>Right</kbd> to move focus into the panel; <kbd>Up</kbd> <kbd>Down</kbd> then
 cycle through its widgets — the title portal, the *Goto page* and censorship-fixes
 checkboxes, the *Goto wiki page* link, and the peek eye — with <kbd>Enter</kbd> activating the
-focused one and <kbd>Esc</kbd> returning to the tree.
+focused one and <kbd>Esc</kbd> or <kbd>Left</kbd> returning to the tree. (On a *Goto page* row
+with several pages to step through, <kbd>Left</kbd> steps back a page instead.)
 
 In the **comic reader**, <kbd>Left</kbd> <kbd>Right</kbd> turn the pages, and <kbd>Up</kbd> or <kbd>Esc</kbd> lift focus to the
 top menu bar, where <kbd>Left</kbd> <kbd>Right</kbd> move between its buttons, <kbd>Enter</kbd> presses one and <kbd>Esc</kbd>

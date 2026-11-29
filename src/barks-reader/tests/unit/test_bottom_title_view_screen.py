@@ -823,6 +823,16 @@ class TestBottomTitleViewNav(ScreenFixtureBase):
         assert self.screen.handle_key(KEY_ESCAPE) is True
         on_exit.assert_called_once()
 
+    def test_left_requests_exit_as_escape_does(self) -> None:
+        on_exit = MagicMock()
+        self.screen.enter_nav_focus(on_exit)
+
+        assert self.screen.handle_key(KEY_LEFT) is True
+        on_exit.assert_called_once()
+
+    def test_left_is_not_taken_before_the_keys_are_here(self) -> None:
+        assert self.screen.handle_key(KEY_LEFT) is False
+
     def test_handle_key_inactive_returns_false(self) -> None:
         assert self.screen.handle_key(KEY_UP) is False
 
@@ -871,6 +881,15 @@ class TestBottomTitleViewNav(ScreenFixtureBase):
         self._make_all_widgets_visible()
         self._focus_wiki_chip()
         self.screen.handle_key(KEY_ESCAPE)  # Deliberate exit.
+
+        self.screen.enter_nav_focus(MagicMock())
+
+        assert self.screen._nav_focused_widget is self.screen.ids.title_portal_image_button
+
+    def test_left_exit_forgets_last_widget(self) -> None:
+        self._make_all_widgets_visible()
+        self._focus_wiki_chip()
+        self.screen.handle_key(KEY_LEFT)  # Deliberate exit.
 
         self.screen.enter_nav_focus(MagicMock())
 
@@ -964,11 +983,32 @@ class TestGotoPageSteps(ScreenFixtureBase):
         assert self.screen.handle_key(key) is True
         assert self.screen.goto_page_num == page
 
-    def test_left_and_right_are_not_taken_off_the_goto_row(self) -> None:
+    def test_a_step_back_on_the_goto_row_does_not_leave_the_view(self) -> None:
         self._offer()
-        self.screen.enter_nav_focus(MagicMock())  # Focus on the portal.
+        on_exit = MagicMock()
+        self.screen.enter_nav_focus(on_exit)
+        self.screen._nav_focused_widget = self.screen.ids.goto_page_layout
+
+        self.screen.handle_key(KEY_LEFT)
+
+        on_exit.assert_not_called()
+        assert self.screen.is_nav_active
+
+    def test_right_is_not_taken_off_the_goto_row(self) -> None:
+        self._offer()
+        on_exit = MagicMock()
+        self.screen.enter_nav_focus(on_exit)  # Focus on the portal.
         assert self.screen.handle_key(KEY_RIGHT) is False
         assert self.screen.goto_page_num == "7"
+        on_exit.assert_not_called()
+
+    def test_left_off_the_goto_row_leaves_the_view_and_steps_nothing(self) -> None:
+        self._offer()
+        on_exit = MagicMock()
+        self.screen.enter_nav_focus(on_exit)  # Focus on the portal.
+        assert self.screen.handle_key(KEY_LEFT) is True
+        assert self.screen.goto_page_num == "7"
+        on_exit.assert_called_once()
 
     def test_the_row_can_step_only_with_more_than_one_stop_and_says_so_when_that_changes(
         self,
@@ -987,6 +1027,18 @@ class TestGotoPageSteps(ScreenFixtureBase):
         self._focus_goto_row()
         assert self.screen.handle_key(KEY_RIGHT) is False
         self.screen.step_goto_page(1)
+        assert self.screen.goto_page_num == "4"
+        assert self.screen.goto_page_text == "Goto pages 4-6:"
+
+    def test_left_on_a_goto_row_with_nothing_to_step_through_leaves_the_view(self) -> None:
+        _show(self.screen, "4", active=True, tagged_pages=["4", "5", "6"])
+        on_exit = MagicMock()
+        self.screen.enter_nav_focus(on_exit)
+        self.screen._nav_focused_widget = self.screen.ids.goto_page_layout
+
+        assert self.screen.handle_key(KEY_LEFT) is True
+
+        on_exit.assert_called_once()
         assert self.screen.goto_page_num == "4"
         assert self.screen.goto_page_text == "Goto pages 4-6:"
 
