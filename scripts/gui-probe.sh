@@ -58,7 +58,10 @@
 # for data packs only in an empty folder unless BARKS_READER_DATA_PACK_DIR names one),
 # BARKS_PROBE_COVERAGE (a directory: run the workspace app under `coverage run
 # --parallel-mode`, each boot writing its own data file there, for the overnight
-# run to combine with the unit suite's; ignored with BARKS_PROBE_APP),
+# run to combine with the unit suite's; ignored with BARKS_PROBE_APP. The boot is
+# measured with COVERAGE_CORE=ctrace unless the caller sets another: from Python
+# 3.14 coverage's own choice is sysmon, quicker over the unit suite's one long
+# process and slower over these short ones - 7.7 s a boot against 5.1 s, 2026-11-29),
 # BARKS_PROBE_OWNER_PID (the runner a start belongs to, so `cleanup` can tell a
 # killed run's leftovers from a live run's displays; run_gui_tests.sh sets it),
 # BARKS_PROBE_TOUCH=1 (tap by touch as well as by click: a virtual touchscreen,
@@ -432,15 +435,17 @@ cmd_start() {
             </dev/null >>"$APP_LOG" 2>&1 &
     else
         local run=(main.py)
+        local coverage_env=()
         if [[ -n "${BARKS_PROBE_COVERAGE:-}" ]]; then
             mkdir -p "$BARKS_PROBE_COVERAGE"
+            coverage_env=(COVERAGE_CORE="${COVERAGE_CORE:-ctrace}")
             run=(python -m coverage run --parallel-mode
                 --data-file="${BARKS_PROBE_COVERAGE}/.coverage.gui" main.py)
         fi
         setsid env DISPLAY="$DPY" BARKS_READER_TAP_TARGETS_FILE="$TAP_REQUEST" \
             BARKS_READER_NO_SCREEN_WARNING=1 \
             BARKS_READER_MEMORY_CENSUS_FILE="$CENSUS_REQUEST" \
-            BARKS_READER_FRAME_CAPTURE_FILE="$FRAME_REQUEST" \
+            BARKS_READER_FRAME_CAPTURE_FILE="$FRAME_REQUEST" "${coverage_env[@]}" \
             uv run --directory "$REPO_ROOT" "${run[@]}" \
             </dev/null >>"$APP_LOG" 2>&1 &
     fi

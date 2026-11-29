@@ -229,6 +229,44 @@ class TestCoverage:
         assert gui_probe.DATA_PACK_DIR_ENV_VAR not in popen.call_args.kwargs["env"]
         assert not gui_probe.no_data_packs_dir().exists()
 
+    @staticmethod
+    def _launch_the_workspace_app(env: dict[str, str]) -> dict[str, str]:
+        """Launch the workspace app with `env` added; return the environment it was given."""
+        backend = MagicMock()
+        backend.workspace_app_argv.return_value = ["uv", "run", "python", "main.py"]
+        with (
+            patch.dict(os.environ, env),
+            patch.object(gui_probe.subprocess, "Popen") as popen,
+        ):
+            os.environ.pop("BARKS_PROBE_APP", None)
+            for name in (gui_probe.COVERAGE_ENV_VAR, gui_probe.COVERAGE_CORE_ENV_VAR):
+                if name not in env:
+                    os.environ.pop(name, None)
+            gui_probe.Probe(backend)._launch()  # noqa: SLF001
+        return popen.call_args.kwargs["env"]
+
+    def test_a_boot_under_coverage_is_measured_with_the_quicker_engine(self, run_dir: Path) -> None:
+        """Coverage's own choice from Python 3.14 added three seconds to every boot."""
+        env = self._launch_the_workspace_app({gui_probe.COVERAGE_ENV_VAR: str(run_dir / "cov")})
+
+        assert env[gui_probe.COVERAGE_CORE_ENV_VAR] == "ctrace"
+
+    def test_a_callers_own_engine_is_kept(self, run_dir: Path) -> None:
+        env = self._launch_the_workspace_app(
+            {
+                gui_probe.COVERAGE_ENV_VAR: str(run_dir / "cov"),
+                gui_probe.COVERAGE_CORE_ENV_VAR: "sysmon",
+            }
+        )
+
+        assert env[gui_probe.COVERAGE_CORE_ENV_VAR] == "sysmon"
+
+    @pytest.mark.usefixtures("run_dir")
+    def test_a_boot_that_is_not_measured_is_given_no_engine(self) -> None:
+        env = self._launch_the_workspace_app({})
+
+        assert gui_probe.COVERAGE_CORE_ENV_VAR not in env
+
 
 class TestGlBackend:
     LOG = "2026-09-23 | INFO | kivy: kivy:print_gl_version:51 - GL: Backend used <glew>\n"

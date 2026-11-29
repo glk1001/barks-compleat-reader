@@ -25,8 +25,10 @@ Env: BARKS_PROBE_DISPLAY (":2"; only names the run directory here),
 BARKS_PROBE_KEY_GAP (seconds after each injected key, default 0.4),
 BARKS_READER_CONFIG_DIR, BARKS_PROBE_NO_RESTORE=1, BARKS_PROBE_APP and
 BARKS_PROBE_COVERAGE, all as for gui-probe.sh (a build, too, looks for data packs only
-in an empty folder, unless BARKS_READER_DATA_PACK_DIR names one). BARKS_PROBE_TOUCH=1 (touch mode)
-is Linux only so far: here a tap is a click, and touch mode refuses to start.
+in an empty folder, unless BARKS_READER_DATA_PACK_DIR names one; a boot under coverage
+is measured with COVERAGE_CORE=ctrace unless the caller sets another).
+BARKS_PROBE_TOUCH=1 (touch mode) is Linux only so far: here a tap is a click, and touch
+mode refuses to start.
 
 Only the standard library is used, plus Pillow for ``shot``, as the driver
 runs this with the interpreter it runs under.
@@ -60,6 +62,13 @@ WINDOW_NAME = "Compleat Barks Disney Reader"
 READY_MARKER = "Main window shown."
 DEFAULT_KEY_GAP = 0.4
 COVERAGE_ENV_VAR = "BARKS_PROBE_COVERAGE"
+# The engine coverage measures a boot with. From Python 3.14 coverage's own choice is
+# sysmon, which is quicker over one long process (the unit suite) and slower over many
+# short ones: here a boot took 7.7 s under it, 5.1 s under ctrace and 4.6 s unmeasured,
+# which made every desktop GUI stage about 13 minutes longer (2026-11-29). Both record
+# the same lines. A caller's own COVERAGE_CORE is kept, to compare the two.
+COVERAGE_CORE_ENV_VAR = "COVERAGE_CORE"
+COVERAGE_CORE = "ctrace"
 # core.data_pack's name, written out: importing that module pulls in loguru and the
 # story catalogue, and the driver starts this script afresh for every key and wait
 # (the import made the desktop runners' GUI stages 40% slower and their soak twice as slow).
@@ -533,6 +542,7 @@ class Probe:
             coverage_dir = os.environ.get(COVERAGE_ENV_VAR)
             if coverage_dir:
                 argv = under_coverage(argv, Path(coverage_dir))
+                env.setdefault(COVERAGE_CORE_ENV_VAR, COVERAGE_CORE)
         with app_log().open("ab") as log:
             process = subprocess.Popen(  # noqa: S603 (fixed argv)
                 argv,

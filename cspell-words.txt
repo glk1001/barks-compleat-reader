@@ -48,6 +48,7 @@ cpufreq
 cpus
 creationflags
 CRF
+ctrace
 currentTime
 cythonize
 dateutil
