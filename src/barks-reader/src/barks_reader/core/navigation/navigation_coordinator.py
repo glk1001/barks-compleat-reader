@@ -522,6 +522,29 @@ class NavigationCoordinator:
         self._screen_switchers.switch_to_wiki_reader(bundle, page)
         return True
 
+    def open_wiki_page(self, page: Path | None, search_text: str | None = None) -> bool:
+        """Open the Carl Barks Wiki at `page`, or with `search_text` in its search box.
+
+        For the All search's wiki rows: a page found, or "more wiki pages", which
+        opens where the wiki was left with the text searched.
+
+        Args:
+            page: The bundle page to open at; None keeps where the wiki was left.
+            search_text: Text to search the wiki for, as if typed in its box.
+
+        Returns:
+            True if the wiki opened; False if no valid bundle is configured, so the
+            caller knows no reader will close and call it back.
+
+        """
+        bundle = self._reader_settings.wiki_bundle_dir
+        if bundle is None:
+            logger.error("Wiki page requested but no valid wiki bundle is configured.")
+            return False
+        self._on_active_changed(False)  # noqa: FBT003
+        self._screen_switchers.switch_to_wiki_reader(bundle, page, search_text=search_text)
+        return True
+
     # === Return paths ===
 
     def on_comic_closed(self) -> None:

@@ -1700,6 +1700,29 @@ class TestWhatTheMainScreenHandsOn:
         main_screen._nav.save_focus_before_reader.assert_called_once_with()
         main_screen._nav.forget_focus_before_reader.assert_called_once_with()
 
+    @pytest.mark.parametrize(
+        ("page", "text"), [(Path("/wiki/gyro.md"), None), (None, "gyro")], ids=["page", "search"]
+    )
+    def test_the_wiki_opened_from_all_gives_the_keys_back_to_its_row(
+        self, main_screen: MainScreen, page: Path | None, text: str | None
+    ) -> None:
+        main_screen._nav_coord.open_wiki_page.return_value = True
+
+        main_screen.open_wiki_from_search(page, text)
+
+        main_screen._nav.save_focus_before_reader.assert_called_once_with(back_to_last_result=True)
+        main_screen._nav_coord.open_wiki_page.assert_called_once_with(page, text)
+        main_screen._nav.forget_focus_before_reader.assert_not_called()
+
+    def test_a_wiki_from_all_that_does_not_open_leaves_no_focus_saved(
+        self, main_screen: MainScreen
+    ) -> None:
+        main_screen._nav_coord.open_wiki_page.return_value = False
+
+        main_screen.open_wiki_from_search(None, "gyro")
+
+        main_screen._nav.forget_focus_before_reader.assert_called_once_with()
+
     def test_toggling_the_screen_mode_goes_to_the_window_helper(
         self, main_screen: MainScreen
     ) -> None:

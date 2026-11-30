@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import TYPE_CHECKING
+from unittest.mock import patch
 
 import pytest
 from barks_fantagraphics.barks_tags import Tags
@@ -17,10 +18,13 @@ from barks_fantagraphics.barks_titles import Titles
 from barks_fantagraphics.comic_search import ComicSearch, SearchMode, clear_alpha_split_cache
 from barks_fantagraphics.tag_query import TagMatch
 from barks_fantagraphics.testing.fake_search import InMemoryFullTextSearch
+from barks_reader.core import all_search as all_search_module
 from barks_reader.core.all_search import (
     MAX_TAGS,
     MAX_TITLES,
+    MAX_WIKI,
     MAX_WORDS,
+    WIKI_BUILD_DELAY_ENV_VAR,
     AllSearch,
     AllSearchResult,
     HandOff,
@@ -29,11 +33,17 @@ from barks_reader.core.all_search import (
     SectionKind,
     TagRow,
     TitleRow,
+    WikiNoteRow,
+    WikiRow,
+    WikiState,
     WordQueryRow,
     WordRow,
     hand_off_for,
+    wiki_row_detail,
 )
 from barks_reader.core.search_focus import SearchScreenMode
+from barks_reader.core.wiki_search import WikiSearch
+from okf_reader.core.search import BREADCRUMB_SEP, BundleSearcher, SearchHit
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -107,6 +117,7 @@ class TestWhatIsListed:
             SectionKind.TITLES: 0,
             SectionKind.TAGS: 0,
             SectionKind.WORDS: 1,
+            SectionKind.WIKI: 0,
         }
 
 
@@ -229,3 +240,201 @@ class TestHandOff:
         self, row: AllSearchRow, hand_off: HandOff
     ) -> None:
         assert hand_off_for(row) == hand_off
+
+
+class _FakeWikiSearcher(BundleSearcher):
+    """A wiki searcher that finds the pages it is given, built once `warm` is called."""
+
+    def __init__(self, bundle: Path, hits: list[SearchHit], *, fails: bool = False) -> None:
+        super().__init__(bundle, limit=10)
+        self.hits = hits
+        self.fails = fails
+        self.built = False
+
+    @property
+    def is_ready(self) -> bool:
+        return self.built
+
+    def warm(self) -> None:
+        if self.fails:
+            msg = "an unreadable bundle"
+            raise OSError(msg)
+        self.built = True
+
+    def search(self, query: str) -> list[SearchHit]:
+        assert self.built, "searched before the index was built"
+        return self.hits if query.strip() else []
+
+
+ANDES_DIR = Path("concept") / "stories" / "donald-duck-adventures"
+
+
+def _hit(path: Path, title: str) -> SearchHit:
+    return SearchHit(path, title, f"Concept{BREADCRUMB_SEP}Characters", "title", 1)
+
+
+@pytest.fixture
+def bundle(tmp_path: Path) -> Path:
+    """Return a bundle with one story page written: Lost in the Andes."""
+    (tmp_path / ANDES_DIR).mkdir(parents=True)
+    (tmp_path / ANDES_DIR / "lost-in-the-andes.md").write_text("x", encoding="utf-8")
+    return tmp_path
+
+
+def _wiki_search(
+    comic_search: ComicSearch, bundle: Path | None, hits: list[SearchHit], *, fails: bool = False
+) -> tuple[AllSearch, _FakeWikiSearcher]:
+    searcher = _FakeWikiSearcher(bundle or Path(), hits, fails=fails)
+    return AllSearch(comic_search, WikiSearch(lambda: bundle, lambda _b: searcher)), searcher
+
+
+def _build(wiki: AllSearch) -> WikiState:
+    """Build the wiki index as the worker thread does, the build asked for first."""
+    build = wiki.wiki_index_build()
+    assert build is not None, "no build was wanted"
+    return build()
+
+
+class TestWiki:
+    def test_with_no_wiki_there_is_no_wiki_section(self, comic_search: ComicSearch) -> None:
+        wiki, _ = _wiki_search(comic_search, None, [])
+        result = wiki.search("gyro")
+        assert result.wiki_state is None
+        assert SectionKind.WIKI not in _kinds(result)
+        assert wiki.wiki_index_build() is None
+
+    def test_no_wiki_section_at_all_without_a_wiki_search(self, all_search: AllSearch) -> None:
+        assert all_search.wiki_state() is None
+        assert SectionKind.WIKI not in _kinds(all_search.search("gyro"))
+
+    def test_until_its_index_is_built_the_section_says_so(
+        self, comic_search: ComicSearch, bundle: Path
+    ) -> None:
+        wiki, _ = _wiki_search(comic_search, bundle, [_hit(bundle / "a.md", "A")])
+        result = wiki.search("gyro")
+        assert result.wiki_state is WikiState.BUILDING
+        assert _section(result, SectionKind.WIKI) == Section(
+            SectionKind.WIKI, (WikiNoteRow(WikiState.BUILDING),), 0
+        )
+        assert result.counts()[SectionKind.WIKI] == 0, "a note is no page found"
+
+    def test_a_failed_build_says_so_and_is_not_raised(
+        self, comic_search: ComicSearch, bundle: Path
+    ) -> None:
+        wiki, _ = _wiki_search(comic_search, bundle, [], fails=True)
+        assert _build(wiki) is WikiState.FAILED
+        result = wiki.search("gyro")
+        assert result.wiki_state is WikiState.FAILED
+        assert _section(result, SectionKind.WIKI).rows == (WikiNoteRow(WikiState.FAILED),)
+
+    def test_once_built_a_few_pages_then_more(
+        self, comic_search: ComicSearch, bundle: Path
+    ) -> None:
+        hits = [_hit(bundle / f"page-{i}.md", f"Page {i}") for i in range(MAX_WIKI + 2)]
+        wiki, _ = _wiki_search(comic_search, bundle, hits)
+        assert _build(wiki) is WikiState.READY
+        section = _section(wiki.search("gyro"), SectionKind.WIKI)
+        assert section.rows == (
+            *(WikiRow(hit, hit.title) for hit in hits[:MAX_WIKI]),
+            MoreRow(SectionKind.WIKI, "gyro"),
+        )
+        assert section.total == MAX_WIKI + 2
+        assert not section.at_least
+
+    def test_a_search_that_stopped_at_its_limit_may_have_found_more(
+        self, comic_search: ComicSearch, bundle: Path
+    ) -> None:
+        wiki, searcher = _wiki_search(comic_search, bundle, [])
+        searcher.hits = [_hit(bundle / f"page-{i}.md", "P") for i in range(searcher.limit)]
+        _build(wiki)
+        section = _section(wiki.search("gyro"), SectionKind.WIKI)
+        assert section.total == searcher.limit
+        assert section.at_least
+
+    def test_the_wiki_page_of_a_story_listed_in_titles_is_not_listed_again(
+        self, comic_search: ComicSearch, bundle: Path
+    ) -> None:
+        andes = _hit(bundle / ANDES_DIR / "lost-in-the-andes.md", "Lost in the Andes!")
+        other = _hit(bundle / "concept" / "characters" / "donald.md", "Donald Duck")
+        wiki, _ = _wiki_search(comic_search, bundle, [andes, other])
+        _build(wiki)
+        result = wiki.search("lost in the andes")
+        rows = _section(result, SectionKind.TITLES).rows
+        shown = [row.title for row in rows if isinstance(row, TitleRow)]
+        assert Titles.LOST_IN_THE_ANDES in shown
+        wiki_section = _section(result, SectionKind.WIKI)
+        assert wiki_section.rows == (WikiRow(other, "Donald Duck"),)
+        assert wiki_section.total == 1
+
+    def test_a_story_s_page_is_titled_as_the_app_titles_it(
+        self, comic_search: ComicSearch, bundle: Path
+    ) -> None:
+        """Lost in the Andes is Barks's own title; a title he did not give is in parentheses."""
+        page = bundle / ANDES_DIR / "lost-in-the-andes.md"
+        wiki, _ = _wiki_search(comic_search, bundle, [_hit(page, "Lost in the Andes!")])
+        _build(wiki)
+        with patch.object(all_search_module, "story_pages_of", return_value=set()):
+            (row,) = _section(wiki.search("andes"), SectionKind.WIKI).rows
+        assert isinstance(row, WikiRow)
+        assert row.display == "Lost in the Andes!"
+
+    def test_the_build_waits_as_long_as_the_environment_asks(
+        self, comic_search: ComicSearch, bundle: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setenv(WIKI_BUILD_DELAY_ENV_VAR, "2.5")
+        wiki, searcher = _wiki_search(comic_search, bundle, [])
+        with patch.object(all_search_module.time, "sleep") as sleep:
+            _build(wiki)
+            sleep.assert_called_once_with(2.5)
+            assert searcher.built
+        assert wiki.wiki_index_build() is None, "built: no build is wanted"
+
+    def test_a_wait_that_is_no_number_fails_the_build_and_is_not_raised(
+        self, comic_search: ComicSearch, bundle: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Raised on the worker thread, it would leave the section searching for good."""
+        monkeypatch.setenv(WIKI_BUILD_DELAY_ENV_VAR, "soon")
+        wiki, searcher = _wiki_search(comic_search, bundle, [])
+        assert _build(wiki) is WikiState.FAILED
+        assert not searcher.built
+        assert wiki.wiki_state() is WikiState.FAILED
+
+    def test_the_build_is_of_the_searcher_in_use_when_it_is_asked_for(
+        self, comic_search: ComicSearch, bundle: Path, tmp_path: Path
+    ) -> None:
+        """Asked on the UI thread: the worker reads no settings and makes no searcher."""
+        bundle_in_use = [bundle]
+        searchers: list[_FakeWikiSearcher] = []
+
+        def make(b: Path) -> _FakeWikiSearcher:
+            searchers.append(_FakeWikiSearcher(b, []))
+            return searchers[-1]
+
+        wiki = AllSearch(comic_search, WikiSearch(lambda: bundle_in_use[0], make))
+        build = wiki.wiki_index_build()
+        assert build is not None
+        bundle_in_use[0] = tmp_path / "another"  # changed before the worker runs
+        build()
+        assert len(searchers) == 1
+        assert searchers[0].built
+
+    def test_unset_the_build_does_not_wait(self, comic_search: ComicSearch, bundle: Path) -> None:
+        wiki, _ = _wiki_search(comic_search, bundle, [])
+        with patch.object(all_search_module.time, "sleep") as sleep:
+            _build(wiki)
+        sleep.assert_called_once_with(0.0)
+
+    def test_a_wiki_row_says_where_its_page_sits(self, bundle: Path) -> None:
+        assert wiki_row_detail(WikiRow(_hit(bundle / "a.md", "A"), "A")) == "Characters"
+
+    @pytest.mark.parametrize(
+        "row",
+        [
+            WikiRow(_hit(Path("/w/a.md"), "A"), "A"),
+            WikiNoteRow(WikiState.BUILDING),
+            MoreRow(SectionKind.WIKI, "gyro"),
+        ],
+        ids=["page", "note", "more wiki pages"],
+    )
+    def test_a_wiki_row_opens_the_wiki_and_hands_off_nothing(self, row: AllSearchRow) -> None:
+        assert hand_off_for(row) is None

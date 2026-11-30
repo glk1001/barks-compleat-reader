@@ -120,6 +120,17 @@ class SwitchToDocumentReader(Protocol):
         ...
 
 
+class SwitchToWikiReader(Protocol):
+    """Open the wiki bundle, at a page of it or where it was left.
+
+    With `search_text`, its search box also takes the text and the keyboard, as if typed.
+    """
+
+    def __call__(self, bundle: Path, page: Path | None, *, search_text: str | None = None) -> None:
+        """Open the wiki bundle `bundle`, at `page` if one is given."""
+        ...
+
+
 class ScreenSwitcherPort(Protocol):
     """The full-window screens the coordinator opens over the main screen."""
 
@@ -129,7 +140,7 @@ class ScreenSwitcherPort(Protocol):
         ...
 
     @property
-    def switch_to_wiki_reader(self) -> Callable[[Path, Path | None], None]:
+    def switch_to_wiki_reader(self) -> SwitchToWikiReader:
         """Open the wiki bundle, at a page of it or where it was left."""
         ...
 

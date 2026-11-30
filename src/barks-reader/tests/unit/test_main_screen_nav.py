@@ -834,6 +834,42 @@ class TestFocusSaveRestore:
 
         assert not nav.is_in_bottom_focus
 
+    def test_a_reader_opened_from_a_search_row_gives_the_keys_back_to_it(
+        self, nav: MainScreenNavigation
+    ) -> None:
+        """The All search's wiki row: closed, the wiki puts the keys on that row, not the box."""
+        nav._search_screen.is_visible = True
+        nav.enter_bottom_focus()
+        nav.save_focus_before_reader(back_to_last_result=True)
+        nav.exit_bottom_focus()
+        search = cast("MagicMock", nav._search_screen)
+        search.reset_mock()
+
+        nav.restore_focus_after_reader()
+
+        assert nav.is_in_bottom_focus
+        search.enter_nav_focus_at_last_result.assert_called_once_with(nav.exit_bottom_focus)
+        search.enter_nav_focus.assert_not_called()
+
+    def test_back_to_the_row_is_for_that_reader_alone(self, nav: MainScreenNavigation) -> None:
+        nav._search_screen.is_visible = True
+        nav.enter_bottom_focus()
+        nav.save_focus_before_reader(back_to_last_result=True)
+        nav.restore_focus_after_reader()
+        nav.save_focus_before_reader()  # the next reader, from the box
+        search = cast("MagicMock", nav._search_screen)
+        search.reset_mock()
+
+        nav.restore_focus_after_reader()
+
+        search.enter_nav_focus_at_last_result.assert_not_called()
+        assert nav.is_in_bottom_focus
+
+    def test_a_forgotten_save_forgets_back_to_the_row_too(self, nav: MainScreenNavigation) -> None:
+        nav.save_focus_before_reader(back_to_last_result=True)
+        nav.forget_focus_before_reader()
+        assert nav._back_to_last_result is False
+
 
 class TestEnterBottomFocus:
     def test_nothing_visible_stays_in_tree(self, nav: MainScreenNavigation) -> None:

@@ -32,7 +32,7 @@ if TYPE_CHECKING:
     from kivy.uix.widget import Widget
 
     from barks_reader.core.document_chapters import DocumentChapter
-    from barks_reader.core.ports import SwitchToDocumentReader
+    from barks_reader.core.ports import SwitchToDocumentReader, SwitchToWikiReader
 
     from .corpus_stats_screen import CorpusStatsScreen
     from .document_reader import DocumentReaderScreen
@@ -150,7 +150,7 @@ class ScreenSwitchers:
     switch_to_document_reader: SwitchToDocumentReader
     close_document_reader: Callable[[], None]
 
-    switch_to_wiki_reader: Callable[[Path, Path | None], None]
+    switch_to_wiki_reader: SwitchToWikiReader
     close_wiki_reader: Callable[[], None]
 
     switch_to_corpus_stats: Callable[[], None]
@@ -379,11 +379,13 @@ class ReaderScreenManager:
             log_markers.FROM_BY_THE_NUMBERS,
         )
 
-    def _switch_to_wiki_reader(self, bundle: Path, page: Path | None) -> None:
+    def _switch_to_wiki_reader(
+        self, bundle: Path, page: Path | None, *, search_text: str | None = None
+    ) -> None:
         logger.debug(f'Switching to wiki reader on bundle "{bundle}" (page = "{page}")...')
         assert self._reader_screens
         self._set_transition(self._get_next_reader_screen_transition(), "wiki reader")
-        self._reader_screens.wiki_reader_screen.open_wiki(bundle, page)
+        self._reader_screens.wiki_reader_screen.open_wiki(bundle, page, search_text=search_text)
         self._hand_window_drag_to(self._reader_screens.wiki_reader_screen)
         self._screen_manager.current = WIKI_READER_SCREEN
 

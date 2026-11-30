@@ -396,6 +396,11 @@ class BundleSearcher:
         self._build_lock = threading.Lock()
 
     @property
+    def limit(self) -> int:
+        """The most hits a search returns: a search returning this many may have found more."""
+        return self._limit
+
+    @property
     def is_ready(self) -> bool:
         """Whether the index is already built (a search will not block on I/O)."""
         return self._index is not None

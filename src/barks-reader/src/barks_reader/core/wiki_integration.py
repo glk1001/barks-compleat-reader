@@ -47,11 +47,11 @@ from .reader_consts_and_types import (
 )
 from .reader_file_paths import ALL_TYPES
 from .reader_file_paths_resolver import ReaderFilePathsResolver
-from .reader_formatter import escape_kivy_markup, get_action_bar_title
+from .reader_formatter import escape_kivy_markup, get_action_bar_title, get_display_title_str
 from .reader_palette import color_to_markup_hex, theme
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterable
     from pathlib import Path
 
     from .reader_formatter import FontManagerProtocol
@@ -260,6 +260,39 @@ def wiki_page_for_title(bundle: Path, title_enum: Titles) -> Path | None:
         if page.is_file():
             return page
     return None
+
+
+def story_pages_of(bundle: Path, titles: Iterable[Titles]) -> set[Path]:
+    """Return the wiki story pages of `titles` in `bundle`, those written (`wiki_page_for_title`).
+
+    Args:
+        bundle: The wiki bundle.
+        titles: The stories.
+
+    Returns:
+        Each one's story page, for those that have one.
+
+    """
+    return {page for title in titles if (page := wiki_page_for_title(bundle, title)) is not None}
+
+
+def wiki_page_display_title(page_title: str, page: Path) -> str:
+    """Return a wiki page's title as the app shows it: a story's in its parentheses if due.
+
+    A story page's frontmatter title is the plain canonical one (the wiki title
+    convention); the parentheses of a title Barks did not give come from our own data.
+    Any other page's title is shown as it is.
+
+    Args:
+        page_title: The page's frontmatter title.
+        page: The page's file.
+
+    Returns:
+        The title to show.
+
+    """
+    title = story_page_title({"title": page_title}, page)
+    return page_title if title is None else get_display_title_str(title)
 
 
 def title_can_have_wiki_page(title_enum: Titles) -> bool:

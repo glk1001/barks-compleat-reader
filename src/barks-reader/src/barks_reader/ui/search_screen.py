@@ -131,6 +131,7 @@ if TYPE_CHECKING:
     from kivy.uix.widget import Widget
 
     from barks_reader.core.reader_settings import ReaderSettings
+    from barks_reader.core.wiki_search import WikiSearch
 
     from .font_manager import FontManager
 
@@ -214,6 +215,7 @@ class SearchScreen(FloatLayout):
         self,
         reader_settings: ReaderSettings,
         font_manager: FontManager,
+        wiki_search: WikiSearch | None = None,
         **kwargs: object,
     ) -> None:
         # Where the keyboard is. Made first: building the kv layout reads it.
@@ -229,6 +231,8 @@ class SearchScreen(FloatLayout):
         # Shows another search's node in the tree, for an All row that sends the user
         # on (MainScreen wires it to the tree view manager).
         self.on_hand_off: Callable[[SearchScreenMode], None] | None = None
+        # Opens the Wiki Reader at a page, or searching a text, for an All wiki row.
+        self.on_open_wiki: Callable[[Path | None, str | None], None] | None = None
         # The stories each mode lists now, and those the background rotates through: the
         # ones of the mode on screen.
         self._listed_titles: dict[SearchScreenMode, list[Titles]] = {}
@@ -250,8 +254,9 @@ class SearchScreen(FloatLayout):
         # The All search's list.
         self._all_panel = AllSearchPanel(
             self.ids.all_results_layout,
-            AllSearch(self._search),
+            AllSearch(self._search, wiki_search),
             on_title=self._on_result_goto_title,
+            on_wiki=self._open_wiki,
             on_hand_off=self._hand_off,
             on_row_released=self._mark_result_selected,
             on_listed=self._on_all_listed,
@@ -395,6 +400,8 @@ class SearchScreen(FloatLayout):
         self._rotate_background()  # through this mode's stories, not the last one's
         if self._active_mode == SearchScreenMode.WORD:
             self._refresh_tag_scope()
+        elif self._active_mode == SearchScreenMode.ALL:
+            self._all_panel.warm_wiki()  # its first show: the wiki is ready by the typing
         hand_off = self._pending_hand_off
         if hand_off is not None and hand_off.mode == self._active_mode:
             self._pending_hand_off = None
@@ -539,6 +546,11 @@ class SearchScreen(FloatLayout):
         """Note the All list's new stories: its old rows, the one marked opened too, are gone."""
         self._selected_result_buttons.pop(SearchScreenMode.ALL, None)
         self._update_background_from_results(SearchScreenMode.ALL, titles)
+
+    def _open_wiki(self, page: Path | None, text: str | None) -> None:
+        """Open the Wiki Reader for an All wiki row: at its page, or searching the text."""
+        if self.on_open_wiki is not None:
+            self.on_open_wiki(page, text)
 
     def _hand_off(self, hand_off: HandOff) -> None:
         """Send the user on to the search an All row is for: the tree first, then the box.

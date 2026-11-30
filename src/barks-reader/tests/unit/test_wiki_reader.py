@@ -104,6 +104,33 @@ class TestWikiReaderScreenOpenWiki:
 
         build_mock.assert_called_once_with(wiki_screen, self.BUNDLE, start_page=self.PAGE)
 
+    def test_a_text_to_search_is_put_in_the_box_a_frame_on(
+        self, wiki_screen: WikiReaderScreen, mock_clock: MagicMock
+    ) -> None:
+        wiki_screen._viewer = MagicMock()
+        wiki_screen._bundle = self.BUNDLE
+
+        with patch.object(WikiReaderScreen, "_build_viewer", autospec=True):
+            wiki_screen.open_wiki(self.BUNDLE, search_text="gyro")
+
+        wiki_screen._viewer.search_for.assert_not_called()
+        for call in mock_clock.schedule_once.call_args_list:
+            call.args[0](0)
+        wiki_screen._viewer.search_for.assert_called_once_with("gyro")
+
+    def test_with_no_text_nothing_is_searched(
+        self, wiki_screen: WikiReaderScreen, mock_clock: MagicMock
+    ) -> None:
+        wiki_screen._viewer = MagicMock()
+        wiki_screen._bundle = self.BUNDLE
+
+        with patch.object(WikiReaderScreen, "_build_viewer", autospec=True):
+            wiki_screen.open_wiki(self.BUNDLE)
+
+        for call in mock_clock.schedule_once.call_args_list:
+            call.args[0](0)
+        wiki_screen._viewer.search_for.assert_not_called()
+
 
 @pytest.fixture(autouse=True)
 def _reset_alt_escape() -> Iterator[None]:

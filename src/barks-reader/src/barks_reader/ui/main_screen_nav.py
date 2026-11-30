@@ -110,6 +110,7 @@ class MainScreenNavigation:
 
         self._focus_region = _FocusRegion.TREE
         self._focus_region_before_reader: _FocusRegion | None = None
+        self._back_to_last_result = False
         # Sub-stop of the TREE region: focus parked on the top-view goto arrow.
         self._top_goto_focused = False
 
@@ -133,12 +134,19 @@ class MainScreenNavigation:
             self.exit_bottom_focus()
             logger.debug("Auto-exited bottom focus: active screen no longer visible.")
 
-    def save_focus_before_reader(self) -> None:
-        """Save the focus region before a reader screen (comic or wiki) takes over."""
+    def save_focus_before_reader(self, *, back_to_last_result: bool = False) -> None:
+        """Save the focus region before a reader screen (comic or wiki) takes over.
+
+        Args:
+            back_to_last_result: Whether the reader's close puts the keys back on the
+                search result that opened it (an All search's wiki row), not the box.
+
+        """
         # The top-goto arrow is a TREE sub-mode; clear its ring so it isn't stranded on
         # the hidden tree screen while the reader is open (region restores to the tree).
         if self._top_goto_focused:
             self._exit_top_goto_focus()
+        self._back_to_last_result = back_to_last_result
         self._focus_region_before_reader = self._focus_region
         logger.debug(f"Saved focus before reader screen: {self._focus_region_before_reader}.")
 
@@ -150,13 +158,19 @@ class MainScreenNavigation:
         tree): the keys on the bottom view, where they had not been.
         """
         self._focus_region_before_reader = None
+        self._back_to_last_result = False
 
     def restore_focus_after_reader(self) -> None:
         """Restore the focus region saved before a reader screen (comic or wiki) opened."""
         logger.debug(f"Focus after reader screen: {self._focus_region_before_reader}.")
         if self._focus_region_before_reader == _FocusRegion.BOTTOM:
-            self.enter_bottom_focus()
+            if self._back_to_last_result and self._search_screen.is_visible:
+                self._claim_bottom_focus()
+                self._search_screen.enter_nav_focus_at_last_result(self.exit_bottom_focus)
+            else:
+                self.enter_bottom_focus()
         self._focus_region_before_reader = None
+        self._back_to_last_result = False
 
     def handle_key(self, key: int) -> bool:
         """Send a key to the menu, an open list, the bottom view or the tree, whichever has them.

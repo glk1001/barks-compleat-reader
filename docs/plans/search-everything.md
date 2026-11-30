@@ -1,7 +1,7 @@
 # Plan: an "All" search over titles, tags, words and the wiki
 
-> Status: **planned 2026-11-30; phases 0 to 3 built.** The defaults below were confirmed on
-> 2026-11-30. Next, ask for "phase 4 of docs/plans/search-everything.md". Tick a phase off
+> Status: **planned 2026-11-30; phases 0 to 4 built.** The defaults below were confirmed on
+> 2026-11-30. Next, ask for "phase 5 of docs/plans/search-everything.md". Tick a phase off
 > here (with its commit) as it lands.
 >
 > - Phase 0 the All node, empty: done 2026-11-30 (d9b05150)
@@ -9,8 +9,10 @@
 >   keystroke about 2 ms (`tests/benchmarks/test_all_search_benchmark.py`)
 > - Phase 2 the All panel, titles opened from it: done 2026-11-30. Tag, word, query and
 >   "more" rows are listed but do nothing until phase 3.
-> - Phase 3 hand-off to Titles, Tags and Words: done 2026-11-30
-> - Phase 4 the wiki section: not started
+> - Phase 3 hand-off to Titles, Tags and Words: done 2026-11-30 (798c0495)
+> - Phase 4 the wiki section: done 2026-11-30, in two commits (the shared index 9c52a83b,
+>   then the section). On this PC the index builds in 0.94 s and adds about 25 MiB; a
+>   search takes about 5 ms a keystroke, so the section does not wait for a pause.
 > - Phase 5 All as the search Search opens on; docs: not started
 
 ## Context
@@ -128,17 +130,22 @@ copy of that walk.
 - `barks_reader/core/all_search.py`
   - `SectionKind` (`TITLES`, `TAGS`, `WORDS`, `WIKI`).
   - Row types, one per thing a row does: `TitleRow(title, display)`, `TagRow(match:
-    TagMatch)`, `WordRow(word)`, `WordQueryRow(text)`, `WikiRow(hit: SearchHit)`,
-    `MoreRow(kind, text)`.
-  - `Section(kind, rows, total)`; `AllSearchResult(text, sections)` with `counts()` for the
-    log line.
+    TagMatch)`, `WordRow(word)`, `WordQueryRow(text)`, `WikiRow(hit: SearchHit, display)`,
+    `WikiNoteRow(state)` (building or failed, which the keys pass), `MoreRow(kind, text)`.
+  - `Section(kind, rows, total, at_least=False)`, `at_least` when the wiki search stopped
+    at its limit ("Wiki (45+)"); `AllSearchResult(text, sections, wiki_state)` with
+    `counts()` for the log line.
   - `AllSearch(comic_search, wiki=None)`: `search(text) -> AllSearchResult`. Titles from
     `ComicSearch.search(text, SearchMode.TITLE)` (so an issue such as *FC 178* still lists its
     stories), tags from `get_tags_matching`, words from `get_words_matching(text, limit=…)`,
-    wiki from the injected `okf_reader.core.search.SearchProvider`. `wiki_ready` says whether
-    the wiki section can be asked yet.
+    wiki from the session's `core/wiki_search.WikiSearch`. `wiki_state` says where its index
+    is; `build_wiki_index` builds it, for a worker thread.
   - Display titles follow `.claude/skills/wiki-title-convention/SKILL.md`: ours through
-    `get_title_display_strings`; wiki titles shown as the wiki gives them.
+    `get_title_display_strings`; a wiki story page's title through
+    `wiki_page_display_title` (its parentheses from our data), any other page's as the wiki
+    gives it.
+- `barks_reader/core/wiki_search.py`: `WikiSearch`, the session's one `BundleSearcher` for
+  the bundle the settings name, which the Wiki Reader and All share.
 - `barks_reader/ui/search_all_panel.py`: `AllSearchPanel`, described above.
 
 ### Changes to existing files
@@ -163,14 +170,19 @@ The screen:
   `HandOff` (`core/all_search.py`, `hand_off_for`) waits on the screen until `set_mode`
   shows its mode; `_show_handed_off` then fills that mode's box and picks or runs.
   `AllSearchPanel.last_pressed` is where Go Back to All puts the keys.
-- `ui/main_screen.py`: wires the panel's `on_open_wiki_page` and `on_hand_off`.
+- `ui/main_screen.py`: wires the screen's `on_open_wiki` (`open_wiki_from_search`, which saves
+  the focus with `back_to_last_result`, so the wiki's close gives the keys back to the row)
+  and `on_hand_off`.
 - `core/log_markers.py`, each with a `loguru_sink` unit test:
   - `ALL_SEARCH_RESULTS`: `"Search results: all for '{text}': {titles} titles, {tags} tags,
     {words} words, {wiki} wiki pages."`, on every keystroke, matches or none, so the GUI
     tests' `type_slowly` always has its line.
   - `ALL_SEARCH_HANDED_OFF`: `'All search: "{text}" handed to {mode}.'`
-  - `ALL_SEARCH_WIKI_OPENED`: `'All search: opened wiki page "{title}".'`
+  - `ALL_SEARCH_WIKI_OPENED`: `'All search: opened wiki page "{title}".'`, and
+    `ALL_SEARCH_WIKI_SEARCHED`: `'All search: searched the wiki for "{text}".'`
   - `ALL_SEARCH_WIKI_INDEX`: `"All search: wiki index {state}."` (building, ready, failed).
+    Until the index is built the results line's `{wiki}` is its state, and "no" with no
+    wiki.
 - `core/tap_targets`: the new rows, for `test_taps.py`.
 
 The wiki (phase 4):
@@ -182,12 +194,15 @@ The wiki (phase 4):
 - **The build is slow and off the UI thread.** It reads every page: over 5 s on the Windows
   VM (the comment in `WikiReaderScreen.open_wiki`). It starts when All is first shown, on a
   worker thread. Until it is done the Wiki section is one row, *Wiki: searching…*; when it
-  is, the text in the box is searched again. A failed build leaves a *Wiki search
-  unavailable* row and the rest of the list working.
+  is, the wiki section alone is listed again, so the rows above it, the row last pressed
+  and the keys stay where they are. A failed build leaves a *Wiki search unavailable* row
+  and the rest of the list working. `BARKS_ALL_SEARCH_WIKI_DELAY` holds the build back
+  that many seconds, for the GUI test of the *searching* row.
 - `okf_reader/core/search.py`: `BundleSearcher.warm` takes a lock. With one searcher shared,
   the sidebar's warm thread and the app's can both find `_index` None and build twice.
 - `okf_reader/ui/viewer.py`: `OKFViewer.search_for(text)`, which puts text in the sidebar's
   box and shows its results, for the *more wiki pages* row. Generic; no Barks knowledge.
+  The screen switcher's `SwitchToWikiReader` takes the text as `search_text`.
 - `core/wiki_integration.py`: `story_pages_of(bundle, titles)`, over the existing
   `wiki_page_for_title`, for dropping the story pages the Titles section already covers.
 

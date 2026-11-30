@@ -524,6 +524,38 @@ class TestNavigationCoordinator:
         nav_coord_deps["on_active_changed"].assert_called_with(False)  # noqa: FBT003
         nav_coord_deps["screen_switchers"].switch_to_wiki_reader.assert_called_with(bundle, None)
 
+    @pytest.mark.parametrize(
+        ("page", "search_text"),
+        [(Path("/bundle/concept/characters/gyro.md"), None), (None, "gyro")],
+        ids=["a page", "searching"],
+    )
+    def test_open_wiki_page_opens_the_wiki_at_a_page_or_searching(
+        self,
+        nav_coord: NavigationCoordinator,
+        nav_coord_deps: dict[str, MagicMock],
+        page: Path | None,
+        search_text: str | None,
+    ) -> None:
+        bundle = Path("/bundle")
+        nav_coord_deps["reader_settings"].wiki_bundle_dir = bundle
+
+        assert nav_coord.open_wiki_page(page, search_text) is True
+
+        nav_coord_deps["on_active_changed"].assert_called_with(False)  # noqa: FBT003
+        nav_coord_deps["screen_switchers"].switch_to_wiki_reader.assert_called_once_with(
+            bundle, page, search_text=search_text
+        )
+
+    def test_open_wiki_page_with_no_bundle_is_a_noop(
+        self, nav_coord: NavigationCoordinator, nav_coord_deps: dict[str, MagicMock]
+    ) -> None:
+        nav_coord_deps["reader_settings"].wiki_bundle_dir = None
+
+        assert nav_coord.open_wiki_page(None, "gyro") is False
+
+        nav_coord_deps["on_active_changed"].assert_not_called()
+        nav_coord_deps["screen_switchers"].switch_to_wiki_reader.assert_not_called()
+
     def test_open_wiki_page_for_title_no_bundle_is_noop(
         self, nav_coord: NavigationCoordinator, nav_coord_deps: dict[str, MagicMock]
     ) -> None:

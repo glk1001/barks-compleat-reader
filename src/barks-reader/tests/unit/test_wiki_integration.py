@@ -35,9 +35,11 @@ from barks_reader.core.wiki_integration import (
     canonical_title,
     migrate_wiki_session,
     story_page_title,
+    story_pages_of,
     story_slug,
     title_can_have_wiki_page,
     tree_navigable_title,
+    wiki_page_display_title,
     wiki_page_for_title,
     wiki_session_path,
     wiki_theme_spec,
@@ -253,6 +255,34 @@ class TestWikiPageForTitle:
         page = fallback_dir / f"{slug}.md"
         page.write_text("X", encoding="utf-8")
         assert wiki_page_for_title(tmp_path, Titles.TRAPPED_LIGHTNING) == page
+
+
+class TestStoryPagesOf:
+    def test_the_pages_written_of_the_titles(self, tmp_path: Path) -> None:
+        slug_dir = tmp_path / "concept" / "stories" / "donald-duck-adventures"
+        slug_dir.mkdir(parents=True)
+        page = slug_dir / "lost-in-the-andes.md"
+        page.write_text("x", encoding="utf-8")
+        titles = [Titles.LOST_IN_THE_ANDES, Titles.TRAPPED_LIGHTNING]  # the second unwritten
+        assert story_pages_of(tmp_path, titles) == {page}
+
+    def test_no_titles_no_pages(self, tmp_path: Path) -> None:
+        assert story_pages_of(tmp_path, []) == set()
+
+
+class TestWikiPageDisplayTitle:
+    def test_a_title_barks_gave_is_shown_as_it_is(self, tmp_path: Path) -> None:
+        page = tmp_path / "concept" / "stories" / "donald-duck-adventures" / "x.md"
+        assert wiki_page_display_title("Lost in the Andes!", page) == "Lost in the Andes!"
+
+    def test_a_title_barks_did_not_give_is_in_parentheses(self, tmp_path: Path) -> None:
+        page = tmp_path / "concept" / "stories" / "gyro-gearloose-stories" / "x.md"
+        assert wiki_page_display_title("Gyro Goes for a Dip", page) == "(Gyro Goes for a Dip)"
+
+    def test_a_page_that_is_no_story_s_keeps_its_title(self, tmp_path: Path) -> None:
+        """Not under concept/stories: a character's page named like a story is no story."""
+        page = tmp_path / "concept" / "characters" / "x.md"
+        assert wiki_page_display_title("Gyro Goes for a Dip", page) == "Gyro Goes for a Dip"
 
 
 class TestWikiSessionPath:

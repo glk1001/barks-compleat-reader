@@ -436,10 +436,18 @@ SEARCH_SELECTED_TITLE: Final = 'Search: selected "{title}".'
 SEARCH_TITLE_RESULTS: Final = "Search results: {count} titles for '{text}'."
 SEARCH_TAG_RESULTS: Final = "Search results: {count} tags for '{text}'."
 # Every keystroke in the All box, whatever it finds: what each search found for the text,
-# shown or not (docs/plans/search-everything.md).
+# shown or not (docs/plans/search-everything.md). The wiki's is a count once its index is
+# built; until then "building" (or "failed"), and "no" with no wiki to search.
 ALL_SEARCH_RESULTS: Final = (
-    "Search results: all for '{text}': {titles} titles, {tags} tags, {words} words."
+    "Search results: all for '{text}': {titles} titles, {tags} tags, {words} words,"
+    " {wiki} wiki pages."
 )
+# The All search's wiki index: its build begun on a worker thread ("building"), and how it
+# ended ("ready" or "failed"). When it ends, a text in the box is listed again.
+ALL_SEARCH_WIKI_INDEX: Final = "All search: wiki index {state}."
+# A wiki row opened the Wiki Reader at its page; "more wiki pages" opened it searching.
+ALL_SEARCH_WIKI_OPENED: Final = 'All search: opened wiki page "{title}".'
+ALL_SEARCH_WIKI_SEARCHED: Final = 'All search: searched the wiki for "{text}".'
 SEARCH_WORD_RESULTS: Final = "Search results: {count} word rows."
 # An All row sent the user on, logged once it is done: the search shown now has the text
 # in its box, and has picked it (a tag, a word), run it (a query), or only listed what it

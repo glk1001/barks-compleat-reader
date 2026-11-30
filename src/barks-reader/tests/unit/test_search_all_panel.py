@@ -1,9 +1,11 @@
+# ruff: noqa: SLF001
 """The All search's list: its headings and rows, what it logs, and what a press does."""
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TYPE_CHECKING
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 from barks_fantagraphics.barks_tags import Tags
@@ -19,13 +21,24 @@ from barks_reader.core.all_search import (
     SectionKind,
     TagRow,
     TitleRow,
+    WikiNoteRow,
+    WikiRow,
+    WikiState,
     WordQueryRow,
     WordRow,
 )
 from barks_reader.core.search_focus import SearchScreenMode
-from barks_reader.ui.search_all_panel import AllSearchPanel, heading_text, row_detail, row_text
+from barks_reader.ui import search_all_panel
+from barks_reader.ui.search_all_panel import (
+    AllSearchPanel,
+    heading_text,
+    row_detail,
+    row_text,
+    wiki_count,
+)
 from barks_reader.ui.search_widgets import COVER_ROW_TEXT, _AllSectionHeading, _SearchResultButton
 from kivy.uix.boxlayout import BoxLayout
+from okf_reader.core.search import BREADCRUMB_SEP, SearchHit
 
 if TYPE_CHECKING:
     from barks_reader.core.all_search import AllSearchRow
@@ -35,6 +48,23 @@ FLEECING = TitleRow(Titles.GOLDEN_FLEECING_THE, "The Golden Fleecing")
 COVER = TitleRow(Titles.COMICS_AND_STORIES_104_COVER, "(Comics and Stories #104 Cover)")
 GYRO_TAG = TagRow(TagMatch(Tags.GYRO_GEARLOOSE, "Gyro Gearloose", 47))
 ONE_STORY_TAG = TagRow(TagMatch(Tags.GYRO_GEARLOOSE, "Gyro Gearloose", 1))
+GYRO_PAGE = Path("/wiki/concept/characters/gyro-gearloose.md")
+GYRO_HIT = SearchHit(GYRO_PAGE, "Gyro Gearloose", f"Concept{BREADCRUMB_SEP}Characters", "title", 9)
+GYRO_WIKI = WikiRow(GYRO_HIT, "Gyro Gearloose")
+
+GYRO = AllSearchResult(
+    "gyro",
+    (
+        Section(SectionKind.TITLES, (HELMET,), 1),
+        Section(
+            SectionKind.WIKI,
+            (GYRO_WIKI, GYRO_WIKI, MoreRow(SectionKind.WIKI, "gyro")),
+            50,
+            at_least=True,
+        ),
+    ),
+    WikiState.READY,
+)
 
 GOLD = AllSearchResult(
     "gold",
@@ -57,6 +87,7 @@ def search() -> MagicMock:
 def callbacks() -> dict[str, MagicMock]:
     return {
         "on_title": MagicMock(),
+        "on_wiki": MagicMock(),
         "on_hand_off": MagicMock(),
         "on_row_released": MagicMock(),
         "on_listed": MagicMock(),
@@ -144,10 +175,30 @@ class TestTheLog:
         search.search.return_value = AllSearchResult("g")
         panel.show("g")
         assert loguru_sink == [
-            log_markers.ALL_SEARCH_RESULTS.format(text="gold", titles=15, tags=1, words=2),
-            log_markers.ALL_SEARCH_RESULTS.format(text="g", titles=0, tags=0, words=0),
+            log_markers.ALL_SEARCH_RESULTS.format(
+                text="gold", titles=15, tags=1, words=2, wiki="no"
+            ),
+            log_markers.ALL_SEARCH_RESULTS.format(text="g", titles=0, tags=0, words=0, wiki="no"),
         ]
-        assert loguru_sink[0] == "Search results: all for 'gold': 15 titles, 1 tags, 2 words."
+        assert (
+            loguru_sink[0]
+            == "Search results: all for 'gold': 15 titles, 1 tags, 2 words, no wiki pages."
+        )
+
+    @pytest.mark.parametrize(
+        ("result", "wiki"),
+        [
+            (AllSearchResult("gyro"), "no"),
+            (AllSearchResult("gyro", wiki_state=WikiState.BUILDING), "building"),
+            (AllSearchResult("gyro", wiki_state=WikiState.FAILED), "failed"),
+            (GYRO, "50"),
+            (AllSearchResult("xq", wiki_state=WikiState.READY), "0"),
+        ],
+    )
+    def test_the_wiki_is_counted_once_its_index_is_built(
+        self, result: AllSearchResult, wiki: str
+    ) -> None:
+        assert wiki_count(result) == wiki
 
 
 class TestPresses:
@@ -202,6 +253,140 @@ class TestPresses:
         assert panel.last_pressed is None
 
 
+class TestTheWiki:
+    @pytest.fixture
+    def wiki_panel(self, panel: AllSearchPanel, search: MagicMock) -> AllSearchPanel:
+        search.search.return_value = GYRO
+        search.wiki_state.return_value = WikiState.READY
+        return panel
+
+    def test_a_wiki_row_marks_itself_then_opens_its_page(
+        self, wiki_panel: AllSearchPanel, callbacks: dict[str, MagicMock], loguru_sink: list[str]
+    ) -> None:
+        order = MagicMock()
+        order.attach_mock(callbacks["on_row_released"], "released")
+        order.attach_mock(callbacks["on_wiki"], "wiki")
+        wiki_panel.show("gyro")
+        row = wiki_panel.rows()[1]
+        row.dispatch("on_release")
+        assert order.mock_calls == [("released", (row,), {}), ("wiki", (GYRO_PAGE, None), {})]
+        assert log_markers.ALL_SEARCH_WIKI_OPENED.format(title="Gyro Gearloose") in loguru_sink
+        callbacks["on_hand_off"].assert_not_called()
+
+    def test_more_wiki_pages_opens_the_wiki_searching_the_text(
+        self, wiki_panel: AllSearchPanel, callbacks: dict[str, MagicMock], loguru_sink: list[str]
+    ) -> None:
+        wiki_panel.show("gyro")
+        wiki_panel.rows()[-1].dispatch("on_release")
+        callbacks["on_wiki"].assert_called_once_with(None, "gyro")
+        assert log_markers.ALL_SEARCH_WIKI_SEARCHED.format(text="gyro") in loguru_sink
+        callbacks["on_hand_off"].assert_not_called()
+
+    @pytest.mark.parametrize("state", [WikiState.BUILDING, WikiState.FAILED])
+    def test_a_note_is_listed_but_the_keys_pass_it(
+        self, panel: AllSearchPanel, search: MagicMock, layout: BoxLayout, state: WikiState
+    ) -> None:
+        search.search.return_value = AllSearchResult(
+            "gyro",
+            (
+                Section(SectionKind.TITLES, (HELMET,), 1),
+                Section(SectionKind.WIKI, (WikiNoteRow(state),), 0),
+            ),
+            state,
+        )
+        with patch.object(panel, "warm_wiki"):
+            panel.show("gyro")
+        assert [line for _, line in _lines(layout)][-2:] == [
+            "Wiki",
+            search_all_panel.WIKI_NOTES[state],
+        ]
+        assert [row.text for row in panel.rows()] == ["The Golden Helmet"]
+
+    def test_the_index_is_built_on_a_thread_once_whatever_asks(
+        self, panel: AllSearchPanel, search: MagicMock, loguru_sink: list[str]
+    ) -> None:
+        build = MagicMock()
+        search.wiki_index_build.return_value = build
+        search.search.return_value = AllSearchResult("gyro", wiki_state=WikiState.BUILDING)
+        with patch.object(search_all_panel.threading, "Thread") as thread:
+            panel.warm_wiki()
+            panel.show("gyro")
+            panel.warm_wiki()
+        thread.assert_called_once_with(target=panel._build_wiki_index, args=(build,), daemon=True)
+        thread.return_value.start.assert_called_once_with()
+        assert loguru_sink.count(log_markers.ALL_SEARCH_WIKI_INDEX.format(state="building")) == 1
+
+    def test_no_build_is_begun_for_an_index_not_waiting_for_one(
+        self, panel: AllSearchPanel, search: MagicMock
+    ) -> None:
+        search.wiki_index_build.return_value = None  # built, failed, or no wiki
+        with patch.object(search_all_panel.threading, "Thread") as thread:
+            panel.warm_wiki()
+        thread.assert_not_called()
+
+    def test_the_build_s_end_is_brought_to_the_ui_thread(self, panel: AllSearchPanel) -> None:
+        with (
+            patch.object(search_all_panel.Clock, "schedule_once") as schedule,
+            patch.object(panel, "_wiki_index_done") as done,
+        ):
+            panel._build_wiki_index(MagicMock(return_value=WikiState.READY))
+            done.assert_not_called()
+            schedule.call_args.args[0](0)
+        done.assert_called_once_with(WikiState.READY)
+
+    def test_once_built_only_the_wiki_s_section_is_listed_again(
+        self,
+        panel: AllSearchPanel,
+        search: MagicMock,
+        layout: BoxLayout,
+        callbacks: dict[str, MagicMock],
+        loguru_sink: list[str],
+    ) -> None:
+        """The rows above stay, the one last pressed too: Go Back to All still finds it."""
+        building = AllSearchResult(
+            "gyro",
+            (
+                Section(SectionKind.TITLES, (HELMET, FLEECING), 2),
+                Section(SectionKind.WIKI, (WikiNoteRow(WikiState.BUILDING),), 0),
+            ),
+            WikiState.BUILDING,
+        )
+        search.search.return_value = building
+        with patch.object(panel, "warm_wiki"):
+            panel.show("gyro")
+        pressed = panel.rows()[1]
+        pressed.dispatch("on_release")
+        callbacks["on_listed"].reset_mock()
+
+        search.search.return_value = AllSearchResult(
+            "gyro", (*building.sections[:1], GYRO.sections[1]), WikiState.READY
+        )
+        panel._wiki_index_done(WikiState.READY)
+
+        assert panel.last_pressed is pressed
+        assert panel.rows()[1] is pressed
+        assert [line for _, line in _lines(layout)] == [
+            "Titles (2)",
+            "The Golden Helmet",
+            "The Golden Fleecing",
+            "Wiki (50+)",
+            "Gyro Gearloose",
+            "Gyro Gearloose",
+            'More wiki pages: search the wiki for "gyro"',
+        ]
+        callbacks["on_listed"].assert_not_called()
+        assert log_markers.ALL_SEARCH_WIKI_INDEX.format(state="ready") in loguru_sink
+        assert loguru_sink[-1] == log_markers.ALL_SEARCH_RESULTS.format(
+            text="gyro", titles=2, tags=0, words=0, wiki=50
+        )
+
+    def test_once_built_with_nothing_typed_nothing_is_listed(
+        self, panel: AllSearchPanel, search: MagicMock
+    ) -> None:
+        panel._wiki_index_done(WikiState.FAILED)
+        search.search.assert_not_called()
+
+
 class TestTexts:
     @pytest.mark.parametrize(
         ("section", "heading"),
@@ -209,6 +394,9 @@ class TestTexts:
             (Section(SectionKind.TITLES, (HELMET,), 1), "Titles (1)"),
             (Section(SectionKind.TAGS, (GYRO_TAG,), 6), "Tags (6)"),
             (Section(SectionKind.WORDS, (WordQueryRow("zzzz"),), 0), "Words"),
+            (Section(SectionKind.WIKI, (GYRO_WIKI,), 3), "Wiki (3)"),
+            (Section(SectionKind.WIKI, (GYRO_WIKI,), 50, at_least=True), "Wiki (50+)"),
+            (Section(SectionKind.WIKI, (WikiNoteRow(WikiState.BUILDING),), 0), "Wiki"),
         ],
     )
     def test_a_heading_counts_what_its_search_found(self, section: Section, heading: str) -> None:
@@ -223,6 +411,14 @@ class TestTexts:
             (WordQueryRow("gold NEAR mine"), 'Search Words for "gold NEAR mine"', ""),
             (MoreRow(SectionKind.TAGS, "gyro"), 'More tags: search Tags for "gyro"', ""),
             (MoreRow(SectionKind.WORDS, "gyro"), 'More words: search Words for "gyro"', ""),
+            (
+                MoreRow(SectionKind.WIKI, "gyro"),
+                'More wiki pages: search the wiki for "gyro"',
+                "",
+            ),
+            (GYRO_WIKI, "Gyro Gearloose", "Characters"),
+            (WikiNoteRow(WikiState.BUILDING), "Wiki: searching\u2026", ""),
+            (WikiNoteRow(WikiState.FAILED), "Wiki search unavailable", ""),
         ],
     )
     def test_what_a_row_says(self, row: AllSearchRow, text: str, detail: str) -> None:

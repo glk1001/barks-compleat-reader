@@ -56,6 +56,10 @@ class WikiSearch:
             self._bundle = bundle
         return self._searcher
 
+    def bundle_in_use(self) -> Path | None:
+        """Return the wiki bundle the settings name now, or None when none is set."""
+        return self._bundle_dir()
+
     def current(self) -> BundleSearcher | None:
         """Return the searcher over the bundle in use now, or None when none is set."""
         bundle = self._bundle_dir()

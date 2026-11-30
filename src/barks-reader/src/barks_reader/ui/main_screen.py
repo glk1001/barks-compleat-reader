@@ -530,6 +530,7 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
 
         self._search_screen.on_goto_title = self._nav_coord.navigate_to_search_result
         self._search_screen.on_hand_off = self._tree_view_manager.open_search_mode
+        self._search_screen.on_open_wiki = self.open_wiki_from_search
         self._search_screen.on_goto_title_with_page = self._nav_coord.navigate_to_title_with_page
         self._search_screen.on_goto_background_title_func = self._nav_coord.navigate_to_chrono_title
         self._search_screen.on_search_results_title_changed = (
@@ -1249,6 +1250,15 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         if not self._nav_coord.open_wiki_page_for_title(fanta_info.comic_book_info.title):
             # No wiki opened, so none will close: the focus saved for its close would
             # be put back by the next reader to close, as the portal's was.
+            self._nav.forget_focus_before_reader()
+
+    def open_wiki_from_search(self, page: Path | None, search_text: str | None) -> None:
+        """Open the wiki for an All search row: at its page, or searching its text.
+
+        Closed, the wiki gives the keys back to that row.
+        """
+        self._nav.save_focus_before_reader(back_to_last_result=True)
+        if not self._nav_coord.open_wiki_page(page, search_text):
             self._nav.forget_focus_before_reader()
 
     @override

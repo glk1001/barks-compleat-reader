@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from contextlib import ExitStack, contextmanager
+from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, ClassVar, cast
 from unittest.mock import MagicMock, patch
@@ -344,7 +345,9 @@ class TestAHiddenModeTakesNoPresses:
                 )
             )
         )
-        with _bare_screen(ids, patch.object(SearchScreen, "_refresh_tag_scope")) as screen:
+        with _bare_screen(
+            ids, patch.object(SearchScreen, "_refresh_tag_scope"), _all_panel=MagicMock()
+        ) as screen:
             screen.set_mode(mode)
         assert [content.shown for content in contents] == shown
 
@@ -1719,6 +1722,32 @@ class TestAllMode:
         assert screen._focus.area == FocusArea.RESULTS
         assert screen._focus.result_index == 1
         assert screen._focus.row_part == RowPart.TITLE
+
+
+class TestAllWiki:
+    """All's wiki section: its index built when All is first shown, its rows opening the wiki."""
+
+    @pytest.fixture
+    def screen(self) -> Iterator[SearchScreen]:
+        with _bare_screen(_active_mode=SearchScreenMode.ALL, _all_panel=MagicMock()) as bare:
+            bare.on_open_wiki = MagicMock()
+            yield bare
+
+    def test_showing_all_starts_the_wiki_index(self, screen: SearchScreen) -> None:
+        with patch.object(screen, "_rotate_background"):
+            screen.set_mode(SearchScreenMode.TITLE)
+            screen._all_panel.warm_wiki.assert_not_called()
+            screen.set_mode(SearchScreenMode.ALL)
+        screen._all_panel.warm_wiki.assert_called_once_with()
+
+    @pytest.mark.parametrize(
+        ("page", "text"), [(Path("/wiki/gyro.md"), None), (None, "gyro")], ids=["page", "search"]
+    )
+    def test_a_wiki_row_opens_the_wiki(
+        self, screen: SearchScreen, page: Path | None, text: str | None
+    ) -> None:
+        screen._open_wiki(page, text)
+        screen.on_open_wiki.assert_called_once_with(page, text)
 
 
 class TestHandOff:

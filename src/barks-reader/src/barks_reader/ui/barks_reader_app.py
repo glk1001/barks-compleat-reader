@@ -369,7 +369,9 @@ class BarksReaderApp(App):
             self.reader_settings.sys_file_paths.get_statistics_dir()
         )
         history_screen = HistoryScreen()
-        search_screen = SearchScreen(self.reader_settings, self.font_manager)
+        search_screen = SearchScreen(
+            self.reader_settings, self.font_manager, wiki_search=self._wiki_search
+        )
 
         # One shared window-mode engine + geometry store, injected into both the
         # main screen and the comic reader so the saved windowed geometry lives in

@@ -375,7 +375,7 @@ class TestReaderScreenManager:
         assert mock_sm.current == WIKI_READER_SCREEN
 
         open_wiki_mock = cast("MagicMock", mock_reader_screens.wiki_reader_screen.open_wiki)
-        open_wiki_mock.assert_called_with(bundle, None)
+        open_wiki_mock.assert_called_with(bundle, None, search_text=None)
 
     def test_switch_to_wiki_reader_with_page(
         self,
@@ -392,7 +392,20 @@ class TestReaderScreenManager:
         assert mock_sm.current == WIKI_READER_SCREEN
 
         open_wiki_mock = cast("MagicMock", mock_reader_screens.wiki_reader_screen.open_wiki)
-        open_wiki_mock.assert_called_with(bundle, page)
+        open_wiki_mock.assert_called_with(bundle, page, search_text=None)
+
+    def test_switch_to_wiki_reader_searching(
+        self,
+        reader_screen_manager: ReaderScreenManager,
+        mock_reader_screens: ReaderScreens,
+    ) -> None:
+        reader_screen_manager.add_screens(mock_reader_screens)
+
+        bundle = Path("/test-bundle")
+        reader_screen_manager._switch_to_wiki_reader(bundle, None, search_text="gyro")
+
+        open_wiki_mock = cast("MagicMock", mock_reader_screens.wiki_reader_screen.open_wiki)
+        open_wiki_mock.assert_called_with(bundle, None, search_text="gyro")
 
     def test_each_close_names_where_the_main_screen_came_back_from(
         self,

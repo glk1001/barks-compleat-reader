@@ -13,6 +13,7 @@ select the title in the main tree and set the bottom title view.
 
 from __future__ import annotations
 
+from functools import partial
 from typing import TYPE_CHECKING, Any
 
 from kivy.clock import Clock
@@ -165,7 +166,9 @@ class WikiReaderScreen(ReaderScreen):
         """
         return None if self._viewer is None else self._viewer.bar_drag_region
 
-    def open_wiki(self, bundle: Path, page: Path | None = None) -> None:
+    def open_wiki(
+        self, bundle: Path, page: Path | None = None, *, search_text: str | None = None
+    ) -> None:
         """Show the wiki, building the viewer on first open (or on a bundle change).
 
         Lazy so an unconfigured or missing bundle costs the app nothing at
@@ -174,6 +177,8 @@ class WikiReaderScreen(ReaderScreen):
         Args:
             bundle: The wiki OKF bundle directory.
             page: A bundle page to land on; None keeps/restores the current page.
+            search_text: Text for the search box to take, with the keyboard, as if
+                typed (the All search's "more wiki pages").
 
         """
         if self._viewer is None or bundle != self._bundle:
@@ -198,7 +203,15 @@ class WikiReaderScreen(ReaderScreen):
         # it was still going when a query had been typed. A frame on, so the landing
         # page draws first; the viewer builds it once, so a re-open costs nothing.
         Clock.schedule_once(self._warm_search)
+        if search_text is not None:
+            # A frame on too: the box takes the keyboard once the screen is up.
+            Clock.schedule_once(partial(self._search_for, search_text))
         logger.info(f'Wiki reader opened (page = "{page}").')
+
+    def _search_for(self, text: str, *_args: object) -> None:
+        """Put `text` in the viewer's search box, with the keyboard (see open_wiki)."""
+        if self._viewer is not None:
+            self._viewer.search_for(text)
 
     def _warm_search(self, *_args: object) -> None:
         """Start the viewer's search index (see open_wiki); built once per viewer."""

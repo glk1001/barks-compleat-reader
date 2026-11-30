@@ -16,16 +16,28 @@ from typing import TYPE_CHECKING
 
 import pytest
 from barks_fantagraphics.barks_titles import Titles
-from barks_gui import expected, harness, memory, nodes, taps
+from barks_fantagraphics.search_query import has_query_syntax
+from barks_gui import expected, harness, memory, nodes, search, taps
 from barks_gui.logs import last_field
 from barks_reader.core import log_markers as markers
+from barks_reader.core.all_search import (
+    MAX_TAGS,
+    MAX_TITLES,
+    MAX_WIKI,
+    MAX_WORDS,
+    WIKI_BUILD_DELAY_ENV_VAR,
+)
 from barks_reader.core.log_markers import pattern
+from barks_reader.core.nav_focus import logged_text
+from barks_reader.core.wiki_integration import story_pages_of, wiki_page_display_title
 from okf_reader.core import log_markers as wiki
 from okf_reader.core.bundle import BundleDir, ConceptNode, list_children
+from okf_reader.core.search import BundleSearcher
 
 if TYPE_CHECKING:
     from barks_gui.harness import AppBoot
     from gui_driver import Driver
+    from okf_reader.core.search import SearchHit
 
 WIKI_ACTIVE = markers.WIKI_READER_ACTIVE
 WIKI_ENTERED = pattern(markers.SCREEN_ENTERED, name="wiki_reader")  # the transition has finished
@@ -404,3 +416,111 @@ def test_a_long_tables_rows_are_built_only_near_the_view(wiki_boot: AppBoot) -> 
     assert added < LONG_TABLE_WIDGET_LIMIT, (
         f"the bibliography page added {added} widgets (limit {LONG_TABLE_WIDGET_LIMIT})"
     )
+
+
+ALL_WIKI_QUERY = "gyro"
+ALL_WIKI_READY = pattern(markers.ALL_SEARCH_WIKI_INDEX, state="ready")
+ALL_WIKI_BUILDING = pattern(markers.ALL_SEARCH_WIKI_INDEX, state="building")
+# Long enough to type the query while the All search's wiki index waits to be built.
+ALL_WIKI_DELAY_SECS = "6"
+
+
+def _capped(found: int, cap: int) -> int:
+    """Return how many rows a section of `found` things shows: `cap`, then its "more" row."""
+    return min(found, cap) + (found > cap)
+
+
+def _all_rows_above_the_wiki(text: str) -> int:
+    """Return how many rows the All list has above its wiki section's first, for `text`."""
+    words = len(expected.words_matching(text))
+    query_row = has_query_syntax(text) or not words
+    return (
+        _capped(expected.title_search_count(text), MAX_TITLES)
+        + _capped(len(expected.tags_matching(text)), MAX_TAGS)
+        + query_row
+        + _capped(words, MAX_WORDS)
+    )
+
+
+def _all_wiki_pages(bundle: Path, text: str) -> list[SearchHit]:
+    """Return the pages All's wiki section lists for `text`: less the stories Titles shows."""
+    shown = [Titles[name] for name in expected.title_search_titles(text)[:MAX_TITLES]]
+    covered = story_pages_of(bundle, shown)
+    return [hit for hit in BundleSearcher(bundle).search(text) if hit.path not in covered]
+
+
+def _all_wiki_ready(app_boot: AppBoot, text: str) -> tuple[Driver, list[SearchHit]]:
+    """Boot on All, wait for its wiki index, type `text`, and check the wiki's count."""
+    pages = _all_wiki_pages(_wiki_bundle(app_boot), text)
+    assert len(pages) > MAX_WIKI, f"only {len(pages)} wiki pages for {text!r}"
+    d = app_boot(nodes.ALL_SEARCH)
+    d.wait_for(ALL_WIKI_READY, SEARCH_INDEX_TIMEOUT)  # All is shown at boot: its build began
+    search.type_query(d, text)
+    assert last_field(d, markers.ALL_SEARCH_RESULTS, "wiki", text=text) == str(len(pages))
+    d.key_then_wait(d.FOCUS_MOVED, "Return")  # the first row
+    d.move_focus(*["Down"] * _all_rows_above_the_wiki(text))
+    return d, pages
+
+
+def _row_focused(text: str) -> str:
+    """Return the line the keys landing on the All row that says `text` log (cut as logged)."""
+    return pattern(markers.NAV_FOCUS, widget=f'_SearchResultButton "{logged_text(text)}"')
+
+
+def test_a_wiki_page_is_opened_from_all_and_closing_returns_to_its_row(
+    wiki_boot: AppBoot,
+) -> None:
+    """The first wiki row opens its page; Back at the root comes back to that row."""
+    d, pages = _all_wiki_ready(wiki_boot, ALL_WIKI_QUERY)
+    page = pages[0]
+    title = wiki_page_display_title(page.title, page.path)
+    with (
+        d.expect(pattern(markers.ALL_SEARCH_WIKI_OPENED, title=title)),
+        d.expect(WIKI_ACTIVE, 30),
+        d.expect(pattern(wiki.PAGE_SHOWN, page=re.compile(rf".*{re.escape(page.path.name)}")), 30),
+        d.expect(WIKI_ENTERED, 30),
+    ):
+        d.key("Return")
+    with (
+        d.expect(pattern(markers.SEARCH_ENTERED_NAV_AT_LAST_RESULT)),
+        d.expect(_row_focused(title)),
+    ):
+        _leave_by_back_at_root(d)
+    assert d.current_node() == "All"
+
+
+def test_more_wiki_pages_opens_the_wiki_with_the_text_searched(wiki_boot: AppBoot) -> None:
+    """The wiki opens where it was, its box searching the text; left, the row has the keys."""
+    d, _ = _all_wiki_ready(wiki_boot, ALL_WIKI_QUERY)
+    d.move_focus(*["Down"] * MAX_WIKI)  # past the pages shown, to "more wiki pages"
+    more = f'More wiki pages: search the wiki for "{ALL_WIKI_QUERY}"'
+    with (
+        d.expect(pattern(markers.ALL_SEARCH_WIKI_SEARCHED, text=ALL_WIKI_QUERY)),
+        d.expect(WIKI_ACTIVE, 30),
+        d.expect(SEARCH_FOCUSED, 30),
+        d.expect(pattern(wiki.SEARCH_RESULTS, text=ALL_WIKI_QUERY), SEARCH_INDEX_TIMEOUT),
+    ):
+        d.key("Return")
+    found = int(last_field(d, wiki.SEARCH_RESULTS, "count", text=ALL_WIKI_QUERY))
+    assert found == len(BundleSearcher(_wiki_bundle(wiki_boot)).search(ALL_WIKI_QUERY))
+
+    d.key_then_wait(SEARCH_CLEARED, "Escape")  # Escape unwinds the search first
+    with d.expect(_row_focused(more)):
+        _leave_by_back_at_root(d)
+
+
+def test_all_shows_the_wiki_as_searching_until_its_index_is_built(
+    wiki_boot: AppBoot, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Typed before the index is built, the wiki is a note; built, the text is listed again."""
+    monkeypatch.setenv(WIKI_BUILD_DELAY_ENV_VAR, ALL_WIKI_DELAY_SECS)
+    pages = _all_wiki_pages(_wiki_bundle(wiki_boot), ALL_WIKI_QUERY)
+    d = wiki_boot(nodes.ALL_SEARCH)
+    d.wait_for(ALL_WIKI_BUILDING)
+    search.type_query(d, ALL_WIKI_QUERY)
+    assert not d.match_count(ALL_WIKI_READY), f"typed too slowly for a {ALL_WIKI_DELAY_SECS} s wait"
+    assert last_field(d, markers.ALL_SEARCH_RESULTS, "wiki", text=ALL_WIKI_QUERY) == "building"
+
+    listed = pattern(markers.ALL_SEARCH_RESULTS, text=ALL_WIKI_QUERY, wiki=len(pages))
+    with d.expect(listed, SEARCH_INDEX_TIMEOUT + int(ALL_WIKI_DELAY_SECS)):
+        d.wait_for(ALL_WIKI_READY, SEARCH_INDEX_TIMEOUT + int(ALL_WIKI_DELAY_SECS))
