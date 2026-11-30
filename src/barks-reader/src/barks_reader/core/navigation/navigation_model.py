@@ -328,10 +328,11 @@ class NavigationModel:
     ) -> type[Destination] | None:
         """Return the kind of child a parent goes straight to when the user opens it.
 
-        Search opens on the search last used, and on its title search, the one most
-        used, before any is: its own view is only a backdrop, and the other searches
-        are a key or two down from it. The Speech Bubble Index opens on Words, the
-        index its own view already shows.
+        Search opens on the search last used, and on All before any is: All asks
+        every search at once and sends the user on to the one that found it
+        (docs/plans/search-everything.md); Search's own view is only a backdrop, and
+        the other searches are a key or two down. The Speech Bubble Index opens on
+        Words, the index its own view already shows.
 
         Args:
             parent: The node being opened.
@@ -339,7 +340,7 @@ class NavigationModel:
 
         """
         if isinstance(parent, SearchDestination):
-            return last_search if last_search in _SEARCH_KINDS else TitleSearchDestination
+            return last_search if last_search in _SEARCH_KINDS else AllSearchDestination
         if isinstance(parent, SpeechIndexDestination):
             return SpeechWordsDestination
         return None

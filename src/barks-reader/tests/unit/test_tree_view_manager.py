@@ -625,7 +625,7 @@ class TestTreeViewManager:
         mock_pin.assert_not_called()
         tree_view_manager_deps["renderer"].render.assert_not_called()
 
-    def test_opening_search_selects_and_shows_its_title_search(
+    def test_opening_search_selects_and_shows_the_all_search(
         self,
         tree_view_manager: TreeViewManager,
         screen_mocks: dict[str, MagicMock],
@@ -635,29 +635,29 @@ class TestTreeViewManager:
         children = []
         for name, destination in (
             ("Tags", TagSearchDestination()),
-            ("Titles", TitleSearchDestination()),
+            ("All", AllSearchDestination()),
         ):
             child = MagicMock(spec=ButtonTreeViewNode)
             child.destination = destination
             child.get_name.return_value = name
             children.append(child)
-        tags, titles = children
+        tags, all_search = children
         node = MagicMock(spec=ButtonTreeViewNode)
         node.populate_callback = None
         node.destination = SearchDestination()
         node.get_name.return_value = "Search"
-        node.nodes = [tags, titles]  # found by its destination, not its place
+        node.nodes = [tags, all_search]  # found by its destination, not its place
         node.parent_node = MagicMock()
         node.parent_node.nodes = [node]
 
         with patch.object(tree_view_manager._scroll_pinner, "pin_while_populating"):
             tree_view_manager.on_node_expanded(MagicMock(), node)
 
-        screen_mocks["tree_view"].select_node.assert_called_once_with(titles)
+        screen_mocks["tree_view"].select_node.assert_called_once_with(all_search)
         tree_view_manager_deps["renderer"].render.assert_called_once_with(
-            TitleSearchDestination(), preserve_top_view=False, preserve_fun_view=False
+            AllSearchDestination(), preserve_top_view=False, preserve_fun_view=False
         )
-        assert log_markers.NODE_OPENED_ON_CHILD.format(name="Search", child="Titles") in loguru_sink
+        assert log_markers.NODE_OPENED_ON_CHILD.format(name="Search", child="All") in loguru_sink
 
     def test_setup_and_select_search_keeps_search_selected(
         self,
@@ -1472,11 +1472,11 @@ class TestWhatOnlyTheGuiTestsRan:
         node.destination = destination
         tree_view_manager.set_view_state_for_node(node)
 
-    def test_search_opens_on_titles_before_any_search_is_used(
+    def test_search_opens_on_all_before_any_search_is_used(
         self, tree_view_manager: TreeViewManager
     ) -> None:
         search = self._search_node()
-        assert tree_view_manager._child_to_open_on(search) is search.nodes[1]
+        assert tree_view_manager._child_to_open_on(search) is search.nodes[0]
 
     def test_search_opens_on_the_search_last_shown(
         self, tree_view_manager: TreeViewManager

@@ -342,8 +342,8 @@ def test_a_tag_kind_year_range_destination_is_a_mistake(model: NavigationModel) 
 # --- child_to_open_on ---------------------------------------------------
 
 
-def test_search_opens_on_its_title_search(model: NavigationModel) -> None:
-    assert model.child_to_open_on(SearchDestination()) is TitleSearchDestination
+def test_search_opens_on_all_before_any_search_is_used(model: NavigationModel) -> None:
+    assert model.child_to_open_on(SearchDestination()) is AllSearchDestination
 
 
 @pytest.mark.parametrize(
@@ -356,8 +356,8 @@ def test_search_opens_on_the_search_last_used(
     assert model.child_to_open_on(SearchDestination(), last_search) is last_search
 
 
-def test_a_last_search_that_is_no_search_opens_search_on_titles(model: NavigationModel) -> None:
-    assert model.child_to_open_on(SearchDestination(), ReadingDestination) is TitleSearchDestination
+def test_a_last_search_that_is_no_search_opens_search_on_all(model: NavigationModel) -> None:
+    assert model.child_to_open_on(SearchDestination(), ReadingDestination) is AllSearchDestination
 
 
 def test_the_last_search_does_not_reach_other_nodes(model: NavigationModel) -> None:

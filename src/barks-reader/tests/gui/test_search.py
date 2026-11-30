@@ -291,17 +291,32 @@ def test_two_words_are_combined_by_keyboard(boot: AppBoot) -> None:
 
 NO_MATCH_QUERY = "zzzz"
 CLEAR_QUERY = "vac"
+ALL_QUERY = "gyro"
 
 
-def test_opening_search_lands_in_the_title_search_box(boot: AppBoot) -> None:
-    """Return on Search opens it on Titles, the search most used, ready to type.
+def test_opening_search_lands_in_the_all_search_box(boot: AppBoot) -> None:
+    """Return on Search opens it on All, before any search is used, ready to type.
 
-    As Return on Titles itself does. Only opening it jumps: moving onto Search
+    As Return on All itself does. Only opening it jumps: moving onto Search
     leaves it selected.
     """
     d = boot(nodes.READING)
     d.key_then_wait(pattern(markers.NEW_SELECTED_NODE, name="Search"), "Up")
     assert d.current_node() == "Search"
+    with (
+        d.expect(pattern(markers.NODE_OPENED_ON_CHILD, name="Search", child="All")),
+        d.expect(pattern(markers.SEARCH_MODE_SET, mode="All")),
+    ):
+        d.key_then_wait(pattern(markers.SEARCH_BOX_FOCUS, mode="All", state="focused"), "Return")
+    assert d.current_node() == "All"
+    search.type_into_box(d, ALL_QUERY)
+
+
+def test_once_titles_is_used_opening_search_lands_in_its_box(boot: AppBoot) -> None:
+    """All is only where Search opens before a search is used: after Titles, Titles."""
+    d = boot(nodes.TITLE_SEARCH)
+    with d.expect(pattern(markers.NEW_SELECTED_NODE, name="Search")):  # Left: its parent, shut
+        d.key_then_wait(pattern(markers.NODE_COLLAPSED, name="Search"), "Left")
     with (
         d.expect(pattern(markers.NODE_OPENED_ON_CHILD, name="Search", child="Titles")),
         d.expect(pattern(markers.SEARCH_MODE_SET, mode="Title")),
@@ -324,7 +339,6 @@ def test_the_all_node_opens_with_its_box_ready_to_type(boot: AppBoot) -> None:
     assert d.current_node() == "All"
 
 
-ALL_QUERY = "gyro"
 # Matches no title, tag or word: an All list of nothing but the query to run in Words.
 ALL_NO_MATCH_QUERY = "qxzq"  # cspell:disable-line
 

@@ -826,19 +826,32 @@ hides it, so it leaves no gap and the keys' walk along the bar skips it, and log
 `log_markers.SEARCH_BUTTON_ON_BAR` for the GUI driver; `on_action_bar_search` →
 `TreeViewManager.open_search`, which closes the tree, reports a jump to the history so
 Go Back returns to the node it was pressed on, and opens the Search node on the search
-last used, with the keys in its box), Change Pics (new random images + `renderer.refresh()`),
+last used, All before any, with the keys in its box), Change Pics (new random images + `renderer.refresh()`),
 Menu (a dropdown of four: Settings, How To, Update Data — the data-pack check
 of §2.2 step 12, run on demand — and About), and Quit (fenced off by a separator so an
 overshoot can't hit it).
 
 ### 7.4 The specialized screens
 
-- **Search** (`ui/search_screen.py`) — three mode panels (Title/Tag/Word)
+- **Search** (`ui/search_screen.py`) — four mode panels (All/Title/Tag/Word)
   swapped by opacity; all queries go through `barks_fantagraphics.comic_search.ComicSearch`
   over the reader's index dir. Selecting a result invokes injected
   `on_goto_title` / `on_goto_title_with_page` callbacks that route back into
-  navigation. The word and tag pipelines (plan and decisions:
-  `docs/plans/advanced-search.md`), all Kivy-free below the screen:
+  navigation.
+  - *All*, what Search opens on, is a router and not a fourth search
+    (`docs/plans/search-everything.md`): `core/all_search.AllSearch` asks the title, tag
+    and word searches what they find for one text, a few of each in sections of their own,
+    and the wiki through the session's one index (`core/wiki_search.WikiSearch`, which the
+    Wiki Reader's viewer shares, built on a worker thread when All is first shown).
+    `ui/search_all_panel.AllSearchPanel` lists them, and the screen's results walk takes
+    its rows. A story row opens the story; a tag, word, query or "more" row is a `HandOff`:
+    the tree shows that search's node (`TreeViewManager.open_search_mode`, a jump, so Go
+    Back is All as left), then `set_mode` fills its box and picks or runs the text. A wiki
+    row opens the Wiki Reader (`NavigationCoordinator.open_wiki_page`), whose close gives
+    the keys back to the row.
+
+  The word and tag pipelines (plan and decisions: `docs/plans/advanced-search.md`), all
+  Kivy-free below the screen:
   - *Typing* lists matches: `TermLexicon.matching` (`search_terms.py`; exact, prefix,
     then substring from three letters, capped at 300) for words,
     `BarksTitleSearch.get_tags_matching` for tags.

@@ -44,6 +44,15 @@ Found along the way, not yet done:
       postings, once, and filters by that set: `duck money` 66ms, `gold mine` 32ms, a
       four-part query ~130-180ms (the rest is reading the bubbles found). Guarded by
       `tests/benchmarks/test_find_bubbles_benchmark.py` (50ms budget; ~21ms now).
+- [x] **One box that searches everything** — the All search, first under Search and what it
+      opens on, lists what Titles, Tags, Words and the wiki find for one text and hands the
+      user on to the one that found it (`docs/plans/search-everything.md`, 2026-11-30).
+- [ ] **All in the other GUI suites** — a tap test for its rows (`test_taps.py`), an All
+      round trip in the leak tests (`-k leave_no`), and the search tests under
+      `scripts/run_gui_matrix.sh` (themes, the docked virtual keyboard over the box).
+- [ ] **All in the how-to** — `docs/how-to-use.md` does not name the All search yet; editing
+      it stales the app's how-to pages, which must be regenerated, recorded and copied to
+      the overnight machines in the same piece of work.
 
 ## Wiki reader (OKF integration)
 
