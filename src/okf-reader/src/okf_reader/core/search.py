@@ -17,6 +17,7 @@ fatal.
 from __future__ import annotations
 
 import re
+import threading
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
@@ -374,7 +375,9 @@ class BundleSearcher:
 
     The index is built on the first `search` call (a whole-bundle walk) and
     reused thereafter, so constructing one is cheap — the viewer can make it up
-    front and pay the cost only if the user actually searches.
+    front and pay the cost only if the user actually searches. One searcher may be
+    shared by several hosts, each warming it from its own thread: the build is
+    done once, and a second caller waits for the first's.
     """
 
     def __init__(
@@ -390,6 +393,7 @@ class BundleSearcher:
         self._include_text = include_text
         self._limit = limit
         self._index: SearchIndex | None = None
+        self._build_lock = threading.Lock()
 
     @property
     def is_ready(self) -> bool:
@@ -400,14 +404,18 @@ class BundleSearcher:
         """Build and cache the index now, if not already built.
 
         Whole-bundle I/O; intended to be called from a worker thread so the first
-        `search` returns without a UI-blocking build. Idempotent.
+        `search` returns without a UI-blocking build. Idempotent, and safe from
+        several threads at once: a call made while another builds waits for it.
         """
-        if self._index is None:
-            self._index = build_search_index(
-                self._bundle,
-                include_headings=self._include_headings,
-                include_text=self._include_text,
-            )
+        if self._index is not None:
+            return
+        with self._build_lock:
+            if self._index is None:
+                self._index = build_search_index(
+                    self._bundle,
+                    include_headings=self._include_headings,
+                    include_text=self._include_text,
+                )
 
     def search(self, query: str) -> list[SearchHit]:
         """Return the bundle pages matching ``query`` (building the index once)."""

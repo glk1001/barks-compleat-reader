@@ -7,6 +7,7 @@ heading > text, AND semantics, phrases, empty query, limit), and the snippets.
 
 from __future__ import annotations
 
+import threading
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
@@ -23,6 +24,8 @@ from okf_reader.core.search import (
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from okf_reader.core.search import SearchIndex
 
 
 def _page(frontmatter_title: str, body: str = "") -> str:
@@ -374,6 +377,36 @@ class TestBundleSearcher:
             assert [h.title for h in searcher.search("guess")] == ["You Can't Guess!"]
 
         build.assert_called_once()
+
+    def test_two_threads_warming_at_once_build_one_index(self, tmp_path: Path) -> None:
+        """A shared searcher: the second warm waits for the first's build, then uses it."""
+        searcher = BundleSearcher(_make_bundle(tmp_path))
+        building = threading.Event()
+        release = threading.Event()
+
+        def slow_build(
+            bundle: Path, *, include_headings: bool = True, include_text: bool = True
+        ) -> SearchIndex:
+            building.set()
+            assert release.wait(timeout=10), "the test never released the build"
+            return build_search_index(
+                bundle, include_headings=include_headings, include_text=include_text
+            )
+
+        with patch.object(search, "build_search_index", side_effect=slow_build) as build:
+            first = threading.Thread(target=searcher.warm)
+            first.start()
+            assert building.wait(timeout=10)
+            second = threading.Thread(target=searcher.warm)
+            second.start()
+            second.join(timeout=0.2)
+            assert second.is_alive(), "the second warm waits for the build under way"
+            release.set()
+            first.join(timeout=10)
+            second.join(timeout=10)
+
+        build.assert_called_once()
+        assert [h.title for h in searcher.search("guess")] == ["You Can't Guess!"]
 
     def test_search_marks_ready(self, tmp_path: Path) -> None:
         """A non-blank search builds the index and leaves the searcher ready."""

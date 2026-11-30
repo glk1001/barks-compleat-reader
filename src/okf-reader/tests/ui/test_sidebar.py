@@ -50,6 +50,18 @@ class TestSearchFocus:
             viewer.focus_search()
         focused.assert_called_once()
 
+    def test_search_for_puts_the_text_in_the_field_with_the_keyboard(
+        self, viewer: OKFViewer
+    ) -> None:
+        """A host's text is searched as if typed: the field has it, and the focus."""
+        with (
+            patch.object(viewer_module.trace, "search_focused") as focused,
+            patch.object(sidebar.threading, "Thread"),  # no index build here
+        ):
+            viewer.search_for("grotto")
+        assert viewer.search_field.text == "grotto"
+        focused.assert_called_once()
+
 
 class TestSearchIndexFailure:
     def test_a_failed_build_shows_the_error_note(self, viewer: OKFViewer) -> None:

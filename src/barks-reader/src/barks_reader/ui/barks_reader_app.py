@@ -47,6 +47,7 @@ from barks_reader.core.reader_utils import COMIC_PAGE_ASPECT_RATIO
 from barks_reader.core.screen_metrics import SCREEN_METRICS
 from barks_reader.core.settings_notifier import settings_notifier
 from barks_reader.core.wiki_integration import migrate_wiki_session
+from barks_reader.core.wiki_search import WikiSearch
 from barks_reader.core.win32_window import find_app_hwnd, guard_against_native_caption
 
 from .action_bar import ACTION_BAR_KV_FILE
@@ -139,6 +140,8 @@ class BarksReaderApp(App):
         self._comics_database = comics_db
         self.reader_settings = BuildableReaderSettings()
         self.font_manager = FontManager()
+        # One wiki index for the session, over whichever bundle the settings name.
+        self._wiki_search = WikiSearch(lambda: self.reader_settings.wiki_bundle_dir)
 
         self._reader_screen_manager = ReaderScreenManager(self.open_settings)
         self._screen_switchers = self._reader_screen_manager.screen_switchers
@@ -444,6 +447,7 @@ class BarksReaderApp(App):
             self.font_manager,
             self._main_screen.image_selector,
             profile_dir,
+            self._wiki_search,
             self._main_screen.goto_title_from_wiki,
             self._screen_switchers.close_wiki_reader,
         )

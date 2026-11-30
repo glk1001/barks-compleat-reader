@@ -60,6 +60,7 @@ if TYPE_CHECKING:
 
     from barks_reader.core.image_selector import ImageSelector
     from barks_reader.core.reader_settings import ReaderSettings
+    from barks_reader.core.wiki_search import WikiSearch
 
     from .font_manager import FontManager
 
@@ -134,6 +135,7 @@ class WikiReaderScreen(ReaderScreen):
         font_manager: FontManager,
         image_selector: ImageSelector,
         profile_dir: Path,
+        wiki_search: WikiSearch,
         on_goto_title: Callable[[Titles], None],
         on_close_screen: Callable[[], None],
         **kwargs: str,
@@ -144,6 +146,8 @@ class WikiReaderScreen(ReaderScreen):
         self._font_manager = font_manager
         self._image_selector = image_selector
         self._profile_dir = profile_dir
+        # The session's one wiki index, which the All search shares.
+        self._wiki_search = wiki_search
         self._on_goto_title = on_goto_title
         self._on_close_screen = on_close_screen
 
@@ -355,6 +359,7 @@ class WikiReaderScreen(ReaderScreen):
             ),
             theme=wiki_theme_spec(),
             state_path=wiki_session_path(self._profile_dir, bundle),
+            search_provider=self._wiki_search.searcher_for(bundle),
             on_exit=self.close,
         )
         # Only now: had the new bundle's viewer failed to build, the old one is still
@@ -383,6 +388,7 @@ def get_wiki_reader_screen(
     font_manager: FontManager,
     image_selector: ImageSelector,
     profile_dir: Path,
+    wiki_search: WikiSearch,
     on_goto_title: Callable[[Titles], None],
     on_close_screen: Callable[[], None],
 ) -> WikiReaderScreen:
@@ -392,6 +398,7 @@ def get_wiki_reader_screen(
         font_manager,
         image_selector,
         profile_dir,
+        wiki_search,
         on_goto_title,
         on_close_screen,
         name=screen_name,

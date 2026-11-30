@@ -428,6 +428,7 @@ class TestWikiSessionMigration:
             _config_info=SimpleNamespace(app_config_dir="/profile", app_data_dir="/data"),
             _set_custom_title_bar=MagicMock(),
             _main_screen=None,
+            _wiki_search=MagicMock(),
         )
         with ExitStack() as stack:
             for name in _BUILT_BEFORE_THE_WIKI:

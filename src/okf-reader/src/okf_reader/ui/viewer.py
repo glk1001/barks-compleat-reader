@@ -318,6 +318,15 @@ class OKFViewer(RelativeLayout):
         """Focus the search field: Ctrl+F from the host, or Up off the sidebar's top."""
         self._sidebar.focus_field()
 
+    def search_for(self, text: str) -> None:
+        """Search the bundle for ``text``: the field takes it, and the keyboard, as if typed.
+
+        For a host that has searched for the text elsewhere and sends the user on to
+        all the pages it finds. Results show once the index is ready.
+        """
+        self._sidebar.field.text = text
+        self.focus_search()
+
     def escape_search(self) -> bool:
         """Clear and unfocus the search field if active; report whether it consumed Escape.
 

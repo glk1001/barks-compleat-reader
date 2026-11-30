@@ -28,6 +28,7 @@ def wiki_screen() -> WikiReaderScreen:
             font_manager=MagicMock(),
             image_selector=MagicMock(),
             profile_dir=Path("/profile"),
+            wiki_search=MagicMock(),
             on_goto_title=MagicMock(),
             on_close_screen=MagicMock(),
         )
@@ -470,6 +471,25 @@ class TestWikiReaderScreenBuildViewer:
             wiki_screen._build_viewer(self.BUNDLE)
 
         assert viewer_cls.call_args.kwargs["on_exit"] == wiki_screen.close
+
+    def test_the_viewer_searches_with_the_session_s_shared_index(
+        self, wiki_screen: WikiReaderScreen
+    ) -> None:
+        """The All search warms and queries the same index, so it is built once."""
+        with (
+            patch.object(wiki_reader, "OKFViewer") as viewer_cls,
+            patch.object(wiki_reader, "wiki_top_bar_spec"),
+            patch.object(wiki_reader, "wiki_session_path"),
+            patch.object(wiki_reader, "BarksPanelsImageProvider"),
+            patch.object(wiki_reader, "BarksTableRewriter"),
+            patch.object(wiki_screen, "add_widget"),
+        ):
+            wiki_screen._build_viewer(self.BUNDLE)
+
+        shared = wiki_screen._wiki_search
+        assert isinstance(shared, MagicMock)
+        shared.searcher_for.assert_called_once_with(self.BUNDLE)
+        assert viewer_cls.call_args.kwargs["search_provider"] is shared.searcher_for.return_value
 
     @pytest.mark.parametrize(
         ("layout", "contrast"), [(MainLayoutMode.SPREAD, True), (MainLayoutMode.SINGLE, False)]
