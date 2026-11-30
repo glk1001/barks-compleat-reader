@@ -35,6 +35,7 @@ from barks_fantagraphics.fanta_comics_info import (
 )
 from barks_reader.core.comic_book_page_info import PageInfo
 from barks_reader.core.navigation.destinations import (
+    AllSearchDestination,
     AllSeriesDestination,
     AppendixDestination,
     ArticleDestination,
@@ -123,6 +124,7 @@ NO_PAYLOAD_DESTINATION_TYPES: tuple[type[Destination], ...] = (
     AllSeriesDestination,
     CategoriesDestination,
     SearchDestination,
+    AllSearchDestination,
     TitleSearchDestination,
     TagSearchDestination,
     WordSearchDestination,

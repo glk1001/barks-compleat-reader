@@ -92,6 +92,11 @@ class SearchDestination(Destination):
 
 
 @dataclass(frozen=True, slots=True)
+class AllSearchDestination(Destination):
+    """The 'All' child of Search: one box over the titles, tags, words and wiki."""
+
+
+@dataclass(frozen=True, slots=True)
 class TitleSearchDestination(Destination):
     """The 'Title Search' child of Search."""
 

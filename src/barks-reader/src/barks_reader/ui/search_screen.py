@@ -172,6 +172,12 @@ class SearchScreen(FloatLayout):
 
     # Per-mode widget ID mapping: mode -> (input, clear_button, scroll_view, results_layout)
     _MODE_WIDGETS: ClassVar[dict[SearchScreenMode, tuple[str, str, str, str]]] = {
+        SearchScreenMode.ALL: (
+            "all_search_input",
+            "all_clear_button",
+            "all_results_scroll",
+            "all_results_layout",
+        ),
         SearchScreenMode.TITLE: (
             "title_search_input",
             "title_clear_button",
@@ -194,6 +200,7 @@ class SearchScreen(FloatLayout):
 
     # Each mode's content: its box and its lists, of which one mode's is shown.
     _MODE_CONTENT: ClassVar[dict[SearchScreenMode, str]] = {
+        SearchScreenMode.ALL: "all_search_content",
         SearchScreenMode.TITLE: "title_search_content",
         SearchScreenMode.TAG: "tag_search_content",
         SearchScreenMode.WORD: "word_search_content",
@@ -356,10 +363,10 @@ class SearchScreen(FloatLayout):
         return bool(super().on_touch_down(touch))
 
     def set_mode(self, mode: str) -> None:
-        """Switch to the given search mode: 'Title', 'Tag', or 'Word'.
+        """Switch to the given search mode: 'All', 'Title', 'Tag', or 'Word'.
 
         Raises:
-            ValueError: `mode` is none of the three.
+            ValueError: `mode` is none of the four.
 
         """
         self._active_mode = SearchScreenMode(mode)
@@ -500,6 +507,14 @@ class SearchScreen(FloatLayout):
         self._cancel_image_change_event()
         self.ids.title_search_input.text = ""
         self.ids.title_search_input.focus = True
+
+    # --- All Search ---
+
+    def on_all_clear(self) -> None:
+        """Empty the All box, and give it the keyboard."""
+        logger.debug(log_markers.SEARCH_CLEARED.format(mode="all"))
+        self.ids.all_search_input.text = ""
+        self.ids.all_search_input.focus = True
 
     # --- Tag Search ---
 

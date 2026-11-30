@@ -320,17 +320,23 @@ class TestAHiddenModeTakesNoPresses:
     @pytest.mark.parametrize(
         ("mode", "shown"),
         [
-            ("Title", [True, False, False]),
-            ("Tag", [False, True, False]),
-            ("Word", [False, False, True]),
+            ("All", [True, False, False, False]),
+            ("Title", [False, True, False, False]),
+            ("Tag", [False, False, True, False]),
+            ("Word", [False, False, False, True]),
         ],
     )
     def test_set_mode_shows_only_its_own_content(self, mode: str, shown: list[bool]) -> None:
-        contents = [SearchModeContent(shown=False) for _ in range(3)]
+        contents = [SearchModeContent(shown=False) for _ in range(4)]
         ids = _Ids(
             dict(
                 zip(
-                    ("title_search_content", "tag_search_content", "word_search_content"),
+                    (
+                        "all_search_content",
+                        "title_search_content",
+                        "tag_search_content",
+                        "word_search_content",
+                    ),
                     contents,
                     strict=True,
                 )
@@ -340,15 +346,15 @@ class TestAHiddenModeTakesNoPresses:
             screen.set_mode(mode)
         assert [content.shown for content in contents] == shown
 
-    def test_a_mode_that_is_none_of_the_three_is_refused(self, loguru_sink: list[str]) -> None:
-        """Not taken silently: it hid all three, and the next key raised far from the cause."""
+    def test_a_mode_that_is_none_of_the_four_is_refused(self, loguru_sink: list[str]) -> None:
+        """Not taken silently: it hid them all, and the next key raised far from the cause."""
         with _bare_screen() as screen, pytest.raises(ValueError, match="Words"):
             screen.set_mode("Words")
         assert screen._active_mode == "Title"
         assert log_markers.SEARCH_MODE_SET.format(mode="Words") not in loguru_sink
 
     def test_the_modes_are_the_words_the_tree_and_the_log_use(self, loguru_sink: list[str]) -> None:
-        assert [str(mode) for mode in SearchScreenMode] == ["Title", "Tag", "Word"]
+        assert [str(mode) for mode in SearchScreenMode] == ["All", "Title", "Tag", "Word"]
         with _bare_screen(None, patch.object(SearchScreen, "_refresh_tag_scope")) as screen:
             screen.set_mode("Word")
         assert screen._active_mode is SearchScreenMode.WORD
@@ -1649,11 +1655,21 @@ class TestSearchMarkers:
         screen._tag_chip_strings = ["x"]
         screen._selected_member = "y"
         screen._clear_tag_title_results = MagicMock()
+        screen.on_all_clear()
         screen.on_title_clear()
         screen.on_tag_clear()
         screen.on_word_clear()
-        for kind in ("title", "tag", "word"):
+        for kind in ("all", "title", "tag", "word"):
             assert f"Search cleared: {kind}." in loguru_sink
+
+    def test_the_all_clear_empties_its_box_and_gives_it_the_keys(
+        self, screen: SearchScreen
+    ) -> None:
+        screen.ids.all_search_input.text = "gyro"
+        screen.ids.all_search_input.focus = False
+        screen.on_all_clear()
+        assert screen.ids.all_search_input.text == ""
+        assert screen.ids.all_search_input.focus is True
 
 
 class TestNavFocusMarkers:
@@ -1681,8 +1697,8 @@ class TestNavFocusMarkers:
     ) -> None:
         tag_box = MagicMock()
         ids = _Ids(
-            {"title_search_input": MagicMock(), "tag_search_input": tag_box}
-            | {"word_search_input": MagicMock()}
+            {"all_search_input": MagicMock(), "title_search_input": MagicMock()}
+            | {"tag_search_input": tag_box, "word_search_input": MagicMock()}
         )
         with _bare_screen(ids, _active_mode=SearchScreenMode.WORD) as screen:
             screen.on_search_input_focus(tag_box, focused=False)
@@ -2802,7 +2818,7 @@ class TestClearButtonKeys:
         box.cursor_index.return_value = cursor
         screen.ids.__getitem__.side_effect = lambda _id: box
 
-    @pytest.mark.parametrize("mode", ["Title", "Tag", "Word"])
+    @pytest.mark.parametrize("mode", ["All", "Title", "Tag", "Word"])
     def test_right_at_the_texts_end_is_the_clear_button(
         self, screen: SearchScreen, mode: str
     ) -> None:
@@ -2914,9 +2930,9 @@ class TestResultsKeys:
             button.bind(on_release=_released_into(pressed))
             tag_results.add_widget(button)
         ids = _Ids(
-            {f"{mode}_search_input": MagicMock() for mode in ("title", "tag", "word")}
-            | {f"{mode}_clear_button": MagicMock() for mode in ("title", "tag", "word")}
-            | {f"{mode}_results_scroll": MagicMock() for mode in ("title", "tag", "word")}
+            {f"{mode}_search_input": MagicMock() for mode in ("all", "title", "tag", "word")}
+            | {f"{mode}_clear_button": MagicMock() for mode in ("all", "title", "tag", "word")}
+            | {f"{mode}_results_scroll": MagicMock() for mode in ("all", "title", "tag", "word")}
             | {
                 "word_results_layout": word_results,
                 "tag_title_results_layout": tag_results,
@@ -3094,9 +3110,9 @@ class TestOtherNavKeys:
         rows = BoxLayout(orientation="vertical")
         rows.add_widget(_word_result_row("Story A", []))
         ids = _Ids(
-            {f"{mode}_search_input": MagicMock() for mode in ("title", "tag", "word")}
-            | {f"{mode}_clear_button": MagicMock() for mode in ("title", "tag", "word")}
-            | {f"{mode}_results_scroll": MagicMock() for mode in ("title", "tag", "word")}
+            {f"{mode}_search_input": MagicMock() for mode in ("all", "title", "tag", "word")}
+            | {f"{mode}_clear_button": MagicMock() for mode in ("all", "title", "tag", "word")}
+            | {f"{mode}_results_scroll": MagicMock() for mode in ("all", "title", "tag", "word")}
             | {
                 "word_results_layout": rows,
                 "tag_title_results_layout": BoxLayout(),
@@ -3573,9 +3589,9 @@ class TestEmptiedBasketWithNoList:
     @pytest.fixture
     def screen(self) -> Iterator[SearchScreen]:
         ids = _Ids(
-            {f"{mode}_search_input": MagicMock() for mode in ("title", "tag", "word")}
-            | {f"{mode}_clear_button": MagicMock() for mode in ("title", "tag", "word")}
-            | {f"{mode}_results_scroll": MagicMock() for mode in ("title", "tag", "word")}
+            {f"{mode}_search_input": MagicMock() for mode in ("all", "title", "tag", "word")}
+            | {f"{mode}_clear_button": MagicMock() for mode in ("all", "title", "tag", "word")}
+            | {f"{mode}_results_scroll": MagicMock() for mode in ("all", "title", "tag", "word")}
             | {
                 "word_results_layout": BoxLayout(),
                 "tag_title_results_layout": BoxLayout(),
@@ -3659,9 +3675,9 @@ class TestNavEdges:
     def screen(self) -> Iterator[SearchScreen]:
         rows = BoxLayout(orientation="vertical")
         ids = _Ids(
-            {f"{mode}_search_input": MagicMock() for mode in ("title", "tag", "word")}
-            | {f"{mode}_clear_button": MagicMock() for mode in ("title", "tag", "word")}
-            | {f"{mode}_results_scroll": MagicMock() for mode in ("title", "tag", "word")}
+            {f"{mode}_search_input": MagicMock() for mode in ("all", "title", "tag", "word")}
+            | {f"{mode}_clear_button": MagicMock() for mode in ("all", "title", "tag", "word")}
+            | {f"{mode}_results_scroll": MagicMock() for mode in ("all", "title", "tag", "word")}
             | {
                 "word_results_layout": rows,
                 "tag_title_results_layout": BoxLayout(),
@@ -3817,9 +3833,9 @@ class TestTagListKeys:
         results = BoxLayout(orientation="vertical")
         results.add_widget(Button(text="A Story"))
         ids = _Ids(
-            {f"{mode}_search_input": MagicMock() for mode in ("title", "tag", "word")}
-            | {f"{mode}_clear_button": MagicMock() for mode in ("title", "tag", "word")}
-            | {f"{mode}_results_scroll": MagicMock() for mode in ("title", "tag", "word")}
+            {f"{mode}_search_input": MagicMock() for mode in ("all", "title", "tag", "word")}
+            | {f"{mode}_clear_button": MagicMock() for mode in ("all", "title", "tag", "word")}
+            | {f"{mode}_results_scroll": MagicMock() for mode in ("all", "title", "tag", "word")}
             | {
                 "tag_chips_layout": BoxLayout(orientation="vertical"),
                 "tag_chips_scroll": MagicMock(),

@@ -27,6 +27,7 @@ from barks_reader.core.filtered_title_lists import FilteredTitleLists
 from barks_reader.core.view_request import ViewRequest
 
 from .destinations import (
+    AllSearchDestination,
     AllSeriesDestination,
     AppendixDestination,
     ArticleDestination,
@@ -101,6 +102,7 @@ _SIMPLE_DESTINATION_TO_VIEW_STATE: dict[type[Destination], ViewStates] = {
     AllSeriesDestination: ViewStates.ON_SERIES_NODE,
     CategoriesDestination: ViewStates.ON_CATEGORIES_NODE,
     SearchDestination: ViewStates.ON_SEARCH_NODE,
+    AllSearchDestination: ViewStates.ON_ALL_SEARCH_NODE,
     TitleSearchDestination: ViewStates.ON_TITLE_SEARCH_NODE,
     TagSearchDestination: ViewStates.ON_TAG_SEARCH_NODE,
     WordSearchDestination: ViewStates.ON_WORD_SEARCH_NODE,
@@ -128,8 +130,9 @@ _SIMPLE_DESTINATION_TO_VIEW_STATE: dict[type[Destination], ViewStates] = {
 }
 
 
-# The three searches under the Search node, the kinds Search can open on.
+# The searches under the Search node, the kinds Search can open on.
 _SEARCH_KINDS: tuple[type[Destination], ...] = (
+    AllSearchDestination,
     TitleSearchDestination,
     TagSearchDestination,
     WordSearchDestination,

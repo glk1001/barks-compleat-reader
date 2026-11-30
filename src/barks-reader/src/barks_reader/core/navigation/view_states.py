@@ -19,6 +19,7 @@ class ViewStates(IntEnum):
     ON_INTRO_ILLUSTRATED_HISTORY_NODE = auto()
     ON_THE_STORIES_NODE = auto()
     ON_SEARCH_NODE = auto()
+    ON_ALL_SEARCH_NODE = auto()
     ON_TITLE_SEARCH_NODE = auto()
     ON_TAG_SEARCH_NODE = auto()
     ON_WORD_SEARCH_NODE = auto()

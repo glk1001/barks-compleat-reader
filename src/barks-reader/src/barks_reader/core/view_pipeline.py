@@ -121,6 +121,7 @@ _BOTTOM_VIEW_HISTORY_OPACITY_1_STATES = {
 }
 # Each search screen's state and the mode it opens the screen in.
 _SEARCH_MODE_MAP: dict[ViewStates, SearchScreenMode] = {
+    ViewStates.ON_ALL_SEARCH_NODE: SearchScreenMode.ALL,
     ViewStates.ON_TITLE_SEARCH_NODE: SearchScreenMode.TITLE,
     ViewStates.ON_TAG_SEARCH_NODE: SearchScreenMode.TAG,
     ViewStates.ON_WORD_SEARCH_NODE: SearchScreenMode.WORD,

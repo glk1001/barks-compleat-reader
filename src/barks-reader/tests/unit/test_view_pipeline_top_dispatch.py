@@ -156,6 +156,7 @@ _EXPECTED_TOP_VIEW_IMAGE: dict[ViewStates, ImageInfo] = {
     ViewStates.ON_THIS_MONTH_NODE: _random_from(f"fanta:{_MONTH_FIRST_TITLE.name}"),
     # Dedicated selector calls.
     ViewStates.ON_SEARCH_NODE: ImageInfo(Path("search")),
+    ViewStates.ON_ALL_SEARCH_NODE: ImageInfo(Path("search")),
     ViewStates.ON_TITLE_SEARCH_NODE: ImageInfo(Path("search")),
     ViewStates.ON_TAG_SEARCH_NODE: ImageInfo(Path("search")),
     ViewStates.ON_WORD_SEARCH_NODE: ImageInfo(Path("search")),

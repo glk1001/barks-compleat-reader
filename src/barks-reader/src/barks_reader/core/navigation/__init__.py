@@ -7,6 +7,7 @@ descendant?") independently of the Kivy tree-view widget.
 
 from .back_history import BackHistory, TreeLocation, VisitKind
 from .destinations import (
+    AllSearchDestination,
     AllSeriesDestination,
     AppendixDestination,
     ArticleDestination,
@@ -63,6 +64,7 @@ from .tree_spec import (
 )
 
 __all__ = [
+    "AllSearchDestination",
     "AllSeriesDestination",
     "AppendixDestination",
     "ArticleDestination",

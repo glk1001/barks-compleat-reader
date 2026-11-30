@@ -112,6 +112,14 @@ class TestRenderSnapshot:
         assert snap.screen_visibility.statistics is True
         assert snap.fun_view.is_visible is False
 
+    def test_all_search_state(self) -> None:
+        pipeline = make_pipeline()
+        snap = pipeline.render(ViewRequest(view_state=ViewStates.ON_ALL_SEARCH_NODE))
+
+        assert snap.search_view.is_visible is True
+        assert snap.search_view.mode == "All"
+        assert snap.search_view.image_info is not None
+
     def test_title_search_state(self) -> None:
         pipeline = make_pipeline()
         snap = pipeline.render(ViewRequest(view_state=ViewStates.ON_TITLE_SEARCH_NODE))

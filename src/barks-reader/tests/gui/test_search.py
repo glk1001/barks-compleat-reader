@@ -310,6 +310,23 @@ def test_opening_search_lands_in_the_title_search_box(boot: AppBoot) -> None:
     search.type_into_box(d, CLEAR_QUERY)
 
 
+def test_the_all_node_opens_with_its_box_ready_to_type(boot: AppBoot) -> None:
+    """All shows its own box: Return gives it the keys, Right is its x, Escape the tree.
+
+    Nothing is listed from it yet (docs/plans/search-everything.md, phase 0), so
+    nothing is typed: no results line would come for a keystroke to wait on.
+    """
+    d = boot(nodes.ALL_SEARCH)
+    assert d.current_node() == "All"
+    assert d.last_line(pattern(markers.SEARCH_MODE_SET, mode="All")), "All shows its own mode"
+    d.key_then_wait(pattern(markers.SEARCH_BOX_FOCUS, mode="All", state="focused"), "Return")
+    d.move_focus("Right")  # the box is empty, so its end: the x
+    with d.expect(pattern(markers.SEARCH_BOX_FOCUS, mode="All", state="focused")):
+        d.key_then_wait(pattern(markers.SEARCH_CLEARED, mode="all"), "Return")
+    d.key_then_wait(markers.EXITED_BOTTOM_FOCUS, "Escape")  # from the box to the tree
+    assert d.current_node() == "All"
+
+
 ON_THE_SPREAD = {"main_screen_layout": "Two-page spread"}
 
 

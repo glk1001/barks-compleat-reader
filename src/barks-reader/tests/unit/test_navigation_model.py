@@ -30,6 +30,7 @@ from barks_fantagraphics.fanta_comics_info import (
 )
 from barks_reader.core.filtered_title_lists import FilteredTitleLists
 from barks_reader.core.navigation import (
+    AllSearchDestination,
     AppendixDestination,
     ArticleDestination,
     BottomScreen,
@@ -99,6 +100,7 @@ def model() -> NavigationModel:
         (ChronologicalDestination(), ViewStates.ON_CHRONO_BY_YEAR_NODE),
         (CategoriesDestination(), ViewStates.ON_CATEGORIES_NODE),
         (SearchDestination(), ViewStates.ON_SEARCH_NODE),
+        (AllSearchDestination(), ViewStates.ON_ALL_SEARCH_NODE),
         (TitleSearchDestination(), ViewStates.ON_TITLE_SEARCH_NODE),
         (TagSearchDestination(), ViewStates.ON_TAG_SEARCH_NODE),
         (WordSearchDestination(), ViewStates.ON_WORD_SEARCH_NODE),
@@ -344,7 +346,8 @@ def test_search_opens_on_its_title_search(model: NavigationModel) -> None:
 
 
 @pytest.mark.parametrize(
-    "last_search", [TitleSearchDestination, TagSearchDestination, WordSearchDestination]
+    "last_search",
+    [AllSearchDestination, TitleSearchDestination, TagSearchDestination, WordSearchDestination],
 )
 def test_search_opens_on_the_search_last_used(
     model: NavigationModel, last_search: type[Destination]
@@ -366,6 +369,7 @@ def test_the_last_search_does_not_reach_other_nodes(model: NavigationModel) -> N
 @pytest.mark.parametrize(
     ("dest", "kind"),
     [
+        (AllSearchDestination(), AllSearchDestination),
         (TitleSearchDestination(), TitleSearchDestination),
         (TagSearchDestination(), TagSearchDestination),
         (WordSearchDestination(), WordSearchDestination),
@@ -387,6 +391,7 @@ def test_the_speech_index_opens_on_its_words(model: NavigationModel) -> None:
 @pytest.mark.parametrize(
     "parent",
     [
+        AllSearchDestination(),
         TitleSearchDestination(),
         TagSearchDestination(),
         WordSearchDestination(),

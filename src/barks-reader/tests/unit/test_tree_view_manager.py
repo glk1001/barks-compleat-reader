@@ -13,6 +13,7 @@ from barks_fantagraphics.barks_titles import Titles
 from barks_reader.core import log_markers
 from barks_reader.core.document_chapters import DocumentChapter
 from barks_reader.core.navigation import (
+    AllSearchDestination,
     ArticleDestination,
     BackHistory,
     ChronologicalDestination,
@@ -1449,11 +1450,12 @@ class TestWhatOnlyTheGuiTestsRan:
 
     @staticmethod
     def _search_node() -> MagicMock:
-        """Return a Search node with its three searches under it."""
+        """Return a Search node with its four searches under it, All first."""
         node = MagicMock(spec=ButtonTreeViewNode)
         node.destination = SearchDestination()
         node.nodes = []
         for destination in (
+            AllSearchDestination(),
             TitleSearchDestination(),
             TagSearchDestination(),
             WordSearchDestination(),
@@ -1473,16 +1475,18 @@ class TestWhatOnlyTheGuiTestsRan:
         self, tree_view_manager: TreeViewManager
     ) -> None:
         search = self._search_node()
-        assert tree_view_manager._child_to_open_on(search) is search.nodes[0]
+        assert tree_view_manager._child_to_open_on(search) is search.nodes[1]
 
     def test_search_opens_on_the_search_last_shown(
         self, tree_view_manager: TreeViewManager
     ) -> None:
         search = self._search_node()
         self._shown(tree_view_manager, WordSearchDestination())
-        assert tree_view_manager._child_to_open_on(search) is search.nodes[2]
+        assert tree_view_manager._child_to_open_on(search) is search.nodes[3]
         self._shown(tree_view_manager, TagSearchDestination())
-        assert tree_view_manager._child_to_open_on(search) is search.nodes[1]
+        assert tree_view_manager._child_to_open_on(search) is search.nodes[2]
+        self._shown(tree_view_manager, AllSearchDestination())
+        assert tree_view_manager._child_to_open_on(search) is search.nodes[0]
 
     def test_a_view_that_is_no_search_leaves_the_last_search_as_it_was(
         self, tree_view_manager: TreeViewManager
@@ -1491,7 +1495,7 @@ class TestWhatOnlyTheGuiTestsRan:
         self._shown(tree_view_manager, WordSearchDestination())
         self._shown(tree_view_manager, SearchDestination())
         self._shown(tree_view_manager, StoriesDestination())
-        assert tree_view_manager._child_to_open_on(search) is search.nodes[2]
+        assert tree_view_manager._child_to_open_on(search) is search.nodes[3]
 
     def test_open_search_closes_the_tree_quietly_then_opens_search(
         self,

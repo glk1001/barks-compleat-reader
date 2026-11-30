@@ -48,6 +48,7 @@ from barks_reader.core.filtered_title_lists import FilteredTitleLists
 from barks_reader.core.playlists import PLAYLISTS, Playlist, get_playlist_title_infos
 from barks_reader.core.read_state import ReadState, ReadStates
 from barks_reader.core.reader_consts_and_types import (
+    ALL_SEARCH_NODE_TEXT,
     APPENDIX_CENSORSHIP_FIXES_NODE_TEXT,
     APPENDIX_NODE_TEXT,
     APPENDIX_STATISTICS_NODE_TEXT,
@@ -115,6 +116,7 @@ from barks_reader.core.this_month import (
 )
 
 from .destinations import (
+    AllSearchDestination,
     AllSeriesDestination,
     AppendixDestination,
     ArticleDestination,
@@ -615,6 +617,12 @@ class _SpecBuilder:
             destination=SearchDestination(),
             register_as=NodeRegistration.SEARCH,
             children=(
+                NodeSpec(
+                    kind=NodeKind.STORY_GROUP,
+                    text=ALL_SEARCH_NODE_TEXT,
+                    destination=AllSearchDestination(),
+                    press_action=PressAction.SET_VIEW_STATE,
+                ),
                 NodeSpec(
                     kind=NodeKind.STORY_GROUP,
                     text=TITLE_SEARCH_NODE_TEXT,

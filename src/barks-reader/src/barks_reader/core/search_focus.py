@@ -15,13 +15,15 @@ from enum import StrEnum, auto
 
 
 class SearchScreenMode(StrEnum):
-    """Which of its three searches the search screen shows: one box and its lists.
+    """Which of its searches the search screen shows: one box and its lists.
 
     Its values are the words the tree's search nodes, the snapshot and the log lines
     have always used. Not `comic_search.SearchMode`, the index's domain a query is run
-    against.
+    against. All is not a search of its own: it shows what the other three (and the
+    wiki) would find, and sends the user on to one of them.
     """
 
+    ALL = "All"
     TITLE = "Title"
     TAG = "Tag"
     WORD = "Word"

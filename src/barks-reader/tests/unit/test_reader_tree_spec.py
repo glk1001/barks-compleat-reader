@@ -260,6 +260,7 @@ MAIN text='The Stories' dest=StoriesDestination() press=TOGGLE_ONLY register=Non
 
 _SEARCH_SNAPSHOT = """
 MAIN text='Search' dest=SearchDestination() press=TOGGLE_ONLY register=SEARCH lazy=False repopulate=False
+  STORY_GROUP text='All' dest=AllSearchDestination() press=SET_VIEW_STATE register=None lazy=False repopulate=False
   STORY_GROUP text='Titles' dest=TitleSearchDestination() press=SET_VIEW_STATE register=None lazy=False repopulate=False
   STORY_GROUP text='Tags' dest=TagSearchDestination() press=SET_VIEW_STATE register=None lazy=False repopulate=False
   STORY_GROUP text='Words' dest=WordSearchDestination() press=SET_VIEW_STATE register=None lazy=False repopulate=False
