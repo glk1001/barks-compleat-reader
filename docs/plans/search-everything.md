@@ -1,11 +1,12 @@
 # Plan: an "All" search over titles, tags, words and the wiki
 
-> Status: **planned 2026-11-30; phase 0 built.** The defaults below were confirmed on
-> 2026-11-30. Next, ask for "phase 1 of docs/plans/search-everything.md". Tick a phase off
+> Status: **planned 2026-11-30; phases 0 and 1 built.** The defaults below were confirmed on
+> 2026-11-30. Next, ask for "phase 2 of docs/plans/search-everything.md". Tick a phase off
 > here (with its commit) as it lands.
 >
-> - Phase 0 the All node, empty: done 2026-11-30
-> - Phase 1 `core/all_search.py` (titles, tags, words): not started
+> - Phase 0 the All node, empty: done 2026-11-30 (d9b05150)
+> - Phase 1 `core/all_search.py` (titles, tags, words): done 2026-11-30; one keystroke
+>   about 2 ms (`tests/benchmarks/test_all_search_benchmark.py`)
 > - Phase 2 the All panel, titles opened from it: not started
 > - Phase 3 hand-off to Titles, Tags and Words: not started
 > - Phase 4 the wiki section: not started
