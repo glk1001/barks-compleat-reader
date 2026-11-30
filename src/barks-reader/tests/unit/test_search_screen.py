@@ -17,6 +17,7 @@ from barks_fantagraphics.search_results import PageInfo, SpeechInfo, TitleInfo
 from barks_fantagraphics.search_terms import TermMatches
 from barks_fantagraphics.tag_query import ParsedTagQuery, TagMatch, TagSelection
 from barks_reader.core import log_markers, reader_utils
+from barks_reader.core.all_search import HandOff
 from barks_reader.core.image_selector import ImageInfo
 from barks_reader.core.keys import KEY_ESCAPE
 from barks_reader.core.search_chip_row import ChipRow
@@ -41,6 +42,7 @@ from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.button import Button
 from kivy.uix.label import Label
 from kivy.uix.scrollview import ScrollView
+from kivy.uix.textinput import TextInput
 from unit_helpers import FakeSpeakerList, press, run_at_once, stand_in_chip
 
 if TYPE_CHECKING:
@@ -1702,6 +1704,141 @@ class TestAllMode:
         assert SearchScreenMode.ALL not in screen._selected_result_buttons
         assert SearchScreenMode.TITLE in screen._selected_result_buttons
         background.assert_called_once_with(SearchScreenMode.ALL, [Titles.GOLDEN_HELMET_THE])
+
+    def test_go_back_to_all_puts_the_keys_on_the_row_all_last_pressed(
+        self, screen: SearchScreen
+    ) -> None:
+        """Not the row another search pressed since: All keeps its own."""
+        rows = [Button(text="The Golden Helmet"), Button(text="gyro")]
+        screen._all_panel.rows.return_value = rows
+        screen._all_panel.last_pressed = rows[1]
+        screen._last_activated_result = Button(text="a Tags story")
+        screen._last_activated_word_sub_focus = RowPart.SPEECH
+        with patch.object(screen, "_once_the_list_settles"):
+            screen.enter_nav_focus_at_last_result(MagicMock())
+        assert screen._focus.area == FocusArea.RESULTS
+        assert screen._focus.result_index == 1
+        assert screen._focus.row_part == RowPart.TITLE
+
+
+class TestHandOff:
+    """An All row sends the user on: the tree shows the search, which then takes the text."""
+
+    @pytest.fixture
+    def screen(self) -> Iterator[SearchScreen]:
+        with _bare_screen(
+            _active_mode=SearchScreenMode.ALL,
+            _selected_tag="",
+            _selected_member="",
+            _selected_word="",
+            _word_query="",
+            on_request_nav_focus=None,
+        ) as bare:
+            bare.on_hand_off = MagicMock()
+            with patch.object(bare, "_blur_all_inputs"):
+                yield bare
+
+    @pytest.fixture
+    def box(self, screen: SearchScreen) -> Iterator[MagicMock]:
+        box = MagicMock()
+        with patch.object(screen, "_active_input", return_value=box):
+            yield box
+
+    def test_the_tree_is_asked_first_and_the_box_waits_for_its_mode(
+        self, screen: SearchScreen, box: MagicMock
+    ) -> None:
+        hand_off = HandOff(SearchScreenMode.TAG, "Gyro Gearloose", pick=True)
+        screen._hand_off(hand_off)
+        screen.on_hand_off.assert_called_once_with(SearchScreenMode.TAG)
+        assert screen._pending_hand_off is hand_off
+        assert box.text != "Gyro Gearloose"
+
+    def test_the_mode_it_waits_for_takes_it_once(self, screen: SearchScreen) -> None:
+        hand_off = HandOff(SearchScreenMode.TAG, "Gyro Gearloose", pick=True)
+        screen._pending_hand_off = hand_off
+        with (
+            patch.object(screen, "_rotate_background"),
+            patch.object(screen, "_show_handed_off") as shown,
+        ):
+            screen.set_mode(SearchScreenMode.WORD)
+            shown.assert_not_called()
+            screen.set_mode(SearchScreenMode.TAG)
+            screen.set_mode(SearchScreenMode.TAG)
+        shown.assert_called_once_with(hand_off)
+        assert screen._pending_hand_off is None
+
+    def test_a_tag_is_put_in_the_box_then_picked_and_its_stories_get_the_keys(
+        self, screen: SearchScreen, box: MagicMock, loguru_sink: list[str]
+    ) -> None:
+        screen._active_mode = SearchScreenMode.TAG
+        with (
+            patch.object(screen, "_on_tag_result_selected") as picked,
+            patch.object(screen, "_get_active_result_rows", return_value=[Button()]),
+            patch.object(screen, "_nav_to_results") as to_results,
+        ):
+            screen._show_handed_off(HandOff(SearchScreenMode.TAG, "Gyro Gearloose", pick=True))
+        assert box.text == "Gyro Gearloose"
+        picked.assert_called_once_with("Gyro Gearloose")
+        to_results.assert_called_once_with(once_settled=True)
+        assert (
+            log_markers.ALL_SEARCH_HANDED_OFF.format(
+                text="Gyro Gearloose", mode=SearchScreenMode.TAG
+            )
+            in loguru_sink
+        )
+
+    @pytest.mark.usefixtures("box")
+    def test_a_word_typing_has_already_picked_is_not_picked_again(
+        self, screen: SearchScreen
+    ) -> None:
+        screen._active_mode = SearchScreenMode.WORD
+        screen._selected_word = "gyros"  # its lone match, picked as the box was filled
+        with (
+            patch.object(screen, "_on_word_chip_selected") as picked,
+            patch.object(screen, "_get_active_result_rows", return_value=[]),
+            patch.object(screen, "_nav_back_to_chips") as to_chips,
+        ):
+            screen._show_handed_off(HandOff(SearchScreenMode.WORD, "gyros", pick=True))
+        picked.assert_not_called()
+        to_chips.assert_called_once_with()
+
+    def test_a_query_is_run_with_nothing_picked_on_the_way(self, screen: SearchScreen) -> None:
+        box = TextInput()
+        following: list[bool] = []
+        box.bind(text=lambda *_: following.append(screen._query_follows))
+        screen._active_mode = SearchScreenMode.WORD
+        with (
+            patch.object(screen, "_active_input", return_value=box),
+            patch.object(screen, "_run_word_query") as run,
+            patch.object(screen, "_focus_after_query") as focus_after,
+        ):
+            screen._show_handed_off(HandOff(SearchScreenMode.WORD, "gold NEAR mine", run=True))
+        assert following == [True]
+        assert screen._query_follows is False
+        run.assert_called_once_with("gold NEAR mine")
+        focus_after.assert_called_once_with()
+
+    def test_text_already_in_the_box_is_listed_again_as_typed(self, screen: SearchScreen) -> None:
+        """Left as it was, the box would keep what was picked from it before."""
+        box = TextInput(text="gold")
+        typed: list[str] = []
+        box.bind(text=lambda _box, text: typed.append(text))
+        screen._active_mode = SearchScreenMode.TITLE
+        with (
+            patch.object(screen, "_active_input", return_value=box),
+            patch.object(screen, "_nav_to_input"),
+        ):
+            screen._show_handed_off(HandOff(SearchScreenMode.TITLE, "gold"))
+        assert typed == ["gold"]
+
+    def test_a_more_row_leaves_the_text_in_the_box_with_the_keys(
+        self, screen: SearchScreen, box: MagicMock
+    ) -> None:
+        screen._active_mode = SearchScreenMode.TITLE
+        with patch.object(screen, "_nav_to_input") as to_input:
+            screen._show_handed_off(HandOff(SearchScreenMode.TITLE, "gold"))
+        assert box.text == "gold"
+        to_input.assert_called_once_with()
 
 
 class TestNavFocusMarkers:

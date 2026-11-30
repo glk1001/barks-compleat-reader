@@ -21,6 +21,8 @@ from typing import TYPE_CHECKING
 from barks_fantagraphics.comic_search import SearchMode
 from barks_fantagraphics.search_query import has_query_syntax
 
+from .search_focus import SearchScreenMode
+
 if TYPE_CHECKING:
     from barks_fantagraphics.barks_titles import Titles
     from barks_fantagraphics.comic_search import ComicSearch
@@ -181,6 +183,51 @@ class AllSearch:
             rows.append(WordQueryRow(text))
         rows.extend(WordRow(word) for word in matches.words)
         return _capped(SectionKind.WORDS, text, rows, matches.total)
+
+
+@dataclass(frozen=True, slots=True)
+class HandOff:
+    """Where a row sends the user: a search, what goes in its box, and what is done there.
+
+    Attributes:
+        mode: The search the text goes to.
+        text: What goes in its box.
+        pick: Whether the text is then picked from that search's list (a tag, a word),
+            listing its stories.
+        run: Whether the text is then run there as a query.
+
+    """
+
+    mode: SearchScreenMode
+    text: str
+    pick: bool = False
+    run: bool = False
+
+
+_MODE_OF_SECTION: dict[SectionKind, SearchScreenMode] = {
+    SectionKind.TITLES: SearchScreenMode.TITLE,
+    SectionKind.TAGS: SearchScreenMode.TAG,
+    SectionKind.WORDS: SearchScreenMode.WORD,
+}
+
+
+def hand_off_for(row: AllSearchRow) -> HandOff | None:
+    """Return where a row sends the user; None for a story's row, which opens the story.
+
+    A tag or a word is picked in its search, listing its stories; the query row is run
+    in Words; a "more" row puts the text in its search's box, to list everything.
+    """
+    match row:
+        case TitleRow():
+            return None
+        case TagRow():
+            return HandOff(SearchScreenMode.TAG, row.match.label, pick=True)
+        case WordRow():
+            return HandOff(SearchScreenMode.WORD, row.word, pick=True)
+        case WordQueryRow():
+            return HandOff(SearchScreenMode.WORD, row.text, run=True)
+        case MoreRow():
+            return HandOff(_MODE_OF_SECTION[row.kind], row.text)
 
 
 def _capped(kind: SectionKind, text: str, rows: list[AllSearchRow], total: int) -> Section:

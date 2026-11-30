@@ -24,6 +24,7 @@ from barks_fantagraphics.fanta_comics_info import (
 )
 
 from barks_reader.core.filtered_title_lists import FilteredTitleLists
+from barks_reader.core.search_focus import SearchScreenMode
 from barks_reader.core.view_request import ViewRequest
 
 from .destinations import (
@@ -137,6 +138,14 @@ _SEARCH_KINDS: tuple[type[Destination], ...] = (
     TagSearchDestination,
     WordSearchDestination,
 )
+
+# Each search screen mode's node under Search.
+_SEARCH_KIND_OF_MODE: dict[SearchScreenMode, type[Destination]] = {
+    SearchScreenMode.ALL: AllSearchDestination,
+    SearchScreenMode.TITLE: TitleSearchDestination,
+    SearchScreenMode.TAG: TagSearchDestination,
+    SearchScreenMode.WORD: WordSearchDestination,
+}
 
 
 class BottomScreen(Enum):
@@ -307,6 +316,11 @@ class NavigationModel:
     def search_kind_of(dest: Destination | None) -> type[Destination] | None:
         """Return which of the three searches `dest` is, or None if it is not one."""
         return type(dest) if isinstance(dest, _SEARCH_KINDS) else None
+
+    @staticmethod
+    def search_kind_for_mode(mode: SearchScreenMode) -> type[Destination]:
+        """Return the node under Search that shows the search screen in `mode`."""
+        return _SEARCH_KIND_OF_MODE[mode]
 
     @staticmethod
     def child_to_open_on(

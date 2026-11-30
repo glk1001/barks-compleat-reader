@@ -13,6 +13,7 @@ from barks_reader.core import log_markers
 from barks_reader.core.all_search import (
     AllSearch,
     AllSearchResult,
+    HandOff,
     MoreRow,
     Section,
     SectionKind,
@@ -21,6 +22,7 @@ from barks_reader.core.all_search import (
     WordQueryRow,
     WordRow,
 )
+from barks_reader.core.search_focus import SearchScreenMode
 from barks_reader.ui.search_all_panel import AllSearchPanel, heading_text, row_detail, row_text
 from barks_reader.ui.search_widgets import COVER_ROW_TEXT, _AllSectionHeading, _SearchResultButton
 from kivy.uix.boxlayout import BoxLayout
@@ -53,7 +55,12 @@ def search() -> MagicMock:
 
 @pytest.fixture
 def callbacks() -> dict[str, MagicMock]:
-    return {"on_title": MagicMock(), "on_row_released": MagicMock(), "on_listed": MagicMock()}
+    return {
+        "on_title": MagicMock(),
+        "on_hand_off": MagicMock(),
+        "on_row_released": MagicMock(),
+        "on_listed": MagicMock(),
+    }
 
 
 @pytest.fixture
@@ -158,14 +165,41 @@ class TestPresses:
             ("title", ("The Golden Fleecing",), {}),
         ]
 
-    @pytest.mark.parametrize("index", [2, 3, 4])  # a "more" row, a tag, a word
-    def test_the_other_rows_do_nothing_yet(
-        self, panel: AllSearchPanel, callbacks: dict[str, MagicMock], index: int
+    @pytest.mark.parametrize(
+        ("index", "hand_off"),
+        [
+            (2, HandOff(SearchScreenMode.TITLE, "gold")),
+            (3, HandOff(SearchScreenMode.TAG, "Gyro Gearloose", pick=True)),
+            (4, HandOff(SearchScreenMode.WORD, "gold", pick=True)),
+        ],
+        ids=["more titles", "tag", "word"],
+    )
+    def test_the_other_rows_mark_themselves_then_hand_the_user_on(
+        self,
+        panel: AllSearchPanel,
+        callbacks: dict[str, MagicMock],
+        index: int,
+        hand_off: HandOff,
+    ) -> None:
+        order = MagicMock()
+        order.attach_mock(callbacks["on_row_released"], "released")
+        order.attach_mock(callbacks["on_hand_off"], "hand_off")
+        panel.show("gold")
+        row = panel.rows()[index]
+        row.dispatch("on_release")
+        assert order.mock_calls == [("released", (row,), {}), ("hand_off", (hand_off,), {})]
+        callbacks["on_title"].assert_not_called()
+
+    def test_the_row_last_pressed_is_kept_until_the_list_is_rebuilt(
+        self, panel: AllSearchPanel
     ) -> None:
         panel.show("gold")
-        panel.rows()[index].dispatch("on_release")
-        callbacks["on_title"].assert_not_called()
-        callbacks["on_row_released"].assert_not_called()
+        assert panel.last_pressed is None
+        row = panel.rows()[3]
+        row.dispatch("on_release")
+        assert panel.last_pressed is row
+        panel.show("gold")
+        assert panel.last_pressed is None
 
 
 class TestTexts:

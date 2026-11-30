@@ -38,6 +38,7 @@ from barks_reader.core.navigation import (
     WordSearchDestination,
 )
 from barks_reader.core.navigation.view_states import ViewStates
+from barks_reader.core.search_focus import SearchScreenMode
 from barks_reader.core.testing import fake_fanta_info
 from barks_reader.ui.tree_view_manager import TreeViewManager
 from barks_reader.ui.tree_view_nodes import (
@@ -1542,6 +1543,38 @@ class TestWhatOnlyTheGuiTestsRan:
     ) -> None:
         with pytest.raises(RuntimeError, match="no Search node"):
             tree_view_manager.open_search()
+
+    @pytest.mark.parametrize(
+        ("mode", "index"),
+        [(SearchScreenMode.TITLE, 1), (SearchScreenMode.TAG, 2), (SearchScreenMode.WORD, 3)],
+    )
+    def test_open_search_mode_selects_its_node_as_a_jump_and_shows_it(
+        self,
+        tree_view_manager: TreeViewManager,
+        tree_view_manager_deps: dict[str, Any],
+        screen_mocks: dict[str, MagicMock],
+        mode: SearchScreenMode,
+        index: int,
+    ) -> None:
+        """Selected outside `stepping`, so Go Back returns to All."""
+        search = self._search_node()
+        tree_view_manager.on_search_node_created(search)
+        tree_screen = screen_mocks["tree_view"]
+
+        tree_view_manager.open_search_mode(mode)
+
+        child = search.nodes[index]
+        tree_screen.select_node.assert_called_once_with(child)
+        tree_screen.stepping.assert_not_called()
+        tree_view_manager_deps["renderer"].render.assert_called_once()
+        assert tree_view_manager_deps["renderer"].render.call_args.args[0] is child.destination
+        assert tree_view_manager._child_to_open_on(search) is child  # the last search used
+
+    def test_open_search_mode_before_the_tree_has_its_search_node_raises(
+        self, tree_view_manager: TreeViewManager
+    ) -> None:
+        with pytest.raises(RuntimeError, match="no TagSearchDestination under Search"):
+            tree_view_manager.open_search_mode(SearchScreenMode.TAG)
 
     def test_a_node_with_no_destination_opens_on_no_child_and_selects_no_title(
         self, tree_view_manager: TreeViewManager

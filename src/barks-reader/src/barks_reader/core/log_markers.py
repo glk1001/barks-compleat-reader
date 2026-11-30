@@ -441,6 +441,10 @@ ALL_SEARCH_RESULTS: Final = (
     "Search results: all for '{text}': {titles} titles, {tags} tags, {words} words."
 )
 SEARCH_WORD_RESULTS: Final = "Search results: {count} word rows."
+# An All row sent the user on, logged once it is done: the search shown now has the text
+# in its box, and has picked it (a tag, a word), run it (a query), or only listed what it
+# finds (a "more"). The keys go to what it lists once that settles.
+ALL_SEARCH_HANDED_OFF: Final = 'All search: "{text}" handed to {mode}.'
 WORD_SEARCH_MATCHED: Final = 'Word search: "{text}" matched {count} words.'
 SEARCH_CLEARED: Final = "Search cleared: {mode}."
 TAG_SELECTED_TAG: Final = 'Tag search: selected tag "{tag}".'

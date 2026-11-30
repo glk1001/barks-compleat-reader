@@ -10,7 +10,7 @@ from barks_gui import expected, harness, memory, nodes, search
 from barks_gui.logs import fields_of, last_field, messages
 from barks_gui.steps import READ
 from barks_reader.core import log_markers as markers
-from barks_reader.core.all_search import MAX_TITLES
+from barks_reader.core.all_search import MAX_TAGS, MAX_TITLES
 from barks_reader.core.log_markers import pattern
 from gui_driver import Pick
 
@@ -377,6 +377,80 @@ def test_a_title_is_opened_from_all_and_go_back_returns_to_its_row(boot: AppBoot
     ):
         d.go_back_then_wait(pattern(markers.SEARCH_ENTERED_NAV_AT_LAST_RESULT))
     assert d.current_node() == "All"
+
+
+def _rows_before(text: str, section: str) -> int:
+    """Return how many rows All lists for `text` above `section`'s first ("tags" or "words")."""
+    titles = expected.title_search_count(text)
+    rows = min(titles, MAX_TITLES) + (titles > MAX_TITLES)  # and its "more" row
+    if section == "words":
+        tags = len(expected.tags_matching(text))
+        rows += min(tags, MAX_TAGS) + (tags > MAX_TAGS)
+    return rows
+
+
+def _press_all_row(d: Driver, text: str, section: str, mode: str, handed: str) -> None:
+    """Type `text` in All, go to `section`'s first row, and Return: handed on to `mode`."""
+    search.type_query(d, text)
+    d.key_then_wait(d.FOCUS_MOVED, "Return")  # the first row
+    d.move_focus(*["Down"] * _rows_before(text, section))
+    with (
+        d.expect(pattern(markers.NEW_SELECTED_NODE, name=f"{mode}s")),
+        d.expect(pattern(markers.SEARCH_MODE_SET, mode=mode)),
+    ):
+        d.key_then_wait(pattern(markers.ALL_SEARCH_HANDED_OFF, text=handed, mode=mode), "Return")
+
+
+def test_a_tag_picked_in_all_lists_its_stories_in_tags(boot: AppBoot) -> None:
+    """The tag goes in the Tags box, is picked, and its stories take the keys."""
+    tag = expected.tags_matching(ALL_QUERY)[0].label
+    count = expected.tag_stories_in_years(tag)
+    d = boot(nodes.ALL_SEARCH)
+    with (
+        d.expect(pattern(markers.TAG_TITLES_LISTED, tag=tag, count=count)),
+        d.expect(d.FOCUS_MOVED),
+    ):
+        _press_all_row(d, ALL_QUERY, "tags", "Tag", tag)
+    assert d.current_node() == "Tags"
+    assert last_field(d, markers.TAG_SELECTED_TAG, "tag") == tag
+
+
+def test_a_word_picked_in_all_lists_its_stories_in_words(boot: AppBoot) -> None:
+    word = expected.words_matching(ALL_QUERY)[0]
+    d = boot(nodes.ALL_SEARCH)
+    with (
+        d.expect(pattern(markers.WORD_SELECTED_CHIP, word=word)),
+        d.expect(d.FOCUS_MOVED),
+    ):
+        _press_all_row(d, ALL_QUERY, "words", "Word", word)
+    assert d.current_node() == "Words"
+    assert int(last_field(d, markers.SEARCH_WORD_RESULTS, "count")) == expected.word_stories(word)
+
+
+def test_a_typed_query_in_all_is_run_in_words(boot: AppBoot) -> None:
+    """Query syntax is offered as one row, the Words section's first: it runs there."""
+    found = expected.word_query(AND_QUERY).title_dict
+    assert found, f"no story has both words of {AND_QUERY!r}"
+    d = boot(nodes.ALL_SEARCH)
+    with d.expect(pattern(markers.WORD_QUERY_RUN, text=AND_QUERY, count=len(found))):
+        _press_all_row(d, AND_QUERY, "words", "Word", AND_QUERY)
+    assert d.current_node() == "Words"
+
+
+def test_go_back_from_a_hand_off_returns_to_all_as_it_was(boot: AppBoot) -> None:
+    """The hand-off is a jump: Go Back is All, its list as left, the keys on the row pressed."""
+    tag = expected.tags_matching(ALL_QUERY)[0].label
+    d = boot(nodes.ALL_SEARCH)
+    _press_all_row(d, ALL_QUERY, "tags", "Tag", tag)
+    d.key_then_wait(markers.EXITED_BOTTOM_FOCUS, "Escape")  # focus back to the tree
+    listed = len(fields_of(d, markers.ALL_SEARCH_RESULTS, "text"))
+    with (
+        d.expect(pattern(markers.SEARCH_MODE_SET, mode="All")),
+        d.expect(_focus_on("_SearchResultButton", tag)),
+    ):
+        d.go_back_then_wait(pattern(markers.SEARCH_ENTERED_NAV_AT_LAST_RESULT))
+    assert d.current_node() == "All"
+    assert len(fields_of(d, markers.ALL_SEARCH_RESULTS, "text")) == listed, "the list as left"
 
 
 def test_all_reports_zero_for_text_nothing_matches(boot: AppBoot) -> None:

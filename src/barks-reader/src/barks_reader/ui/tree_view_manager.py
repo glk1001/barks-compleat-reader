@@ -40,6 +40,7 @@ if TYPE_CHECKING:
     from kivy.uix.button import Button
 
     from barks_reader.core.navigation import Destination, NavigationCoordinator, TreeLocation
+    from barks_reader.core.search_focus import SearchScreenMode
     from barks_reader.core.system_file_paths import SystemFilePaths
 
     from .collapse_parent_overlay import CollapseParentOverlay
@@ -681,3 +682,35 @@ class TreeViewManager:
         self._tree.jumped_to(self._search_node)
         # Opening the node shows the search it opens on (on_node_expanded).
         self._tree_view_screen.open_node(self._search_node)
+
+    def open_search_mode(self, mode: SearchScreenMode) -> None:
+        """Select the node under the open Search node that shows `mode`, and show it: a jump.
+
+        For the All search's rows, which send the user on to another search: Go Back
+        from it returns to All, as left. The Search node is open, All being under it.
+
+        Args:
+            mode: The search to show.
+
+        Raises:
+            RuntimeError: The tree has no Search node, or none of its rows shows `mode`.
+
+        """
+        kind = self._nav_model.search_kind_for_mode(mode)
+        node = self._search_node
+        child = None
+        if node is not None:
+            child = next(
+                (
+                    c
+                    for c in node.nodes
+                    if isinstance(c, ButtonTreeViewNode) and isinstance(c.destination, kind)
+                ),
+                None,
+            )
+        if child is None:
+            msg = f"The tree has no {kind.__name__} under Search to open."
+            raise RuntimeError(msg)
+        self._tree_view_screen.select_node(child)  # not stepping: Go Back returns here
+        self.set_view_state_for_node(child)
+        self.scroll_to_node(child)

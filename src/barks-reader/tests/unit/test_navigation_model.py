@@ -77,6 +77,7 @@ from barks_reader.core.navigation import (
     YearRangeKind,
 )
 from barks_reader.core.navigation.view_states import ViewStates
+from barks_reader.core.search_focus import SearchScreenMode
 from barks_reader.core.testing import fake_fanta_info
 from barks_reader.core.this_month import MonthDate
 from barks_reader.core.view_request import ViewRequest
@@ -382,6 +383,30 @@ def test_search_kind_of(
     model: NavigationModel, dest: Destination | None, kind: type[Destination] | None
 ) -> None:
     assert model.search_kind_of(dest) is kind
+
+
+@pytest.mark.parametrize(
+    ("mode", "kind"),
+    [
+        (SearchScreenMode.ALL, AllSearchDestination),
+        (SearchScreenMode.TITLE, TitleSearchDestination),
+        (SearchScreenMode.TAG, TagSearchDestination),
+        (SearchScreenMode.WORD, WordSearchDestination),
+    ],
+)
+def test_each_search_mode_has_its_node_under_search(
+    model: NavigationModel, mode: SearchScreenMode, kind: type[Destination]
+) -> None:
+    assert model.search_kind_for_mode(mode) is kind
+
+
+def test_every_search_mode_has_a_node() -> None:
+    assert {NavigationModel.search_kind_for_mode(mode) for mode in SearchScreenMode} == {
+        AllSearchDestination,
+        TitleSearchDestination,
+        TagSearchDestination,
+        WordSearchDestination,
+    }
 
 
 def test_the_speech_index_opens_on_its_words(model: NavigationModel) -> None:

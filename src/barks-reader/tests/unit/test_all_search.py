@@ -12,7 +12,10 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
+from barks_fantagraphics.barks_tags import Tags
+from barks_fantagraphics.barks_titles import Titles
 from barks_fantagraphics.comic_search import ComicSearch, SearchMode, clear_alpha_split_cache
+from barks_fantagraphics.tag_query import TagMatch
 from barks_fantagraphics.testing.fake_search import InMemoryFullTextSearch
 from barks_reader.core.all_search import (
     MAX_TAGS,
@@ -20,6 +23,7 @@ from barks_reader.core.all_search import (
     MAX_WORDS,
     AllSearch,
     AllSearchResult,
+    HandOff,
     MoreRow,
     Section,
     SectionKind,
@@ -27,10 +31,14 @@ from barks_reader.core.all_search import (
     TitleRow,
     WordQueryRow,
     WordRow,
+    hand_off_for,
 )
+from barks_reader.core.search_focus import SearchScreenMode
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
+
+    from barks_reader.core.all_search import AllSearchRow
 
 # The word list of the fake index: "gyro" and its forms, many words with "gold" in them,
 # and a word no title or tag has.
@@ -193,3 +201,31 @@ class TestWords:
         result = all_search.search("xq")
         assert result.sections == (Section(SectionKind.WORDS, (WordQueryRow("xq"),), 0),)
         assert result.counts() == dict.fromkeys(SectionKind, 0)
+
+
+class TestHandOff:
+    def test_a_story_row_opens_its_story_and_hands_off_nothing(self) -> None:
+        assert hand_off_for(TitleRow(Titles.GOLDEN_HELMET_THE, "The Golden Helmet")) is None
+
+    @pytest.mark.parametrize(
+        ("row", "hand_off"),
+        [
+            (
+                TagRow(TagMatch(Tags.GYRO_GEARLOOSE, "Gyro Gearloose", 47)),
+                HandOff(SearchScreenMode.TAG, "Gyro Gearloose", pick=True),
+            ),
+            (WordRow("gyros"), HandOff(SearchScreenMode.WORD, "gyros", pick=True)),
+            (
+                WordQueryRow("gold NEAR mine"),
+                HandOff(SearchScreenMode.WORD, "gold NEAR mine", run=True),
+            ),
+            (MoreRow(SectionKind.TITLES, "gold"), HandOff(SearchScreenMode.TITLE, "gold")),
+            (MoreRow(SectionKind.TAGS, "gold"), HandOff(SearchScreenMode.TAG, "gold")),
+            (MoreRow(SectionKind.WORDS, "gold"), HandOff(SearchScreenMode.WORD, "gold")),
+        ],
+        ids=["tag", "word", "query", "more titles", "more tags", "more words"],
+    )
+    def test_every_other_row_sends_the_user_on_to_its_search(
+        self, row: AllSearchRow, hand_off: HandOff
+    ) -> None:
+        assert hand_off_for(row) == hand_off

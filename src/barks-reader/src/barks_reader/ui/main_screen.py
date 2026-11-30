@@ -529,6 +529,7 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         self._history_screen.get_background_image = self._get_history_background_image
 
         self._search_screen.on_goto_title = self._nav_coord.navigate_to_search_result
+        self._search_screen.on_hand_off = self._tree_view_manager.open_search_mode
         self._search_screen.on_goto_title_with_page = self._nav_coord.navigate_to_title_with_page
         self._search_screen.on_goto_background_title_func = self._nav_coord.navigate_to_chrono_title
         self._search_screen.on_search_results_title_changed = (

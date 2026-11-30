@@ -24,7 +24,7 @@ from kivy.uix.floatlayout import FloatLayout
 from loguru import logger
 
 from barks_reader.core import log_markers
-from barks_reader.core.all_search import AllSearch
+from barks_reader.core.all_search import AllSearch, HandOff
 from barks_reader.core.image_selector import ImageInfo, caption_title
 from barks_reader.core.keys import (
     KEY_DOWN,
@@ -156,6 +156,8 @@ class SearchScreen(FloatLayout):
     # True while a picked suggestion puts its query in the box: the query runs next,
     # so the box's text does not pick its lone match on the way (`_on_suggestion_picked`).
     _query_follows: bool = False
+    # Where an All row sent the user, until the tree has shown that search (`set_mode`).
+    _pending_hand_off: HandOff | None = None
 
     is_visible = BooleanProperty(defaultvalue=False)
     image_texture = ObjectProperty(allownone=True)
@@ -224,6 +226,9 @@ class SearchScreen(FloatLayout):
         self._current_image_info: ImageInfo | None = None
         self.on_goto_background_title_func: Callable[[ImageInfo], object] | None = None
         self.on_search_results_title_changed: Callable[[Titles], None] | None = None
+        # Shows another search's node in the tree, for an All row that sends the user
+        # on (MainScreen wires it to the tree view manager).
+        self.on_hand_off: Callable[[SearchScreenMode], None] | None = None
         # The stories each mode lists now, and those the background rotates through: the
         # ones of the mode on screen.
         self._listed_titles: dict[SearchScreenMode, list[Titles]] = {}
@@ -247,6 +252,7 @@ class SearchScreen(FloatLayout):
             self.ids.all_results_layout,
             AllSearch(self._search),
             on_title=self._on_result_goto_title,
+            on_hand_off=self._hand_off,
             on_row_released=self._mark_result_selected,
             on_listed=self._on_all_listed,
         )
@@ -389,6 +395,10 @@ class SearchScreen(FloatLayout):
         self._rotate_background()  # through this mode's stories, not the last one's
         if self._active_mode == SearchScreenMode.WORD:
             self._refresh_tag_scope()
+        hand_off = self._pending_hand_off
+        if hand_off is not None and hand_off.mode == self._active_mode:
+            self._pending_hand_off = None
+            self._show_handed_off(hand_off)
 
     # --- Shared Helpers ---
 
@@ -529,6 +539,62 @@ class SearchScreen(FloatLayout):
         """Note the All list's new stories: its old rows, the one marked opened too, are gone."""
         self._selected_result_buttons.pop(SearchScreenMode.ALL, None)
         self._update_background_from_results(SearchScreenMode.ALL, titles)
+
+    def _hand_off(self, hand_off: HandOff) -> None:
+        """Send the user on to the search an All row is for: the tree first, then the box.
+
+        The tree shows that search's node (a jump, so Go Back returns to All as it is),
+        and showing it sets the mode, which fills the box (`_show_handed_off`): filled
+        before, the box would be another mode's while All was still on show.
+        """
+        self._pending_hand_off = hand_off
+        if self.on_hand_off is not None:
+            self.on_hand_off(hand_off.mode)
+
+    def _show_handed_off(self, hand_off: HandOff) -> None:
+        """Put an All row's text in this search's box, then pick it, run it, or leave it there.
+
+        A tag or word picked lists its stories, and the keys go to the first; a query
+        run goes on as Return in the box would; a "more" row's text is left in the box,
+        listing everything, with the keys there to type on.
+        """
+        box = self._active_input()
+        # The box's text is listed as typed, but a query to run must not pick a lone
+        # word on the way (as a picked suggestion's query does not).
+        self._query_follows = hand_off.run
+        try:
+            if box.text == hand_off.text:
+                # The same text sets off no change: list it again, as typed, all the same.
+                box.property("text").dispatch(box)
+            else:
+                box.text = hand_off.text
+        finally:
+            self._query_follows = False
+        if hand_off.run:
+            self._run_word_query(hand_off.text)
+            self._focus_after_query()
+        elif hand_off.pick:
+            self._pick_handed_off(hand_off.text)
+        else:
+            self._ensure_nav_active()
+            self._nav_to_input()
+        logger.info(
+            log_markers.ALL_SEARCH_HANDED_OFF.format(text=hand_off.text, mode=hand_off.mode)
+        )
+
+    def _pick_handed_off(self, text: str) -> None:
+        """Pick an All row's tag or word, unless typing it picked it, then go to its stories."""
+        if self._active_mode == SearchScreenMode.TAG:
+            if self._selected_tag != text or self._selected_member:
+                self._on_tag_result_selected(text)
+        elif self._selected_word != text or self._word_query:
+            self._on_word_chip_selected(text)
+        self._ensure_nav_active()
+        self._blur_all_inputs()
+        if self._get_active_result_rows():
+            self._nav_to_results(once_settled=True)
+        else:
+            self._nav_back_to_chips()
 
     def on_all_clear(self) -> None:
         """Empty the All box, and give it the keyboard."""
@@ -1790,11 +1856,16 @@ class SearchScreen(FloatLayout):
         """Enter nav focus, restoring focus to the last activated result if available."""
         self._nav_on_exit_request = on_exit_request
         self._focus.active = True
-        here = _row_holding(self._last_activated_result, self._get_active_result_rows())
+        # All keeps its own: a search it sent the user on to has pressed rows since.
+        all_mode = self._active_mode == SearchScreenMode.ALL
+        last = self._all_panel.last_pressed if all_mode else self._last_activated_result
+        here = _row_holding(last, self._get_active_result_rows())
         if here is not None:
             self._focus.area = FocusArea.RESULTS
             self._focus.result_index = here
-            self._focus.row_part = self._last_activated_word_sub_focus
+            self._focus.row_part = (
+                RowPart.TITLE if all_mode else self._last_activated_word_sub_focus
+            )
             self._once_the_list_settles(self._draw_result_focus)
         else:
             self._nav_to_input()

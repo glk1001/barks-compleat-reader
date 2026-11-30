@@ -1,7 +1,7 @@
 # Plan: an "All" search over titles, tags, words and the wiki
 
-> Status: **planned 2026-11-30; phases 0 to 2 built.** The defaults below were confirmed on
-> 2026-11-30. Next, ask for "phase 3 of docs/plans/search-everything.md". Tick a phase off
+> Status: **planned 2026-11-30; phases 0 to 3 built.** The defaults below were confirmed on
+> 2026-11-30. Next, ask for "phase 4 of docs/plans/search-everything.md". Tick a phase off
 > here (with its commit) as it lands.
 >
 > - Phase 0 the All node, empty: done 2026-11-30 (d9b05150)
@@ -9,7 +9,7 @@
 >   keystroke about 2 ms (`tests/benchmarks/test_all_search_benchmark.py`)
 > - Phase 2 the All panel, titles opened from it: done 2026-11-30. Tag, word, query and
 >   "more" rows are listed but do nothing until phase 3.
-> - Phase 3 hand-off to Titles, Tags and Words: not started
+> - Phase 3 hand-off to Titles, Tags and Words: done 2026-11-30
 > - Phase 4 the wiki section: not started
 > - Phase 5 All as the search Search opens on; docs: not started
 
@@ -153,14 +153,16 @@ Navigation (a new target is a `Destination` plus its registration):
 - `core/search_focus.py`: `SearchScreenMode.ALL`; `core/view_pipeline.py`: `_SEARCH_MODE_MAP`.
 - `core/navigation/navigation_coordinator.py`: `open_wiki_page(page, search_text=None)`,
   beside `open_wiki_page_for_title`.
-- `ui/tree_view_manager.py`: `open_search_kind(kind)`, which selects that child of the open
-  Search node and reports the jump.
+- `ui/tree_view_manager.py`: `open_search_mode(mode)`, which selects the child of the open
+  Search node that shows `mode` (`NavigationModel.search_kind_for_mode`), outside
+  `stepping`, so the selection is a jump.
 
 The screen:
 - `ui/search_screen.py` and `.kv`: an `all_search_content` panel in `_MODE_CONTENT` and
-  `_MODE_WIDGETS`; `set_mode` and `handle_key` pass All to the panel; a
-  `show_in_mode(mode, text, *, pick=None, run=False)` that fills another mode's box and
-  picks or runs, which the hand-off calls once the tree has moved.
+  `_MODE_WIDGETS`; `set_mode` and `handle_key` pass All to the panel. A row's
+  `HandOff` (`core/all_search.py`, `hand_off_for`) waits on the screen until `set_mode`
+  shows its mode; `_show_handed_off` then fills that mode's box and picks or runs.
+  `AllSearchPanel.last_pressed` is where Go Back to All puts the keys.
 - `ui/main_screen.py`: wires the panel's `on_open_wiki_page` and `on_hand_off`.
 - `core/log_markers.py`, each with a `loguru_sink` unit test:
   - `ALL_SEARCH_RESULTS`: `"Search results: all for '{text}': {titles} titles, {tags} tags,
@@ -200,8 +202,8 @@ The wiki (phase 4):
    `src/barks-reader/tests/benchmarks/`: one keystroke's `search` under 15 ms.
 2. **The panel.** Sections, rows, keys, the × and the background; a title row opens its
    story; Go Back returns to the row. Marker `ALL_SEARCH_RESULTS`.
-3. **Hand-off.** Tag, word, query and "more" rows; `open_search_kind`; `show_in_mode`; the
-   jump in the back history. Marker `ALL_SEARCH_HANDED_OFF`.
+3. **Hand-off.** Tag, word, query and "more" rows; `open_search_mode`; `_show_handed_off`;
+   the jump in the back history. Marker `ALL_SEARCH_HANDED_OFF`.
 4. **The wiki section**, in two commits: first the shared searcher, the lock and
    `search_for` (no behaviour change; the wiki GUI tests pass before and after), then the
    section, its rows and the wiki opened from them. Markers `ALL_SEARCH_WIKI_INDEX`,
@@ -257,8 +259,8 @@ virtual keyboard over the box).
   `save_focus_before_reader`; the All route must too, or the close lands nowhere.
 - **Widgets per keystroke.** At most about 25 rows are built, well under Words' 300.
 - **The hand-off is two moves** (the tree, then the screen). Done in the wrong order, the
-  other mode's box is filled while All is still on show. `show_in_mode` runs from the view
-  state change, not before it.
+  other mode's box is filled while All is still on show. `_show_handed_off` runs from the
+  view state change (`set_mode`), not before it.
 - **The default landing touches many GUI tests at once.** That is why it is the last phase,
   on its own.
 - **The first Wiki rows appear late** on a slow machine. The *searching…* row says so; do
