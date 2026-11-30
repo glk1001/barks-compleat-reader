@@ -291,6 +291,8 @@ def test_two_words_are_combined_by_keyboard(boot: AppBoot) -> None:
 
 NO_MATCH_QUERY = "zzzz"
 CLEAR_QUERY = "vac"
+# The wiki index builds in about a second here, far longer on a slow VM.
+WIKI_INDEX_TIMEOUT = 60
 ALL_QUERY = "gyro"
 
 
@@ -457,6 +459,9 @@ def test_go_back_from_a_hand_off_returns_to_all_as_it_was(boot: AppBoot) -> None
     d = boot(nodes.ALL_SEARCH)
     _press_all_row(d, ALL_QUERY, "tags", "Tag", tag)
     d.key_then_wait(markers.EXITED_BOTTOM_FOCUS, "Escape")  # focus back to the tree
+    # A wiki index built while away lists its section again, and logs it: no search.
+    if d.match_count(pattern(markers.ALL_SEARCH_WIKI_INDEX, state="building")):
+        d.wait_for(pattern(markers.ALL_SEARCH_WIKI_INDEX, state="ready"), WIKI_INDEX_TIMEOUT)
     listed = len(fields_of(d, markers.ALL_SEARCH_RESULTS, "text"))
     with (
         d.expect(pattern(markers.SEARCH_MODE_SET, mode="All")),
