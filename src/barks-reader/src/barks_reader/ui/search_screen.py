@@ -24,6 +24,7 @@ from kivy.uix.floatlayout import FloatLayout
 from loguru import logger
 
 from barks_reader.core import log_markers
+from barks_reader.core.all_search import AllSearch
 from barks_reader.core.image_selector import ImageInfo, caption_title
 from barks_reader.core.keys import (
     KEY_DOWN,
@@ -90,6 +91,7 @@ from .reader_keyboard_nav import (
     clear_focus_in_list,
     update_focus_in_list,
 )
+from .search_all_panel import AllSearchPanel
 from .search_said_by import SaidByFilter
 from .search_widgets import (
     CLEAR_BUTTON_COLOR,
@@ -239,6 +241,15 @@ class SearchScreen(FloatLayout):
         # Set by MainScreenNavigation; lets Enter in a search input pull the app's
         # keyboard focus to this screen when nav isn't active (mouse-click flow).
         self.on_request_nav_focus: Callable[[], None] | None = None
+
+        # The All search's list.
+        self._all_panel = AllSearchPanel(
+            self.ids.all_results_layout,
+            AllSearch(self._search),
+            on_title=self._on_result_goto_title,
+            on_row_released=self._mark_result_selected,
+            on_listed=self._on_all_listed,
+        )
 
         # Tag search state
         self._current_tag = None
@@ -509,6 +520,15 @@ class SearchScreen(FloatLayout):
         self.ids.title_search_input.focus = True
 
     # --- All Search ---
+
+    def on_all_search_text(self, text: str) -> None:
+        """List what each search finds for the All box's `text` (kv callback)."""
+        self._all_panel.show(text)
+
+    def _on_all_listed(self, titles: list[Titles]) -> None:
+        """Note the All list's new stories: its old rows, the one marked opened too, are gone."""
+        self._selected_result_buttons.pop(SearchScreenMode.ALL, None)
+        self._update_background_from_results(SearchScreenMode.ALL, titles)
 
     def on_all_clear(self) -> None:
         """Empty the All box, and give it the keyboard."""
@@ -2366,6 +2386,8 @@ class SearchScreen(FloatLayout):
         return cast("ScrollView", self._active_widget(2))
 
     def _get_active_result_rows(self) -> list[Button]:
+        if self._active_mode == SearchScreenMode.ALL:
+            return list(self._all_panel.rows())  # not its section headings
         return list(reversed(self._active_widget(3).children))
 
     def _is_word_story_row(self, row: Widget) -> bool:

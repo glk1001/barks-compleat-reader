@@ -42,6 +42,7 @@ def results_line(typed: str) -> str | None:
             markers.SEARCH_TITLE_RESULTS,
             markers.SEARCH_TAG_RESULTS,
             markers.WORD_SEARCH_MATCHED,
+            markers.ALL_SEARCH_RESULTS,
         )
     )
 

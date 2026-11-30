@@ -122,6 +122,7 @@
                     SearchInput:
                         id: all_search_input
                         hint_text: "Search everything…"
+                        on_text: root.on_all_search_text(self.text)
                         on_text_validate: root.on_search_input_enter()
                         on_focus: root.on_search_input_focus(self, self.focus)
 

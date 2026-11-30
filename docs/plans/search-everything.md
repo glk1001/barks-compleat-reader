@@ -1,13 +1,14 @@
 # Plan: an "All" search over titles, tags, words and the wiki
 
-> Status: **planned 2026-11-30; phases 0 and 1 built.** The defaults below were confirmed on
-> 2026-11-30. Next, ask for "phase 2 of docs/plans/search-everything.md". Tick a phase off
+> Status: **planned 2026-11-30; phases 0 to 2 built.** The defaults below were confirmed on
+> 2026-11-30. Next, ask for "phase 3 of docs/plans/search-everything.md". Tick a phase off
 > here (with its commit) as it lands.
 >
 > - Phase 0 the All node, empty: done 2026-11-30 (d9b05150)
-> - Phase 1 `core/all_search.py` (titles, tags, words): done 2026-11-30; one keystroke
->   about 2 ms (`tests/benchmarks/test_all_search_benchmark.py`)
-> - Phase 2 the All panel, titles opened from it: not started
+> - Phase 1 `core/all_search.py` (titles, tags, words): done 2026-11-30 (bb5e89eb); one
+>   keystroke about 2 ms (`tests/benchmarks/test_all_search_benchmark.py`)
+> - Phase 2 the All panel, titles opened from it: done 2026-11-30. Tag, word, query and
+>   "more" rows are listed but do nothing until phase 3.
 > - Phase 3 hand-off to Titles, Tags and Words: not started
 > - Phase 4 the wiki section: not started
 > - Phase 5 All as the search Search opens on; docs: not started
@@ -115,10 +116,12 @@ may import `okf_reader.core` (contract 1 forbids only `okf_reader.ui` and `kivy`
 `core/wiki_integration.py` already does. **No public API of `barks_fantagraphics` or
 `comic_utils` changes**, so ../barks-ocr and ../barks-comic-building are untouched.
 
-The screen is 2,405 lines. The All panel goes in a class of its own beside it, built the way
-`ui/search_said_by.SaidByFilter` is: given its layout, the screen's `SearchFocus` and
-callbacks, it owns its rows and its keys, and hands every key it does not use back to the
-screen.
+The screen is 2,405 lines. The All panel goes in a class of its own beside it,
+`ui/search_all_panel.AllSearchPanel`: given its layout and callbacks, it owns its rows and
+what a press on one does. Its keys are the title search's (walk, Enter, Up to the box, Left
+to the x, Escape), so the screen's own results walk takes them, over the rows the panel
+hands it (`rows`, which leaves out the headings); decided 2026-11-30 in place of a second
+copy of that walk.
 
 ### New modules
 

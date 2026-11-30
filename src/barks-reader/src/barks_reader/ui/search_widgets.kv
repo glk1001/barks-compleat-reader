@@ -53,6 +53,20 @@
     color: reader_palette.theme().text_secondary
     disabled_color: reader_palette.theme().text_secondary
 
+# A section's heading in the All list ("Titles (15)"): a Label, so the keyboard's
+# walk down the list passes it by.
+<_AllSectionHeading>:
+    size_hint_y: None
+    height: dp(search_widgets.RESULT_ROW_HEIGHT_DP)
+    text_size: self.width, self.height
+    halign: 'left'
+    valign: 'bottom'
+    padding: [dp(4), 0, dp(8), dp(2)]
+    bold: True
+    shorten: True
+    font_size: fm.search_result_font_size
+    color: reader_palette.theme().text_secondary
+
 # A search box's syntax help, shown in its empty results panel while the box is
 # empty: what to type, and beside it what that does.
 <_SyntaxExample>:

@@ -1672,6 +1672,38 @@ class TestSearchMarkers:
         assert screen.ids.all_search_input.focus is True
 
 
+class TestAllMode:
+    """The All list is the panel's: the screen types into it, and walks its rows."""
+
+    @pytest.fixture
+    def screen(self) -> Iterator[SearchScreen]:
+        with _bare_screen(_active_mode=SearchScreenMode.ALL, _all_panel=MagicMock()) as bare:
+            yield bare
+
+    def test_the_box_s_text_is_listed_by_the_panel(self, screen: SearchScreen) -> None:
+        screen.on_all_search_text("gyro")
+        screen._all_panel.show.assert_called_once_with("gyro")
+
+    def test_the_keys_walk_the_panel_s_rows(self, screen: SearchScreen) -> None:
+        rows = [Button(text="The Golden Helmet"), Button(text="gyro")]
+        screen._all_panel.rows.return_value = rows
+        assert screen._get_active_result_rows() == rows
+
+    def test_a_new_list_forgets_the_row_marked_opened_and_rotates_its_stories(
+        self, screen: SearchScreen
+    ) -> None:
+        old_row = MagicMock()
+        screen._selected_result_buttons = {
+            SearchScreenMode.ALL: old_row,
+            SearchScreenMode.TITLE: MagicMock(),
+        }
+        with patch.object(screen, "_update_background_from_results") as background:
+            screen._on_all_listed([Titles.GOLDEN_HELMET_THE])
+        assert SearchScreenMode.ALL not in screen._selected_result_buttons
+        assert SearchScreenMode.TITLE in screen._selected_result_buttons
+        background.assert_called_once_with(SearchScreenMode.ALL, [Titles.GOLDEN_HELMET_THE])
+
+
 class TestNavFocusMarkers:
     """Focus shown by colour rather than a drawn ring still logs, as does the search box."""
 

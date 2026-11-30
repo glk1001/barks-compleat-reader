@@ -435,6 +435,11 @@ SEARCH_BOX_FOCUS: Final = "SearchScreen: {mode} search box {state}."
 SEARCH_SELECTED_TITLE: Final = 'Search: selected "{title}".'
 SEARCH_TITLE_RESULTS: Final = "Search results: {count} titles for '{text}'."
 SEARCH_TAG_RESULTS: Final = "Search results: {count} tags for '{text}'."
+# Every keystroke in the All box, whatever it finds: what each search found for the text,
+# shown or not (docs/plans/search-everything.md).
+ALL_SEARCH_RESULTS: Final = (
+    "Search results: all for '{text}': {titles} titles, {tags} tags, {words} words."
+)
 SEARCH_WORD_RESULTS: Final = "Search results: {count} word rows."
 WORD_SEARCH_MATCHED: Final = 'Word search: "{text}" matched {count} words.'
 SEARCH_CLEARED: Final = "Search cleared: {mode}."

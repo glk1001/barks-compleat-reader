@@ -101,6 +101,10 @@ class _NoticeLabel(Label):
     """A line of the word list the user reads but cannot pick: a notice, a heading."""
 
 
+class _AllSectionHeading(Label):
+    """A section's heading in the All list, its name and count: read, never picked."""
+
+
 class _SyntaxExample(Label):
     """Something to type, in a search box's syntax help."""
 

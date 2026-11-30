@@ -10,6 +10,7 @@ from barks_gui import expected, harness, memory, nodes, search
 from barks_gui.logs import fields_of, last_field, messages
 from barks_gui.steps import READ
 from barks_reader.core import log_markers as markers
+from barks_reader.core.all_search import MAX_TITLES
 from barks_reader.core.log_markers import pattern
 from gui_driver import Pick
 
@@ -311,11 +312,7 @@ def test_opening_search_lands_in_the_title_search_box(boot: AppBoot) -> None:
 
 
 def test_the_all_node_opens_with_its_box_ready_to_type(boot: AppBoot) -> None:
-    """All shows its own box: Return gives it the keys, Right is its x, Escape the tree.
-
-    Nothing is listed from it yet (docs/plans/search-everything.md, phase 0), so
-    nothing is typed: no results line would come for a keystroke to wait on.
-    """
+    """All shows its own box: Return gives it the keys, Right is its x, Escape the tree."""
     d = boot(nodes.ALL_SEARCH)
     assert d.current_node() == "All"
     assert d.last_line(pattern(markers.SEARCH_MODE_SET, mode="All")), "All shows its own mode"
@@ -325,6 +322,70 @@ def test_the_all_node_opens_with_its_box_ready_to_type(boot: AppBoot) -> None:
         d.key_then_wait(pattern(markers.SEARCH_CLEARED, mode="all"), "Return")
     d.key_then_wait(markers.EXITED_BOTTOM_FOCUS, "Escape")  # from the box to the tree
     assert d.current_node() == "All"
+
+
+ALL_QUERY = "gyro"
+# Matches no title, tag or word: an All list of nothing but the query to run in Words.
+ALL_NO_MATCH_QUERY = "qxzq"  # cspell:disable-line
+
+
+def _all_counts(d: Driver, text: str) -> dict[str, int]:
+    """Return what the All box last logged each search found for `text`."""
+    return {
+        field: int(last_field(d, markers.ALL_SEARCH_RESULTS, field, text=text))
+        for field in ("titles", "tags", "words")
+    }
+
+
+def test_all_lists_titles_tags_and_words_for_one_text(boot: AppBoot) -> None:
+    """Each search's count is what that search finds; the walk passes the headings by.
+
+    Down from the last story row is the first tag: the Tags heading between is no stop.
+    """
+    d = boot(nodes.ALL_SEARCH)
+    search.type_query(d, ALL_QUERY)
+    titles = expected.title_search_count(ALL_QUERY)
+    tags = expected.tags_matching(ALL_QUERY)
+    assert _all_counts(d, ALL_QUERY) == {
+        "titles": titles,
+        "tags": len(tags),
+        "words": len(expected.words_matching(ALL_QUERY)),
+    }
+    assert titles, f"no title has {ALL_QUERY!r}"
+    assert tags, f"no tag has {ALL_QUERY!r}"
+
+    title_rows = min(titles, MAX_TITLES) + (titles > MAX_TITLES)  # and its "more" row
+    d.key_then_wait(d.FOCUS_MOVED, "Return")  # the first story
+    d.move_focus(*["Down"] * (title_rows - 1))
+    d.move_focus("Down", pattern=_focus_on("_SearchResultButton", tags[0].label))
+
+
+def test_a_title_is_opened_from_all_and_go_back_returns_to_its_row(boot: AppBoot) -> None:
+    """A story row opens the story, as the title search's does; Go Back is that row again."""
+    d = boot(nodes.ALL_SEARCH)
+    search.type_query(d, TITLE_QUERY)
+    listed = expected.title_search_titles(TITLE_QUERY)
+    assert TITLE_RESULT_ROW <= MAX_TITLES, "the row is one All shows"
+    assert listed[TITLE_RESULT_ROW - 1] == TITLE_RESULT
+    with d.expect(pattern(markers.SEARCH_SELECTED_TITLE, title=TITLE_RESULT_NAME)):
+        search.pick_title_result(d, TITLE_RESULT_ROW, TITLE_RESULT)
+    assert d.current_node() == TITLE_RESULT
+    d.key_then_wait(markers.EXITED_BOTTOM_FOCUS, "Escape")  # focus back to the tree
+    with (
+        d.expect(pattern(markers.SEARCH_MODE_SET, mode="All")),
+        d.expect(_focus_on("_SearchResultButton", TITLE_RESULT_NAME)),
+    ):
+        d.go_back_then_wait(pattern(markers.SEARCH_ENTERED_NAV_AT_LAST_RESULT))
+    assert d.current_node() == "All"
+
+
+def test_all_reports_zero_for_text_nothing_matches(boot: AppBoot) -> None:
+    d = boot(nodes.ALL_SEARCH)
+    assert not expected.title_search_count(ALL_NO_MATCH_QUERY)
+    assert not expected.tags_matching(ALL_NO_MATCH_QUERY)
+    assert not expected.words_matching(ALL_NO_MATCH_QUERY)
+    search.type_query(d, ALL_NO_MATCH_QUERY)
+    assert _all_counts(d, ALL_NO_MATCH_QUERY) == {"titles": 0, "tags": 0, "words": 0}
 
 
 ON_THE_SPREAD = {"main_screen_layout": "Two-page spread"}
