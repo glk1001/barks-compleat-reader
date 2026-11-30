@@ -176,7 +176,7 @@ def _open_wiki_and_search(d: Driver, query: str) -> int:
     # The box takes the keyboard a moment after the tap: a letter typed before
     # then is lost (an overnight 1080p run lost the first letter of its query).
     with d.expect(SEARCH_FOCUSED):
-        taps.tap(d, kind="TextInput")
+        taps.tap(d, kind="SearchField")
     _wait_for_the_search_index(d)
     results = pattern(wiki.SEARCH_RESULTS, text=query)
     # Each keystroke searches; wait only on the full query's results.

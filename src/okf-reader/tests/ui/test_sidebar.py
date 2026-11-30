@@ -63,6 +63,26 @@ class TestSearchFocus:
         focused.assert_called_once()
 
 
+class TestTheSearchFieldLeavesEscape:
+    """A docked on-screen keyboard shows Escape to the box before the host's handler."""
+
+    def test_escape_is_passed_on_and_the_field_keeps_its_text_and_focus(
+        self, viewer: OKFViewer
+    ) -> None:
+        field = viewer.search_field
+        field.text = "gyro"
+        field.focus = True
+        assert not field.keyboard_on_key_down(None, (27, "escape"), None, [])
+        assert field.text == "gyro"
+        assert field.focus, "the host's Escape clears it and takes its focus, in one press"
+
+    def test_any_other_key_is_the_text_input_s(self, viewer: OKFViewer) -> None:
+        field = viewer.search_field
+        with patch.object(sidebar.TextInput, "keyboard_on_key_down", return_value=True) as down:
+            assert field.keyboard_on_key_down(None, (274, "down"), None, [])
+        down.assert_called_once_with(None, (274, "down"), None, [])
+
+
 class TestSearchIndexFailure:
     def test_a_failed_build_shows_the_error_note(self, viewer: OKFViewer) -> None:
         viewer.search_field.text = "grotto"

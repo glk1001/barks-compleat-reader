@@ -87,6 +87,30 @@ SEARCH_CLEAR_GLYPH_COLOR = (0.9, 0.9, 0.9, 1)  # light glyph on the dark (tinted
 SEARCH_RESULT_INACTIVE_COLOR = (0, 0, 0, 0)
 
 
+class SearchField(TextInput):
+    """The search box: a TextInput that leaves Escape to the host's key handler.
+
+    Kivy's TextInput drops its focus on Escape and consumes it. With the system
+    keyboard that never matters: the host's window handler, bound first, sees
+    Escape before the box does and clears the search (`Sidebar.escape`). With a
+    docked on-screen keyboard the box binds its keyboard when it takes focus, so it
+    sees Escape first, and the search was left typed and listed, a second Escape
+    away from cleared. Passed on, Escape clears it in one press in both.
+    """
+
+    def keyboard_on_key_down(
+        self,
+        window: object,
+        keycode: tuple[int, str],
+        text: str | None,
+        modifiers: list[str],
+    ) -> bool:
+        """Pass Escape on, unhandled; give every other key to the TextInput."""
+        if keycode[1] == "escape":
+            return False
+        return bool(super().keyboard_on_key_down(window, keycode, text, modifiers))
+
+
 class Sidebar:
     """The search box over the tree-or-results slot, and the keys in both."""
 
@@ -166,7 +190,7 @@ class Sidebar:
             pos=lambda _inst, pos: setattr(sidebar_scrim, "pos", pos),
             size=lambda _inst, size: setattr(sidebar_scrim, "size", size),
         )
-        self.field = TextInput(
+        self.field = SearchField(
             hint_text="Search pages…",
             font_size=sp(TREE_PANEL_FONT_SIZE),
             multiline=False,
