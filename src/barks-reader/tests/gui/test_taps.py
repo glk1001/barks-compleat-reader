@@ -616,9 +616,12 @@ ALL_HAND_OFF_QUERY = "gyro"
 def _all_listed(boot: AppBoot, text: str) -> Driver:
     """Boot on All, type `text`, and take the keys out of the box onto the list's first row.
 
-    Out of the box: in touch mode its on-screen keyboard covers the lower rows.
+    Out of the box: in touch mode its on-screen keyboard covers the lower rows. The wiki's
+    index is waited for first, so the list has its wiki rows on every machine, not only
+    where the index is built before the tap.
     """
     d = _boot(boot, nodes.ALL_SEARCH)
+    search.wait_out_an_all_wiki_index_build(d)
     search.type_query(d, text)
     d.key_then_wait(d.FOCUS_MOVED, "Return")
     d.settle()
@@ -639,7 +642,11 @@ def test_a_story_tapped_in_all_opens(boot: AppBoot) -> None:
 
 @pytest.mark.parametrize("mode", ["Tag", "Word"])
 def test_a_tag_or_word_tapped_in_all_is_handed_on_to_its_search(boot: AppBoot, mode: str) -> None:
-    """The tap does what Return on the row does: that search, the row's text picked there."""
+    """The tap does what Return on the row does: that search, the row's text picked there.
+
+    The topmost row saying the text: a tag's name can be a wiki page's title too, and
+    that page's row is listed below the tag's.
+    """
     text = (
         expected.tags_matching(ALL_HAND_OFF_QUERY)[0].label
         if mode == "Tag"
@@ -652,6 +659,7 @@ def test_a_tag_or_word_tapped_in_all_is_handed_on_to_its_search(boot: AppBoot, m
             pattern(markers.ALL_SEARCH_HANDED_OFF, text=text, mode=mode),
             kind="_SearchResultButton",
             text=text,
+            topmost=True,
         )
     assert d.current_node() == f"{mode}s"
 

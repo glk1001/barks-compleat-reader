@@ -82,6 +82,7 @@ def find(
     text: str | re.Pattern[str] | None = None,
     kind: str | None = None,
     kv_id: str | None = None,
+    topmost: bool = False,
 ) -> TapTarget:
     """Return the first target that matches every criterion given, a whole one if any.
 
@@ -95,6 +96,9 @@ def find(
         text: The target's text exactly, or a regex it must fully match.
         kind: Its class name.
         kv_id: Its kv id.
+        topmost: Take the match highest in the window, not the first a press reaches
+            (in a list, its lowest row): for a text two rows of one list show, such as
+            a tag in the All search that is also the title of a wiki page listed below.
 
     Raises:
         AssertionError: If none matches, naming what was on screen.
@@ -110,7 +114,8 @@ def find(
     ]
     whole = [target for target in matches if target.whole]
     if whole or matches:
-        return (whole or matches)[0]
+        found = whole or matches
+        return min(found, key=lambda target: target.top) if topmost else found[0]
     wanted = ", ".join(
         f"{name}={value!r}"
         for name, value in (("text", text), ("kind", kind), ("kv_id", kv_id))
@@ -127,6 +132,7 @@ def tap(
     text: str | re.Pattern[str] | None = None,
     kind: str | None = None,
     kv_id: str | None = None,
+    topmost: bool = False,
 ) -> TapTarget:
     """Tap the centre of the target named, as the app shows it now, and return it.
 
@@ -135,10 +141,11 @@ def tap(
         text: The target's text exactly, or a regex it must fully match.
         kind: Its class name.
         kv_id: Its kv id.
+        topmost: Of several matches, tap the highest in the window (see `find`).
 
     """
     _, shown = targets(d)
-    target = find(shown, text=text, kind=kind, kv_id=kv_id)
+    target = find(shown, text=text, kind=kind, kv_id=kv_id, topmost=topmost)
     # The app's window pixels are the probe's, unscaled; but the window may be
     # smaller than the app believes (see TapOutsideWindowError).
     x, y = target.center
@@ -160,11 +167,12 @@ def tap_then_wait(
     text: str | re.Pattern[str] | None = None,
     kind: str | None = None,
     kv_id: str | None = None,
+    topmost: bool = False,
     timeout: float = 15,
 ) -> TapTarget:
     """Tap the target named, then block until a NEW line matching `wait` is logged."""
     with d.expect(wait, timeout):
-        return tap(d, text=text, kind=kind, kv_id=kv_id)
+        return tap(d, text=text, kind=kind, kv_id=kv_id, topmost=topmost)
 
 
 def tap_outside(d: Driver, *, kind: str) -> tuple[int, int]:
