@@ -63,18 +63,27 @@ class TestSearchFocus:
         focused.assert_called_once()
 
 
-class TestTheSearchFieldLeavesEscape:
-    """A docked on-screen keyboard shows Escape to the box before the host's handler."""
+class TestTheSearchFieldTakesEscape:
+    """A docked on-screen keyboard shows Escape to the box, and its own close key to it alone."""
 
-    def test_escape_is_passed_on_and_the_field_keeps_its_text_and_focus(
+    def test_escape_clears_the_search_and_gives_up_the_keyboard_in_one_press(
         self, viewer: OKFViewer
     ) -> None:
         field = viewer.search_field
         field.text = "gyro"
         field.focus = True
-        assert not field.keyboard_on_key_down(None, (27, "escape"), None, [])
-        assert field.text == "gyro"
-        assert field.focus, "the host's Escape clears it and takes its focus, in one press"
+        with patch.object(viewer_module.trace, "search_cleared") as cleared:
+            assert field.keyboard_on_key_down(None, (27, "escape"), None, [])
+        assert field.text == ""
+        assert not field.focus
+        cleared.assert_called_once_with()
+
+    def test_escape_is_taken_so_the_host_does_not_go_back_as_well(self, viewer: OKFViewer) -> None:
+        """Passed on with the search cleared, the host would act on it too: the keys to its bar."""
+        field = viewer.search_field
+        field.focus = True  # nothing typed: the keyboard alone is given up
+        assert field.keyboard_on_key_down(None, (27, "escape"), None, [])
+        assert not field.focus
 
     def test_any_other_key_is_the_text_input_s(self, viewer: OKFViewer) -> None:
         field = viewer.search_field
