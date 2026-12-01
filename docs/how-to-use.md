@@ -96,7 +96,7 @@ The bar across the top of the main screen contains:
   — collapses all expanded nodes in the navigation tree.
 - <img src="icon-search.png" alt="[b]Search[/b]" style="position: relative; top: 3px;" width="15" height="15">
   — on the two-page spread only: collapses the tree and opens <strong>Search</strong> on the search you
-  used last (<em>Titles</em> until you use another), ready to type.
+  used last (<em>All</em> until you use another), ready to type.
 - <img src="icon-refresh-arrow.png" alt="[b]Refresh[/b]" style="position: relative; top: 3px;" width="15" height="15">
   — randomly refreshes the background and panel images.
 - <img src="icon-menu-dots.png" alt="[b]Menu[/b]" style="position: relative; top: 3px;" width="15" height="15">
@@ -120,9 +120,10 @@ The tree on the left is the primary way to find stories. Its top-level sections 
   - *Series* — grouped by the comic series they appeared in (Comics & Stories, Donald Duck Adventures, 
     Uncle Scrooge Adventures, etc.).
   - *Categories* — thematic groupings.
-- **Search** — find stories by *Titles*, by *Tags*, or by *Words* (speech-bubble text). Words and
-  tags can be combined, narrowed to an era, and a word search to who says it or to a tag's
-  stories: see [Searching](#searching) below.
+- **Search** — *All* searches titles, tags, words and the wiki at once; or find stories by
+  *Titles*, by *Tags*, or by *Words* (speech-bubble text). Words and tags can be combined,
+  narrowed to an era, and a word search to who says it or to a tag's stories: see
+  [Searching](#searching) below.
 - **Reading** — five ways to pick something to read:
   - *Continue reading* — the stories you left part-way through, the most recent first. Open
     one and its title view offers the page you stopped on.
@@ -270,10 +271,19 @@ away again. In windowed mode the bar is always shown. It contains:
 
 ## Searching
 
-The three searches sit under **Search** in the tree. Type in the box at the top left; what matches
+The four searches sit under **Search** in the tree. Type in the box at the top left; what matches
 is listed under it, and the stories on the right. Opening **Search** goes straight to the search you
-used last (*Titles* at first); on the two-page spread, the bar's Search button does the same from
+used last (*All* at first); on the two-page spread, the bar's Search button does the same from
 anywhere in the tree.
+
+### All
+
+One box for everything: type two letters or more, and the list shows what each search finds, in
+sections — **Titles**, **Tags**, **Words** and the **Wiki** — a few of each. Press a story to open
+it, or a wiki page to read it. A tag or a word takes you to its own search with it picked and its
+stories listed; text that is a query (*gold and mine*) is run in *Words*. Where a section has more
+than it shows, its last row (*More titles…*) carries on in that search with your text in its box.
+From there, or from the story or page, Go Back brings you back to *All* as you left it.
 
 ### Word search
 

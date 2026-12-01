@@ -36,9 +36,9 @@
       "md5": "37019e50c3b25e36bc00e8035fcc89d9"
     },
     "Various": {
-      "bytes": 263757161,
+      "bytes": 263921848,
       "files": 256,
-      "md5": "5db92e34341dee4ff17478cdd69bd517"
+      "md5": "e53eeb2020b9434349c85d285547a6f2"
     },
     "prebuilt comics": {
       "bytes": 9743851088,
@@ -46,6 +46,6 @@
       "md5": "06c7fa9d5c64d4e19828a9fa8b1bceca"
     }
   },
-  "written_at": "2026-11-29T23:27:56+00:00",
+  "written_at": "2026-12-01T00:32:32+00:00",
   "written_on": "gregspc2"
 }
