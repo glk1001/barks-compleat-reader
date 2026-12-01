@@ -198,15 +198,18 @@ The wiki (phase 4):
   worker thread. Until it is done the Wiki section is one row, *Wiki: searching…*; when it
   is, the wiki section alone is listed again, so the rows above it, the row last pressed
   and the keys stay where they are. A failed build leaves a *Wiki search unavailable* row
-  and the rest of the list working. `BARKS_ALL_SEARCH_WIKI_DELAY` holds the build back
-  that many seconds, for the GUI test of the *searching* row.
+  and the rest of the list working. `BARKS_ALL_SEARCH_WIKI_GATE` names a file the build
+  waits for, which the GUI test of the *searching* row makes once it has seen the row
+  (first a wait of so many seconds, which a slow machine's typing could outlast).
 - `okf_reader/core/search.py`: `BundleSearcher.warm` takes a lock. With one searcher shared,
   the sidebar's warm thread and the app's can both find `_index` None and build twice.
 - `okf_reader/ui/viewer.py`: `OKFViewer.search_for(text)`, which puts text in the sidebar's
   box and shows its results, for the *more wiki pages* row. Generic; no Barks knowledge.
   The screen switcher's `SwitchToWikiReader` takes the text as `search_text`.
-- `core/wiki_integration.py`: `story_pages_of(bundle, titles)`, over the existing
-  `wiki_page_for_title`, for dropping the story pages the Titles section already covers.
+- `core/wiki_integration.py`: the existing `story_page_title` says whose page a hit is,
+  from its folder and title, for dropping the story pages the Titles section already
+  covers. (First `story_pages_of(bundle, titles)`, over `wiki_page_for_title`, which
+  looked on disk for each shown story's page on every keystroke.) <!-- docs-refs: ok -->
 
 ## Phases (each its own commit, full gate green at each)
 

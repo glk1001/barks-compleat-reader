@@ -25,15 +25,11 @@ from barks_reader.core.all_search import (
     MAX_TITLES,
     MAX_WIKI,
     MAX_WORDS,
-    WIKI_BUILD_DELAY_ENV_VAR,
+    WIKI_BUILD_GATE_ENV_VAR,
 )
 from barks_reader.core.log_markers import pattern
 from barks_reader.core.nav_focus import logged_text
-from barks_reader.core.wiki_integration import (
-    story_pages_of,
-    tree_navigable_title,
-    wiki_page_display_title,
-)
+from barks_reader.core.wiki_integration import tree_navigable_title, wiki_page_display_title
 from okf_reader.core import log_markers as wiki
 from okf_reader.core.bundle import BundleDir, ConceptNode, list_children
 from okf_reader.core.search import BundleSearcher
@@ -425,8 +421,6 @@ def test_a_long_tables_rows_are_built_only_near_the_view(wiki_boot: AppBoot) -> 
 ALL_WIKI_QUERY = "gyro"
 ALL_WIKI_READY = pattern(markers.ALL_SEARCH_WIKI_INDEX, state="ready")
 ALL_WIKI_BUILDING = pattern(markers.ALL_SEARCH_WIKI_INDEX, state="building")
-# Long enough to type the query while the All search's wiki index waits to be built.
-ALL_WIKI_DELAY_SECS = "6"
 
 
 def _capped(found: int, cap: int) -> int:
@@ -449,7 +443,8 @@ def _all_rows_above_the_wiki(text: str) -> int:
 def _all_wiki_pages(bundle: Path, text: str) -> list[SearchHit]:
     """Return the pages All's wiki section lists for `text`: less the stories Titles shows."""
     shown = [Titles[name] for name in expected.title_search_titles(text)[:MAX_TITLES]]
-    covered = story_pages_of(bundle, shown)
+    # By each story's page on disk, the join the chips use: not the app's own way round.
+    covered = {expected.wiki_page(bundle, title) for title in shown}
     return [hit for hit in BundleSearcher(bundle).search(text) if hit.path not in covered]
 
 
@@ -561,17 +556,23 @@ def test_goto_title_from_a_wiki_page_all_opened_takes_the_keys_off_the_search(
 
 
 def test_all_shows_the_wiki_as_searching_until_its_index_is_built(
-    wiki_boot: AppBoot, monkeypatch: pytest.MonkeyPatch
+    wiki_boot: AppBoot, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """Typed before the index is built, the wiki is a note; built, the text is listed again."""
-    monkeypatch.setenv(WIKI_BUILD_DELAY_ENV_VAR, ALL_WIKI_DELAY_SECS)
+    """Typed before the index is built, the wiki is a note; built, the text is listed again.
+
+    The build waits for a file this test makes once it has seen the note: however
+    slowly the text is typed, the index is not built under it.
+    """
+    gate = tmp_path / "build-the-wiki-index"
+    monkeypatch.setenv(WIKI_BUILD_GATE_ENV_VAR, str(gate))
     pages = _all_wiki_pages(_wiki_bundle(wiki_boot), ALL_WIKI_QUERY)
     d = wiki_boot(nodes.ALL_SEARCH)
     d.wait_for(ALL_WIKI_BUILDING)
     search.type_query(d, ALL_WIKI_QUERY)
-    assert not d.match_count(ALL_WIKI_READY), f"typed too slowly for a {ALL_WIKI_DELAY_SECS} s wait"
+    assert not d.match_count(ALL_WIKI_READY), "the index was built before its file was made"
     assert last_field(d, markers.ALL_SEARCH_RESULTS, "wiki", text=ALL_WIKI_QUERY) == "building"
 
     listed = pattern(markers.ALL_SEARCH_RESULTS, text=ALL_WIKI_QUERY, wiki=len(pages))
-    with d.expect(listed, SEARCH_INDEX_TIMEOUT + int(ALL_WIKI_DELAY_SECS)):
-        d.wait_for(ALL_WIKI_READY, SEARCH_INDEX_TIMEOUT + int(ALL_WIKI_DELAY_SECS))
+    with d.expect(listed, SEARCH_INDEX_TIMEOUT):
+        gate.touch()
+        d.wait_for(ALL_WIKI_READY, SEARCH_INDEX_TIMEOUT)

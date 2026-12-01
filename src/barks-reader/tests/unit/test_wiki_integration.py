@@ -35,7 +35,6 @@ from barks_reader.core.wiki_integration import (
     canonical_title,
     migrate_wiki_session,
     story_page_title,
-    story_pages_of,
     story_slug,
     title_can_have_wiki_page,
     tree_navigable_title,
@@ -255,19 +254,6 @@ class TestWikiPageForTitle:
         page = fallback_dir / f"{slug}.md"
         page.write_text("X", encoding="utf-8")
         assert wiki_page_for_title(tmp_path, Titles.TRAPPED_LIGHTNING) == page
-
-
-class TestStoryPagesOf:
-    def test_the_pages_written_of_the_titles(self, tmp_path: Path) -> None:
-        slug_dir = tmp_path / "concept" / "stories" / "donald-duck-adventures"
-        slug_dir.mkdir(parents=True)
-        page = slug_dir / "lost-in-the-andes.md"
-        page.write_text("x", encoding="utf-8")
-        titles = [Titles.LOST_IN_THE_ANDES, Titles.TRAPPED_LIGHTNING]  # the second unwritten
-        assert story_pages_of(tmp_path, titles) == {page}
-
-    def test_no_titles_no_pages(self, tmp_path: Path) -> None:
-        assert story_pages_of(tmp_path, []) == set()
 
 
 class TestWikiPageDisplayTitle:

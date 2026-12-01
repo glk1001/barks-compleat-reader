@@ -24,14 +24,16 @@ import time
 from dataclasses import dataclass
 from enum import StrEnum
 from functools import partial
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from barks_fantagraphics.comic_search import SearchMode
 from barks_fantagraphics.search_query import has_query_syntax
+from loguru import logger
 from okf_reader.core.search import BREADCRUMB_SEP
 
 from .search_focus import SearchScreenMode
-from .wiki_integration import story_pages_of, wiki_page_display_title
+from .wiki_integration import story_page_title, wiki_page_display_title
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -52,9 +54,15 @@ MAX_TAGS = 4
 MAX_WORDS = 5
 MAX_WIKI = 4
 
-# Seconds the wiki index build waits before it starts: for the GUI test of the wiki
-# section's "searching" note, which a build of about a second would race. Unset, none.
-WIKI_BUILD_DELAY_ENV_VAR = "BARKS_ALL_SEARCH_WIKI_DELAY"
+# A file the wiki index build waits for before it starts: for the GUI test of the wiki
+# section's "searching" note, which makes the file once it has seen the note. A wait of
+# so many seconds raced the test's typing on a slow machine. Unset, the build waits for
+# nothing.
+WIKI_BUILD_GATE_ENV_VAR = "BARKS_ALL_SEARCH_WIKI_GATE"
+# How often the build looks for the file, and how many times before it goes on without
+# it (two minutes): a file never made must not leave the section searching for good.
+WIKI_BUILD_GATE_POLL_SECS = 0.05
+WIKI_BUILD_GATE_MAX_POLLS = 2400
 
 
 class SectionKind(StrEnum):
@@ -200,23 +208,28 @@ class AllSearch:
     def __init__(self, comic_search: ComicSearch, wiki: WikiSearch | None = None) -> None:
         self._search = comic_search
         self._wiki = wiki
-        # The searcher whose build failed: its section says so until the bundle changes.
+        # The searcher whose build failed: its section says so until the bundle changes,
+        # or the Wiki Reader, which shares the searcher, builds its index after all.
         self._failed: BundleSearcher | None = None
-
-    def wiki_state(self) -> WikiState | None:
-        """Return where the wiki index is, or None when there is no wiki to search."""
-        searcher = self._searcher_in_use()
-        return None if searcher is None else self._state_of(searcher)
 
     def _searcher_in_use(self) -> BundleSearcher | None:
         """Return the searcher over the wiki bundle the settings name now; None with none."""
         return None if self._wiki is None else self._wiki.current()
 
+    def _wiki_in_use(self) -> tuple[BundleSearcher, WikiState] | None:
+        """Return the searcher in use and where its index is, each read once; None with none."""
+        searcher = self._searcher_in_use()
+        return None if searcher is None else (searcher, self._state_of(searcher))
+
     def _state_of(self, searcher: BundleSearcher) -> WikiState:
-        """Return where `searcher`'s index is: building, ready, or failed."""
-        if searcher is self._failed:
-            return WikiState.FAILED
-        return WikiState.READY if searcher.is_ready else WikiState.BUILDING
+        """Return where `searcher`'s index is: building, ready, or failed.
+
+        Built comes first: the Wiki Reader shares the searcher, and its own build may
+        succeed after the one here failed.
+        """
+        if searcher.is_ready:
+            return WikiState.READY
+        return WikiState.FAILED if searcher is self._failed else WikiState.BUILDING
 
     def wiki_index_build(self) -> Callable[[], WikiState] | None:
         """Return the wiki index's build, to run on a worker thread; None if none is wanted.
@@ -232,10 +245,11 @@ class AllSearch:
 
     def _build_wiki_index(self, searcher: BundleSearcher) -> WikiState:
         """Build `searcher`'s index; ready, or failed, which its section then says."""
+        _wait_for_the_build_gate()
         try:
-            time.sleep(float(os.environ.get(WIKI_BUILD_DELAY_ENV_VAR) or 0))
             searcher.warm()
         except Exception:  # noqa: BLE001 — any failure is shown as a note, not raised
+            logger.exception(f'All search: could not build the wiki index of "{searcher.bundle}".')
             self._failed = searcher
             return WikiState.FAILED
         return WikiState.READY
@@ -250,14 +264,14 @@ class AllSearch:
             The sections with anything in them, in order: titles, tags, words, wiki.
 
         """
-        searcher = self._searcher_in_use()  # read once: the wiki section is of this one
-        wiki_state = None if searcher is None else self._state_of(searcher)
+        wiki = self._wiki_in_use()  # read once: the wiki section is of this one, as it is
+        wiki_state = None if wiki is None else wiki[1]
         if len(text.strip()) < MIN_TEXT_LEN:
             return AllSearchResult(text, wiki_state=wiki_state)
         titles = self._titles(text)
         sections = [titles, self._tags(text), self._words(text)]
-        if searcher is not None:
-            sections.append(self._wiki_section(text, searcher, titles))
+        if wiki is not None:
+            sections.append(self._wiki_section(text, *wiki, titles))
         return AllSearchResult(
             text, tuple(section for section in sections if section.rows), wiki_state
         )
@@ -287,21 +301,47 @@ class AllSearch:
         rows.extend(WordRow(word) for word in matches.words)
         return _capped(SectionKind.WORDS, text, rows, matches.total)
 
-    def _wiki_section(self, text: str, searcher: BundleSearcher, titles: Section) -> Section:
-        """Return `searcher`'s pages for `text`, less the story pages the Titles rows show."""
-        if (state := self._state_of(searcher)) is not WikiState.READY:
+    def _wiki_section(
+        self, text: str, searcher: BundleSearcher, state: WikiState, titles: Section
+    ) -> Section:
+        """Return `searcher`'s pages for `text`, less the story pages the Titles rows show.
+
+        Args:
+            text: What was typed.
+            searcher: The wiki's searcher.
+            state: Where its index was when the result's `wiki_state` was read: read
+                again here, a build ending in between gave a result saying "building"
+                over a section of pages.
+            titles: The Titles section, whose stories' pages are left out.
+
+        """
+        if state is not WikiState.READY:
             return Section(SectionKind.WIKI, (WikiNoteRow(state),), 0)
         found = searcher.search(text)
         # The search stops at its limit: a full list may not be all there is.
         at_least = len(found) >= searcher.limit
-        shown = [row.title for row in titles.rows if isinstance(row, TitleRow)]
-        covered = story_pages_of(searcher.bundle, shown)
-        hits = [hit for hit in found if hit.path not in covered]
+        shown = {row.title for row in titles.rows if isinstance(row, TitleRow)}
+        # Whose page a hit is comes from the hit itself, its folder and title: looking
+        # for each shown story's file was several disk checks on every keystroke.
+        hits = [
+            hit for hit in found if story_page_title({"title": hit.title}, hit.path) not in shown
+        ]
         rows: list[AllSearchRow] = [
             WikiRow(hit, wiki_page_display_title(hit.title, hit.path)) for hit in hits[:MAX_WIKI]
         ]
         section = _capped(SectionKind.WIKI, text, rows, len(hits))
         return Section(section.kind, section.rows, section.total, at_least=at_least)
+
+
+def _wait_for_the_build_gate() -> None:
+    """Wait for the file `WIKI_BUILD_GATE_ENV_VAR` names, if it names one (worker thread)."""
+    gate = os.environ.get(WIKI_BUILD_GATE_ENV_VAR)
+    if not gate:
+        return
+    for _ in range(WIKI_BUILD_GATE_MAX_POLLS):
+        if Path(gate).exists():
+            return
+        time.sleep(WIKI_BUILD_GATE_POLL_SECS)
 
 
 def wiki_row_detail(row: WikiRow) -> str:

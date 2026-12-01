@@ -199,9 +199,15 @@ class AllSearchPanel:
         Clock.schedule_once(lambda _dt: self._wiki_index_done(state))
 
     def _wiki_index_done(self, state: WikiState) -> None:
-        """List the wiki's section again, the rest of the list as it is (UI thread)."""
+        """List the wiki's section again, the rest of the list as it is (UI thread).
+
+        A bundle set while this one's index was built has an index still to build:
+        that build starts here, not at the next keystroke, and the section is listed
+        as searching until it ends.
+        """
         self._wiki_warming = False
         logger.info(log_markers.ALL_SEARCH_WIKI_INDEX.format(state=state))
+        self.warm_wiki()
         if not self._text:
             return
         result = self._search_and_log(self._text)

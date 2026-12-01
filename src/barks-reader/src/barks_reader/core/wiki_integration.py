@@ -51,7 +51,7 @@ from .reader_formatter import escape_kivy_markup, get_action_bar_title, get_disp
 from .reader_palette import color_to_markup_hex, theme
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable
+    from collections.abc import Callable
     from pathlib import Path
 
     from .reader_formatter import FontManagerProtocol
@@ -260,20 +260,6 @@ def wiki_page_for_title(bundle: Path, title_enum: Titles) -> Path | None:
         if page.is_file():
             return page
     return None
-
-
-def story_pages_of(bundle: Path, titles: Iterable[Titles]) -> set[Path]:
-    """Return the wiki story pages of `titles` in `bundle`, those written (`wiki_page_for_title`).
-
-    Args:
-        bundle: The wiki bundle.
-        titles: The stories.
-
-    Returns:
-        Each one's story page, for those that have one.
-
-    """
-    return {page for title in titles if (page := wiki_page_for_title(bundle, title)) is not None}
 
 
 def wiki_page_display_title(page_title: str, page: Path) -> str:

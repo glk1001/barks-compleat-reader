@@ -80,6 +80,7 @@ GOLD = AllSearchResult(
 def search() -> MagicMock:
     search = MagicMock(spec=AllSearch)
     search.search.return_value = GOLD
+    search.wiki_index_build.return_value = None  # no index waiting to be built
     return search
 
 
@@ -257,7 +258,6 @@ class TestTheWiki:
     @pytest.fixture
     def wiki_panel(self, panel: AllSearchPanel, search: MagicMock) -> AllSearchPanel:
         search.search.return_value = GYRO
-        search.wiki_state.return_value = WikiState.READY
         return panel
 
     def test_a_wiki_row_marks_itself_then_opens_its_page(
@@ -385,6 +385,44 @@ class TestTheWiki:
     ) -> None:
         panel._wiki_index_done(WikiState.FAILED)
         search.search.assert_not_called()
+
+    @pytest.mark.parametrize("text", ["gyro", ""], ids=["text typed", "nothing typed"])
+    def test_a_bundle_set_during_the_build_has_its_index_built_as_that_one_ends(
+        self, panel: AllSearchPanel, search: MagicMock, layout: BoxLayout, text: str
+    ) -> None:
+        """Left to the next keystroke, the section said "searching" with nothing building."""
+        old_build, new_build = MagicMock(), MagicMock()
+        search.wiki_index_build.return_value = old_build
+        search.search.return_value = AllSearchResult(
+            text,
+            (Section(SectionKind.WIKI, (WikiNoteRow(WikiState.BUILDING),), 0),) if text else (),
+        )
+        with patch.object(search_all_panel.threading, "Thread") as thread:
+            panel.show(text)
+            panel.warm_wiki()
+            thread.assert_called_once_with(
+                target=panel._build_wiki_index, args=(old_build,), daemon=True
+            )
+            search.wiki_index_build.return_value = new_build  # the new bundle's searcher
+            panel._wiki_index_done(WikiState.READY)
+        assert thread.call_args_list[1:] == [
+            ((), {"target": panel._build_wiki_index, "args": (new_build,), "daemon": True})
+        ]
+        if text:
+            assert [line for _, line in _lines(layout)][-1] == search_all_panel.WIKI_NOTES[
+                WikiState.BUILDING
+            ]
+
+    def test_an_index_built_with_no_other_waiting_starts_no_build(
+        self, panel: AllSearchPanel, search: MagicMock
+    ) -> None:
+        search.wiki_index_build.return_value = MagicMock()
+        with patch.object(search_all_panel.threading, "Thread") as thread:
+            panel.warm_wiki()
+            search.wiki_index_build.return_value = None  # built: no build is wanted
+            panel._wiki_index_done(WikiState.READY)
+            panel.warm_wiki()
+        thread.assert_called_once()
 
 
 class TestTexts:
