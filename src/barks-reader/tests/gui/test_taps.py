@@ -605,6 +605,57 @@ def test_down_leaves_a_pressed_search_box_for_the_search_screen(boot: AppBoot) -
         d.key_then_wait(pattern(markers.ENTERED_BOTTOM_FOCUS_FOR_SEARCH), "Down")
 
 
+# --------------------------------------------------------------- the All search --
+
+ALL_TITLE_QUERY = "vacation"
+ALL_TITLE = "Vacation Time"
+ALL_TITLE_NODE = "VACATION_TIME"  # a story's node is named by its title's enum
+ALL_HAND_OFF_QUERY = "gyro"
+
+
+def _all_listed(boot: AppBoot, text: str) -> Driver:
+    """Boot on All, type `text`, and take the keys out of the box onto the list's first row.
+
+    Out of the box: in touch mode its on-screen keyboard covers the lower rows.
+    """
+    d = _boot(boot, nodes.ALL_SEARCH)
+    search.type_query(d, text)
+    d.key_then_wait(d.FOCUS_MOVED, "Return")
+    d.settle()
+    return d
+
+
+def test_a_story_tapped_in_all_opens(boot: AppBoot) -> None:
+    d = _all_listed(boot, ALL_TITLE_QUERY)
+    with d.expect(pattern(markers.SEARCH_SELECTED_TITLE, title=ALL_TITLE)):
+        taps.tap_then_wait(
+            d,
+            pattern(markers.NEW_SELECTED_NODE, name=ALL_TITLE_NODE),
+            kind="_SearchResultButton",
+            text=ALL_TITLE,
+        )
+    assert d.current_node() == ALL_TITLE_NODE
+
+
+@pytest.mark.parametrize("mode", ["Tag", "Word"])
+def test_a_tag_or_word_tapped_in_all_is_handed_on_to_its_search(boot: AppBoot, mode: str) -> None:
+    """The tap does what Return on the row does: that search, the row's text picked there."""
+    text = (
+        expected.tags_matching(ALL_HAND_OFF_QUERY)[0].label
+        if mode == "Tag"
+        else expected.words_matching(ALL_HAND_OFF_QUERY)[0]
+    )
+    d = _all_listed(boot, ALL_HAND_OFF_QUERY)
+    with d.expect(pattern(markers.SEARCH_MODE_SET, mode=mode)):
+        taps.tap_then_wait(
+            d,
+            pattern(markers.ALL_SEARCH_HANDED_OFF, text=text, mode=mode),
+            kind="_SearchResultButton",
+            text=text,
+        )
+    assert d.current_node() == f"{mode}s"
+
+
 # ------------------------------------------------------------ the search chips --
 
 SAID_BY_QUERY = "money"

@@ -47,9 +47,10 @@ Found along the way, not yet done:
 - [x] **One box that searches everything** — the All search, first under Search and what it
       opens on, lists what Titles, Tags, Words and the wiki find for one text and hands the
       user on to the one that found it (`docs/plans/search-everything.md`, 2026-11-30).
-- [ ] **All in the other GUI suites** — a tap test for its rows (`test_taps.py`), an All
-      round trip in the leak tests (`-k leave_no`), and the search tests under
-      `scripts/run_gui_matrix.sh` (themes, the docked virtual keyboard over the box).
+- [x] **All in the other GUI suites** — its story, tag and word rows tapped, by click and
+      by touch (`test_taps.py`); an All round trip in the leak tests (`-k leave_no`); and the
+      settings matrix, which the overnight run of 2026-12-01 put it through: the docked
+      on-screen keyboard there found the wiki's search box taking Escape for itself.
 - [ ] **All in the how-to** — `docs/how-to-use.md` does not name the All search yet; editing
       it stales the app's how-to pages, which must be regenerated, recorded and copied to
       the overnight machines in the same piece of work.

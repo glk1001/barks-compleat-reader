@@ -2,7 +2,8 @@
 
 > Status: **planned 2026-11-30; built, but for the how-to.** The defaults below were
 > confirmed on 2026-11-30. What is left is in `docs/BACKLOG.md`, "Search": the how-to's
-> Searching section, and All in the tap, leak and matrix GUI suites.
+> Searching section. All's tap and leak tests and its run through the settings matrix
+> were done 2026-12-01.
 >
 > - Phase 0 the All node, empty: done 2026-11-30 (d9b05150)
 > - Phase 1 `core/all_search.py` (titles, tags, words): done 2026-11-30 (bb5e89eb); one

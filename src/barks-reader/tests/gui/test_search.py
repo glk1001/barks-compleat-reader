@@ -1025,6 +1025,27 @@ def test_search_round_trips_leave_no_chips_behind(
     memory.assert_round_trips_leave_nothing(d, round_trip)
 
 
+def test_all_search_round_trips_leave_no_rows_behind(boot: AppBoot) -> None:
+    """Type in All, step onto its list and back, clear: again and again, and no row is kept.
+
+    Every keystroke lists All afresh, each section's heading and rows made anew.
+    """
+    d = boot(nodes.ALL_SEARCH)
+    d.key_then_wait(search.SEARCH_BOX_FOCUSED, "Return")
+    # The wiki's index lists its section again once built: not a round's leftover.
+    if d.match_count(pattern(markers.ALL_SEARCH_WIKI_INDEX, state="building")):
+        d.wait_for(pattern(markers.ALL_SEARCH_WIKI_INDEX, state="ready"), WIKI_INDEX_TIMEOUT)
+
+    def round_trip() -> None:
+        search.type_into_box(d, ALL_QUERY)
+        d.key_then_wait(d.FOCUS_MOVED, "Return")  # the first row
+        d.key_then_wait(search.SEARCH_BOX_FOCUSED, "Up")
+        d.key_then_wait(CLEAR_FOCUSED, "Right")
+        d.key_then_wait(pattern(markers.SEARCH_CLEARED, mode="all"), "Return")
+
+    memory.assert_round_trips_leave_nothing(d, round_trip)
+
+
 def test_speaker_list_and_subgroup_round_trips_leave_nothing(boot: AppBoot) -> None:
     """Open and close the Said by list, then a subgroup in place, and clear: no widget kept."""
     members = expected.group_members(NESTING_GROUP)
