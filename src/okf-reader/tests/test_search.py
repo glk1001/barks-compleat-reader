@@ -360,6 +360,9 @@ class TestBundleSearcher:
 
         build.assert_called_once()
 
+    def test_says_which_bundle_it_searches(self, tmp_path: Path) -> None:
+        assert BundleSearcher(tmp_path).bundle == tmp_path
+
     def test_blank_query_short_circuits(self, tmp_path: Path) -> None:
         """A blank query returns nothing without forcing an index build."""
         searcher = BundleSearcher(_make_bundle(tmp_path))

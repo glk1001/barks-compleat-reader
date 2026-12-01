@@ -102,6 +102,9 @@ class TestWhatIsListed:
         assert result == AllSearchResult(text)
         assert result.counts() == dict.fromkeys(SectionKind, 0)
 
+    def test_the_result_is_of_the_text_searched(self, all_search: AllSearch) -> None:
+        assert all_search.search("gyro").text == "gyro"
+
     def test_the_sections_come_in_a_fixed_order(self, all_search: AllSearch) -> None:
         assert _kinds(all_search.search("gyro")) == [
             SectionKind.TITLES,
@@ -269,6 +272,9 @@ class _FakeWikiSearcher(BundleSearcher):
 ANDES_DIR = Path("concept") / "stories" / "donald-duck-adventures"
 
 
+DDA = "Donald Duck Adventures"  # a folder whose name has spaces
+
+
 def _hit(path: Path, title: str) -> SearchHit:
     return SearchHit(path, title, f"Concept{BREADCRUMB_SEP}Characters", "title", 1)
 
@@ -426,6 +432,27 @@ class TestWiki:
 
     def test_a_wiki_row_says_where_its_page_sits(self, bundle: Path) -> None:
         assert wiki_row_detail(WikiRow(_hit(bundle / "a.md", "A"), "A")) == "Characters"
+
+    @pytest.mark.parametrize(
+        ("breadcrumb", "detail"),
+        [
+            (BREADCRUMB_SEP.join(["Concept", "Stories", DDA]), DDA),
+            ("Concept", "Concept"),
+        ],
+        ids=["its last folder, spaces and all", "a page at the top"],
+    )
+    def test_a_wiki_row_s_place_is_its_breadcrumb_s_last_folder(
+        self, breadcrumb: str, detail: str
+    ) -> None:
+        hit = SearchHit(Path("/w/a.md"), "A", breadcrumb, "title", 1)
+        assert wiki_row_detail(WikiRow(hit, "A")) == detail
+
+    def test_under_two_characters_still_says_where_the_wiki_is(
+        self, comic_search: ComicSearch, bundle: Path
+    ) -> None:
+        """Shown with the box empty, All still begins the wiki's build: the panel reads this."""
+        wiki, _ = _wiki_search(comic_search, bundle, [])
+        assert wiki.search("g") == AllSearchResult("g", wiki_state=WikiState.BUILDING)
 
     @pytest.mark.parametrize(
         "row",

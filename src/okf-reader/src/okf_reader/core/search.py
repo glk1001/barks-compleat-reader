@@ -396,6 +396,11 @@ class BundleSearcher:
         self._build_lock = threading.Lock()
 
     @property
+    def bundle(self) -> Path:
+        """The bundle this searcher searches."""
+        return self._bundle
+
+    @property
     def limit(self) -> int:
         """The most hits a search returns: a search returning this many may have found more."""
         return self._limit

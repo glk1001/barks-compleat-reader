@@ -2882,3 +2882,85 @@ change = """
 + return 0 if step >= 0 else count - 1
 """
 reason = "The two differ only for a step of 0, and its one caller, PopupFrame._move_focus, passes only 1 (Right) or -1 (Left)."
+
+[[equivalent]]
+module = "barks_reader.core.all_search"
+function = "AllSearch.__init__"
+change = """
+- self._failed: BundleSearcher | None = None
++ self._failed: BundleSearcher | None = ""
+"""
+reason = "Only ever compared with a searcher by `is`, which neither None nor \"\" is."
+
+[[equivalent]]
+module = "barks_reader.core.all_search"
+function = "AllSearch._titles"
+change = """
+- found.titles[:MAX_TITLES], found.title_strings[:MAX_TITLES], strict=True
++ found.titles[:MAX_TITLES], found.title_strings[:MAX_TITLES], strict=None
+"""
+reason = "ComicSearch makes one title string per title found, so the two are always the same length: strict never fires."
+
+[[equivalent]]
+module = "barks_reader.core.all_search"
+function = "AllSearch._titles"
+change = """
+- found.titles[:MAX_TITLES], found.title_strings[:MAX_TITLES], strict=True
+- )
++ found.titles[:MAX_TITLES], found.title_strings[:MAX_TITLES], )
+"""
+reason = "ComicSearch makes one title string per title found, so the two are always the same length: strict never fires."
+
+[[equivalent]]
+module = "barks_reader.core.all_search"
+function = "AllSearch._titles"
+change = """
+- found.titles[:MAX_TITLES], found.title_strings[:MAX_TITLES], strict=True
++ found.titles[:MAX_TITLES], found.title_strings[:MAX_TITLES], strict=False
+"""
+reason = "ComicSearch makes one title string per title found, so the two are always the same length: strict never fires."
+
+[[equivalent]]
+module = "barks_reader.core.all_search"
+function = "wiki_row_detail"
+change = """
+- return row.hit.breadcrumb.rsplit(BREADCRUMB_SEP, 1)[-1]
++ return row.hit.breadcrumb.rsplit(BREADCRUMB_SEP, )[-1]
+"""
+reason = "Only the last part is kept, and every rsplit limit of one or more, or none, gives the same last part."
+
+[[equivalent]]
+module = "barks_reader.core.all_search"
+function = "wiki_row_detail"
+change = """
+- return row.hit.breadcrumb.rsplit(BREADCRUMB_SEP, 1)[-1]
++ return row.hit.breadcrumb.rsplit(BREADCRUMB_SEP, 2)[-1]
+"""
+reason = "Only the last part is kept, and every rsplit limit of one or more, or none, gives the same last part."
+
+[[equivalent]]
+module = "barks_reader.core.all_search"
+function = "hand_off_for"
+change = """
+- case TitleRow() | WikiRow() | WikiNoteRow():
+- return None
+"""
+reason = "Without the case these rows match none of the others, and a match that matches nothing returns None all the same."
+
+[[equivalent]]
+module = "barks_reader.core.wiki_search"
+function = "WikiSearch.__init__"
+change = """
+- self._bundle: Path | None = None
++ self._bundle: Path | None = ""
+"""
+reason = "Never read before it is set: the first ask finds no searcher, makes one, and sets the bundle with it."
+
+[[equivalent]]
+module = "barks_reader.core.wiki_search"
+function = "WikiSearch.__init__"
+change = """
+- self._searcher: BundleSearcher | None = None
++ self._searcher: BundleSearcher | None = ""
+"""
+reason = "The first ask makes a searcher either way: no bundle equals the unset _bundle, None, so the bundle test does what the None test does."

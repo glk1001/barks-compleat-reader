@@ -205,9 +205,15 @@ class AllSearch:
 
     def wiki_state(self) -> WikiState | None:
         """Return where the wiki index is, or None when there is no wiki to search."""
-        searcher = None if self._wiki is None else self._wiki.current()
-        if searcher is None:
-            return None
+        searcher = self._searcher_in_use()
+        return None if searcher is None else self._state_of(searcher)
+
+    def _searcher_in_use(self) -> BundleSearcher | None:
+        """Return the searcher over the wiki bundle the settings name now; None with none."""
+        return None if self._wiki is None else self._wiki.current()
+
+    def _state_of(self, searcher: BundleSearcher) -> WikiState:
+        """Return where `searcher`'s index is: building, ready, or failed."""
         if searcher is self._failed:
             return WikiState.FAILED
         return WikiState.READY if searcher.is_ready else WikiState.BUILDING
@@ -219,11 +225,9 @@ class AllSearch:
         and the build, which reads every page, is all the worker does. Safe beside the
         Wiki Reader's own build of the same index: one waits for the other.
         """
-        if self.wiki_state() is not WikiState.BUILDING:
+        searcher = self._searcher_in_use()
+        if searcher is None or self._state_of(searcher) is not WikiState.BUILDING:
             return None
-        assert self._wiki is not None
-        searcher = self._wiki.current()
-        assert searcher is not None
         return partial(self._build_wiki_index, searcher)
 
     def _build_wiki_index(self, searcher: BundleSearcher) -> WikiState:
@@ -246,13 +250,14 @@ class AllSearch:
             The sections with anything in them, in order: titles, tags, words, wiki.
 
         """
-        wiki_state = self.wiki_state()
+        searcher = self._searcher_in_use()  # read once: the wiki section is of this one
+        wiki_state = None if searcher is None else self._state_of(searcher)
         if len(text.strip()) < MIN_TEXT_LEN:
             return AllSearchResult(text, wiki_state=wiki_state)
         titles = self._titles(text)
         sections = [titles, self._tags(text), self._words(text)]
-        if wiki_state is not None:
-            sections.append(self._wiki_section(text, wiki_state, titles))
+        if searcher is not None:
+            sections.append(self._wiki_section(text, searcher, titles))
         return AllSearchResult(
             text, tuple(section for section in sections if section.rows), wiki_state
         )
@@ -282,20 +287,15 @@ class AllSearch:
         rows.extend(WordRow(word) for word in matches.words)
         return _capped(SectionKind.WORDS, text, rows, matches.total)
 
-    def _wiki_section(self, text: str, state: WikiState, titles: Section) -> Section:
-        """Return the wiki's pages for `text`, less the story pages the Titles rows show."""
-        if state is not WikiState.READY:
+    def _wiki_section(self, text: str, searcher: BundleSearcher, titles: Section) -> Section:
+        """Return `searcher`'s pages for `text`, less the story pages the Titles rows show."""
+        if (state := self._state_of(searcher)) is not WikiState.READY:
             return Section(SectionKind.WIKI, (WikiNoteRow(state),), 0)
-        assert self._wiki is not None
-        bundle = self._wiki.bundle_in_use()
-        searcher = self._wiki.current()
-        if bundle is None or searcher is None:  # the setting changed since: no wiki now
-            return Section(SectionKind.WIKI, (), 0)
         found = searcher.search(text)
         # The search stops at its limit: a full list may not be all there is.
         at_least = len(found) >= searcher.limit
         shown = [row.title for row in titles.rows if isinstance(row, TitleRow)]
-        covered = story_pages_of(bundle, shown)
+        covered = story_pages_of(searcher.bundle, shown)
         hits = [hit for hit in found if hit.path not in covered]
         rows: list[AllSearchRow] = [
             WikiRow(hit, wiki_page_display_title(hit.title, hit.path)) for hit in hits[:MAX_WIKI]

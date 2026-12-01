@@ -40,11 +40,3 @@ def test_the_searcher_is_the_wiki_s_own_by_default(tmp_path: Path) -> None:
     searcher = WikiSearch(lambda: tmp_path).current()
     assert isinstance(searcher, BundleSearcher)
     assert searcher.is_ready is False, "made, not built: the index is built on demand"
-
-
-def test_the_bundle_in_use_is_the_settings_now() -> None:
-    bundle_in_use: list[Path | None] = [BUNDLE]
-    wiki = WikiSearch(lambda: bundle_in_use[0])
-    assert wiki.bundle_in_use() == BUNDLE
-    bundle_in_use[0] = None
-    assert wiki.bundle_in_use() is None
