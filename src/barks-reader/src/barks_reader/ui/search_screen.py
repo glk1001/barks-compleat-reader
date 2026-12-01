@@ -250,15 +250,7 @@ class SearchScreen(FloatLayout):
         self.on_request_nav_focus: Callable[[], None] | None = None
 
         # The All search's list.
-        self._all_panel = AllSearchPanel(
-            self.ids.all_results_layout,
-            AllSearch(self._search, wiki_search),
-            on_title=self._on_result_goto_title,
-            on_wiki=self._open_wiki,
-            on_hand_off=self._hand_off,
-            on_row_released=self._mark_result_selected,
-            on_listed=self._on_all_listed,
-        )
+        self._all_panel = self._make_all_panel(self.ids.all_results_layout, wiki_search)
 
         # Tag search state
         self._current_tag = None
@@ -349,6 +341,18 @@ class SearchScreen(FloatLayout):
         )
         self._scope = TagScope()
         self._scope_counts: dict[str, int] = {}
+
+    def _make_all_panel(self, layout: BoxLayout, wiki_search: WikiSearch | None) -> AllSearchPanel:
+        """Return the All list over `layout`, its rows doing what this screen's rows do."""
+        return AllSearchPanel(
+            layout,
+            AllSearch(self._search, wiki_search),
+            on_title=self._on_result_goto_title,
+            on_wiki=self._open_wiki,
+            on_hand_off=self._hand_off,
+            on_row_released=self._mark_result_selected,
+            on_listed=self._on_all_listed,
+        )
 
     def _make_said_by(self, layout: Widget) -> SaidByFilter:
         """Return the speaker filter over `layout`, reading this screen's word search."""

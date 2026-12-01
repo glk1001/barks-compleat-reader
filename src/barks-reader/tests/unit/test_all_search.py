@@ -429,6 +429,18 @@ class TestWiki:
         assert isinstance(row, WikiRow)
         assert row.display == "Lost in the Andes!"
 
+    def test_a_title_barks_did_not_give_is_in_parentheses_as_everywhere_in_the_app(
+        self, comic_search: ComicSearch, bundle: Path
+    ) -> None:
+        """The page's own title is the plain one: shown as it is, the row broke the convention."""
+        page = bundle / "concept" / "stories" / "gyro-gearloose-stories" / "gyro-goes-for-a-dip.md"
+        wiki, _ = _wiki_search(comic_search, bundle, [_hit(page, "Gyro Goes for a Dip")])
+        _build(wiki)
+        (row,) = _section(wiki.search("xylophone"), SectionKind.WIKI).rows
+        assert isinstance(row, WikiRow)
+        assert row.hit.title == "Gyro Goes for a Dip"
+        assert row.display == "(Gyro Goes for a Dip)"
+
     def test_a_story_s_page_is_told_by_its_folder_and_title_with_no_look_at_the_disk(
         self, comic_search: ComicSearch, tmp_path: Path
     ) -> None:

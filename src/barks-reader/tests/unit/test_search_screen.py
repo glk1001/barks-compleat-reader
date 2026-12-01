@@ -18,7 +18,17 @@ from barks_fantagraphics.search_results import PageInfo, SpeechInfo, TitleInfo
 from barks_fantagraphics.search_terms import TermMatches
 from barks_fantagraphics.tag_query import ParsedTagQuery, TagMatch, TagSelection
 from barks_reader.core import log_markers, reader_utils
-from barks_reader.core.all_search import HandOff
+from barks_reader.core.all_search import (
+    AllSearchResult,
+    HandOff,
+    MoreRow,
+    Section,
+    SectionKind,
+    TagRow,
+    TitleRow,
+    WikiRow,
+    WikiState,
+)
 from barks_reader.core.image_selector import ImageInfo
 from barks_reader.core.keys import KEY_ESCAPE
 from barks_reader.core.search_chip_row import ChipRow
@@ -46,6 +56,7 @@ from kivy.uix.button import Button
 from kivy.uix.label import Label
 from kivy.uix.scrollview import ScrollView
 from kivy.uix.textinput import TextInput
+from okf_reader.core.search import SearchHit
 from unit_helpers import FakeSpeakerList, press, run_at_once, stand_in_chip
 
 if TYPE_CHECKING:
@@ -1847,6 +1858,59 @@ class TestAllWiki:
         screen._open_wiki(page, text)
         screen.on_open_wiki.assert_called_once_with(page, text)
 
+    def test_with_no_wiki_to_open_a_wiki_row_does_nothing(self, screen: SearchScreen) -> None:
+        """A screen not yet wired to the main screen: nothing opens, and nothing is raised."""
+        screen.on_open_wiki = None
+        screen._open_wiki(Path("/wiki/gyro.md"), None)
+
+
+class TestTheAllPanelIsWiredToTheScreen:
+    """Each kind of All row does what the screen's own rows do: the panel is told how."""
+
+    HELMET = TitleRow(Titles.GOLDEN_HELMET_THE, "The Golden Helmet")
+    GYRO_PAGE = SearchHit(Path("/wiki/gyro.md"), "Gyro Gearloose", "Characters", "title", 1)
+    GYRO_TAG = TagRow(TagMatch(Tags.GYRO_GEARLOOSE, "Gyro Gearloose", 47, exact=True))
+    FOUND = AllSearchResult(
+        "gyro",
+        (
+            Section(SectionKind.TITLES, (HELMET,), 1),
+            Section(SectionKind.TAGS, (GYRO_TAG,), 1),
+            Section(
+                SectionKind.WIKI,
+                (WikiRow(GYRO_PAGE, "Gyro Gearloose"), MoreRow(SectionKind.WIKI, "gyro")),
+                9,
+            ),
+        ),
+        WikiState.READY,
+    )
+
+    def test_every_row_reaches_the_screen_s_own_handler(self) -> None:
+        with _bare_screen(_active_mode=SearchScreenMode.ALL, _search=MagicMock()) as screen:
+            wiki_search = MagicMock()
+            with (
+                patch.object(screen, "_on_result_goto_title") as goto_title,
+                patch.object(screen, "_open_wiki") as open_wiki,
+                patch.object(screen, "_hand_off") as hand_off,
+                patch.object(screen, "_mark_result_selected") as marked,
+                patch.object(screen, "_on_all_listed") as listed,
+                patch.object(search_screen, "AllSearch") as all_search,
+            ):
+                all_search.return_value.search.return_value = self.FOUND
+                panel = screen._make_all_panel(BoxLayout(orientation="vertical"), wiki_search)
+                panel.show("gyro")
+                rows = panel.rows()
+                for row in rows:
+                    row.dispatch("on_release")
+        all_search.assert_called_once_with(screen._search, wiki_search)
+        listed.assert_called_once_with([Titles.GOLDEN_HELMET_THE])
+        assert [call.args for call in marked.call_args_list] == [(row,) for row in rows]
+        goto_title.assert_called_once_with("The Golden Helmet")
+        hand_off.assert_called_once_with(HandOff(SearchScreenMode.TAG, "Gyro Gearloose", pick=True))
+        assert [call.args for call in open_wiki.call_args_list] == [
+            (self.GYRO_PAGE.path, None),
+            (None, "gyro"),
+        ]
+
 
 class TestHandOff:
     """An All row sends the user on: the tree shows the search, which then takes the text."""
@@ -1946,6 +2010,73 @@ class TestHandOff:
             screen._show_handed_off(HandOff(SearchScreenMode.WORD, "gyros", pick=True))
         picked.assert_not_called()
         to_chips.assert_called_once_with()
+
+    @pytest.mark.usefixtures("box")
+    @pytest.mark.parametrize(
+        ("mode", "state", "picked_again"),
+        [
+            (SearchScreenMode.TAG, {}, True),
+            (SearchScreenMode.TAG, {"_selected_tag": "Gyro Gearloose"}, False),
+            (
+                SearchScreenMode.TAG,
+                {"_selected_tag": "Gyro Gearloose", "_selected_member": "Little Helper"},
+                True,
+            ),
+            (SearchScreenMode.TAG, {"_selected_tag": "Gyro"}, True),
+            (SearchScreenMode.WORD, {}, True),
+            (SearchScreenMode.WORD, {"_selected_word": "Gyro Gearloose"}, False),
+            (
+                SearchScreenMode.WORD,
+                {"_selected_word": "Gyro Gearloose", "_word_query": "gyro OR gold"},
+                True,
+            ),
+            (SearchScreenMode.WORD, {"_selected_word": "gyro"}, True),
+        ],
+        ids=[
+            "a tag, none picked",
+            "a tag typing picked",
+            "a tag picked, with a member of it open",
+            "a tag, another picked",
+            "a word, none picked",
+            "a word typing picked",
+            "a word picked, with a query run since",
+            "a word, another picked",
+        ],
+    )
+    def test_a_tag_or_word_is_picked_unless_it_alone_is_what_is_listed(
+        self,
+        screen: SearchScreen,
+        mode: SearchScreenMode,
+        state: dict[str, str],
+        picked_again: bool,
+    ) -> None:
+        """A member open, or a query run, lists other stories under the same pick."""
+        text = "Gyro Gearloose"
+        screen._active_mode = mode
+        for name, value in state.items():
+            setattr(screen, name, value)
+        with (
+            patch.object(screen, "_on_tag_result_selected") as tag_picked,
+            patch.object(screen, "_on_word_chip_selected") as word_picked,
+            patch.object(screen, "_get_active_result_rows", return_value=[Button()]),
+            patch.object(screen, "_nav_to_results") as to_results,
+        ):
+            screen._show_handed_off(HandOff(mode, text, pick=True))
+        its_pick, the_other = (
+            (tag_picked, word_picked) if mode == SearchScreenMode.TAG else (word_picked, tag_picked)
+        )
+        assert its_pick.call_args_list == ([((text,), {})] if picked_again else [])
+        the_other.assert_not_called()
+        to_results.assert_called_once_with(once_settled=True)
+
+    def test_with_no_tree_to_ask_a_hand_off_waits_and_nothing_is_raised(
+        self, screen: SearchScreen
+    ) -> None:
+        """A screen not yet wired to the main screen, as it is while that is built."""
+        screen.on_hand_off = None
+        hand_off = HandOff(SearchScreenMode.TAG, "Gyro Gearloose", pick=True)
+        screen._hand_off(hand_off)
+        assert screen._pending_hand_off is hand_off
 
     def test_a_query_is_run_with_nothing_picked_on_the_way(self, screen: SearchScreen) -> None:
         box = TextInput()
