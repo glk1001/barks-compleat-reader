@@ -2170,7 +2170,10 @@
                 // stay disabled rather than doing nothing when clicked.
                 buttons.forEach(b => { b.disabled = true; });
 
-                fetch('walkthrough-chapters.json')
+                // no-cache asks the server before using a cached copy: Pages lets a
+                // browser keep this file ten minutes unasked, and a list older than the
+                // re-shot video it times would send every button to the wrong clip.
+                fetch('walkthrough-chapters.json', { cache: 'no-cache' })
                     .then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
                     .then(list => {
                         list.forEach(c => { chapters[c.beat] = c; });

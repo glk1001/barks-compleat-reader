@@ -616,7 +616,7 @@ class TestChapteredOutputs:
 
     def test_the_page_reads_exactly_the_chaptered_manifests(self) -> None:
         page = (self.WEBSITE / "app.html").read_text(encoding="utf-8")
-        fetched = set(re.findall(r"fetch\('([\w-]+-chapters\.json)'\)", page))
+        fetched = set(re.findall(r"fetch\('([\w-]+-chapters\.json)'[,)]", page))
         wanted = {f"{Path(name).stem}-chapters.json" for name in record_demo.CHAPTERED_OUTPUTS}
         assert fetched == wanted
 
