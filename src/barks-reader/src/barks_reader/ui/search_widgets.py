@@ -11,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Self
 
+from barks_fantagraphics.comic_book_info import COVERS_SET
 from barks_fantagraphics.speech_speakers import speaker_display_name
 from kivy.metrics import dp
 from kivy.properties import (  # ty: ignore[import-not-found]
@@ -26,7 +27,7 @@ from kivy.uix.scrollview import ScrollView
 
 from barks_reader.core.reader_palette import theme
 from barks_reader.core.search_chip_row import CHIP_BORDER_NONE, chip_bg_normal
-from barks_reader.core.search_state import ALL_SPEAKERS
+from barks_reader.core.search_state import ALL_SPEAKERS, listed_title, title_row_detail
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -70,6 +71,30 @@ class _SearchResultButton(Button):
 
 
 COVER_ROW_TEXT = "[Cover]"
+
+
+def story_row(title_str: str, row_index: int, pages: str = "") -> _SearchResultButton:
+    """Return a listed story's row: its title, and faintly its issue, year and pages.
+
+    The one maker of a story's row, for the title, tag and All searches: a cover says
+    only that it is one, by the same test in each.
+
+    Args:
+        title_str: The story as displayed, or a notice.
+        row_index: The row's place in its list.
+        pages: The pages the row's story lists ("3-4,7"), or "" for none.
+
+    Returns:
+        The row, not yet bound to what pressing it does.
+
+    """
+    is_cover = listed_title(title_str) in COVERS_SET
+    return _SearchResultButton(
+        text=COVER_ROW_TEXT if is_cover else title_str,
+        row_index=row_index,
+        detail=title_row_detail(title_str, pages),
+        is_cover=is_cover,
+    )
 
 
 def _row_holding(part: Widget | None, rows: Sequence[Widget]) -> int | None:

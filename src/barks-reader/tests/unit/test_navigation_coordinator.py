@@ -522,7 +522,9 @@ class TestNavigationCoordinator:
         nav_coord.open_wiki()
 
         nav_coord_deps["on_active_changed"].assert_called_with(False)  # noqa: FBT003
-        nav_coord_deps["screen_switchers"].switch_to_wiki_reader.assert_called_with(bundle, None)
+        nav_coord_deps["screen_switchers"].switch_to_wiki_reader.assert_called_once_with(
+            bundle, None, search_text=None
+        )
 
     @pytest.mark.parametrize(
         ("page", "search_text"),
@@ -597,7 +599,9 @@ class TestNavigationCoordinator:
 
         wiki_page_mock.assert_called_with(bundle, Titles.LOST_IN_THE_ANDES)
         nav_coord_deps["on_active_changed"].assert_called_with(False)  # noqa: FBT003
-        nav_coord_deps["screen_switchers"].switch_to_wiki_reader.assert_called_with(bundle, page)
+        nav_coord_deps["screen_switchers"].switch_to_wiki_reader.assert_called_once_with(
+            bundle, page, search_text=None
+        )
 
 
 class TestNavigateToSearchResult:

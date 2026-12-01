@@ -41,7 +41,7 @@ from kivy.uix.boxlayout import BoxLayout
 from okf_reader.core.search import BREADCRUMB_SEP, SearchHit
 
 if TYPE_CHECKING:
-    from barks_reader.core.all_search import AllSearchRow
+    from barks_reader.ui.search_all_panel import OtherRow
 
 HELMET = TitleRow(Titles.GOLDEN_HELMET_THE, "The Golden Helmet")
 FLEECING = TitleRow(Titles.GOLDEN_FLEECING_THE, "The Golden Fleecing")
@@ -459,13 +459,35 @@ class TestTexts:
             (WikiNoteRow(WikiState.FAILED), "Wiki search unavailable", ""),
         ],
     )
-    def test_what_a_row_says(self, row: AllSearchRow, text: str, detail: str) -> None:
+    def test_what_a_row_says(self, row: OtherRow, text: str, detail: str) -> None:
         assert row_text(row) == text
         assert row_detail(row) == detail
 
-    def test_a_story_row_says_its_issue_and_year(self) -> None:
-        assert row_text(HELMET) == "The Golden Helmet"
-        assert row_detail(HELMET)  # as the title search's row: "FC 408, 1952"
+    def test_a_story_row_is_made_as_the_title_search_makes_its_rows(
+        self, panel: AllSearchPanel, search: MagicMock
+    ) -> None:
+        """One maker for both: a change to a story's row there shows here too."""
+        search.search.return_value = AllSearchResult(
+            "helmet", (Section(SectionKind.TITLES, (HELMET, FLEECING), 2),)
+        )
+        made = [_SearchResultButton(text="a story's row"), _SearchResultButton(text="another")]
+        with patch.object(search_all_panel, "story_row", side_effect=made) as story_row:
+            panel.show("helmet")
+        assert [call.args for call in story_row.call_args_list] == [
+            (HELMET.display, 0),
+            (FLEECING.display, 1),
+        ]
+        assert panel.rows() == made
+
+    def test_a_story_row_says_its_issue_and_year(
+        self, panel: AllSearchPanel, search: MagicMock
+    ) -> None:
+        search.search.return_value = AllSearchResult(
+            "helmet", (Section(SectionKind.TITLES, (HELMET,), 1),)
+        )
+        panel.show("helmet")
+        (row,) = panel.rows()
+        assert (row.text, row.detail) == ("The Golden Helmet", "FC 408, 1952")
 
     def test_a_cover_row_says_it_is_one(self, panel: AllSearchPanel, search: MagicMock) -> None:
         search.search.return_value = AllSearchResult(

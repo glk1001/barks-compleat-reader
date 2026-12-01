@@ -27,6 +27,7 @@ from barks_reader.ui import reader_keyboard_nav, search_said_by, search_screen, 
 from barks_reader.ui.search_said_by import SaidByFilter
 from barks_reader.ui.search_screen import SearchScreen
 from barks_reader.ui.search_widgets import (
+    COVER_ROW_TEXT,
     SearchBoxColumn,
     SearchModeContent,
     _NoticeLabel,
@@ -37,6 +38,7 @@ from barks_reader.ui.search_widgets import (
     _TagQueryChip,
     _TagRow,
     _WordRow,
+    story_row,
 )
 from kivy.metrics import dp
 from kivy.uix.boxlayout import BoxLayout
@@ -422,6 +424,64 @@ class TestMarkResultSelected:
         screen._selected_result_buttons = {"Title": _fake_row(0), "Tag": _fake_row(1)}
         screen._populate_title_results(BoxLayout(), [], MagicMock(), mode=SearchScreenMode.TITLE)
         assert list(screen._selected_result_buttons) == ["Tag"]
+
+    def test_each_story_listed_is_a_story_row_with_its_pages_and_its_press(self) -> None:
+        """A cover among them is told as the All list tells it: one maker for every list."""
+        screen = _make_bare_screen()
+        layout = BoxLayout()
+        on_select = MagicMock()
+        pages = {"The Golden Helmet": "3-4,7", COVER_TITLE: ""}
+        with patch.object(screen, "_mark_result_selected") as marked:
+            screen._populate_title_results(
+                layout,
+                ["The Golden Helmet", COVER_TITLE],
+                on_select,
+                pages.__getitem__,
+                mode=SearchScreenMode.TAG,
+            )
+            story, cover = reversed(layout.children)
+            cover.dispatch("on_release")
+        assert (story.text, story.detail, story.is_cover, story.row_index) == (
+            "The Golden Helmet",
+            "FC 408, 1952, p 3-4,7",
+            False,
+            0,
+        )
+        assert (cover.text, cover.detail, cover.is_cover, cover.row_index) == (
+            COVER_ROW_TEXT,
+            "CS 104, 1949",
+            True,
+            1,
+        )
+        marked.assert_called_once_with(cover)
+        on_select.assert_called_once_with(COVER_TITLE)
+
+
+COVER_TITLE = "(Comics and Stories #104 Cover)"
+
+
+class TestStoryRow:
+    """A story's row, the same in the title, tag and All lists."""
+
+    def test_a_story_says_its_title_and_faintly_its_issue_and_year(self) -> None:
+        row = story_row("The Golden Helmet", 4)
+        assert (row.text, row.detail) == ("The Golden Helmet", "FC 408, 1952")
+        assert row.row_index == 4  # noqa: PLR2004 — the place handed in
+        assert not row.is_cover
+        assert not row.disabled
+
+    def test_a_cover_says_only_that_it_is_one(self) -> None:
+        """Told by the title its display title is, parentheses off: not by the text alone."""
+        row = story_row(COVER_TITLE, 0)
+        assert (row.text, row.detail) == (COVER_ROW_TEXT, "CS 104, 1949")
+        assert row.is_cover
+
+    def test_the_pages_a_story_lists_come_after_its_issue_and_year(self) -> None:
+        assert story_row("The Golden Helmet", 0, "3-4,7").detail == "FC 408, 1952, p 3-4,7"
+
+    def test_a_row_that_is_no_story_says_what_it_was_given(self) -> None:
+        row = story_row("None in 1942-46", 0)
+        assert (row.text, row.detail, row.is_cover) == ("None in 1942-46", "", False)
 
 
 class TestWordList:

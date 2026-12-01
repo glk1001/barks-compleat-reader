@@ -483,12 +483,7 @@ class NavigationCoordinator:
         A no-op when no valid bundle is configured — normally unreachable,
         since the wiki tree node is only built when the setting resolves.
         """
-        bundle = self._reader_settings.wiki_bundle_dir
-        if bundle is None:
-            logger.error("Wiki requested but no valid wiki bundle is configured.")
-            return
-        self._on_active_changed(False)  # noqa: FBT003
-        self._screen_switchers.switch_to_wiki_reader(bundle, None)
+        self.open_wiki_page(None)
 
     def open_corpus_stats(self) -> None:
         """Open the Introduction's "By the Numbers" page as a full-window screen."""
@@ -510,16 +505,14 @@ class NavigationCoordinator:
             caller knows no reader will close and call it back.
 
         """
-        bundle = self._reader_settings.wiki_bundle_dir
+        bundle = self._wiki_bundle()
         if bundle is None:
-            logger.error("Wiki page requested but no valid wiki bundle is configured.")
             return False
         page = wiki_page_for_title(bundle, title)
         if page is None:
             logger.error(f'Wiki page requested but none exists for "{ENUM_TO_STR_TITLE[title]}".')
             return False
-        self._on_active_changed(False)  # noqa: FBT003
-        self._screen_switchers.switch_to_wiki_reader(bundle, page)
+        self._show_wiki(bundle, page)
         return True
 
     def open_wiki_page(self, page: Path | None, search_text: str | None = None) -> bool:
@@ -537,13 +530,23 @@ class NavigationCoordinator:
             caller knows no reader will close and call it back.
 
         """
+        bundle = self._wiki_bundle()
+        if bundle is None:
+            return False
+        self._show_wiki(bundle, page, search_text)
+        return True
+
+    def _wiki_bundle(self) -> Path | None:
+        """Return the wiki bundle in use; with none, None, and the log says a wiki was asked for."""
         bundle = self._reader_settings.wiki_bundle_dir
         if bundle is None:
-            logger.error("Wiki page requested but no valid wiki bundle is configured.")
-            return False
+            logger.error("Wiki requested but no valid wiki bundle is configured.")
+        return bundle
+
+    def _show_wiki(self, bundle: Path, page: Path | None, search_text: str | None = None) -> None:
+        """Leave the main screen for the Wiki Reader: one way in for every wiki opening."""
         self._on_active_changed(False)  # noqa: FBT003
         self._screen_switchers.switch_to_wiki_reader(bundle, page, search_text=search_text)
-        return True
 
     # === Return paths ===
 

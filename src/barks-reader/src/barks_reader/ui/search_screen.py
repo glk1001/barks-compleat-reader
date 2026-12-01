@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING, ClassVar, Self, cast
 
 from barks_fantagraphics.barks_tags import TagGroups, Tags
 from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, STR_TITLE_TO_ENUM, Titles
-from barks_fantagraphics.comic_book_info import COVERS_SET
 from barks_fantagraphics.comic_search import ComicSearch, SearchMode
 from barks_fantagraphics.search_filters import SearchFilter, apply_filter
 from barks_fantagraphics.search_query import has_query_syntax, replace_word
@@ -72,7 +71,6 @@ from barks_reader.core.search_state import (
     WordBasket,
     listed_title,
     search_lifting_speaker,
-    title_row_detail,
 )
 from barks_reader.core.settings_notifier import settings_notifier
 from barks_reader.core.speech_hits import (
@@ -95,7 +93,6 @@ from .search_all_panel import AllSearchPanel
 from .search_said_by import SaidByFilter
 from .search_widgets import (
     CLEAR_BUTTON_COLOR,
-    COVER_ROW_TEXT,
     RESULT_ROW_HEIGHT_DP,
     _chip_bg_member,
     _chip_stack,
@@ -117,6 +114,7 @@ from .search_widgets import (
     _TagQueryChip,
     _TagRow,
     _WordRow,
+    story_row,
 )
 from .touch_keyboard import TouchAwareTextInput  # noqa: F401  # used in .kv
 
@@ -449,14 +447,7 @@ class SearchScreen(FloatLayout):
         layout.clear_widgets()
         self._selected_result_buttons.pop(mode, None)
         for i, title_str in enumerate(title_strings):
-            is_cover = listed_title(title_str) in COVERS_SET
-            detail = title_row_detail(title_str, "" if pages_of is None else pages_of(title_str))
-            btn = _SearchResultButton(
-                text=COVER_ROW_TEXT if is_cover else title_str,
-                row_index=i,
-                detail=detail,
-                is_cover=is_cover,
-            )
+            btn = story_row(title_str, i, "" if pages_of is None else pages_of(title_str))
             btn.bind(
                 on_release=lambda b, t=title_str: self._on_result_row_released(b, t, on_select)
             )

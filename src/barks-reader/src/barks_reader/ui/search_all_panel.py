@@ -18,7 +18,6 @@ from __future__ import annotations
 import threading
 from typing import TYPE_CHECKING
 
-from barks_fantagraphics.comic_book_info import COVERS_SET
 from kivy.clock import Clock
 from loguru import logger
 
@@ -36,13 +35,12 @@ from barks_reader.core.all_search import (
     hand_off_for,
     wiki_row_detail,
 )
-from barks_reader.core.search_state import title_row_detail
 
 from .search_widgets import (
-    COVER_ROW_TEXT,
     _AllSectionHeading,
     _SearchResultButton,
     _show_from_the_top,
+    story_row,
 )
 
 if TYPE_CHECKING:
@@ -68,6 +66,9 @@ SECTION_NAMES: dict[SectionKind, str] = {
     SectionKind.WORDS: "Words",
     SectionKind.WIKI: "Wiki",
 }
+
+# Every row but a story's, which `story_row` makes as the title search's is made.
+type OtherRow = TagRow | WordRow | WordQueryRow | MoreRow | WikiRow | WikiNoteRow
 
 # What the wiki section says while it cannot list pages.
 WIKI_NOTES: dict[WikiState, str] = {
@@ -98,11 +99,9 @@ def wiki_count(result: AllSearchResult) -> str:
             return str(state)
 
 
-def row_text(row: AllSearchRow) -> str:
-    """Return what a row says: a story, a tag, a word, a page, or where the text will be sent."""
+def row_text(row: OtherRow) -> str:
+    """Return what a row says: a tag, a word, a page, a note, or where the text will be sent."""
     match row:
-        case TitleRow():
-            text = COVER_ROW_TEXT if row.title in COVERS_SET else row.display
         case TagRow():
             text = row.match.label
         case WordRow():
@@ -121,11 +120,9 @@ def row_text(row: AllSearchRow) -> str:
     return text
 
 
-def row_detail(row: AllSearchRow) -> str:
-    """Return what a row says faintly at its right: a story's issue and year, a tag's stories."""
+def row_detail(row: OtherRow) -> str:
+    """Return what a row says faintly at its right: a tag's stories, a page's place."""
     match row:
-        case TitleRow():
-            return title_row_detail(row.display)
         case TagRow():
             count = row.match.title_count
             return f"{count} {'story' if count == 1 else 'stories'}"
@@ -272,13 +269,15 @@ class AllSearchPanel:
         ]
 
     def _make_row(self, row: AllSearchRow, row_index: int) -> _SearchResultButton:
-        button = _SearchResultButton(
-            text=row_text(row),
-            row_index=row_index,
-            detail=row_detail(row),
-            is_cover=isinstance(row, TitleRow) and row.title in COVERS_SET,
-            disabled=isinstance(row, WikiNoteRow),
-        )
+        if isinstance(row, TitleRow):
+            button = story_row(row.display, row_index)
+        else:
+            button = _SearchResultButton(
+                text=row_text(row),
+                row_index=row_index,
+                detail=row_detail(row),
+                disabled=isinstance(row, WikiNoteRow),
+            )
         button.bind(on_release=lambda b, r=row: self._on_pressed(b, r))
         return button
 
