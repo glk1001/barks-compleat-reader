@@ -51,9 +51,10 @@ Found along the way, not yet done:
       by touch (`test_taps.py`); an All round trip in the leak tests (`-k leave_no`); and the
       settings matrix, which the overnight run of 2026-12-01 put it through: the docked
       on-screen keyboard there found the wiki's search box taking Escape for itself.
-- [ ] **All in the how-to** — `docs/how-to-use.md` does not name the All search yet; editing
-      it stales the app's how-to pages, which must be regenerated, recorded and copied to
-      the overnight machines in the same piece of work.
+- [x] **All in the how-to** — `docs/how-to-use.md` names All and gives it a section; its
+      pages regenerated, recorded and copied to the overnight machines (944887d3).
+- [ ] **All on the website** — two screenshots, the walkthrough's search beat and the
+      page's words, with the first release that has All: `docs/plans/website-all-search.md`.
 
 ## Wiki reader (OKF integration)
 

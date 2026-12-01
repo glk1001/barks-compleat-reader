@@ -1,9 +1,8 @@
 # Plan: an "All" search over titles, tags, words and the wiki
 
-> Status: **planned 2026-11-30; built, but for the how-to.** The defaults below were
-> confirmed on 2026-11-30. What is left is in `docs/BACKLOG.md`, "Search": the how-to's
-> Searching section. All's tap and leak tests and its run through the settings matrix
-> were done 2026-12-01.
+> Status: **planned 2026-11-30; built.** The defaults below were confirmed on 2026-11-30.
+> The how-to (944887d3), All's tap and leak tests and its run through the settings matrix
+> were done 2026-12-01. The website waits on a release: `docs/plans/website-all-search.md`.
 >
 > - Phase 0 the All node, empty: done 2026-11-30 (d9b05150)
 > - Phase 1 `core/all_search.py` (titles, tags, words): done 2026-11-30 (bb5e89eb); one
@@ -14,13 +13,9 @@
 > - Phase 4 the wiki section: done 2026-11-30, in two commits (the shared index 9c52a83b,
 >   then the section). On this PC the index builds in 0.94 s and adds about 25 MiB; a
 >   search takes about 5 ms a keystroke, so the section does not wait for a pause.
-> - Phase 5 All as the search Search opens on; docs: done 2026-11-30, but for
->   `docs/how-to-use.md`, which still says Search opens on *Titles* at first. Editing it
->   stales the app's how-to pages, which must then be regenerated, recorded and copied to
->   every overnight machine; left for a session that can do all of that. The demo video's
->   search beats boot straight onto Titles and Words (`scripts/record_demo.py`), so do not
->   show Search opening; the website's screenshots are not checked yet. The `groma/` map's
->   `search-screen` file list is the maintainer's to update.
+> - Phase 5 All as the search Search opens on; docs: done 2026-11-30 (b55e2473), the
+>   how-to 2026-12-01 (944887d3). The `groma/` map's `search-screen` file list is the
+>   maintainer's to update.
 
 ## Context
 
