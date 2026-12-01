@@ -443,7 +443,8 @@ ALL_SEARCH_RESULTS: Final = (
     " {wiki} wiki pages."
 )
 # The All search's wiki index: its build begun on a worker thread ("building"), and how it
-# ended ("ready" or "failed"). When it ends, a text in the box is listed again.
+# ended ("ready" or "failed"). When it ends, a text in the box is listed again first: the
+# line is logged with the list as it will stay.
 ALL_SEARCH_WIKI_INDEX: Final = "All search: wiki index {state}."
 # A wiki row opened the Wiki Reader at its page; "more wiki pages" opened it searching.
 ALL_SEARCH_WIKI_OPENED: Final = 'All search: opened wiki page "{title}".'

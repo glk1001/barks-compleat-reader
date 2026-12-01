@@ -375,16 +375,18 @@ class TestTheWiki:
             'More wiki pages: search the wiki for "gyro"',
         ]
         callbacks["on_listed"].assert_not_called()
-        assert log_markers.ALL_SEARCH_WIKI_INDEX.format(state="ready") in loguru_sink
-        assert loguru_sink[-1] == log_markers.ALL_SEARCH_RESULTS.format(
-            text="gyro", titles=2, tags=0, words=0, wiki=50
-        )
+        # The list first: a GUI test waits for the index's end, then counts the lists.
+        assert loguru_sink[-2:] == [
+            log_markers.ALL_SEARCH_RESULTS.format(text="gyro", titles=2, tags=0, words=0, wiki=50),
+            log_markers.ALL_SEARCH_WIKI_INDEX.format(state="ready"),
+        ]
 
     def test_once_built_with_nothing_typed_nothing_is_listed(
-        self, panel: AllSearchPanel, search: MagicMock
+        self, panel: AllSearchPanel, search: MagicMock, loguru_sink: list[str]
     ) -> None:
         panel._wiki_index_done(WikiState.FAILED)
         search.search.assert_not_called()
+        assert loguru_sink == [log_markers.ALL_SEARCH_WIKI_INDEX.format(state="failed")]
 
     @pytest.mark.parametrize("text", ["gyro", ""], ids=["text typed", "nothing typed"])
     def test_a_bundle_set_during_the_build_has_its_index_built_as_that_one_ends(

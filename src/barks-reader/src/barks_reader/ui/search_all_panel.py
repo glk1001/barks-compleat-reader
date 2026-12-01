@@ -201,12 +201,18 @@ class AllSearchPanel:
         A bundle set while this one's index was built has an index still to build:
         that build starts here, not at the next keystroke, and the section is listed
         as searching until it ends.
+
+        The index's end is logged last, the section listed: a GUI test that waited for
+        the line and then counted the lists once counted before this one was logged.
         """
         self._wiki_warming = False
+        if self._text:
+            self._list_the_wiki_again()
         logger.info(log_markers.ALL_SEARCH_WIKI_INDEX.format(state=state))
         self.warm_wiki()
-        if not self._text:
-            return
+
+    def _list_the_wiki_again(self) -> None:
+        """Search the text shown again and replace the wiki's section alone."""
         result = self._search_and_log(self._text)
         for widget in self._wiki_widgets:
             self._layout.remove_widget(widget)
