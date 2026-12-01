@@ -1314,6 +1314,37 @@ class TestWikiGotoTitleFocus:
 
         mock_clock.schedule_once.assert_not_called()
         nav._bottom_title_view_screen.enter_nav_focus_at_portal.assert_not_called()  # ty: ignore[missing-attribute]
+        nav._search_screen.exit_nav_focus.assert_not_called()  # ty: ignore[missing-attribute]
+
+    def test_a_search_row_given_the_keys_by_the_wiki_s_close_gives_them_up(
+        self, nav: MainScreenNavigation
+    ) -> None:
+        """A wiki opened from an All row: left holding the keys, the hidden search drew a ring."""
+        nav._search_screen.is_visible = True
+        nav.enter_bottom_focus()
+        nav.save_focus_before_reader(back_to_last_result=True)
+        nav.restore_focus_after_reader()  # the wiki's close: the keys back on its row
+        search = cast("MagicMock", nav._search_screen)
+        search.is_nav_active = True
+        search.reset_mock()
+
+        with patch.object(nav_module, "Clock"):
+            nav.focus_title_view_portal_after_wiki_goto()
+
+        search.exit_nav_focus.assert_called_once_with()
+
+    def test_a_search_screen_without_the_keys_is_left_alone(
+        self, nav: MainScreenNavigation
+    ) -> None:
+        """A wiki opened from the title view: the search screen logs no exit it did not make."""
+        nav._focus_region = nav._focus_region.__class__(2)  # BOTTOM (restored by close)
+        search = cast("MagicMock", nav._search_screen)
+        search.is_nav_active = False
+
+        with patch.object(nav_module, "Clock"):
+            nav.focus_title_view_portal_after_wiki_goto()
+
+        search.exit_nav_focus.assert_not_called()
 
 
 class TestDeliberateGotoTitleFocus:

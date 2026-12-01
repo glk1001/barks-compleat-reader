@@ -558,7 +558,12 @@ class SearchScreen(FloatLayout):
         The tree shows that search's node (a jump, so Go Back returns to All as it is),
         and showing it sets the mode, which fills the box (`_show_handed_off`): filled
         before, the box would be another mode's while All was still on show.
+
+        The ring on the row pressed is cleared first, while All is still the mode:
+        every later clear walks the rows of the search then on show, so it stayed
+        drawn on All's hidden row, to be seen when All was next shown by the tree.
         """
+        self._clear_result_focus()
         self._pending_hand_off = hand_off
         if self.on_hand_off is not None:
             self.on_hand_off(hand_off.mode)
@@ -1878,10 +1883,24 @@ class SearchScreen(FloatLayout):
             self._focus.row_part = (
                 RowPart.TITLE if all_mode else self._last_activated_word_sub_focus
             )
-            self._once_the_list_settles(self._draw_result_focus)
+            self._once_the_list_settles(self._draw_restored_result_focus)
         else:
             self._nav_to_input()
         logger.debug(log_markers.SEARCH_ENTERED_NAV_AT_LAST_RESULT)
+
+    def _draw_restored_result_focus(self) -> None:
+        """Draw the ring on the row the keys were given back to, if they are still on it.
+
+        It is drawn two frames on, and the keys may have left by then: a wiki closed
+        by its "Goto Title" gives them back to its row, then to the title view.
+        """
+        if self._focus.active and self._focus.area == FocusArea.RESULTS:
+            self._draw_result_focus()
+
+    @property
+    def is_nav_active(self) -> bool:
+        """Whether the keys are on this screen."""
+        return self._focus.active
 
     def adopt_nav_focus(self, on_exit_request: Callable[[], None]) -> None:
         """Activate nav without resetting the focus area or grabbing the input.

@@ -1723,6 +1723,44 @@ class TestAllMode:
         assert screen._focus.result_index == 1
         assert screen._focus.row_part == RowPart.TITLE
 
+    def test_the_row_s_ring_is_drawn_once_the_list_has_settled(self, screen: SearchScreen) -> None:
+        rows = [Button(text="The Golden Helmet")]
+        screen._all_panel.rows.return_value = rows
+        screen._all_panel.last_pressed = rows[0]
+        with (
+            patch.object(screen, "_once_the_list_settles", side_effect=lambda settled: settled()),
+            patch.object(screen, "_draw_result_focus") as draw,
+        ):
+            screen.enter_nav_focus_at_last_result(MagicMock())
+        draw.assert_called_once_with()
+
+    @pytest.mark.parametrize("left_by", ["leaving the screen", "moving to the box"])
+    def test_no_ring_is_drawn_on_a_row_the_keys_left_before_the_list_settled(
+        self, screen: SearchScreen, left_by: str
+    ) -> None:
+        """A wiki's "Goto Title" gives the keys back to its All row, then to the title view."""
+        rows = [Button(text="The Golden Helmet")]
+        screen._all_panel.rows.return_value = rows
+        screen._all_panel.last_pressed = rows[0]
+        settled: list[Callable[[], None]] = []
+        with (
+            patch.object(screen, "_once_the_list_settles", side_effect=settled.append),
+            patch.object(screen, "_draw_result_focus") as draw,
+        ):
+            screen.enter_nav_focus_at_last_result(MagicMock())
+            if left_by == "leaving the screen":
+                screen._focus.active = False
+            else:
+                screen._focus.area = FocusArea.INPUT
+            settled[0]()
+        draw.assert_not_called()
+
+    def test_the_screen_says_whether_the_keys_are_on_it(self, screen: SearchScreen) -> None:
+        screen._focus.active = False
+        assert not screen.is_nav_active
+        screen._focus.active = True
+        assert screen.is_nav_active
+
 
 class TestAllWiki:
     """All's wiki section: its index built when All is first shown, its rows opening the wiki."""
@@ -1762,8 +1800,10 @@ class TestHandOff:
             _selected_word="",
             _word_query="",
             on_request_nav_focus=None,
+            _all_panel=MagicMock(),
         ) as bare:
             bare.on_hand_off = MagicMock()
+            bare._all_panel.rows.return_value = []
             with patch.object(bare, "_blur_all_inputs"):
                 yield bare
 
@@ -1781,6 +1821,22 @@ class TestHandOff:
         screen.on_hand_off.assert_called_once_with(SearchScreenMode.TAG)
         assert screen._pending_hand_off is hand_off
         assert box.text != "Gyro Gearloose"
+
+    def test_the_ring_on_the_row_pressed_is_cleared_before_the_tree_changes_the_mode(
+        self, screen: SearchScreen
+    ) -> None:
+        """Cleared after, it would be looked for among the rows of the search handed to."""
+        rows = [Button(text="The Golden Helmet"), Button(text="Gyro Gearloose")]
+        screen._all_panel.rows.return_value = rows
+        order = MagicMock()
+        order.attach_mock(screen.on_hand_off, "tree")
+        with patch.object(search_screen, "clear_focus_in_list") as clear:
+            order.attach_mock(clear, "clear")
+            screen._hand_off(HandOff(SearchScreenMode.TAG, "Gyro Gearloose", pick=True))
+        assert order.mock_calls == [
+            ("clear", (rows, search_screen._SEARCH_NAV_FOCUS_GROUP), {}),
+            ("tree", (SearchScreenMode.TAG,), {}),
+        ]
 
     def test_the_mode_it_waits_for_takes_it_once(self, screen: SearchScreen) -> None:
         hand_off = HandOff(SearchScreenMode.TAG, "Gyro Gearloose", pick=True)

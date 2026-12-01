@@ -29,7 +29,11 @@ from barks_reader.core.all_search import (
 )
 from barks_reader.core.log_markers import pattern
 from barks_reader.core.nav_focus import logged_text
-from barks_reader.core.wiki_integration import story_pages_of, wiki_page_display_title
+from barks_reader.core.wiki_integration import (
+    story_pages_of,
+    tree_navigable_title,
+    wiki_page_display_title,
+)
 from okf_reader.core import log_markers as wiki
 from okf_reader.core.bundle import BundleDir, ConceptNode, list_children
 from okf_reader.core.search import BundleSearcher
@@ -507,6 +511,53 @@ def test_more_wiki_pages_opens_the_wiki_with_the_text_searched(wiki_boot: AppBoo
     d.key_then_wait(SEARCH_CLEARED, "Escape")  # Escape unwinds the search first
     with d.expect(_row_focused(more)):
         _leave_by_back_at_root(d)
+
+
+# Words on a story's wiki page and in no title: the story is a wiki row, not a Titles row.
+ALL_WIKI_STORY_QUERY = "square eggs"
+
+
+def test_goto_title_from_a_wiki_page_all_opened_takes_the_keys_off_the_search(
+    wiki_boot: AppBoot,
+) -> None:
+    """The wiki's close gives the keys back to its All row; its Goto Title takes them on.
+
+    The search screen is hidden by then. Left believing it had the keys, it drew its
+    ring on the hidden row, and a later Return in a search box did not claim them.
+    """
+    d, pages = _all_wiki_ready(wiki_boot, ALL_WIKI_STORY_QUERY)
+    stories = [
+        (row, title)
+        for row, page in enumerate(pages[:MAX_WIKI])
+        if (title := tree_navigable_title({"title": page.title}, page.path)) is not None
+    ]
+    assert stories, f"no story's page among the wiki rows for {ALL_WIKI_STORY_QUERY!r}"
+    row, title = stories[0]
+    page = pages[row]
+    shown = wiki_page_display_title(page.title, page.path)
+    d.move_focus(*["Down"] * row)
+    with (
+        d.expect(pattern(markers.ALL_SEARCH_WIKI_OPENED, title=shown)),
+        d.expect(WIKI_ACTIVE, 30),
+        d.expect(pattern(wiki.PAGE_SHOWN, page=re.compile(rf".*{re.escape(page.path.name)}")), 30),
+        d.expect(WIKI_ENTERED, 30),
+    ):
+        d.key("Return")
+
+    rings = d.match_count(_row_focused(shown))
+    d.key_then_wait(TOP_BAR, "Escape")
+    d.move_focus(*["Right"] * BAR_RIGHTS_TO_GOTO, pattern=d.WIKI_FOCUS_MOVED)
+    with (
+        d.expect(pattern(markers.WIKI_GOTO_TITLE, name=title.name)),
+        d.expect(MAIN_FROM_WIKI),
+        d.expect(pattern(markers.SEARCH_ENTERED_NAV_AT_LAST_RESULT)),  # the wiki's close
+        d.expect(pattern(markers.SEARCH_EXITED_NAV)),  # then its Goto Title
+        d.expect(pattern(markers.ENTERED_BOTTOM_FOCUS_AT_PORTAL)),
+    ):
+        d.key("Return")
+    # The row's ring is drawn two frames after the close: a key later, it would be logged.
+    d.key_then_wait(markers.EXITED_BOTTOM_FOCUS, "Escape")
+    assert d.match_count(_row_focused(shown)) == rings, "a ring was drawn on the hidden All row"
 
 
 def test_all_shows_the_wiki_as_searching_until_its_index_is_built(

@@ -540,9 +540,16 @@ class MainScreenNavigation:
         portal (the read action) for the chosen comic once its render settles a frame
         later. A normal wiki close (no goto) never reaches here, so it keeps landing on
         the "Goto wiki page" button as before.
+
+        A wiki opened from an All search row gave the keys back to that row as it
+        closed. The title view has taken the search screen's place since, so the
+        search screen gives them up here: left believing it had them, it later drew
+        a ring on a result while the arrows still moved the tree.
         """
         if self._focus_region != _FocusRegion.BOTTOM:
             return
+        if self._search_screen.is_nav_active:
+            self._search_screen.exit_nav_focus()
         Clock.schedule_once(lambda _dt: self._enter_title_view_focus_at_portal(), 0)
 
     def focus_title_portal_after_goto(self, *, keyboard_initiated: bool) -> None:
