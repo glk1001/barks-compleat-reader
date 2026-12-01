@@ -98,13 +98,13 @@ class TreeViewManager:
         self._allow_view_state_change = True
         # True while setup_and_select_node re-opens a node on the caller's behalf
         # (Go Back, the saved-node restore at boot): the node is the destination,
-        # so its open-on-child rule (Search opening on Titles) does not apply.
+        # so its open-on-child rule (Search opening on All) does not apply.
         self._opening_for_caller = False
         # True while setup_and_select_node renders for Go Back: the view comes back
         # under the images it was left with, as a collapse does (2026-10-30).
         self._keep_images_for_caller = False
         self._search_node: MainTreeViewNode | None = None
-        # The search last gone to this session: Search opens on it (None: Titles).
+        # The search last gone to this session: Search opens on it (None: All).
         self._last_search_kind: type[Destination] | None = None
 
         self._tree_view_screen.setup_collapse_overlay(self._on_collapse_overlay_pressed)
