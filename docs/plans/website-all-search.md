@@ -1,15 +1,24 @@
 # Plan: the All search on the website, screenshots and video
 
-> Status: **planned 2026-12-01; waits on a release.** The All search
-> (`docs/plans/search-everything.md`) is on `main` but not in v1.0.0-alpha.16, the release
-> the website offers. The site describes what people download, so this lands with the
-> first release that has All, not before. Tick the steps off here, with their commits.
+> Status: **done 2026-12-01, with v1.0.0-alpha.17** (and data pack 13), the first release
+> with All. The plan as written, but for three things learnt on the way:
+>
+> - **The whole tour was re-shot** (`--clean`), not `search_all` alone: the cached clips
+>   were from 2026-11-25, before the icons were redrawn, and `search_words` showed Search
+>   without All.
+> - **The beat runs 48 s**, not about 35: the holds on the list, the tag's stories and the
+>   wiki page add up. The tour is 351 s.
+> - **The wiki filmed is the Reader Files copy** (`use_live_wiki_bundle = 0` in the scratch
+>   profile), refreshed for data pack 13, so the video shows the wiki users get.
+>
+> The step 4 walk (Go Back, then on to the wiki row) starts on the tag's row, and both rows
+> read "Gyro Gearloose", so `_walk_rows_to` always moves before it looks.
 
 ## What is out of date
 
 - **Two screenshots** show Search with three children, no All:
-  `website/screenshot-search-titles.jpg` (the spread, in the Screenshots grid and the
-  README) and its right-page crop `website/screenshot-search-titles-page.jpg` (the Features
+  `website/screenshot-search-titles.jpg` (the spread, in the Screenshots grid and the <!-- docs-refs: ok -->
+  README) and its right-page crop `website/screenshot-search-titles-page.jpg` (the Features <!-- docs-refs: ok -->
   close-up). Both are a title search for "lost", shot 2026-11-01.
 - **The walkthrough video.** `search_story` and `search_words` boot straight onto the
   Titles and Words nodes, so no beat shows Search opening, but every beat with the tree

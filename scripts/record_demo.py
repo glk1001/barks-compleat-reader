@@ -190,14 +190,20 @@ RANDOM_SEED: int | None = 20260915
 
 # What the two search beats type. Keep them short - every character is typed with
 # a visible pause, so a long query makes for a slow beat.
-SEARCH_TITLE_QUERY = "vacation"
-# Which result row to take, counting from 1. Return in the search box hands the
-# keyboard to the first row and Down walks them, each move waited on through the
-# log; the beat still checks by name which story it landed on, so a reordered
-# list fails the run instead of quietly demonstrating a different comic. (The
-# rows were once clicked by pixel; scripts/repro_search_enter.py still does, as
-# the bug it reproduces is in the mouse path.)
-SEARCH_TITLE_RESULT = 2
+SEARCH_ALL_QUERY = "gyro"
+# The two All rows search_all presses, by the text they show: the tag, which hands
+# the text on to the tag search, and the wiki page. Walked to by name, not by a
+# counted run of Downs, so a title added to the data moves the walk instead of
+# pressing another row. Both read "Gyro Gearloose": the walk to the wiki row starts
+# on the tag's, where Go Back leaves the keys, and always moves at least once. Each
+# must be at most 40 characters, the length a focus line cuts a row's text to.
+SEARCH_ALL_TAG = "Gyro Gearloose"
+SEARCH_ALL_WIKI_PAGE = "Gyro Gearloose"
+# Rows to walk before giving up on one: the list holds four short sections.
+SEARCH_ALL_MAX_ROWS = 30
+# The All search's wiki index is built on a worker thread from when All is first
+# shown, which is at boot: about a second here, far longer on a slow machine.
+WIKI_INDEX_TIMEOUT = 60
 SEARCH_WORD_QUERY = "airline"
 # The story the word beat opens the speech bubbles for, spelled as the app logs it.
 # Word results are sorted by title, so the pick is a row index into that list.
@@ -215,13 +221,23 @@ RESULT_STEP_PAUSE = 0.5
 ALL_IMAGES_LOADED = "All images loaded"
 # barks_reader.core.log_markers.HISTORY_SELECTED_VIEW, with its view pinned.
 HISTORY_VIEW_SELECTED = "History: selected '{view}' view."
-GOTO_TITLE = 'Goto title: "{name}"'
 WORD_CHIP_SELECTED = "Word search: selected chip"
 SHOW_BUBBLES_FOR = 'Show speech bubbles for: "{title}"'
 BUBBLE_PRESS = 'Word search bubble press: "{title}"'
 BUBBLES_POPUP_OPENED = "Speech bubbles popup opened."
 BUBBLES_POPUP_DISMISSED = "Speech bubbles popup dismissed."
 SEARCH_MODE_SET = "SearchScreen mode set to '{mode}'"
+SEARCH_ENTERED_AT_LAST_RESULT = "SearchScreen: entered nav focus at last result"
+ALL_WIKI_INDEX_READY = "All search: wiki index ready"
+ALL_RESULTS_FOR = "Search results: all for '{text}':"
+ALL_HANDED_OFF = 'All search: "{text}" handed to {mode}'
+ALL_WIKI_OPENED = 'All search: opened wiki page "{title}"'
+# barks_reader.core.log_markers.NAV_FOCUS on an All row; the text as nav_focus.logged_text
+# writes it, which is the row's own for one of up to 40 characters.
+RESULT_ROW_FOCUSED = 'Nav focus on _SearchResultButton "{text}"'
+# okf_reader.core.log_markers.FOCUS_REGION and BACK_EXIT: the wiki viewer's own.
+WIKI_TOP_BAR = "OKFViewer: Focus region TOP_BAR"
+WIKI_BACK_EXIT = "OKFViewer: Back at history root; exiting"
 WIKI_ACTIVE = "Wiki reader screen is active"
 NODE_SELECTED = 'New selected node: "{name}"'
 LETTER_POPULATED = "Populated index page for letter"
@@ -261,10 +277,6 @@ READ_STORY_PICK = Pick("LOST_IN_THE_ANDES", pages=2, dwell=2.5)
 # once it is open. It opens on whatever page the config has cued for it, the same
 # as every other beat that opens a story.
 SERIES_PICK = Pick("LOST_IN_THE_ANDES", pages=2, dwell=1.5)
-
-# The story search_story finds, and how much of it to read. Its title must be
-# what SEARCH_TITLE_RESULT actually lands on.
-SEARCH_TITLE_PICK = Pick("VACATION_TIME", pages=3, dwell=1.0)
 
 
 # How much of the story to read once the bubble has landed on it. Only `pages` and
@@ -355,7 +367,7 @@ PINNED_CUES: dict[str, dict[str, int | str] | None] = {
         "page_type": "BODY",
         "last_body_page": "32",
     },
-    # search_story (SEARCH_TITLE_PICK).
+    # scripts/repro_search_enter.py's title search pick (it boots with these cues).
     "Vacation Time": {
         "page_index": 35,
         "display_page_num": "34",
@@ -486,7 +498,7 @@ OUTPUTS: dict[str, tuple[str, ...]] = {
         "series_view",
         "read_story",
         "fullscreen",
-        "search_story",
+        "search_all",
         "search_words",
         "censored_stories",
         "wiki_jump",
@@ -728,48 +740,96 @@ def series_view(d: Driver) -> None:
     d.open_story(SERIES_PICK)
 
 
-@beat(
-    "search_story",
-    node=["Titles", "Search", "root"],
-    label="Find a story by name",
-)
-def search_story(d: Driver) -> None:
-    """Search titles, pick a result, read a page of it, and come back.
+def _setup_search_all(d: Driver) -> None:
+    # Off camera: until the wiki index is built, the list's wiki section is a
+    # "searching" note, which the beat must not film.
+    d.wait_for(ALL_WIKI_INDEX_READY, WIKI_INDEX_TIMEOUT)
 
-    A whole round trip, ending on the search still holding the query.
+
+def _walk_rows_to(d: Driver, text: str) -> None:
+    """Walk the All list down a row at a time until the keys are on the row showing `text`.
+
+    It always moves at least once, so a walk from a row that shows the same text
+    goes on to the next one that does. Each Down waits on the focus line the app
+    logs for it; a Down on the last row logs nothing, so a row never reached fails
+    on that wait or after `SEARCH_ALL_MAX_ROWS` rows.
+
+    Raises:
+        BeatError: If no row showing `text` is reached.
+
     """
-    d.hold(1.0)
-    d.key("Return")  # open the title search and focus its box
-    d.settle()
-    d.hold(0.6)
-    d.type_slowly(SEARCH_TITLE_QUERY)
-    d.settle()
-    d.hold(1.2)
-
-    # Return leaves the box for the first result row; Down walks the rows.
-    d.key_then_wait(d.FOCUS_MOVED, "Return")
-    for _ in range(SEARCH_TITLE_RESULT - 1):
+    want = RESULT_ROW_FOCUSED.format(text=re.escape(text))
+    for _ in range(SEARCH_ALL_MAX_ROWS):
         d.move_focus("Down")
         d.hold(RESULT_STEP_PAUSE)
+        if re.search(want, d.last_line(d.FOCUS_MOVED)):
+            return
+    msg = f'never reached the All row "{text}" in {SEARCH_ALL_MAX_ROWS} rows'
+    raise BeatError(msg)
+
+
+@beat(
+    "search_all",
+    node=["All", "Search", "root"],
+    label="One box searches everything, the wiki too",
+    setup=_setup_search_all,
+)
+def search_all(d: Driver) -> None:
+    """Search everything at once, follow a tag into its search, come back, open a wiki page.
+
+    A round trip twice over: Go Back from the tag search, and Back out of the wiki,
+    each come back to All as it was left, the keys on the row pressed.
+    """
+    d.hold(1.0)
+    d.key("Return")  # focus the All box
+    d.settle()
     d.hold(0.6)
-    # A result picked from the keyboard hands focus to the title view's read portal,
-    # so one Enter there opens the comic - but not while the panel is still fading
-    # in, when the Enter is lost. The app logs the fade's end, so wait on that.
+    with d.expect(ALL_RESULTS_FOR.format(text=re.escape(SEARCH_ALL_QUERY))):
+        d.type_slowly(SEARCH_ALL_QUERY)
+    d.settle()
+    d.hold(3.0)  # titles, tags, words and the wiki, a section each
+
+    # Return leaves the box for the first row; the walk goes down to the tag's.
+    d.key_then_wait(d.FOCUS_MOVED, "Return")
+    _walk_rows_to(d, SEARCH_ALL_TAG)
+    d.hold(0.8)
+    # A tag row hands the text on: the tree jumps to Tags, the tag picked.
+    with d.expect(NODE_SELECTED.format(name="Tags")):
+        d.key_then_wait(
+            ALL_HANDED_OFF.format(text=re.escape(SEARCH_ALL_TAG), mode="Tag"), "Return", timeout=20
+        )
+    d.settle()
+    d.hold(3.0)  # the tag's stories
+
+    # The hand-off was a jump, so Go Back is All again, as it was left. Escape first
+    # hands focus to the tree, from where the action bar's Go Back can be reached.
+    d.key("Escape")
+    d.settle()
+    d.go_back_then_wait(SEARCH_ENTERED_AT_LAST_RESULT)
+    d.settle()
+    d.hold(2.0)  # the list as left, the keys on the tag's row
+
+    # On down to the wiki section's page, which opens in the Wiki Reader.
+    _walk_rows_to(d, SEARCH_ALL_WIKI_PAGE)
+    d.hold(0.8)
     with (
-        d.expect(GOTO_TITLE.format(name=re.escape(SEARCH_TITLE_PICK.title))),
-        d.expect(d.ENTERED_AT_PORTAL),
+        d.expect(ALL_WIKI_OPENED.format(title=re.escape(SEARCH_ALL_WIKI_PAGE))),
+        d.expect(WIKI_ACTIVE, 30),
     ):
         d.key("Return")
-    d.wait_title_fade()
-    d.key_then_wait(ALL_IMAGES_LOADED, "Return", timeout=30)
-    d.read_pages(SEARCH_TITLE_PICK)
-    d.close_reader()
-    d.hold(1.0)
-    d.key("Escape")  # leave the bottom focus region for the tree
     d.settle()
-    # The counting form: the search logged this same mode line when the beat booted
-    # onto it, so a plain wait_for would return before the Go Back had landed.
-    d.go_back_then_wait(SEARCH_MODE_SET.format(mode="Title"))
+    d.hold(2.5)
+    for _ in range(3):
+        d.key("Down")  # scroll the page
+        d.hold(0.9)
+    d.hold(1.0)
+
+    # Out of the wiki the way a remote would: Escape lifts focus to the top bar on
+    # Back, and Back on the page the wiki opened on leaves it, for All and that row.
+    d.key_then_wait(WIKI_TOP_BAR, "Escape")
+    d.hold(0.8)
+    with d.expect(WIKI_BACK_EXIT), d.expect(SEARCH_ENTERED_AT_LAST_RESULT, 20):
+        d.key("Return")
     d.settle()
     d.hold(2.5)
 
@@ -782,7 +842,7 @@ def search_story(d: Driver) -> None:
 def search_words(d: Driver) -> None:
     """Find a spoken word, open one story's bubbles, jump in from one, and come back.
 
-    A whole round trip, like search_story.
+    A whole round trip, ending on the search still holding the query.
     """
     d.hold(1.0)
     d.key("Return")
@@ -833,7 +893,7 @@ def search_words(d: Driver) -> None:
     d.hold(1.0)
 
     # Closing the reader leaves focus in the bottom region, so hand it back before the
-    # action bar's Go Back can be reached - the same two-step search_story needs.
+    # action bar's Go Back can be reached.
     d.key("Escape")
     d.settle()
     d.go_back_then_wait(SEARCH_MODE_SET.format(mode="Word"))

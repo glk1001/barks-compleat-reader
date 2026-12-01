@@ -40,7 +40,7 @@ What is which, today:
 | `website/screenshot-selecting-a-title.jpg` | spread, 1775x1365                               |
 | `website/screenshot-title-view.jpg`       | the right page cropped out of the one above      |
 | `website/screenshot-reading-a-story.jpg`  | portrait window, comic single page               |
-| `website/screenshot-search-titles.jpg`    | portrait window, tree stacked over the search    |
+| `website/screenshot-search-titles.jpg`    | portrait window, tree stacked over the search <!-- docs-refs: ok --> |
 | `website/screenshot-speech-bubble-index.jpg` | portrait window, tree stacked over the index  |
 | `website/screenshot-reading-history-bg.jpg` | portrait window, tree stacked over the history (deleted in stage 3) <!-- docs-refs: ok --> |
 | `website/screenshot-carl-barks-wiki.jpg`, `website/screenshot-carl-barks-wiki-2.jpg` | portrait wiki window |

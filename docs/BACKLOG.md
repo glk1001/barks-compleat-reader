@@ -53,8 +53,8 @@ Found along the way, not yet done:
       on-screen keyboard there found the wiki's search box taking Escape for itself.
 - [x] **All in the how-to** — `docs/how-to-use.md` names All and gives it a section; its
       pages regenerated, recorded and copied to the overnight machines (944887d3).
-- [ ] **All on the website** — two screenshots, the walkthrough's search beat and the
-      page's words, with the first release that has All: `docs/plans/website-all-search.md`.
+- [x] **All on the website** — the `search_all` beat in `search_story`'s place, the All
+      screenshots and the page's words, with v1.0.0-alpha.17: `docs/plans/website-all-search.md`.
 
 ## Wiki reader (OKF integration)
 

@@ -25,6 +25,7 @@ from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, Titles
 from barks_reader.core import log_markers
 from barks_reader.core.main_layout import MATCH_THE_SCREEN, MainLayoutMode, choose_main_layout
 from check_gui_keys import REMOTE_KEYS
+from okf_reader.core import log_markers as okf_markers
 from record_demo import (
     OUTPUTS,
     POSTER_BEAT,
@@ -260,7 +261,6 @@ class TestBeatRegistry:
         named = [
             record_demo.READ_STORY_PICK.title,
             record_demo.SERIES_PICK.title,
-            record_demo.SEARCH_TITLE_PICK.title,
             record_demo.FULLSCREEN_PICK.title,
             record_demo.WIKI_SIDEBAR_PICK,
             *(p.title for p in record_demo.CENSORED_PICKS),
@@ -435,9 +435,33 @@ class TestBeatMarkersMatchTheApp:
                 log_markers.ALL_IMAGES_LOADED.format(elapsed="1s", index=0),
             ),
             (
-                record_demo.GOTO_TITLE.format(name="VACATION_TIME"),
-                log_markers.GOTO_TITLE.format(name="VACATION_TIME", filename="x.png"),
+                record_demo.ALL_WIKI_INDEX_READY,
+                log_markers.ALL_SEARCH_WIKI_INDEX.format(state="ready"),
             ),
+            (
+                record_demo.ALL_RESULTS_FOR.format(text="gyro"),
+                log_markers.ALL_SEARCH_RESULTS.format(
+                    text="gyro", titles=5, tags=4, words=3, wiki=4
+                ),
+            ),
+            (
+                record_demo.ALL_HANDED_OFF.format(text="Gyro Gearloose", mode="Tag"),
+                log_markers.ALL_SEARCH_HANDED_OFF.format(text="Gyro Gearloose", mode="Tag"),
+            ),
+            (
+                record_demo.ALL_WIKI_OPENED.format(title="Gyro Gearloose"),
+                log_markers.ALL_SEARCH_WIKI_OPENED.format(title="Gyro Gearloose"),
+            ),
+            (
+                record_demo.RESULT_ROW_FOCUSED.format(text="Gyro Gearloose"),
+                log_markers.NAV_FOCUS.format(widget='_SearchResultButton "Gyro Gearloose"'),
+            ),
+            (
+                record_demo.SEARCH_ENTERED_AT_LAST_RESULT,
+                log_markers.SEARCH_ENTERED_NAV_AT_LAST_RESULT,
+            ),
+            (record_demo.WIKI_TOP_BAR, okf_markers.FOCUS_REGION.format(name="TOP_BAR")),
+            (record_demo.WIKI_BACK_EXIT, okf_markers.BACK_EXIT),
             (record_demo.WORD_CHIP_SELECTED, log_markers.WORD_SELECTED_CHIP.format(word="airline")),
             (
                 record_demo.SHOW_BUBBLES_FOR.format(title="Adventure Down Under"),
@@ -483,9 +507,46 @@ class TestBeatMarkersMatchTheApp:
     ) -> None:
         assert re.search(recorder_regex, app_line), f"/{recorder_regex}/ vs {app_line!r}"
 
-    def test_a_filled_field_does_not_match_another_title(self) -> None:
-        other = log_markers.GOTO_TITLE.format(name="VACATION_MISERY", filename="x.png")
-        assert not re.search(record_demo.GOTO_TITLE.format(name="VACATION_TIME"), other)
+    def test_a_filled_field_does_not_match_a_longer_text(self) -> None:
+        other = log_markers.NAV_FOCUS.format(widget='_SearchResultButton "Gyro Gearloose Fans"')
+        assert not re.search(record_demo.RESULT_ROW_FOCUSED.format(text="Gyro Gearloose"), other)
+
+    def test_a_dot_in_a_marker_is_matched_as_a_dot(self) -> None:
+        """The copies leave the app's closing dot off, where a regex would take any character."""
+        for copy in (record_demo.ALL_WIKI_INDEX_READY, record_demo.WIKI_BACK_EXIT):
+            assert "." not in copy, copy
+
+
+class TestWalkRowsTo:
+    """search_all walks the All list by the text a row shows, not by a count of Downs."""
+
+    @staticmethod
+    def _focus(text: str) -> str:
+        return log_markers.NAV_FOCUS.format(widget=f'_SearchResultButton "{text}"')
+
+    def _walk(self, focus_lines: list[str], text: str) -> int:
+        """Walk to `text` over rows that log `focus_lines`; return the Downs it took."""
+        driver = MagicMock(spec=Driver)
+        driver.FOCUS_MOVED = Driver.FOCUS_MOVED
+        driver.last_line.side_effect = focus_lines
+        record_demo._walk_rows_to(driver, text)  # noqa: SLF001
+        return driver.move_focus.call_count
+
+    def test_stops_on_the_row_with_the_text(self) -> None:
+        lines = [self._focus("Gyro's Imagination Invention"), self._focus("Gyro Gearloose")]
+        assert self._walk(lines, "Gyro Gearloose") == len(lines)
+
+    def test_moves_before_it_looks(self) -> None:
+        """Go Back leaves the keys on the tag; the wiki page of the same name is further down.
+
+        The walk starts on a row showing the text, so it must not stop there unmoved.
+        """
+        assert self._walk([self._focus("Gyro Gearloose")], "Gyro Gearloose") == 1
+
+    def test_gives_up_after_the_most_rows_allowed(self) -> None:
+        lines = [self._focus("gyroscope")] * record_demo.SEARCH_ALL_MAX_ROWS
+        with pytest.raises(BeatError, match="never reached"):
+            self._walk(lines, "Gyro Gearloose")
 
 
 class TestCannedHistory:
@@ -558,6 +619,13 @@ class TestChapteredOutputs:
         fetched = set(re.findall(r"fetch\('([\w-]+-chapters\.json)'\)", page))
         wanted = {f"{Path(name).stem}-chapters.json" for name in record_demo.CHAPTERED_OUTPUTS}
         assert fetched == wanted
+
+    def test_every_chapter_button_names_a_beat_of_the_tour(self) -> None:
+        """A button for a beat the tour no longer has would play nothing."""
+        page = (self.WEBSITE / "app.html").read_text(encoding="utf-8")
+        buttons = set(re.findall(r'data-chapter="([\w*]+)"', page)) - {"*"}
+        assert buttons, "no chapter buttons found"
+        assert buttons <= set(OUTPUTS["walkthrough.mp4"])
 
     def test_no_manifest_is_left_for_an_output_without_chapters(self) -> None:
         for name in set(OUTPUTS) - record_demo.CHAPTERED_OUTPUTS:
@@ -671,6 +739,14 @@ class TestTheLogLevel:
             Recorder(tmp_path, work_dir=tmp_path)
 
 
+def _row_reached(pattern: str) -> str:
+    """Return a focus line on the All row search_all walks to, and no other line."""
+    if pattern != Driver.FOCUS_MOVED:
+        return ""
+    widget = f'_SearchResultButton "{record_demo.SEARCH_ALL_TAG}"'
+    return log_markers.NAV_FOCUS.format(widget=widget)
+
+
 class TestEveryBeatRuns:
     """Each beat's setup and body, start to end, against a driver whose waits all pass."""
 
@@ -685,7 +761,7 @@ class TestEveryBeatRuns:
             patch.object(Driver, "current_page", return_value=3),
             patch.object(Driver, "in_menu_mode", return_value=False),
             patch.object(Driver, "match_count", return_value=0),
-            patch.object(Driver, "last_line", return_value=""),
+            patch.object(Driver, "last_line", side_effect=_row_reached),
             patch.object(Driver, "wait_for"),
             # The fullscreen beat sizes the real window through X: not from a test.
             patch.object(record_demo, "fit_app_window_to_screen"),

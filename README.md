@@ -56,8 +56,8 @@ at a time.
 | ![Selecting a Title](website/screenshot-selecting-a-title.jpg) |
 |                      **Reading a Story**                       |
 |   ![Reading a Story](website/screenshot-reading-a-story.jpg)   |
-|                       **Search Titles**                        |
-|     ![Search Titles](website/screenshot-search-titles.jpg)     |
+|                     **Search Everything**                      |
+|    ![Search Everything](website/screenshot-search-all.jpg)     |
 
 More screenshots (including the full index and speech bubble index) are on
 [the project website](https://glk1001.github.io/barks-compleat-reader/website/app.html).
