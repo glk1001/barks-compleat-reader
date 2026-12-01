@@ -43,6 +43,9 @@ def _choices(
     )
 
 
+NO_WIKI_BUNDLE_LOGGED = "Wiki requested but no valid wiki bundle is configured."
+
+
 class TestNavigationCoordinator:
     def test_select_title_sets_current_fanta_info(
         self, nav_coord: NavigationCoordinator, nav_coord_deps: dict[str, MagicMock]
@@ -549,7 +552,10 @@ class TestNavigationCoordinator:
         )
 
     def test_open_wiki_page_with_no_bundle_is_a_noop(
-        self, nav_coord: NavigationCoordinator, nav_coord_deps: dict[str, MagicMock]
+        self,
+        nav_coord: NavigationCoordinator,
+        nav_coord_deps: dict[str, MagicMock],
+        loguru_sink: list[str],
     ) -> None:
         nav_coord_deps["reader_settings"].wiki_bundle_dir = None
 
@@ -557,6 +563,19 @@ class TestNavigationCoordinator:
 
         nav_coord_deps["on_active_changed"].assert_not_called()
         nav_coord_deps["screen_switchers"].switch_to_wiki_reader.assert_not_called()
+        assert NO_WIKI_BUNDLE_LOGGED in loguru_sink
+
+    def test_a_wiki_opened_with_a_bundle_logs_no_missing_bundle(
+        self,
+        nav_coord: NavigationCoordinator,
+        nav_coord_deps: dict[str, MagicMock],
+        loguru_sink: list[str],
+    ) -> None:
+        nav_coord_deps["reader_settings"].wiki_bundle_dir = Path("/bundle")
+
+        assert nav_coord.open_wiki_page(None) is True
+
+        assert NO_WIKI_BUNDLE_LOGGED not in loguru_sink
 
     def test_open_wiki_page_for_title_no_bundle_is_noop(
         self, nav_coord: NavigationCoordinator, nav_coord_deps: dict[str, MagicMock]
