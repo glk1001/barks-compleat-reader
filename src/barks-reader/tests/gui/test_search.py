@@ -10,7 +10,7 @@ from barks_gui import expected, harness, memory, nodes, search
 from barks_gui.logs import fields_of, last_field, messages
 from barks_gui.steps import READ
 from barks_reader.core import log_markers as markers
-from barks_reader.core.all_search import MAX_TAGS, MAX_TITLES
+from barks_reader.core.all_search import MAX_TITLES, SectionKind
 from barks_reader.core.log_markers import pattern
 from gui_driver import Pick
 
@@ -291,8 +291,6 @@ def test_two_words_are_combined_by_keyboard(boot: AppBoot) -> None:
 
 NO_MATCH_QUERY = "zzzz"
 CLEAR_QUERY = "vac"
-# The wiki index builds in about a second here, far longer on a slow VM.
-WIKI_INDEX_TIMEOUT = 60
 ALL_QUERY = "gyro"
 
 
@@ -370,7 +368,7 @@ def test_all_lists_titles_tags_and_words_for_one_text(boot: AppBoot) -> None:
     assert titles, f"no title has {ALL_QUERY!r}"
     assert tags, f"no tag has {ALL_QUERY!r}"
 
-    title_rows = min(titles, MAX_TITLES) + (titles > MAX_TITLES)  # and its "more" row
+    title_rows = search.all_rows_above(ALL_QUERY, SectionKind.TAGS)  # the "more" row too
     d.key_then_wait(d.FOCUS_MOVED, "Return")  # the first story
     d.move_focus(*["Down"] * (title_rows - 1))
     d.move_focus("Down", pattern=_focus_on("_SearchResultButton", tags[0].label))
@@ -395,21 +393,11 @@ def test_a_title_is_opened_from_all_and_go_back_returns_to_its_row(boot: AppBoot
     assert d.current_node() == "All"
 
 
-def _rows_before(text: str, section: str) -> int:
-    """Return how many rows All lists for `text` above `section`'s first ("tags" or "words")."""
-    titles = expected.title_search_count(text)
-    rows = min(titles, MAX_TITLES) + (titles > MAX_TITLES)  # and its "more" row
-    if section == "words":
-        tags = len(expected.tags_matching(text))
-        rows += min(tags, MAX_TAGS) + (tags > MAX_TAGS)
-    return rows
-
-
-def _press_all_row(d: Driver, text: str, section: str, mode: str, handed: str) -> None:
+def _press_all_row(d: Driver, text: str, section: SectionKind, mode: str, handed: str) -> None:
     """Type `text` in All, go to `section`'s first row, and Return: handed on to `mode`."""
     search.type_query(d, text)
     d.key_then_wait(d.FOCUS_MOVED, "Return")  # the first row
-    d.move_focus(*["Down"] * _rows_before(text, section))
+    d.move_focus(*["Down"] * search.all_rows_above(text, section))
     with (
         d.expect(pattern(markers.NEW_SELECTED_NODE, name=f"{mode}s")),
         d.expect(pattern(markers.SEARCH_MODE_SET, mode=mode)),
@@ -426,7 +414,7 @@ def test_a_tag_picked_in_all_lists_its_stories_in_tags(boot: AppBoot) -> None:
         d.expect(pattern(markers.TAG_TITLES_LISTED, tag=tag, count=count)),
         d.expect(d.FOCUS_MOVED),
     ):
-        _press_all_row(d, ALL_QUERY, "tags", "Tag", tag)
+        _press_all_row(d, ALL_QUERY, SectionKind.TAGS, "Tag", tag)
     assert d.current_node() == "Tags"
     assert last_field(d, markers.TAG_SELECTED_TAG, "tag") == tag
 
@@ -438,7 +426,7 @@ def test_a_word_picked_in_all_lists_its_stories_in_words(boot: AppBoot) -> None:
         d.expect(pattern(markers.WORD_SELECTED_CHIP, word=word)),
         d.expect(d.FOCUS_MOVED),
     ):
-        _press_all_row(d, ALL_QUERY, "words", "Word", word)
+        _press_all_row(d, ALL_QUERY, SectionKind.WORDS, "Word", word)
     assert d.current_node() == "Words"
     assert int(last_field(d, markers.SEARCH_WORD_RESULTS, "count")) == expected.word_stories(word)
 
@@ -449,7 +437,7 @@ def test_a_typed_query_in_all_is_run_in_words(boot: AppBoot) -> None:
     assert found, f"no story has both words of {AND_QUERY!r}"
     d = boot(nodes.ALL_SEARCH)
     with d.expect(pattern(markers.WORD_QUERY_RUN, text=AND_QUERY, count=len(found))):
-        _press_all_row(d, AND_QUERY, "words", "Word", AND_QUERY)
+        _press_all_row(d, AND_QUERY, SectionKind.WORDS, "Word", AND_QUERY)
     assert d.current_node() == "Words"
 
 
@@ -457,11 +445,10 @@ def test_go_back_from_a_hand_off_returns_to_all_as_it_was(boot: AppBoot) -> None
     """The hand-off is a jump: Go Back is All, its list as left, the keys on the row pressed."""
     tag = expected.tags_matching(ALL_QUERY)[0].label
     d = boot(nodes.ALL_SEARCH)
-    _press_all_row(d, ALL_QUERY, "tags", "Tag", tag)
+    _press_all_row(d, ALL_QUERY, SectionKind.TAGS, "Tag", tag)
     d.key_then_wait(markers.EXITED_BOTTOM_FOCUS, "Escape")  # focus back to the tree
     # A wiki index built while away lists its section again, and logs it: no search.
-    if d.match_count(pattern(markers.ALL_SEARCH_WIKI_INDEX, state="building")):
-        d.wait_for(pattern(markers.ALL_SEARCH_WIKI_INDEX, state="ready"), WIKI_INDEX_TIMEOUT)
+    search.wait_out_an_all_wiki_index_build(d)
     listed = len(fields_of(d, markers.ALL_SEARCH_RESULTS, "text"))
     with (
         d.expect(pattern(markers.SEARCH_MODE_SET, mode="All")),
@@ -1033,8 +1020,7 @@ def test_all_search_round_trips_leave_no_rows_behind(boot: AppBoot) -> None:
     d = boot(nodes.ALL_SEARCH)
     d.key_then_wait(search.SEARCH_BOX_FOCUSED, "Return")
     # The wiki's index lists its section again once built: not a round's leftover.
-    if d.match_count(pattern(markers.ALL_SEARCH_WIKI_INDEX, state="building")):
-        d.wait_for(pattern(markers.ALL_SEARCH_WIKI_INDEX, state="ready"), WIKI_INDEX_TIMEOUT)
+    search.wait_out_an_all_wiki_index_build(d)
 
     def round_trip() -> None:
         search.type_into_box(d, ALL_QUERY)

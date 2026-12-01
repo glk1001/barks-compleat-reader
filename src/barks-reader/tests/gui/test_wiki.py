@@ -16,16 +16,14 @@ from typing import TYPE_CHECKING
 
 import pytest
 from barks_fantagraphics.barks_titles import Titles
-from barks_fantagraphics.search_query import has_query_syntax
 from barks_gui import expected, harness, memory, nodes, search, taps
 from barks_gui.logs import last_field
 from barks_reader.core import log_markers as markers
 from barks_reader.core.all_search import (
-    MAX_TAGS,
     MAX_TITLES,
     MAX_WIKI,
-    MAX_WORDS,
     WIKI_BUILD_GATE_ENV_VAR,
+    SectionKind,
 )
 from barks_reader.core.log_markers import pattern
 from barks_reader.core.nav_focus import logged_text
@@ -156,10 +154,8 @@ PAGE_REGION = pattern(wiki.FOCUS_REGION, name="PAGE")
 SEARCH_FOCUSED = pattern(wiki.SEARCH_FOCUSED)
 SEARCH_READY = pattern(wiki.SEARCH_READY)
 SEARCH_BUILT = pattern(wiki.SEARCH_READY, state="built")
-# The index is built off the UI thread from the wiki's opening: under a second here,
-# over 5 s on the Windows VM. It gets its own wait, so a slow build is told apart
-# from results that never came (a test that typed at once waited 15 s for both).
-SEARCH_INDEX_TIMEOUT = 60
+# The index is built off the UI thread from the wiki's opening, and gets its own wait.
+SEARCH_INDEX_TIMEOUT = search.WIKI_INDEX_TIMEOUT
 
 
 def _wait_for_the_search_index(d: Driver) -> None:
@@ -419,25 +415,8 @@ def test_a_long_tables_rows_are_built_only_near_the_view(wiki_boot: AppBoot) -> 
 
 
 ALL_WIKI_QUERY = "gyro"
-ALL_WIKI_READY = pattern(markers.ALL_SEARCH_WIKI_INDEX, state="ready")
-ALL_WIKI_BUILDING = pattern(markers.ALL_SEARCH_WIKI_INDEX, state="building")
-
-
-def _capped(found: int, cap: int) -> int:
-    """Return how many rows a section of `found` things shows: `cap`, then its "more" row."""
-    return min(found, cap) + (found > cap)
-
-
-def _all_rows_above_the_wiki(text: str) -> int:
-    """Return how many rows the All list has above its wiki section's first, for `text`."""
-    words = len(expected.words_matching(text))
-    query_row = has_query_syntax(text) or not words
-    return (
-        _capped(expected.title_search_count(text), MAX_TITLES)
-        + _capped(len(expected.tags_matching(text)), MAX_TAGS)
-        + query_row
-        + _capped(words, MAX_WORDS)
-    )
+ALL_WIKI_READY = search.ALL_WIKI_INDEX_READY
+ALL_WIKI_BUILDING = search.ALL_WIKI_INDEX_BUILDING
 
 
 def _all_wiki_pages(bundle: Path, text: str) -> list[SearchHit]:
@@ -457,7 +436,7 @@ def _all_wiki_ready(app_boot: AppBoot, text: str) -> tuple[Driver, list[SearchHi
     search.type_query(d, text)
     assert last_field(d, markers.ALL_SEARCH_RESULTS, "wiki", text=text) == str(len(pages))
     d.key_then_wait(d.FOCUS_MOVED, "Return")  # the first row
-    d.move_focus(*["Down"] * _all_rows_above_the_wiki(text))
+    d.move_focus(*["Down"] * search.all_rows_above(text, SectionKind.WIKI))
     return d, pages
 
 

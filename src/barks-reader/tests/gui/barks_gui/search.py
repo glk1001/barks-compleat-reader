@@ -14,7 +14,10 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
+from barks_fantagraphics.search_query import has_query_syntax
+from barks_gui import expected
 from barks_reader.core import log_markers as markers
+from barks_reader.core.all_search import MAX_TAGS, MAX_TITLES, MAX_WORDS, SectionKind
 from barks_reader.core.log_markers import pattern
 
 if TYPE_CHECKING:
@@ -26,6 +29,47 @@ SEARCH_BOX_FOCUSED = pattern(markers.SEARCH_BOX_FOCUS, mode=re.compile(r"\w+"), 
 _SEARCH_BOX_FOCUS_CHANGED = pattern(
     markers.SEARCH_BOX_FOCUS, mode=re.compile(r"\w+"), state=re.compile(r"\w+")
 )
+
+# The wiki's search index is built off the UI thread, by the All search or by the wiki's
+# own box: under a second here, over 5 s on the Windows VM. It gets its own wait, so a
+# slow build is told apart from results that never came (a test that typed at once
+# waited 15 s for both).
+WIKI_INDEX_TIMEOUT = 60
+# The All search's build of it, begun when All is first shown, and its end.
+ALL_WIKI_INDEX_BUILDING = pattern(markers.ALL_SEARCH_WIKI_INDEX, state="building")
+ALL_WIKI_INDEX_READY = pattern(markers.ALL_SEARCH_WIKI_INDEX, state="ready")
+
+
+def section_rows(found: int, cap: int) -> int:
+    """Return how many rows an All section of `found` things shows: `cap`, then its "more" row."""
+    return min(found, cap) + (found > cap)
+
+
+def all_rows_above(text: str, section: SectionKind) -> int:
+    """Return how many rows the All list has above `section`'s first, for `text`.
+
+    The sections come in `SectionKind` order, each as many rows as `section_rows` says;
+    Words has one more, its query row, when the text is a query or no word matches it.
+    A heading is no row: the keys pass it by.
+    """
+    words = len(expected.words_matching(text))
+    rows_of = {
+        SectionKind.TITLES: section_rows(expected.title_search_count(text), MAX_TITLES),
+        SectionKind.TAGS: section_rows(len(expected.tags_matching(text)), MAX_TAGS),
+        SectionKind.WORDS: (has_query_syntax(text) or not words) + section_rows(words, MAX_WORDS),
+    }
+    above = list(SectionKind)[: list(SectionKind).index(section)]
+    return sum(rows_of[kind] for kind in above)
+
+
+def wait_out_an_all_wiki_index_build(d: Driver) -> None:
+    """Wait for the All search's wiki index, if its build has begun and not yet ended.
+
+    Built, it lists the wiki section again and logs the list: a test counting the
+    lists, or the rows, lets that happen first.
+    """
+    if d.match_count(ALL_WIKI_INDEX_BUILDING):
+        d.wait_for(ALL_WIKI_INDEX_READY, WIKI_INDEX_TIMEOUT)
 
 
 def results_line(typed: str) -> str | None:
