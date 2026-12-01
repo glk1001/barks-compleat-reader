@@ -1,21 +1,21 @@
 {
-  "built_at": "2026-11-25T05:10:51+00:00",
+  "built_at": "2026-12-01T04:39:08+00:00",
   "built_on": "gregspc2",
   "entries": {
     "Barks Panels.zip": {
-      "bytes": 1410760993,
+      "bytes": 1369196303,
       "files": 1,
-      "md5": "f23588a0869dc2ab3af6009bfe6a1f6d"
+      "md5": "389a4f8b0c096169ee5c078b5668de7e"
     },
     "Carl Barks Wiki": {
-      "bytes": 9572610,
-      "files": 1145,
-      "md5": "17c6102ed6fa9369a8da3b5eea818bee"
+      "bytes": 10509321,
+      "files": 1149,
+      "md5": "fc45983ba63941d8125be796a7185f36"
     },
     "Fantagraphics Volumes Overrides": {
-      "bytes": 1362158866,
+      "bytes": 1361361214,
       "files": 31,
-      "md5": "94533f847892de533d3dc1c1b1e8f968"
+      "md5": "7d8f259748ce729a76142462d1977901"
     },
     "Fantagraphics-panel-segments": {
       "bytes": 5548657,
@@ -28,9 +28,9 @@
       "md5": "b6338432c4f0a8253b81b313c916df4f"
     },
     "Reader Icons": {
-      "bytes": 11864543,
-      "files": 86,
-      "md5": "8d3f85fcfd95ef2910258a8f9d0639f8"
+      "bytes": 11498261,
+      "files": 58,
+      "md5": "4cfc142f94cb2c00480ff81c77bce411"
     },
     "Statistics": {
       "bytes": 4065033,
@@ -38,11 +38,11 @@
       "md5": "37019e50c3b25e36bc00e8035fcc89d9"
     },
     "Various": {
-      "bytes": 250152225,
-      "files": 269,
-      "md5": "2914b7a826409f759a5ca4a3352b7fe9"
+      "bytes": 263913886,
+      "files": 256,
+      "md5": "a74587f343631bf9861bf792fce12d2c"
     }
   },
-  "tag": "data-v12",
-  "version": 12
+  "tag": "data-v13",
+  "version": 13
 }
