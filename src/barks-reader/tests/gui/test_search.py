@@ -908,7 +908,12 @@ def test_a_new_word_the_speaker_never_says_lifts_the_filter(boot: AppBoot) -> No
     d.move_focus("Left", pattern=_focus_on("_SearchResultButton", first))  # back to the words
     for word in words[1 : words.index(LIFT_WORD) + 1]:
         d.move_focus("Down", pattern=_focus_on("_SearchResultButton", word))
-    with d.expect(pattern(markers.SPEAKER_FILTER_LIFTED, speaker=LIFT_SPEAKER, text=LIFT_WORD)):
+    with (
+        d.expect(pattern(markers.SPEAKER_FILTER_LIFTED, speaker=LIFT_SPEAKER, text=LIFT_WORD)),
+        # Listed after both lines, and nothing is logged after it: read without this wait,
+        # the count was once still the filtered one.
+        d.expect(pattern(markers.SEARCH_WORD_RESULTS)),
+    ):
         d.key_then_wait(pattern(markers.WORD_SELECTED_CHIP, word=LIFT_WORD), "Return")
     assert int(last_field(d, markers.SEARCH_WORD_RESULTS, "count")) == stories
 
