@@ -92,7 +92,7 @@ class Tags(Enum):
     FIRST_NEIGHBOR_JONES = "first Mr. Jones appearance"
     FIRST_NUMBER_ONE_DIME = "first number one dime appearance"
     FIRST_PIG_VILLAIN = "first pig villain"
-    FIRST_REAL_NEIGHBOR_JONES = "first neighbor Jones appearance"
+    FIRST_REAL_NEIGHBOR_JONES = "first real neighbor Jones appearance"
     FIRST_UNCLE_SCROOGE = "first Uncle Scrooge appearance"
     FIRST_WORRY_ROOM = "first worry room appearance"
     FLINTHEART_GLOMGOLD = "Flintheart Glomgold"
