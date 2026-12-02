@@ -6,9 +6,9 @@
       "md5": "389a4f8b0c096169ee5c078b5668de7e"
     },
     "Fantagraphics Volumes Overrides": {
-      "bytes": 1361361214,
+      "bytes": 1360803558,
       "files": 31,
-      "md5": "7d8f259748ce729a76142462d1977901"
+      "md5": "66b7348541ccf610a30c05cb10736fd6"
     },
     "Fantagraphics-panel-segments": {
       "bytes": 5548657,
@@ -41,11 +41,11 @@
       "md5": "a74587f343631bf9861bf792fce12d2c"
     },
     "prebuilt comics": {
-      "bytes": 9743851088,
+      "bytes": 9743886285,
       "files": 474,
-      "md5": "06c7fa9d5c64d4e19828a9fa8b1bceca"
+      "md5": "34f1ae046d0f6a8740c12cf05dfd3d74"
     }
   },
-  "written_at": "2026-12-01T04:38:49+00:00",
+  "written_at": "2026-12-02T11:59:57+00:00",
   "written_on": "gregspc2"
 }
