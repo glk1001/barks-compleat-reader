@@ -7,15 +7,17 @@ the window and Kivy's clock stood in for; no Kivy app is booted.
 
 from __future__ import annotations
 
+import signal
 import sys
 from contextlib import ExitStack
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 from unittest.mock import MagicMock, patch
 
 import barks_reader.ui.barks_reader_app as app_module
 import pytest
+from barks_reader.core import log_markers
 from barks_reader.core.main_layout import MainLayoutMode
 from barks_reader.core.platform_info import Platform
 from barks_reader.core.popup_gallery import POPUP_GALLERY_ENV_VAR
@@ -23,6 +25,9 @@ from barks_reader.ui import popup_gallery
 from barks_reader.ui.barks_reader_app import BarksReaderApp
 from barks_reader.ui.popup_frame import PopupFrame
 from kivy.uix.modalview import ModalView
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 
 def _app(**attrs: object) -> Any:  # noqa: ANN401
@@ -321,6 +326,90 @@ class TestAppFailure:
 
         handle.assert_called_once()
         assert not any(line.startswith("Final window size") for line in loguru_sink)
+
+    def test_an_interrupt_is_the_app_s_to_handle_only_while_it_runs(self) -> None:
+        found = signal.getsignal(signal.SIGINT)
+        while_running: list[object] = []
+        with (
+            patch.object(app_module, "log_screen_metrics"),
+            patch.object(app_module, "ComicsDatabase"),
+            patch.object(app_module, "Config") as config,
+            patch.object(app_module, "BarksReaderApp") as app_class,
+            patch.object(app_module, "Window"),
+        ):
+            config.getint.return_value = 0
+            app_class.return_value.run.side_effect = lambda: while_running.append(
+                signal.getsignal(signal.SIGINT)
+            )
+            app_module.reader_main(MagicMock())
+
+        assert len(while_running) == 1
+        assert while_running[0] is not found
+        assert callable(while_running[0])
+        assert signal.getsignal(signal.SIGINT) is found
+
+
+class TestAnInterruptWhileRunning:
+    """An interrupt signal closes the app as a confirmed quit does; a second is Python's own."""
+
+    @pytest.fixture(autouse=True)
+    def _the_handler_found_is_left(self) -> Iterator[None]:
+        found = signal.getsignal(signal.SIGINT)
+        yield
+        signal.signal(signal.SIGINT, found)
+
+    @staticmethod
+    def _interrupt() -> None:
+        handler = signal.getsignal(signal.SIGINT)
+        assert callable(handler)
+        handler(signal.SIGINT, None)
+
+    def test_the_close_is_scheduled_and_logged_only_when_it_runs(
+        self, loguru_sink: list[str]
+    ) -> None:
+        kivy_app = MagicMock()
+        with (
+            patch.object(app_module, "Clock") as clock,
+            app_module._an_interrupt_closes(kivy_app),
+        ):
+            self._interrupt()
+
+            # Not from the handler: it runs between any two instructions, the log's too.
+            kivy_app.close_app.assert_not_called()
+            assert loguru_sink == []
+            close, delay = clock.schedule_once.call_args.args
+            assert delay == 0
+            close(0.0)
+
+        kivy_app.close_app.assert_called_once_with()
+        assert loguru_sink == [log_markers.INTERRUPT_CLOSING]
+
+    def test_a_second_interrupt_is_python_s_own(self) -> None:
+        with patch.object(app_module, "Clock"), app_module._an_interrupt_closes(MagicMock()):
+            self._interrupt()
+
+            assert signal.getsignal(signal.SIGINT) is signal.default_int_handler
+
+    @pytest.mark.parametrize("the_run_fails", [False, True])
+    def test_the_handler_found_is_put_back_when_the_run_ends(self, the_run_fails: bool) -> None:
+        def found(_signal_number: int, _frame: object) -> None:
+            """Stand in for whatever handled the signal before the app ran."""
+
+        signal.signal(signal.SIGINT, found)
+
+        def run() -> None:
+            with app_module._an_interrupt_closes(MagicMock()):
+                assert signal.getsignal(signal.SIGINT) is not found
+                if the_run_fails:
+                    raise RuntimeError
+
+        if the_run_fails:
+            with pytest.raises(RuntimeError):
+                run()
+        else:
+            run()
+
+        assert signal.getsignal(signal.SIGINT) is found
 
 
 class TestOnStop:

@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import os
+import signal
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, LiteralString, override
 
@@ -108,8 +110,8 @@ from .wiki_reader import WikiReaderScreen, get_wiki_reader_screen
 from .x11_wm_class import force_x11_wm_class
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-    from types import TracebackType
+    from collections.abc import Callable, Generator
+    from types import FrameType, TracebackType
 
     from kivy.config import ConfigParser
     from kivy.uix.screenmanager import ScreenManager
@@ -724,6 +726,35 @@ def _handle_app_exception(
     )
 
 
+@contextmanager
+def _an_interrupt_closes(kivy_app: BarksReaderApp) -> Generator[None]:
+    """While the app runs, have an interrupt signal close it as a confirmed quit does.
+
+    Left to Python, the signal raises KeyboardInterrupt wherever the main loop happens
+    to be, and nothing is saved. The standalone build meets one on every stop: told to
+    terminate, its launcher interrupts the app, which cut short the shutdown the
+    terminate signal had already begun.
+
+    The handler only schedules the close, and the line is logged from there: a handler
+    runs between any two instructions of the main thread, the log's among them. A second
+    interrupt is Python's own again, so an app that will not close can still be stopped.
+    """
+
+    def close(_dt: float) -> None:
+        logger.info(log_markers.INTERRUPT_CLOSING)
+        kivy_app.close_app()
+
+    def on_interrupt(_signal_number: int, _frame: FrameType | None) -> None:
+        signal.signal(signal.SIGINT, signal.default_int_handler)
+        Clock.schedule_once(close, 0)
+
+    previous = signal.signal(signal.SIGINT, on_interrupt)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGINT, previous)
+
+
 def reader_main(config_info: ConfigInfo) -> None:
     """Run the app until it quits, showing the error popup if it fails.
 
@@ -746,7 +777,8 @@ def reader_main(config_info: ConfigInfo) -> None:
 
         kivy_app = BarksReaderApp(config_info, comics_database)
 
-        kivy_app.run()
+        with _an_interrupt_closes(kivy_app):
+            kivy_app.run()
     except Exception:  # noqa: BLE001
         logger.exception("There's been a program error - the Barks reader app is terminating: ")
         _handle_app_exception(config_info, *sys.exc_info())

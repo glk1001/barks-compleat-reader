@@ -131,6 +131,9 @@ GOTO_TITLE: Final = 'Goto title: "{name}", "{filename}".'
 QUIT_ASKING: Final = "Quit requested: asking for confirmation."
 QUIT_NO_CONFIRMATION: Final = "Quit requested: no confirmation needed."
 CLOSING_APP: Final = "Closing app..."
+# An interrupt signal, from Ctrl-C in a terminal or from the standalone build's launcher
+# when it is itself told to stop: the app closes as a confirmed quit does.
+INTERRUPT_CLOSING: Final = "Interrupt signal: closing the app."
 DISPLAY_SETTINGS: Final = "Display settings object."
 SETTINGS_CLOSED: Final = "Settings closed."
 CONFIG_CHANGE: Final = "Config change: section = '{section}', key = '{key}', value = '{value}'."
