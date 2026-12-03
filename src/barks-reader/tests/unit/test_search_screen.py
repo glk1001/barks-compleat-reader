@@ -2095,13 +2095,17 @@ class TestHandOff:
         focus_after.assert_called_once_with()
 
     def test_text_already_in_the_box_is_listed_again_as_typed(self, screen: SearchScreen) -> None:
-        """Left as it was, the box would keep what was picked from it before."""
+        """Left as it was, the box would keep what was picked from it before.
+
+        The box is the weak proxy the screen's ids hold, which a property will not
+        dispatch on: handed the widget itself here, the test passed while the app crashed.
+        """
         box = TextInput(text="gold")
         typed: list[str] = []
         box.bind(text=lambda _box, text: typed.append(text))
         screen._active_mode = SearchScreenMode.TITLE
         with (
-            patch.object(screen, "_active_input", return_value=box),
+            patch.object(screen, "_active_input", return_value=box.proxy_ref),
             patch.object(screen, "_nav_to_input"),
         ):
             screen._show_handed_off(HandOff(SearchScreenMode.TITLE, "gold"))

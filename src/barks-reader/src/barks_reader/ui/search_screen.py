@@ -577,7 +577,8 @@ class SearchScreen(FloatLayout):
         try:
             if box.text == hand_off.text:
                 # The same text sets off no change: list it again, as typed, all the same.
-                box.property("text").dispatch(box)
+                # `ids` holds a weak proxy, which a property will not dispatch on.
+                box.property("text").dispatch(box.__self__)
             else:
                 box.text = hand_off.text
         finally:
