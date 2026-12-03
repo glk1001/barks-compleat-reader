@@ -381,6 +381,19 @@ def reset_python_gc() -> None:
     gc.set_threshold(allocations, gen1, gen2)
 
 
+def skip_the_exit_collection() -> None:
+    """Keep Python's shutdown from collecting the whole heap before the process ends.
+
+    The app has closed and saved by now. Left alone, the interpreter's last collection
+    walks everything the app still holds (the comics database, every widget) only for
+    the operating system to take the memory back a moment later: about a second and a
+    half in which the closed app's process lingers, and most of what a GUI test's stop
+    waited for. Frozen objects are left out of that collection. Exit handlers still
+    run: a coverage run saves its data as before.
+    """
+    gc.freeze()
+
+
 app = typer.Typer()
 
 
@@ -407,6 +420,8 @@ def main(
     logger.info(f"Time before Kivy app starts: {_timing.get_elapsed_time_with_unit()}.")
 
     call_reader_main(config_info)
+
+    skip_the_exit_collection()
 
 
 if __name__ == "__main__":
