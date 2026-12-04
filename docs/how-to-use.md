@@ -102,8 +102,9 @@ The bar across the top of the main screen contains:
 - <img src="icon-menu-dots.png" alt="[b]Menu[/b]" style="position: relative; top: 3px;" width="15" height="15">
   — opens a dropdown containing
     <strong><em>Settings,</em></strong> <strong><em>How To,</em></strong> <strong><em>Update Data,</em></strong>
-    and <strong><em>About.</em></strong> <em>Update Data</em> looks for newer data packs placed beside the app
-    and offers to install them (or says why there is nothing to install).
+    <strong><em>System Info,</em></strong> and <strong><em>About.</em></strong> <em>Update Data</em> installs newer
+    data packs placed beside the app (or says why there is nothing to install). <em>System Info</em> shows
+    what the Reader found on this machine.
 - <img src="icon-power.png" alt="[b]Quit[/b]" style="position: relative; top: 3px;" width="15" height="15">
   — a power button at the far right, set apart in the window corner; quits the application.
 
