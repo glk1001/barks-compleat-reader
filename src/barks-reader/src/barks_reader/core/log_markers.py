@@ -168,6 +168,12 @@ ALT_ESCAPE_CAPTURE_CANCELLED: Final = "Alternate Escape capture cancelled."
 ALT_ESCAPE_CLEARED: Final = "Alternate Escape cleared."
 ABOUT_BOX_OPENED: Final = "About box opened."
 ABOUT_BOX_DISMISSED: Final = "About box dismissed."
+# The machine's properties (core/system_info.py): a line a row at boot, then their count;
+# and the dots menu's popup of them.
+SYSTEM_INFO_ROW: Final = "System info: {row}"
+SYSTEM_INFO_LOGGED: Final = "System info logged: {count} properties."
+SYSTEM_INFO_BOX_OPENED: Final = "System Info box opened."
+SYSTEM_INFO_BOX_DISMISSED: Final = "System Info box dismissed."
 # The installed data pack (core/data_pack.py), logged at boot with the app's version.
 DATA_PACK_INSTALLED: Final = "Installed data: {version}."
 # The look for newer packs beside the executable: at boot, and from the dots menu.

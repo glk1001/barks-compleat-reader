@@ -178,10 +178,17 @@ class TestFinalizeWindowSetup:
         _, clock = self._finalize(app)
         show_the_window = clock.schedule_once.call_args.args[0]
 
-        with patch.object(app_module, "_show_main_window") as show:
+        with (
+            patch.object(app_module, "_show_main_window") as show,
+            patch.object(app_module, "gather_system_info") as gather,
+            patch.object(app_module, "log_system_info") as log_info,
+        ):
             show_the_window(0.0)
 
         show.assert_called_once_with(app_module.Window, app._window_geometry)
+        # The machine's properties are logged once there is a window and its OpenGL to ask.
+        gather.assert_called_once_with(app.reader_settings)
+        log_info.assert_called_once_with(gather.return_value)
         app._main_screen.warn_if_screen_too_small.assert_called_once_with(1366, 768)
 
 

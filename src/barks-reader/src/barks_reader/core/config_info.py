@@ -103,6 +103,16 @@ def get_app_exe_dir() -> Path:
     return main_script_dir.parent
 
 
+def app_log_path_under(kivy_config_dir: Path) -> Path:
+    """Return the app's log file, given Kivy's config folder (``KIVY_HOME``).
+
+    Args:
+        kivy_config_dir: Kivy's folder under the app's config folder.
+
+    """
+    return kivy_config_dir / "logs" / (APP_NAME + ".log")
+
+
 class ConfigInfo:
     """Configure the apps config directory and force Kivy to use it.
 
@@ -153,9 +163,8 @@ class ConfigInfo:
         _assert_kivy_not_yet_imported()
         os.environ["KIVY_HOME"] = str(self.kivy_config_dir)
 
-        log_dir = self.kivy_config_dir / "logs"
-        log_dir.mkdir(parents=True, exist_ok=True)
-        self.app_log_path = log_dir / (self._app_name + ".log")
+        self.app_log_path = app_log_path_under(self.kivy_config_dir)
+        self.app_log_path.parent.mkdir(parents=True, exist_ok=True)
 
     def get_executable_name(self) -> str:
         """Return the standalone build's file name: app name and platform, ".exe" on Windows."""

@@ -27,10 +27,12 @@ CHANGE_PICS_TRIES = 6
 # A short read: the page a story opens on and one turn, with no rest on either.
 READ = Pick(pages=2, dwell=0.0)
 
-# The dots menu opens focused on its first entry: Settings, How To, Update Data, About.
+# The dots menu opens focused on its first entry: Settings, How To, Update Data,
+# System Info, About.
 HOW_TO_DOWNS = 1
 UPDATE_DATA_DOWNS = 2
-ABOUT_DOWNS = 3
+SYSTEM_INFO_DOWNS = 3
+ABOUT_DOWNS = 4
 
 
 def open_dots_menu(d: Driver, downs: int) -> None:

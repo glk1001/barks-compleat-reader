@@ -801,3 +801,13 @@ class TestClientMinimum:
     @pytest.mark.usefixtures("guard")
     def test_a_window_with_no_guard_keeps_the_minimum_of_sdl(self) -> None:
         assert not win32_window.set_window_client_minimum(HIGH_HWND + 1, *CLIENT_MINIMUM)
+
+
+def test_the_touch_points_are_asked_of_a_fresh_user32() -> None:
+    user32 = MagicMock()
+    touch_points = 10
+    user32.GetSystemMetrics.return_value = touch_points
+    with patch.object(win32_window, "_load_user32", return_value=user32):
+        assert win32_window.windows_touch_points() == touch_points
+
+    user32.GetSystemMetrics.assert_called_once_with(95)  # SM_MAXIMUMTOUCHES

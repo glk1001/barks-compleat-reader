@@ -19,6 +19,7 @@ from barks_gui.steps import (
     DOCUMENT_ENTERED,
     FULLSCREEN_TIMEOUT,
     HOW_TO_DOWNS,
+    SYSTEM_INFO_DOWNS,
     open_dots_menu,
 )
 from barks_reader.core import log_markers as markers
@@ -35,7 +36,8 @@ if TYPE_CHECKING:
     from barks_gui.harness import AppBoot
     from gui_driver import Driver
 
-# The dropdown opens focused on its first entry: Settings, How To, Update Data, About.
+# The dropdown opens focused on its first entry: Settings, How To, Update Data,
+# System Info, About.
 QUIT_TITLE = "Quit"
 
 
@@ -183,6 +185,21 @@ def test_dots_menu_about_opens_and_its_close_returns_to_the_menu_button(boot: Ap
     d.key_then_wait(f'{d.FOCUS_MOVED} Button "X"', "Escape")  # on the box's X first
     with d.expect(f'{d.FOCUS_MOVED} ChromeBarButton "Menu"'), d.expect(d.MENU_ENTERED):
         d.key_then_wait(markers.ABOUT_BOX_DISMISSED, "Return")
+    d.key_then_wait(d.MENU_EXITED, "Escape")
+    d.key_then_wait(ANY_NODE_SELECTED, "Down")  # and the tree answers again
+
+
+def test_dots_menu_system_info_scrolls_and_its_close_returns_to_the_menu_button(
+    boot: AppBoot,
+) -> None:
+    """Down scrolls the machine's properties; Escape lands on the X, and Return closes it."""
+    d = boot(nodes.THE_STORIES)
+    open_dots_menu(d, downs=SYSTEM_INFO_DOWNS)
+    _pick(d, markers.SYSTEM_INFO_BOX_OPENED)
+    d.key("Down")  # the box's own: it scrolls, and moves no focus behind it
+    d.key_then_wait(f'{d.FOCUS_MOVED} Button "X"', "Escape")  # on the box's X first
+    with d.expect(f'{d.FOCUS_MOVED} ChromeBarButton "Menu"'), d.expect(d.MENU_ENTERED):
+        d.key_then_wait(markers.SYSTEM_INFO_BOX_DISMISSED, "Return")
     d.key_then_wait(d.MENU_EXITED, "Escape")
     d.key_then_wait(ANY_NODE_SELECTED, "Down")  # and the tree answers again
 

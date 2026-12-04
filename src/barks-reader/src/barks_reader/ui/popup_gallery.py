@@ -60,6 +60,7 @@ from .main_screen import (
     open_no_data_pack_update_popup,
     open_quit_popup,
     open_small_screen_popup,
+    open_system_info_popup,
 )
 from .request_service import install_request_service
 from .settings_fix import SettingNumberPopup, SettingOptionsPopup, open_folder_chooser_popup
@@ -159,6 +160,7 @@ _OPENERS: dict[str, Callable[[GalleryApp], None]] = {
     "small-screen": lambda _app: open_small_screen_popup(1280, 720),
     **{error_popup_name(error_type): _open_user_error(error_type) for error_type in ERROR_SAMPLES},
     "about": _open_about,
+    "system-info": lambda app: open_system_info_popup(app.reader_settings),
     "speech-bubbles": _open_speech_bubbles,
     "folder-chooser": lambda _app: open_folder_chooser_popup(
         "Fantagraphics Directory", str(Path.home()), _SettingStandIn()

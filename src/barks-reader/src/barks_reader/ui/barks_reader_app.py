@@ -48,6 +48,7 @@ from barks_reader.core.reader_setup import bootstrap_reader_environment
 from barks_reader.core.reader_utils import COMIC_PAGE_ASPECT_RATIO
 from barks_reader.core.screen_metrics import SCREEN_METRICS
 from barks_reader.core.settings_notifier import settings_notifier
+from barks_reader.core.system_info import log_system_info
 from barks_reader.core.wiki_integration import migrate_wiki_session
 from barks_reader.core.wiki_search import WikiSearch
 from barks_reader.core.win32_window import find_app_hwnd, guard_against_native_caption
@@ -101,6 +102,7 @@ from .settings_fix import (
 )
 from .speech_index_screen import SpeechIndexScreen
 from .statistics_screen import STATISTICS_SCREEN_KV_FILE, StatisticsScreen
+from .system_info_box import gather_system_info
 from .tap_targets import install_tap_targets_service
 from .tree_view_nodes import READER_TREE_VIEW_KV_FILE, ReaderTreeBuilderEventDispatcher
 from .tree_view_screen import TREE_VIEW_SCREEN_KV_FILE, TreeViewScreen
@@ -550,6 +552,8 @@ class BarksReaderApp(App):
         # Now make the main window visible.
         def show_the_window(*_args: Any) -> None:  # noqa: ANN401
             _show_main_window(Window, self._window_geometry)
+            # Now, with a window and its OpenGL to ask.
+            log_system_info(gather_system_info(self.reader_settings))
             monitor = self._window_geometry.current_monitor
             assert self._main_screen is not None
             self._main_screen.warn_if_screen_too_small(monitor.width_pixels, monitor.height_pixels)

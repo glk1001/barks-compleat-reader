@@ -39,6 +39,7 @@ POPUP_NAMES: tuple[str, ...] = (
     "small-screen",
     *(error_popup_name(error_type) for error_type in ErrorTypes),
     "about",
+    "system-info",
     "speech-bubbles",
     "folder-chooser",
     "alt-escape-key",

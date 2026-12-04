@@ -1549,7 +1549,12 @@ class TestWhatTheMainScreenHandsOn:
     """Presses and closes the main screen passes to a collaborator, with what it passes."""
 
     @pytest.mark.parametrize(
-        ("choice", "opener"), [("how-to", "open_how_to"), ("about", "open_about")]
+        ("choice", "opener"),
+        [
+            ("how-to", "open_how_to"),
+            ("about", "open_about"),
+            ("system-info", "open_system_info"),
+        ],
     )
     def test_a_dots_menu_choice_opens_its_page(
         self, main_screen: MainScreen, choice: str, opener: str

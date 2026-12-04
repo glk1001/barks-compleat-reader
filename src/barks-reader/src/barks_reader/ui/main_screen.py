@@ -79,6 +79,7 @@ from .reader_keyboard_nav import (
 from .reader_screens import ReaderScreen
 from .reader_tree_builder import ReaderTreeBuilder
 from .settings_keyboard_nav import SettingsKeyboardNav
+from .system_info_box import gather_system_info, show_system_info_box
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -204,6 +205,24 @@ def open_about_popup(
         reader_settings.sys_file_paths.get_app_identity_image_file(),
         on_dismiss=on_dismiss,
         data_pack_text=data_pack.installed_version_text(installed),
+    )
+
+
+def open_system_info_popup(
+    reader_settings: ReaderSettings,
+    on_dismiss: Callable[[], None] | None = None,
+) -> None:
+    """Show the System Info box: the machine's properties, read as it opens.
+
+    Args:
+        reader_settings: Where the app's art and its folders are.
+        on_dismiss: Called when the box closes, if anything is to follow it.
+
+    """
+    show_system_info_box(
+        gather_system_info(reader_settings),
+        reader_settings.sys_file_paths.get_app_identity_image_file(),
+        on_dismiss=on_dismiss,
     )
 
 
@@ -1025,6 +1044,8 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
             self.open_about()
         elif value == "update-data-pack":
             self.check_for_data_pack_update(at_boot=False)
+        elif value == "system-info":
+            self.open_system_info()
         else:
             msg = f"Invalid menu option: '{value}'."
             raise ValueError(msg)
@@ -1042,6 +1063,14 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         by_keyboard = self._menu_action_by_keyboard
         open_about_popup(
             self._font_manager,
+            self._reader_settings,
+            on_dismiss=self._enter_menu_mode if by_keyboard else None,
+        )
+
+    def open_system_info(self) -> None:
+        """Open the System Info box, putting the keys back on the menu if they opened it."""
+        by_keyboard = self._menu_action_by_keyboard  # as the About box does
+        open_system_info_popup(
             self._reader_settings,
             on_dismiss=self._enter_menu_mode if by_keyboard else None,
         )

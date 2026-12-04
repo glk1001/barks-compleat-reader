@@ -435,6 +435,13 @@ def test_the_menu_opens_about_and_its_button_closes_it(boot: AppBoot) -> None:
     taps.tap_then_wait(d, markers.ABOUT_BOX_DISMISSED, text="X")
 
 
+def test_the_menu_opens_system_info_and_its_button_closes_it(boot: AppBoot) -> None:
+    d = _boot(boot, nodes.THE_STORIES)
+    taps.tap(d, kv_id="menu_button")
+    taps.tap_then_wait(d, markers.SYSTEM_INFO_BOX_OPENED, text="System Info")
+    taps.tap_then_wait(d, markers.SYSTEM_INFO_BOX_DISMISSED, text="X")
+
+
 def test_a_menu_opened_by_tap_is_taken_by_the_keys(boot: AppBoot) -> None:
     """The first key lands the ring on the menu's first item; Escape there closes it.
 

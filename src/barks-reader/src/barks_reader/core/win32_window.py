@@ -53,6 +53,8 @@ class RECT(ctypes.Structure):
 
 
 _CLASS_NAME_LENGTH = 256
+# GetSystemMetrics' index for how many touch points the digitizers take.
+_SM_MAXIMUMTOUCHES = 95
 
 
 def _load_user32() -> Any:  # noqa: ANN401
@@ -63,6 +65,16 @@ def _load_user32() -> Any:  # noqa: ANN401
 
     """
     return ctypes.WinDLL("user32", use_last_error=True)  # ty: ignore[missing-attribute]
+
+
+def windows_touch_points() -> int:
+    """Return how many touch points Windows' digitizers take at once: none, no touchscreen.
+
+    Raises:
+        OSError: When ``user32`` cannot be loaded (not Windows).
+
+    """
+    return int(_load_user32().GetSystemMetrics(_SM_MAXIMUMTOUCHES))
 
 
 def _typed_user32() -> Any:  # noqa: ANN401

@@ -322,3 +322,12 @@ polkit
 pkexec
 prek
 xclip
+fontscale
+fstype
+getfilesystemencoding
+Integerv
+MAXIMUMTOUCHES
+mountpoint
+NTFS
+vfat
+VIDEODRIVER

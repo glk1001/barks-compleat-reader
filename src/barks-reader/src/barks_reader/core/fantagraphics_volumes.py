@@ -384,6 +384,14 @@ class FantagraphicsVolumeArchives:
 
         return archive_files
 
+    def get_found_volumes(self) -> list[int]:
+        """Return the volumes of the volume list with a file in the archive root, in order.
+
+        A look at the folder as it is now, without loading anything: none when the
+        folder is unset or missing.
+        """
+        return sorted({self._get_fanta_volume(f) for f in self.get_all_volume_filenames()})
+
     def get_all_volume_override_archives(self) -> dict[int, Path]:
         """Return a map of volume number to override archive path.
 

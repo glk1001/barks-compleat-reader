@@ -86,7 +86,7 @@ def test_a_traceback_becomes_the_message_and_the_details() -> None:
     assert message == "ValueError: boom"
     assert details.startswith("Full Traceback:\nTraceback (most recent call last):")
     assert "raise ValueError(msg)" in details
-    assert f"  - Version: {VERSION}\n" in details
+    assert f"  - App: Reader version: {VERSION}\n" in details
     assert log_the_error is True
     assert background is None
 

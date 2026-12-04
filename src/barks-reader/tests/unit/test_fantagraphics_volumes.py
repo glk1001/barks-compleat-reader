@@ -471,6 +471,20 @@ class TestDirectoryScanning:
 
         assert found == [tmp_path / "01-a.cbz", tmp_path / "02-b.zip"]
 
+    def test_the_found_volumes_are_each_once_in_order(self, tmp_path: Path) -> None:
+        for name in ("10-j.cbz", "02-b.zip", "02-b-again.cbz", "99-out-of-list.cbz"):
+            (tmp_path / name).touch()
+        archives = FantagraphicsVolumeArchives(tmp_path, tmp_path, volume_list=[1, 2, 10])
+
+        assert archives.get_found_volumes() == [2, 10]
+
+    def test_no_volumes_are_found_in_a_missing_root(self) -> None:
+        archives = FantagraphicsVolumeArchives(
+            Path("/nonexistent/library/root"), Path("/fake/overrides"), volume_list=[1, 2]
+        )
+
+        assert archives.get_found_volumes() == []
+
     def test_get_all_volume_filenames_returns_empty_for_missing_root(self) -> None:
         # An unset/vanished library dir must not raise; it scans as empty.
         archives = FantagraphicsVolumeArchives(
