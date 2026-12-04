@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
+from datetime import datetime
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
@@ -16,6 +18,11 @@ from barks_reader.core.system_info import (
     DISPLAY,
     GRAPHICS,
     GROUP_ORDER,
+    HARDWARE,
+    INPUT,
+    LOCALE,
+    OPERATING_SYSTEM,
+    SESSION,
     STORAGE,
     InfoGroup,
     cpu_name,
@@ -152,6 +159,77 @@ class TestTheGroups:
         assert rows["Bad"] == "unknown (KeyError: 'fanta_dir')"
 
 
+class TestTheAppsRows:
+    @pytest.mark.parametrize(
+        ("compiled", "build"),
+        [(True, "standalone executable"), (False, "development run")],
+    )
+    def test_the_build_says_how_the_app_was_started(self, compiled: bool, build: str) -> None:
+        with patch.object(system_info_module, "IS_COMPILED", compiled):
+            assert _rows(system_info(), APP)["Build"] == build
+
+
+class TestTheOperatingSystemsRows:
+    @pytest.mark.parametrize(("is_vm", "answer"), [(True, "yes"), (False, "no")])
+    def test_each_is_what_python_and_the_shared_checks_say(self, is_vm: bool, answer: str) -> None:
+        with (
+            patch.object(system_info_module, "get_os_name", return_value="Ubuntu 26.04 LTS"),
+            patch.object(system_info_module.platform, "system", return_value="Linux"),
+            patch.object(system_info_module.platform, "release", return_value="7.0.0-44-generic"),
+            patch.object(system_info_module.platform, "version", return_value="#44-Ubuntu SMP"),
+            patch.object(system_info_module.platform, "machine", return_value="x86_64"),
+            patch.object(system_info_module, "is_virtual_machine", return_value=is_vm),
+        ):
+            rows = _rows(system_info(), OPERATING_SYSTEM)
+
+        assert rows == {
+            "Name": "Ubuntu 26.04 LTS",
+            "System": "Linux 7.0.0-44-generic",
+            "Version": "#44-Ubuntu SMP",
+            "Architecture": "x86_64",
+            "Virtual machine": answer,
+        }
+
+
+class TestTheSessionsRows:
+    VARIABLES = (
+        "XDG_SESSION_TYPE",
+        "XDG_CURRENT_DESKTOP",
+        "DISPLAY",
+        "WAYLAND_DISPLAY",
+        "SDL_VIDEODRIVER",
+    )
+
+    def test_each_is_an_environment_variable(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        values = ("wayland", "ubuntu:GNOME", ":0", "wayland-0", "x11")
+        for name, value in zip(self.VARIABLES, values, strict=True):
+            monkeypatch.setenv(name, value)
+
+        assert _rows(system_info(), SESSION) == {
+            "Session type": "wayland",
+            "Desktop": "ubuntu:GNOME",
+            "X display": ":0",
+            "Wayland display": "wayland-0",
+            "SDL video driver asked for": "x11",
+        }
+
+    def test_one_unset_or_empty_has_no_row(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        for name in self.VARIABLES:
+            monkeypatch.delenv(name, raising=False)
+        monkeypatch.setenv("XDG_SESSION_TYPE", "")
+        monkeypatch.setenv("DISPLAY", ":1")
+
+        assert _rows(system_info(), SESSION) == {"X display": ":1"}
+
+    def test_with_none_of_them_set_there_is_no_session_group(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        for name in self.VARIABLES:
+            monkeypatch.delenv(name, raising=False)
+
+        assert SESSION not in [group.title for group in system_info()]
+
+
 class TestTheVolumes:
     WANTED = range(1, 32)
 
@@ -176,6 +254,19 @@ class TestAMonitorInALine:
 
         assert monitor_text(info) == "1920x1080 at 0,0, physical size unknown"
 
+    @pytest.mark.parametrize(("width_mm", "height_mm"), [(0, 296), (527, 0)])
+    def test_one_with_only_its_width_or_its_height_known_says_so_too(
+        self, width_mm: int, height_mm: int
+    ) -> None:
+        info = _screen(width_mm=width_mm, height_mm=height_mm, is_primary=False)
+
+        assert monitor_text(info) == "1920x1080 at 0,0, physical size unknown"
+
+    def test_a_millimetre_each_way_is_a_size(self) -> None:
+        info = _screen(width_mm=1, height_mm=1, is_primary=False)
+
+        assert monitor_text(info) == "1920x1080 at 0,0, 1x1 mm, 93 dpi"
+
 
 class TestTheTouchscreen:
     def test_linux_names_the_devices_sysfs_has(self, tmp_path: Path) -> None:
@@ -191,13 +282,19 @@ class TestTheTouchscreen:
     def test_linux_with_none_says_no(self, tmp_path: Path) -> None:
         assert touchscreen_text("Linux", tmp_path) == "no"
 
-    @pytest.mark.parametrize(("touches", "text"), [(10, "yes (10 touch points)"), (0, "no")])
+    @pytest.mark.parametrize(
+        ("touches", "text"),
+        [(10, "yes (10 touch points)"), (1, "yes (1 touch points)"), (0, "no")],
+    )
     def test_windows_asks_for_its_touch_points(self, touches: int, text: str) -> None:
         with patch.object(system_info_module, "windows_touch_points", return_value=touches):
             assert touchscreen_text("Windows") == text
 
     def test_another_system_says_it_is_not_detected_there(self) -> None:
         assert touchscreen_text("Darwin") == "not detected on Darwin"
+
+    def test_a_system_python_cannot_name_is_this_system(self) -> None:
+        assert touchscreen_text("") == "not detected on this system"
 
 
 class TestTheInputDevices:
@@ -215,6 +312,39 @@ class TestTheInputDevices:
     def test_none_where_the_kernel_has_no_list(self, tmp_path: Path) -> None:
         assert input_device_names(tmp_path / "missing") == []
 
+    def test_only_the_quotes_are_taken_off_a_name(self, tmp_path: Path) -> None:
+        devices = tmp_path / "devices"
+        devices.write_text('N: Name="Xbox Pad X"\n', encoding="utf-8")
+
+        assert input_device_names(devices) == ["Xbox Pad X"]
+
+    def test_a_name_that_is_not_utf8_is_read_with_its_bad_bytes_marked(
+        self, tmp_path: Path
+    ) -> None:
+        devices = tmp_path / "devices"
+        devices.write_bytes(b'N: Name="Caf\xe9 Mouse"\n')
+
+        assert input_device_names(devices) == ["Caf\N{REPLACEMENT CHARACTER} Mouse"]
+
+    def test_the_groups_rows_are_the_touchscreen_and_the_devices_in_a_line(self) -> None:
+        names = ["Power Button", "Lid Switch"]
+        with (
+            patch.object(system_info_module, "touchscreen_text", return_value="no"),
+            patch.object(system_info_module, "input_device_names", return_value=names),
+        ):
+            rows = _rows(system_info(), INPUT)
+
+        assert rows == {"Touchscreen": "no", "Input devices": "Power Button, Lid Switch"}
+
+    def test_with_no_devices_listed_there_is_no_row_of_them(self) -> None:
+        with (
+            patch.object(system_info_module, "touchscreen_text", return_value="no"),
+            patch.object(system_info_module, "input_device_names", return_value=[]),
+        ):
+            rows = _rows(system_info(), INPUT)
+
+        assert rows == {"Touchscreen": "no"}
+
 
 class TestTheProcessor:
     def test_linux_gives_the_kernels_model_name(self, tmp_path: Path) -> None:
@@ -228,6 +358,57 @@ class TestTheProcessor:
     def test_elsewhere_it_is_pythons_name_for_it(self, tmp_path: Path) -> None:
         with patch.object(system_info_module.platform, "processor", return_value="Apple M2"):
             assert cpu_name(tmp_path / "missing") == "Apple M2"
+
+    def test_a_colon_in_the_name_is_part_of_it(self, tmp_path: Path) -> None:
+        cpu_info = tmp_path / "cpuinfo"
+        cpu_info.write_text("model name\t: Duck CPU: the fast one\n", encoding="utf-8")
+
+        assert cpu_name(cpu_info) == "Duck CPU: the fast one"
+
+    def test_a_name_that_is_not_utf8_is_read_with_its_bad_bytes_marked(
+        self, tmp_path: Path
+    ) -> None:
+        cpu_info = tmp_path / "cpuinfo"
+        cpu_info.write_bytes(b"model name\t: Caf\xe9 CPU\n")
+
+        assert cpu_name(cpu_info) == "Caf\N{REPLACEMENT CHARACTER} CPU"
+
+    @pytest.mark.parametrize(("machine", "name"), [("arm64", "arm64"), ("", "unknown")])
+    def test_with_no_name_from_python_it_is_the_architecture_or_unknown(
+        self, tmp_path: Path, machine: str, name: str
+    ) -> None:
+        with (
+            patch.object(system_info_module.platform, "processor", return_value=""),
+            patch.object(system_info_module.platform, "machine", return_value=machine),
+        ):
+            assert cpu_name(tmp_path / "missing") == name
+
+
+class TestTheHardwaresRows:
+    MEMORY = type("Memory", (), {"available": 3 * 1024**3, "total": 8 * 1024**3})()
+
+    @pytest.mark.parametrize(
+        ("physical", "cores"),
+        [(8, "8 physical, 16 logical"), (None, "unknown physical, 16 logical")],
+    )
+    def test_they_are_the_processor_its_cores_and_the_memory(
+        self, physical: int | None, cores: str
+    ) -> None:
+        def cpu_count(*, logical: bool) -> int | None:
+            return {True: 16, False: physical}[logical]  # a KeyError for anything else
+
+        with (
+            patch.object(system_info_module, "cpu_name", return_value="Duck CPU"),
+            patch.object(system_info_module.psutil, "cpu_count", side_effect=cpu_count),
+            patch.object(system_info_module.psutil, "virtual_memory", return_value=self.MEMORY),
+        ):
+            rows = _rows(system_info(), HARDWARE)
+
+        assert rows == {
+            "Processor": "Duck CPU",
+            "Cores": cores,
+            "Memory": "3.0 GiB available of 8.0 GiB",
+        }
 
 
 class TestStorage:
@@ -245,6 +426,14 @@ class TestStorage:
 
     def test_no_mount_point_holding_the_folder_gives_no_type(self, tmp_path: Path) -> None:
         assert filesystem_type(tmp_path, [_Partition(str(tmp_path / "x"), "ext4")]) == ""
+
+    def test_a_mount_point_elsewhere_is_passed_over_not_the_end(self, tmp_path: Path) -> None:
+        partitions = [
+            _Partition(str(tmp_path / "elsewhere"), "vfat"),
+            _Partition(str(tmp_path), "ext4"),
+        ]
+
+        assert filesystem_type(tmp_path / "Books", partitions) == "ext4"
 
     def test_of_two_mounted_at_one_point_it_is_the_later(self, tmp_path: Path) -> None:
         """An automatic mount's placeholder is listed first, then what it mounted there."""
@@ -265,6 +454,46 @@ class TestStorage:
             text = storage_text(tmp_path)
 
         assert text == f"{tmp_path} (3.0 GiB free of 8.0 GiB, ext4 filesystem)"
+
+    def test_every_filesystem_is_asked_for_and_one_not_among_them_is_unknown(
+        self, tmp_path: Path
+    ) -> None:
+        usage = type("Usage", (), {"free": 3 * 1024**3, "total": 8 * 1024**3})()
+        with (
+            patch.object(system_info_module.psutil, "disk_usage", return_value=usage),
+            patch.object(system_info_module.psutil, "disk_partitions", return_value=[]) as listed,
+        ):
+            text = storage_text(tmp_path)
+
+        assert text == f"{tmp_path} (3.0 GiB free of 8.0 GiB, unknown filesystem)"
+        # all=True: a network or bind mount is left out of the physical disks alone.
+        listed.assert_called_once_with(all=True)
+
+
+class TestTheLocalesRows:
+    def test_they_are_the_language_the_encodings_and_the_time_zone(self) -> None:
+        with (
+            patch.object(system_info_module.locale, "getlocale", return_value=("en_AU", "UTF-8")),
+            patch.object(system_info_module.locale, "getencoding", return_value="cp1252"),
+        ):
+            rows = _rows(system_info(), LOCALE)
+
+        assert rows == {
+            "Language": "en_AU",
+            "Text encoding": "UTF-8",
+            "Filename encoding": sys.getfilesystemencoding(),
+            "Time zone": datetime.now().astimezone().tzname(),
+        }
+
+    def test_a_locale_that_is_not_set_says_so_and_gives_pythons_encoding(self) -> None:
+        with (
+            patch.object(system_info_module.locale, "getlocale", return_value=(None, None)),
+            patch.object(system_info_module.locale, "getencoding", return_value="cp1252"),
+        ):
+            rows = _rows(system_info(), LOCALE)
+
+        assert rows["Language"] == "not set"
+        assert rows["Text encoding"] == "cp1252"
 
 
 class TestAsText:
