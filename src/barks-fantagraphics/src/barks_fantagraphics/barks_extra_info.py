@@ -474,7 +474,7 @@ BARKS_EXTRA_INFO = {
     ' backward to a beginning and then moved forward with the panel breakdowns."[/i]'
     "\n\nNorwegian readers were sure Barks must have visited their country. He recalled:"
     " [i]\"When they found out that I'd never been there and had only read about them in geographic"
-    " magazines, it seemed that I disappointed them a great deal. They send me some Gjetost by"
+    " magazines, it seemed that I disappointed them a great deal. They sent me some Gjetost by"
     ' airmail."[/i]',
     Titles.FABULOUS_PHILOSOPHERS_STONE_THE: "The philosopher's stone was an alchemists' legend,"
     " said to turn base metals into gold and often to give long life. Nicolas Flamel, a"
