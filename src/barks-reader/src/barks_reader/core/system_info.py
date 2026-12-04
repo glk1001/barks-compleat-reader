@@ -402,7 +402,7 @@ def filesystem_type(path: Path, partitions: Sequence[Partition]) -> str:
     Args:
         path: A folder or file.
         partitions: ``psutil.disk_partitions(all=True)``: each has a ``mountpoint`` and
-            an ``fstype``.
+            an ``fstype``, in the order they were mounted.
 
     Returns:
         The type ("ext4", "NTFS", "nfs4"), or "" when no mount point holds the path.
@@ -416,7 +416,9 @@ def filesystem_type(path: Path, partitions: Sequence[Partition]) -> str:
         if resolved != mount and mount not in resolved.parents:
             continue
         depth = len(mount.parts)
-        if depth > best_depth:
+        # Of two mounted at one point, the later is the one seen there: an automatic
+        # mount's placeholder comes first, and what it mounted over itself after.
+        if depth >= best_depth:
             best_depth = depth
             best_type = partition.fstype
     return best_type

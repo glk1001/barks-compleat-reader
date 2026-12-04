@@ -246,6 +246,12 @@ class TestStorage:
     def test_no_mount_point_holding_the_folder_gives_no_type(self, tmp_path: Path) -> None:
         assert filesystem_type(tmp_path, [_Partition(str(tmp_path / "x"), "ext4")]) == ""
 
+    def test_of_two_mounted_at_one_point_it_is_the_later(self, tmp_path: Path) -> None:
+        """An automatic mount's placeholder is listed first, then what it mounted there."""
+        partitions = [_Partition(str(tmp_path), "auto"), _Partition(str(tmp_path), "nfs4")]
+
+        assert filesystem_type(tmp_path / "Books", partitions) == "nfs4"
+
     def test_a_folder_in_a_line(self, tmp_path: Path) -> None:
         usage = type("Usage", (), {"free": 3 * 1024**3, "total": 8 * 1024**3})()
         with (
