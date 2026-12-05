@@ -115,6 +115,32 @@
       "src/barks-fantagraphics/data/fonts/SourceSerif4SmText-Regular.ttf": "54379656e8fa22bfbb7a783f8fe4269c9ae4eb966c1c3fcb17ee3b50cba95813"
     }
   },
+  "rich-tommaso": {
+    "outputs": {
+      "260.jpg": "36ebe565ec57276bef44d28837018d2115c5594081576b2fe27a3bd18a0fcace",
+      "261.jpg": "df2baf903c86e872e21abb8a75476b4e9084ae01042cfd3f9fbb1633aa312cab",
+      "262.jpg": "c2b01486af17ed72c44e3ca8a7cdcf7a0e7726412082940b2ef1ffac51f9f322",
+      "263.jpg": "17de1297df00bfa583fa5a8b99427ab0abc5e590aaeaa31276f15261227d228a",
+      "264.jpg": "bc65e9e4ead5f27e3d4128638158fd6e2b215929485c22b05ee426845d45f680",
+      "265.jpg": "aacdb5ac00b3122dd22d8f11e386470fd442f44e44d93a417f1c6b50c1f829ac",
+      "266.jpg": "68b53a67d5689fc13f60f0a7f24af05863cb9035270da6b2bf70ea66be4dcb74"
+    },
+    "sources": {
+      "docs/articles/rich-tommaso-bubble-gum.jpg": "7d13bcd7591e1c73e2708b080a537383f52be884220317f5671c88442f5f22ce",
+      "docs/articles/rich-tommaso-intro-original.jpg": "23044046dd7fa4b5d60a51352a80221a8a552c1bcf43d30e39283904a3c5f4e5",
+      "docs/articles/rich-tommaso-intro-recolored.jpg": "0b73b42db13c198b1b2fffefa12ae7108729d81dd13c6ea373afff9b74f7b19e",
+      "docs/articles/rich-tommaso-next-village.jpg": "e7b4f55b9b505ac408059e3bcef2bdf05b1675567250af4a7a6001e61a527b00",
+      "docs/articles/rich-tommaso-on-coloring-barks.md": "215a401bb8390315dbed1000d90aa8ca70b0f856b894d7284781a65d0fffd902",
+      "docs/articles/rich-tommaso-portrait.jpg": "3ff8dd4432b30843025405b564943ea4206a5a003e2b4a3358861e3d6ed5e57d",
+      "docs/articles/rich-tommaso-square-eggs.jpg": "a30e5e0118ec15f87b6aa04d9b43c44a3b2c958a34652859b90ad599cef4c6c3",
+      "docs/articles/rich-tommaso-unca-donald.jpg": "e3f39da524a6255516cf50a91f52f2c4038edb3c9d071fe92f6917cd654d3160",
+      "scripts/rich-tommaso-style.css": "30f65330e132d0d3046f7f1399435ac5bbf86faafec47a1f3ab9547d51298b63",
+      "src/barks-fantagraphics/data/fonts/OpenSans-Italic.ttf": "dd74eb2d271b57ef5c382a97403818715bfb6b1d53d7fa6da9c88336763651fb",
+      "src/barks-fantagraphics/data/fonts/OpenSans-Regular.ttf": "33e93bec67d91c396876db50694213802a39e43a911bb5c22322f0dbdf4d5e43",
+      "src/barks-fantagraphics/data/fonts/OpenSans-SemiBold.ttf": "126a7c4db92d11e83360fb8cb120b880a5a619845fd545a7556d41e96d1aa9e7",
+      "src/barks-fantagraphics/data/story-titles/Rich Tommaso - On Coloring Barks.ini": "396bae73892c82a451568519345babf4db4dce24137a4c9286fcb6794d8d755b"
+    }
+  },
   "word-statistics": {
     "outputs": {
       "most_frequent.png": "d61048e04f285bc08273550ea27f973ed36f1eb0d8406ae0f5858626f61a5df7",

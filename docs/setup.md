@@ -1,6 +1,6 @@
 # Setting up a machine
 
-<!-- cspell:ignore xsel libgl libmtdev setacvalueindex setactive Mirametrix Winlogon wikitext waketimers schtasks dyld clang Xcode FONTSCALE caffeinate pmset sleepnow softgl multisampling -->
+<!-- cspell:ignore xsel libgl libmtdev setacvalueindex setactive Mirametrix Winlogon wikitext waketimers schtasks dyld clang Xcode FONTSCALE caffeinate pmset sleepnow softgl multisampling noto -->
 
 What a clean machine needs, in the order to do it, for either of two jobs:
 
@@ -34,6 +34,7 @@ sudo apt install build-essential git rsync gh tmux \
 | `imagemagick` | `import` and `convert`: a GUI test's screenshots and final frame. |
 | `xclip` | Kivy's X clipboard (`xsel` also does). Without either, Kivy logs a critical line at every boot and every GUI test fails its clean-log check. |
 | `xdotool` | The smoke stage presses Escape in the built app with it. `gui-probe.sh doctor` calls it optional, since the GUI tests use `xte`, but the overnight smoke stage fails without it. |
+| `fonts-noto-core`, `fonts-liberation` | The faces an appendix article's pages are set in (`scripts/generate_article_pages.py`). Only the machine that regenerates those pages needs them; without them the app's Open Sans stands in and the lines break elsewhere. |
 
 Only the machine the app's icons are redrawn on also needs `inkscape`, which
 `scripts/render_reader_icons.py` renders their SVG sources with. Only the machine the

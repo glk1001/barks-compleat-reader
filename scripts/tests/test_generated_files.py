@@ -315,6 +315,54 @@ class TestSourcesThisMachineCannotSee:
         assert not record_path.exists()
 
 
+class TestFilesThisMachineHasNoPlaceFor:
+    """An article's pages are in a directory of fixes, which a machine may lack."""
+
+    @staticmethod
+    def _guide(source_dir: Path, *, here: bool) -> tuple[GeneratedSet, ...]:
+        return (
+            GeneratedSet(
+                GUIDE,
+                lambda _dirs: document_sources(source_dir / "guide.md", source_dir / "style.css"),
+                lambda dirs: sorted(dirs.how_to.glob("page-*")) if here else [],
+                "the generator",
+                lambda: here,
+            ),
+        )
+
+    def test_they_are_left_out_of_the_comparison(
+        self, tmp_path: Path, source_dir: Path, dirs: ReaderDirs
+    ) -> None:
+        record_path = tmp_path / "record.json"
+        record_sets([GUIDE], dirs, record_path, self._guide(source_dir, here=True))
+        elsewhere = self._guide(source_dir, here=False)
+
+        assert stale_reasons(load_record(record_path), dirs, elsewhere) == []
+
+    def test_the_sources_are_still_compared(
+        self, tmp_path: Path, source_dir: Path, dirs: ReaderDirs
+    ) -> None:
+        record_path = tmp_path / "record.json"
+        record_sets([GUIDE], dirs, record_path, self._guide(source_dir, here=True))
+        (source_dir / "guide.md").write_text("# Edited\n", encoding="utf-8")
+
+        (reason,) = stale_reasons(
+            load_record(record_path), dirs, self._guide(source_dir, here=False)
+        )
+
+        assert "changed since it was made: " in reason
+
+    def test_such_a_machine_cannot_record_the_set(
+        self, tmp_path: Path, source_dir: Path, dirs: ReaderDirs
+    ) -> None:
+        record_path = tmp_path / "record.json"
+
+        with pytest.raises(ValueError, match="lacks the place its files are in"):
+            record_sets([GUIDE], dirs, record_path, self._guide(source_dir, here=False))
+
+        assert not record_path.exists()
+
+
 class TestRecordSets:
     def test_recording_one_set_leaves_the_others_as_they_were(
         self, tmp_path: Path, dirs: ReaderDirs, guide: tuple[GeneratedSet, ...]
@@ -437,6 +485,41 @@ class TestTheSetsThereAre:
                 return tmp_path / "Reader Files" / "Reader Icons"
 
         assert generated_files.dirs_from(Paths()).reader_files == tmp_path / "Reader Files"
+
+    def test_an_article_is_made_from_its_text_and_ini_and_found_among_its_volume_s_fixes(
+        self, tmp_path: Path
+    ) -> None:
+        article = generated_files.ARTICLES[0]
+        (article_set,) = [s for s in GENERATED_SETS if s.name == article.name]
+        write_tree(tmp_path, {"266.jpg": b"intro", "260.jpg": b"one", "259.jpg": b"not its"})
+
+        with (
+            patch.object(generated_files, "article_pages_dir", return_value=tmp_path),
+            patch.object(
+                generated_files,
+                "article_page_names",
+                return_value=["266.jpg", "260.jpg", "261.jpg"],
+            ),
+        ):
+            outputs = article_set.outputs(_dirs(tmp_path))
+            here = article_set.outputs_are_here()
+        sources = article_set.sources(_dirs(tmp_path))
+
+        assert outputs == [tmp_path / "266.jpg", tmp_path / "260.jpg"]
+        assert here
+        assert "docs/articles/rich-tommaso-on-coloring-barks.md" in sources
+        assert "docs/articles/rich-tommaso-portrait.jpg" in sources
+        assert "scripts/rich-tommaso-style.css" in sources
+        assert any(name.endswith("Rich Tommaso - On Coloring Barks.ini") for name in sources)
+        assert generated_files.MISSING not in sources.values()
+
+    def test_an_article_s_files_are_not_here_on_a_machine_with_no_fixes(
+        self, tmp_path: Path
+    ) -> None:
+        (article_set,) = [s for s in GENERATED_SETS if s.name == generated_files.ARTICLES[0].name]
+
+        with patch.object(generated_files, "article_pages_dir", return_value=tmp_path / "gone"):
+            assert not article_set.outputs_are_here()
 
     def test_every_set_committed_as_recorded_names_sources_that_exist(self) -> None:
         """A record made on one machine must be checkable on another: no absolute paths."""

@@ -1,0 +1,150 @@
+/* Theme for the pages of "Rich Tommaso: On Coloring Barks"
+ * (scripts/generate_article_pages.py rich-tommaso).
+ *
+ * The pages are plain: black text on the cream of a Fantagraphics page, with no art
+ * behind it. Every visual choice lives here — edit freely; no Python changes needed.
+ *
+ * Page size 2125x3000 px is the size of the pages the article had when it was laid out
+ * by hand, which these are drawn to look like: a pixel here is a pixel of the JPEG.
+ *
+ * The faces are the machine's own, the ones the hand-made pages were set in: Noto Sans
+ * for the interview, Liberation Sans for the page before it (Debian and Ubuntu:
+ * fonts-noto-core and fonts-liberation). Where one is missing the app's Open Sans, a
+ * near relation of Noto Sans, stands in, and the lines break in other places.
+ *
+ * The markdown's classes:
+ *   div.intro     the page before the article: its own page, its own face and margins
+ *   p.copyright   the intro's last line, at the foot of its page
+ *   img.left      a picture the text runs round, at the left
+ *   img.right     ... at the right (every other img is centred between paragraphs)
+ */
+
+@font-face {
+    font-family: "Open Sans";
+    src: url("../src/barks-fantagraphics/data/fonts/OpenSans-Regular.ttf");
+}
+
+@font-face {
+    font-family: "Open Sans";
+    font-style: italic;
+    src: url("../src/barks-fantagraphics/data/fonts/OpenSans-Italic.ttf");
+}
+
+@font-face {
+    font-family: "Open Sans";
+    font-weight: bold;
+    src: url("../src/barks-fantagraphics/data/fonts/OpenSans-SemiBold.ttf");
+}
+
+@page {
+    size: 2125px 3000px;
+    margin: 123px 140px 122px;    /* top  left/right  bottom */
+    background: #f8f1e1;
+}
+
+@page intro {
+    margin: 66px 203px 113px;
+}
+
+html,
+body {
+    color: #000000;
+    font-family: "Noto Sans", "Open Sans", sans-serif;
+    font-size: 53.5px;
+    line-height: 64.2px;
+}
+
+body {
+    margin: 0;
+}
+
+p {
+    margin: 0 0 64.2px;           /* a blank line between paragraphs */
+    text-align: justify;
+    hyphens: auto;
+    orphans: 2;
+    widows: 2;
+}
+
+/* The title block: the article's name, where and when it ran, its name there. */
+h1,
+h2,
+h3 {
+    font-weight: bold;
+    text-align: center;
+    line-height: 1.2;
+    margin: 0;
+}
+
+h1 {
+    font-size: 79.7px;
+    padding-top: 54px;
+    margin-bottom: 63px;
+}
+
+h2 {
+    font-size: 59.7px;
+    margin-bottom: 69px;
+}
+
+h3 {
+    font-size: 53.5px;
+    margin-bottom: 69px;
+}
+
+/* A picture between two paragraphs, centred. Each file is drawn at its own size. */
+img {
+    display: block;
+    margin: 0 auto 64.2px;
+}
+
+img.left {
+    float: left;
+    margin: 13px 26px 20px 30px;
+}
+
+img.right {
+    float: right;
+    margin: 13px 44px 20px 41px;
+}
+
+/* The page before the article. */
+.intro {
+    page: intro;
+    font-family: "Liberation Sans", "Open Sans", sans-serif;
+    font-size: 53.5px;
+    line-height: 61.5px;
+}
+
+/* Its own few lines are not hyphenated; the quotation, set narrower, is. */
+.intro p {
+    margin: 0 0 84px;
+    hyphens: manual;
+}
+
+.intro blockquote {
+    margin: 0 100px;
+    font-size: 50px;
+    line-height: 57.6px;
+}
+
+.intro blockquote p {
+    margin: 0 0 50px;
+    hyphens: auto;
+}
+
+.intro img {
+    margin: 0 auto 93px;
+}
+
+.intro blockquote + img {
+    margin-top: 157px;
+}
+
+.intro p.copyright {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    margin: 0;
+}

@@ -4,7 +4,8 @@
 Some of the Reader's files are made from sources that live elsewhere: the how-to
 pages from ``docs/how-to-use.md``, the introduction page from its markdown and art,
 the Statistics screen's word table and word clouds from the search index, the app's
-icons from the SVGs in ``assets/reader-icon-sources``. Edit a
+icons from the SVGs in ``assets/reader-icon-sources``, an appendix article's pages
+from its markdown in ``docs/articles``. Edit a
 source and nothing redoes the file: the how-to's pages lacked a button for days
 after its text gained one, and every check passed.
 
@@ -31,6 +32,11 @@ The how-to's backgrounds (``how_to_backgrounds.py``) are sources too, and are in
 Fantagraphics fixes directories, not the repo. A machine with no such directory
 cannot say whether they have changed, so there they are left out of the comparison,
 and such a machine cannot record the how-to.
+
+An article's pages (``article_pages.py``) are not in Reader Files either: they are
+written into its volume's directory of fixes, where the comic build reads them. On a
+machine with no such directory the pages are left out of the comparison (the sources,
+all in the repo, are still compared), and such a machine cannot record the article.
 """
 
 from __future__ import annotations
@@ -44,6 +50,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
+from article_pages import (
+    ARTICLES,
+    Article,
+    article_ini,
+    article_page_names,
+    article_pages_dir,
+)
 from barks_reader.core.statistics_series import MOST_FREQUENT_FILE, WORDCLOUD_GLOB
 from dotenv import load_dotenv
 from how_to_backgrounds import fixes_root_dir, how_to_backgrounds_by_name
@@ -111,6 +124,9 @@ class GeneratedSet:
     sources: Callable[[ReaderDirs], Hashes]
     outputs: Callable[[ReaderDirs], list[Path]]
     remake: str
+    # Whether this machine has the place the files are in. Where it has not, the files
+    # are not compared with the record, and the set cannot be recorded.
+    outputs_are_here: Callable[[], bool] = lambda: True
 
 
 def file_hash(path: Path) -> str:
@@ -228,6 +244,21 @@ def _installed_icons(dirs: ReaderDirs) -> list[Path]:
     return sorted(path for path in installed_paths(dirs.reader_files) if path.is_file())
 
 
+def _article_set(article: Article) -> GeneratedSet:
+    def outputs(_dirs: ReaderDirs) -> list[Path]:
+        pages_dir = article_pages_dir(article)
+        pages = [pages_dir / name for name in article_page_names(article)]
+        return [page for page in pages if page.is_file()]
+
+    return GeneratedSet(
+        article.name,
+        lambda _dirs: document_sources(article.md, article.css, article_ini(article)),
+        outputs,
+        f"scripts/generate_article_pages.py {article.name} --install, and rebuild its comic",
+        lambda: article_pages_dir(article).is_dir(),
+    )
+
+
 def _index_source(dirs: ReaderDirs) -> Hashes:
     return {INDEX_SOURCE: folder_hash(dirs.indexes) if dirs.indexes.is_dir() else MISSING}
 
@@ -257,6 +288,7 @@ GENERATED_SETS: tuple[GeneratedSet, ...] = (
         _installed_icons,
         "scripts/render_reader_icons.py, then the how-to's pages, which show them",
     ),
+    *(_article_set(article) for article in ARTICLES),
 )
 
 
@@ -317,7 +349,7 @@ def stale_reasons(
             reasons.append(
                 f"{generated.name} is stale: changed since it was made: {changed}; {redo}"
             )
-        if found["outputs"] != recorded.get("outputs"):
+        if generated.outputs_are_here() and found["outputs"] != recorded.get("outputs"):
             changed = _differing(recorded.get("outputs", {}), found["outputs"])
             reasons.append(
                 f"{generated.name}: its files are not the ones recorded: {changed}; {redo}"
@@ -351,7 +383,8 @@ def record_sets(
 
     Raises:
         ValueError: A name is not a set's, a set has no files to record, or this
-            machine cannot see one of a set's sources.
+            machine cannot see one of a set's sources or has not the place its files
+            are in.
 
     """
     by_name = {generated.name: generated for generated in sets}
@@ -363,6 +396,12 @@ def record_sets(
 
     record = load_record(path)
     for name in chosen:
+        if not by_name[name].outputs_are_here():
+            msg = (
+                f"{name}: this machine lacks the place its files are in, so it cannot"
+                " be recorded here."
+            )
+            raise ValueError(msg)
         found = current(by_name[name], dirs)
         if not found["outputs"]:
             msg = f"{name}: no generated files found to record."

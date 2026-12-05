@@ -66,8 +66,9 @@ class HowToPagesError(Exception):
 
 
 # The language is for a stylesheet that hyphenates (`hyphens: auto` needs one to go by).
+DEFAULT_LANGUAGE = "en-GB"
 _HTML_TEMPLATE = (
-    '<!DOCTYPE html>\n<html lang="en-GB"><head><meta charset="utf-8"></head>\n'
+    '<!DOCTYPE html>\n<html lang="{language}"><head><meta charset="utf-8"></head>\n'
     "<body>\n{body}\n</body></html>\n"
 )
 
@@ -91,19 +92,24 @@ def render_markdown(md_text: str) -> str:
     return parser.render(md_text)
 
 
-def render_page_images(md_path: Path, css_path: Path) -> list[Image.Image]:
+def render_page_images(
+    md_path: Path, css_path: Path, language: str = DEFAULT_LANGUAGE
+) -> list[Image.Image]:
     """Lay the markdown out in pages and draw each as a transparent-background image.
 
     Args:
         md_path: Path to the markdown source. Its directory is used as the base URL
             so the image references in it resolve.
         css_path: Path to the stylesheet controlling page size and typography.
+        language: The text's language, which decides where its words are hyphenated.
 
     Returns:
         The pages in order, each an RGBA image of the stylesheet's page size in pixels.
 
     """
-    html_doc = _HTML_TEMPLATE.format(body=render_markdown(md_path.read_text(encoding="utf-8")))
+    html_doc = _HTML_TEMPLATE.format(
+        language=language, body=render_markdown(md_path.read_text(encoding="utf-8"))
+    )
 
     # The stylesheet's @font-face rules load only through a shared font configuration.
     font_config = FontConfiguration()

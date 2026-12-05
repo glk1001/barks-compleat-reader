@@ -72,12 +72,25 @@ back; `--include` names top-level folders, `--exclude` takes globs such as `AI/*
 uv run scripts/antialias_panels.py --root DIR --backup-dir DIR
 ```
 
+**Generate an appendix article's pages** (from its markdown and pictures in `docs/articles`
+and its stylesheet in `scripts`; the pages are named as the article's ini file in
+`data/story-titles` lists them, and a text of more or fewer pages is refused; the articles
+there are: `scripts/article_pages.py`; with no option the pages go to `docs/article-pages`,
+gitignored, to look at; `--install` writes over the ones in the volume's Fantagraphics fixes
+directory, after which rebuild the article's comic and record the set, below):
+```bash
+uv run scripts/generate_article_pages.py rich-tommaso
+uv run scripts/generate_article_pages.py rich-tommaso --install
+```
+
 **Check the generated files are current** (the how-to's pages, the introduction's page,
-the app's icons and the Statistics screen's word table and clouds, each held to the hashes of its sources
+the app's icons, the Statistics screen's word table and clouds and each generated article's
+pages, each held to the hashes of its sources
 and of its files in `scripts/generated-files.json`; `validate` runs the same check;
 `--list`; after regenerating a set, `--record NAME` or `--record all`, then commit the record;
-the how-to's backgrounds are in the Fantagraphics fixes directories, so a machine without
-them leaves those out of the check and cannot record the how-to):
+the how-to's backgrounds and the articles' pages are in the Fantagraphics fixes directories,
+so a machine without them leaves those out of the check and cannot record the how-to or
+an article):
 ```bash
 uv run scripts/generated_files.py
 uv run scripts/generated_files.py --record how-to
