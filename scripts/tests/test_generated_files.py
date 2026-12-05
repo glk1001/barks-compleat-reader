@@ -34,6 +34,7 @@ def _dirs(root: Path) -> ReaderDirs:
     return ReaderDirs(
         how_to=root / "how-to",
         intro=root / "intro",
+        censorship=root / "censorship-fixes",
         statistics=root / "Statistics",
         indexes=root / "Indexes",
         reader_files=root,
@@ -475,6 +476,9 @@ class TestTheSetsThereAre:
             def get_intro_doc_dir(self) -> Path:
                 return tmp_path / "intro"
 
+            def get_censorship_fixes_doc_dir(self) -> Path:
+                return tmp_path / "censorship-fixes"
+
             def get_statistics_dir(self) -> Path:
                 return tmp_path / "Statistics"
 
@@ -485,6 +489,21 @@ class TestTheSetsThereAre:
                 return tmp_path / "Reader Files" / "Reader Icons"
 
         assert generated_files.dirs_from(Paths()).reader_files == tmp_path / "Reader Files"
+
+    def test_the_censorship_fixes_are_made_from_the_csv_the_table_s_code_and_the_stylesheet(
+        self, tmp_path: Path
+    ) -> None:
+        (fixes,) = [s for s in GENERATED_SETS if s.name == generated_files.CENSORSHIP_FIXES]
+        dirs = _dirs(write_tree(tmp_path, {"censorship-fixes/page-1.jpg": b"one"}))
+
+        sources = fixes.sources(dirs)
+
+        assert "src/barks-fantagraphics/data/censorship-fixes.csv" in sources
+        assert "scripts/censorship_table.py" in sources
+        assert "scripts/censorship-style.css" in sources
+        assert any(name.endswith("Carl Barks Script.ttf") for name in sources)
+        assert generated_files.MISSING not in sources.values()
+        assert fixes.outputs(dirs) == [tmp_path / "censorship-fixes" / "page-1.jpg"]
 
     def test_an_article_is_made_from_its_text_and_ini_and_found_among_its_volume_s_fixes(
         self, tmp_path: Path

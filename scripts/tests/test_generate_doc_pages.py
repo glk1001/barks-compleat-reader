@@ -71,7 +71,7 @@ class TestHowToCommand:
         listed = [_background(tmp_path)]
 
         with (
-            patch.object(how_to, "how_to_background_paths", return_value=listed),
+            patch.object(how_to, "background_paths", return_value=listed),
             patch.object(how_to, "build_pages", return_value=[]) as build,
         ):
             how_to.main(md_path, css_path, tmp_path / "out")

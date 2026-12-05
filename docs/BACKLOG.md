@@ -296,7 +296,7 @@ in the OCR repo, which is read-only from here:
         stories, and its peek-toggle entry says the eye is on the single page only (the
         spread lost it the same day). Regenerate the pages into
         `Various/documents/how-to` (`uv run scripts/generate_how_to_pages.py --output-dir`,
-        which lays the text over the backgrounds listed in `scripts/how_to_backgrounds.py`),
+        which lays the text over the backgrounds listed in `scripts/page_backgrounds.py`),
         record them (`uv run scripts/generated_files.py --record how-to`), and ship them in
         the next data pack. The text fills its seven pages (the last is three-quarters
         full at a line height of 1.38): an eighth needs an eighth background listed. Since 2026-11-19

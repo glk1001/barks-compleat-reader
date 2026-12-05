@@ -15,7 +15,7 @@ finished pages, with no image-editor step. Pages left in the output directory by
 earlier, longer run are removed.
 
 The backgrounds are extra art in the Fantagraphics volumes' fixes directories, listed
-in page order in ``scripts/how_to_backgrounds.py`` and stretched to the page size.
+in page order in ``scripts/page_backgrounds.py`` and stretched to the page size.
 A how-to of more pages than there are backgrounds is an error: list another.
 ``--background``, once per page, uses other files instead.
 
@@ -39,8 +39,8 @@ from typing import Annotated
 import numpy as np
 import pypdfium2
 import typer
-from how_to_backgrounds import how_to_background_paths
 from markdown_it import MarkdownIt
+from page_backgrounds import HOW_TO_BACKGROUNDS, background_paths
 from PIL import Image
 from weasyprint import CSS, HTML
 from weasyprint.text.fonts import FontConfiguration
@@ -119,6 +119,19 @@ def render_page_images(
     )
     assert pdf_bytes is not None  # write_pdf returns the bytes when given no target
 
+    return pdf_page_images(pdf_bytes)
+
+
+def pdf_page_images(pdf_bytes: bytes) -> list[Image.Image]:
+    """Draw each page of a PDF as a transparent-background image.
+
+    Args:
+        pdf_bytes: The PDF, its pages of a size given in CSS pixels.
+
+    Returns:
+        The pages in order, each an RGBA image of one image pixel per CSS pixel.
+
+    """
     pdf = pypdfium2.PdfDocument(pdf_bytes)
     try:
         return [
@@ -185,11 +198,36 @@ def build_pages(
             page needs is not there. Nothing is written or removed.
 
     """
-    pages = render_page_images(md_path, css_path)
+    return write_pages_over(
+        render_page_images(md_path, css_path), backgrounds, output_dir, "The how-to"
+    )
+
+
+def write_pages_over(
+    pages: list[Image.Image], backgrounds: list[Path], output_dir: Path, what: str
+) -> list[Path]:
+    """Lay each page's text over its background and write the finished JPEGs.
+
+    Args:
+        pages: Each page's text, transparent where there is none, in page order.
+        backgrounds: The art for each page, in page order; each is stretched to the
+            page size. Ones past the last page are not used.
+        output_dir: Directory to write the ``page-N.jpg`` files into (created if
+            absent; its earlier page files are removed first).
+        what: The document's name, to open a refusal with: "The how-to".
+
+    Returns:
+        The written paths, in page order.
+
+    Raises:
+        HowToPagesError: If there are more pages than backgrounds, or a background a
+            page needs is not there. Nothing is written or removed.
+
+    """
     if len(pages) > len(backgrounds):
         msg = (
-            f"The how-to takes {len(pages)} pages and there are {len(backgrounds)}"
-            " backgrounds: list another in scripts/how_to_backgrounds.py."
+            f"{what} takes {len(pages)} pages and there are {len(backgrounds)}"
+            " backgrounds: list another in scripts/page_backgrounds.py."
         )
         raise HowToPagesError(msg)
     used = backgrounds[: len(pages)]
@@ -244,7 +282,9 @@ def main(
         raise typer.Exit(1)
 
     try:
-        written = build_pages(md, css, background or how_to_background_paths(), output_dir)
+        written = build_pages(
+            md, css, background or background_paths(HOW_TO_BACKGROUNDS), output_dir
+        )
     except HowToPagesError as error:
         typer.echo(str(error), err=True)
         raise typer.Exit(1) from error

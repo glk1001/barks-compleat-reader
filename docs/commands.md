@@ -72,6 +72,18 @@ back; `--include` names top-level folders, `--exclude` takes globs such as `AI/*
 uv run scripts/antialias_panels.py --root DIR --backup-dir DIR
 ```
 
+**Generate the censorship fixes' pages** (the two tables of
+`src/barks-fantagraphics/data/censorship-fixes.csv`, laid over the backgrounds listed in
+`scripts/page_backgrounds.py`, or over `--background FILE`, once per page; styling in
+`scripts/censorship-style.css`; with no `--output-dir` the pages go to `docs/censorship-pages`,
+gitignored, to look at; name the Reader's `Various/documents/censorship-fixes` to replace the
+pages the app shows, then record the set, below; it lays the document out once per page, so
+it takes about half a minute):
+```bash
+uv run scripts/generate_censorship_pages.py
+uv run scripts/generate_censorship_pages.py --output-dir DIR
+```
+
 **Generate an appendix article's pages** (from its markdown and pictures in `docs/articles`
 and its stylesheet in `scripts`; the pages are named as the article's ini file in
 `data/story-titles` lists them, and a text of more or fewer pages is refused; the articles
@@ -84,13 +96,13 @@ uv run scripts/generate_article_pages.py rich-tommaso --install
 ```
 
 **Check the generated files are current** (the how-to's pages, the introduction's page,
-the app's icons, the Statistics screen's word table and clouds and each generated article's
-pages, each held to the hashes of its sources
+the censorship fixes' pages, the app's icons, the Statistics screen's word table and clouds
+and each generated article's pages, each held to the hashes of its sources
 and of its files in `scripts/generated-files.json`; `validate` runs the same check;
 `--list`; after regenerating a set, `--record NAME` or `--record all`, then commit the record;
-the how-to's backgrounds and the articles' pages are in the Fantagraphics fixes directories,
-so a machine without them leaves those out of the check and cannot record the how-to or
-an article):
+the backgrounds of the how-to and of the censorship fixes, and the articles' pages, are in
+the Fantagraphics fixes directories, so a machine without them leaves those out of the check
+and cannot record those sets):
 ```bash
 uv run scripts/generated_files.py
 uv run scripts/generated_files.py --record how-to

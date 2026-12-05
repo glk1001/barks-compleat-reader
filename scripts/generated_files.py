@@ -3,6 +3,7 @@
 
 Some of the Reader's files are made from sources that live elsewhere: the how-to
 pages from ``docs/how-to-use.md``, the introduction page from its markdown and art,
+the censorship fixes' pages from ``censorship-fixes.csv``,
 the Statistics screen's word table and word clouds from the search index, the app's
 icons from the SVGs in ``assets/reader-icon-sources``, an appendix article's pages
 from its markdown in ``docs/articles``. Edit a
@@ -28,10 +29,10 @@ A document's sources are its markdown, its stylesheet, every image the markdown
 shows and every file the stylesheet loads, found by reading them: a picture added
 to the text is a source from then on. The search index is one source, hashed whole.
 
-The how-to's backgrounds (``how_to_backgrounds.py``) are sources too, and are in the
-Fantagraphics fixes directories, not the repo. A machine with no such directory
-cannot say whether they have changed, so there they are left out of the comparison,
-and such a machine cannot record the how-to.
+The backgrounds of the how-to and of the censorship fixes (``page_backgrounds.py``)
+are sources too, and are in the Fantagraphics fixes directories, not the repo. A
+machine with no such directory cannot say whether they have changed, so there they
+are left out of the comparison, and such a machine cannot record either document.
 
 An article's pages (``article_pages.py``) are not in Reader Files either: they are
 written into its volume's directory of fixes, where the comic build reads them. On a
@@ -57,9 +58,16 @@ from article_pages import (
     article_page_names,
     article_pages_dir,
 )
+from barks_fantagraphics.censorship_fixes import CENSORSHIP_FIXES_CSV
 from barks_reader.core.statistics_series import MOST_FREQUENT_FILE, WORDCLOUD_GLOB
 from dotenv import load_dotenv
-from how_to_backgrounds import fixes_root_dir, how_to_backgrounds_by_name
+from page_backgrounds import (
+    CENSORSHIP_BACKGROUNDS,
+    HOW_TO_BACKGROUNDS,
+    Backgrounds,
+    backgrounds_by_name,
+    fixes_root_dir,
+)
 from render_reader_icons import installed_paths, source_paths
 
 if TYPE_CHECKING:
@@ -73,9 +81,13 @@ HOW_TO_CSS = REPO_ROOT / "scripts" / "how-to-style.css"
 INTRO_MD = REPO_ROOT / "docs" / "intro-to-barks-reader.md"
 INTRO_CSS = REPO_ROOT / "scripts" / "intro-style.css"
 INTRO_BACKGROUND = REPO_ROOT / "docs" / "intro-to-barks-reader-bgnd.png"
+CENSORSHIP_CSS = REPO_ROOT / "scripts" / "censorship-style.css"
+# The document's words and the shape of its tables are in the code that writes them.
+CENSORSHIP_TABLE = REPO_ROOT / "scripts" / "censorship_table.py"
 
 HOW_TO = "how-to"
 INTRODUCTION = "introduction"
+CENSORSHIP_FIXES = "censorship-fixes"
 WORD_STATISTICS = "word-statistics"
 ICONS = "icons"
 INDEX_SOURCE = "the search index"
@@ -100,6 +112,7 @@ class _Paths(Protocol):
 
     def get_how_to_doc_dir(self) -> Path: ...
     def get_intro_doc_dir(self) -> Path: ...
+    def get_censorship_fixes_doc_dir(self) -> Path: ...
     def get_statistics_dir(self) -> Path: ...
     def get_barks_reader_indexes_dir(self) -> Path: ...
     def get_reader_icon_files_dir(self) -> Path: ...
@@ -111,6 +124,7 @@ class ReaderDirs:
 
     how_to: Path
     intro: Path
+    censorship: Path
     statistics: Path
     indexes: Path
     reader_files: Path
@@ -190,11 +204,30 @@ def document_sources(md: Path, css: Path, *extras: Path) -> Hashes:
         hash ``missing``, so losing one counts as a change.
 
     """
-    files = [md, css, *extras]
+    files = [md]
     if md.is_file():
         files += _referenced(md.read_text(encoding="utf-8"), _MD_IMAGE, md.parent)
+    return _hashes(files) | stylesheet_sources(css, *extras)
+
+
+def stylesheet_sources(css: Path, *extras: Path) -> Hashes:
+    """Hash a stylesheet, the files it loads (its fonts) and any other files named.
+
+    Args:
+        css: The stylesheet.
+        extras: Other files the generator reads.
+
+    Returns:
+        Each source's name and hash; ``missing`` for one that is not there.
+
+    """
+    files = [css, *extras]
     if css.is_file():
         files += _referenced(css.read_text(encoding="utf-8"), _CSS_URL, css.parent)
+    return _hashes(files)
+
+
+def _hashes(files: list[Path]) -> Hashes:
     return {_name(path): file_hash(path) if path.is_file() else MISSING for path in files}
 
 
@@ -217,9 +250,17 @@ def background_sources(backgrounds: dict[str, Path], fixes_root: Path) -> Hashes
     }
 
 
+def _listed_backgrounds(listed: Backgrounds) -> Hashes:
+    return background_sources(backgrounds_by_name(listed), fixes_root_dir())
+
+
 def _how_to_sources(_dirs: ReaderDirs) -> Hashes:
-    backgrounds = background_sources(how_to_backgrounds_by_name(), fixes_root_dir())
-    return document_sources(HOW_TO_MD, HOW_TO_CSS) | backgrounds
+    return document_sources(HOW_TO_MD, HOW_TO_CSS) | _listed_backgrounds(HOW_TO_BACKGROUNDS)
+
+
+def _censorship_sources(_dirs: ReaderDirs) -> Hashes:
+    sources = stylesheet_sources(CENSORSHIP_CSS, CENSORSHIP_FIXES_CSV, CENSORSHIP_TABLE)
+    return sources | _listed_backgrounds(CENSORSHIP_BACKGROUNDS)
 
 
 def _pages(folder: Path) -> list[Path]:
@@ -275,6 +316,12 @@ GENERATED_SETS: tuple[GeneratedSet, ...] = (
         lambda _dirs: document_sources(INTRO_MD, INTRO_CSS, INTRO_BACKGROUND),
         lambda dirs: _pages(dirs.intro),
         "scripts/generate_intro_page.py --output-dir <the introduction's folder>",
+    ),
+    GeneratedSet(
+        CENSORSHIP_FIXES,
+        _censorship_sources,
+        lambda dirs: _pages(dirs.censorship),
+        "scripts/generate_censorship_pages.py --output-dir <the censorship fixes' folder>",
     ),
     GeneratedSet(
         WORD_STATISTICS,
@@ -434,6 +481,7 @@ def dirs_from(sys_paths: _Paths) -> ReaderDirs:
     return ReaderDirs(
         how_to=sys_paths.get_how_to_doc_dir(),
         intro=sys_paths.get_intro_doc_dir(),
+        censorship=sys_paths.get_censorship_fixes_doc_dir(),
         statistics=sys_paths.get_statistics_dir(),
         indexes=sys_paths.get_barks_reader_indexes_dir(),
         # The icons' folder is directly in Reader Files, which has no getter of its own.

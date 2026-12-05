@@ -1,7 +1,7 @@
 /* Theme for the how-to's text pages (scripts/generate_how_to_pages.py).
  *
  * Pages render on a TRANSPARENT background and the script lays each over its
- * Barks background art (scripts/how_to_backgrounds.py), blending in linear light.
+ * Barks background art (scripts/page_backgrounds.py), blending in linear light.
  * Every visual choice lives here — edit freely; no Python changes needed. The boxes
  * carry their own, nearly opaque, fill, so they read over any background.
  *

@@ -232,6 +232,7 @@ class TestMain:
         dirs = generated_files.ReaderDirs(
             how_to=tmp_path,
             intro=tmp_path,
+            censorship=tmp_path,
             statistics=tmp_path,
             indexes=tmp_path,
             reader_files=tmp_path / "Reader Files",
