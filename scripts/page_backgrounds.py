@@ -1,25 +1,28 @@
 """The art behind each page of the how-to and of the censorship fixes, and where it is.
 
-The backgrounds are not in the repo: each is a page of extra art already in a
-volume's directory of fixes (``Fantagraphics-fixes-and-additions``), named here by
-its volume and file. ``generate_how_to_pages.py`` and ``generate_censorship_pages.py``
-lay their pages over them and ``generated_files.py`` records their hashes, so the
-pages are reported stale when one changes. Kept apart from the generators so that
-the record's check need not import WeasyPrint, which only a Linux machine is sure to
-have.
+The how-to's backgrounds are not in the repo: each is a page of extra art already in
+a volume's directory of fixes (``Fantagraphics-fixes-and-additions``), named here by
+its volume and file. To use other art, or to give a longer how-to another page, edit
+the list.
 
-To use other art, or to give a longer document another page, edit its list.
+The censorship fixes' backgrounds are made by hand in an image editor, of the panels
+the fixes are to, and belong to no volume: they are in the repo, in
+``docs/censorship-backgrounds``, as ``page-1.jpg``, ``page-2.jpg``, ... To give a
+longer document another page, add the next file.
+
+``generate_how_to_pages.py`` and ``generate_censorship_pages.py`` lay their pages over
+them and ``generated_files.py`` records their hashes, so the pages are reported stale
+when one changes. Kept apart from the generators so that the record's check need not
+import WeasyPrint, which only a Linux machine is sure to have.
 """
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import re
+from pathlib import Path
 
 from barks_fantagraphics.comics_consts import BARKS_ROOT_DIR
 from barks_fantagraphics.comics_database import ComicsDatabase
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 # A list has one background per page, in page order: the Fantagraphics volume and the
 # file in its fixes' images directory. Each is stretched to the stylesheet's page size.
@@ -35,8 +38,31 @@ HOW_TO_BACKGROUNDS: Backgrounds = (
     (7, "247.jpg"),
 )
 
-# The censorship fixes' pages: none listed yet, so the generator needs --background.
-CENSORSHIP_BACKGROUNDS: Backgrounds = ()
+CENSORSHIP_BACKGROUNDS_DIR = Path(__file__).resolve().parent.parent / "docs/censorship-backgrounds"
+
+_NUMBERED = re.compile(r"page-(\d+)\.jpg")
+
+
+def numbered_backgrounds(directory: Path) -> list[Path]:
+    """Return a directory's backgrounds in page order: ``page-1.jpg``, ``page-2.jpg``, ...
+
+    The list runs to the highest number there, so a number left out is named all the
+    same: the generator says that file is not found, and the record that it is missing.
+
+    Args:
+        directory: Where the backgrounds are (`CENSORSHIP_BACKGROUNDS_DIR`).
+
+    Returns:
+        A path for each page from the first to the highest numbered; none if the
+        directory holds no such file, or is not there.
+
+    """
+    numbers = [
+        int(match[1])
+        for path in directory.glob("page-*.jpg")
+        if (match := _NUMBERED.fullmatch(path.name))
+    ]
+    return [directory / f"page-{number}.jpg" for number in range(1, max(numbers, default=0) + 1)]
 
 
 def fixes_root_dir() -> Path:

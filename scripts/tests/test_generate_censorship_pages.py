@@ -105,7 +105,8 @@ class TestBuildPages:
             assert blue > 240  # noqa: PLR2004
 
     def test_more_pages_than_backgrounds_is_refused(self, tmp_path: Path) -> None:
-        with pytest.raises(generator.HowToPagesError, match="takes 2 pages and there are 1"):
+        refusal = "takes 2 pages and there are 1 backgrounds: add the next page-N.jpg to docs/"
+        with pytest.raises(generator.HowToPagesError, match=refusal):
             generator.build_pages(
                 _csv(tmp_path, rows=2, errors=2),
                 _css(tmp_path),
@@ -129,17 +130,18 @@ class TestCommand:
             "  page-1.jpg",
         ]
 
-    def test_with_no_background_named_the_listed_ones_are_used(self, tmp_path: Path) -> None:
+    def test_with_no_background_named_the_repo_s_are_used(self, tmp_path: Path) -> None:
         csv_path, css_path = _csv(tmp_path, rows=2), _css(tmp_path)
-        listed = [_background(tmp_path)]
+        in_repo = [_background(tmp_path)]
 
         with (
-            patch.object(generator, "background_paths", return_value=listed),
+            patch.object(generator, "numbered_backgrounds", return_value=in_repo) as numbered,
             patch.object(generator, "build_pages", return_value=[]) as build,
         ):
             generator.main(csv_path, css_path, tmp_path / "out")
 
-        build.assert_called_once_with(csv_path, css_path, listed, tmp_path / "out")
+        numbered.assert_called_once_with(generator.CENSORSHIP_BACKGROUNDS_DIR)
+        build.assert_called_once_with(csv_path, css_path, in_repo, tmp_path / "out")
 
     def test_a_missing_stylesheet_is_named_and_exits_1(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]

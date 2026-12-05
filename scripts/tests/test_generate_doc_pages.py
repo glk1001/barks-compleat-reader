@@ -104,7 +104,8 @@ class TestHowToCommand:
             how_to.main(md_path, css_path, tmp_path / "out", [_background(tmp_path)])
 
         assert refused.value.exit_code == 1
-        assert "takes 2 pages and there are 1 backgrounds" in capsys.readouterr().err
+        refusal = "takes 2 pages and there are 1 backgrounds: list another in scripts/"
+        assert refusal in capsys.readouterr().err
 
 
 class TestHowToPages:

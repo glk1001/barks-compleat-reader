@@ -73,8 +73,9 @@ uv run scripts/antialias_panels.py --root DIR --backup-dir DIR
 ```
 
 **Generate the censorship fixes' pages** (the two tables of
-`src/barks-fantagraphics/data/censorship-fixes.csv`, laid over the backgrounds listed in
-`scripts/page_backgrounds.py`, or over `--background FILE`, once per page; styling in
+`src/barks-fantagraphics/data/censorship-fixes.csv`, laid over the hand-made backgrounds in
+`docs/censorship-backgrounds`, `page-1.jpg` onwards, one per page, or over `--background FILE`,
+once per page; a longer document needs the next file added; styling in
 `scripts/censorship-style.css`; with no `--output-dir` the pages go to `docs/censorship-pages`,
 gitignored, to look at; name the Reader's `Various/documents/censorship-fixes` to replace the
 pages the app shows, then record the set, below; it lays the document out once per page, so
@@ -100,9 +101,9 @@ the censorship fixes' pages, the app's icons, the Statistics screen's word table
 and each generated article's pages, each held to the hashes of its sources
 and of its files in `scripts/generated-files.json`; `validate` runs the same check;
 `--list`; after regenerating a set, `--record NAME` or `--record all`, then commit the record;
-the backgrounds of the how-to and of the censorship fixes, and the articles' pages, are in
-the Fantagraphics fixes directories, so a machine without them leaves those out of the check
-and cannot record those sets):
+the backgrounds of the how-to, and the articles' pages, are in the Fantagraphics fixes
+directories, so a machine without them leaves those out of the check and cannot record
+those sets):
 ```bash
 uv run scripts/generated_files.py
 uv run scripts/generated_files.py --record how-to

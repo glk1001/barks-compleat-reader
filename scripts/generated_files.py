@@ -30,9 +30,10 @@ shows and every file the stylesheet loads, found by reading them: a picture adde
 to the text is a source from then on. The search index is one source, hashed whole.
 
 The backgrounds of the how-to and of the censorship fixes (``page_backgrounds.py``)
-are sources too, and are in the Fantagraphics fixes directories, not the repo. A
-machine with no such directory cannot say whether they have changed, so there they
-are left out of the comparison, and such a machine cannot record either document.
+are sources too. The censorship fixes' are in the repo. The how-to's are in the
+Fantagraphics fixes directories: a machine with no such directory cannot say whether
+they have changed, so there they are left out of the comparison, and such a machine
+cannot record the how-to.
 
 An article's pages (``article_pages.py``) are not in Reader Files either: they are
 written into its volume's directory of fixes, where the comic build reads them. On a
@@ -62,11 +63,12 @@ from barks_fantagraphics.censorship_fixes import CENSORSHIP_FIXES_CSV
 from barks_reader.core.statistics_series import MOST_FREQUENT_FILE, WORDCLOUD_GLOB
 from dotenv import load_dotenv
 from page_backgrounds import (
-    CENSORSHIP_BACKGROUNDS,
+    CENSORSHIP_BACKGROUNDS_DIR,
     HOW_TO_BACKGROUNDS,
     Backgrounds,
     backgrounds_by_name,
     fixes_root_dir,
+    numbered_backgrounds,
 )
 from render_reader_icons import installed_paths, source_paths
 
@@ -259,8 +261,12 @@ def _how_to_sources(_dirs: ReaderDirs) -> Hashes:
 
 
 def _censorship_sources(_dirs: ReaderDirs) -> Hashes:
-    sources = stylesheet_sources(CENSORSHIP_CSS, CENSORSHIP_FIXES_CSV, CENSORSHIP_TABLE)
-    return sources | _listed_backgrounds(CENSORSHIP_BACKGROUNDS)
+    return stylesheet_sources(
+        CENSORSHIP_CSS,
+        CENSORSHIP_FIXES_CSV,
+        CENSORSHIP_TABLE,
+        *numbered_backgrounds(CENSORSHIP_BACKGROUNDS_DIR),
+    )
 
 
 def _pages(folder: Path) -> list[Path]:

@@ -1,4 +1,32 @@
 {
+  "censorship-fixes": {
+    "outputs": {
+      "page-1.jpg": "bab2ea2503b4cdc3f3cf2033e4e06de795946f98c8ff8cf19a318370d37d0049",
+      "page-2.jpg": "cb9a709f5d609903d26c037e640ccf72080ac3fab0ba870e69c81410d731b9d7",
+      "page-3.jpg": "bd6e6f1ba0466b80845fde64b2e8343e4bbfdf747ca77f3ebb66a66165dd01b0",
+      "page-4.jpg": "4ae308b7b3b8d39c4dd3c262e193fa07af80c54d2edde36a7fc76147922702f6",
+      "page-5.jpg": "885dc3dd68b8ee0b7d9a6ae4479dcb39b28ceacefbfc3547cb49cd81d2aa7684",
+      "page-6.jpg": "e573514a37ae3899867eab166f2526172c860bc50e0d01147363bf901fe361d7",
+      "page-7.jpg": "90d6cc36d44e754a6e90415adc565b033c41570091d612b7b25104533325d3a3"
+    },
+    "sources": {
+      "docs/censorship-backgrounds/page-1.jpg": "1290ffdd949c9e1ae1fe8b55908a6958d1a1cc3cae5e34886f691fe4ccdfcd65",
+      "docs/censorship-backgrounds/page-2.jpg": "64f81fdef84a6665cc82f3b03e432fa72299d136100f212dc2f620db1cadad2c",
+      "docs/censorship-backgrounds/page-3.jpg": "24db740f80613e9724b3383a616e1b06fd05d8c73b85a91cc9e9497d1d5b06b5",
+      "docs/censorship-backgrounds/page-4.jpg": "153fdd3ffbf863512139d9d23b1c83163fda436d6d28af4da48dec0ec7d85594",
+      "docs/censorship-backgrounds/page-5.jpg": "77398a964d980faeafec3ee2e302436b98fbefe04a2c505f22105672cd6e745f",
+      "docs/censorship-backgrounds/page-6.jpg": "2d626c59277b1c00728ee8eafaa113f2031393bc1e2509d885412743ef8a42ef",
+      "docs/censorship-backgrounds/page-7.jpg": "da2071c65ddbcc060e29ce9f19d58d5848ecd745eba4f1591b61229d42b7cb00",
+      "scripts/censorship-style.css": "c22c31bb20be6a426cafe54791a52f2483e1592179c6d28179f5edfafd939bca",
+      "scripts/censorship_table.py": "153d9a60115e2ddc6117237b10675d3b644c1326ef395ba0093f2152ff2c59cf",
+      "src/barks-fantagraphics/data/censorship-fixes.csv": "6b4b19fff8574a90a4589d335e8d58955221fb5bba8f5de8d72f5f8c59975b09",
+      "src/barks-fantagraphics/data/fonts/Carl Barks Script.ttf": "d77c56b44f8965d45aeff07717ab8d2d9218e25a602aba6c591ac23f9f24f930",
+      "src/barks-fantagraphics/data/fonts/SourceSerif4SmText-Bold.ttf": "072c77a0dbffbcb7e99dda31de16e096bd99d1345fd6037d3e153ea315547c25",
+      "src/barks-fantagraphics/data/fonts/SourceSerif4SmText-BoldIt.ttf": "0a0828eb760127b4ff1e6d01852465fdce05ceff99a1a5f5b01f4f1ef1633f0d",
+      "src/barks-fantagraphics/data/fonts/SourceSerif4SmText-It.ttf": "74963111a9dc458611e6eaa62a6bff8811855f67e015f91b728fb52567020c5e",
+      "src/barks-fantagraphics/data/fonts/SourceSerif4SmText-Regular.ttf": "54379656e8fa22bfbb7a783f8fe4269c9ae4eb966c1c3fcb17ee3b50cba95813"
+    }
+  },
   "how-to": {
     "outputs": {
       "page-1.jpg": "9c9154af81fd7127b6dea09f4af63f9e4cebd88b4d4e626b09f7a678eb7bf560",

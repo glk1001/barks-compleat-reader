@@ -19,10 +19,11 @@ written in full, and which rows those are is known only once the pages are laid 
 So the layout is done again for each page in turn, until every page starts with a row
 written in full.
 
-The backgrounds are extra art in the Fantagraphics volumes' fixes directories, listed
-in page order in ``scripts/page_backgrounds.py`` and stretched to the page size. More
-pages than there are backgrounds is an error: list another. ``--background``, once
-per page, uses other files instead.
+The backgrounds are made by hand, of the panels the fixes are to, and are in the
+repo: ``docs/censorship-backgrounds/page-1.jpg``, ``page-2.jpg``, ..., each stretched
+to the page size (``scripts/page_backgrounds.py``). More pages than there are
+backgrounds is an error: add the next file. ``--background``, once per page, uses
+other files instead.
 
 The default output directory is ``docs/censorship-pages`` (gitignored); name the
 Reader's ``Various/documents/censorship-fixes`` directory to replace the pages the app
@@ -48,7 +49,7 @@ from barks_fantagraphics.censorship_fixes import (
 )
 from censorship_table import ROW_ID_PREFIX, Section, document_html, table_sections
 from generate_how_to_pages import HowToPagesError, pdf_page_images, write_pages_over
-from page_backgrounds import CENSORSHIP_BACKGROUNDS, background_paths
+from page_backgrounds import CENSORSHIP_BACKGROUNDS_DIR, numbered_backgrounds
 from weasyprint import CSS, HTML
 from weasyprint.text.fonts import FontConfiguration
 
@@ -156,7 +157,13 @@ def build_pages(
     """
     sections = table_sections(read_censorship_fixes(csv_path))
     pages = render_page_images(sections, css_path)
-    return write_pages_over(pages, backgrounds, output_dir, "The censorship fixes' document")
+    return write_pages_over(
+        pages,
+        backgrounds,
+        output_dir,
+        "The censorship fixes' document",
+        "add the next page-N.jpg to docs/censorship-backgrounds",
+    )
 
 
 app = typer.Typer(add_completion=False)
@@ -174,7 +181,7 @@ def main(
     ] = DEFAULT_OUTPUT_DIR,
     background: Annotated[
         list[Path] | None,
-        typer.Option(help="The art for a page, once per page in order, in place of the listed."),
+        typer.Option(help="The art for a page, once per page in order, in place of the repo's."),
     ] = None,
 ) -> None:
     """Generate the censorship fixes' pages: the tables over each page's background."""
@@ -184,7 +191,7 @@ def main(
 
     try:
         written = build_pages(
-            csv, css, background or background_paths(CENSORSHIP_BACKGROUNDS), output_dir
+            csv, css, background or numbered_backgrounds(CENSORSHIP_BACKGROUNDS_DIR), output_dir
         )
     except (CensorshipFixesError, HowToPagesError) as error:
         typer.echo(str(error), err=True)

@@ -199,12 +199,16 @@ def build_pages(
 
     """
     return write_pages_over(
-        render_page_images(md_path, css_path), backgrounds, output_dir, "The how-to"
+        render_page_images(md_path, css_path),
+        backgrounds,
+        output_dir,
+        "The how-to",
+        "list another in scripts/page_backgrounds.py",
     )
 
 
 def write_pages_over(
-    pages: list[Image.Image], backgrounds: list[Path], output_dir: Path, what: str
+    pages: list[Image.Image], backgrounds: list[Path], output_dir: Path, what: str, another: str
 ) -> list[Path]:
     """Lay each page's text over its background and write the finished JPEGs.
 
@@ -215,6 +219,7 @@ def write_pages_over(
         output_dir: Directory to write the ``page-N.jpg`` files into (created if
             absent; its earlier page files are removed first).
         what: The document's name, to open a refusal with: "The how-to".
+        another: How the document is given another background, to close one with.
 
     Returns:
         The written paths, in page order.
@@ -227,7 +232,7 @@ def write_pages_over(
     if len(pages) > len(backgrounds):
         msg = (
             f"{what} takes {len(pages)} pages and there are {len(backgrounds)}"
-            " backgrounds: list another in scripts/page_backgrounds.py."
+            f" backgrounds: {another}."
         )
         raise HowToPagesError(msg)
     used = backgrounds[: len(pages)]

@@ -153,6 +153,16 @@ class TestBackgroundSources:
         assert len(backgrounds) == 1
         assert backgrounds[0].startswith("Fantagraphics-fixes-and-additions/Carl Barks Vol. 7 ")
 
+    def test_the_censorship_fixes_are_in_the_repo_and_hashed_on_every_machine(self) -> None:
+        by_name = {generated.name: generated for generated in GENERATED_SETS}
+
+        found = by_name[generated_files.CENSORSHIP_FIXES].sources(_dirs(generated_files.REPO_ROOT))
+
+        assert "scripts/censorship-style.css" in found
+        assert "docs/censorship-backgrounds/page-1.jpg" in found
+        assert generated_files.MISSING not in found.values()
+        assert generated_files.UNCHECKED not in found.values()
+
 
 class TestFolderHash:
     def test_a_changed_added_or_renamed_file_changes_it(self, tmp_path: Path) -> None:
