@@ -877,6 +877,61 @@ class TestKivyWindowBackend:
         on_first.assert_called_once()
         on_done.assert_called_once()
 
+    def test_the_wait_for_a_restore_starts_in_the_next_frame(
+        self,
+        fake_window: MagicMock,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        # Kivy leaves fullscreen in its next frame, and on macOS runs the clock from
+        # inside it: a wait already counting then can run out, and restore, in the exit.
+        monkeypatch.setattr(window_utils_module, "Window", fake_window)
+        clock = FakeClock()
+        monkeypatch.setattr(window_utils_module, "Clock", clock)
+        on_done = MagicMock()
+
+        KivyWindowBackend().schedule_restore(
+            WindowState(size=(1024, 768), pos=(50, 50)), MagicMock(), on_done
+        )
+
+        assert [timeout for _, timeout in clock.calls] == [0]
+        clock.run_next()  # the next frame: only now does the wait begin
+        assert [timeout for _, timeout in clock.calls] == [
+            0,
+            window_utils_module._RESTORE_GEOMETRY_TIMEOUT,
+        ]
+        assert fake_window.size == (1200, 1800)
+        on_done.assert_not_called()
+
+        clock.run_next()
+
+        assert fake_window.size == (1024, 768)
+        on_done.assert_called_once()
+
+    @pytest.mark.parametrize("frames_before_cancel", [0, 1])
+    def test_a_restore_is_cancelled_before_its_wait_and_during_it(
+        self,
+        fake_window: MagicMock,
+        monkeypatch: pytest.MonkeyPatch,
+        frames_before_cancel: int,
+    ) -> None:
+        monkeypatch.setattr(window_utils_module, "Window", fake_window)
+        clock = FakeClock()
+        monkeypatch.setattr(window_utils_module, "Clock", clock)
+        on_first = MagicMock()
+        on_done = MagicMock()
+        cancel = KivyWindowBackend().schedule_restore(
+            WindowState(size=(1024, 768), pos=(50, 50)), on_first, on_done
+        )
+        for _ in range(frames_before_cancel):
+            clock.run_next()
+
+        cancel()
+        clock.drain()
+
+        assert fake_window.size == (1200, 1800)
+        on_first.assert_not_called()
+        on_done.assert_not_called()
+
 
 class TestWindowModeController:
     """The per-screen toggle scaffolding over a (mocked) shared WindowManager."""

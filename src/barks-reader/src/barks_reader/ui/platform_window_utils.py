@@ -14,6 +14,7 @@ from barks_reader.core.window_state import WindowState, screen_mode
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from kivy.clock import ClockEvent
     from kivy.uix.widget import Widget
 
     from barks_reader.core.window_state import WindowModeCallbacks
@@ -206,6 +207,15 @@ class KivyWindowBackend:
     ) -> Callable[[], None]:
         """Restore the saved size and position once the window system has settled.
 
+        The wait for it starts in the next frame, not now. ``Window.fullscreen = False``
+        only asks Kivy to leave fullscreen: Kivy does it in its next frame, and on macOS
+        stays inside that frame until the exit is over, running the clock from there. A
+        wait started now has run out by then when that frame comes 45ms or more after
+        this one, and the restore then happens inside the exit: the window is left
+        windowed at the size of the screen for up to a second, and the screen is told
+        it is windowed, and its geometry logged, while it is (the macOS overnight runs
+        of 2026-11-29 and 2026-12-06).
+
         Args:
             state: The size and position to restore.
             on_first_resize: Called once the window has its size.
@@ -222,7 +232,17 @@ class KivyWindowBackend:
             on_first_resize()
             on_done()
 
-        return Clock.schedule_once(restore, _RESTORE_GEOMETRY_TIMEOUT).cancel
+        def start_wait(*_args: object) -> None:
+            events.append(Clock.schedule_once(restore, _RESTORE_GEOMETRY_TIMEOUT))
+
+        events: list[ClockEvent] = []
+        events.append(Clock.schedule_once(start_wait, 0))
+
+        def cancel() -> None:
+            for event in events:
+                event.cancel()
+
+        return cancel
 
 
 def set_titlebar_drag_region(drag_region: Widget) -> None:
