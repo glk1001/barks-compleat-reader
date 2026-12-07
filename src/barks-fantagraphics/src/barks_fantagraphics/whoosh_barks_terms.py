@@ -1830,6 +1830,9 @@ BARKSIAN_EXTRA_TERMS: frozenset[str] = _BARKSIAN_FULL_NAMES.union(
 TERMS_TO_REMOVE: frozenset[str] = frozenset(
     {
         "_",
+        # "F(x) - dx = \u0394y + 2z!" in "Spare That Hair": a formula's piece, and a Greek
+        # letter has no place under the word list's A to Z. Still found by a search.
+        "\u03b4y",
     }
 )
 
