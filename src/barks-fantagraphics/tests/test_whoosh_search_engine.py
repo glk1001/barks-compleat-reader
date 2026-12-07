@@ -19,6 +19,7 @@ from barks_fantagraphics.speech_markup import strip_markup
 from barks_fantagraphics.testing.whoosh_index import bubble_doc, build_test_index
 from barks_fantagraphics.whoosh_search_engine import (
     ENTITY_TYPES,
+    NoPlaceInWordListError,
     SearchEngine,
     SearchEngineCreator,
     StaleEntitiesError,
@@ -28,6 +29,7 @@ from barks_fantagraphics.whoosh_search_engine import (
     _normalize_entity_names,
     build_index_schema,
     entity_names_absent_from_text,
+    terms_with_no_place,
 )
 from spec_mocks import mock_comics_database
 
@@ -928,6 +930,112 @@ class TestStaleEntitySidecar:
         message = whoosh_search_engine_module._stale_entities_message
         assert message(stale(5)).endswith('group 4 person "N4".')
         assert message(stale(6)).endswith('group 4 person "N4" (and 1 more).')
+
+
+# ---------------------------------------------------------------------------
+# A word the word list has no place for, and a sidecar that cannot be made
+# ---------------------------------------------------------------------------
+
+# A formula in a bubble: its "\u0394y" is indexed as a word starting with a Greek letter.
+_FORMULA_PAGES = {
+    **PAGES,
+    Titles.SPARE_THAT_HAIR: [
+        _page(OcrTypes.EASYOCR, "071", {"12": _speech("F(x) - dx = \u0394z + \u03a9a!")})
+    ],
+}
+
+
+class TestTermsWithNoPlace:
+    def test_a_word_starting_with_a_letter_a_digit_or_an_apostrophe_has_a_place(self) -> None:
+        assert terms_with_no_place(["eggs", "Zanzibar", "49ers", "\u00b2n", "'tis"]) == []
+
+    def test_any_other_start_has_none_and_they_come_sorted(self) -> None:
+        assert terms_with_no_place(["\u03c9", "eggs", "\u03b4y", "-er-", "_"]) == [
+            "-er-",
+            "_",
+            "\u03b4y",
+            "\u03c9",
+        ]
+
+    def test_the_message_names_the_words_and_what_to_do(self) -> None:
+        message = whoosh_search_engine_module._no_place_message
+        assert message(["\u03b4y", "\u03c9"]) == (
+            "2 words of the text have no place in the word list, which is browsed under"
+            " A to Z, the digits and the apostrophe. Add each to TERMS_TO_REMOVE"
+            " (whoosh_barks_terms.py) to leave it out of the list, then build again."
+            ' Words: "\u03b4y", "\u03c9".'
+        )
+        six = [f"\u03b4{i}" for i in range(6)]
+        assert message(six[:5]).endswith('"\u03b44".')
+        assert message(six).endswith('"\u03b44" (and 1 more).')
+
+
+class TestABuildThatCannotMakeItsLists:
+    _build = staticmethod(TestSearchEngineCreator._build)
+
+    def test_a_word_with_no_place_in_the_word_list_fails_the_build(self, tmp_path: Path) -> None:
+        with pytest.raises(NoPlaceInWordListError) as excinfo:
+            self._build(tmp_path, _FORMULA_PAGES)
+        assert str(excinfo.value).startswith("2 words of the text have no place")
+        assert str(excinfo.value).endswith('Words: "\u03b4z", "\u03c9a".')
+        assert SearchEngine(tmp_path / "index").get_all_titles() == set()
+
+    def test_a_word_in_the_terms_to_remove_is_no_reason_to_fail(self, tmp_path: Path) -> None:
+        """Left out of the list, it is still in the index to be found."""
+        removed = frozenset({"\u03b4z", "\u03c9a"})
+        with patch.object(whoosh_search_engine_module, "TERMS_TO_REMOVE", removed):
+            engine, _ = self._build(tmp_path, _FORMULA_PAGES)
+        engine = engine.get_search_engine()
+        assert set(engine.find_words("\u03b4z")) == {ENUM_TO_STR_TITLE[Titles.SPARE_THAT_HAIR]}
+        assert "\u03b4z" not in engine.get_cleaned_terms()
+
+    def test_it_leaves_the_live_index_and_sidecars_as_they_were(self, tmp_path: Path) -> None:
+        folder = tmp_path / "index"
+        self._build(tmp_path)
+        before = {path.name: path.read_bytes() for path in folder.iterdir()}
+
+        with pytest.raises(NoPlaceInWordListError):
+            self._build(tmp_path, _FORMULA_PAGES)
+
+        assert {path.name: path.read_bytes() for path in folder.iterdir()} == before
+        assert set(SearchEngine(folder).find_words("eggs")) == {_ANDES}
+
+    def test_a_sidecar_that_cannot_be_worked_out_leaves_every_sidecar_whole(
+        self, tmp_path: Path
+    ) -> None:
+        """After the commit: the index is the new one, and no list is empty or half new."""
+        folder = tmp_path / "index"
+        self._build(tmp_path)
+        sidecars = {p.name: p.read_bytes() for p in folder.iterdir() if p.suffix == ".json"}
+
+        failing = MagicMock(side_effect=ValueError("no such letter"))
+        with (
+            patch.object(whoosh_search_engine_module, "split_alpha_terms", failing),
+            pytest.raises(ValueError, match="no such letter"),
+        ):
+            self._build(tmp_path, {Titles.GOOD_DEEDS: PAGES[Titles.GOOD_DEEDS]})
+
+        after = {p.name: p.read_bytes() for p in folder.iterdir() if p.suffix == ".json"}
+        assert after == sidecars
+        assert SearchEngine(folder).get_all_titles() == {_GOOD_DEEDS}
+
+    def test_a_sidecar_that_cannot_be_written_keeps_the_old_one_and_no_working_file(
+        self, tmp_path: Path
+    ) -> None:
+        path = tmp_path / "speakers.json"
+        path.write_text('{"Donald": 5}')
+
+        with pytest.raises(TypeError):
+            whoosh_search_engine_module._write_json_whole(path, {"Donald": object()})
+
+        assert path.read_text() == '{"Donald": 5}'
+        assert [p.name for p in tmp_path.iterdir()] == ["speakers.json"]
+
+    def test_a_sidecar_is_written_as_the_readers_read_it(self, tmp_path: Path) -> None:
+        path = tmp_path / "volumes.json"
+        whoosh_search_engine_module._write_json_whole(path, [5, 6])
+        assert path.read_text() == json.dumps([5, 6], indent=4)
+        assert [p.name for p in tmp_path.iterdir()] == ["volumes.json"]
 
 
 # ---------------------------------------------------------------------------

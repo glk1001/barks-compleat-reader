@@ -1,9 +1,10 @@
 # cspell:ignore mergetype
 import heapq
 import json
+import os
 import re
 from collections import Counter, defaultdict
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 from typing import Any, cast
 
@@ -18,7 +19,7 @@ from whoosh.reading import IndexReader
 from whoosh.searching import Hit, Searcher
 from whoosh.writing import CLEAR, IndexWriter
 
-from .alpha_split import split_alpha_terms
+from .alpha_split import first_letter_key, split_alpha_terms
 from .comics_database import ComicsDatabase
 from .entity_types import EntityType
 from .search_ports import CorpusTextTotals
@@ -208,6 +209,61 @@ def _stale_entities_message(stale: list[tuple[str, str, str, EntityType, str]]) 
         " pages. Re-tag the volumes from the current groups, then build again."
         f" Stale: {examples}{more}."
     )
+
+
+class NoPlaceInWordListError(ValueError):
+    """An index build stopped: a word of the text has no place in the word list."""
+
+
+def terms_with_no_place(terms: Iterable[str]) -> list[str]:
+    """Return the terms the word list has no letter for, sorted.
+
+    The list is browsed under A to Z, the digits and the apostrophe
+    (``alpha_split.first_letter_key``), so a term starting with anything else, a
+    Greek letter in a formula say, cannot be put in it.
+
+    Args:
+        terms: The words as the list would show them.
+
+    Returns:
+        The terms that would stop the list being split, in order.
+
+    """
+    no_place = []
+    for term in terms:
+        try:
+            first_letter_key(term)
+        except ValueError:
+            no_place.append(term)
+    return sorted(no_place)
+
+
+def _no_place_message(terms: list[str]) -> str:
+    max_shown = 5
+    examples = ", ".join(f'"{term}"' for term in terms[:max_shown])
+    more = f" (and {len(terms) - max_shown} more)" if len(terms) > max_shown else ""
+    return (
+        f"{len(terms)} words of the text have no place in the word list, which is browsed"
+        " under A to Z, the digits and the apostrophe. Add each to TERMS_TO_REMOVE"
+        " (whoosh_barks_terms.py) to leave it out of the list, then build again."
+        f" Words: {examples}{more}."
+    )
+
+
+def _write_json_whole(path: Path, value: object) -> None:
+    """Write a sidecar beside itself and swap it in whole.
+
+    Opening the file itself for writing empties it first, so a value that cannot be
+    written, a full disk or a crash would leave the reader an empty or cut-short list.
+    """
+    temp_path = path.with_name(f".{path.name}.{os.getpid()}.saving")
+    try:
+        with temp_path.open("w") as f:
+            json.dump(value, f, indent=4)
+        temp_path.replace(path)
+    except BaseException:
+        temp_path.unlink(missing_ok=True)
+        raise
 
 
 def build_index_schema() -> Schema:
@@ -635,8 +691,10 @@ class SearchEngineCreator(SearchEngine):
     ) -> None:
         """Build the index for ``volumes``, then write every sidecar.
 
-        A build that fails before it commits (a stale entity, a missing page, a
-        crash) leaves the old index and every sidecar as they were.
+        A build that fails before it commits (a stale entity, a word the word list
+        has no place for, a missing page, a crash) leaves the old index and every
+        sidecar as they were. One that fails after, working the sidecars out, leaves
+        the new index beside the old sidecars, each of them whole.
 
         Args:
             volumes: The Fantagraphics volumes to index.
@@ -655,40 +713,54 @@ class SearchEngineCreator(SearchEngine):
             skip_missing_pages=skip_missing_pages,
         )
 
-        json_volumes_path = self._index.storage.folder / "volumes.json"
-        with json_volumes_path.open("w") as f:
-            json.dump(volumes, f, indent=4)
+        # Every sidecar is worked out before any is written, and each is swapped in
+        # whole: a list that cannot be made stops here with every file as it was,
+        # where it once left the word list's file empty beside a new index.
+        sidecars = self._sidecar_contents(
+            volumes, with_entity_terms=bool(entity_tagger or entity_provider)
+        )
+        for path, content in sidecars.items():
+            _write_json_whole(path, content)
 
-        if entity_tagger or entity_provider:
-            self._generate_entity_term_lists()
+    def _sidecar_contents(self, volumes: list[int], *, with_entity_terms: bool) -> dict[Path, Any]:
+        """Return what each sidecar file is to hold, read from the index just committed.
 
-        all_entity_names: set[str] = set()
-        for entity_type in ENTITY_TYPES:
-            all_entity_names.update(self.get_entity_terms(entity_type))
+        Args:
+            volumes: The volumes the index holds.
+            with_entity_terms: Whether the build tagged entities, so the entity term
+                lists are made again; without, the lists already there are kept.
+
+        Returns:
+            Each sidecar's path and its JSON value. Nothing is written.
+
+        """
+        contents: dict[Path, Any] = {self._index.storage.folder / "volumes.json": volumes}
+
+        if with_entity_terms:
+            entity_terms = self._entity_term_lists()
+            contents.update(
+                {self._entity_terms_paths[t]: terms for t, terms in entity_terms.items()}
+            )
+        else:
+            entity_terms = {t: self.get_entity_terms(t) for t in ENTITY_TYPES}
+        all_entity_names = {name for terms in entity_terms.values() for name in terms}
 
         with self._index.reader() as reader:
             all_unstemmed_terms = [t.decode("utf-8") for t in reader.lexicon("unstemmed")]
-        with self._unstemmed_terms_path.open("w") as f:
-            json.dump(all_unstemmed_terms, f, indent=4)
-        with self._cleaned_terms_path.open("w") as f:
-            cleaned_terms = sorted(
-                self._get_cleaned_terms(all_unstemmed_terms, entity_names=all_entity_names),
-                key=COLLATOR.sort_key,
-            )
-            json.dump(cleaned_terms, f, indent=4)
-        with self._cleaned_alpha_split_terms_path.open("w") as f:
-            json.dump(split_alpha_terms(cleaned_terms), f, indent=4)
+        cleaned_terms = sorted(
+            self._get_cleaned_terms(all_unstemmed_terms, entity_names=all_entity_names),
+            key=COLLATOR.sort_key,
+        )
+        contents[self._unstemmed_terms_path] = all_unstemmed_terms
+        contents[self._cleaned_terms_path] = cleaned_terms
+        contents[self._cleaned_alpha_split_terms_path] = split_alpha_terms(cleaned_terms)
+        contents[self._most_common_unstemmed_terms_path] = (
+            self._get_ai_text_term_frequencies().most_common()
+        )
+        contents[self._least_common_unstemmed_terms_path] = self._get_least_common_ai_text_terms()
+        contents[self._speakers_path] = self._get_speaker_counts()
 
-        most_frequent_words = self._get_ai_text_term_frequencies().most_common()
-        with self._most_common_unstemmed_terms_path.open("w") as f:
-            json.dump(most_frequent_words, f, indent=4)
-
-        least_frequent_words = self._get_least_common_ai_text_terms()
-        with self._least_common_unstemmed_terms_path.open("w") as f:
-            json.dump(least_frequent_words, f, indent=4)
-
-        with self._speakers_path.open("w") as f:
-            json.dump(self._get_speaker_counts(), f, indent=4)
+        return contents
 
     def _index_volume_titles(
         self,
@@ -702,6 +774,9 @@ class SearchEngineCreator(SearchEngine):
         curated_sets = _build_curated_entity_sets()
         # Every (title, page, group, type, name) whose name the group's text lacks.
         stale: list[tuple[str, str, str, EntityType, str]] = []
+        # Every word the index will hold: what its lexicon lists once committed.
+        analyzer = self._index.schema["unstemmed"].analyzer
+        words: set[str] = set()
 
         writer = self._index.writer()
 
@@ -740,6 +815,9 @@ class SearchEngineCreator(SearchEngine):
                         else:
                             entity_kwargs = dict.fromkeys(ENTITY_FIELDS, "")
 
+                        words.update(
+                            token.text for token in analyzer(speech_text.ai_text, mode="index")
+                        )
                         writer.add_document(
                             title=title_str,
                             fanta_vol=str(speech_page.fanta_vol),
@@ -764,24 +842,46 @@ class SearchEngineCreator(SearchEngine):
             _cancel_build(self._index, writer)
             raise
 
-        if stale:
-            # Nothing of this build is kept, and the old index stays in use: an
-            # index tagging the wrong bubbles is worse than an old one, and the
-            # message says how to make a right one.
+        refusal = self._why_not_commit(stale, words)
+        if refusal is not None:
+            # Nothing of this build is kept, and the old index stays in use.
             _cancel_build(self._index, writer)
-            raise StaleEntitiesError(_stale_entities_message(stale))
+            raise refusal
 
         # Replaces every old segment with the new one, in one new table of contents.
         writer.commit(mergetype=CLEAR)
 
-    def _generate_entity_term_lists(self) -> None:
+    def _why_not_commit(
+        self, stale: list[tuple[str, str, str, EntityType, str]], words: set[str]
+    ) -> ValueError | None:
+        """Return the error a finished walk must stop with, or None when it may commit.
+
+        An index tagging the wrong bubbles is worse than an old one. A word the word
+        list has no place for is found here, while the old index and its lists can
+        stay: found once the index was committed, the list could not be made for the
+        new one. Each message says how to make a build that commits.
+
+        Args:
+            stale: Every (title, page, group, type, name) whose name its group's text lacks.
+            words: Every word the index would hold.
+
+        """
+        if stale:
+            return StaleEntitiesError(_stale_entities_message(stale))
+        no_place = terms_with_no_place(self._get_cleaned_terms(sorted(words)))
+        if no_place:
+            return NoPlaceInWordListError(_no_place_message(no_place))
+        return None
+
+    def _entity_term_lists(self) -> dict[EntityType, list[str]]:
+        """Return each entity type's names in the index, sorted."""
         with self._index.reader() as reader:
-            for entity_type in ENTITY_TYPES:
-                field_name = f"entities_{entity_type}"
-                terms = sorted({t.decode("utf-8") for t in reader.lexicon(field_name)})
-                path = self._entity_terms_paths[entity_type]
-                with path.open("w") as f:
-                    json.dump(terms, f, indent=4)
+            return {
+                entity_type: sorted(
+                    {t.decode("utf-8") for t in reader.lexicon(f"entities_{entity_type}")}
+                )
+                for entity_type in ENTITY_TYPES
+            }
 
     def _get_ai_text_term_frequencies(self) -> Counter:
         token_counts = Counter()
