@@ -3910,6 +3910,58 @@ class TestBackgroundAndGoto:
             title_btn.dispatch("on_release")
         released.assert_called_once_with(title_btn, title, "3", ("3", "4", "12"))
 
+    def test_a_one_pagers_row_hands_on_no_page_to_step_through(self, screen: SearchScreen) -> None:
+        """The page its bubbles are stored with is its page in the issue: none of its own."""
+        title = ENUM_TO_STR_TITLE[Titles.NEST_EGG_COLLECTOR]
+        pages = {"112": MagicMock(comic_page="112")}
+        screen._word_search_results = [(title, "", title, MagicMock(fanta_pages=pages))]
+        layout = BoxLayout()
+        with patch.object(screen, "_on_word_result_row_released") as released:
+            screen._populate_word_results_layout(layout)
+            (row,) = layout.children
+            title_btn = next(c for c in row.children if isinstance(c, _SearchResultButton))
+            title_btn.dispatch("on_release")
+        released.assert_called_once_with(title_btn, title, "", ())
+
+    def test_a_one_pagers_row_opens_it_at_no_page_and_says_so(
+        self, screen: SearchScreen, loguru_sink: list[str]
+    ) -> None:
+        goto = cast("MagicMock", screen.on_goto_title_with_page)
+        title = ENUM_TO_STR_TITLE[Titles.NEST_EGG_COLLECTOR]
+        screen._on_word_result_row_released(_SearchResultButton(text=title), title, "", ())
+        goto.assert_called_once_with(
+            ImageInfo(from_title=Titles.NEST_EGG_COLLECTOR, filename=None), "", ()
+        )
+        assert loguru_sink[-1] == f'Word search: navigating to "{title}", page none.'
+
+    def test_a_one_pagers_bubbles_keep_no_pages_for_a_press_to_offer(
+        self, screen: SearchScreen
+    ) -> None:
+        screen._selected_word = "money"
+        screen._speech_bubble_popup = MagicMock()
+        screen._font_manager = MagicMock()
+        screen._bubble_title_pages = ("3", "7")  # an earlier story's
+        title = ENUM_TO_STR_TITLE[Titles.NEST_EGG_COLLECTOR]
+        info = MagicMock(fanta_pages={"112": MagicMock(comic_page="112")})
+        with patch.object(search_screen, "show_speech_bubbles_popup") as show:
+            screen._show_word_speech_bubbles(title, info)
+        assert show.call_args.args[1:4] == (title, "money", info)
+        assert screen._bubble_title_pages == ()
+
+    def test_a_one_pagers_bubble_pressed_goes_to_it_at_no_page_and_says_so(
+        self, screen: SearchScreen, loguru_sink: list[str]
+    ) -> None:
+        screen._speech_bubble_popup = MagicMock()
+        screen._bubble_title_pages = ()
+        title = ENUM_TO_STR_TITLE[Titles.NEST_EGG_COLLECTOR]
+        with (
+            patch.object(search_screen.Clock, "schedule_once", side_effect=run_at_once),
+            patch.object(screen, "_goto_title_with_page") as goto,
+        ):
+            screen._handle_bubble_title_press(title, "")
+        goto.assert_called_once_with(title, "", ())
+        assert f'Word search bubble press: "{title}" page none.' in loguru_sink
+
     def test_a_title_result_with_no_listener_is_only_logged(
         self, screen: SearchScreen, loguru_sink: list[str]
     ) -> None:

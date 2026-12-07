@@ -30,6 +30,17 @@ def test_a_title_row_opens_at_its_first_page_with_every_page_it_lists() -> None:
     assert item.tagged_pages == ("3", "4", "5", "12")
 
 
+def test_a_one_pagers_title_row_lists_no_page_to_step_through() -> None:
+    """The page its bubbles are stored with is its page in the issue: none of its own."""
+    pages = {"112": MagicMock(comic_page="112")}
+    item = title_row_item(
+        "Nest Egg Collector", "", "Nest Egg Collector", MagicMock(fanta_pages=pages)
+    )
+    assert item.id == Titles.NEST_EGG_COLLECTOR
+    assert item.page_to_goto == ""
+    assert item.tagged_pages == ()
+
+
 class TestEntityIndex:
     def test_terms_are_listed_under_their_first_letter_in_order(self) -> None:
         index = entity_index(["Scrooge McDuck", "Donald Duck", "daisy duck", "Sheriff"])

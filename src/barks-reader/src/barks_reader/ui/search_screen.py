@@ -1725,7 +1725,11 @@ class SearchScreen(FloatLayout):
     def _on_word_title_selected(
         self, title_str: str, page_to_goto: str, pages: Sequence[str] = ()
     ) -> None:
-        logger.info(log_markers.WORD_RESULT_OPENED.format(title=title_str, page=page_to_goto))
+        logger.info(
+            log_markers.WORD_RESULT_OPENED.format(
+                title=title_str, page=page_to_goto or log_markers.NO_PAGE
+            )
+        )
         self._goto_title_with_page(title_str, page_to_goto, pages)
 
     def _show_word_speech_bubbles(self, title_str: str, title_speech_info: TitleInfo) -> None:
@@ -1749,7 +1753,11 @@ class SearchScreen(FloatLayout):
         )
 
     def _handle_bubble_title_press(self, title_str: str, page_to_goto: str) -> None:
-        logger.info(log_markers.WORD_BUBBLE_PRESS.format(title=title_str, page=page_to_goto))
+        logger.info(
+            log_markers.WORD_BUBBLE_PRESS.format(
+                title=title_str, page=page_to_goto or log_markers.NO_PAGE
+            )
+        )
         self._speech_bubble_popup.dismiss()
         pages = self._bubble_title_pages
         Clock.schedule_once(

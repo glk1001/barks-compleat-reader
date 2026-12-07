@@ -512,6 +512,9 @@ SPEAKER_FILTER_LIFTED: Final = (
 )
 # An index built before speakers were stored: the speaker filter shows no chip.
 SPEAKER_FILTER_NO_SPEAKERS: Final = "Word search: index has no speakers; no speaker filter."
+# What {page} reads in a line about a title opened at no page: a one-pager found by
+# its speech is one page, with none to open it at. Never left empty.
+NO_PAGE: Final = "none"
 WORD_RESULT_OPENED: Final = 'Word search: navigating to "{title}", page {page}.'
 SHOW_BUBBLES_FOR_SEARCH: Final = 'Show speech bubbles for: "{title}" and search "{text}".'
 WORD_BUBBLE_PRESS: Final = 'Word search bubble press: "{title}" page {page}.'

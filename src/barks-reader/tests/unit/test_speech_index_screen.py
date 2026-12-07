@@ -1556,6 +1556,31 @@ def test_a_speech_button_pressed_shows_the_terms_bubbles_and_keeps_the_story_s_p
     assert expected in loguru_sink
 
 
+def test_a_one_pagers_bubbles_keep_no_pages_for_a_press_to_offer(
+    speech_index_screen: SpeechIndexScreen, mock_font_manager: MagicMock
+) -> None:
+    """The page its bubbles are stored with is its page in the issue: none of its own."""
+    mock_font_manager.speech_bubble_text_font_size = 17
+    speech_index_screen._bubble_title_pages = ("3", "7")  # an earlier story's
+    info = MagicMock(fanta_pages={"112": MagicMock(comic_page="112")})
+    with patch.object(_speech_module, "show_speech_bubbles_popup") as show:
+        speech_index_screen._show_title_speech_bubbles("Nest Egg Collector", "money", info)
+
+    assert show.call_args.args[1:4] == ("Nest Egg Collector", "money", info)
+    assert speech_index_screen._bubble_title_pages == ()
+
+
+def test_a_one_pagers_bubble_pressed_is_logged_with_no_page(
+    speech_index_screen: SpeechIndexScreen, loguru_sink: list[str]
+) -> None:
+    speech_index_screen._bubble_title_pages = ()
+    with patch.object(Clock, "schedule_once"):
+        speech_index_screen._handle_title_from_bubble_press("Nest Egg Collector", "")
+
+    expected = 'Handling title from speech bubble browser: "Nest Egg Collector" - none.'
+    assert expected in loguru_sink
+
+
 def test_a_word_that_names_entities_is_listed_as_each_of_them(
     speech_index_screen: SpeechIndexScreen,
 ) -> None:

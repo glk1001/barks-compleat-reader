@@ -456,7 +456,9 @@ class SpeechSubItemsIndexScreen(IndexScreen):
 
     def _handle_title_from_bubble_press(self, title_str: str, page_to_goto: str) -> None:
         logger.info(
-            log_markers.TITLE_FROM_BUBBLE_BROWSER.format(title=title_str, page=page_to_goto)
+            log_markers.TITLE_FROM_BUBBLE_BROWSER.format(
+                title=title_str, page=page_to_goto or log_markers.NO_PAGE
+            )
         )
         self._speech_bubble_browser_popup.dismiss()
 
