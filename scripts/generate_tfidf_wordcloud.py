@@ -30,6 +30,7 @@ from wordcloud import WordCloud
 
 mpl.use("Agg")
 
+from barks_fantagraphics.comic_book_info import ONE_PAGERS
 from barks_fantagraphics.whoosh_search_engine import SearchEngine
 from barks_reader.core.statistics_series import stories_submitted_in
 
@@ -50,8 +51,18 @@ def _get_titles_in_year_range(start_year: int, end_year: int) -> set[str]:
     The stories are the By the Numbers page's: every comic story, without the
     covers, articles and synthetic collections. ``is_barks_title`` is not the
     test: it means Barks named the story himself, not that it is his.
+
+    The one-pagers are left out. Each title is one document and the scores are a
+    mean over the documents, so a gag of a few words, indexed under its own title,
+    would weigh as much as a long story. One a story has as a page is indexed
+    under that story, and its words are counted there.
     """
-    return {info.get_title_str() for info in stories_submitted_in(start_year, end_year)}
+    one_pagers = frozenset(ONE_PAGERS)
+    return {
+        info.get_title_str()
+        for info in stories_submitted_in(start_year, end_year)
+        if info.title not in one_pagers
+    }
 
 
 def _collect_title_texts(engine: SearchEngine, allowed_titles: set[str]) -> dict[str, str]:
