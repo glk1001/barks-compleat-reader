@@ -122,8 +122,9 @@ def test_a_word_result_offers_every_page_its_row_lists(boot: AppBoot) -> None:
         d.key_then_wait(pattern(markers.WORD_SELECTED_CHIP, word=GHOST_QUERY), "Return")
 
     first = pattern(markers.GOTO_PAGE_OFFERED, page="9", text="Goto pages 9-10 (1 of 2):")
+    row = expected.word_result_row(GHOST_QUERY, GHOST_RESULT_NAME)  # as the index sorts it
     with d.expect(first):
-        search.pick_title_result(d, 1, GHOST_RESULT)
+        search.pick_title_result(d, row, GHOST_RESULT)
     d.move_focus("Up")  # from the portal to the goto-page row
     second = pattern(
         markers.GOTO_PAGE_STEPPED, page="54", index=2, count=2, text="Goto page 54 (2 of 2):"
@@ -207,7 +208,6 @@ def test_a_misspelling_offers_suggestions_and_return_runs_one(boot: AppBoot) -> 
 
 
 SPEAKER_WORD = "money"
-SPEAKER = "Scrooge"  # not the first in the list, so the walk down it is tested
 
 
 def _said_by_focused(speaker: str) -> str:
@@ -222,10 +222,11 @@ def test_the_speaker_list_filters_the_word_results_by_keyboard(boot: AppBoot) ->
     """Right past a word's + is the speaker chip; Enter lists who says it; Enter picks one."""
     word = expected.words_matching(SPEAKER_WORD)[0]
     everyone = expected.word_stories(word)
-    by_speaker = expected.word_stories(word, speaker=SPEAKER)
+    speaker = expected.speaker_down_the_list(word)  # so the walk down the list is tested
+    by_speaker = expected.word_stories(word, speaker=speaker)
     assert 0 < by_speaker < everyone, "the filter must narrow the stories, not empty them"
     speakers = expected.speaker_list(word)
-    assert speakers.index(SPEAKER) > 0, "the speaker must be down the list, to walk to"
+    assert speakers.index(speaker) > 0, "the speaker must be down the list, to walk to"
 
     d = boot(nodes.WORD_SEARCH)
     search.type_query(d, SPEAKER_WORD)
@@ -238,10 +239,10 @@ def test_the_speaker_list_filters_the_word_results_by_keyboard(boot: AppBoot) ->
     d.move_focus("Down", pattern=_said_by_focused("anyone"))  # the chip under the era
     with d.expect(pattern(markers.SPEAKER_LIST_OPENED, count=len(speakers))):
         d.key_then_wait(_speaker_item_focused("anyone"), "Return")  # on the one picked
-    for speaker in speakers[: speakers.index(SPEAKER) + 1]:  # most stories first
-        d.move_focus("Down", pattern=_speaker_item_focused(speaker))
-    with d.expect(pattern(markers.SPEAKER_FILTER_SET, speaker=SPEAKER)):
-        d.key_then_wait(_said_by_focused(SPEAKER), "Return")  # applied; back on the chip
+    for listed in speakers[: speakers.index(speaker) + 1]:  # most stories first
+        d.move_focus("Down", pattern=_speaker_item_focused(listed))
+    with d.expect(pattern(markers.SPEAKER_FILTER_SET, speaker=speaker)):
+        d.key_then_wait(_said_by_focused(speaker), "Return")  # applied; back on the chip
     assert int(last_field(d, markers.SEARCH_WORD_RESULTS, "count")) == by_speaker
 
     d.move_focus("Down")  # the results under the chip

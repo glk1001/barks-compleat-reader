@@ -674,7 +674,6 @@ def test_a_tag_or_word_tapped_in_all_is_handed_on_to_its_search(boot: AppBoot, m
 # ------------------------------------------------------------ the search chips --
 
 SAID_BY_QUERY = "money"
-SAID_BY_SPEAKER = "Scrooge"  # its stored name is its shown name, and not first in the list
 
 
 def test_a_tapped_word_stays_marked_and_its_speaker_list_is_picked_by_tap(boot: AppBoot) -> None:
@@ -682,7 +681,8 @@ def test_a_tapped_word_stays_marked_and_its_speaker_list_is_picked_by_tap(boot: 
     words = expected.words_matching(SAID_BY_QUERY)
     word = words[0]
     speakers = expected.speaker_list(word)
-    assert speakers.index(SAID_BY_SPEAKER) > 0
+    speaker = expected.speaker_down_the_list(word)  # not the one the list opens on
+    assert speakers.index(speaker) > 0
     d = _boot(boot, nodes.WORD_SEARCH)
     search.type_query(d, SAID_BY_QUERY)
     # Out of the box: in touch mode its on-screen keyboard covers the lower rows.
@@ -706,13 +706,13 @@ def test_a_tapped_word_stays_marked_and_its_speaker_list_is_picked_by_tap(boot: 
     d.settle()
     taps.tap_then_wait(
         d,
-        pattern(markers.SPEAKER_FILTER_SET, speaker=SAID_BY_SPEAKER),
+        pattern(markers.SPEAKER_FILTER_SET, speaker=speaker),
         kind="_SaidByItem",
-        text=SAID_BY_SPEAKER,
+        text=speaker,
     )
     d.settle()
     _, shown = taps.targets(d)
-    taps.find(shown, kind="_SaidByChipButton", text=f"Said by: {SAID_BY_SPEAKER}")
+    taps.find(shown, kind="_SaidByChipButton", text=f"Said by: {speaker}")
     assert not [t for t in shown if t.kind == "_SaidByItem"], "the list closes on a pick"
 
 

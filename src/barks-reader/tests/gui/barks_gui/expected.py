@@ -37,6 +37,7 @@ from barks_reader.core.document_chapters import (
 from barks_reader.core.document_links import StoryLink, load_story_links
 from barks_reader.core.filtered_title_lists import FilteredTitleLists
 from barks_reader.core.page_info_adapters import FantagraphicsPanelSegmentsAdapter
+from barks_reader.core.speech_hits import MAX_WORD_SEARCH_TITLE_AND_PAGES_LEN, speech_hit_rows
 from barks_reader.core.system_file_paths import SystemFilePaths
 from barks_reader.core.wiki_integration import wiki_page_for_title
 
@@ -283,18 +284,51 @@ def entity_story_pages(entity_type: EntityType, term: str, title: str) -> tuple[
 
 
 @cache
+def word_result_row(word: str, title: str) -> int:
+    """Return the row, counting from 1, a story is on in the results of a word picked from the list.
+
+    The rows are in the order of their text, so a story's row moves when the index
+    takes in a story that sorts before it: a rebuild with one more volume once put
+    another story on the row a test had pinned.
+    """
+    search = ComicSearch(system_paths().get_barks_reader_indexes_dir())
+    rows = speech_hit_rows(search.find_words(word), max_len=MAX_WORD_SEARCH_TITLE_AND_PAGES_LEN)
+    titles = [row.title_str for row in rows]
+    assert title in titles, f"{word!r} is not in {title!r}"
+    return titles.index(title) + 1
+
+
+@cache
+def _speakers_saying(word: str) -> tuple[tuple[str, str], ...]:
+    """Return who says a picked word, each as stored and as shown, in the list's order."""
+    search = ComicSearch(system_paths().get_barks_reader_indexes_dir())
+    indexed = search.get_speakers()
+    roster = [s for s in (*CHARACTER_SPEAKER_OPTIONS, NARRATOR) if s in indexed]
+    counts = [(s, len(search.find_words(word, speaker=s))) for s in roster]
+    saying = sorted((sc for sc in counts if sc[1]), key=lambda sc: -sc[1])
+    return tuple((s, speaker_display_name(s) or s) for s, _ in saying)
+
+
 def speaker_list(word: str) -> tuple[str, ...]:
     """Return the speakers the speaker filter's list offers for a picked word, as it names them.
 
     Below anyone: the roster speakers the index has who say the word, most stories
     first, the roster's order among equals.
     """
-    search = ComicSearch(system_paths().get_barks_reader_indexes_dir())
-    indexed = search.get_speakers()
-    roster = [s for s in (*CHARACTER_SPEAKER_OPTIONS, NARRATOR) if s in indexed]
-    counts = [(s, len(search.find_words(word, speaker=s))) for s in roster]
-    saying = sorted((sc for sc in counts if sc[1]), key=lambda sc: -sc[1])
-    return tuple(speaker_display_name(s) or s for s, _ in saying)
+    return tuple(shown for _stored, shown in _speakers_saying(word))
+
+
+def speaker_down_the_list(word: str) -> str:
+    """Return a speaker of a picked word who is not the first in the speaker filter's list.
+
+    The nearest to the top whose stored name is the name shown, so the one name
+    serves the search and the screen. Who that is moves with the index: a rebuild
+    with one more volume once put a test's named speaker at the top of the list,
+    with no walk down it left to test.
+    """
+    below_the_first = [stored for stored, shown in _speakers_saying(word)[1:] if stored == shown]
+    assert below_the_first, f"no speaker below the first says {word!r} under the name shown"
+    return below_the_first[0]
 
 
 @cache
