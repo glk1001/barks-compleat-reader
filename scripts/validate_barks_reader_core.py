@@ -22,14 +22,12 @@ import generated_files
 from barks_fantagraphics.barks_tags import BARKS_TAGGED_PAGES, BARKS_TAGGED_TITLES, Tags
 from barks_fantagraphics.barks_tags_data import SPLASH_EXCEPTIONS
 from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, STR_TITLE_TO_ENUM, Titles
-from barks_fantagraphics.comic_book import ComicBook, get_page_str
+from barks_fantagraphics.comic_book import ComicBook
 from barks_fantagraphics.comic_book_info import (
     COVERS_SET,
     NON_COMIC_TITLES,
     ONE_PAGERS,
     get_filename_from_title,
-    get_located_one_pagers,
-    get_one_pager_fanta_vol_and_page,
     is_covers_collection,
     is_one_pager_collection,
     is_one_pager_located,
@@ -57,6 +55,7 @@ from barks_fantagraphics.whoosh_search_engine import (
     ENTITY_TYPES,
     SearchEngine,
     entity_names_absent_from_text,
+    get_index_one_pagers,
 )
 from barks_reader.core.comic_book_page_info import ComicLayout, ComicLayoutBuilder
 from barks_reader.core.fantagraphics_volumes import (
@@ -2639,26 +2638,6 @@ class _IndexContents:
     speaker_counts: dict[str, int] = field(default_factory=dict)
     # Per (volume, page) with a bubble, the titles its bubbles are under.
     titles_at: dict[tuple[int, str], set[str]] = field(default_factory=dict)
-
-
-def get_index_one_pagers() -> list[tuple[str, int, str]]:
-    """Return the located one-pagers, each with the volume and page its bubbles are on.
-
-    A one-pager is no comic of its own, so it is no story of the index. One that a
-    story has as a page is indexed under that story; one that no story has is
-    indexed under its own title. Either way its page has bubbles.
-
-    Returns:
-        ``(title, volume, page)`` triples, the page as the index stores it ("112").
-
-    """
-    one_pagers = []
-    for title in get_located_one_pagers():
-        volume, page = get_one_pager_fanta_vol_and_page(title)
-        assert volume is not None
-        assert page is not None
-        one_pagers.append((ENUM_TO_STR_TITLE[title], volume, get_page_str(page)))
-    return one_pagers
 
 
 # The located one-pagers with no lettering at all, so no bubble to index: a gag in

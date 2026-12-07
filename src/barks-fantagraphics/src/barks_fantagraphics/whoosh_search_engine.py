@@ -20,6 +20,9 @@ from whoosh.searching import Hit, Searcher
 from whoosh.writing import CLEAR, IndexWriter
 
 from .alpha_split import first_letter_key, split_alpha_terms
+from .barks_titles import ENUM_TO_STR_TITLE
+from .comic_book import get_page_str
+from .comic_book_info import get_located_one_pagers, get_one_pager_fanta_vol_and_page
 from .comics_database import ComicsDatabase
 from .entity_types import EntityType
 from .search_ports import CorpusTextTotals
@@ -294,6 +297,26 @@ def _clear_leftover_saving_files(folder: Path) -> None:
     for leftover in folder.glob(f".*{_SAVING_SUFFIX}"):
         logger.warning(f'Deleting the working file an earlier build left: "{leftover}".')
         leftover.unlink(missing_ok=True)
+
+
+def get_index_one_pagers() -> list[tuple[str, int, str]]:
+    """Return the located one-pagers, each with the volume and page its bubbles are on.
+
+    A one-pager is no comic of its own, so it is no story of the index. One that a
+    story has as a page is indexed under that story; one that no story has is
+    indexed under its own title. Either way its bubbles are on its page.
+
+    Returns:
+        ``(title, volume, page)`` triples, the page as the index stores it ("112").
+
+    """
+    one_pagers = []
+    for title in get_located_one_pagers():
+        volume, page = get_one_pager_fanta_vol_and_page(title)
+        assert volume is not None
+        assert page is not None
+        one_pagers.append((ENUM_TO_STR_TITLE[title], volume, get_page_str(page)))
+    return one_pagers
 
 
 def build_index_schema() -> Schema:
@@ -617,6 +640,14 @@ class SearchEngine:
             titles.add(fields["title"])
             pages.add((fields["fanta_vol"], fields["fanta_page"]))
             panels.add((fields["fanta_vol"], fields["fanta_page"], fields["panel_num"]))
+
+        # A one-pager a story has as a page is indexed under the story: its text is
+        # in the index as much as that of one indexed under its own title.
+        titles.update(
+            title_str
+            for title_str, volume, page in get_index_one_pagers()
+            if (str(volume), page) in pages
+        )
 
         return CorpusTextTotals(
             num_text_entities=num_text_entities,

@@ -11,6 +11,7 @@ from unittest.mock import MagicMock, create_autospec, patch
 import pytest
 from barks_fantagraphics import whoosh_search_engine as whoosh_search_engine_module
 from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, Titles
+from barks_fantagraphics.comic_book_info import get_located_one_pagers
 from barks_fantagraphics.entity_types import EntityType
 from barks_fantagraphics.search_ports import CorpusTextTotals
 from barks_fantagraphics.search_query import AnyTerm
@@ -616,6 +617,29 @@ class TestGetCorpusTextTotals:
         assert totals.num_pages == 3
         assert totals.num_panels == 3
 
+    @pytest.mark.parametrize(
+        ("one_pagers", "num_titles"),
+        [
+            # On a page of Alpha's: indexed as the story's page, and counted with it.
+            ([("Gag", 10, "002")], 3),
+            # Under its own title too: one title, counted once.
+            ([("Beta", 20, "001")], 2),
+            # No bubble on its page, or the same page number in another volume.
+            ([("Gag", 10, "003"), ("Other Gag", 30, "001")], 2),
+            ([("Gag", 10, "001"), ("Other Gag", 10, "002"), ("Beta", 20, "001")], 4),
+        ],
+    )
+    def test_a_one_pager_indexed_as_a_page_of_a_story_is_a_title_in_the_index(
+        self, index_dir: Path, one_pagers: list[tuple[str, int, str]], num_titles: int
+    ) -> None:
+        with patch.object(
+            whoosh_search_engine_module, "get_index_one_pagers", return_value=one_pagers
+        ):
+            totals = SearchEngine(index_dir).get_corpus_text_totals()
+
+        assert totals.num_titles == num_titles
+        assert totals.num_pages == 3
+
     def test_words_are_counted_without_markup(self, index_dir: Path) -> None:
         """A bracketed emphasis tag is markup, not two extra words."""
         assert SearchEngine(index_dir).get_corpus_text_totals().num_words == 6
@@ -944,6 +968,16 @@ _FORMULA_PAGES = {
         _page(OcrTypes.EASYOCR, "071", {"12": _speech("F(x) - dx = \u0394z + \u03a9a!")})
     ],
 }
+
+
+class TestGetIndexOnePagers:
+    def test_the_located_one_pagers_with_their_pages_as_the_index_stores_them(self) -> None:
+        one_pagers = whoosh_search_engine_module.get_index_one_pagers()
+        assert [title for title, _volume, _page in one_pagers] == [
+            ENUM_TO_STR_TITLE[title] for title in get_located_one_pagers()
+        ]
+        assert ("Nest Egg Collector", 28, "112") in one_pagers
+        assert ("If the Hat Fits", 5, "123") in one_pagers
 
 
 class TestTermsWithNoPlace:

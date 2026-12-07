@@ -37,7 +37,8 @@ class CorpusTextTotals:
     Attributes:
         num_text_entities: Indexed speech groups - balloons, captions, sound effects.
         num_words: Whitespace-delimited words across all indexed speech text.
-        num_titles: Distinct story titles present in the index.
+        num_titles: Distinct titles whose text is in the index: each title with
+            a bubble under it, and each one-pager indexed as a page of a story.
         num_pages: Distinct ``(volume, page)`` pairs that carry indexed text.
         num_panels: Distinct ``(volume, page, panel)`` triples that carry indexed text.
 
