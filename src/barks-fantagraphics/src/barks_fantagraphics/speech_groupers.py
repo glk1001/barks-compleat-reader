@@ -5,14 +5,19 @@ from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from itertools import groupby
+from operator import itemgetter
 from pathlib import Path
 from typing import Any
 
 from loguru import logger
 
-from .barks_titles import Titles
+from .barks_titles import ENUM_TO_STR_TITLE, Titles
 from .comic_book import ComicBook, get_page_str
-from .comic_book_info import get_one_pager_fanta_vol_and_page, get_one_pager_issue_page
+from .comic_book_info import (
+    ONE_PAGERS,
+    get_one_pager_fanta_vol_and_page,
+    get_one_pager_issue_page,
+)
 from .comics_consts import RESTORABLE_PAGE_TYPES
 from .comics_database import ComicsDatabase
 from .ocr_file_paths import get_ocr_prelim_groups_json_filename
@@ -293,6 +298,66 @@ class MissingPrelimPage:
 @dataclass(frozen=True, slots=True)
 class SpeechGroups:
     _comics_database: ComicsDatabase
+
+    def get_titles_with_speech(self, volumes: list[int]) -> list[tuple[str, Titles]]:
+        """Return every title whose speech is read on its own in ``volumes``.
+
+        These are the volumes' stories, and the located one-pagers in them that no
+        story has as a page. A one-pager a story carries is read as that story's
+        page, so its bubbles belong to the story; one that no story carries has
+        only its page in its home volume, and is listed here under its own title
+        so that its bubbles are not left out. No page is read under two of the
+        titles returned.
+
+        Args:
+            volumes: The Fantagraphics volumes.
+
+        Returns:
+            ``(title string, title)`` pairs, sorted by title string.
+
+        """
+        stories = [
+            (title_str, fanta_info.comic_book_info.title)
+            for title_str, fanta_info in (
+                self._comics_database.get_configured_titles_in_fantagraphics_volumes(
+                    volumes, exclude_non_comics=True
+                )
+            )
+        ]
+        one_pagers = [
+            (ENUM_TO_STR_TITLE[title], title)
+            for title in self._one_pagers_no_story_carries(
+                volumes, [title for _title_str, title in stories]
+            )
+        ]
+
+        return sorted(stories + one_pagers, key=itemgetter(0))
+
+    def _one_pagers_no_story_carries(
+        self, volumes: list[int], stories: list[Titles]
+    ) -> list[Titles]:
+        """Return the located one-pagers in ``volumes`` whose page is in no story's page map."""
+        title_at: dict[tuple[int, str], Titles] = {}
+        for title in ONE_PAGERS:
+            located = self._one_pager_volume_and_pages(title)
+            if located is None:
+                continue
+            volume, srce_to_dest = located
+            if volume in volumes:
+                for srce_page in srce_to_dest:
+                    title_at[(volume, srce_page)] = title
+
+        # Only a story of a one-pager's own volume can carry its page.
+        volumes_to_read = {volume for volume, _page in title_at}
+        for story in stories:
+            volume = self._comics_database.get_fanta_volume_int_for(story)
+            if volume not in volumes_to_read:
+                continue
+            comic = self._comics_database.get_comic_book_for(story)
+            for srce_page in self._get_srce_page_to_dest_page_map(comic):
+                title_at.pop((volume, srce_page), None)
+
+        return list(title_at.values())
 
     # TODO: Have a way to get with/with json and ocr file.
     def get_speech_page_groups(

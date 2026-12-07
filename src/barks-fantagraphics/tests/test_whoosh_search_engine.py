@@ -681,11 +681,10 @@ class TestSearchEngineCreator:
     ) -> tuple[SearchEngineCreator, MagicMock]:
         pages = PAGES if pages is None else pages
         db = mock_comics_database()
-        db.get_configured_titles_in_fantagraphics_volumes.return_value = [
-            (ENUM_TO_STR_TITLE[t], SimpleNamespace(comic_book_info=SimpleNamespace(title=t)))
-            for t in pages
-        ]
         speech_groups = MagicMock()
+        speech_groups.return_value.get_titles_with_speech.return_value = [
+            (ENUM_TO_STR_TITLE[t], t) for t in pages
+        ]
         speech_groups.return_value.get_speech_page_groups.side_effect = (
             lambda title, skip_missing: pages[title]  # noqa: ARG005
         )
@@ -773,6 +772,21 @@ class TestSearchEngineCreator:
         engine, _ = self._build(tmp_path, entity_tagger=tagger)
         tagger.assert_any_call("a good deed in acapulco for abie, adam and duk duk.")
         assert engine.get_entity_terms("location") == ["Acapulco"]
+
+    def test_a_one_pager_no_story_carries_is_found_under_its_own_title(
+        self, tmp_path: Path
+    ) -> None:
+        """The speech groups list it with the stories, and it has no `.ini` to be found by."""
+        pages = {
+            **PAGES,
+            Titles.NEST_EGG_COLLECTOR: [
+                _page(OcrTypes.EASYOCR, "112", {"10": _speech("Some dirty old money!")})
+            ],
+        }
+        engine, _ = self._build(tmp_path, pages)
+        found = engine.get_search_engine().find_words('"dirty old money"')
+        assert set(found) == {ENUM_TO_STR_TITLE[Titles.NEST_EGG_COLLECTOR]}
+        assert list(found["Nest Egg Collector"].fanta_pages) == ["112"]
 
     def test_skipping_missing_pages_is_passed_to_the_speech_groups(self, tmp_path: Path) -> None:
         _, speech_groups = self._build(tmp_path, skip_missing_pages=True)
@@ -937,13 +951,11 @@ def _good_deeds_entities(title: str, page: str, group: str) -> dict[str, set[str
 class TestTheBuilderMore:
     _build = staticmethod(TestSearchEngineCreator._build)
 
-    def test_it_asks_for_the_volumes_comics_and_their_pages(self, tmp_path: Path) -> None:
+    def test_it_asks_for_the_volumes_titles_and_their_pages(self, tmp_path: Path) -> None:
         creator, speech_groups = self._build(tmp_path)
         db = cast("MagicMock", creator._comics_database)
-        db.get_configured_titles_in_fantagraphics_volumes.assert_called_once_with(
-            [5, 6], exclude_non_comics=True
-        )
         speech_groups.assert_called_once_with(db)
+        speech_groups.return_value.get_titles_with_speech.assert_called_once_with([5, 6])
         calls = speech_groups.return_value.get_speech_page_groups.call_args_list
         assert all(call.kwargs == {"skip_missing": False} for call in calls)  # by default
 

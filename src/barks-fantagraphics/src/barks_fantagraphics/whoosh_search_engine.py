@@ -706,11 +706,9 @@ class SearchEngineCreator(SearchEngine):
         writer = self._index.writer()
 
         try:
-            titles = self._comics_database.get_configured_titles_in_fantagraphics_volumes(
-                volumes, exclude_non_comics=True
-            )
-            for title_str, fanta_info in titles:
-                title = fanta_info.comic_book_info.title
+            # The stories, and the one-pagers no story carries: a list of the
+            # stories alone leaves those one-pagers' bubbles out of the index.
+            for title_str, title in all_speech_groups.get_titles_with_speech(volumes):
                 speech_page_groups = all_speech_groups.get_speech_page_groups(
                     title, skip_missing=skip_missing_pages
                 )

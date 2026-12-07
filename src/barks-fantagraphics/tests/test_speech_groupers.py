@@ -9,7 +9,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from barks_fantagraphics import speech_groupers as speech_groupers_module
-from barks_fantagraphics.barks_titles import Titles
+from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, Titles
 from barks_fantagraphics.comics_consts import PageType
 from barks_fantagraphics.speech_groupers import (
     OCR_TYPE_DICT,
@@ -1085,3 +1085,111 @@ class TestOnePagerPages:
         )
 
         assert result is None
+
+
+# ---------------------------------------------------------------------------
+# SpeechGroups.get_titles_with_speech
+# ---------------------------------------------------------------------------
+
+_STORY_VOLUMES = {Titles.LOST_IN_THE_ANDES: 7, Titles.VOLCANO_VALLEY: 5}
+# Where each one-pager is: (volume, page), or (None, None) for one not located.
+_ONE_PAGER_PAGES: dict[Titles, tuple[int | None, int | None]] = {
+    Titles.IF_THE_HAT_FITS: (5, 123),
+    Titles.NEST_EGG_COLLECTOR: (28, 112),
+    Titles.FASHION_IN_FLIGHT: (5, 26),
+    Titles.LAUNDRY_FOR_LESS: (None, None),
+}
+
+
+class TestGetTitlesWithSpeech:
+    """The stories, and the one-pagers whose page no story has."""
+
+    @staticmethod
+    def _speech_groups(
+        monkeypatch: pytest.MonkeyPatch, story_pages: dict[Titles, list[str]]
+    ) -> tuple[SpeechGroups, MagicMock]:
+        """Make a SpeechGroups over `story_pages`, each story's srce pages in its volume."""
+        db = mock_comics_database()
+        db.get_configured_titles_in_fantagraphics_volumes.side_effect = (
+            lambda volumes, exclude_non_comics: [  # noqa: ARG005
+                (ENUM_TO_STR_TITLE[t], MagicMock(comic_book_info=MagicMock(title=t)))
+                for t in story_pages
+                if _STORY_VOLUMES[t] in volumes
+            ]
+        )
+        db.get_fanta_volume_int_for.side_effect = _STORY_VOLUMES.__getitem__
+        db.get_comic_book_for.side_effect = lambda title: title
+
+        monkeypatch.setattr(speech_groupers_module, "ONE_PAGERS", list(_ONE_PAGER_PAGES))
+        monkeypatch.setattr(
+            speech_groupers_module, "get_one_pager_fanta_vol_and_page", _ONE_PAGER_PAGES.__getitem__
+        )
+        monkeypatch.setattr(speech_groupers_module, "get_one_pager_issue_page", lambda _title: None)
+        monkeypatch.setattr(
+            SpeechGroups,
+            "_get_srce_page_to_dest_page_map",
+            staticmethod(lambda story: dict.fromkeys(story_pages[story], "1")),
+        )
+        return SpeechGroups(db), db
+
+    def test_a_one_pager_no_story_has_as_a_page_is_a_title_of_its_own(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        speech_groups, _ = self._speech_groups(monkeypatch, {Titles.VOLCANO_VALLEY: ["101"]})
+
+        result = speech_groups.get_titles_with_speech([5])
+
+        assert result == [
+            ("Fashion in Flight", Titles.FASHION_IN_FLIGHT),
+            ("If the Hat Fits", Titles.IF_THE_HAT_FITS),
+            ("Volcano Valley", Titles.VOLCANO_VALLEY),
+        ]
+
+    def test_a_one_pager_a_story_has_as_a_page_is_read_with_the_story(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        speech_groups, _ = self._speech_groups(monkeypatch, {Titles.VOLCANO_VALLEY: ["101", "123"]})
+
+        result = speech_groups.get_titles_with_speech([5])
+
+        assert result == [
+            ("Fashion in Flight", Titles.FASHION_IN_FLIGHT),
+            ("Volcano Valley", Titles.VOLCANO_VALLEY),
+        ]
+
+    def test_the_same_page_number_in_another_volume_is_another_page(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Vol. 7's page 112 is not Vol. 28's, where the one-pager is."""
+        speech_groups, _ = self._speech_groups(monkeypatch, {Titles.LOST_IN_THE_ANDES: ["112"]})
+
+        result = speech_groups.get_titles_with_speech([7, 28])
+
+        assert result == [
+            ("Lost in the Andes!", Titles.LOST_IN_THE_ANDES),
+            ("Nest Egg Collector", Titles.NEST_EGG_COLLECTOR),
+        ]
+
+    def test_a_one_pager_of_a_volume_not_asked_for_is_left_out(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        speech_groups, db = self._speech_groups(monkeypatch, {Titles.LOST_IN_THE_ANDES: ["041"]})
+
+        result = speech_groups.get_titles_with_speech([7])
+
+        assert result == [("Lost in the Andes!", Titles.LOST_IN_THE_ANDES)]
+        db.get_configured_titles_in_fantagraphics_volumes.assert_called_once_with(
+            [7], exclude_non_comics=True
+        )
+
+    def test_a_story_of_a_volume_with_no_one_pager_is_not_opened(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Its page map could take no one-pager away, and reading it costs a comic book."""
+        speech_groups, db = self._speech_groups(
+            monkeypatch, {Titles.LOST_IN_THE_ANDES: ["041"], Titles.VOLCANO_VALLEY: ["123"]}
+        )
+
+        speech_groups.get_titles_with_speech([5, 7])
+
+        db.get_comic_book_for.assert_called_once_with(Titles.VOLCANO_VALLEY)
