@@ -444,7 +444,7 @@ class SpeechSubItemsIndexScreen(IndexScreen):
         logger.info(
             log_markers.SHOW_BUBBLES_FOR_INDEX_TERMS.format(title=title_str, terms=index_terms)
         )
-        self._bubble_title_pages = comic_pages(title_speech_info)
+        self._bubble_title_pages = comic_pages(title_str, title_speech_info)
         show_speech_bubbles_popup(
             self._speech_bubble_browser_popup,
             title_str,

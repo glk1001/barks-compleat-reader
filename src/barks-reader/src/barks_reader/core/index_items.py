@@ -71,7 +71,7 @@ def title_row_item(
         id=STR_TITLE_TO_ENUM[title_str],
         display_text=display_text,
         page_to_goto=first_page,
-        tagged_pages=comic_pages(title_speech_info),
+        tagged_pages=comic_pages(title_str, title_speech_info),
     )
 
 

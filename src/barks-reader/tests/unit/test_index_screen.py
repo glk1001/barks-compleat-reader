@@ -1884,6 +1884,28 @@ class TestTheBubblesPopupsPages:
         release(MagicMock())
         on_page_press.assert_called_once_with("Lost in the Andes!", "5")
 
+    def test_a_one_pagers_box_is_headed_by_its_issue_and_a_press_names_no_page(self) -> None:
+        on_page_press = MagicMock()
+        with (
+            patch.object(_module, "GridLayout") as grid_cls,
+            patch.object(_module, "TextBoxWithTitleAndBorder") as box_cls,
+            patch.object(_module, "ReaderScrollView"),
+            patch.object(_module, "format_page_speech_bubbles", return_value="bubbles"),
+        ):
+            box_cls.side_effect = MagicMock
+            show_speech_bubbles_popup(
+                MagicMock(),
+                "Nest Egg Collector",
+                "money",
+                MagicMock(fanta_pages={"112": MagicMock(comic_page="112")}),
+                on_page_press,
+            )
+
+        boxes = [added.args[0] for added in grid_cls.return_value.add_widget.call_args_list]
+        assert [(box.title, box.content) for box in boxes] == [("Uncle Scrooge #39", "bubbles")]
+        boxes[0].ids.the_text_id.bind.call_args.kwargs["on_release"](MagicMock())
+        on_page_press.assert_called_once_with("Nest Egg Collector", "")
+
 
 class TestThePopupsNavState:
     def test_the_popup_is_open_while_it_is_in_the_window(self) -> None:

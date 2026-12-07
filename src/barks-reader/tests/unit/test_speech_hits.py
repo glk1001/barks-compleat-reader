@@ -12,6 +12,7 @@ from barks_reader.core.speech_hits import (
     SpeechHitRow,
     comic_pages,
     speech_hit_rows,
+    speech_pages,
 )
 
 if TYPE_CHECKING:
@@ -24,7 +25,57 @@ def _info(*pages: str) -> TitleInfo:
 
 
 def test_the_comic_pages_are_the_pages_in_order() -> None:
-    assert comic_pages(_info("3", "4", "12")) == ("3", "4", "12")
+    assert comic_pages("Lost in the Andes!", _info("3", "4", "12")) == ("3", "4", "12")
+
+
+def test_a_one_pager_under_its_own_title_has_no_page_to_list() -> None:
+    """Its bubbles are indexed with its page in the volume: no page of a comic."""
+    assert comic_pages("Nest Egg Collector", _info("112")) == ()
+
+
+def test_a_title_the_reader_does_not_know_keeps_its_pages() -> None:
+    assert comic_pages("No Such Title", _info("3")) == ("3",)
+
+
+def test_a_one_pagers_row_is_its_title_alone_and_opens_at_no_page() -> None:
+    found = {"Nest Egg Collector": _info("112"), "Lost in the Andes!": _info("3")}
+
+    rows = speech_hit_rows(found, max_len=50, hit_counts={"Nest Egg Collector": 2})
+
+    assert [(row.title_str, row.first_page, row.text) for row in rows] == [
+        ("Lost in the Andes!", "3", "Lost in the Andes!, 3 (0)"),
+        ("Nest Egg Collector", "", "Nest Egg Collector (2)"),
+    ]
+
+
+def test_the_speech_pages_of_a_story_are_headed_by_page_and_open_there() -> None:
+    info = _info("5", "11")
+
+    pages = speech_pages("Lost in the Andes!", info)
+
+    assert [(page.heading, page.page_to_goto) for page in pages] == [
+        ("Page 5", "5"),
+        ("Page 11", "11"),
+    ]
+    assert [page.info for page in pages] == list(info.fanta_pages.values())
+
+
+@pytest.mark.parametrize(
+    ("title", "heading"),
+    [
+        pytest.param("Nest Egg Collector", "Uncle Scrooge #39", id="issue page not recorded"),
+        pytest.param("If the Hat Fits", "Four Color #147, p. 2", id="issue page recorded"),
+    ],
+)
+def test_a_one_pagers_speech_page_is_headed_by_its_issue_and_opens_at_no_page(
+    title: str, heading: str
+) -> None:
+    info = _info("112")
+
+    pages = speech_pages(title, info)
+
+    assert [(page.heading, page.page_to_goto) for page in pages] == [(heading, "")]
+    assert pages[0].info is next(iter(info.fanta_pages.values()))
 
 
 def test_each_story_is_a_row_opening_at_its_first_page_sorted_by_text() -> None:

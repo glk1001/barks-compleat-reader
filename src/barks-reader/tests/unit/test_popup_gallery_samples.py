@@ -32,5 +32,5 @@ def test_the_offer_and_the_no_update_say_their_piece() -> None:
 def test_the_sample_speech_is_on_three_pages_one_with_two_bubbles() -> None:
     speech = sample_title_speech()
 
-    assert comic_pages(speech) == ("3", "7", "21")
+    assert comic_pages("Lost in the Andes!", speech) == ("3", "7", "21")
     assert [len(page.speech_info_list) for page in speech.fanta_pages.values()] == [1, 2, 1]

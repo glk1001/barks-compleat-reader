@@ -1693,7 +1693,7 @@ class SearchScreen(FloatLayout):
                 shorten_from="center",
             )
             # Every page the row lists, so the title view steps through them all.
-            pages = comic_pages(title_speech_info)
+            pages = comic_pages(comic_title, title_speech_info)
             title_btn.bind(
                 on_release=lambda b, ct=comic_title, fp=first_page_num, pg=pages: (
                     self._on_word_result_row_released(b, ct, fp, pg)
@@ -1736,7 +1736,7 @@ class SearchScreen(FloatLayout):
             result.highlight_terms if result and not result.used_literal_fallback else None
         )
         logger.info(log_markers.SHOW_BUBBLES_FOR_SEARCH.format(title=title_str, text=search_text))
-        self._bubble_title_pages = comic_pages(title_speech_info)
+        self._bubble_title_pages = comic_pages(title_str, title_speech_info)
         show_speech_bubbles_popup(
             self._speech_bubble_popup,
             title_str,

@@ -53,6 +53,7 @@ from barks_reader.core.speech_bubble_markup import (
     SPEAKER_LABEL_SCALE,
     format_page_speech_bubbles,
 )
+from barks_reader.core.speech_hits import speech_pages
 from barks_reader.core.user_error_types import (
     ErrorTypes,
     TitleNotInFantaInfoError,
@@ -265,7 +266,8 @@ def show_speech_bubbles_popup(
         title_str: The comic title the bubbles are from.
         search_terms: What was searched for; highlighted in the bubbles.
         title_speech_info: The title's matching pages and groups.
-        on_page_press: Called with ``(title_str, comic_page)`` when a bubble is pressed.
+        on_page_press: Called with ``(title_str, comic_page)`` when a bubble is pressed;
+            the page is "" for a one-pager, which has none to open at.
         speaker: The stored speaker value the results were filtered to, if
             any; named in the popup title so a thinner result set explains
             itself.
@@ -280,14 +282,13 @@ def show_speech_bubbles_popup(
     text_boxes.bind(minimum_height=text_boxes.setter("height"))
 
     speaker_font_size = round(text_font_size * SPEAKER_LABEL_SCALE) if text_font_size else None
-    for page_info in title_speech_info.fanta_pages.values():
-        page_text = f"Page {page_info.comic_page}"
+    for page in speech_pages(title_str, title_speech_info):
         text = format_page_speech_bubbles(
-            page_info, search_terms, speaker_font_size, highlight_terms
+            page.info, search_terms, speaker_font_size, highlight_terms
         )
-        text_box = TextBoxWithTitleAndBorder(title=page_text, content=text)
+        text_box = TextBoxWithTitleAndBorder(title=page.heading, content=text)
         text_box.ids.the_text_id.bind(
-            on_release=lambda _btn, bt=title_str, bp=page_info.comic_page: on_page_press(bt, bp),
+            on_release=lambda _btn, bt=title_str, bp=page.page_to_goto: on_page_press(bt, bp),
         )
         text_boxes.add_widget(text_box)
 
