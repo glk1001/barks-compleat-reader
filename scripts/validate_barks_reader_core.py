@@ -22,7 +22,7 @@ import generated_files
 from barks_fantagraphics.barks_tags import BARKS_TAGGED_PAGES, BARKS_TAGGED_TITLES, Tags
 from barks_fantagraphics.barks_tags_data import SPLASH_EXCEPTIONS
 from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, STR_TITLE_TO_ENUM, Titles
-from barks_fantagraphics.comic_book import ComicBook
+from barks_fantagraphics.comic_book import ComicBook, get_page_str
 from barks_fantagraphics.comic_book_info import (
     COVERS_SET,
     NON_COMIC_TITLES,
@@ -2637,8 +2637,8 @@ class _IndexContents:
         default_factory=lambda: {entity_type: set() for entity_type in ENTITY_TYPES}
     )
     speaker_counts: dict[str, int] = field(default_factory=dict)
-    # Every (volume, page) with a bubble, under whichever title.
-    pages: set[tuple[int, str]] = field(default_factory=set)
+    # Per (volume, page) with a bubble, the titles its bubbles are under.
+    titles_at: dict[tuple[int, str], set[str]] = field(default_factory=dict)
 
 
 def get_index_one_pagers() -> list[tuple[str, int, str]]:
@@ -2657,8 +2657,14 @@ def get_index_one_pagers() -> list[tuple[str, int, str]]:
         volume, page = get_one_pager_fanta_vol_and_page(title)
         assert volume is not None
         assert page is not None
-        one_pagers.append((ENUM_TO_STR_TITLE[title], volume, f"{page:03d}"))
+        one_pagers.append((ENUM_TO_STR_TITLE[title], volume, get_page_str(page)))
     return one_pagers
+
+
+# The located one-pagers with no lettering at all, so no bubble to index: a gag in
+# pantomime. None so far; one that turns up is named here, or the index check would
+# report its page as left out on every run.
+WORDLESS_ONE_PAGERS: frozenset[Titles] = frozenset()
 
 
 def get_index_story_titles(titles_filter: list[str] | None = None) -> list[tuple[str, int]]:
@@ -2694,7 +2700,7 @@ def phase13_search_index(
     only a copy of it reaches the data pack, so this reads what was shipped: the
     volumes it claims, that every story of those volumes has a bubble in it, that
     every located one-pager's page in them has one too (under its own title when no
-    story has the page), that
+    story has the page, and never under both), that
     every entity a bubble is tagged with is said in that bubble (a sidecar built
     from an earlier grouping of the page tags the bubbles beside it), and that the term
     and speaker sidecars the reader's indexes list agree with the bubbles stored.
@@ -2730,7 +2736,7 @@ def phase13_search_index(
         one_pager_titles = {title_str for title_str, _volume, _page in one_pagers}
         for title_str in sorted(indexed_titles - story_titles - one_pager_titles):
             phase.add(f"Title:{title_str} kind=index_title_not_a_story")
-        _check_index_one_pagers(phase, one_pagers, volumes, contents.pages)
+        _check_index_one_pagers(phase, one_pagers, volumes, contents.titles_at)
     for title_str, stale in sorted(contents.stale_by_title.items()):
         page, group, entity_type, name = stale[0]
         phase.add(
@@ -2788,16 +2794,44 @@ def _check_index_one_pagers(
     phase: PhaseResult,
     one_pagers: list[tuple[str, int, str]],
     volumes: set[int],
-    pages: set[tuple[int, str]],
+    titles_at: dict[tuple[int, str], set[str]],
 ) -> None:
-    """Check every located one-pager of an indexed volume has a bubble on its page.
+    """Check every located one-pager's bubbles are on its page, under one title.
 
     Under whichever title: its own, or the story's that has the page. A build that
-    walked the stories alone left out every one-pager no story has.
+    walked the stories alone left out every one-pager no story has. Under both, every
+    hit on the page is found twice; and bubbles under a one-pager's own title belong
+    on its one page and no other.
     """
+    wordless = {ENUM_TO_STR_TITLE[title] for title in WORDLESS_ONE_PAGERS}
+    pages_of: dict[str, set[tuple[int, str]]] = {}
+    for volume_and_page, titles in titles_at.items():
+        for title_str in titles:
+            pages_of.setdefault(title_str, set()).add(volume_and_page)
+
     for title_str, volume, page in one_pagers:
-        if volume in volumes and (volume, page) not in pages:
-            phase.add(f"Title:{title_str} kind=index_one_pager_missing volume={volume} page={page}")
+        other_pages = sorted(pages_of.get(title_str, set()) - {(volume, page)})
+        if other_pages:
+            other_volume, other_page = other_pages[0]
+            phase.add(
+                f"Title:{title_str} kind=index_one_pager_on_another_page volume={volume}"
+                f" page={page} pages={len(other_pages)}"
+                f" first=volume {other_volume} page {other_page}"
+            )
+        if volume not in volumes:
+            continue
+        titles = titles_at.get((volume, page), set())
+        if not titles:
+            if title_str not in wordless:
+                phase.add(
+                    f"Title:{title_str} kind=index_one_pager_missing volume={volume} page={page}"
+                )
+        elif title_str in titles and len(titles) > 1:
+            also = ", ".join(f'"{other}"' for other in sorted(titles - {title_str}))
+            phase.add(
+                f"Title:{title_str} kind=index_one_pager_under_two_titles volume={volume}"
+                f" page={page} also={also}"
+            )
 
 
 def _read_index_bubbles(engine: SearchEngine, only_titles: set[str] | None) -> _IndexContents:
@@ -2827,9 +2861,11 @@ def _read_index_bubbles(engine: SearchEngine, only_titles: set[str] | None) -> _
         speaker = fields.get("speaker")
         if speaker:
             contents.speaker_counts[speaker] = contents.speaker_counts.get(speaker, 0) + 1
-        contents.pages.add((int(fields["fanta_vol"]), fields["fanta_page"]))
-
         title_str = fields["title"]
+        contents.titles_at.setdefault((int(fields["fanta_vol"]), fields["fanta_page"]), set()).add(
+            title_str
+        )
+
         if only_titles is not None and title_str not in only_titles:
             continue
         contents.bubbles_checked += 1

@@ -1005,6 +1005,88 @@ class TestPhase13SearchIndex:
         phase = _run_index_phase(_index(tmp_path, docs), one_pagers=[(_ONE_PAGER, 28, "112")])
         assert phase.errors == []
 
+    def test_a_one_pager_under_its_own_title_and_under_a_story_is_found_twice(
+        self, tmp_path: Path
+    ) -> None:
+        """A stale index: the page is the story's, and the one-pager's own title has it too."""
+        docs = [
+            _bubble(ANDES, "041", "0", "EGGS!"),
+            _bubble(ANDES, "112", "0", "MONEY!"),
+            _bubble(_ONE_PAGER, "112", "0", "MONEY!"),
+        ]
+        sys_paths = _index(tmp_path, docs)
+        phase = _run_index_phase(sys_paths, one_pagers=[(_ONE_PAGER, 7, "112")])
+        assert phase.errors == [
+            (
+                f"Title:{_ONE_PAGER} kind=index_one_pager_under_two_titles volume=7 page=112"
+                f' also="{ANDES}"'
+            )
+        ]
+        # A subset of titles cannot say what else the index should hold.
+        filtered = _run_index_phase(
+            sys_paths, titles_filter=[ANDES], one_pagers=[(_ONE_PAGER, 7, "112")]
+        )
+        assert filtered.errors == []
+
+    def test_two_stories_with_bubbles_on_a_one_pagers_page_are_not_its_business(
+        self, tmp_path: Path
+    ) -> None:
+        """The one-pager is under neither title of its own: nothing of it is found twice."""
+        docs = [_bubble(ANDES, "112", "0", "MONEY!"), _bubble(_OTHER, "112", "1", "EGGS!")]
+        sys_paths = _index(tmp_path, docs, volumes="[7, 8]")
+        phase = _run_index_phase(sys_paths, one_pagers=[(_ONE_PAGER, 7, "112")])
+        assert phase.errors == []
+
+    def test_a_one_pagers_own_title_has_bubbles_on_its_page_alone(self, tmp_path: Path) -> None:
+        docs = [
+            _bubble(ANDES, "041", "0", "EGGS!"),
+            _bubble(_ONE_PAGER, "112", "0", "MONEY!"),
+            _bubble(_ONE_PAGER, "114", "0", "MORE MONEY!"),
+            _bubble(_ONE_PAGER, "113", "0", "AND MORE!"),
+        ]
+        phase = _run_index_phase(_index(tmp_path, docs), one_pagers=[(_ONE_PAGER, 7, "112")])
+        assert phase.errors == [
+            (
+                f"Title:{_ONE_PAGER} kind=index_one_pager_on_another_page volume=7 page=112"
+                " pages=2 first=volume 7 page 113"
+            )
+        ]
+
+    def test_a_one_pager_indexed_only_on_another_page_is_on_it_and_missing(
+        self, tmp_path: Path
+    ) -> None:
+        """Even one of a volume the index does not claim is held to its own page."""
+        docs = [_bubble(ANDES, "041", "0", "EGGS!"), _bubble(_ONE_PAGER, "113", "0", "MONEY!")]
+        one_pagers = [(_ONE_PAGER, 7, "112"), ("Another One-Pager", 28, "112")]
+        docs.append(_bubble("Another One-Pager", "200", "0", "QUACK!"))
+        phase = _run_index_phase(_index(tmp_path, docs), one_pagers=one_pagers)
+        assert phase.errors == [
+            (
+                f"Title:{_ONE_PAGER} kind=index_one_pager_on_another_page volume=7 page=112"
+                " pages=1 first=volume 7 page 113"
+            ),
+            f"Title:{_ONE_PAGER} kind=index_one_pager_missing volume=7 page=112",
+            (
+                "Title:Another One-Pager kind=index_one_pager_on_another_page volume=28 page=112"
+                " pages=1 first=volume 7 page 200"
+            ),
+        ]
+
+    def test_a_wordless_one_pager_need_have_no_bubble(self, tmp_path: Path) -> None:
+        docs = [_bubble(ANDES, "041", "0", "EGGS!")]
+        sys_paths = _index(tmp_path, docs)
+        one_pagers = [(_ONE_PAGER, 7, "112")]
+        assert _run_index_phase(sys_paths, one_pagers=one_pagers).errors == [
+            f"Title:{_ONE_PAGER} kind=index_one_pager_missing volume=7 page=112"
+        ]
+        wordless = frozenset({Titles.NEST_EGG_COLLECTOR})
+        with patch.object(core, "WORDLESS_ONE_PAGERS", wordless):
+            assert _run_index_phase(sys_paths, one_pagers=one_pagers).errors == []
+
+    def test_only_a_located_one_pager_is_listed_as_wordless(self) -> None:
+        """Only a located one-pager's page is asked for, so no other needs excusing."""
+        assert set(get_located_one_pagers()) >= core.WORDLESS_ONE_PAGERS
+
     @pytest.mark.parametrize(
         ("volumes", "kind"),
         [
