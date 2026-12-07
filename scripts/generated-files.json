@@ -174,12 +174,12 @@
       "most_frequent.png": "0bbd93e05b6871a6af9e52d4a02fd56ddc0a81b31c1c67525eb4acf92a28fef8",
       "tfidf_ranked_words_1943-46.txt": "7e2c6ceb89bb8a86aea630b5d3ba662b41aa5b7f653b0927c5ed1ee6817fe5b4",
       "tfidf_ranked_words_1947-50.txt": "e870d7e293fec737b5ecaca0156d8f3f4ede76b37247dd4e7555973e835b9d16",
-      "tfidf_ranked_words_1951-55.txt": "28d351bfbdd763cd9635a93ec2ddcb99a8aa267ad2b962634cb790e9fecceec2",
-      "tfidf_ranked_words_1956-59.txt": "532ae5993c0ceb340761604d98fc4892755a18a88dce697654a6401b81f15fbc",
-      "tfidf_wordcloud_1943-46.png": "716b8236fca53d8574abaac9dee5bf31151c2a4a5581317a23fda9ef18c6f801",
-      "tfidf_wordcloud_1947-50.png": "96cedbeeb54441b302176351a2794c39bf028c008562239ed9bfd7d4266936e5",
-      "tfidf_wordcloud_1951-55.png": "cd16cd2fbea7479ee886f28d30989fa13dc7502376c160e93b510b6bc90f9e86",
-      "tfidf_wordcloud_1956-59.png": "3e846f60bb70f9c898e1a55cc8529d1c305eec393204295db467dadb459b3323"
+      "tfidf_ranked_words_1951-55.txt": "d64c24c77fff6815daca49941ba20c32197cbeaa8d0ad6fc57a58921b79fcc12",
+      "tfidf_ranked_words_1956-59.txt": "862ff643490ccb53a592fffdf52bf6d7a83bf3b0f8278726a5c23219a49d0dfe",
+      "tfidf_wordcloud_1943-46.png": "0d7fedbedd819f8605ea7073b869e3ca95f6a2d187762e2b169ea417e7eca100",
+      "tfidf_wordcloud_1947-50.png": "61fce1f84221363c96a19bc60bbef032ee5da77eb2dd65a5dfd71adfb70a87ed",
+      "tfidf_wordcloud_1951-55.png": "a7a4c455ce521b078e27612cf60d492cd957805a0ea9d5d981d45eb9af449e70",
+      "tfidf_wordcloud_1956-59.png": "65c347a4b80f8d425f5a7c2efd32030b40dce826a40be4c5e0693bc1cc48e84d"
     },
     "sources": {
       "the search index": "411c870cf9dca7cbfc9aca352fce33b2f55284481659e380dee53a150cb6c4ad"

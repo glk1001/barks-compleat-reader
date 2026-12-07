@@ -31,14 +31,14 @@
       "md5": "4cfc142f94cb2c00480ff81c77bce411"
     },
     "Statistics": {
-      "bytes": 4045496,
+      "bytes": 3969003,
       "files": 17,
-      "md5": "b365dcd99008614758701560b1360735"
+      "md5": "abcaaf9b121a7f8b5a514c3c0d5c61e9"
     },
     "Various": {
-      "bytes": 251995471,
+      "bytes": 252265496,
       "files": 256,
-      "md5": "6ca783362f86f1600868875e19c4f189"
+      "md5": "bab85cd3ef5655e88abe55e8303d5803"
     },
     "prebuilt comics": {
       "bytes": 9744710025,
@@ -46,6 +46,6 @@
       "md5": "602febcfb979279492febedefc0fc43a"
     }
   },
-  "written_at": "2026-12-07T02:53:08+00:00",
+  "written_at": "2026-12-07T05:35:15+00:00",
   "written_on": "gregspc2"
 }
