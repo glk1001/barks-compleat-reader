@@ -38,6 +38,9 @@ Every duration the app logs is held to a loose budget at teardown
 (`tests/gui/barks_gui/timings.py`): this machine's, once `--calibrate` has written
 `.benchmarks/gui-timings.json`, else the committed ones; skipped when the load exceeds
 what the cores and the run's workers account for; `BARKS_GUI_NO_BUDGETS=1` turns it off.
+A duration the tree's new rows got in the way of has `ROW_ALLOWANCE_SECS` more for each row:
+a jump into a year range not yet opened makes all its rows at once, and the title's images
+are not set until they are drawn.
 A new timed line is a marker with an `{elapsed}` field, added to `TIMED` and `BUDGETS`
 there. Every page the comic reader settles on is held centred across the window at
 teardown too (`assert_page_centred`, from the `PAGE_PLACED` line the reader logs when a

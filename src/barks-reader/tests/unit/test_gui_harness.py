@@ -17,7 +17,7 @@ import sys
 import zipfile
 from datetime import datetime
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -1260,6 +1260,83 @@ class TestTimings:
         )
         (problem,) = timings.budget_problems(log, timings.BUDGETS)
         assert problem.startswith("comic images loaded took 7.5s, over its 6s budget")
+
+    def _jump_log(self, built_at: str, *, rows: int = 138, elapsed: str = "5.2s") -> str:
+        """Return a jump to a title whose inset was set at 07:03:07.583, `elapsed` after asked for.
+
+        The overnight soak of 2026-12-08: the rows of '1958-1961' built at 07:03:02.362.
+        """
+        built = markers.POPULATED_NODE.format(name="1958-1961", count=rows)
+        inset = markers.TITLE_INSET_IMAGE_SET.format(elapsed=elapsed)
+        return "\n".join([self._at(built_at, built), self._at("07:03:07.583", inset)])
+
+    _INSET_BUDGET: ClassVar[dict[str, float]] = {"title inset image set": 3.9}
+
+    def test_rows_built_are_read_with_their_time_and_count(self) -> None:
+        log = "\n".join(
+            [
+                self._at(
+                    "07:03:02.362", markers.POPULATED_NODE.format(name="1958-1961", count=138)
+                ),
+                self._at("07:04:00.000", markers.REPOPULATED_NODE.format(name="Unread", count=7)),
+                "no time | " + markers.POPULATED_NODE.format(name="1951-1954", count=74),
+                self._at("07:05:00.000", markers.SHOWED_PAGE.format(index=3, elapsed="0.9s")),
+            ]
+        )
+        built = timings.rows_built(log)
+        assert [(when.strftime("%H:%M:%S.%f")[:-3], rows) for when, rows in built] == [
+            ("07:03:02.362", 138),
+            ("07:04:00.000", 7),
+        ]
+
+    def test_an_inset_set_behind_a_year_ranges_new_rows_is_given_their_time(self) -> None:
+        log = self._jump_log("07:03:02.362")
+        assert timings.budget_problems(log, self._INSET_BUDGET) == []
+
+    def test_the_same_inset_with_no_rows_built_is_over_its_budget(self) -> None:
+        log = self._at("07:03:07.583", markers.TITLE_INSET_IMAGE_SET.format(elapsed="5.2s"))
+        (problem,) = timings.budget_problems(log, self._INSET_BUDGET)
+        assert problem.startswith("title inset image set took 5.2s, over its 3.9s budget: ")
+
+    def test_each_row_adds_its_allowance_and_no_more(self) -> None:
+        # 3.9s and 16 rows' 1.28s: 5.18s allowed, and 5.2s taken.
+        few = self._jump_log("07:03:02.362", rows=16)
+        (problem,) = timings.budget_problems(few, self._INSET_BUDGET)
+        assert problem.startswith(
+            "title inset image set took 5.2s, over its 5.18s budget"
+            " (3.9s, and 1.28s for the 16 tree rows built in its way): "
+        )
+        enough = self._jump_log("07:03:02.362", rows=17)
+        assert timings.budget_problems(enough, self._INSET_BUDGET) == []
+
+    @pytest.mark.parametrize(
+        ("built_at", "counted"),
+        [
+            ("07:03:01.900", True),  # just under half a second before the load began
+            ("07:03:01.800", False),  # just over it
+            ("07:03:05.000", True),  # while the load was going on
+            ("07:03:07.583", True),  # as it ended
+            ("07:03:07.600", False),  # after it
+            ("07:02:00.000", False),  # a minute before
+        ],
+    )
+    def test_only_rows_built_as_a_duration_began_or_went_on_are_in_its_way(
+        self, built_at: str, counted: bool
+    ) -> None:
+        problems = timings.budget_problems(self._jump_log(built_at), self._INSET_BUDGET)
+        assert (problems == []) is counted
+
+    def test_rows_built_twice_in_a_durations_way_both_count(self) -> None:
+        again = markers.REPOPULATED_NODE.format(name="Unread", count=8)
+        log = self._jump_log("07:03:02.362", rows=9) + "\n" + self._at("07:03:04.000", again)
+        assert timings.budget_problems(log, self._INSET_BUDGET) == []  # 17 rows, as above
+        assert timings.budget_problems(self._jump_log("07:03:02.362", rows=9), self._INSET_BUDGET)
+
+    def test_a_duration_with_no_time_on_its_line_has_no_rows_in_its_way(self) -> None:
+        built = self._at("07:03:02.362", markers.POPULATED_NODE.format(name="1958-1961", count=138))
+        log = built + "\nno time | " + markers.TITLE_INSET_IMAGE_SET.format(elapsed="5.2s")
+        (problem,) = timings.budget_problems(log, self._INSET_BUDGET)
+        assert "over its 3.9s budget: " in problem
 
     def test_over_budget_names_the_duration_its_budget_and_the_line(self) -> None:
         slow = self._log() + "\n" + markers.SHOWED_PAGE.format(index=4, elapsed="9.5s")

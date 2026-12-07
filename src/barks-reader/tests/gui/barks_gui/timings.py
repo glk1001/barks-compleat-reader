@@ -17,6 +17,13 @@ from: the census is the test's own full garbage collection (``barks_gui.memory``
 which stops the app for up to seconds. A soak walk takes one every hundred keys,
 and one that landed during a comic's load took it from five seconds to 7.5.
 
+A duration the tree's rows got in the way of is given more: the tree makes a
+node's rows all at once on the app's one thread, the first time the node is
+opened or jumped into, and an image loaded meanwhile is not set until they are
+drawn. Its budget grows by ROW_ALLOWANCE_SECS for each row built as it began
+(`rows_built`), so a jump into the largest year range is held to what its 138
+rows take, and a load that met no new rows to what a load takes.
+
 A busy machine is not a regression: the check is skipped, with a warning that
 says so, when the one-minute load average is above what the machine and the
 run's own workers account for (a six-process image job once stretched boot
@@ -45,7 +52,7 @@ from barks_reader.core import log_markers as markers
 from barks_reader.core.log_markers import capture
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Mapping, Sequence
 
 NO_BUDGETS_ENV_VAR = "BARKS_GUI_NO_BUDGETS"
 TIMINGS_FILE_ENV_VAR = "BARKS_GUI_TIMINGS"
@@ -64,6 +71,17 @@ MIN_BUDGET_SECS = 1.0
 # guest's software OpenGL, 1.4s in 2 of 24 nights (test_fullscreen, from
 # 2026-10-03), against a calibrated slowest of 0.2s.
 MIN_BUDGETS: dict[str, float] = {"volumes loaded": 10.0, "page shown": 2.0}
+# What each tree row built in a duration's way adds to its budget. About three
+# times the slowest seen, as for a budget: a jump into '1958-1961', 138 rows, 22
+# seconds after the boot, set its title's inset 5.2s later on the desktop that
+# built the suite (headless, four workers, 2026-12-08; 38ms a row), where the
+# same jump into rows already built took 0.2s. Alone, that app took 2.5s: half
+# a second making the rows and the rest making and drawing their text.
+ROW_ALLOWANCE_SECS = 0.08
+# How long before a duration began its rows may have been built and still count:
+# the load is asked for in the same call that built them, a few hundredths of a
+# second on, and the elapsed field it is worked back from is rounded to a tenth.
+ROWS_JUST_BUILT_SECS = 0.5
 # The load one headless worker adds (its Xvfb, the app and its image threads):
 # a four-worker run took a quiet 16-core machine to about 12.
 PER_WORKER_LOAD = 3.0
@@ -112,6 +130,10 @@ _ELAPSED_RE = re.compile(r"^(\d+(?:\.\d+)?)(ms|s)$")
 # A log line's own time, at its start: "2026-10-01 15:50:33.749 | INFO ...".
 _STAMP_RE = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+) \|")
 _CENSUS_RE = re.compile(capture(markers.MEMORY_CENSUS, "took_ms"))
+_ROWS_BUILT_RES = tuple(
+    re.compile(capture(template, "count"))
+    for template in (markers.POPULATED_NODE, markers.REPOPULATED_NODE)
+)
 _TIMED_RE: dict[str, re.Pattern[str]] = {
     name: re.compile(capture(template, "elapsed")) for name, template in TIMED.items()
 }
@@ -132,6 +154,13 @@ class Duration:
             return False
         start = self.end - dt.timedelta(seconds=self.seconds)
         return start < span[1] and span[0] < self.end
+
+    def rows_in_its_way(self, built: Sequence[tuple[dt.datetime, int]]) -> int:
+        """Return how many tree rows were built while the timed work went on, or just before."""
+        if self.end is None:
+            return 0
+        earliest = self.end - dt.timedelta(seconds=self.seconds + ROWS_JUST_BUILT_SECS)
+        return sum(rows for when, rows in built if earliest <= when <= self.end)
 
 
 def parse_elapsed(text: str) -> float:
@@ -163,6 +192,19 @@ def census_spans(app_log: str) -> list[tuple[dt.datetime, dt.datetime]]:
         if found is not None and end is not None:
             spans.append((end - dt.timedelta(milliseconds=int(found["took_ms"])), end))
     return spans
+
+
+def rows_built(app_log: str) -> list[tuple[dt.datetime, int]]:
+    """Return when the tree built a node's rows, and how many, each time it did."""
+    built = []
+    for line in messages(app_log).splitlines():
+        for regex in _ROWS_BUILT_RES:
+            found = regex.search(line)
+            when = None if found is None else _stamp(line)
+            if found is not None and when is not None and found["count"].isdigit():
+                built.append((when, int(found["count"])))
+                break
+    return built
 
 
 def durations(app_log: str) -> list[Duration]:
@@ -199,12 +241,24 @@ def slowest(found: list[Duration]) -> dict[str, float]:
 
 
 def budget_problems(app_log: str, budgets: Mapping[str, float]) -> list[str]:
-    """Return one line per timed line that took longer than its budget."""
-    return [
-        f"{d.name} took {d.seconds:g}s, over its {budgets[d.name]:g}s budget: {d.line}"
-        for d in durations(app_log)
-        if d.seconds > budgets[d.name]
-    ]
+    """Return one line per timed line that took longer than its budget.
+
+    A duration's budget is its kind's, and ROW_ALLOWANCE_SECS more for each tree
+    row built in its way (`Duration.rows_in_its_way`).
+    """
+    built = rows_built(app_log)
+    problems = []
+    for d in durations(app_log):
+        rows = d.rows_in_its_way(built)
+        allowed = budgets[d.name] + ROW_ALLOWANCE_SECS * rows
+        if d.seconds <= allowed:
+            continue
+        budget = f"{allowed:g}s budget"
+        if rows:
+            budget += f" ({budgets[d.name]:g}s, and {allowed - budgets[d.name]:g}s for"
+            budget += f" the {rows} tree rows built in its way)"
+        problems.append(f"{d.name} took {d.seconds:g}s, over its {budget}: {d.line}")
+    return problems
 
 
 @dataclass(frozen=True)
