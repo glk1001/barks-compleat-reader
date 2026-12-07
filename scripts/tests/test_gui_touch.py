@@ -10,7 +10,6 @@ import os
 import struct
 import sys
 import threading
-import time
 from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import patch
@@ -205,16 +204,24 @@ class TestServeAndSend:
             with contextlib.suppress(_StopServing):
                 gui_touch.serve(sock)
 
+        ready = threading.Event()
+
+        def say(text: str, *, flush: bool = False) -> None:
+            print(text, flush=flush)  # noqa: T201
+            ready.set()
+
         with (
             patch.object(gui_touch, "create_device", return_value=write_end),
             patch.object(gui_touch, "device_node", return_value=Path("/dev/input/event7")),
             patch.object(gui_touch, "finger_down", side_effect=finger_down),
+            # The server's own "ready" line, its first: it prints it once it listens.
+            # The socket's file is there from the bind, a moment before, and a touch
+            # sent in between was refused (an overnight run, 2026-12-07).
+            patch.object(gui_touch, "print", say, create=True),
         ):
             server = threading.Thread(target=serve)
             server.start()
-            deadline = time.monotonic() + 30
-            while not sock.exists() and time.monotonic() < deadline:
-                time.sleep(0.01)
+            assert ready.wait(timeout=30), "the server never said it was ready"
             try:
                 yield sock, read_end
             finally:
