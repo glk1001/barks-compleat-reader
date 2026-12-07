@@ -171,18 +171,18 @@
   },
   "word-statistics": {
     "outputs": {
-      "most_frequent.png": "d61048e04f285bc08273550ea27f973ed36f1eb0d8406ae0f5858626f61a5df7",
-      "tfidf_ranked_words_1943-46.txt": "a507a954eeba31125e25754a7df3d46cc8505973250a23f1bcd1d961e09a008d",
-      "tfidf_ranked_words_1947-50.txt": "66abb20ded63271408d23926c5b23cad9684c8fd62e7bcf69a6bf1fcd873e871",
-      "tfidf_ranked_words_1951-55.txt": "0575d453a63e9b80493baadc57561089b2fa696d919634c651b0c9a6f5468962",
-      "tfidf_ranked_words_1956-59.txt": "4c9073bc5f4fef8b153064e6cdd1e94949480f759a37aa906a18c5ba9613da73",
-      "tfidf_wordcloud_1943-46.png": "ad7d87973433c67a91738533ac2bb65d87faa594118cd16445c4e4e33724f1d1",
-      "tfidf_wordcloud_1947-50.png": "32459fa97dd626f7a78fb62580fbdcfa7f8602d17e70162f8ac9417c00f651c7",
-      "tfidf_wordcloud_1951-55.png": "1a61bd67fc843f7390ad41d12f6a51224cbaf3e90aec473a39fb6e1255d93cf7",
-      "tfidf_wordcloud_1956-59.png": "33c97a74aea193e021878b8a7183bbac9628166000eec8ab1aec3a11759f49ff"
+      "most_frequent.png": "0bbd93e05b6871a6af9e52d4a02fd56ddc0a81b31c1c67525eb4acf92a28fef8",
+      "tfidf_ranked_words_1943-46.txt": "7e2c6ceb89bb8a86aea630b5d3ba662b41aa5b7f653b0927c5ed1ee6817fe5b4",
+      "tfidf_ranked_words_1947-50.txt": "e870d7e293fec737b5ecaca0156d8f3f4ede76b37247dd4e7555973e835b9d16",
+      "tfidf_ranked_words_1951-55.txt": "28d351bfbdd763cd9635a93ec2ddcb99a8aa267ad2b962634cb790e9fecceec2",
+      "tfidf_ranked_words_1956-59.txt": "532ae5993c0ceb340761604d98fc4892755a18a88dce697654a6401b81f15fbc",
+      "tfidf_wordcloud_1943-46.png": "716b8236fca53d8574abaac9dee5bf31151c2a4a5581317a23fda9ef18c6f801",
+      "tfidf_wordcloud_1947-50.png": "96cedbeeb54441b302176351a2794c39bf028c008562239ed9bfd7d4266936e5",
+      "tfidf_wordcloud_1951-55.png": "cd16cd2fbea7479ee886f28d30989fa13dc7502376c160e93b510b6bc90f9e86",
+      "tfidf_wordcloud_1956-59.png": "3e846f60bb70f9c898e1a55cc8529d1c305eec393204295db467dadb459b3323"
     },
     "sources": {
-      "the search index": "c6f9aaed084eaafed77ba7953842bb33d89d78b25907b16a293c352f64793cd1"
+      "the search index": "411c870cf9dca7cbfc9aca352fce33b2f55284481659e380dee53a150cb6c4ad"
     }
   }
 }
