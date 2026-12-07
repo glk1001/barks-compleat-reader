@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, create_autospec, patch
 
 import pytest
 from barks_fantagraphics import whoosh_search_engine as whoosh_search_engine_module
@@ -14,7 +14,7 @@ from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, Titles
 from barks_fantagraphics.entity_types import EntityType
 from barks_fantagraphics.search_ports import CorpusTextTotals
 from barks_fantagraphics.search_query import AnyTerm
-from barks_fantagraphics.speech_groupers import OcrTypes
+from barks_fantagraphics.speech_groupers import OcrTypes, SpeechGroups
 from barks_fantagraphics.speech_markup import strip_markup
 from barks_fantagraphics.testing.whoosh_index import bubble_doc, build_test_index
 from barks_fantagraphics.whoosh_search_engine import (
@@ -683,7 +683,8 @@ class TestSearchEngineCreator:
     ) -> tuple[SearchEngineCreator, MagicMock]:
         pages = PAGES if pages is None else pages
         db = mock_comics_database()
-        speech_groups = MagicMock()
+        # Made from the class, so a build calling what SpeechGroups no longer has fails here.
+        speech_groups = create_autospec(SpeechGroups)
         speech_groups.return_value.get_titles_with_speech.return_value = [
             (ENUM_TO_STR_TITLE[t], t) for t in pages
         ]
@@ -1019,6 +1020,54 @@ class TestABuildThatCannotMakeItsLists:
         assert after == sidecars
         assert SearchEngine(folder).get_all_titles() == {_GOOD_DEEDS}
 
+    def test_an_interrupt_while_the_words_are_checked_cancels_the_build(
+        self, tmp_path: Path
+    ) -> None:
+        """The check is the last thing before the commit, and no less a part of the build."""
+        folder = tmp_path / "index"
+        self._build(tmp_path)
+        before = {path.name: path.read_bytes() for path in folder.iterdir()}
+
+        with (
+            patch.object(SearchEngineCreator, "_why_not_commit", side_effect=KeyboardInterrupt),
+            pytest.raises(KeyboardInterrupt),
+        ):
+            self._build(tmp_path, {Titles.GOOD_DEEDS: PAGES[Titles.GOOD_DEEDS]})
+
+        assert {path.name: path.read_bytes() for path in folder.iterdir()} == before
+        assert set(SearchEngine(folder).find_words("eggs")) == {_ANDES}
+
+    def test_the_words_checked_are_the_words_the_index_lists(self, tmp_path: Path) -> None:
+        """The check reads the text itself; it is sound only while the index agrees."""
+        pages = {
+            **PAGES,
+            Titles.SPARE_THAT_HAIR: [
+                _page(
+                    OcrTypes.EASYOCR,
+                    "071",
+                    {"3": _speech("'Tis a 49er's rock-a-bye, Mr. McDuck: $1,000.50 at 6:30!")},
+                )
+            ],
+        }
+        checked: list[set[str]] = []
+        why_not_commit = SearchEngineCreator._why_not_commit
+
+        def check(
+            creator: SearchEngineCreator,
+            stale: list[tuple[str, str, str, EntityType, str]],
+            words: set[str],
+        ) -> ValueError | None:
+            checked.append(words)
+            return why_not_commit(creator, stale, words)
+
+        with patch.object(SearchEngineCreator, "_why_not_commit", check):
+            creator, _ = self._build(tmp_path, pages)
+
+        with creator._index.reader() as reader:
+            listed = {term.decode("utf-8") for term in reader.lexicon("unstemmed")}
+        assert checked == [listed]
+        assert {"'tis", "square", "mcduck"} <= listed
+
     def test_a_sidecar_that_cannot_be_written_keeps_the_old_one_and_no_working_file(
         self, tmp_path: Path
     ) -> None:
@@ -1026,16 +1075,46 @@ class TestABuildThatCannotMakeItsLists:
         path.write_text('{"Donald": 5}')
 
         with pytest.raises(TypeError):
-            whoosh_search_engine_module._write_json_whole(path, {"Donald": object()})
+            whoosh_search_engine_module._write_sidecars_whole({path: {"Donald": object()}})
 
         assert path.read_text() == '{"Donald": 5}'
         assert [p.name for p in tmp_path.iterdir()] == ["speakers.json"]
 
+    def test_a_later_sidecar_that_cannot_be_written_keeps_the_earlier_ones_old(
+        self, tmp_path: Path
+    ) -> None:
+        """None is swapped in until every one is written: no set half new."""
+        volumes, speakers = tmp_path / "volumes.json", tmp_path / "speakers.json"
+        volumes.write_text("[5]")
+        speakers.write_text('{"Donald": 5}')
+
+        with pytest.raises(TypeError):
+            whoosh_search_engine_module._write_sidecars_whole(
+                {volumes: [5, 6], speakers: {"Donald": object()}}
+            )
+
+        assert volumes.read_text() == "[5]"
+        assert speakers.read_text() == '{"Donald": 5}'
+        assert sorted(p.name for p in tmp_path.iterdir()) == ["speakers.json", "volumes.json"]
+
     def test_a_sidecar_is_written_as_the_readers_read_it(self, tmp_path: Path) -> None:
         path = tmp_path / "volumes.json"
-        whoosh_search_engine_module._write_json_whole(path, [5, 6])
+        whoosh_search_engine_module._write_sidecars_whole({path: [5, 6]})
         assert path.read_text() == json.dumps([5, 6], indent=4)
         assert [p.name for p in tmp_path.iterdir()] == ["volumes.json"]
+
+    def test_a_build_deletes_the_working_files_a_killed_build_left(self, tmp_path: Path) -> None:
+        """Left there, they are counted with the folder's data and shipped."""
+        folder = tmp_path / "index"
+        self._build(tmp_path)
+        sidecars = {path.name for path in folder.glob("*.json")}
+        (folder / ".speakers.json.4711.saving").write_text("{")
+        (folder / ".volumes.json.4711.saving").write_text("[5")
+
+        self._build(tmp_path)
+
+        assert [path.name for path in folder.iterdir() if path.name.startswith(".")] == []
+        assert {path.name for path in folder.glob("*.json")} == sidecars
 
 
 # ---------------------------------------------------------------------------

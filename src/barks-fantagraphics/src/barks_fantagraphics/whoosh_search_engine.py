@@ -190,24 +190,30 @@ def _names_made_of_words(haystack: str) -> list[str]:
     ]
 
 
-_STALE_EXAMPLES_SHOWN = 5
+# How many of the things a build was refused for its message names.
+_REFUSAL_EXAMPLES_SHOWN = 5
+
+
+def _first_examples(examples: list[str], separator: str) -> str:
+    """Return the first few examples joined, and how many more there are."""
+    shown = separator.join(examples[:_REFUSAL_EXAMPLES_SHOWN])
+    more = len(examples) - _REFUSAL_EXAMPLES_SHOWN
+    return f"{shown} (and {more} more)" if more > 0 else shown
 
 
 def _stale_entities_message(stale: list[tuple[str, str, str, EntityType, str]]) -> str:
-    examples = "; ".join(
-        f'"{title}" page {page} group {group} {entity_type} "{name}"'
-        for title, page, group, entity_type, name in stale[:_STALE_EXAMPLES_SHOWN]
-    )
-    more = (
-        f" (and {len(stale) - _STALE_EXAMPLES_SHOWN} more)"
-        if len(stale) > _STALE_EXAMPLES_SHOWN
-        else ""
+    examples = _first_examples(
+        [
+            f'"{title}" page {page} group {group} {entity_type} "{name}"'
+            for title, page, group, entity_type, name in stale
+        ],
+        "; ",
     )
     return (
         f"{len(stale)} entity names are not in the text of the bubble they tag, so the"
         " entity sidecars (entities-vol-NN.json) come from an earlier grouping of the"
         " pages. Re-tag the volumes from the current groups, then build again."
-        f" Stale: {examples}{more}."
+        f" Stale: {examples}."
     )
 
 
@@ -239,31 +245,55 @@ def terms_with_no_place(terms: Iterable[str]) -> list[str]:
 
 
 def _no_place_message(terms: list[str]) -> str:
-    max_shown = 5
-    examples = ", ".join(f'"{term}"' for term in terms[:max_shown])
-    more = f" (and {len(terms) - max_shown} more)" if len(terms) > max_shown else ""
+    examples = _first_examples([f'"{term}"' for term in terms], ", ")
     return (
         f"{len(terms)} words of the text have no place in the word list, which is browsed"
         " under A to Z, the digits and the apostrophe. Add each to TERMS_TO_REMOVE"
         " (whoosh_barks_terms.py) to leave it out of the list, then build again."
-        f" Words: {examples}{more}."
+        f" Words: {examples}."
     )
 
 
-def _write_json_whole(path: Path, value: object) -> None:
-    """Write a sidecar beside itself and swap it in whole.
+# What a sidecar's working file ends with: ".speakers.json.4711.saving".
+_SAVING_SUFFIX = ".saving"
 
-    Opening the file itself for writing empties it first, so a value that cannot be
+
+def _write_sidecars_whole(contents: dict[Path, Any]) -> None:
+    """Write each sidecar beside itself, then swap them all in.
+
+    Opening a file itself for writing empties it first, so a value that cannot be
     written, a full disk or a crash would leave the reader an empty or cut-short list.
+    Every file is written before any is swapped in, so a failure while writing leaves
+    every sidecar as it was, and not some of them new beside the rest.
+
+    Args:
+        contents: Each sidecar's path and the JSON value it is to hold.
+
     """
-    temp_path = path.with_name(f".{path.name}.{os.getpid()}.saving")
+    saving = {
+        path: path.with_name(f".{path.name}.{os.getpid()}{_SAVING_SUFFIX}") for path in contents
+    }
     try:
-        with temp_path.open("w") as f:
-            json.dump(value, f, indent=4)
-        temp_path.replace(path)
+        for path, value in contents.items():
+            with saving[path].open("w") as f:
+                json.dump(value, f, indent=4)
+        for path, saving_path in saving.items():
+            saving_path.replace(path)
     except BaseException:
-        temp_path.unlink(missing_ok=True)
+        for saving_path in saving.values():
+            saving_path.unlink(missing_ok=True)
         raise
+
+
+def _clear_leftover_saving_files(folder: Path) -> None:
+    """Delete the working files a killed build left in ``folder``.
+
+    A build that fails deletes its own; one killed outright cannot, and the file
+    would be counted with the folder's data and shipped in the next data pack.
+    """
+    for leftover in folder.glob(f".*{_SAVING_SUFFIX}"):
+        logger.warning(f'Deleting the working file an earlier build left: "{leftover}".')
+        leftover.unlink(missing_ok=True)
 
 
 def build_index_schema() -> Schema:
@@ -693,8 +723,10 @@ class SearchEngineCreator(SearchEngine):
 
         A build that fails before it commits (a stale entity, a word the word list
         has no place for, a missing page, a crash) leaves the old index and every
-        sidecar as they were. One that fails after, working the sidecars out, leaves
-        the new index beside the old sidecars, each of them whole.
+        sidecar as they were. One that fails after, working the sidecars out or
+        writing them, leaves the new index beside the old sidecars, each of them
+        whole. Only a failure while the written files are swapped in, one rename
+        after another, can leave some sidecars new and the rest old.
 
         Args:
             volumes: The Fantagraphics volumes to index.
@@ -706,6 +738,8 @@ class SearchEngineCreator(SearchEngine):
                 a caller has to ask for it, and should say what it skipped.
 
         """
+        _clear_leftover_saving_files(Path(self._index.storage.folder))
+
         self._index_volume_titles(
             volumes,
             entity_tagger=entity_tagger,
@@ -716,11 +750,11 @@ class SearchEngineCreator(SearchEngine):
         # Every sidecar is worked out before any is written, and each is swapped in
         # whole: a list that cannot be made stops here with every file as it was,
         # where it once left the word list's file empty beside a new index.
-        sidecars = self._sidecar_contents(
-            volumes, with_entity_terms=bool(entity_tagger or entity_provider)
+        _write_sidecars_whole(
+            self._sidecar_contents(
+                volumes, with_entity_terms=bool(entity_tagger or entity_provider)
+            )
         )
-        for path, content in sidecars.items():
-            _write_json_whole(path, content)
 
     def _sidecar_contents(self, volumes: list[int], *, with_entity_terms: bool) -> dict[Path, Any]:
         """Return what each sidecar file is to hold, read from the index just committed.
@@ -838,11 +872,13 @@ class SearchEngineCreator(SearchEngine):
                             **entity_kwargs,
                         )
 
+            # Asked in here: an interrupt while it is worked out cancels the build too.
+            refusal = self._why_not_commit(stale, words)
+
         except BaseException:
             _cancel_build(self._index, writer)
             raise
 
-        refusal = self._why_not_commit(stale, words)
         if refusal is not None:
             # Nothing of this build is kept, and the old index stays in use.
             _cancel_build(self._index, writer)
