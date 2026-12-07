@@ -1,25 +1,25 @@
 {
   "censorship-fixes": {
     "outputs": {
-      "page-1.jpg": "bab2ea2503b4cdc3f3cf2033e4e06de795946f98c8ff8cf19a318370d37d0049",
-      "page-2.jpg": "cb9a709f5d609903d26c037e640ccf72080ac3fab0ba870e69c81410d731b9d7",
-      "page-3.jpg": "bd6e6f1ba0466b80845fde64b2e8343e4bbfdf747ca77f3ebb66a66165dd01b0",
-      "page-4.jpg": "4ae308b7b3b8d39c4dd3c262e193fa07af80c54d2edde36a7fc76147922702f6",
-      "page-5.jpg": "885dc3dd68b8ee0b7d9a6ae4479dcb39b28ceacefbfc3547cb49cd81d2aa7684",
-      "page-6.jpg": "e573514a37ae3899867eab166f2526172c860bc50e0d01147363bf901fe361d7",
-      "page-7.jpg": "90d6cc36d44e754a6e90415adc565b033c41570091d612b7b25104533325d3a3"
+      "page-1.jpg": "87910463b478b1ae3469f41bae1baf51cf73d218ed8ece7be35960a8dcc01f0f",
+      "page-2.jpg": "2e53e41a0058e2487acb252274845475659a70fcf747894b385d557c733b8dd0",
+      "page-3.jpg": "85dd3397b225701a1b595efaaa0346a52096041f58f24dd8f05b21791f2cc427",
+      "page-4.jpg": "aeb181ae512724043088748c2ed6e54c43bc9f889748c9d40f3d5a9831c1c118",
+      "page-5.jpg": "3701c8bc37867e09777c06a708f390c7efb91d733ceeaee6bb274ab21301f466",
+      "page-6.jpg": "9b82acd90d9c125ad9be4062ea5cff6eb82ed6a6589b901fc153e846c3025099",
+      "page-7.jpg": "94ba696c3c3f1fad289af1864eb4cd901397036fa4b758e42b72c5e55e1ee898"
     },
     "sources": {
       "docs/censorship-backgrounds/page-1.jpg": "1290ffdd949c9e1ae1fe8b55908a6958d1a1cc3cae5e34886f691fe4ccdfcd65",
       "docs/censorship-backgrounds/page-2.jpg": "64f81fdef84a6665cc82f3b03e432fa72299d136100f212dc2f620db1cadad2c",
       "docs/censorship-backgrounds/page-3.jpg": "24db740f80613e9724b3383a616e1b06fd05d8c73b85a91cc9e9497d1d5b06b5",
-      "docs/censorship-backgrounds/page-4.jpg": "153fdd3ffbf863512139d9d23b1c83163fda436d6d28af4da48dec0ec7d85594",
+      "docs/censorship-backgrounds/page-4.jpg": "ed884020cdc72a32258d1e1c61afdfd6320478d9c697174b95c690805958f051",
       "docs/censorship-backgrounds/page-5.jpg": "77398a964d980faeafec3ee2e302436b98fbefe04a2c505f22105672cd6e745f",
       "docs/censorship-backgrounds/page-6.jpg": "2d626c59277b1c00728ee8eafaa113f2031393bc1e2509d885412743ef8a42ef",
       "docs/censorship-backgrounds/page-7.jpg": "da2071c65ddbcc060e29ce9f19d58d5848ecd745eba4f1591b61229d42b7cb00",
-      "scripts/censorship-style.css": "c22c31bb20be6a426cafe54791a52f2483e1592179c6d28179f5edfafd939bca",
-      "scripts/censorship_table.py": "153d9a60115e2ddc6117237b10675d3b644c1326ef395ba0093f2152ff2c59cf",
-      "src/barks-fantagraphics/data/censorship-fixes.csv": "6b4b19fff8574a90a4589d335e8d58955221fb5bba8f5de8d72f5f8c59975b09",
+      "scripts/censorship-style.css": "564d0711b2243b319bff2e2f9a4e3fdf6d32d8c9be3245b4bcbf81ec01cd54ad",
+      "scripts/censorship_table.py": "4778d5d455eb2330bb5e49097fdfd52d525c595e9fb13eb0827d09ea5cd9f919",
+      "src/barks-fantagraphics/data/censorship-fixes.csv": "94f11add3084492ac4727aadba1829c3739780552169b2d0148259367ea0b792",
       "src/barks-fantagraphics/data/fonts/Carl Barks Script.ttf": "d77c56b44f8965d45aeff07717ab8d2d9218e25a602aba6c591ac23f9f24f930",
       "src/barks-fantagraphics/data/fonts/SourceSerif4SmText-Bold.ttf": "072c77a0dbffbcb7e99dda31de16e096bd99d1345fd6037d3e153ea315547c25",
       "src/barks-fantagraphics/data/fonts/SourceSerif4SmText-BoldIt.ttf": "0a0828eb760127b4ff1e6d01852465fdce05ceff99a1a5f5b01f4f1ef1633f0d",

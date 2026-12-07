@@ -158,6 +158,14 @@ class TestDocumentHtml:
 
         assert html.count("Lost in the Andes!") == 2  # noqa: PLR2004
 
+    def test_the_two_change_columns_have_classes_of_their_own_to_be_coloured_by(self) -> None:
+        html = document_html(table_sections([_fix()]))
+
+        assert f'<td class="change change-from">{FROM}</td>' in html
+        assert f'<td class="change change-to">{TO}</td>' in html
+        assert '<th class="change change-from">Change From</th>' in html
+        assert '<th class="change change-to">Change To</th>' in html
+
     def test_a_cell_s_markup_is_escaped(self) -> None:
         html = document_html(table_sections([_fix(change_from="<b>&")]))
 

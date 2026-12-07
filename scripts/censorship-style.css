@@ -12,6 +12,7 @@
  *   section             one table under its h2; section.new-page starts a page
  *   tr.page-start       a row the script found to start a page: it carries no dittos
  *   th/td.volume .image .fanta-page .page-panel .story .change    the columns
+ *   th/td.change-from .change-to    the two .change columns, each by its own name
  */
 
 /* The app's own faces: its title script for headings, its notes serif for text. */
@@ -182,4 +183,20 @@ td.story {
 td.page-panel,
 td.change {
     font-style: italic;
+}
+
+/* What was printed in red, what the Reader shows in green: the palette's red, and a
+ * green as dark, both bold, so they keep their contrast over the paper. A ditto mark
+ * takes its column's colour and weight. */
+td.change-from,
+td.change-to {
+    font-weight: bold;
+}
+
+td.change-from {
+    color: #b3261e;
+}
+
+td.change-to {
+    color: #1b6e2e;
 }

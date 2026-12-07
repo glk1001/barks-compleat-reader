@@ -71,8 +71,10 @@ COLUMNS: tuple[_Column, ...] = (
     # Always written: it is what identifies the row.
     _Column("Page-Panel", "page-panel", page_panel, on_repeat=None),
     _Column("Story", "story", lambda row: row.story),
-    _Column("Change From", "change", lambda row: row.change_from, within_story=True),
-    _Column("Change To", "change", lambda row: row.change_to, within_story=True),
+    # The two share "change" and each has a class of its own, for the stylesheet to
+    # colour what was printed apart from what the Reader shows.
+    _Column("Change From", "change change-from", lambda row: row.change_from, within_story=True),
+    _Column("Change To", "change change-to", lambda row: row.change_to, within_story=True),
 )
 
 
