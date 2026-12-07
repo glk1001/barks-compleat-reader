@@ -838,6 +838,7 @@ class TestGetSplashStoryTitles:
 _OTHER = ENUM_TO_STR_TITLE[_OTHER_STORY]
 _ANDES_VOLUME = 7
 _STORIES = [(ANDES, _ANDES_VOLUME), (_OTHER, 8)]
+_ONE_PAGER = ENUM_TO_STR_TITLE[Titles.NEST_EGG_COLLECTOR]
 _DUK_DUK = "QWAK QWAKS ARE A VOODOO CULT OF THE [b]DUK DUK[/b] TRIBE"
 
 
@@ -902,6 +903,7 @@ def _run_index_phase(
     sys_paths: MagicMock,
     stories: list[tuple[str, int]] | None = None,
     titles_filter: list[str] | None = None,
+    one_pagers: list[tuple[str, int, str]] | None = None,
 ) -> core.PhaseResult:
     def story_titles(titles_filter: list[str] | None = None) -> list[tuple[str, int]]:
         return [
@@ -911,7 +913,10 @@ def _run_index_phase(
         ]
 
     collector = core.ErrorCollector()
-    with patch.object(core, "get_index_story_titles", side_effect=story_titles):
+    with (
+        patch.object(core, "get_index_story_titles", side_effect=story_titles),
+        patch.object(core, "get_index_one_pagers", return_value=one_pagers or []),
+    ):
         core.phase13_search_index(collector, sys_paths, titles_filter)
     return _only_phase(collector)
 
@@ -971,6 +976,35 @@ class TestPhase13SearchIndex:
         # A subset of titles cannot say what else the index should hold.
         assert _run_index_phase(_index(tmp_path / "f", docs), titles_filter=[ANDES]).errors == []
 
+    def test_a_one_pager_no_story_has_is_indexed_under_its_own_title(self, tmp_path: Path) -> None:
+        docs = [_bubble(ANDES, "041", "0", "EGGS!"), _bubble(_ONE_PAGER, "112", "0", "MONEY!")]
+        phase = _run_index_phase(_index(tmp_path, docs), one_pagers=[(_ONE_PAGER, 7, "112")])
+        assert phase.errors == []
+
+    def test_a_one_pager_a_story_has_is_indexed_under_the_story(self, tmp_path: Path) -> None:
+        docs = [_bubble(ANDES, "041", "0", "EGGS!"), _bubble(ANDES, "112", "0", "MONEY!")]
+        phase = _run_index_phase(_index(tmp_path, docs), one_pagers=[(_ONE_PAGER, 7, "112")])
+        assert phase.errors == []
+
+    def test_a_one_pager_with_no_bubble_on_its_page_is_missing(self, tmp_path: Path) -> None:
+        """Under no title: the page number alone, on another volume's page, is not it."""
+        docs = [_bubble(ANDES, "041", "0", "EGGS!"), _bubble(ANDES, "112", "0", "MONEY!")]
+        one_pagers = [(_ONE_PAGER, 7, "113"), ("Another One-Pager", 8, "112")]
+        sys_paths = _index(tmp_path, docs, volumes="[7, 8]")
+        phase = _run_index_phase(sys_paths, stories=[(ANDES, 7)], one_pagers=one_pagers)
+        assert phase.errors == [
+            f"Title:{_ONE_PAGER} kind=index_one_pager_missing volume=7 page=113",
+            "Title:Another One-Pager kind=index_one_pager_missing volume=8 page=112",
+        ]
+        # A subset of titles cannot say what else the index should hold.
+        filtered = _run_index_phase(sys_paths, titles_filter=[ANDES], one_pagers=one_pagers)
+        assert filtered.errors == []
+
+    def test_a_one_pager_of_a_volume_not_yet_indexed_is_not_required(self, tmp_path: Path) -> None:
+        docs = [_bubble(ANDES, "041", "0", "EGGS!")]
+        phase = _run_index_phase(_index(tmp_path, docs), one_pagers=[(_ONE_PAGER, 28, "112")])
+        assert phase.errors == []
+
     @pytest.mark.parametrize(
         ("volumes", "kind"),
         [
@@ -1021,6 +1055,16 @@ class TestPhase13SearchIndex:
         assert len(phase.errors) == 1
         assert phase.errors[0].startswith(f'unchecked: no usable search index in "{tmp_path}"')
         assert phase.items_checked == 0
+
+
+class TestGetIndexOnePagers:
+    def test_the_located_one_pagers_with_their_pages_as_the_index_stores_them(self) -> None:
+        one_pagers = core.get_index_one_pagers()
+        assert [title for title, _volume, _page in one_pagers] == [
+            ENUM_TO_STR_TITLE[title] for title in get_located_one_pagers()
+        ]
+        assert (_ONE_PAGER, 28, "112") in one_pagers
+        assert ("If the Hat Fits", 5, "123") in one_pagers
 
 
 class TestGetIndexStoryTitles:
