@@ -2,7 +2,7 @@ import json
 import os
 import shutil
 from collections.abc import Iterator
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from itertools import groupby
 from operator import itemgetter
@@ -298,6 +298,13 @@ class MissingPrelimPage:
 @dataclass(frozen=True, slots=True)
 class SpeechGroups:
     _comics_database: ComicsDatabase
+    # Each story's volume and page map, once worked out: an index build asks for a
+    # story's twice (is a one-pager's page in it, then its bubbles), and each asking
+    # opens the comic book. Kept for this object's life, so one made before a
+    # story's pages change does not see the change.
+    _story_pages: dict[Titles, tuple[int, dict[str, str]]] = field(
+        default_factory=dict, init=False, repr=False, compare=False
+    )
 
     def get_titles_with_speech(self, volumes: list[int]) -> list[tuple[str, Titles]]:
         """Return every title whose speech is read on its own in ``volumes``.
@@ -353,8 +360,8 @@ class SpeechGroups:
             volume = self._comics_database.get_fanta_volume_int_for(story)
             if volume not in volumes_to_read:
                 continue
-            comic = self._comics_database.get_comic_book_for(story)
-            for srce_page in self._get_srce_page_to_dest_page_map(comic):
+            _volume, srce_to_dest = self._story_volume_and_pages(story)
+            for srce_page in srce_to_dest:
                 title_at.pop((volume, srce_page), None)
 
         return list(title_at.values())
@@ -378,7 +385,9 @@ class SpeechGroups:
             The loaded page groups, two per page when both engines are present.
 
         """
-        volume = self._comics_database.get_fanta_volume_int_for(title)
+        # The volume the files were looked for in, not one asked for again: a
+        # one-pager's is where it was located, whatever its series says.
+        volume, _srce_to_dest = self._volume_and_pages(title)
 
         speech_page_groups: list[SpeechPageGroup] = []
         for srce_page, dest_page, ocr_index, json_file in self._iter_prelim_pages(title):
@@ -414,13 +423,7 @@ class SpeechGroups:
 
     def _iter_prelim_pages(self, title: Titles) -> Iterator[tuple[str, str, OcrTypes, Path]]:
         """Yield (srce_page, dest_page, ocr_index, prelim_json_file) for a title."""
-        located = self._one_pager_volume_and_pages(title)
-        if located is None:
-            volume = self._comics_database.get_fanta_volume_int_for(title)
-            comic = self._comics_database.get_comic_book_for(title)
-            srce_to_dest = self._get_srce_page_to_dest_page_map(comic)
-        else:
-            volume, srce_to_dest = located
+        volume, srce_to_dest = self._volume_and_pages(title)
 
         for srce_page, dest_page in srce_to_dest.items():
             for ocr_index in OcrTypes:
@@ -428,6 +431,23 @@ class SpeechGroups:
                     self._comics_database, volume, srce_page, ocr_index
                 )
                 yield srce_page, dest_page, ocr_index, json_file
+
+    def _volume_and_pages(self, title: Titles) -> tuple[int, dict[str, str]]:
+        """Return the volume a title's pages are read from and its srce->dest page map.
+
+        The one answer to where a title's prelim OCR files are: what looks for a
+        file and what reads it both ask here, so they cannot name two volumes.
+        """
+        located = self._one_pager_volume_and_pages(title)
+        return located if located is not None else self._story_volume_and_pages(title)
+
+    def _story_volume_and_pages(self, story: Titles) -> tuple[int, dict[str, str]]:
+        """Return a story's volume and its srce->dest page map, worked out once."""
+        if story not in self._story_pages:
+            volume = self._comics_database.get_fanta_volume_int_for(story)
+            comic = self._comics_database.get_comic_book_for(story)
+            self._story_pages[story] = (volume, self._get_srce_page_to_dest_page_map(comic))
+        return self._story_pages[story]
 
     @staticmethod
     def _one_pager_volume_and_pages(title: Titles) -> tuple[int, dict[str, str]] | None:

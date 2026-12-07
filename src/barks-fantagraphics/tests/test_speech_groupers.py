@@ -1062,6 +1062,27 @@ class TestOnePagerPages:
         assert all(g.comic_page == "002" for g in result)
         db.get_comic_book_for.assert_not_called()
 
+    def test_its_page_is_read_from_the_volume_it_was_located_in(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Not from the volume its series is in: its files were looked for where it is."""
+        self._locate(monkeypatch, 5, 123, 2)
+        db = mock_comics_database()
+        db.get_fanta_volume_int_for.return_value = 9
+        db.get_fantagraphics_restored_ocr_prelim_volume_dir.return_value = tmp_path
+        for ocr_type in OcrTypes:
+            _write_prelim(tmp_path, "123", ocr_type)
+
+        speech_groups = SpeechGroups(db)
+        result = speech_groups.get_speech_page_groups(Titles.IF_THE_HAT_FITS)
+        missing = speech_groups.get_missing_prelim_pages(Titles.IF_THE_HAT_FITS)
+
+        assert [g.fanta_vol for g in result] == [5, 5]
+        assert missing == []
+        assert {
+            call.args for call in db.get_fantagraphics_restored_ocr_prelim_volume_dir.mock_calls
+        } == {(5,)}
+
     def test_unrecorded_issue_page_falls_back_to_the_fanta_page(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
@@ -1122,7 +1143,9 @@ class TestGetTitlesWithSpeech:
 
         monkeypatch.setattr(speech_groupers_module, "ONE_PAGERS", list(_ONE_PAGER_PAGES))
         monkeypatch.setattr(
-            speech_groupers_module, "get_one_pager_fanta_vol_and_page", _ONE_PAGER_PAGES.__getitem__
+            speech_groupers_module,
+            "get_one_pager_fanta_vol_and_page",
+            lambda title: _ONE_PAGER_PAGES.get(title, (None, None)),  # a story is at neither
         )
         monkeypatch.setattr(speech_groupers_module, "get_one_pager_issue_page", lambda _title: None)
         monkeypatch.setattr(
@@ -1193,3 +1216,106 @@ class TestGetTitlesWithSpeech:
         speech_groups.get_titles_with_speech([5, 7])
 
         db.get_comic_book_for.assert_called_once_with(Titles.VOLCANO_VALLEY)
+
+    def test_a_story_opened_for_its_page_map_is_not_opened_again_for_its_bubbles(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """An index build asks for both, and a comic book is costly to open."""
+        speech_groups, db = self._speech_groups(monkeypatch, {Titles.VOLCANO_VALLEY: ["101"]})
+        db.get_fantagraphics_restored_ocr_prelim_volume_dir.return_value = tmp_path
+        for ocr_type in OcrTypes:
+            _write_prelim(tmp_path, "101", ocr_type)
+
+        speech_groups.get_titles_with_speech([5])
+        pages = speech_groups.get_speech_page_groups(Titles.VOLCANO_VALLEY)
+        speech_groups.get_missing_prelim_pages(Titles.VOLCANO_VALLEY)
+
+        assert [(page.fanta_vol, page.fanta_page) for page in pages] == [(5, "101"), (5, "101")]
+        db.get_comic_book_for.assert_called_once_with(Titles.VOLCANO_VALLEY)
+
+    def test_another_speech_groups_works_the_page_map_out_again(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """What one kept is its own: a later one sees the pages as they are then."""
+        first, db = self._speech_groups(monkeypatch, {Titles.VOLCANO_VALLEY: ["101"]})
+        first.get_titles_with_speech([5])
+
+        SpeechGroups(db).get_titles_with_speech([5])
+
+        assert db.get_comic_book_for.call_count == 2
+
+
+class TestOnePagersAndTheRealPageMap:
+    """Which one-pagers a story carries is the page map's rule, so it is run here."""
+
+    @staticmethod
+    def _titles_with_speech(
+        monkeypatch: pytest.MonkeyPatch, fixes_files: dict[str, Path], page_types: list[PageType]
+    ) -> list[tuple[str, Titles]]:
+        """List Vol. 5's titles, its one story having pages 101 and 123 as given."""
+        db = mock_comics_database()
+        db.get_configured_titles_in_fantagraphics_volumes.return_value = [
+            ("Volcano Valley", MagicMock(comic_book_info=MagicMock(title=Titles.VOLCANO_VALLEY)))
+        ]
+        db.get_fanta_volume_int_for.return_value = 5
+        db.get_comic_book_for.return_value = _make_comic(fixes_files)
+
+        monkeypatch.setattr(speech_groupers_module, "ONE_PAGERS", [Titles.IF_THE_HAT_FITS])
+        monkeypatch.setattr(
+            speech_groupers_module, "get_one_pager_fanta_vol_and_page", lambda _title: (5, 123)
+        )
+        monkeypatch.setattr(speech_groupers_module, "get_one_pager_issue_page", lambda _title: 2)
+        srce_dest = _make_srce_dest_pages(["101", "123"], page_types)
+        with patch.object(
+            speech_groupers_module, "get_srce_and_dest_pages_in_order", return_value=srce_dest
+        ):
+            return SpeechGroups(db).get_titles_with_speech([5])
+
+    def test_a_page_the_story_has_only_as_a_link_is_the_one_pagers_own(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The story's page map skips a linked page, so no story reads its bubbles."""
+        target = tmp_path / "other-volume-page.png"
+        target.write_text("art")
+        linked = tmp_path / "123.png"
+        try:
+            linked.symlink_to(target)
+        except OSError as e:  # Windows, without Developer Mode or admin rights
+            pytest.skip(f"cannot create a symlink here: {e}")
+
+        result = self._titles_with_speech(
+            monkeypatch, {"123": linked}, [PageType.BODY, PageType.BODY]
+        )
+
+        assert result == [
+            ("If the Hat Fits", Titles.IF_THE_HAT_FITS),
+            ("Volcano Valley", Titles.VOLCANO_VALLEY),
+        ]
+
+    def test_a_page_the_story_has_as_a_file_of_its_own_is_read_with_the_story(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        real = tmp_path / "123.png"
+        real.write_text("art")
+
+        result = self._titles_with_speech(
+            monkeypatch, {"123": real}, [PageType.BODY, PageType.BODY]
+        )
+
+        assert result == [("Volcano Valley", Titles.VOLCANO_VALLEY)]
+
+    def test_a_page_the_story_has_as_a_cover_is_the_one_pagers_own(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A page of a type that is never read for speech is in no story's page map."""
+        real = tmp_path / "123.png"
+        real.write_text("art")
+
+        result = self._titles_with_speech(
+            monkeypatch, {"123": real}, [PageType.BODY, PageType.COVER]
+        )
+
+        assert result == [
+            ("If the Hat Fits", Titles.IF_THE_HAT_FITS),
+            ("Volcano Valley", Titles.VOLCANO_VALLEY),
+        ]
