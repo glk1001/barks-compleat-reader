@@ -82,7 +82,7 @@ the details.
 - **On demand only, for now**: not in `~/bin/nightly-job`. Start it after the night's run,
   when nothing else on gmktec is timed, from the main machine: `gmktec-fedora run`
   ([below](#from-the-main-machine-running-watching-and-collecting)). Chained after the
-  nightly run, it would still fit in the 5 h limit.
+  nightly run (about 4h20m in December 2026), it would only just fit in the 5 h limit.
 - **Timed** on 2026-10-28 on f9f3d63c (Fedora 44, glibc 2.43): everything passed in 33
   minutes, 22 for the first part (the build 3.5, with its ccache warm: 11 cold;
   `built-app` 7, `built-app-soak` 3, the base suite 7) and 10 for gmktec's build, plus
@@ -251,9 +251,10 @@ collect their logs. They live outside any repo; each one's header says what it a
   (2026-11-27). Its GUI timing budgets were calibrated at 1080 (`run_gui_tests.py
   --calibrate`); calibrate again after a change of resolution.
 - **`overnight-local`** runs them one at a time, since run together they share the main
-  machine's 16 threads and fail each other's timing budgets: win-vm (about 2 h), then
-  mac-vm (about 1.5 h), each VM shut down after its run, then the main machine's own run
-  (`~/bin/nightly-job`, about 3h50m). `--no-pc` leaves out the main machine's run;
+  machine's 16 threads and fail each other's timing budgets: win-vm (about 2h50m), then
+  mac-vm (about 1h50m), each VM shut down after its run, then the main machine's own run
+  (`~/bin/nightly-job`, about 5h15m); with the VMs' boots and shutdowns, a round takes
+  about 10 h (December 2026). `--no-pc` leaves out the main machine's run;
   `--suspend` suspends the main machine when all are done. One start is a round. It runs
   in the tmux session `overnight-local` (`tmux attach -t overnight-local`) with sleep
   inhibited, and logs to `~/.local/state/overnight-local/<stamp>.log`. (Until 2026-10-16
