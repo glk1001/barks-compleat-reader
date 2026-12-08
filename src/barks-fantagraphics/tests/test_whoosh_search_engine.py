@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import pathlib
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock, create_autospec, patch
@@ -703,10 +704,11 @@ class TestSearchEngineCreator:
         tmp_path: Path,
         pages: dict[Titles, list[SimpleNamespace]] | None = None,
         index_dir: Path | None = None,
+        db: MagicMock | None = None,
         **kwargs: object,
     ) -> tuple[SearchEngineCreator, MagicMock]:
         pages = PAGES if pages is None else pages
-        db = mock_comics_database()
+        db = mock_comics_database() if db is None else db
         # Made from the class, so a build calling what SpeechGroups no longer has fails here.
         speech_groups = create_autospec(SpeechGroups)
         speech_groups.return_value.get_titles_with_speech.return_value = [
@@ -1131,6 +1133,23 @@ class TestABuildThatCannotMakeItsLists:
         assert speakers.read_text() == '{"Donald": 5}'
         assert sorted(p.name for p in tmp_path.iterdir()) == ["speakers.json", "volumes.json"]
 
+    def test_a_first_sidecar_that_cannot_be_written_raises_its_own_error(
+        self, tmp_path: Path
+    ) -> None:
+        """The later working files were never made: clearing them up is no second error."""
+        volumes, speakers = tmp_path / "volumes.json", tmp_path / "speakers.json"
+        volumes.write_text("[5]")
+        speakers.write_text('{"Donald": 5}')
+
+        with pytest.raises(TypeError):
+            whoosh_search_engine_module._write_sidecars_whole(
+                {volumes: [5, object()], speakers: {"Donald": 6}}
+            )
+
+        assert volumes.read_text() == "[5]"
+        assert speakers.read_text() == '{"Donald": 5}'
+        assert sorted(p.name for p in tmp_path.iterdir()) == ["speakers.json", "volumes.json"]
+
     def test_a_sidecar_is_written_as_the_readers_read_it(self, tmp_path: Path) -> None:
         path = tmp_path / "volumes.json"
         whoosh_search_engine_module._write_sidecars_whole({path: [5, 6]})
@@ -1149,6 +1168,15 @@ class TestABuildThatCannotMakeItsLists:
 
         assert [path.name for path in folder.iterdir() if path.name.startswith(".")] == []
         assert {path.name for path in folder.glob("*.json")} == sidecars
+
+    def test_a_working_file_gone_before_it_is_deleted_is_no_error(self, tmp_path: Path) -> None:
+        """Two builds clearing one folder: the other build deleted it first."""
+        gone = tmp_path / ".speakers.json.4711.saving"
+
+        with patch.object(pathlib.Path, "glob", return_value=iter([gone])):
+            whoosh_search_engine_module._clear_leftover_saving_files(tmp_path)
+
+        assert not gone.exists()
 
 
 # ---------------------------------------------------------------------------
@@ -1173,8 +1201,10 @@ class TestTheBuilderMore:
     _build = staticmethod(TestSearchEngineCreator._build)
 
     def test_it_asks_for_the_volumes_titles_and_their_pages(self, tmp_path: Path) -> None:
-        creator, speech_groups = self._build(tmp_path)
-        db = cast("MagicMock", creator._comics_database)
+        # The database the builder was given, not the one it kept: a builder that
+        # lost it would pass its own loss on and agree with itself.
+        db = mock_comics_database()
+        _, speech_groups = self._build(tmp_path, db=db)
         speech_groups.assert_called_once_with(db)
         speech_groups.return_value.get_titles_with_speech.assert_called_once_with([5, 6])
         calls = speech_groups.return_value.get_speech_page_groups.call_args_list

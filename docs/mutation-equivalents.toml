@@ -615,204 +615,6 @@ reason = "The join only keeps the made names apart from the text and each other;
 
 [[equivalent]]
 module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(volumes, f, indent=4)
-+ json.dump(volumes, f, indent=None)
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(volumes, f, indent=4)
-+ json.dump(volumes, f, )
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(volumes, f, indent=4)
-+ json.dump(volumes, f, indent=5)
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- all_unstemmed_terms = [t.decode("utf-8") for t in reader.lexicon("unstemmed")]
-+ all_unstemmed_terms = [t.decode("UTF-8") for t in reader.lexicon("unstemmed")]
-"""
-reason = "Codec names are case-insensitive: \"UTF-8\" is \"utf-8\"."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(all_unstemmed_terms, f, indent=4)
-+ json.dump(all_unstemmed_terms, f, indent=None)
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(all_unstemmed_terms, f, indent=4)
-+ json.dump(all_unstemmed_terms, f, )
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(all_unstemmed_terms, f, indent=4)
-+ json.dump(all_unstemmed_terms, f, indent=5)
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(cleaned_terms, f, indent=4)
-+ json.dump(cleaned_terms, f, indent=None)
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(cleaned_terms, f, indent=4)
-+ json.dump(cleaned_terms, f, )
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(cleaned_terms, f, indent=4)
-+ json.dump(cleaned_terms, f, indent=5)
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(split_alpha_terms(cleaned_terms), f, indent=4)
-+ json.dump(split_alpha_terms(cleaned_terms), f, indent=None)
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(split_alpha_terms(cleaned_terms), f, indent=4)
-+ json.dump(split_alpha_terms(cleaned_terms), f, )
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(split_alpha_terms(cleaned_terms), f, indent=4)
-+ json.dump(split_alpha_terms(cleaned_terms), f, indent=5)
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(most_frequent_words, f, indent=4)
-+ json.dump(most_frequent_words, f, indent=None)
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(most_frequent_words, f, indent=4)
-+ json.dump(most_frequent_words, f, )
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(most_frequent_words, f, indent=4)
-+ json.dump(most_frequent_words, f, indent=5)
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(least_frequent_words, f, indent=4)
-+ json.dump(least_frequent_words, f, indent=None)
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(least_frequent_words, f, indent=4)
-+ json.dump(least_frequent_words, f, )
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(least_frequent_words, f, indent=4)
-+ json.dump(least_frequent_words, f, indent=5)
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(self._get_speaker_counts(), f, indent=4)
-+ json.dump(self._get_speaker_counts(), f, indent=None)
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(self._get_speaker_counts(), f, indent=4)
-+ json.dump(self._get_speaker_counts(), f, )
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator.index_volumes"
-change = """
-- json.dump(self._get_speaker_counts(), f, indent=4)
-+ json.dump(self._get_speaker_counts(), f, indent=5)
-"""
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
-
-[[equivalent]]
-module = "barks_fantagraphics.whoosh_search_engine"
 function = "SearchEngineCreator._index_volume_titles"
 change = """
 - cast("dict[EntityType, set[str]]", entities), curated_sets
@@ -822,39 +624,57 @@ reason = "cast() does nothing at run time; its type is for the type checkers."
 
 [[equivalent]]
 module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator._generate_entity_term_lists"
+function = "SearchEngineCreator._sidecar_contents"
 change = """
-- terms = sorted({t.decode("utf-8") for t in reader.lexicon(field_name)})
-+ terms = sorted({t.decode("UTF-8") for t in reader.lexicon(field_name)})
+- all_unstemmed_terms = [t.decode("utf-8") for t in reader.lexicon("unstemmed")]
++ all_unstemmed_terms = [t.decode("UTF-8") for t in reader.lexicon("unstemmed")]
 """
 reason = "Codec names are case-insensitive: \"UTF-8\" is \"utf-8\"."
 
 [[equivalent]]
 module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator._generate_entity_term_lists"
+function = "SearchEngineCreator._entity_term_lists"
 change = """
-- json.dump(terms, f, indent=4)
-+ json.dump(terms, f, indent=None)
+- {t.decode("utf-8") for t in reader.lexicon(f"entities_{entity_type}")}
++ {t.decode("UTF-8") for t in reader.lexicon(f"entities_{entity_type}")}
 """
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
+reason = "Codec names are case-insensitive: \"UTF-8\" is \"utf-8\"."
 
 [[equivalent]]
 module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator._generate_entity_term_lists"
+function = "SearchEngineCreator._index_volume_titles"
 change = """
-- json.dump(terms, f, indent=4)
-+ json.dump(terms, f, )
+- token.text for token in analyzer(speech_text.ai_text, mode="index")
++ token.text for token in analyzer(speech_text.ai_text, mode=None)
 """
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
+reason = "The unstemmed field's tokenizer, LowercaseFilter and StopFilter never read the mode (in Whoosh only MultiFilter does); test_the_words_checked_are_the_words_the_index_lists catches an analyzer that disagrees with the lexicon."
 
 [[equivalent]]
 module = "barks_fantagraphics.whoosh_search_engine"
-function = "SearchEngineCreator._generate_entity_term_lists"
+function = "SearchEngineCreator._index_volume_titles"
 change = """
-- json.dump(terms, f, indent=4)
-+ json.dump(terms, f, indent=5)
+- token.text for token in analyzer(speech_text.ai_text, mode="index")
++ token.text for token in analyzer(speech_text.ai_text, )
 """
-reason = "Only the JSON file's layout changes; everything that reads it parses it."
+reason = "The unstemmed field's tokenizer, LowercaseFilter and StopFilter never read the mode (in Whoosh only MultiFilter does); test_the_words_checked_are_the_words_the_index_lists catches an analyzer that disagrees with the lexicon."
+
+[[equivalent]]
+module = "barks_fantagraphics.whoosh_search_engine"
+function = "SearchEngineCreator._index_volume_titles"
+change = """
+- token.text for token in analyzer(speech_text.ai_text, mode="index")
++ token.text for token in analyzer(speech_text.ai_text, mode="XXindexXX")
+"""
+reason = "The unstemmed field's tokenizer, LowercaseFilter and StopFilter never read the mode (in Whoosh only MultiFilter does); test_the_words_checked_are_the_words_the_index_lists catches an analyzer that disagrees with the lexicon."
+
+[[equivalent]]
+module = "barks_fantagraphics.whoosh_search_engine"
+function = "SearchEngineCreator._index_volume_titles"
+change = """
+- token.text for token in analyzer(speech_text.ai_text, mode="index")
++ token.text for token in analyzer(speech_text.ai_text, mode="INDEX")
+"""
+reason = "The unstemmed field's tokenizer, LowercaseFilter and StopFilter never read the mode (in Whoosh only MultiFilter does); test_the_words_checked_are_the_words_the_index_lists catches an analyzer that disagrees with the lexicon."
 
 [[equivalent]]
 module = "barks_fantagraphics.whoosh_search_engine"
