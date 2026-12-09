@@ -29,16 +29,21 @@ own. That is not a tool-stability problem, it is the price of `ALL`: new rules a
 opted-in-by-default. If we ever drop `ALL` for an explicit select list, rolling ruff
 becomes genuinely safe and the pin can go.
 
-**ty — pinned because it is a 0.0.x beta.** Versions 0.0.62 and 0.0.63 shipped a flaky
-salsa panic (`assertion failed: provisional_status.is_provisional()`) that aborted up
-to 39 files on roughly 1 in 3 full-project runs. It was found by bisecting over 6 runs
-per version; 0.0.64 fixed it (17 consecutive clean runs). A *flaky* gate is the worst
-failure mode available, because it does not present as "the tool broke", it presents
-as "my code intermittently fails CI". Stay pinned until ty reaches 1.0 (targeted 2026).
+**ty — pinned because it has no baseline.** During its 0.0.x beta, versions 0.0.62 and
+0.0.63 shipped a flaky salsa panic (`assertion failed: provisional_status.is_provisional()`)
+that aborted up to 39 files on roughly 1 in 3 full-project runs. It was found by
+bisecting over 6 runs per version; 0.0.64 fixed it (17 consecutive clean runs). A
+*flaky* gate is the worst failure mode available, because it does not present as "the
+tool broke", it presents as "my code intermittently fails CI". ty reached 1.x in 2026
+and the pin stayed: the jump from 0.0.101 to 1.3.0 (December 2026) tightened protocol
+checks into 22 new errors, and ty has nothing like pyrefly's baseline to absorb a
+release's new findings, so every one has to be fixed at bump time. Bump it
+deliberately, and run it three or four times after a bump to rule out flakiness.
 
-**pyrefly — not pinned, because it is 1.x with real semver.** It still gates, so a
-release that adds rules can fail the gate; the difference is that a 1.x project makes
-a stability promise a 0.0.x project explicitly does not.
+**pyrefly — not pinned, because it is 1.x with real semver and, in this repo, a
+baseline.** It still gates, so a release that adds rules can fail the gate; the
+difference is that the baseline turns a release's new findings into one reviewable file
+rather than a wall of errors.
 
 ## Why a script rather than just unpinning
 

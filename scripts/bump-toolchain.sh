@@ -5,7 +5,7 @@
 #
 # Why this exists: ruff and ty are pinned with `==` in pyproject.toml (see the
 # comments there). That is deliberate - with `select = ["ALL"]` a ruff release can
-# change our lint policy, and ty is a 0.0.x beta that has shipped a flaky panic
+# change our lint policy, and ty has no baseline and has shipped a flaky panic
 # before. But a pin you never revisit is just staleness, so this script makes the
 # bump a scheduled, reviewable event rather than something that ambushes an
 # unrelated commit. Run it on the 1st of the month; see docs/toolchain-bump.md.
