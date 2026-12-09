@@ -219,7 +219,7 @@ collect their logs. They live outside any repo; each one's header says what it a
 | `gmktec` | gmktec | `status`, `wake`, `run`, `sleep [-f]`, `kill`, `copy-logs` |
 | `gmktec-fedora` | the Fedora container on gmktec ([above](#another-distro-a-fedora-container-on-gmktec)) | `status`, `run [--commit REF]`, `log [N]`, `kill`, `copy-logs` |
 | `win-vm`, `mac-vm` | the Windows and macOS VMs on the main machine (`docs/setup.md`) | `status`, `start`, `run [--wait]`, `stop [-f]`, `kill`, `copy-logs` |
-| `overnight-local` | the two VMs, then the main machine, one after another | `[--no-pc] [--suspend]`, `status` |
+| `overnight-local` | the two VMs, then the main machine, one after another | `[--no-win] [--no-mac] [--no-pc] [--suspend] [--blank]`, `status`, `kill`, `copy-logs` |
 | `overnight-logs` | the machines' run logs ([below](#the-logs-collected)), copied here | `[--wake] [machine...]` |
 
 - **`gmktec run`** wakes it if need be and starts `~/bin/nightly-job` there in the tmux
@@ -254,8 +254,14 @@ collect their logs. They live outside any repo; each one's header says what it a
   machine's 16 threads and fail each other's timing budgets: win-vm (about 2h50m), then
   mac-vm (about 1h50m), each VM shut down after its run, then the main machine's own run
   (`~/bin/nightly-job`, about 5h15m); with the VMs' boots and shutdowns, a round takes
-  about 10 h (December 2026). `--no-pc` leaves out the main machine's run;
-  `--suspend` suspends the main machine when all are done. One start is a round. It runs
+  about 10 h (December 2026). `--no-win`, `--no-mac` and `--no-pc` each leave out one
+  machine's run (any two together, not all three); `--suspend` suspends the main machine
+  when all are done; `--blank` turns its monitors off as the round starts and again before
+  each machine's turn, so ones woken mid-round go dark at the next step. Kivy asks the
+  desktop to keep the screen awake, which turned blanked monitors back on, so both Linux
+  runners set `SDL_VIDEO_ALLOW_SCREENSAVER=1`; a Kivy app started by hand during a round
+  still wakes them. `overnight-local kill` stops a round and the runs going under it, and
+  `overnight-local copy-logs` copies all three machines' logs here. One start is a round. It runs
   in the tmux session `overnight-local` (`tmux attach -t overnight-local`) with sleep
   inhibited, and logs to `~/.local/state/overnight-local/<stamp>.log`. (Until 2026-10-16
   it was `overnight-pair`, from when it ran the two VMs only.) At the end the session
