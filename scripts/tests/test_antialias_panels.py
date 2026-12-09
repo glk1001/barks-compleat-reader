@@ -27,7 +27,7 @@ def _png(path: Path, mode: str = "RGB", colour: tuple[int, ...] = ORIGINAL) -> P
 
 def _pixel(path: Path) -> tuple[int, ...]:
     with Image.open(path) as image:
-        return image.convert("RGB").getpixel((0, 0))  # ty: ignore[invalid-return-type]
+        return image.convert("RGB").getpixel((0, 0))  # ty: ignore[invalid-explicit-return]
 
 
 def _fake_filter(source: Path, target: Path) -> None:

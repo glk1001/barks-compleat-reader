@@ -106,18 +106,19 @@ def _resolve_default(spec: FieldSpec) -> Any:  # noqa: ANN401
 
 
 class ConfigReader(Protocol):
-    # `*args`/`**kwargs` so both Kivy's ConfigParser and stdlib's
-    # ``configparser.ConfigParser`` (with extra optional ``raw``/``vars``/``fallback``
-    # kwargs) satisfy the protocol structurally.
-    def get(self, section: str, key: str, *args: Any, **kwargs: Any) -> str:  # noqa: ANN401
+    # Positional-only, and no `*args`/`**kwargs`, so both Kivy's ConfigParser and stdlib's
+    # ``configparser.ConfigParser`` satisfy the protocol structurally: the stdlib's
+    # ``raw``/``vars``/``fallback`` are keyword-only, so it cannot take the extra
+    # positionals a `*args` member would promise (ty 1.x enforces that).
+    def get(self, section: str, key: str, /) -> str:
         """Return the setting's text."""
         ...
 
-    def getboolean(self, section: str, key: str, *args: Any, **kwargs: Any) -> bool:  # noqa: ANN401
+    def getboolean(self, section: str, key: str, /) -> bool:
         """Return the setting as a bool."""
         ...
 
-    def getint(self, section: str, key: str, *args: Any, **kwargs: Any) -> int:  # noqa: ANN401
+    def getint(self, section: str, key: str, /) -> int:
         """Return the setting as an int."""
         ...
 
