@@ -9,7 +9,8 @@ Vol 27, 146 remove indicia
 Vol 25, 138 remove indicia
 Vol 25, 124 remove indicia
 
-Vol 28, fix panels in Oddball and Posthasty
+Vol 29, 025, panel 6 gotcha
+Vol 28, fix panels in Oddball and Posthasty -- DONE
 Vol 28, 071, panel 2 Colorist error: should be blue cap
 Vol 28, 058, panel 8 Colorist error: should be blue cap
 Vol 28, 022, panel 2 Huey flashlight issue
