@@ -195,6 +195,13 @@ if command -v systemd-inhibit >/dev/null; then
     trap '[[ -n "$inhibitor" ]] && kill "$inhibitor" 2>/dev/null; true' EXIT
 fi
 
+# Every SDL (Kivy) process this run starts - the kv-imports check, the benchmarks,
+# each GUI test's app, on Xvfb too - asks the session bus to inhibit the
+# screensaver, and gnome-settings-daemon answers by switching blanked monitors
+# back on. SDL's own hint stops the request. Linux only: on Windows the desktop
+# runner needs SDL's inhibit to keep the display awake for its GUI stages.
+export SDL_VIDEO_ALLOW_SCREENSAVER=1
+
 on_battery() {
     local supply
     for supply in /sys/class/power_supply/*; do

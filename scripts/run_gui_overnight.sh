@@ -111,6 +111,9 @@ if command -v systemd-inhibit >/dev/null; then
     trap '[[ -n "$inhibitor" ]] && kill "$inhibitor" 2>/dev/null; true' EXIT
 fi
 
+# Let blanked monitors stay blank: see SDL_VIDEO_ALLOW_SCREENSAVER in run_overnight.sh.
+export SDL_VIDEO_ALLOW_SCREENSAVER=1
+
 wanted() {
     local name="$1"
     [[ -n "$only" && ",$only," != *",$name,"* ]] && return 1
