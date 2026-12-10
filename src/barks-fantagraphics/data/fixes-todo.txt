@@ -9,6 +9,12 @@ Vol 27, 146 remove indicia
 Vol 25, 138 remove indicia
 Vol 25, 124 remove indicia
 
+Vol 29, 170, fix panels
+Vol 29, 113, panel 4 great
+Vol 29, 090, panel 2 Sir!
+Vol 29, 074, panel 6 Colorist error: should be red cap
+Vol 29, 071, panel 8 monkeys
+Vol 29, 029, panel 5 didn't
 Vol 29, 025, panel 6 gotcha
 Vol 28, fix panels in Oddball and Posthasty -- DONE
 Vol 28, 071, panel 2 Colorist error: should be blue cap
