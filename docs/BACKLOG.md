@@ -3,7 +3,7 @@
 Enhancement ideas grouped by area. Checkboxes track status. This is a living
 document; add items as they surface and tick them off as they land.
 
-Last updated: 2026-11-19.
+Last updated: 2026-12-12.
 
 **Other to-do lists** (counts as of 2026-11-12; each list is the source of truth):
 
@@ -391,6 +391,77 @@ Left over from the read marks and *November in Barks*:
       view" above. Since 2026-11-23 *From not yet read* is the *Only stories not yet
       read* tick row that heads *Choose for me*, and the passage says so.
 - [ ] **The website** — `website/app.html` mentions none of these.
+
+## Fan features (ideas, 2026-12-12)
+
+A "think big" list made on 2026-12-12: what a Barks fan might want that the Reader does
+not have. These are ideas, not plans: none has been sized or checked against the data, and
+each needs a plan under `docs/plans/` before any work. Most lean on data the Reader already
+holds: speech bubbles with their speakers, panel segments, the Locations index, submission
+and on-sale dates, the censorship overrides, the wiki and the reading history.
+
+Suggested order to look at them: *Subscribe in real time* (the most original, and it builds
+on the month node's dates), the quizzes and merit badges (the cheapest fun for the TV), then
+the atlas (the biggest visual addition).
+
+Living in Barks's time:
+
+- [ ] **Subscribe in real time** — pick a start date, say January 1948, and the Reader
+      "delivers" each issue on its on-sale date, at real pace or sped up ("Your copy of
+      *Walt Disney's Comics and Stories* #140 has arrived"). The library becomes a serial
+      again, as its first readers met it. Builds on the dates behind `core/this_month.py`.
+- [ ] **The newsstand** — "Browse by original issue" (under *Reading features* above) taken
+      further: a rack for any month, with its covers, the 10 cent price in today's money and
+      what Barks was drawing at the time.
+- [ ] **Barks at the drawing board** — a year-by-year view of his life beside the work:
+      what he submitted, what he was paid, where he lived, which stories were on his desk
+      together.
+
+The world as a place:
+
+- [ ] **An atlas** — a world map with pins for Tralla La, Plain Awful, the Klondike and
+      Cibola, and a map of Duckburg, from the Locations index. Arrow keys step between pins
+      and Enter lists the pin's stories. Needs a place on the map for each location, set by
+      hand.
+- [ ] **Scrooge's life, as Barks told it** — a timeline inside the stories' world, each
+      fact (the Klondike, the Number One Dime, the first bin) linked to the panel that
+      established it.
+- [ ] **The ledger** — every sum of money spoken in a bubble, in today's dollars, and a
+      chart of how Scrooge's stated fortune grows.
+
+New ways to read:
+
+- [ ] **Radio play** — "Panel-by-panel reading" (under *Reading features* above) with each
+      bubble read aloud in a voice per character, since the speaker of each bubble is known.
+      A bedtime mode for children. The wildest of these: it rests on the reading order of
+      panels and of bubbles within a panel, neither yet checked.
+- [ ] **Commentary track** — a toggle that puts margin notes beside a page: real-world
+      sources, reused gags, later sequels, what the censors changed. The wiki holds much of
+      this; it would need anchoring to pages.
+- [ ] **Before and after** — a slider over a restored panel, the Fantagraphics version
+      against the original.
+- [ ] **Artist's edition** — a filter that strips the color and leaves the line art.
+
+Play:
+
+- [ ] **Quizzes with the remote's six keys** — "Who said it?", "Which story is this panel
+      from?", "Guess the year from the drawing", and a panel puzzle of the day.
+- [ ] **Junior Woodchuck merit badges** — awards, with the Woodchucks' absurd titles, for
+      reading every Gyro story, every ten-pager of 1952, a whole volume. The read state
+      (`core/read_state.py`) makes this cheap.
+
+Looking across the whole corpus:
+
+- [ ] **A character through time** — Donald or Scrooge, one panel a year, with a scrubber
+      from 1943 to 1966.
+- [ ] **Walls of small things** — a gallery of every sound effect and of every sign (the
+      speech index already tells both from speech), and of Donald's insults.
+- [ ] **A story's score** — a strip for each story: panels a page, who speaks when, how
+      dense the talk is, so the rhythm of a ten-pager can be seen.
+- [ ] **Lineage** — for each story, what it led to: Don Rosa's sequels, the *DuckTales*
+      episodes made from it, the boulder in *Raiders of the Lost Ark*.
+- [ ] **Ask in plain words** — "the one where Donald is a night watchman", answered by a
+      search on meaning over the bubbles and the wiki, and "more like this" on a title view.
 
 ## Architecture / testability
 
