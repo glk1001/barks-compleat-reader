@@ -2,8 +2,9 @@
 
 <!-- cspell:ignore Yucatán -->
 
-> Status: **place-tag review drafted 2026-12-12, reworked the same day for the parent table;
-> waiting on the maintainer's calls.** No tag has changed yet. The atlas itself is an idea in
+> Status: **place-tag review drafted, marked by the maintainer and applied, all on
+> 2026-12-12** (see "How the marks were read" and "What was applied"). The parent table is
+> not in the code yet. The atlas itself is an idea in
 > `docs/BACKLOG.md` ("Fan features") with no build plan so far; this note records what was
 > decided about it and holds the review.
 
@@ -84,8 +85,11 @@ tag. What it changes:
   finds an Everglades story. That is a change to search, to be planned with the rest.
 - **Places that cross borders** (the Sahara, the Andes, the Himalayas, the Amazon) sit
   straight under their continent.
+- **A story can sit on a continent** when nothing finer is known: *All at Sea* is somewhere
+  in Africa. Today a continent is a group, which no story can carry; how that is stored is
+  settled when the tags are applied.
 
-The proposed table: the 62 place tags of today and 21 new ones. A `›` marks each level
+The proposed table: the 62 place tags of today and 25 new ones. A `›` marks each level
 below the continent. *Stories now* counts the stories that carry the tag today; *Stories
 proposed* counts the rows below that would add it.
 
@@ -93,124 +97,128 @@ proposed* counts the rows below that would add it.
 
 | Place | Within | Stories now | Stories proposed | Note | Your call |
 |---|---|---|---|---|---|
-| Algeria | Africa | 1 | 0 |  |  |
-| Central Africa | Africa | 5 | 0 |  |  |
-| › Congo | Central Africa | 1 | 0 | Or straight under Africa. |  |
-| Egypt | Africa | 1 | 1 |  |  |
-| Libya | Africa | 1 | 0 |  |  |
-| Mali | Africa | 2 | 0 |  |  |
-| › Timbuktu | Mali | 2 | 0 |  |  |
-| Morocco | Africa | 1 | 0 |  |  |
-| Sahara | Africa | 3 | 0 | Crosses borders, so it sits under the continent. |  |
-| South Africa | Africa | 2 | 1 |  |  |
-| Sudan | Africa | 1 | 0 |  |  |
-| Tanganyika | Africa | 1 | 0 |  |  |
+| Algeria | Africa | 1 | 0 |  |y  |
+| Central Africa | Africa | 5 | 0 |  |y  |
+| › Congo | Central Africa | 1 | 0 | Or straight under Africa. |y  |
+| Egypt | Africa | 1 | 1 |  |y  |
+| Libya | Africa | 1 | 0 |  |y  |
+| Mali | Africa | 2 | 0 |  |y  |
+| › Timbuktu | Mali | 2 | 0 |  |y  |
+| Morocco | Africa | 1 | 0 |  |y  |
+| Sahara | Africa | 3 | 0 | Crosses borders, so it sits under the continent. |y  |
+| South Africa | Africa | 2 | 1 |  |y  |
+| Sudan | Africa | 1 | 0 |  |y  |
+| Tanganyika | Africa | 1 | 0 |  |y  |
 
 **Asia**
 
 | Place | Within | Stories now | Stories proposed | Note | Your call |
 |---|---|---|---|---|---|
-| Arabian Peninsula | Asia | 3 | 0 | It is in the Africa group today. |  |
-| China | Asia | 1 | 0 |  |  |
-| Colchis *(new)* | Asia | 0 | 1 | On the Black Sea, in today's Georgia. |  |
-| Himalayas | Asia | 3 | 0 | Crosses borders, so it sits under the continent. |  |
-| India | Asia | 5 | 0 |  |  |
-| Indo-China | Asia | 4 | 0 |  |  |
-| › Tangkor Wat | Indo-China | 1 | 0 | Invented. |  |
-| Iraq | Asia | 2 | 0 |  |  |
-| › Bagdad | Iraq | 1 | 0 |  |  |
-| Mongolia | Asia | 1 | 0 |  |  |
-| Pakistan | Asia | 1 | 0 |  |  |
-| Persia | Asia | 2 | 0 |  |  |
-| › Itsa Faka | Persia | 1 | 0 | Invented. A guess, from the story's title. |  |
-| Syria | Asia | 1 | 0 |  |  |
-| › Damascus | Syria | 1 | 0 |  |  |
+| Arabian Peninsula | Asia | 3 | 0 | It is in the Africa group today. |y  |
+| China | Asia | 1 | 0 |  |y  |
+| Colchis *(new)* | Asia | 0 | 1 | On the Black Sea, in today's Georgia. |y  |
+| Himalayas | Asia | 3 | 0 | Crosses borders, so it sits under the continent. |y  |
+| India | Asia | 5 | 0 |  |y  |
+| Indo-China | Asia | 4 | 0 |  |y  |
+| › Cambodia *(new)* | Indo-China | 0 | 0 | A parent only. Added by the maintainer: Angkor Wat is there. |y  |
+| › › Tangkor Wat | Cambodia | 1 | 0 | Invented, after Angkor Wat. Its story says only "Indo-China". |y  |
+| Iraq | Asia | 2 | 0 |  |y  |
+| › Bagdad | Iraq | 1 | 0 |  |y  |
+| Mongolia | Asia | 1 | 0 |  |y  |
+| Pakistan | Asia | 1 | 0 |  |y  |
+| Persia | Asia | 2 | 0 |  |y  |
+| › Itsa Faka | Persia | 1 | 0 | Invented. A guess, from the story's title. |y  |
+| Syria | Asia | 1 | 0 |  |y  |
+| › Damascus | Syria | 1 | 0 |  |y  |
 
 **Australasia**
 
 | Place | Within | Stories now | Stories proposed | Note | Your call |
 |---|---|---|---|---|---|
-| Australia | Australasia | 3 | 1 |  |  |
-| › Sydney | Australia | 1 | 0 |  |  |
+| Australia | Australasia | 3 | 1 |  |y  |
+| › Sydney | Australia | 1 | 0 |  |y  |
 
 **Europe**
 
 | Place | Within | Stories now | Stories proposed | Note | Your call |
 |---|---|---|---|---|---|
-| France | Europe | 1 | 0 |  |  |
-| Germany | Europe | 1 | 0 |  |  |
-| Greece | Europe | 4 | 0 |  |  |
-| › Crete | Greece | 1 | 0 |  |  |
-| Italy | Europe | 7 | 0 |  |  |
-| › Aeolian Islands | Italy | 1 | 0 |  |  |
-| Norway | Europe | 1 | 0 |  |  |
-| Russia | Europe | 1 | 0 | As today, though most of it is in Asia. |  |
-| Scotland | Europe | 4 | 0 |  |  |
-| Spain | Europe | 2 | 0 |  |  |
-| Sweden | Europe | 1 | 0 |  |  |
-| Switzerland | Europe | 1 | 0 |  |  |
+| France | Europe | 1 | 0 |  |y  |
+| Germany | Europe | 1 | 0 |  |y  |
+| Greece | Europe | 4 | 0 |  |y  |
+| › Crete | Greece | 1 | 0 |  |y  |
+| Italy | Europe | 7 | 0 |  |y  |
+| › Aeolian Islands | Italy | 1 | 0 |  |y  |
+| Norway | Europe | 1 | 0 |  |y  |
+| Russia | Europe | 1 | 0 | As today, though most of it is in Asia. |y  |
+| Scotland | Europe | 4 | 1 |  |y  |
+| Spain | Europe | 2 | 0 |  |y  |
+| Sweden | Europe | 1 | 0 |  |y  |
+| Switzerland | Europe | 1 | 0 |  |y  |
 
 **North America**
 
 | Place | Within | Stories now | Stories proposed | Note | Your call |
 |---|---|---|---|---|---|
-| Canada | North America | 2 | 2 |  |  |
-| › Kakimaw Country | Canada | 1 | 0 | Invented. A guess. |  |
-| › Klondike *(new)* | Canada | 0 | 1 |  |  |
-| › Labrador | Canada | 1 | 0 |  |  |
-| › Newfoundland | Canada | 1 | 0 |  |  |
-| Caribbean *(new)* | North America | 0 | 3 |  |  |
-| Niagara Falls | North America | 1 | 0 | On the border of the USA and Canada. |  |
-| USA *(new)* | North America | 0 | 0 | A parent only: no story would carry it. |  |
-| › Alaska | USA | 4 | 0 |  |  |
-| › American West *(new)* | USA | 0 | 3 |  |  |
-| › › American Southwest *(new)* | American West | 0 | 1 |  |  |
-| › › › Grand Canyon *(new)* | American Southwest | 0 | 1 |  |  |
-| › › › New Mexico *(new)* | American Southwest | 0 | 1 |  |  |
-| › › California *(new)* | American West | 0 | 1 |  |  |
-| › › › Disneyland *(new)* | California | 0 | 1 |  |  |
-| › › Idaho *(new)* | American West | 0 | 1 |  |  |
-| › Florida | USA | 1 | 1 |  |  |
-| › › Everglades *(new)* | Florida | 0 | 1 |  |  |
-| › Hawaii *(new)* | USA | 0 | 1 | Or under the Pacific: your call. |  |
-| › Mississippi | USA | 1 | 2 | The river. |  |
-| › Mount Rushmore *(new)* | USA | 0 | 1 |  |  |
-| › Ohio | USA | 1 | 0 |  |  |
-| › Puget Sound *(new)* | USA | 0 | 1 |  |  |
+| Canada | North America | 2 | 1 |  |y  |
+| › British Columbia *(new)* | Canada | 0 | 1 | Added by the maintainer. |y  |
+| › Klondike *(new)* | Canada | 0 | 1 |  |y  |
+| › Labrador | Canada | 1 | 0 |  |y  |
+| › Newfoundland | Canada | 1 | 0 |  |y  |
+| Caribbean *(new)* | North America | 0 | 3 |  |y  |
+| Niagara Falls | North America | 1 | 0 | On the border of the USA and Canada. |y  |
+| USA *(new)* | North America | 0 | 0 | A parent only: no story would carry it. |y  |
+| › Alaska | USA | 4 | 0 |  |y  |
+| › American West *(new)* | USA | 0 | 3 |  |y  |
+| › › American Southwest *(new)* | American West | 0 | 2 |  |y  |
+| › › › Grand Canyon *(new)* | American Southwest | 0 | 1 |  |y  |
+| › › › New Mexico *(new)* | American Southwest | 0 | 1 |  |y  |
+| › › California *(new)* | American West | 0 | 1 |  |y  |
+| › › › Disneyland *(new)* | California | 0 | 1 |  |y  |
+| › › Idaho *(new)* | American West | 0 | 1 |  |y  |
+| › › Washington State *(new)* | American West | 0 | 0 | A parent only. Added by the maintainer. |y  |
+| › › › Kakimaw Country | Washington State | 1 | 0 | Invented: "the Kakimaw country of Washington" (page 10). |y  |
+| › › › Puget Sound *(new)* | Washington State | 0 | 1 |  |y  |
+| › Florida | USA | 1 | 1 |  |y  |
+| › › Everglades *(new)* | Florida | 0 | 1 |  |y  |
+| › Hawaii *(new)* | USA | 0 | 1 | Or under the Pacific: your call. |y  |
+| › Mississippi | USA | 1 | 2 | The river. |y  |
+| › Mount Rushmore *(new)* | USA | 0 | 1 |  |y  |
+| › Ohio | USA | 1 | 0 |  |y  |
 
 **South America**
 
 | Place | Within | Stories now | Stories proposed | Note | Your call |
 |---|---|---|---|---|---|
-| Amazon *(new)* | South America | 0 | 2 | Crosses borders, so it sits under the continent. |  |
-| Andes | South America | 1 | 1 | Crosses borders, so it sits under the continent. |  |
-| › Plain Awful | Andes | 1 | 0 | Invented. Its story is also tagged Peru. |  |
-| British Guiana | South America | 1 | 0 |  |  |
-| Peru | South America | 1 | 1 |  |  |
+| Amazon *(new)* | South America | 0 | 2 | Crosses borders, so it sits under the continent. |y  |
+| Andes | South America | 1 | 1 | Crosses borders, so it sits under the continent. |y  |
+| › Plain Awful | Andes | 1 | 0 | Invented. Its story is also tagged Peru. |y  |
+| British Guiana | South America | 1 | 0 |  |y  |
+| Peru | South America | 1 | 1 |  |y  |
 
 **Other places**
 
 | Place | Within | Stories now | Stories proposed | Note | Your call |
 |---|---|---|---|---|---|
-| Antarctica | Other places | 1 | 0 |  |  |
-| Arctic Ocean | Other places | 1 | 0 |  |  |
-| Atlantis | Other places | 1 | 0 | Invented. The Atlantic sea bed? |  |
-| Barnacle Bay | Other places | 1 | 0 | Invented. I do not know its region. |  |
-| Duckburg | Other places | 13 | 0 | Home: its place on the atlas is not decided. |  |
-| Indian Ocean | Other places | 2 | 0 |  |  |
-| Latin America | Other places | 1 | 2 | Spans two continents. |  |
-| › Hondorica | Latin America | 2 | 0 | Invented. A guess. |  |
-| › Yucatán *(new)* | Latin America | 0 | 1 |  |  |
-| North Pacific *(new)* | Other places | 0 | 1 |  |  |
-| Old Demon Tooth | Other places | 2 | 0 | Invented. I do not know its region. |  |
-| South Seas *(new)* | Other places | 0 | 6 |  |  |
+| Antarctica | Other places | 1 | 0 |  |y  |
+| Arctic Ocean | Other places | 1 | 0 |  |y  |
+| Atlantis | Other places | 1 | 0 | Invented. The Atlantic sea bed? |y  |
+| Barnacle Bay | Other places | 1 | 0 | Invented. I do not know its region. |y  |
+| Duckburg | Other places | 13 | 1 | Home: its place on the atlas is not decided. |y  |
+| › Old Demon Tooth | Duckburg | 2 | 0 | Invented. Just outside Duckburg: "Old Demon Tooth, over there". |y  |
+| Indian Ocean | Other places | 2 | 0 |  |y  |
+| Latin America | Other places | 1 | 3 | Spans two continents. |y  |
+| › Central America *(new)* | Latin America | 0 | 0 | A parent only. Added by the maintainer. |y  |
+| › › Hondorica | Central America | 2 | 0 | Invented. |y  |
+| › Yucatán *(new)* | Latin America | 0 | 1 | In Mexico, which is not in Central America. |y  |
+| North Pacific *(new)* | Other places | 0 | 2 |  |y  |
+| South Seas *(new)* | Other places | 0 | 7 |  |y  |
 
 **Off the Earth** (a new group)
 
 | Place | Within | Stories now | Stories proposed | Note | Your call |
 |---|---|---|---|---|---|
-| Outer Space *(new)* | Off the Earth | 0 | 3 |  |  |
-| The Moon *(new)* | Off the Earth | 0 | 1 |  |  |
+| Outer Space *(new)* | Off the Earth | 0 | 3 |  |y  |
+| The Moon *(new)* | Off the Earth | 0 | 1 |  |y  |
 
 Still open: **where a caption is stored.** The marked pages are a table keyed by tag and
 story; a caption could be a second table keyed the same way, so that the Himalayas pin can
@@ -221,56 +229,57 @@ yet: it would get one when captions exist.
 
 | Story | Proposed tag | Caption | Evidence | Note | Your call |
 |---|---|---|---|---|---|
-| Mystery of the Swamp | Everglades (new) | Gneezle Gnob | wiki: Everglades. spoken: Gneezle Gnob ×4 (p8) |  |  |
-| Volcano Valley | Latin America | Volcanovia | spoken: Volcanovia ×13 (p3); Volcanovian ×4 (p3); Texas ×4 (p19) | The wiki calls Volcanovia a South American country. |  |
-| Donald Mines His Own Business | New Mexico (new) |  | wiki: San Jacinto. spoken: New Mexico ×6 (p3); Mexico ×6 (p3) |  |  |
-| The Ghost of the Grotto | Caribbean (new) |  | wiki: West Indies. spoken: China ×2 (p1); Spanish ×1 (p24); England ×1 (p24) | The wiki says the West Indies. |  |
-| Sheriff of Bullet Valley | American West (new) | Bullet Valley | spoken: Hollywood ×1 (p1); Abilene ×1 (p3) | I found no state named. |  |
-| Race to the South Seas! | South Seas (new) | Coca Bola Island | wiki: South Seas. spoken: Tahiti ×3 (p9); Coca Bola Island ×3 (p13) | Tahiti is spoken three times: add it if the ducks land there. |  |
-| Land of the Totem Poles | Canada | Kickmiquick River | spoken: North America ×1 (p13) | Northwest Canada, by the wiki. |  |
-| In Old California! | California (new) |  | wiki: San Jacinto. spoken: California ×16 (p1); Spanish ×3 (p2); San ×3 (p13) | A dream of 1848, but drawn, so it counts under the flashback rule. |  |
-| The Horseradish Story | Caribbean (new) |  | spoken: Jamaica ×13 (p1) | The wreck lies off Jamaica; a Jamaica tag within Caribbean, if the ducks land. |  |
-| The Menehune Mystery | Hawaii (new) |  | wiki: Hawaii. spoken: Hawaii ×6 (p1) |  |  |
-| Salmon Derby | Puget Sound (new) |  | wiki: Puget Sound | From the wiki; the name is not spoken, so check it is shown. |  |
-| The Seven Cities of Cibola | American Southwest (new) | Cibola | wiki: Atlantis, Hawaii. spoken: Cibola ×7 (p10) | The wiki's Atlantis and Hawaii links are cross-references, not settings. |  |
-| The Great Steamboat Race | Mississippi | Cornpone Gables | wiki: Mississippi River. spoken: Cornpone Gables ×10 (p1); Mississippi ×4 (p2) |  |  |
-| Back to Long Ago! | Caribbean (new) |  | spoken: Spanish ×8 (p4); Trinidad ×6 (p4); English ×3 (p10) | The past-life voyage is drawn. |  |
-| Losing Face | Mount Rushmore (new) | Mount Mushmore | wiki: Mount Rushmore. spoken: Swanville ×2 (p1); Mushmore ×1 (p1); Mt. Mushmore ×1 (p1) |  |  |
-| Land of the Pygmy Indians | Canada | the land of the Peeweegahs | spoken: San Jac ×1 (p1); San ×1 (p1); Podunk ×1 (p2) |  |  |
-| Forbidden Valley | Amazon (new) | Forbidden Valley | spoken: Qualmy Vista ×4 (p7) | The wiki says South America, up the Rio Fever; the Amazon is my reading. If you doubt it, a caption on Latin America. |  |
-| The Fantastic River Race | Mississippi |  | spoken: Mississippi ×1 (p1) | Scrooge's steamboat days: a drawn flashback. |  |
-| The Black Pearls of Tabu Yama | South Seas (new) | Tabu Yama | spoken: Tabu Yama ×4 (p1) |  |  |
-| Wishing Stone Island | South Seas (new) | Wishing Stone Island | wiki: South Seas. spoken: Pacific ×3 (p3) |  |  |
-| The Strange Shipwrecks | North Pacific (new) | Gloomgurgle Straits | spoken: Pacific ×1 (p15); Corsican ×1 (p8); Canada ×1 (p4) |  |  |
-| The Flying Dutchman | South Africa |  | spoken: Dutchman ×18 (p1); Dutch ×6 (p1) | For the Cape of Good Hope. I believe the chase ends in Antarctic ice: if so, add Antarctica. |  |
-| Pyramid Scheme | Egypt |  | wiki: Egypt. spoken: Egypt ×1 (p1); Arab ×1 (p1) |  |  |
-| The Prize of Pizarro | Andes, Peru |  | wiki: Andes. spoken: Spanish ×2 (p1); Spaniards ×2 (p8); Spain ×1 (p1) |  |  |
-| The Floating Island | South Seas (new) |  | wiki: Australia, South Seas. spoken: Australia ×2 (p1); New Caledonia ×1 (p2); Catalina ×1 (p3) | Australia is spoken twice: add it if the ducks land there. |  |
-| The Paul Bunyan Machine | Idaho (new) |  | spoken: Idaho ×6 (p8) |  |  |
-| Mastering the Matterhorn | Disneyland (new) | the Matterhorn | wiki: Disneyland, Matterhorn |  |  |
-| Trail Tycoon | American West (new) |  | wiki: Disneyland. spoken: Rockies ×1 (p2) | A wagon train heading west; the wiki's Disneyland link is the comic it ran in. |  |
-| Riding the Pony Express | American West (new) |  | spoken: Asia ×4 (p4) | A dude ranch on the old Pony Express trail. |  |
-| Two-Way Luck | Latin America | Emeraldville | spoken: Emeryville ×3 (p3) | South America, by the wiki. |  |
-| That's No Fable! | Florida |  | spoken: Florida ×6 (p1); Spanish ×5 (p5) | Florida swampland: Everglades instead, if it is that swamp. |  |
-| Lost Frontier | Grand Canyon (new) |  | wiki: Grand Canyon. spoken: Greenland ×1 (p1) |  |  |
-| A Spicy Tale | Amazon (new) | the Cura de Coco people | wiki: Amazon. spoken: Guinea ×1 (p11); Caribbean ×1 (p4); Amazon ×1 (p1) |  |  |
-| The Status Seeker | South Seas (new) |  | wiki: South Seas. spoken: India ×1 (p6) |  |  |
-| Crown of the Mayas | Yucatán (new) |  | wiki: Yucatán. spoken: Mayan ×4 (p1); Yucatan ×3 (p3) |  |  |
-| Isle of Golden Geese | South Seas (new) | Featherbrain Island | wiki: South Seas. spoken: Chile ×5 (p9) | Chile is spoken five times from page 9: check the island is not off South America. |  |
+| Mystery of the Swamp | Everglades (new) | Gneezle Gnob | wiki: Everglades. spoken: Gneezle Gnob ×4 (p8) |  |y  |
+| Volcano Valley | Latin America | Volcanovia | spoken: Volcanovia ×13 (p3); Volcanovian ×4 (p3); Texas ×4 (p19) | The wiki calls Volcanovia a South American country. |y  |
+| Donald Mines His Own Business | New Mexico (new) |  | wiki: San Jacinto. spoken: New Mexico ×6 (p3); Mexico ×6 (p3) |  |y  |
+| The Ghost of the Grotto | Caribbean (new) |  | wiki: West Indies. spoken: China ×2 (p1); Spanish ×1 (p24); England ×1 (p24) | The wiki says the West Indies. |y  |
+| Sheriff of Bullet Valley | American West (new) | Bullet Valley | spoken: Hollywood ×1 (p1); Abilene ×1 (p3) | I found no state named. |y  |
+| Race to the South Seas! | South Seas (new) | Coca Bola Island | wiki: South Seas. spoken: Tahiti ×3 (p9); Coca Bola Island ×3 (p13) | Tahiti is spoken three times: add it if the ducks land there. |y  |
+| Land of the Totem Poles | British Columbia (new) | Kickmiquick River | spoken: North America ×1 (p13) | Northwest Canada, by the wiki; British Columbia is the maintainer's call. |y  |
+| In Old California! | California (new) |  | wiki: San Jacinto. spoken: California ×16 (p1); Spanish ×3 (p2); San ×3 (p13) | A dream of 1848, but drawn, so it counts under the flashback rule. |y  |
+| The Horseradish Story | Caribbean (new) |  | spoken: Jamaica ×13 (p1) | The wreck lies off Jamaica; a Jamaica tag within Caribbean, if the ducks land. |y  |
+| The Menehune Mystery | Hawaii (new) |  | wiki: Hawaii. spoken: Hawaii ×6 (p1) |  |y  |
+| Salmon Derby | Puget Sound (new) |  | wiki: Puget Sound | From the wiki; the name is not spoken, so check it is shown. |y  |
+| The Seven Cities of Cibola | American Southwest (new) | Cibola | wiki: Atlantis, Hawaii. spoken: Cibola ×7 (p10) | The wiki's Atlantis and Hawaii links are cross-references, not settings. |y  |
+| The Great Steamboat Race | Mississippi | Cornpone Gables | wiki: Mississippi River. spoken: Cornpone Gables ×10 (p1); Mississippi ×4 (p2) |  |y  |
+| Back to Long Ago! | Caribbean (new) |  | spoken: Spanish ×8 (p4); Trinidad ×6 (p4); English ×3 (p10) | The past-life voyage is drawn. |y  |
+| Losing Face | Mount Rushmore (new) | Mount Mushmore | wiki: Mount Rushmore. spoken: Swanville ×2 (p1); Mushmore ×1 (p1); Mt. Mushmore ×1 (p1) |  |y  |
+| Land of the Pygmy Indians | Canada | the land of the Peeweegahs | spoken: San Jac ×1 (p1); San ×1 (p1); Podunk ×1 (p2) |  |y  |
+| Forbidden Valley | Amazon (new) | Forbidden Valley | spoken: Qualmy Vista ×4 (p7) | The wiki says South America, up the Rio Fever; the Amazon is my reading. If you doubt it, a caption on Latin America. |y  |
+| The Fantastic River Race | Mississippi |  | spoken: Mississippi ×1 (p1) | Scrooge's steamboat days: a drawn flashback. |y  |
+| The Black Pearls of Tabu Yama | South Seas (new) | Tabu Yama | spoken: Tabu Yama ×4 (p1) |  |y  |
+| Wishing Stone Island | South Seas (new) | Wishing Stone Island | wiki: South Seas. spoken: Pacific ×3 (p3) |  |y  |
+| The Strange Shipwrecks | North Pacific (new) | Gloomgurgle Straits | spoken: Pacific ×1 (p15); Corsican ×1 (p8); Canada ×1 (p4) |  |y  |
+| The Flying Dutchman | South Africa |  | spoken: Dutchman ×18 (p1); Dutch ×6 (p1) | For the Cape of Good Hope. I believe the chase ends in Antarctic ice: if so, add Antarctica. |y  |
+| Pyramid Scheme | Egypt |  | wiki: Egypt. spoken: Egypt ×1 (p1); Arab ×1 (p1) |  |y  |
+| The Prize of Pizarro | Andes, Peru |  | wiki: Andes. spoken: Spanish ×2 (p1); Spaniards ×2 (p8); Spain ×1 (p1) |  |y  |
+| The Floating Island | South Seas (new) |  | wiki: Australia, South Seas. spoken: Australia ×2 (p1); New Caledonia ×1 (p2); Catalina ×1 (p3) | Australia is spoken twice: add it if the ducks land there. |y  |
+| The Paul Bunyan Machine | Idaho (new) |  | spoken: Idaho ×6 (p8) |  |y  |
+| Mastering the Matterhorn | Disneyland (new) | the Matterhorn | wiki: Disneyland, Matterhorn |  |y  |
+| Trail Tycoon | American West (new) |  | wiki: Disneyland. spoken: Rockies ×1 (p2) | A wagon train heading west; the wiki's Disneyland link is the comic it ran in. |y  |
+| Riding the Pony Express | American West (new) |  | spoken: Asia ×4 (p4) | A dude ranch on the old Pony Express trail. |y  |
+| Two-Way Luck | Latin America | Emeraldville | spoken: Emeryville ×3 (p3) | South America, by the wiki. |y  |
+| That's No Fable! | Florida |  | spoken: Florida ×6 (p1); Spanish ×5 (p5) | Florida swampland: Everglades instead, if it is that swamp. |y  |
+| Lost Frontier | Grand Canyon (new) |  | wiki: Grand Canyon. spoken: Greenland ×1 (p1) |  |y  |
+| A Spicy Tale | Amazon (new) | the Cura de Coco people | wiki: Amazon. spoken: Guinea ×1 (p11); Caribbean ×1 (p4); Amazon ×1 (p1) |  |y  |
+| The Status Seeker | South Seas (new) |  | wiki: South Seas. spoken: India ×1 (p6) |  |y  |
+| Crown of the Mayas | Yucatán (new) |  | wiki: Yucatán. spoken: Mayan ×4 (p1); Yucatan ×3 (p3) |  |y  |
+| Isle of Golden Geese | South Seas (new) | Featherbrain Island | wiki: South Seas. spoken: Chile ×5 (p9) | Chile is spoken five times from page 9: check the island is not off South America. |y  |
 
-## Rows that need your knowledge
+## Rows that needed your knowledge
 
-I could not tell from the summaries where these are set.
+I could not tell from the summaries where these are set. The maintainer's answers, checked
+against the bubbles, are in **Your call**: that column is the tag to apply.
 
 | Story | Proposed tag | Caption | Evidence | Note | Your call |
 |---|---|---|---|---|---|
-| The Pixilated Parrot | Latin America? | Tropicania? | spoken: Tropics ×1 (p16); Tropicania ×1 (p15); Costa Rica ×1 (p1) | The parrot leaves on a boat for Latin America. Do the ducks arrive, and is Tropicania the place? |  |
-| Gemstone Hunters | American Southwest? |  | wiki: San Jacinto | A desert with no name that I found. |  |
-| The Mysterious Stone Ray | ? |  | spoken: Chinese ×1 (p3) | An island reached by sea. Which ocean? |  |
-| The Tuckered Tiger | India? | Swingingdore? | wiki: India. spoken: Swingingdore ×1 (p4); Kentucky ×1 (p3); Asia ×1 (p4) | The wiki's India page lists it, but I believe the race is run at home. |  |
-| Heirloom Watch | Scotland? |  | spoken: Scotland ×3 (p3) | Scotland is spoken three times from page 3. Do the ducks go there? |  |
-| All at Sea | ? | Bantu | spoken: Bantu ×9 (p2); Tomali ×3 (p1) | The port of Bantu. Which coast is it on? |  |
-| Lost Beneath the Sea | ? |  | spoken: Asia ×7 (p1) | The sea bed where a liner sank. Which ocean? Asia is spoken seven times from page 1. |  |
+| The Pixilated Parrot | Latin America? | Tropicania | spoken: Tropics ×1 (p16); Tropicania ×1 (p15); Costa Rica ×1 (p1) | They arrive: "At a port town in the tropics, the ducks finally get ashore!" (page 16). |Latin America  |
+| Gemstone Hunters | American Southwest? |  | wiki: San Jacinto | A desert with no name that I found. |American Southwest  |
+| The Mysterious Stone Ray | ? | an uncharted island | spoken: Chinese ×1 (p3) | The maintainer's clue: the message on page 3 gives "Long. 130 W., Lat. 20 S.", north of Pitcairn. The pin goes at that position. |South Seas  |
+| The Tuckered Tiger | India? |  | wiki: India. spoken: Swingingdore ×1 (p4); Kentucky ×1 (p3); Asia ×1 (p4) | The race is at the "Duckburg Spring Festival" (pages 1 and 2); the Maharajah of Swingingdore comes to it. |Duckburg  |
+| Heirloom Watch | Scotland? |  | spoken: Scotland ×3 (p3) | They go: "One week later, in Scotland!" (page 5). |Scotland  |
+| All at Sea | ? | Bantu, in Tomali | spoken: Bantu ×9 (p2); Tomali ×3 (p1) | The port of Bantu, in "the new nation of Tomali". Scrooge points to Africa on the globe. On the continent itself: no finer place is known. |Africa  |
+| Lost Beneath the Sea | ? | off the Philippines | spoken: Asia ×7 (p1) | The liner sinks on the way to Manila, where the ducks meant to join it (page 5); the "Manila Messenger" reports the sinking (page 6). A Philippines tag only if a panel shows the ducks in Manila. |North Pacific  |
 
 ## Off the Earth
 
@@ -278,15 +287,16 @@ Tagged, and left off the first atlas.
 
 | Story | Proposed tag | Caption | Evidence | Note | Your call |
 |---|---|---|---|---|---|
-| The Twenty-four Carat Moon | Outer Space (new) | the golden moon | spoken: Venus ×6 (p15) |  |  |
-| The Forbidium Money Bin | The Moon (new) |  | spoken: Saturn ×1 (p7); Milky Way ×1 (p4) |  |  |
-| Island in the Sky | Outer Space (new) | the asteroids | spoken: Jupiter ×4 (p2) |  |  |
-| Mythtic Mystery | Outer Space (new) | Valhalla | spoken: Valhalla ×21 (p5) | A planet, by the wiki. |  |
+| The Twenty-four Carat Moon | Outer Space (new) | the golden moon | spoken: Venus ×6 (p15) |  |y  |
+| The Forbidium Money Bin | The Moon (new) |  | spoken: Saturn ×1 (p7); Milky Way ×1 (p4) |  |y  |
+| Island in the Sky | Outer Space (new) | the asteroids | spoken: Jupiter ×4 (p2) |  |y  |
+| Mythtic Mystery | Outer Space (new) | Valhalla | spoken: Valhalla ×21 (p5) | A planet, by the wiki. |y  |
 
 ## No tag proposed
 
 Stories with evidence, or adventure stories, that I would leave untagged. Mark `y` to agree
-that a row stays untagged, or give the tag it should have.
+that a row stays untagged, or give the tag it should have. The rows were left unmarked,
+which is read as "stays untagged".
 
 | Story | Why no tag | Evidence | Your call |
 |---|---|---|---|
@@ -337,18 +347,60 @@ that a row stays untagged, or give the tag it should have.
 | Whale of a Good Deed | At home. | spoken: Vesuvius ×3 (p7) |  |
 | Duckmade Disaster | At home. | spoken: Tulebug ×5 (p6) |  |
 
+## How the marks were read (2026-12-12)
+
+The maintainer marked every row but those under "No tag proposed". Where a mark named a
+place with no tag, or a `y` sat on a row whose note asked a question, it was settled so:
+
+- **Four more new tags**, from the maintainer's marks: Cambodia (within Indo-China, for
+  Tangkor Wat), Washington State (within American West, for Kakimaw Country, and Puget Sound
+  moves under it), British Columbia (within Canada, for *Land of the Totem Poles*) and
+  Central America (within Latin America, for Hondorica).
+- **Proposed tag only**, where the note offered a second one: *Race to the South Seas!*
+  (Tahiti is only named in narration) and *The Floating Island* (Australia is only a weather
+  broadcast).
+- **Add Australia** to *Rocket Race Around the World*: they land ("a dozen proofs that
+  we've been to Australia", page 6). **Add Colchis** to *The Golden Fleecing*; Greece stays.
+- **Hawaii** stays under the USA, and **Congo** under Central Africa.
+- *Isle of Golden Geese* is South Seas, but the ducks rent their boat in Chile (page 12): its
+  pin belongs in the far east of the South Pacific.
+
+Left open, to add later if the pages show it:
+
+- *The Flying Dutchman*: Antarctica as well as South Africa. The ship ends "frozen solid in
+  a mountain of ice" (page 18), south of the Cape.
+- *The Horseradish Story*: a Jamaica tag within Caribbean, if the last pages show the
+  delivery there.
+
+## What was applied (2026-12-12)
+
+The accepted rows that fit the tags as they work today: 21 new place tags, the new group
+"Off the Earth", and 50 story-and-tag pairs on 49 stories. Place tags went from 62 to 83,
+and stories with a place tag from 77 to 123. Arabian Peninsula moved from the Africa group
+to Asia, and Kakimaw Country from Other to North America.
+
+Waiting for the parent table to exist in the code, as one change:
+
+- **The parent table itself**, and a place listing the stories of the places within it.
+  Until then a story tagged Everglades is not listed under Florida.
+- **The four places that are parents only**: USA, Cambodia, Washington State and Central
+  America. With no stories of their own they would show as empty tags today.
+- ***All at Sea***, which sits on a continent.
+- **Captions**, once it is decided where they are stored, and **marked pages**, once the
+  page hints are checked against where the ducks arrive.
+
 ## Stories that are tagged already
 
 | Story | Tags now | Proposal | Evidence | Note | Your call |
 |---|---|---|---|---|---|
-| Frozen Gold | Alaska, Canada | No change | wiki: Alaska, Point Barrow. spoken: Klondike ×12 (p5); Alaska ×4 (p2) | Point Barrow is inside Alaska. |  |
-| Lost in the Andes! | Andes, Peru, Plain Awful | No change | wiki: Andes, Lake Titicaca. spoken: Andes ×6 (p1); Peru ×4 (p1); Dixie ×3 (p19) | Lake Titicaca is background. |  |
-| The Golden Helmet | Newfoundland, Labrador | No change | wiki: Labrador. spoken: North America ×18 (p5); Newfoundland ×4 (p9) | The wiki's Labrador is the tag the story has. |  |
-| The Gilded Man | British Guiana | No change | wiki: San Jacinto. spoken: El Dorado ×14 (p8); British ×4 (p1); San ×3 (p29) | San Jacinto is background. |  |
-| Back to the Klondike | Alaska, Canada | Add Klondike (new) | wiki: Alaska, Dawson City. spoken: Klondike ×4 (p1); Chilcoot ×3 (p8) | Within Canada, so the story's Canada tag becomes redundant; it can stay. |  |
-| The Golden Fleecing | Greece | Add Colchis (new)? | wiki: Colchis. spoken: Colchis ×20 (p4) | A real ancient land on the Black Sea, spoken twenty times; Greece alone misplaces the fleece. |  |
-| Land Beneath the Ground! | Duckburg | No change | wiki: San Jacinto. spoken: China ×2 (p13); Boston ×2 (p12); Zululand ×1 (p13) | San Jacinto is background. |  |
-| The Lost Crown of Genghis Khan! | Himalayas, Pakistan | No change | wiki: Himalayas, Hindu Kush. spoken: Asia ×5 (p2); Kush ×3 (p1); Hindu ×3 (p1) | The Hindu Kush is covered by Himalayas and Pakistan. |  |
-| Rocket Race Around the World | Algeria, India, Libya, Sahara, Spain | Add Australia? | wiki: Australia, India, Sahara. spoken: Australia ×5 (p3); African ×3 (p7); Africa ×3 (p3) | Spoken five times from page 3, and on the wiki's page. Do the racers touch down? |  |
-| City of Golden Roofs | Indo-China, Russia, Tangkor Wat | No change | wiki: Angkor Wat, Indo-China. spoken: China ×6 (p6); Tangkor Wat ×3 (p17) | Angkor Wat is the model for Tangkor Wat. |  |
-| The Midas Touch | Italy | No change | wiki: Mount Vesuvius. spoken: Rome ×11 (p4); Vesuvius ×9 (p2) | Vesuvius is in Italy. |  |
+| Frozen Gold | Alaska, Canada | No change | wiki: Alaska, Point Barrow. spoken: Klondike ×12 (p5); Alaska ×4 (p2) | Point Barrow is inside Alaska. |y  |
+| Lost in the Andes! | Andes, Peru, Plain Awful | No change | wiki: Andes, Lake Titicaca. spoken: Andes ×6 (p1); Peru ×4 (p1); Dixie ×3 (p19) | Lake Titicaca is background. |y |
+| The Golden Helmet | Newfoundland, Labrador | No change | wiki: Labrador. spoken: North America ×18 (p5); Newfoundland ×4 (p9) | The wiki's Labrador is the tag the story has. |y  |
+| The Gilded Man | British Guiana | No change | wiki: San Jacinto. spoken: El Dorado ×14 (p8); British ×4 (p1); San ×3 (p29) | San Jacinto is background. |y  |
+| Back to the Klondike | Alaska, Canada | Add Klondike (new) | wiki: Alaska, Dawson City. spoken: Klondike ×4 (p1); Chilcoot ×3 (p8) | Within Canada, so the story's Canada tag becomes redundant; it can stay. |y  |
+| The Golden Fleecing | Greece | Add Colchis (new)? | wiki: Colchis. spoken: Colchis ×20 (p4) | A real ancient land on the Black Sea, spoken twenty times; Greece alone misplaces the fleece. |y  |
+| Land Beneath the Ground! | Duckburg | No change | wiki: San Jacinto. spoken: China ×2 (p13); Boston ×2 (p12); Zululand ×1 (p13) | San Jacinto is background. |y  |
+| The Lost Crown of Genghis Khan! | Himalayas, Pakistan | No change | wiki: Himalayas, Hindu Kush. spoken: Asia ×5 (p2); Kush ×3 (p1); Hindu ×3 (p1) | The Hindu Kush is covered by Himalayas and Pakistan. |y  |
+| Rocket Race Around the World | Algeria, India, Libya, Sahara, Spain | Add Australia? | wiki: Australia, India, Sahara. spoken: Australia ×5 (p3); African ×3 (p7); Africa ×3 (p3) | Spoken five times from page 3, and on the wiki's page. Do the racers touch down? |y  |
+| City of Golden Roofs | Indo-China, Russia, Tangkor Wat | No change | wiki: Angkor Wat, Indo-China. spoken: China ×6 (p6); Tangkor Wat ×3 (p17) | Angkor Wat is the model for Tangkor Wat. |y  |
+| The Midas Touch | Italy | No change | wiki: Mount Vesuvius. spoken: Rome ×11 (p4); Vesuvius ×9 (p2) | Vesuvius is in Italy. |y  |

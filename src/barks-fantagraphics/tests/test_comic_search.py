@@ -132,8 +132,10 @@ class TestSearch:
         result = _search_with(InMemoryFullTextSearch()).search("sou", SearchMode.TAG)
 
         names = [str(tag.value) for tag in result.matched_tags]
-        assert len(names) > 1
-        assert names == sorted(set(names))  # all start with "sou": one rank, by name
+        assert len(names) == len(set(names))
+        one_rank = [name for name in names if name.lower().startswith("sou")]
+        assert len(one_rank) > 1
+        assert one_rank == sorted(one_rank)  # the names starting "sou": one rank, by name
 
     def test_tag_mode_and_the_tag_box_agree(self) -> None:
         search = _search_with(InMemoryFullTextSearch())

@@ -87,6 +87,7 @@ BARKS_TAG_EXTRA_ALIASES = {
     "utopia": Tags.UTOPIAN_STORIES,
     "utopias": Tags.UTOPIAN_STORIES,
     "woodchucks": Tags.JUNIOR_WOODCHUCKS,
+    "yucatan": Tags.YUCATAN,
     "zombie": Tags.BOMBIE_THE_ZOMBIE,
     "zoola": Tags.FOOLA_ZOOLA,
 }
@@ -413,6 +414,7 @@ def _validate_places() -> None:
         TagGroups.AUSTRALASIA,
         TagGroups.ASIA,
         TagGroups.EUROPE,
+        TagGroups.OFF_THE_EARTH,
         TagGroups.OTHER_PLACES,
         TagGroups.NORTH_AMERICA,
         TagGroups.SOUTH_AMERICA,

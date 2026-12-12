@@ -581,12 +581,12 @@ def test_tag_search_by_keyboard_picks_a_tag_then_a_member(boot: AppBoot) -> None
 # A query whose one chip is a tag group: selected as typed, its members listed under it.
 GROUP_QUERY = "africa"
 GROUP = "Africa"
-GROUP_MEMBERS = ("Algeria", "Arabian Peninsula")
+GROUP_MEMBERS = ("Algeria", "Central Africa")
 # A query whose third chip is a group; Return on it selects its first member.
 MULTI_QUERY = "south"
 MULTI_GROUP = "South America"
 MULTI_GROUP_STEPS = 2
-MULTI_FIRST_MEMBER = "Andes"
+MULTI_FIRST_MEMBER = "Amazon"
 
 
 def _chip_focused(text: str) -> str:
