@@ -4,6 +4,9 @@
 
 > Status: **proposed 2026-12-12; nothing built.** The place tags it stands on are done
 > (`docs/plans/atlas-place-tags.md`). Tick a stage off here, with its commit, as it lands.
+>
+> - Stage 1 positions: the review is drafted, 2026-12-13, and waits on the maintainer's
+>   calls: `docs/plans/atlas-positions.md`.
 
 A world map with a pin for each place a story is set in. With the remote, the reader moves
 to a region, then to a pin, sees the stories set there, and opens one.
@@ -50,11 +53,11 @@ The six keys:
 Opening a story closes the atlas and selects the story in the tree, as the indexes and the
 search do. Go Back from there reopens the atlas at the same region and pin.
 
-**The regions** are seven views, each a box of longitude and latitude: North America, South
-America, Europe, Africa, Asia, Australasia, and the South Seas. A pin shows in every view
-whose box holds it, so no table says which view a place belongs to. The pins in no box
-(the Arctic Ocean, Antarctica, the Indian Ocean, the North Pacific, Atlantis) are reached
-on the world map itself.
+**The regions** are six views, each a box of longitude and latitude: North America, South
+America, Europe, Africa, Asia, and Australasia with the South Seas (Australasia alone has
+two pins). A pin shows in every view whose box holds it, so no table says which view a
+place belongs to. The pins in no box (the Arctic Ocean, Antarctica, the Indian Ocean,
+Atlantis) are reached on the world map itself.
 
 ## How it is built
 
@@ -77,7 +80,7 @@ it through lists and grids), so that function is new.
 
 **Projection** (a new `core/atlas_projection.py`). Equal Earth for the world; for a region,
 a plain grid of longitude and latitude, narrowed for the region's middle latitude. The
-South Seas view is centred on the antimeridian.
+South Seas view runs across the antimeridian.
 
 **Outlines** (a new script, `scripts/generate_atlas_outlines.py`, and the file it writes <!-- docs-refs: ok -->
 into the `barks_reader` package). It reads Natural Earth's land, lakes and country
