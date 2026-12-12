@@ -132,7 +132,7 @@ class Tags(Enum):
     J_MORGANBILT_GILTWHISKERS = "J. Morganbilt Giltwhiskers"
     KAKIMAW_INDIANS = "Kakimaw Indians"
     KAKIMAW_COUNTRY = "Kakimaw Country"
-    LABRADOR = "labrador"
+    LABRADOR = "Labrador"
     LATIN_AMERICA = "Latin America"
     LIBYA = "Libya"
     LITHIUM = "lithium"

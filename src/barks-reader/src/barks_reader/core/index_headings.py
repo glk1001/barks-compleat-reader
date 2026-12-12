@@ -69,8 +69,7 @@ TAG_INDEX_HEADINGS: dict[Tags, str] = {
     Tags.FIRST_REAL_NEIGHBOR_JONES: "Neighbor Jones: first real appearance",
     Tags.FIRST_UNCLE_SCROOGE: "Uncle Scrooge: first appearance",
     Tags.FIRST_WORRY_ROOM: "worry room: first appearance",
-    # Case and wording.
-    Tags.LABRADOR: "Labrador",
+    # Wording.
     Tags.WIKI_NOTABLE_STORIES: "notable stories (wiki)",
     Tags.SCROOGE_NOT_IN_US: "Uncle Scrooge: outside the Uncle Scrooge series",
     Tags.GYRO_IN_GG: "Gyro Gearloose: in his own series",
