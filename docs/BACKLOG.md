@@ -422,8 +422,8 @@ The world as a place:
 - [ ] **An atlas** — a world map with pins for Tralla La, Plain Awful, the Klondike and
       Cibola, from the *Places* tags (where a story is set), not the Locations index (places
       spoken of). Arrow keys step between pins and Enter lists the pin's stories. Needs a
-      place on the map for each tag, set by hand. The decisions so far, and a review of the
-      stories with no place tag (waiting on the maintainer's calls):
+      place on the map for each tag, set by hand. The build plan is `docs/plans/atlas.md`;
+      the place tags it stands on were reviewed and applied in
       `docs/plans/atlas-place-tags.md`, 2026-12-12.
 - [ ] **Scrooge's life, as Barks told it** — a timeline inside the stories' world, each
       fact (the Klondike, the Number One Dime, the first bin) linked to the panel that

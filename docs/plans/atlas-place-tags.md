@@ -4,9 +4,9 @@
 
 > Status: **place-tag review drafted, marked by the maintainer and applied, all on
 > 2026-12-12** (see "How the marks were read" and "What was applied"). The parent table and
-> the captions are in the code; the marked pages of the new tags are not checked yet. The atlas itself is an idea in
-> `docs/BACKLOG.md` ("Fan features") with no build plan so far; this note records what was
-> decided about it and holds the review.
+> the captions are in the code; the marked pages of the new tags are not checked yet. The
+> atlas's build plan is `docs/plans/atlas.md`; this note records what was decided about the
+> place tags and holds the review.
 
 ## The atlas: decisions so far (2026-12-12)
 
@@ -403,7 +403,7 @@ Still to do:
 
 - **Marked pages** for the new tags, once the page hints are checked against where the
   ducks arrive.
-- **The atlas itself**, which has no build plan yet.
+- **The atlas itself**: its build plan is `docs/plans/atlas.md`.
 
 ## Stories that are tagged already
 
