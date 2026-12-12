@@ -401,7 +401,8 @@ Africa group to Asia, and Kakimaw Country from Other to North America.
 
 **Changed since.** On 2026-12-13 *Volcano Valley* moved from Latin America to Andes, with
 its caption: the maintainer reads Volcanovia as in the mountains near Mendoza in Argentina.
-The story names no real place.
+The story names no real place. The same day *Taming the Rapids* gained Grand Canyon, at the
+maintainer's word: its first page is captioned "Grand Canyon of the Colorado".
 
 Still to do:
 

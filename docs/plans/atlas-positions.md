@@ -56,7 +56,7 @@ The view runs from 75 N, 170 W to 5 N, 50 W. 28 places are listed here.
 | Duckburg | 14: *High-wire Daredevils*, *The Great Duckburg Frog-Jumping Contest* and 12 more | 40.8 N, 124.1 W | the northern California coast, at Eureka | Calisota: decided 2026-12-12. |  |
 | Everglades | 1: *Mystery of the Swamp* | 25.7 N, 80.9 W | the swamp, at Florida's tip |  |  |
 | Florida | 2: *A Charitable Chore*, *That's No Fable!* | 28.5 N, 81.5 W | the middle of Florida |  |  |
-| Grand Canyon | 1: *Lost Frontier* | 36.1 N, 112.1 W | the canyon itself |  |  |
+| Grand Canyon | 2: *Taming the Rapids*, *Lost Frontier* | 36.1 N, 112.1 W | the canyon itself |  |  |
 | Hawaii | 1: *The Menehune Mystery* | 21.3 N, 157.8 W | Honolulu | Also shows in Australasia and the South Seas. |  |
 | Hondorica | 2: *Secret of Hondorica*, *Terrible Tourist* | 13.5 N, 85.5 W | between Honduras and Costa Rica | The name blends the two countries. Also shows in South America. |  |
 | Idaho | 1: *The Paul Bunyan Machine* | 44.4 N, 114.6 W | the middle of Idaho |  |  |
