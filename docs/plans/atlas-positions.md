@@ -1,12 +1,12 @@
 # Review: where each place sits on the atlas
 
-<!-- cspell:ignore Yucatán Calisota Giza Skeena -->
+<!-- cspell:ignore Yucatán Calisota Giza Skeena Tupungato -->
 
 > Status: **drafted 2026-12-13; waiting on the maintainer's calls.** Stage 1 of
 > `docs/plans/atlas.md`. No position is in the code yet.
 
 Eighty-two places carry a pin: a place is pinned when it is the most specific place of at
-least one story. This file proposes a spot for 79 of them, a spot of their own for three
+least one story. This file proposes a spot for 79 of them, a spot of their own for four
 stories, and leaves three places off the atlas.
 
 ## The check maps
@@ -83,7 +83,7 @@ The view runs from 15 N, 92 W to 57 S, 32 W. 6 places are listed here.
 | Amazon | 2: *Forbidden Valley*, *A Spicy Tale* | 3.4 S, 62 W | the middle of the river basin |  |  |
 | Andes | 1: *The Prize of Pizarro* | 16.5 S, 69.5 W | the high Andes by Lake Titicaca |  |  |
 | British Guiana | 1: *The Gilded Man* | 5 N, 59 W | the middle of today's Guyana | Also shows in North America. |  |
-| Latin America | 4: *Volcano Valley*, *The Pixilated Parrot* and 2 more | 8.7 N, 80 W | Panama, where the two Americas meet | A wide place with no middle: four stories in invented countries share this pin. Also shows in North America. |  |
+| Latin America | 3: *The Pixilated Parrot*, *The Wishing Well*, *Two-Way Luck* | 8.7 N, 80 W | Panama, where the two Americas meet | A wide place with no middle: three stories in invented countries share this pin. Also shows in North America. |  |
 | Peru | 2: *Lost in the Andes!*, *The Prize of Pizarro* | 9.5 S, 76 W | the middle of Peru |  |  |
 | Plain Awful | 1: *Lost in the Andes!* | 13.2 S, 72.3 W | the Andes near Cuzco | A guess within the Peruvian Andes. |  |
 
@@ -170,16 +170,18 @@ Pins that fall in no region. They are reached on the world map itself.
 ## Stories with a spot of their own
 
 A story gets its own pin, labelled with its caption, only where the story itself fixes the
-spot within a wide place. Three do.
+spot within a wide place, or where the maintainer has placed it. Four do.
 
 | Story | Its place | Label | Spot | Why there | Your call |
 |---|---|---|---|---|---|
 | The Mysterious Stone Ray | South Seas | an uncharted island | 20 S, 130 W | the spot the story's message gives: 130 W, 20 S |  |
 | Isle of Golden Geese | South Seas | Featherbrain Island | 27 S, 108 W | the far east of the South Pacific, by Easter Island: the ducks sail from Chile |  |
+| Volcano Valley | Andes | Volcanovia | 33.4 S, 69.8 W | the Andes west of Mendoza in Argentina, by the Tupungato volcano. The maintainer's reading, 2026-12-13: the story names no real place, only "the biggest mountains I ever saw". Its tag changed from Latin America to Andes the same day. | y |
 | Lost Beneath the Sea | North Pacific | off the Philippines | 15 N, 130 E | the Philippine Sea, on the liner's way to Manila |  |
 
 **An offer.** The invented islands and countries could each have a pin of their own,
-labelled with the invented name: Volcanovia, Tropicania and Emeraldville in Latin America;
+labelled with the invented name, as Volcanovia now has: Tropicania and Emeraldville in Latin
+America;
 Coca Bola Island, Tabu Yama and Wishing Stone Island in the South Seas; Bullet Valley in
 the American West. The map would be richer, but every one of those spots would be made up.
 As proposed here they share their place's pin, and the name shows in the story list. Say

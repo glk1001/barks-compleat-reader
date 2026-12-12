@@ -399,6 +399,10 @@ Africa group to Asia, and Kakimaw Country from Other to North America.
 - The tag validation holds the table to the place tags, each chain to the continent group
   that lists the tag, and each caption to a story its place lists.
 
+**Changed since.** On 2026-12-13 *Volcano Valley* moved from Latin America to Andes, with
+its caption: the maintainer reads Volcanovia as in the mountains near Mendoza in Argentina.
+The story names no real place.
+
 Still to do:
 
 - **Marked pages** for the new tags, once the page hints are checked against where the
