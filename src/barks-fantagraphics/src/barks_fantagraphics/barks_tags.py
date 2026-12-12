@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING
 
 from .barks_bibliography import BIBLIOGRAPHY
 from .barks_tags_data import (
+    BARKS_PLACE_CAPTIONS,
+    BARKS_PLACE_PARENTS,
     BARKS_TAG_CATEGORIES,
     BARKS_TAG_GROUPS,
     BARKS_TAGGED_PAGES,
@@ -84,6 +86,7 @@ BARKS_TAG_EXTRA_ALIASES = {
     "splashes": Tags.SPLASH,
     "teengiggle": Tags.APPLECHEEKS_TEENGIGGLE,
     "the beagle boys": Tags.BEAGLE_BOYS,
+    "united states": Tags.USA,
     "utopia": Tags.UTOPIAN_STORIES,
     "utopias": Tags.UTOPIAN_STORIES,
     "woodchucks": Tags.JUNIOR_WOODCHUCKS,
@@ -351,6 +354,57 @@ def _set_whole_tag_pages() -> None:
 _set_whole_tag_pages()
 
 
+def get_place_ancestors(tag: Tags) -> list[Tags | TagGroups]:
+    """Return the places a place tag is within, nearest first.
+
+    Args:
+        tag: A place tag: a key of `BARKS_PLACE_PARENTS`.
+
+    Returns:
+        Its parent, its parent's parent and so on, ending at its continent's group: for
+        the Everglades, Florida, the USA and then the North America group.
+
+    """
+    ancestors: list[Tags | TagGroups] = []
+    place: Tags | TagGroups = tag
+    while isinstance(place, Tags):
+        place = BARKS_PLACE_PARENTS[place]
+        assert place != tag, f"Place '{tag.value}' is within itself."
+        assert place not in ancestors, f"Place '{tag.value}' is within a loop of places."
+        ancestors.append(place)
+    return ancestors
+
+
+def _page_order(page: str) -> tuple[int, str]:
+    return (int(page), "") if page.isdigit() else (-1, page)
+
+
+def _set_place_ancestor_titles() -> None:
+    """Give each place the stories, and their pages, of the places within it.
+
+    A story is tagged with the most specific place only. One in the Everglades is in
+    Florida and in the USA too, so each of those lists it. A place that tags pages of
+    its own in a story keeps them; otherwise it offers the pages of the places within it.
+    """
+    tagged = {tag: tuple(BARKS_TAGGED_TITLES.get(tag, ())) for tag in BARKS_PLACE_PARENTS}
+    own_pages = frozenset(BARKS_TAGGED_PAGES)
+    for tag, titles in tagged.items():
+        for place in get_place_ancestors(tag):
+            if not isinstance(place, Tags):
+                continue
+            BARKS_TAGGED_TITLES[place] = sorted({*BARKS_TAGGED_TITLES.get(place, ()), *titles})
+            for title in titles:
+                if (tag, title) in own_pages and (place, title) not in own_pages:
+                    pages = {
+                        *BARKS_TAGGED_PAGES.get((place, title), ()),
+                        *BARKS_TAGGED_PAGES[(tag, title)],
+                    }
+                    BARKS_TAGGED_PAGES[(place, title)] = sorted(pages, key=_page_order)
+
+
+_set_place_ancestor_titles()
+
+
 def validate_tag_data() -> None:
     """Perform various assertions to ensure the integrity of the tag data.
 
@@ -406,6 +460,8 @@ def validate_tag_data() -> None:
     _validate_chronological_order()
     _validate_unique_titles()
     _validate_uncle_scrooge_tags()
+    _validate_place_parents()
+    _validate_place_captions()
 
 
 def _validate_places() -> None:
@@ -426,6 +482,30 @@ def _validate_places() -> None:
 
     symmetric_diff = places_tags ^ get_all_tags_in_tag_category(TagCategories.PLACES)
     assert len(symmetric_diff) == 0, f"Non-empty diff: '{symmetric_diff}'"
+
+
+def _validate_place_parents() -> None:
+    """Every place tag is within one place, and its continent's group lists it."""
+    places = get_all_tags_in_tag_category(TagCategories.PLACES)
+    unplaced = sorted(tag.name for tag in places ^ set(BARKS_PLACE_PARENTS))
+    assert not unplaced, f"Place tags and BARKS_PLACE_PARENTS differ: {unplaced}"
+
+    for tag in BARKS_PLACE_PARENTS:
+        continent = get_place_ancestors(tag)[-1]
+        assert isinstance(continent, TagGroups)  # the walk up only stops at a group
+        assert tag in BARKS_TAG_GROUPS[continent], (
+            f"Place '{tag.value}' is within '{continent.value}' but that group does not list it."
+        )
+
+
+def _validate_place_captions() -> None:
+    """Check each caption is for a place and a story the place lists."""
+    for (tag, title), caption in BARKS_PLACE_CAPTIONS.items():
+        assert tag in BARKS_PLACE_PARENTS, f"Caption '{caption}' is for '{tag.value}': not a place."
+        assert title in BARKS_TAGGED_TITLES.get(tag, ()), (
+            f"Caption '{caption}' is for '{title.name}', which '{tag.value}' does not list."
+        )
+        assert caption == caption.strip() != "", f"Caption for '{tag.value}' is blank or padded."
 
 
 def get_sorted_tagged_titles(tag: Tags) -> list[Titles]:

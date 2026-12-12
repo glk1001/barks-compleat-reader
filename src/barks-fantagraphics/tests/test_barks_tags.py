@@ -22,6 +22,7 @@ from barks_fantagraphics.barks_tags import (
     Tags,
     Titles,
     get_all_tags_in_tag_category,
+    get_place_ancestors,
     get_sorted_tagged_titles,
 )
 from barks_fantagraphics.comic_issues import Issues
@@ -570,3 +571,156 @@ def test_a_firsts_tag_holds_the_first_title_of_its_tag_in_titles_order() -> None
         assert barks_tags.BARKS_TAGGED_TITLES[firsts_tag] == [min(titles)], firsts_tag
         checked += 1
     assert checked
+
+
+# --- Places: the parent table, the stories of the places within, and captions ---
+
+
+class TestPlaceAncestors:
+    def test_they_run_from_the_nearest_place_to_the_continents_group(self) -> None:
+        assert get_place_ancestors(Tags.EVERGLADES) == [
+            Tags.FLORIDA,
+            Tags.USA,
+            TagGroups.NORTH_AMERICA,
+        ]
+
+    def test_a_place_straight_under_its_continent_has_only_the_group(self) -> None:
+        assert get_place_ancestors(Tags.SAHARA) == [TagGroups.AFRICA]
+
+    def test_a_place_within_itself_is_refused(self) -> None:
+        loop = {Tags.EVERGLADES: Tags.FLORIDA, Tags.FLORIDA: Tags.EVERGLADES}
+        with patch.dict(barks_tags.BARKS_PLACE_PARENTS, loop):
+            with pytest.raises(AssertionError, match="is within itself"):
+                get_place_ancestors(Tags.EVERGLADES)
+
+    def test_a_place_within_a_loop_of_other_places_is_refused(self) -> None:
+        loop = {Tags.FLORIDA: Tags.USA, Tags.USA: Tags.FLORIDA}
+        with patch.dict(barks_tags.BARKS_PLACE_PARENTS, loop):
+            with pytest.raises(AssertionError, match="is within a loop of places"):
+                get_place_ancestors(Tags.EVERGLADES)
+
+
+class TestPlacesWithin:
+    def test_every_place_lists_a_story(self) -> None:
+        empty = [
+            tag.name for tag in barks_tags.BARKS_PLACE_PARENTS if not get_sorted_tagged_titles(tag)
+        ]
+        assert not empty
+
+    def test_a_place_lists_the_stories_of_every_place_within_it(self) -> None:
+        # Tagged with the Everglades alone: Florida and the USA are given it.
+        assert Titles.MYSTERY_OF_THE_SWAMP in barks_tags.BARKS_TAGGED_TITLES[Tags.FLORIDA]
+        assert Titles.MYSTERY_OF_THE_SWAMP in barks_tags.BARKS_TAGGED_TITLES[Tags.USA]
+        for tag in barks_tags.BARKS_PLACE_PARENTS:
+            within = set(barks_tags.BARKS_TAGGED_TITLES[tag])
+            for place in get_place_ancestors(tag):
+                if isinstance(place, Tags):
+                    assert within <= set(barks_tags.BARKS_TAGGED_TITLES[place]), (tag, place)
+
+    def test_a_place_with_no_story_of_its_own_lists_those_within_it(self) -> None:
+        assert barks_tags.BARKS_TAGGED_TITLES[Tags.CAMBODIA] == [Titles.CITY_OF_GOLDEN_ROOFS]
+
+    def test_the_stories_given_to_a_place_are_in_order_and_listed_once(self) -> None:
+        parents: dict[Tags, Tags | TagGroups] = {
+            Tags.EVERGLADES: Tags.FLORIDA,
+            Tags.FLORIDA: TagGroups.NORTH_AMERICA,
+        }
+        titles = {
+            Tags.EVERGLADES: [Titles.MYSTERY_OF_THE_SWAMP, Titles.THATS_NO_FABLE],
+            Tags.FLORIDA: [Titles.THATS_NO_FABLE],
+        }
+        with patch.dict(barks_tags.BARKS_PLACE_PARENTS, parents, clear=True):
+            with patch.dict(barks_tags.BARKS_TAGGED_TITLES, titles, clear=True):
+                with patch.dict(barks_tags.BARKS_TAGGED_PAGES, {}, clear=True):
+                    barks_tags._set_place_ancestor_titles()  # noqa: SLF001
+                    assert barks_tags.BARKS_TAGGED_TITLES[Tags.FLORIDA] == [
+                        Titles.MYSTERY_OF_THE_SWAMP,
+                        Titles.THATS_NO_FABLE,
+                    ]
+                    assert barks_tags.BARKS_TAGGED_PAGES == {}
+
+    def test_a_place_offers_the_pages_of_the_places_within_it_in_page_order(self) -> None:
+        parents: dict[Tags, Tags | TagGroups] = {
+            Tags.LABRADOR: Tags.CANADA,
+            Tags.NEWFOUNDLAND: Tags.CANADA,
+            Tags.CANADA: TagGroups.NORTH_AMERICA,
+        }
+        titles = {
+            Tags.LABRADOR: [Titles.GOLDEN_HELMET_THE],
+            Tags.NEWFOUNDLAND: [Titles.GOLDEN_HELMET_THE],
+        }
+        pages = {
+            (Tags.LABRADOR, Titles.GOLDEN_HELMET_THE): ["10", "9"],
+            (Tags.NEWFOUNDLAND, Titles.GOLDEN_HELMET_THE): ["2", "9", "cover"],
+        }
+        with patch.dict(barks_tags.BARKS_PLACE_PARENTS, parents, clear=True):
+            with patch.dict(barks_tags.BARKS_TAGGED_TITLES, titles, clear=True):
+                with patch.dict(barks_tags.BARKS_TAGGED_PAGES, pages, clear=True):
+                    barks_tags._set_place_ancestor_titles()  # noqa: SLF001
+                    assert barks_tags.BARKS_TAGGED_PAGES[
+                        (Tags.CANADA, Titles.GOLDEN_HELMET_THE)
+                    ] == ["cover", "2", "9", "10"]
+
+    def test_a_place_keeps_the_pages_it_tags_itself(self) -> None:
+        parents: dict[Tags, Tags | TagGroups] = {
+            Tags.EVERGLADES: Tags.FLORIDA,
+            Tags.FLORIDA: TagGroups.NORTH_AMERICA,
+        }
+        titles = {
+            Tags.EVERGLADES: [Titles.MYSTERY_OF_THE_SWAMP],
+            Tags.FLORIDA: [Titles.MYSTERY_OF_THE_SWAMP],
+        }
+        pages = {
+            (Tags.EVERGLADES, Titles.MYSTERY_OF_THE_SWAMP): ["8"],
+            (Tags.FLORIDA, Titles.MYSTERY_OF_THE_SWAMP): ["3"],
+        }
+        with patch.dict(barks_tags.BARKS_PLACE_PARENTS, parents, clear=True):
+            with patch.dict(barks_tags.BARKS_TAGGED_TITLES, titles, clear=True):
+                with patch.dict(barks_tags.BARKS_TAGGED_PAGES, pages, clear=True):
+                    barks_tags._set_place_ancestor_titles()  # noqa: SLF001
+                    assert barks_tags.BARKS_TAGGED_PAGES[
+                        (Tags.FLORIDA, Titles.MYSTERY_OF_THE_SWAMP)
+                    ] == ["3"]
+
+
+class TestPlaceValidation:
+    def test_a_place_tag_with_no_parent_fails(self) -> None:
+        parents = dict(barks_tags.BARKS_PLACE_PARENTS)
+        del parents[Tags.SAHARA]
+        with patch.dict(barks_tags.BARKS_PLACE_PARENTS, parents, clear=True):
+            with pytest.raises(AssertionError, match=r"BARKS_PLACE_PARENTS differ: \['SAHARA'\]"):
+                barks_tags.validate_tag_data()
+
+    def test_a_parent_for_a_tag_that_is_not_a_place_fails(self) -> None:
+        with patch.dict(barks_tags.BARKS_PLACE_PARENTS, {Tags.FIRE: TagGroups.AFRICA}):
+            with pytest.raises(AssertionError, match=r"BARKS_PLACE_PARENTS differ: \['FIRE'\]"):
+                barks_tags.validate_tag_data()
+
+    def test_a_place_within_a_continent_whose_group_does_not_list_it_fails(self) -> None:
+        with patch.dict(barks_tags.BARKS_PLACE_PARENTS, {Tags.SAHARA: TagGroups.ASIA}):
+            with pytest.raises(AssertionError, match="'Sahara' is within 'Asia' but that group"):
+                barks_tags.validate_tag_data()
+
+    def test_a_caption_for_a_tag_that_is_not_a_place_fails(self) -> None:
+        caption = {(Tags.FIRE, Titles.FIREBUG_THE): "the fire"}
+        with patch.dict(barks_tags.BARKS_PLACE_CAPTIONS, caption):
+            with pytest.raises(AssertionError, match="is for 'fire': not a place"):
+                barks_tags.validate_tag_data()
+
+    def test_a_caption_for_a_story_its_place_does_not_list_fails(self) -> None:
+        caption = {(Tags.SAHARA, Titles.FIREBUG_THE): "the dunes"}
+        with patch.dict(barks_tags.BARKS_PLACE_CAPTIONS, caption):
+            with pytest.raises(AssertionError, match="'FIREBUG_THE', which 'Sahara' does not list"):
+                barks_tags.validate_tag_data()
+
+    @pytest.mark.parametrize("caption", ["", " Tralla La"])
+    def test_a_blank_or_padded_caption_fails(self, caption: str) -> None:
+        captions = {(Tags.HIMALAYAS, Titles.TRALLA_LA): caption}
+        with patch.dict(barks_tags.BARKS_PLACE_CAPTIONS, captions):
+            with pytest.raises(AssertionError, match="Caption for 'Himalayas' is blank or padded"):
+                barks_tags.validate_tag_data()
+
+
+def test_a_place_is_found_by_its_other_names() -> None:
+    assert BARKS_TAG_ALIASES["united states"] == Tags.USA
+    assert BARKS_TAG_ALIASES["yucatan"] == Tags.YUCATAN

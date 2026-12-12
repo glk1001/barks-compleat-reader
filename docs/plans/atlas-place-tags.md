@@ -3,8 +3,8 @@
 <!-- cspell:ignore Yucatán -->
 
 > Status: **place-tag review drafted, marked by the maintainer and applied, all on
-> 2026-12-12** (see "How the marks were read" and "What was applied"). The parent table is
-> not in the code yet. The atlas itself is an idea in
+> 2026-12-12** (see "How the marks were read" and "What was applied"). The parent table and
+> the captions are in the code; the marked pages of the new tags are not checked yet. The atlas itself is an idea in
 > `docs/BACKLOG.md` ("Fan features") with no build plan so far; this note records what was
 > decided about it and holds the review.
 
@@ -19,6 +19,8 @@
 - **Each place tag has one parent**, in a "within" table: Everglades is within Florida,
   Florida within the USA, the USA within North America. A story is tagged with the most
   specific place only, and everything above it is derived. See "The parent table" below.
+- **A caption is stored by tag and story**, in a table like the one for marked pages, so the
+  Himalayas pin can say "Tralla La" for one story and nothing for another.
 - Two levels for the remote (the world, then a continent), pins that show the read state,
   and a home under *The Stories* were proposed and not yet discussed further. A map of
   Duckburg, journeys, a year scrubber and a "spoken of" layer are for later, if at all.
@@ -85,9 +87,10 @@ tag. What it changes:
   finds an Everglades story. That is a change to search, to be planned with the rest.
 - **Places that cross borders** (the Sahara, the Andes, the Himalayas, the Amazon) sit
   straight under their continent.
-- **A story can sit on a continent** when nothing finer is known: *All at Sea* is somewhere
-  in Africa. Today a continent is a group, which no story can carry; how that is stored is
-  settled when the tags are applied.
+- **A story known only to its continent** gets a tag of its own under that continent's
+  group. A continent is a group, and stories hang off tags, so *All at Sea* is tagged
+  Tomali, the invented nation it visits, within Africa: the way Plain Awful and Hondorica
+  already work.
 
 The proposed table: the 62 place tags of today and 25 new ones. A `›` marks each level
 below the continent. *Stories now* counts the stories that carry the tag today; *Stories
@@ -220,10 +223,9 @@ proposed* counts the rows below that would add it.
 | Outer Space *(new)* | Off the Earth | 0 | 3 |  |y  |
 | The Moon *(new)* | Off the Earth | 0 | 1 |  |y  |
 
-Still open: **where a caption is stored.** The marked pages are a table keyed by tag and
-story; a caption could be a second table keyed the same way, so that the Himalayas pin can
-say "Tralla La" for one story and nothing for another. Tralla La itself has no caption
-yet: it would get one when captions exist.
+The table is `BARKS_PLACE_PARENTS` in
+`src/barks-fantagraphics/src/barks_fantagraphics/barks_tags_data.py`, with Tomali added
+under Africa. The captions are `BARKS_PLACE_CAPTIONS` in the same file.
 
 ## Proposed tags
 
@@ -374,20 +376,34 @@ Left open, to add later if the pages show it:
 
 ## What was applied (2026-12-12)
 
-The accepted rows that fit the tags as they work today: 21 new place tags, the new group
-"Off the Earth", and 50 story-and-tag pairs on 49 stories. Place tags went from 62 to 83,
-and stories with a place tag from 77 to 123. Arabian Peninsula moved from the Africa group
-to Asia, and Kakimaw Country from Other to North America.
+In two changes.
 
-Waiting for the parent table to exist in the code, as one change:
+**The tags.** The accepted rows that fit the tags as they worked: 21 new place tags, the
+new group "Off the Earth", and 50 story-and-tag pairs on 49 stories. Place tags went from
+62 to 83, and stories with a place tag from 77 to 123. Arabian Peninsula moved from the
+Africa group to Asia, and Kakimaw Country from Other to North America.
 
-- **The parent table itself**, and a place listing the stories of the places within it.
-  Until then a story tagged Everglades is not listed under Florida.
-- **The four places that are parents only**: USA, Cambodia, Washington State and Central
-  America. With no stories of their own they would show as empty tags today.
-- ***All at Sea***, which sits on a continent.
-- **Captions**, once it is decided where they are stored, and **marked pages**, once the
-  page hints are checked against where the ducks arrive.
+**The parent table and the captions.**
+
+- `BARKS_PLACE_PARENTS`: one parent for each of the 88 place tags. `get_place_ancestors` in
+  `src/barks-fantagraphics/src/barks_fantagraphics/barks_tags.py` walks it.
+- **A place lists the stories of the places within it**, given to it as the tags load: the
+  USA lists 24 stories, though no story is tagged with it. A place with no marked pages of
+  its own in a story offers those of the place within it. So a story's pins are still its
+  place tags, less any that contain another of its tags.
+- **Five more tags**: the four places that are parents only (USA, Cambodia, Washington
+  State, Central America) and Tomali, for *All at Sea*.
+- `BARKS_PLACE_CAPTIONS`: the 25 captions, keyed by tag and story. Tralla La has its
+  caption on the Himalayas tag. Nothing shows a caption yet: the atlas will be their
+  first reader.
+- The tag validation holds the table to the place tags, each chain to the continent group
+  that lists the tag, and each caption to a story its place lists.
+
+Still to do:
+
+- **Marked pages** for the new tags, once the page hints are checked against where the
+  ducks arrive.
+- **The atlas itself**, which has no build plan yet.
 
 ## Stories that are tagged already
 
