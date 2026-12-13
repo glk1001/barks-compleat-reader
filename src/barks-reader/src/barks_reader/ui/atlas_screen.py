@@ -3,8 +3,10 @@
 A full-window screen opened from The Stories > Atlas, as By the Numbers is from the
 Introduction: a bar with a Close button over a box shaped like a comic page. The
 box is where the map and the focused place's stories are drawn: the map above and the
-stories below. On the two-page spread the box is two pages, the map in the middle of
-the left one and the stories down the whole of the right (the kv file lays both out).
+stories below. On the two-page spread the box is two pages: a region's map in the
+middle of the left one and the stories down the whole of the right; the map of the
+world across the top of both, and the region in focus under it (the kv file lays all
+of it out).
 
 The reader moves about it with the remote's six keys, or by taps: over the map of
 the world to a region and into it, from pin to pin there, into a pin's stories, and
@@ -115,8 +117,12 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
     ASPECT_RATIO = COMIC_PAGE_ASPECT_RATIO
     # How much of the page under the bar is the map's to fill: a region's map is near
     # square and takes it all; the world's is twice as wide as tall and takes less.
-    # On the spread the map has the left page whole.
+    # On the spread a region's map has the left page whole.
     MAP_SHARE = 0.5
+    # On the spread the world's map lies across both pages, and may take this much of
+    # their height: at the pair's width it wants two thirds of it, and the place
+    # under it is left the rest.
+    WORLD_SHARE_OF_THE_SPREAD = 0.7
     # The spread's width in pages.
     SPREAD_WIDTH_IN_PAGES = SPREAD_WIDTH_IN_PAGES
     # The wallpaper behind the place is dimmed as the tree's is: the same grey over
@@ -128,8 +134,13 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
     action_bar_title = StringProperty()
     app_icon_filepath = StringProperty()
     # The main screen's layout ("single" or "spread"); the app sets it. On the spread
-    # the kv file gives the map the left page and the stories the right.
+    # the kv file gives a region's map the left page and the stories the right, and
+    # the world's map the top of both.
     layout_mode = StringProperty(MainLayoutMode.SINGLE.value)
+    # Whether the map shown is the world's: the kv file lays the spread out by it. Not
+    # named "on_...": Kivy takes such a name for an event, and a kv rule that reads
+    # it is then never worked out again when it changes.
+    shows_the_world = BooleanProperty(defaultvalue=True)
     # How many pages the atlas is laid out across, and a page's width in pixels: the
     # kv file works both out, from the layout and the window.
     pages_across = NumericProperty(1)
@@ -288,6 +299,8 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
         self.action_bar_title = get_action_bar_title(
             self._font_manager, ATLAS_NODE_TEXT, "" if region is None else region.name
         )
+        # Before the map is drawn: on the spread its box is another shape for the world.
+        self.shows_the_world = region is None
         self._draw_the_map()
         self._redraw_trigger.cancel()  # drawn for the size as it is: no second drawing
         self._show_the_focus()

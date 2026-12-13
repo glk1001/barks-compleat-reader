@@ -26,7 +26,8 @@
 > - [x] Stage 8, read state: done 2026-12-13 (`3f7fee97`). `core/atlas_read.py`: a pin, the counts under the
 >   map and each story's row say what has been read. See "What stage 8 built" below.
 > - [x] Stage 9, the two-page spread: done 2026-12-13 (`4268bda4`). The map has the left page, in the middle
->   of it, and the stories the right. See "What stage 9 built" below.
+>   of it, and the stories the right. See "What stage 9 built" below. Since 2026-12-14 the map of the
+>   world lies across both pages: "The world across the spread" below.
 
 A world map with a pin for each place a story is set in. With the remote, the reader moves
 to a region, then to a pin, sees the stories set there, and opens one.
@@ -617,6 +618,30 @@ by a later move of the focus is never put up. The picture is let go when the scr
 left the window. Two lines are logged, `ATLAS_WALLPAPER_PICKED` and
 `ATLAS_WALLPAPER_UP`: the GUI test waits on the second, and checks the story named by
 the first is one of the place's own.
+
+## The world across the spread (2026-12-14)
+
+Asked for after the spread was tried in the reader: on a page of its own the map of
+the world, twice as wide as tall, was a third of the page's height and looked too
+small. It now lies across both pages, at the top under the bar, and the region that has
+the focus (its name, its counts, its places and its wallpaper) is in a band across both
+pages under it (chosen by the user), as on one page but wider. A region's map is as
+stage 9 left it: the left page, with the stories on the right.
+
+**How.** The screen says which map is shown (`shows_the_world` of `AtlasScreen`), set
+before the map is drawn, and the kv file lays the spread out by it: the map's box is a
+page of its own (`fills_its_box`) only for a region. For the world the box is both
+pages' width and up to `WORLD_SHARE_OF_THE_SPREAD` of their height; the map wants two
+thirds of it at that width, and the place has the rest, from the foot of the map's
+paper down. The property is not named "on_...": Kivy takes such a name for an event,
+and a kv rule that reads it is then never worked out again when it changes. The first
+try had that name, and a region kept the world's layout.
+
+**Tests.** The kv file's sums are worked out for the world and for a region on each
+layout. The GUI test of the two layouts asks the app where a tap reaches the world's
+marks (well into each half of the window on the spread), checks the world's map is
+drawn about twice as wide as Europe's there, and that it is as wide again once Europe
+is left. Screenshots were looked at before this was offered.
 
 Not built yet: timing budgets for the map's lines, the how-to and the walkthrough
 (stage 10).

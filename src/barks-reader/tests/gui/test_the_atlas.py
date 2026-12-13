@@ -72,6 +72,10 @@ NORTH_AMERICA, EUROPE, AFRICA = REGIONS[0], REGIONS[2], REGIONS[3]
 # crowd a few are; more than this of a map's and the placing has gone wrong.
 LABELS_LEFT_OFF_AT_MOST = 4
 
+# On the spread the world's map has two pages' width and a region's one: with the
+# same margin off each, a little over twice as wide. This much at least.
+WORLD_TO_REGION_ON_THE_SPREAD = 1.9
+
 # How much shorter the resize makes the window, and the least that is worth testing.
 RESIZE_SHORTER = 120
 LEAST_RESIZE_SHORTER = 20
@@ -301,29 +305,34 @@ def test_the_stories_are_under_the_map_on_one_page_and_beside_it_on_the_spread(
     """Where the app says a tap reaches the map's pins and the stories' rows.
 
     On one page the map is at the top under the bar and the place it shows below it.
-    On the two-page spread the map has the left page, in the middle of it, and the
-    place the right page, from the top.
+    On the two-page spread a region's map has the left page, in the middle of it, and
+    the place the right page, from the top; the map of the world lies across both.
     """
     on_the_spread = layout == TWO_PAGE_SPREAD
     d = _open_the_atlas_from_its_node(boot, ini={"main_screen_layout": layout})
     d.settle()
 
-    # The world's map is a third as tall as a page: on a page of its own it has
-    # paper above it and below.
-    (_, height), shown = taps.targets(d)
+    (width, height), shown = taps.targets(d)
     on_the_map = [each for each in shown if each.kind == "AtlasMapWidget"]
     assert len(on_the_map) == len(REGIONS) + len(pins_in_no_region(PINS))
-    highest = min(each.top for each in on_the_map)
-    lowest = max(each.top + each.height for each in on_the_map)
     if on_the_spread:
-        assert height / 4 < highest < lowest < 3 * height / 4, (highest, lowest, height)
+        # Across both pages: what a tap reaches is well into each half of the window.
+        leftmost = min(each.left for each in on_the_map)
+        rightmost = max(each.left + each.width for each in on_the_map)
+        assert leftmost < width / 4 < 3 * width / 4 < rightmost, (leftmost, rightmost, width)
     else:
+        highest = min(each.top for each in on_the_map)
         assert highest < height / 4, (highest, height)
+    world_width, _ = last_size(d, markers.ATLAS_MAP_SHOWN, name=WORLD_NAME)
 
     model = AtlasCursor(PINS)
     _go_into(d, model, EUROPE)
     assert isinstance(model.focus, Pin)
     d.settle()
+    if on_the_spread:
+        # The world had two pages' width and Europe has one.
+        europe_width, _ = last_size(d, markers.ATLAS_MAP_SHOWN, name="Europe")
+        assert world_width > WORLD_TO_REGION_ON_THE_SPREAD * europe_width
     (width, _), shown = taps.targets(d)
     pins = [each for each in shown if each.kind == "AtlasMapWidget"]
     rows = [each for each in shown if each.kind == "AtlasStoryRow"]
@@ -343,7 +352,12 @@ def test_the_stories_are_under_the_map_on_one_page_and_beside_it_on_the_spread(
         assert min(each.left for each in rows) < right_of_the_pins
         assert max(each.left + each.width for each in rows) > width / 2
 
-    d.key_then_wait(pattern(markers.ATLAS_REGION_LEFT, name="Europe"), "Escape")
+    # Out again, the world is as wide as it was: the layout follows the map both ways.
+    with (
+        d.expect(pattern(markers.ATLAS_REGION_LEFT, name="Europe")),
+        d.expect(pattern(markers.ATLAS_MAP_SHOWN, name=WORLD_NAME, width=world_width)),
+    ):
+        d.key("Escape")
     _close_by_the_bar(d)
 
 
