@@ -25,7 +25,7 @@
 >   story, coming back to the same place. See "What stage 7 built" below.
 > - [x] Stage 8, read state: done 2026-12-13 (`3f7fee97`). `core/atlas_read.py`: a pin, the counts under the
 >   map and each story's row say what has been read. See "What stage 8 built" below.
-> - [x] Stage 9, the two-page spread: done 2026-12-13. The map has the left page, in the middle
+> - [x] Stage 9, the two-page spread: done 2026-12-13 (`4268bda4`). The map has the left page, in the middle
 >   of it, and the stories the right. See "What stage 9 built" below.
 
 A world map with a pin for each place a story is set in. With the remote, the reader moves
