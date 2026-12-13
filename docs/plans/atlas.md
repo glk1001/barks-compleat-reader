@@ -17,7 +17,7 @@
 > - [x] Stage 5, a screen that opens and closes: done 2026-12-13 (`85e953f0`). The Atlas row under The
 >   Stories and `ui/atlas_screen.py`, an empty page under its bar. See "What stage 5 built"
 >   below.
-> - [x] Stage 6, the map: done 2026-12-13. `core/atlas_map.py` and `ui/atlas_map_widget.py`: the
+> - [x] Stage 6, the map: done 2026-12-13 (`825029d9`). `core/atlas_map.py` and `ui/atlas_map_widget.py`: the
 >   world and the six regions drawn, with their pins, dots and labels. See "What stage 6
 >   built" below.
 
