@@ -23,7 +23,7 @@
 > - [x] Stage 7, moving about: done 2026-12-13 (`45a6a26b`). `core/atlas_cursor.py`, `core/atlas_place.py` and
 >   `ui/atlas_place_panel.py`: the focus on regions and pins, the stories below, opening a
 >   story, coming back to the same place. See "What stage 7 built" below.
-> - [x] Stage 8, read state: done 2026-12-13. `core/atlas_read.py`: a pin, the counts under the
+> - [x] Stage 8, read state: done 2026-12-13 (`3f7fee97`). `core/atlas_read.py`: a pin, the counts under the
 >   map and each story's row say what has been read. See "What stage 8 built" below.
 
 A world map with a pin for each place a story is set in. With the remote, the reader moves
