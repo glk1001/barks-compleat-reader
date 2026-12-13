@@ -17,13 +17,24 @@
         width: min((root.height - atlas_action_bar.height) / root.ASPECT_RATIO, root.width)
         height: self.width * root.ASPECT_RATIO + atlas_action_bar.height
 
-        # The ground the map sits on, and all there is until the map is drawn.
+        # The ground under the map, where the focused place's stories will be listed.
         canvas.before:
             Color:
                 rgba: 0.08, 0.08, 0.08, 1
             Rectangle:
                 pos: self.pos
                 size: self.size
+
+        # The map's box: the page's width, and the top of the page under the bar. Sized
+        # and placed here, not by the layout, so that its size is known as soon as the
+        # screen's is: the map is drawn for it before the screen is first shown.
+        AtlasMapWidget:
+            id: atlas_map
+            size_hint: None, None
+            width: atlas_page.width
+            height: (atlas_page.height - atlas_action_bar.height) * root.MAP_SHARE
+            x: atlas_page.x
+            y: atlas_page.top - atlas_action_bar.height - self.height
 
     # Declared after the page so the page's ground cannot paint over it.
     ReaderActionBar:

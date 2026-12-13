@@ -1,0 +1,531 @@
+"""Tests for what a map of the atlas shows: its meshes, lines, marks and labels."""
+# ruff: noqa: PLR2004
+
+from __future__ import annotations
+
+from array import array
+from itertools import batched, pairwise
+from typing import TYPE_CHECKING
+from unittest.mock import patch
+
+import pytest
+from barks_reader.core import atlas_map
+from barks_reader.core.atlas import REGIONS, Pin, build_pins, pins_in, pins_in_no_region
+from barks_reader.core.atlas_map import (
+    ATLAS_MAPS,
+    MAX_LINE_POINTS,
+    MAX_MESH_INDICES,
+    WORLD_NAME,
+    AtlasMap,
+    LabelRoom,
+    Mark,
+    MarkKind,
+    dashes,
+    ink_lines,
+    land_meshes,
+    map_view,
+    marks_on,
+    place_labels,
+    sea_mesh,
+    sea_tile,
+)
+from barks_reader.core.atlas_outlines import TriangleRun, load_outlines
+from barks_reader.core.atlas_projection import MapView
+from hypothesis import given
+from hypothesis import strategies as st
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from barks_reader.core.atlas_map import Rect
+    from barks_reader.core.atlas_outlines import AtlasOutlines
+
+WORLD = ATLAS_MAPS[0]
+SOUTH_SEAS = ATLAS_MAPS[-1]
+
+
+class _FlatView(MapView):
+    """A map on which a degree is a pixel, from nought east and nought north."""
+
+    def __init__(self, width: float, height: float) -> None:
+        self.width = width
+        self.height = height
+
+    def spot(self, longitude: float, latitude: float) -> tuple[float, float]:
+        return (longitude, latitude)
+
+    def spots(self, positions: Sequence[int]) -> list[float]:
+        return [value / 100 for value in positions]
+
+    def edge(self) -> list[float]:
+        return [0.0, 0.0, self.width, 0.0, self.width, self.height, 0.0, self.height]
+
+
+def _degrees(*values: float) -> array[int]:
+    """Return positions as the outlines hold them: hundredths of a degree."""
+    return array("h", [round(value * 100) for value in values])
+
+
+def _run(points: Sequence[float], triangles: Sequence[int]) -> TriangleRun:
+    return TriangleRun(_degrees(*points), array("H", triangles))
+
+
+@pytest.fixture(scope="module")
+def outlines() -> AtlasOutlines:
+    return load_outlines()
+
+
+@pytest.fixture(scope="module")
+def pins() -> tuple[Pin, ...]:
+    return build_pins()
+
+
+class TestTheMaps:
+    def test_the_world_is_first_and_then_each_region(self) -> None:
+        assert ATLAS_MAPS[0] == AtlasMap(WORLD_NAME, None)
+        assert [each.region for each in ATLAS_MAPS[1:]] == list(REGIONS)
+        assert [each.name for each in ATLAS_MAPS[1:]] == [region.name for region in REGIONS]
+
+    def test_the_world_is_about_twice_as_wide_as_tall_and_fills_the_width(self) -> None:
+        view = map_view(WORLD, 800, 800)
+        assert view.width == pytest.approx(800)
+        assert view.width / view.height == pytest.approx(2.05, abs=0.01)
+
+    @pytest.mark.parametrize("each", ATLAS_MAPS[1:], ids=lambda each: each.name)
+    def test_a_region_fits_its_space_and_fills_one_side_of_it(self, each: AtlasMap) -> None:
+        view = map_view(each, 800, 600)
+        assert view.width <= 800 + 1e-6
+        assert view.height <= 600 + 1e-6
+        assert view.width == pytest.approx(800) or view.height == pytest.approx(600)
+
+    def test_a_region_is_its_own_boxes_map(self) -> None:
+        north_america = ATLAS_MAPS[1]
+        assert north_america.region is not None
+        box = north_america.region.box
+        view = map_view(north_america, 800, 600)
+        assert view.spot(box.west, box.south) == pytest.approx((0, 0))
+        assert view.spot(box.east, box.north) == pytest.approx((view.width, view.height))
+
+
+class TestTheSea:
+    def test_it_is_a_fan_about_the_middle_that_closes_on_its_first_point(self) -> None:
+        sea = sea_mesh(_FlatView(40, 20), 10, 20)
+        points = [tuple(sea.vertices[at : at + 2]) for at in range(0, len(sea.vertices), 4)]
+        assert points == [(20, 10), (0, 0), (40, 0), (40, 20), (0, 20), (0, 0)]
+        assert sea.indices == [0, 1, 2, 3, 4, 5]
+
+    def test_each_point_says_which_part_of_a_tile_falls_on_it(self) -> None:
+        sea = sea_mesh(_FlatView(40, 20), 10, 20)
+        tiles = [tuple(sea.vertices[at + 2 : at + 4]) for at in range(0, len(sea.vertices), 4)]
+        # Four tiles across and one up: the texture repeats past one.
+        assert tiles == [(2, 0.5), (0, 0), (4, 0), (4, 1), (0, 1), (0, 0)]
+
+    def test_the_worlds_sea_is_its_oval(self) -> None:
+        view = map_view(WORLD, 800, 800)
+        sea = sea_mesh(view, 9, 18)
+        assert len(sea.vertices) == 4 * (len(view.edge()) // 2 + 2)
+
+
+class TestTheLand:
+    def test_a_triangle_on_the_map_is_drawn_from_its_own_points(self) -> None:
+        land = [_run([1, 1, 5, 1, 1, 5], [0, 1, 2])]
+        (mesh,) = land_meshes(land, _FlatView(10, 10))
+        assert mesh.vertices == [1, 1, 0, 0, 5, 1, 0, 0, 1, 5, 0, 0]
+        assert mesh.indices == [0, 1, 2]
+
+    @pytest.mark.parametrize(
+        "points",
+        [
+            [-5, 1, -1, 1, -3, 5],  # to the west
+            [11, 1, 15, 1, 13, 5],  # to the east
+            [1, -5, 5, -5, 3, -1],  # to the south
+            [1, 11, 5, 11, 3, 15],  # to the north
+        ],
+    )
+    def test_a_triangle_wholly_off_the_map_is_left_out(self, points: list[float]) -> None:
+        assert land_meshes([_run(points, [0, 1, 2])], _FlatView(10, 10)) == []
+
+    def test_a_triangle_partly_on_the_map_is_kept_whole(self) -> None:
+        land = [_run([-5, 5, 5, 5, -5, 15], [0, 1, 2])]
+        (mesh,) = land_meshes(land, _FlatView(10, 10))
+        assert mesh.indices == [0, 1, 2]
+
+    def test_a_mesh_holds_only_the_points_its_triangles_use(self) -> None:
+        # Four points; the first triangle, which alone uses the first point, is off the map.
+        land = [_run([-9, -9, -8, -9, -8, -8, 5, 5, 6, 5, 5, 6], [0, 1, 2, 3, 4, 5])]
+        (mesh,) = land_meshes(land, _FlatView(10, 10))
+        assert mesh.vertices == [5, 5, 0, 0, 6, 5, 0, 0, 5, 6, 0, 0]
+        assert mesh.indices == [0, 1, 2]
+
+    def test_triangles_that_share_points_share_them_in_the_mesh(self) -> None:
+        land = [_run([1, 1, 5, 1, 1, 5, 5, 5], [0, 1, 2, 1, 3, 2])]
+        (mesh,) = land_meshes(land, _FlatView(10, 10))
+        assert len(mesh.vertices) == 4 * 4
+        assert mesh.indices == [0, 1, 2, 1, 3, 2]
+
+    def test_more_triangles_than_one_mesh_takes_make_several(self) -> None:
+        land = [_run([1, 1, 5, 1, 1, 5, 5, 5], [0, 1, 2, 1, 3, 2, 0, 3, 2])]
+        with patch.object(atlas_map, "_MAX_MESH_TRIANGLES", 2):
+            first, second = land_meshes(land, _FlatView(10, 10))
+        assert first.indices == [0, 1, 2, 1, 3, 2]
+        # The second mesh starts its own count of points.
+        assert second.indices == [0, 1, 2]
+        assert second.vertices == [1, 1, 0, 0, 5, 5, 0, 0, 1, 5, 0, 0]
+
+    def test_each_run_makes_its_own_meshes(self) -> None:
+        run = _run([1, 1, 5, 1, 1, 5], [0, 1, 2])
+        assert len(land_meshes([run, run], _FlatView(10, 10))) == 2
+
+    def test_the_world_keeps_every_triangle(self, outlines: AtlasOutlines) -> None:
+        meshes = land_meshes(outlines.world.land, map_view(WORLD, 1600, 1600))
+        drawn = sum(len(mesh.indices) for mesh in meshes)
+        assert drawn == sum(len(run.triangles) for run in outlines.world.land)
+
+    @pytest.mark.parametrize("each", ATLAS_MAPS, ids=lambda each: each.name)
+    def test_every_mesh_of_the_real_maps_is_one_kivy_can_draw(
+        self, outlines: AtlasOutlines, each: AtlasMap
+    ) -> None:
+        land = (outlines.world if each.region is None else outlines.regions).land
+        meshes = land_meshes(land, map_view(each, 1600, 1200))
+        assert meshes
+        for mesh in meshes:
+            assert 0 < len(mesh.indices) <= MAX_MESH_INDICES
+            assert len(mesh.indices) % 3 == 0
+            assert max(mesh.indices) == len(mesh.vertices) // 4 - 1
+
+    def test_a_region_draws_far_less_than_all_the_land(self, outlines: AtlasOutlines) -> None:
+        europe = ATLAS_MAPS[3]
+        meshes = land_meshes(outlines.regions.land, map_view(europe, 1600, 1200))
+        drawn = sum(len(mesh.indices) for mesh in meshes)
+        assert drawn < sum(len(run.triangles) for run in outlines.regions.land) / 4
+
+    def test_no_land_is_stretched_across_the_map_over_the_antimeridian(
+        self, outlines: AtlasOutlines
+    ) -> None:
+        """A triangle torn by the seam would be as wide as the map."""
+        view = map_view(SOUTH_SEAS, 1600, 1200)
+        for mesh in land_meshes(outlines.regions.land, view):
+            across = mesh.vertices[0::4]
+            for a, b, c in batched(mesh.indices, 3, strict=True):
+                xs = (across[a], across[b], across[c])
+                assert max(xs) - min(xs) < view.width / 4
+
+
+class TestInkLines:
+    def test_a_line_on_the_map_is_drawn_as_it_is(self) -> None:
+        assert ink_lines([_degrees(1, 1, 5, 1, 5, 5)], _FlatView(10, 10)) == [[1, 1, 5, 1, 5, 5]]
+
+    def test_a_line_off_the_map_is_left_out(self) -> None:
+        assert ink_lines([_degrees(11, 1, 15, 1, 15, 5)], _FlatView(10, 10)) == []
+
+    def test_a_step_right_across_the_map_is_kept_though_both_its_ends_are_off(self) -> None:
+        assert ink_lines([_degrees(-5, 5, 15, 5)], _FlatView(10, 10)) == [[-5, 5, 15, 5]]
+
+    def test_a_line_that_leaves_the_map_and_comes_back_is_two(self) -> None:
+        line = _degrees(1, 1, 5, 1, 5, 20, 5, 30, 8, 30, 8, 9, 8, 1)
+        assert ink_lines([line], _FlatView(10, 10)) == [
+            [1, 1, 5, 1, 5, 20],
+            [8, 30, 8, 9, 8, 1],
+        ]
+
+    def test_a_long_line_is_cut_where_one_ends_the_next_begins(self) -> None:
+        line = _degrees(*(value for at in range(8) for value in (at, 1)))
+        with patch.object(atlas_map, "MAX_LINE_POINTS", 4):
+            found = ink_lines([line], _FlatView(10, 10))
+        assert found == [
+            [0, 1, 1, 1, 2, 1, 3, 1],
+            [3, 1, 4, 1, 5, 1, 6, 1],
+            [6, 1, 7, 1],
+        ]
+
+    def test_a_line_just_as_long_as_one_takes_is_not_cut(self) -> None:
+        line = _degrees(*(value for at in range(4) for value in (at, 1)))
+        with patch.object(atlas_map, "MAX_LINE_POINTS", 4):
+            assert len(ink_lines([line], _FlatView(10, 10))) == 1
+
+    @pytest.mark.parametrize("each", ATLAS_MAPS, ids=lambda each: each.name)
+    def test_no_coast_of_the_real_maps_is_too_long_to_draw_wide(
+        self, outlines: AtlasOutlines, each: AtlasMap
+    ) -> None:
+        coasts = (outlines.world if each.region is None else outlines.regions).coasts
+        found = ink_lines(coasts, map_view(each, 1600, 1200))
+        assert found
+        assert all(4 <= len(line) <= 2 * MAX_LINE_POINTS for line in found)
+
+
+class TestDashes:
+    def test_a_line_is_dashed_from_its_start(self) -> None:
+        found = dashes([_degrees(0, 5, 10, 5)], _FlatView(10, 10), dash=3, gap=2)
+        assert found == [[0, 5, 3, 5], [5, 5, 8, 5]]
+
+    def test_a_dash_begun_at_the_lines_end_is_drawn_as_far_as_the_line_goes(self) -> None:
+        found = dashes([_degrees(0, 5, 7, 5)], _FlatView(10, 10), dash=3, gap=2)
+        assert found == [[0, 5, 3, 5], [5, 5, 7, 5]]
+
+    def test_a_line_that_ends_in_a_gap_ends_with_no_dash(self) -> None:
+        found = dashes([_degrees(0, 5, 4, 5)], _FlatView(10, 10), dash=3, gap=2)
+        assert found == [[0, 5, 3, 5]]
+
+    def test_a_dash_bends_where_its_line_does(self) -> None:
+        found = dashes([_degrees(0, 5, 2, 5, 2, 9)], _FlatView(10, 10), dash=3, gap=2)
+        assert found == [[0, 5, 2, 5, 2, 6], [2, 8, 2, 9]]
+
+    def test_the_beat_carries_over_the_lines_points(self) -> None:
+        one_step = dashes([_degrees(0, 5, 10, 5)], _FlatView(10, 10), dash=3, gap=2)
+        many = dashes([_degrees(0, 5, 1, 5, 4, 5, 6, 5, 10, 5)], _FlatView(10, 10), dash=3, gap=2)
+        assert [(dash[:2], dash[-2:]) for dash in many] == [
+            (dash[:2], dash[-2:]) for dash in one_step
+        ]
+
+    def test_a_border_off_the_map_has_no_dashes(self) -> None:
+        assert dashes([_degrees(20, 5, 30, 5)], _FlatView(10, 10), dash=3, gap=2) == []
+
+    def test_each_stretch_on_the_map_starts_its_own_beat(self) -> None:
+        line = _degrees(0, 5, 4, 5, 4, 30, 8, 30, 8, 5, 8, 1)
+        found = dashes([line], _FlatView(10, 10), dash=3, gap=2)
+        assert found[0][:2] == [0, 5]
+        assert [8, 30] in [dash[:2] for dash in found]
+
+    def test_the_real_borders_make_dashes_of_no_more_than_their_length(
+        self, outlines: AtlasOutlines
+    ) -> None:
+        europe = ATLAS_MAPS[3]
+        found = dashes(outlines.regions.borders, map_view(europe, 1600, 1200), dash=10, gap=7)
+        assert len(found) > 100
+        for dash in found:
+            points = list(zip(dash[0::2], dash[1::2], strict=True))
+            length = sum(
+                ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5 for (x0, y0), (x1, y1) in pairwise(points)
+            )
+            assert length <= 10 + 1e-6
+
+
+class TestMarks:
+    @pytest.mark.parametrize("each", ATLAS_MAPS[1:], ids=lambda each: each.name)
+    def test_a_region_has_a_pin_for_each_place_its_box_holds(
+        self, pins: tuple[Pin, ...], each: AtlasMap
+    ) -> None:
+        assert each.region is not None
+        view = map_view(each, 800, 600)
+        marks = marks_on(each, pins, view)
+        assert [mark.pin for mark in marks] == list(pins_in(each.region, pins))
+        assert {mark.kind for mark in marks} == {MarkKind.PIN}
+        for mark in marks:
+            assert mark.pin is not None
+            assert (mark.x, mark.y) == view.spot(mark.pin.longitude, mark.pin.latitude)
+            assert 0 <= mark.x <= view.width
+            assert 0 <= mark.y <= view.height
+
+    def test_the_world_names_the_regions_pins_the_places_apart_and_dots_the_rest(
+        self, pins: tuple[Pin, ...]
+    ) -> None:
+        view = map_view(WORLD, 800, 800)
+        marks = marks_on(WORLD, pins, view)
+        regions = [mark for mark in marks if mark.kind is MarkKind.REGION]
+        pinned = [mark for mark in marks if mark.kind is MarkKind.PIN]
+        dotted = [mark for mark in marks if mark.kind is MarkKind.DOT]
+        assert [mark.region for mark in regions] == list(REGIONS)
+        assert [mark.pin for mark in pinned] == list(pins_in_no_region(pins))
+        assert len(pinned) == 4
+        assert len(pinned) + len(dotted) == len(pins)
+        assert {mark.pin for mark in pinned}.isdisjoint(mark.pin for mark in dotted)
+
+    def test_a_region_is_named_where_the_region_says(self, pins: tuple[Pin, ...]) -> None:
+        view = map_view(WORLD, 800, 800)
+        first = marks_on(WORLD, pins, view)[0]
+        assert (first.x, first.y) == view.spot(REGIONS[0].longitude, REGIONS[0].latitude)
+
+    def test_a_mark_shows_its_places_name_or_its_regions(self, pins: tuple[Pin, ...]) -> None:
+        pin = pins[0]
+        assert Mark(MarkKind.PIN, 0, 0, pin=pin).label == pin.label
+        assert Mark(MarkKind.REGION, 0, 0, region=REGIONS[0]).label == REGIONS[0].name
+        assert Mark(MarkKind.DOT, 0, 0).label == ""
+
+    def test_a_mark_counts_its_places_stories(self, pins: tuple[Pin, ...]) -> None:
+        pin = max(pins, key=lambda each: len(each.stories))
+        assert Mark(MarkKind.PIN, 0, 0, pin=pin).story_count == len(pin.stories) > 1
+        assert Mark(MarkKind.REGION, 0, 0, region=REGIONS[0]).story_count == 0
+
+
+ROOM = LabelRoom(width=200, height=100, pin_radius=5, dot_radius=2, gap=3)
+SIZE = (40.0, 10.0)
+
+
+def _pin(x: float, y: float, stories: int = 1) -> Mark:
+    some = build_pins()[0]
+    pin = Pin(some.tag, f"at {x}, {y}", 0.0, 0.0, some.stories[:1] * stories)
+    return Mark(MarkKind.PIN, x, y, pin=pin)
+
+
+def _overlap(a: Rect, b: Rect) -> bool:
+    return a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]
+
+
+class TestLabels:
+    def test_a_label_goes_to_the_right_of_its_pin(self) -> None:
+        assert place_labels([_pin(100, 50)], [SIZE], ROOM) == [(108, 45, 40, 10)]
+
+    def test_at_the_right_edge_it_goes_to_the_left(self) -> None:
+        assert place_labels([_pin(190, 50)], [SIZE], ROOM) == [(142, 45, 40, 10)]
+
+    def test_with_both_sides_taken_it_goes_above_then_below(self) -> None:
+        # Pins close by on either side stand where the label would go.
+        beside = [_pin(120, 50), _pin(80, 50)]
+        above = place_labels([_pin(100, 50), *beside], [SIZE, (1, 1), (1, 1)], ROOM)[0]
+        assert above == (80, 58, 40, 10)
+        over = _pin(100, 65)
+        below = place_labels([_pin(100, 50), *beside, over], [SIZE, (1, 1), (1, 1), (1, 1)], ROOM)[
+            0
+        ]
+        assert below == (80, 32, 40, 10)
+
+    def test_then_it_tries_the_corners(self) -> None:
+        crowd = [_pin(120, 50), _pin(80, 50), _pin(100, 65), _pin(100, 35)]
+        sizes = [SIZE, *[(1.0, 1.0)] * len(crowd)]
+        assert place_labels([_pin(100, 50), *crowd], sizes, ROOM)[0] == (105, 55, 40, 10)
+
+    def test_a_label_with_no_room_anywhere_is_left_off(self) -> None:
+        cramped = LabelRoom(width=30, height=30, pin_radius=5, dot_radius=2, gap=3)
+        assert place_labels([_pin(15, 15)], [SIZE], cramped) == [None]
+
+    def test_a_label_keeps_clear_of_a_label_already_placed(self) -> None:
+        first, second = place_labels([_pin(100, 50), _pin(100, 56)], [SIZE, SIZE], ROOM)
+        assert first == (108, 45, 40, 10)
+        assert second is not None
+        assert not _overlap(first, second)
+
+    def test_the_pin_with_more_stories_chooses_first(self) -> None:
+        few, many = _pin(100, 50, stories=1), _pin(100, 56, stories=3)
+        first, second = place_labels([few, many], [SIZE, SIZE], ROOM)
+        assert second == (108, 51, 40, 10)
+        assert first != (108, 45, 40, 10)
+
+    def test_a_dot_has_no_label_and_keeps_labels_off_it(self) -> None:
+        dot = Mark(MarkKind.DOT, 115, 50)
+        label, none = place_labels([_pin(100, 50), dot], [SIZE, (0, 0)], ROOM)
+        assert none is None
+        assert label == (52, 45, 40, 10)
+
+    def test_a_regions_name_is_centred_on_its_mark(self) -> None:
+        region = Mark(MarkKind.REGION, 100, 50, region=REGIONS[0])
+        assert place_labels([region], [SIZE], ROOM) == [(80, 45, 40, 10)]
+
+    def test_a_regions_name_is_moved_onto_the_map(self) -> None:
+        region = Mark(MarkKind.REGION, 195, 98, region=REGIONS[0])
+        assert place_labels([region], [SIZE], ROOM) == [(160, 90, 40, 10)]
+
+    def test_a_regions_name_wider_than_the_map_starts_at_its_edge(self) -> None:
+        region = Mark(MarkKind.REGION, 100, 50, region=REGIONS[0])
+        assert place_labels([region], [(300.0, 10.0)], ROOM) == [(0, 45, 300, 10)]
+
+    def test_a_regions_name_moves_off_the_places_under_it(self) -> None:
+        region = Mark(MarkKind.REGION, 100, 50, region=REGIONS[0])
+        dot = Mark(MarkKind.DOT, 100, 50)
+        box, _ = place_labels([region, dot], [SIZE, (0, 0)], ROOM)
+        assert box is not None
+        assert not _overlap(box, (98, 48, 4, 4))
+
+    def test_a_regions_name_is_shown_even_when_every_place_for_it_is_taken(self) -> None:
+        region = Mark(MarkKind.REGION, 15, 15, region=REGIONS[0])
+        crowded = LabelRoom(width=30, height=30, pin_radius=5, dot_radius=2, gap=3)
+        dots = [Mark(MarkKind.DOT, x, y) for x in range(2, 30, 4) for y in range(2, 30, 4)]
+        boxes = place_labels([region, *dots], [(20.0, 10.0), *[(0.0, 0.0)] * len(dots)], crowded)
+        assert boxes[0] is not None
+
+    def test_a_pins_label_keeps_clear_of_a_regions_name(self) -> None:
+        region = Mark(MarkKind.REGION, 130, 50, region=REGIONS[0])
+        name, label = place_labels([region, _pin(100, 50)], [SIZE, SIZE], ROOM)
+        assert name == (110, 45, 40, 10)
+        assert label == (52, 45, 40, 10)
+
+    @given(
+        spots=st.lists(
+            st.tuples(st.integers(0, 200), st.integers(0, 100), st.sampled_from(list(MarkKind))),
+            max_size=25,
+            unique_by=lambda spot: spot[:2],
+        ),
+        width=st.integers(5, 80),
+    )
+    def test_no_label_lies_over_another_or_over_another_place_or_off_the_map(
+        self, spots: list[tuple[int, int, MarkKind]], width: int
+    ) -> None:
+        marks = [
+            Mark(kind, x, y, region=REGIONS[0]) if kind is MarkKind.REGION else Mark(kind, x, y)
+            for x, y, kind in spots
+        ]
+        boxes = place_labels(marks, [(float(width), 10.0)] * len(marks), ROOM)
+
+        assert len(boxes) == len(marks)
+        for at, (mark, box) in enumerate(zip(marks, boxes, strict=True)):
+            if mark.kind is MarkKind.DOT:
+                assert box is None
+            if mark.kind is MarkKind.REGION:
+                assert box is not None
+            if box is None:
+                continue
+            assert box[0] >= 0
+            assert box[1] >= 0
+            assert box[0] + box[2] <= ROOM.width
+            assert box[1] + box[3] <= ROOM.height
+            if mark.kind is not MarkKind.PIN:
+                continue
+            for other_at, (other, other_box) in enumerate(zip(marks, boxes, strict=True)):
+                if other_at == at:
+                    continue
+                if other_box is not None:
+                    assert not _overlap(box, other_box)
+                if other.kind is not MarkKind.REGION:
+                    radius = ROOM.pin_radius if other.kind is MarkKind.PIN else ROOM.dot_radius
+                    reach = (other.x - radius, other.y - radius, 2 * radius, 2 * radius)
+                    assert not _overlap(box, reach)
+
+    @pytest.mark.parametrize("each", ATLAS_MAPS, ids=lambda each: each.name)
+    def test_on_the_real_maps_nearly_every_pin_has_its_label(
+        self, pins: tuple[Pin, ...], each: AtlasMap
+    ) -> None:
+        """At the size of the app's usual window, with type about as wide as the app's."""
+        view = map_view(each, 760, 570)
+        marks = marks_on(each, pins, view)
+        sizes = [(len(mark.label) * 6.6 + 8, 17.0) for mark in marks]
+        room = LabelRoom(view.width, view.height, pin_radius=5, dot_radius=2.6, gap=3)
+        boxes = place_labels(marks, sizes, room)
+        pinned = [box for mark, box in zip(marks, boxes, strict=True) if mark.kind is MarkKind.PIN]
+        assert sum(box is None for box in pinned) <= 4
+        assert sum(box is not None for box in pinned) >= 0.85 * len(pinned)
+
+
+class TestTheSeaTile:
+    SEA = (10, 20, 30)
+    DOT = (200, 210, 220)
+
+    def _pixel(self, tile: bytes, side: int, column: int, row: int) -> tuple[int, ...]:
+        at = 4 * (row * side + column)
+        return tuple(tile[at : at + 4])
+
+    def test_it_is_twice_as_tall_as_wide_with_four_bytes_a_pixel(self) -> None:
+        assert len(sea_tile(8, self.SEA, self.DOT)) == 8 * 16 * 4
+
+    def test_every_pixel_is_solid(self) -> None:
+        assert set(sea_tile(8, self.SEA, self.DOT)[3::4]) == {255}
+
+    def test_there_is_a_dot_in_the_middle_of_the_lower_half(self) -> None:
+        tile = sea_tile(16, self.SEA, self.DOT)
+        assert self._pixel(tile, 16, 8, 8) == (*self.DOT, 255)
+
+    def test_the_dot_of_the_upper_half_is_half_a_tile_across_split_by_the_edges(self) -> None:
+        tile = sea_tile(16, self.SEA, self.DOT)
+        assert self._pixel(tile, 16, 0, 24) == (*self.DOT, 255)
+        assert self._pixel(tile, 16, 15, 24) == (*self.DOT, 255)
+        assert self._pixel(tile, 16, 8, 24) == (*self.SEA, 255)
+
+    def test_between_the_dots_is_sea(self) -> None:
+        tile = sea_tile(16, self.SEA, self.DOT)
+        assert self._pixel(tile, 16, 0, 0) == (*self.SEA, 255)
+        assert self._pixel(tile, 16, 8, 16) == (*self.SEA, 255)
+
+    def test_a_dots_rim_is_blended(self) -> None:
+        tile = sea_tile(32, self.SEA, self.DOT)
+        reds = {tile[at] for at in range(0, len(tile), 4)}
+        assert len(reds) > 2
+        assert min(reds) == self.SEA[0]
+        assert max(reds) == self.DOT[0]

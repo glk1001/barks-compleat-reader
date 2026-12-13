@@ -1,0 +1,510 @@
+"""What one map of the atlas shows, as numbers ready to draw.
+
+The atlas has seven maps: the world, and the six regions of ``core.atlas``. For one of
+them at a size in pixels this module works out everything the screen's map widget
+(``ui/atlas_map_widget.py``) draws, so that the widget only hands numbers to Kivy:
+
+- the sea, as a fan of triangles over the map's own shape;
+- the land, as meshes of triangles small enough for Kivy to draw;
+- the coasts, as ink lines cut short enough for Kivy's wide line;
+- the borders, as dashes;
+- the marks: a pin for each place, a dot where a pin is too small to name, a name for
+  each region on the map of the world;
+- where each mark's label goes, or that it has no room.
+
+Kivy's limits are met here and named here. A mesh takes at most 65,535 indices. A wide
+line is itself cut into triangles with 16-bit indices, so a coast of some thousands of
+points overflows them and draws stray lines across the map. Dashes work only on a
+one-pixel line, which fades in a texture drawn at twice its size, so each dash is a
+short line of its own.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from enum import Enum, auto
+from itertools import batched, pairwise
+from typing import TYPE_CHECKING
+
+from .atlas import REGIONS, Pin, Region, pins_in, pins_in_no_region
+from .atlas_projection import MapView, region_view, world_view
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator, Sequence
+
+    from .atlas_outlines import TriangleRun
+
+# The most indices Kivy draws one mesh from, and so the most triangles.
+MAX_MESH_INDICES = 65_535
+_MAX_MESH_TRIANGLES = MAX_MESH_INDICES // 3
+
+# The most points of an ink line drawn as one: the wide line's own triangles are
+# counted in 16 bits, and a point makes several.
+MAX_LINE_POINTS = 1_000
+
+# What one point of a mesh is, in Kivy's own form: across, up, and where in a texture.
+_VERTEX_SIZE = 4
+
+WORLD_NAME = "The World"
+
+# x, y, width, height, from the map's bottom left corner.
+type Rect = tuple[float, float, float, float]
+
+
+@dataclass(frozen=True, slots=True)
+class AtlasMap:
+    """One of the atlas's maps.
+
+    Attributes:
+        name: What the reader is shown.
+        region: The region it is the map of; None for the map of the world.
+
+    """
+
+    name: str
+    region: Region | None
+
+
+ATLAS_MAPS: tuple[AtlasMap, ...] = (
+    AtlasMap(WORLD_NAME, None),
+    *(AtlasMap(region.name, region) for region in REGIONS),
+)
+
+
+def map_view(atlas_map: AtlasMap, width: float, height: float) -> MapView:
+    """Return a map as large as fits a space and keeps its shape.
+
+    Args:
+        atlas_map: The map.
+        width: The space's width in pixels.
+        height: Its height.
+
+    """
+    if atlas_map.region is None:
+        return world_view(width, height)
+    return region_view(atlas_map.region.box, width, height)
+
+
+@dataclass(frozen=True, slots=True)
+class TriangleMesh:
+    """Triangles in the form Kivy draws a mesh from.
+
+    Attributes:
+        vertices: Four numbers a point: across, up, and where in a texture (across,
+            up; both zero for a mesh of one flat colour).
+        indices: The place of each point to draw, in order.
+
+    """
+
+    vertices: list[float]
+    indices: list[int]
+
+
+def sea_mesh(view: MapView, tile_width: float, tile_height: float) -> TriangleMesh:
+    """Return the map's own shape as a fan of triangles, for a sea of repeated tiles.
+
+    The shape is the world's oval or a region's rectangle: both bulge nowhere inwards,
+    so a fan about the middle fills them exactly.
+
+    Args:
+        view: The map.
+        tile_width: The width in pixels one tile of the sea's texture covers.
+        tile_height: The height it covers.
+
+    Returns:
+        A mesh to draw as a triangle fan, each point saying which part of a tile falls
+        on it, so that a repeating texture tiles the sea.
+
+    """
+    edge = view.edge()
+    points = [view.width / 2, view.height / 2, *edge, edge[0], edge[1]]
+    vertices: list[float] = []
+    for x, y in _pairs(points):
+        vertices += (x, y, x / tile_width, y / tile_height)
+    return TriangleMesh(vertices, list(range(len(points) // 2)))
+
+
+def land_meshes(land: Sequence[TriangleRun], view: MapView) -> list[TriangleMesh]:
+    """Return the land on a map, as meshes Kivy can draw.
+
+    A triangle wholly off the map is left out: a region's map draws the same triangles
+    as every other region's, and most of the globe is off it. Among them are the few
+    that a map across the antimeridian stretches from one side to the other, all of
+    them north or south of such a map.
+
+    Args:
+        land: The land's triangles, from the outlines.
+        view: The map.
+
+    Returns:
+        The meshes, each of at most `MAX_MESH_INDICES` indices and holding only the
+        points its own triangles use.
+
+    """
+    meshes: list[TriangleMesh] = []
+    for run in land:
+        spots = view.spots(run.points)
+        kept = [
+            corners
+            for corners in batched(run.triangles, 3, strict=True)
+            if _on_the_map(spots, corners, view)
+        ]
+        meshes += (
+            _mesh_of(spots, kept[start : start + _MAX_MESH_TRIANGLES])
+            for start in range(0, len(kept), _MAX_MESH_TRIANGLES)
+        )
+    return meshes
+
+
+def _on_the_map(spots: list[float], corners: tuple[int, int, int], view: MapView) -> bool:
+    """Say whether a triangle may show: whether the box about it touches the map."""
+    a, b, c = corners
+    xs = (spots[2 * a], spots[2 * b], spots[2 * c])
+    ys = (spots[2 * a + 1], spots[2 * b + 1], spots[2 * c + 1])
+    return max(xs) >= 0 and min(xs) <= view.width and max(ys) >= 0 and min(ys) <= view.height
+
+
+def _mesh_of(spots: list[float], triangles: list[tuple[int, int, int]]) -> TriangleMesh:
+    """Return some triangles as a mesh of their own points alone."""
+    places: dict[int, int] = {}
+    vertices: list[float] = []
+    indices: list[int] = []
+    for triangle in triangles:
+        for point in triangle:
+            place = places.get(point)
+            if place is None:
+                place = places[point] = len(places)
+                vertices += (spots[2 * point], spots[2 * point + 1], 0.0, 0.0)
+            indices.append(place)
+    return TriangleMesh(vertices, indices)
+
+
+def ink_lines(lines: Sequence[Sequence[int]], view: MapView) -> list[list[float]]:
+    """Return the stretches of some lines that cross a map, short enough to draw wide.
+
+    Args:
+        lines: Coasts or borders from the outlines: for each, longitude then latitude
+            of each point, in hundredths of a degree.
+        view: The map.
+
+    Returns:
+        Lines of at most `MAX_LINE_POINTS` points, across then up for each point. Where
+        a long line was cut, the next begins on the point the last ended on.
+
+    """
+    return [
+        stretch[start : start + 2 * MAX_LINE_POINTS]
+        for line in lines
+        for stretch in _stretches_on_the_map(view.spots(line), view)
+        for start in range(0, len(stretch) - 2, 2 * (MAX_LINE_POINTS - 1))
+    ]
+
+
+def _stretches_on_the_map(spots: list[float], view: MapView) -> Iterator[list[float]]:
+    """Yield the runs of a line's steps whose boxes touch the map.
+
+    A step is kept by the box about its two ends, which is a little generous at the
+    map's corners and never drops a step that shows: a border may cross the whole map
+    in one step, with both its ends off it.
+    """
+    stretch: list[float] = []
+    points = list(_pairs(spots))
+    for (x0, y0), (x1, y1) in pairwise(points):
+        shows = (
+            max(x0, x1) >= 0
+            and min(x0, x1) <= view.width
+            and max(y0, y1) >= 0
+            and min(y0, y1) <= view.height
+        )
+        if shows:
+            stretch += (x1, y1) if stretch else (x0, y0, x1, y1)
+        elif stretch:
+            yield stretch
+            stretch = []
+    if stretch:
+        yield stretch
+
+
+def dashes(
+    lines: Sequence[Sequence[int]], view: MapView, dash: float, gap: float
+) -> list[list[float]]:
+    """Return some lines' stretches across a map, as dashes.
+
+    Args:
+        lines: Borders from the outlines, as for `ink_lines`.
+        view: The map.
+        dash: The length of a dash in pixels.
+        gap: The length of the space between two.
+
+    Returns:
+        A short line for each dash, across then up for each point. A dash bends where
+        its line does, and the dashes keep their beat along the whole of a stretch.
+
+    """
+    return [
+        found
+        for line in lines
+        for stretch in _stretches_on_the_map(view.spots(line), view)
+        for found in _dashes_of(stretch, dash, gap)
+    ]
+
+
+def _dashes_of(points: list[float], dash: float, gap: float) -> Iterator[list[float]]:
+    """Yield the dashes along one line, the first starting at its start."""
+    inking = True
+    left = dash
+    current = points[:2]
+    pairs = list(_pairs(points))
+    for (x0, y0), (x1, y1) in pairwise(pairs):
+        length = math.hypot(x1 - x0, y1 - y0)
+        along = 0.0
+        while length - along > left:
+            along += left
+            at = (x0 + (x1 - x0) * along / length, y0 + (y1 - y0) * along / length)
+            if inking:
+                yield [*current, *at]
+            current = list(at)
+            inking = not inking
+            left = dash if inking else gap
+        left -= length - along
+        if inking:
+            current += (x1, y1)
+    if inking and len(current) > 2:  # noqa: PLR2004
+        yield current
+
+
+def _pairs(values: Sequence[float]) -> Iterator[tuple[float, float]]:
+    return zip(values[0::2], values[1::2], strict=True)
+
+
+class MarkKind(Enum):
+    """What a mark on a map is.
+
+    `PIN` is a place with its name beside it. `DOT` is a place too small to name at
+    this size: every place in some region, on the map of the world. `REGION` is a
+    region's name on the map of the world.
+    """
+
+    PIN = auto()
+    DOT = auto()
+    REGION = auto()
+
+
+@dataclass(frozen=True, slots=True)
+class Mark:
+    """Something marked on a map.
+
+    Attributes:
+        kind: What it is.
+        x: Where it is, across from the map's left edge in pixels.
+        y: The same, up from its bottom edge.
+        pin: The place, for a pin or a dot.
+        region: The region, for a region's name.
+
+    """
+
+    kind: MarkKind
+    x: float
+    y: float
+    pin: Pin | None = None
+    region: Region | None = None
+
+    @property
+    def label(self) -> str:
+        """The name to show at the mark: the place's, or the region's."""
+        if self.pin is not None:
+            return self.pin.label
+        return "" if self.region is None else self.region.name
+
+    @property
+    def story_count(self) -> int:
+        """How many stories are set at the mark's place; none at a region's name."""
+        return 0 if self.pin is None else len(self.pin.stories)
+
+
+def marks_on(atlas_map: AtlasMap, pins: tuple[Pin, ...], view: MapView) -> tuple[Mark, ...]:
+    """Return what is marked on a map.
+
+    A region's map has a pin for each place its box holds. The map of the world has the
+    regions' names, a pin for each place in no region, and a dot for every other place.
+
+    Args:
+        atlas_map: The map.
+        pins: Every pin of the atlas.
+        view: The map at its size in pixels.
+
+    """
+    if atlas_map.region is not None:
+        return tuple(_place(MarkKind.PIN, pin, view) for pin in pins_in(atlas_map.region, pins))
+
+    apart = pins_in_no_region(pins)
+    return (
+        *(
+            Mark(MarkKind.REGION, *view.spot(region.longitude, region.latitude), region=region)
+            for region in REGIONS
+        ),
+        *(_place(MarkKind.PIN, pin, view) for pin in apart),
+        *(_place(MarkKind.DOT, pin, view) for pin in pins if pin not in apart),
+    )
+
+
+def _place(kind: MarkKind, pin: Pin, view: MapView) -> Mark:
+    return Mark(kind, *view.spot(pin.longitude, pin.latitude), pin=pin)
+
+
+@dataclass(frozen=True, slots=True)
+class LabelRoom:
+    """The sizes that say where a label may go.
+
+    Attributes:
+        width: The map's width in pixels.
+        height: Its height.
+        pin_radius: How far a pin reaches from its spot.
+        dot_radius: How far a dot does.
+        gap: The space between a pin and its label.
+
+    """
+
+    width: float
+    height: float
+    pin_radius: float
+    dot_radius: float
+    gap: float
+
+
+def place_labels(
+    marks: Sequence[Mark], sizes: Sequence[tuple[float, float]], room: LabelRoom
+) -> list[Rect | None]:
+    """Find each mark's label a place on the map, or find that it has none.
+
+    A region's name is centred on its mark, or as near as leaves the fewest places
+    under it; it is always shown. A pin's label takes the first of the places about
+    its pin (to the right, to the left, above, below, then the corners) that is on
+    the map, clear of every label already placed and clear of every other pin and
+    dot. The pins with the most stories choose first. A dot has no label.
+
+    Args:
+        marks: The marks on the map.
+        sizes: The width and height of each mark's label, in the same order.
+        room: The map's size and the sizes of what is drawn at a mark.
+
+    Returns:
+        For each mark, in the same order, its label's box or None when it has no label.
+
+    """
+    # What is drawn at each place's own spot: no label may lie over another's.
+    spots: list[Rect | None] = [_reach(mark, room) for mark in marks]
+    placed: list[Rect | None] = [None] * len(marks)
+
+    def in_the_way(box: Rect, own: int) -> int:
+        """Count the labels placed and the other places' spots that a box lies over."""
+        return sum(
+            other is not None and _overlap(box, other)
+            for others in (placed, spots[:own], spots[own + 1 :])
+            for other in others
+        )
+
+    for at, mark in enumerate(marks):
+        if mark.kind is MarkKind.REGION:
+            placed[at] = min(
+                (_moved_onto_the_map(box, room) for box in _about_the_middle(mark, sizes[at])),
+                key=lambda box: in_the_way(box, at),
+            )
+
+    by_stories = sorted(
+        (at for at, mark in enumerate(marks) if mark.kind is MarkKind.PIN),
+        key=lambda at: -marks[at].story_count,
+    )
+    for at in by_stories:
+        placed[at] = next(
+            (
+                box
+                for box in _about_a_pin(marks[at], sizes[at], room)
+                if _inside(box, room) and not in_the_way(box, at)
+            ),
+            None,
+        )
+    return placed
+
+
+def _reach(mark: Mark, room: LabelRoom) -> Rect | None:
+    """Return the box about what is drawn at a mark's own spot; None for a region's name."""
+    if mark.kind is MarkKind.REGION:
+        return None
+    radius = room.pin_radius if mark.kind is MarkKind.PIN else room.dot_radius
+    return (mark.x - radius, mark.y - radius, 2 * radius, 2 * radius)
+
+
+def _about_a_pin(mark: Mark, size: tuple[float, float], room: LabelRoom) -> Iterator[Rect]:
+    """Yield the places a pin's label may take, best first."""
+    width, height = size
+    beside = room.pin_radius + room.gap
+    # At a corner the label tucks in closer: its nearest corner is a pin's width away.
+    corner = room.pin_radius
+    yield (mark.x + beside, mark.y - height / 2, width, height)
+    yield (mark.x - beside - width, mark.y - height / 2, width, height)
+    yield (mark.x - width / 2, mark.y + beside, width, height)
+    yield (mark.x - width / 2, mark.y - beside - height, width, height)
+    yield (mark.x + corner, mark.y + corner, width, height)
+    yield (mark.x - corner - width, mark.y + corner, width, height)
+    yield (mark.x + corner, mark.y - corner - height, width, height)
+    yield (mark.x - corner - width, mark.y - corner - height, width, height)
+
+
+def _about_the_middle(mark: Mark, size: tuple[float, float]) -> Iterator[Rect]:
+    """Yield the places a region's name may take: on its mark, then a step each way."""
+    width, height = size
+    for up in (0.0, height, -height, 2 * height, -2 * height):
+        for across in (0.0, width / 2, -width / 2):
+            yield (mark.x - width / 2 + across, mark.y - height / 2 + up, width, height)
+
+
+def _moved_onto_the_map(box: Rect, room: LabelRoom) -> Rect:
+    """Return a box moved, as little as need be, to lie on the map."""
+    x, y, width, height = box
+    return (
+        min(max(x, 0.0), max(room.width - width, 0.0)),
+        min(max(y, 0.0), max(room.height - height, 0.0)),
+        width,
+        height,
+    )
+
+
+def _inside(box: Rect, room: LabelRoom) -> bool:
+    x, y, width, height = box
+    return x >= 0 and y >= 0 and x + width <= room.width and y + height <= room.height
+
+
+def _overlap(a: Rect, b: Rect) -> bool:
+    return a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]
+
+
+def sea_tile(side: int, sea: tuple[int, int, int], dot: tuple[int, int, int]) -> bytes:
+    """Return one tile of the dotted sea, as the bytes of a picture.
+
+    The tile is `side` wide and twice as tall, with a dot in the middle of each half,
+    the upper one moved half a tile across: repeated, the dots fall in the slanted
+    rows of a comic's printed colour. A repeating texture's sides must be powers of
+    two, so `side` must be one.
+
+    Args:
+        side: The tile's width in pixels; its height is twice that.
+        sea: The sea's colour: red, green and blue, each 0 to 255.
+        dot: The dots' colour.
+
+    Returns:
+        Red, green, blue and opacity for each pixel, row by row.
+
+    """
+    radius = side * 0.2
+    centres = ((side / 2, side / 2), (0.0, 3 * side / 2), (float(side), 3 * side / 2))
+    pixels = bytearray()
+    for row in range(2 * side):
+        for column in range(side):
+            away = min(math.hypot(column + 0.5 - x, row + 0.5 - y) for x, y in centres)
+            # A pixel's width of blend at the rim, so the dot's edge is not jagged.
+            cover = min(max(radius + 0.5 - away, 0.0), 1.0)
+            pixels += bytes(round(s + (d - s) * cover) for s, d in zip(sea, dot, strict=True))
+            pixels.append(255)
+    return bytes(pixels)

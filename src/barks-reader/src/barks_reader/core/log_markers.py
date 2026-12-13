@@ -321,6 +321,12 @@ CORPUS_STATS_CLOSING: Final = "CorpusStats: closing."
 ATLAS_NODE_PRESSED: Final = "Atlas node pressed."
 ATLAS_OPENED: Final = "Atlas: opened."
 ATLAS_CLOSING: Final = "Atlas: closing."
+# A map drawn: at the open, at each step to another map, and after a resize. `labels` is
+# how many of its pins have their name on the map; a dot is a place too small to name.
+ATLAS_MAP_SHOWN: Final = (
+    'Atlas: showing "{name}" at {width}x{height}: {pins} pins, {labels} with their label, '
+    "{dots} dots, drawn in {elapsed}."
+)
 
 # ---------------------------------------------------------- the title view --
 TITLE_VIEW_ENTERED_NAV: Final = "BottomTitleViewScreen: entered nav focus."

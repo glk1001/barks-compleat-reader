@@ -2,7 +2,7 @@
 
 <!-- cspell:ignore Calisota antimeridian equirectangular Tesselator -->
 
-> Status: **proposed 2026-12-12; stages 1 to 5 built.** The place tags it stands on are done
+> Status: **proposed 2026-12-12; stages 1 to 6 built.** The place tags it stands on are done
 > (`docs/plans/atlas-place-tags.md`). Tick a stage off here, with its commit, as it lands.
 >
 > - [x] Stage 1, positions: done 2026-12-13 (`b9ed266e`). The review is `docs/plans/atlas-positions.md`;
@@ -17,6 +17,9 @@
 > - [x] Stage 5, a screen that opens and closes: done 2026-12-13 (`85e953f0`). The Atlas row under The
 >   Stories and `ui/atlas_screen.py`, an empty page under its bar. See "What stage 5 built"
 >   below.
+> - [x] Stage 6, the map: done 2026-12-13. `core/atlas_map.py` and `ui/atlas_map_widget.py`: the
+>   world and the six regions drawn, with their pins, dots and labels. See "What stage 6
+>   built" below.
 
 A world map with a pin for each place a story is set in. With the remote, the reader moves
 to a region, then to a pin, sees the stories set there, and opens one.
@@ -63,6 +66,11 @@ The six keys:
 Escape on the world lands on Close, and does not leave at once, because that is the one
 rule of every screen with a Close button (decided 2026-12-13, with stage 5); a second
 Escape there goes back to the map. A tap or a click on Close leaves too.
+
+Until stage 7 gives the map a focus, Left and Right stand in for all of this: they step
+through the seven maps, the world and then each region, and go round at either end
+(decided 2026-12-13, with stage 6, so that every map can be seen before it can be
+entered). Stage 7 takes those two keys back.
 
 Opening a story closes the atlas and selects the story in the tree, as the indexes and the
 search do. Go Back from there reopens the atlas at the same region and pin.
@@ -321,6 +329,55 @@ row, close by Escape and Return, close by a tap on Close, and Escape twice stayi
 
 The app now shows the Atlas row to every reader, with an empty page behind it. A release
 cut before stage 7 would ship it that way.
+
+## What stage 6 built (2026-12-13)
+
+**What a map shows** (`core/atlas_map.py`, Kivy-free). The seven maps in order
+(`ATLAS_MAPS`: the world, then the six regions) and, for one of them at a given size,
+everything there is to draw: the sea as one fan of triangles over a repeating tile, the
+land as meshes of no more than 65,535 corners with the triangles off the map left out,
+the coasts as lines of no more than 1,000 points, the borders as dashes that keep their
+beat along a line, the marks, and where each label goes.
+
+**The marks.** A region's map has a pin for each place its box holds. The world has the
+six regions' names in boxes, a full pin and label for each of the four places in no
+region, and a small dot with no label for every other place (decided 2026-12-13).
+
+**The labels.** A label goes to the right of its pin; where that is taken or off the
+map it tries the left, above, below and then the four corners, and takes the first
+place that is on the map and clear of every other pin and label. The pins with the most
+stories choose first. A label with no clear place is left off, and its pin still shows;
+from stage 7 a pin shows its label whenever it has the focus (decided 2026-12-13). At
+the usual window North America leaves off 2 of its 33, Africa 1 of its 18 and the others
+none. A region's name on the world is set on the region's middle and moved to where it
+covers the fewest places.
+
+**The drawing** (`ui/atlas_map_widget.py`). The sea, the land and the lines are drawn once
+into a texture twice the map's size, and the texture is shown; the pins and labels are
+drawn over it, on whole pixels so that the type is sharp. Every size is for a map box
+780 pixels wide and grows and shrinks with the box, the type down to a least size. The
+colours are the picture's own and do not follow the theme. The world's borders are
+drawn lighter than a region's. The picture is let go once the screen has left the
+window.
+
+**The screen.** The map's box is the top half of the page under the bar: a region's map
+fills it one way or the other, the world's fills its width and leaves the box's foot to
+the page. The outlines are read and the pins built at the first open, not at boot. The
+atlas opens on the world each time. A resize draws the map again after a pause of a
+tenth of a second.
+
+**The keys.** Left and Right step through the seven maps for now (see "How it works for
+the reader"). Up, Down and Return still do nothing; Escape still lands on Close.
+
+**Log lines.** `ATLAS_MAP_SHOWN` in `core/log_markers.py`, for each map drawn: its name,
+its size, its pins, how many have their label, its dots, and the time the drawing took.
+On an invisible display, drawn in software, a map takes 50 to 100 milliseconds; its
+budget comes with stage 10. The GUI tests step through every map and check each line's
+counts against `core/atlas.py`, close on a region and open on the world again, and
+resize the window to see the map drawn smaller and then at its first size.
+
+A release cut before stage 7 would ship the maps to look at, with the stand-in keys and
+nothing to open.
 
 ## Open points
 
