@@ -7,6 +7,7 @@ import json
 import subprocess
 import sys
 import urllib.error
+import zlib
 from io import BytesIO
 from itertools import pairwise
 from typing import TYPE_CHECKING, Any
@@ -523,8 +524,20 @@ class TestMain:
         status = main(["--sources-dir", str(sources), "--output", str(output), "--check"])
 
         assert status == 0
-        assert "is the file this makes" in capsys.readouterr().out
+        assert "holds the outlines this makes" in capsys.readouterr().out
         assert output.stat().st_mtime_ns == made
+
+    def test_a_check_passes_on_the_same_outlines_packed_by_another_zlib(
+        self, sources: Path, tmp_path: Path
+    ) -> None:
+        output = tmp_path / "outlines.dat"
+        main(["--sources-dir", str(sources), "--output", str(output)])
+        form, _, packed = output.read_bytes().partition(b"\n")
+        elsewhere = form + b"\n" + zlib.compress(zlib.decompress(packed), 1)
+        assert elsewhere != output.read_bytes()
+        output.write_bytes(elsewhere)
+
+        assert main(["--sources-dir", str(sources), "--output", str(output), "--check"]) == 0
 
     def test_a_check_fails_on_another_file_and_leaves_it_alone(
         self, sources: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
@@ -535,8 +548,19 @@ class TestMain:
         status = main(["--sources-dir", str(sources), "--output", str(output), "--check"])
 
         assert status == 1
-        assert "is not the file this makes" in capsys.readouterr().err
+        assert "does not hold the outlines this makes" in capsys.readouterr().err
         assert output.read_bytes() == b"older"
+
+    def test_a_check_fails_on_a_file_of_other_outlines(self, sources: Path, tmp_path: Path) -> None:
+        output = tmp_path / "outlines.dat"
+        main(["--sources-dir", str(sources), "--output", str(output)])
+        wider = _polygons([_square(0, 0, 20)])
+        (sources / "ne_50m_land.geojson").write_text(json.dumps(wider), encoding="utf-8")
+
+        with patch.object(generate_atlas_outlines, "SOURCES", _hashes_of(sources)):
+            status = main(["--sources-dir", str(sources), "--output", str(output), "--check"])
+
+        assert status == 1
 
     def test_a_check_fails_when_there_is_no_file(self, sources: Path, tmp_path: Path) -> None:
         output = tmp_path / "outlines.dat"

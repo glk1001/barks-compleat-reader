@@ -68,7 +68,7 @@ uv run scripts/render_reader_icons.py
 **Make the atlas's outlines** (the land in triangles, the coasts and the borders, from six
 files of Natural Earth that are fetched once into the ignored `build` folder and held to
 hashes in the script; the file is `core/atlas_outlines.dat` in the app's package; `--check`
-makes it again and exits 1 if it differs; then `--record atlas-outlines` below):
+makes the outlines again and exits 1 unless the file holds them; then `--record atlas-outlines` below):
 ```bash
 uv run scripts/generate_atlas_outlines.py
 ```

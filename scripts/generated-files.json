@@ -4,8 +4,8 @@
       "atlas_outlines.dat": "afbe271ab66ec94ca5833207e5addeabfac39ee3969bf922b47975433a720afd"
     },
     "sources": {
-      "scripts/generate_atlas_outlines.py": "08fbe7333f8ec4f0a49e6344268f011c10921564e2dbe97752c84b5854a38094",
-      "src/barks-reader/src/barks_reader/core/atlas_outlines.py": "fd3bc4515ce74cdf45e02d55d85092e7876c62d2afd4dba05121fad4227df9e8"
+      "scripts/generate_atlas_outlines.py": "458fc4d0b5cc68ca4d4e7893b388ed9fff6b9f6ddefa2bfbdd602a715b5988eb",
+      "src/barks-reader/src/barks_reader/core/atlas_outlines.py": "e7f628215037967fa82afd80357a1d80e8994d3debe09f092ff6f68377f70881"
     }
   },
   "censorship-fixes": {

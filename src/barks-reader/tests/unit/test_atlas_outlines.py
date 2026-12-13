@@ -225,8 +225,9 @@ class TestTheShippedFile:
         assert OUTLINES_FILE.with_suffix(".py").samefile(atlas_outlines.__file__)
         assert OUTLINES_FILE.suffix == ".dat"
 
-    def test_it_is_in_the_form_this_version_reads(self, shipped: AtlasOutlines) -> None:
-        assert pack_outlines(shipped) == OUTLINES_FILE.read_bytes()
+    def test_packed_again_it_holds_what_it_held(self, shipped: AtlasOutlines) -> None:
+        # Not the same bytes on every machine: Windows' zlib packs them otherwise.
+        assert _body(pack_outlines(shipped)) == _body(OUTLINES_FILE.read_bytes())
 
     def test_the_regions_are_finer_than_the_world(self, shipped: AtlasOutlines) -> None:
         world, regions = shipped.world, shipped.regions

@@ -222,8 +222,10 @@ Comparison images from the trial are in the ignored `build/atlas-trial` folder o
 
 `scripts/generate_atlas_outlines.py` makes `core/atlas_outlines.dat`, 795 KiB, in under a
 second. Its six sources are fetched once from Natural Earth's release 5.1.2 into the
-ignored `build` folder and each is held to a hash in the script, so the file comes out the
-same on any machine; `--check` makes it again and compares. The file is a generated set
+ignored `build` folder and each is held to a hash in the script, so the same outlines come
+out on any machine. The file's bytes do not: Windows' zlib packs them otherwise, which CI
+found, so `--check` makes the outlines again and compares them with what the file holds.
+The file is a generated set
 (`atlas-outlines` in `scripts/generated_files.py`), and because it and its sources are all
 in the repo a unit test holds it to its record: a change to the script or to the file's
 form fails the tests until the file is made and recorded again.

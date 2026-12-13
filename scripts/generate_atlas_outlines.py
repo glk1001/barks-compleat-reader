@@ -5,7 +5,7 @@ The atlas draws its maps from one file in the app, ``core/atlas_outlines.dat``, 
 form is in ``core/atlas_outlines.py``. This makes that file:
 
   uv run scripts/generate_atlas_outlines.py            # make the file
-  uv run scripts/generate_atlas_outlines.py --check    # make it again; exit 1 if it differs
+  uv run scripts/generate_atlas_outlines.py --check    # exit 1 unless the file holds what it makes
 
 After making it, ``uv run scripts/generated_files.py --record atlas-outlines`` and commit
 the record with the file. The file is held to this script and to the module that has its
@@ -15,7 +15,9 @@ The sources are six files of Natural Earth (public domain; naturalearthdata.com)
 land, the lakes and the borders between countries, each at 1:110 million for the map
 of the world and at 1:50 million for the regions. They are not in the repo. They are
 fetched once from the release named in ``RELEASE`` into ``build/atlas-sources``, and
-each is held to the hash in ``SOURCES``, so the same file is made on any machine.
+each is held to the hash in ``SOURCES``, so the same outlines are made on any machine.
+The file's bytes may still differ from one machine to another, where zlib packs them
+otherwise, so ``--check`` compares what the files hold.
 
 What is done to them, for each of the two sets:
 
@@ -55,9 +57,11 @@ from barks_reader.core.atlas_outlines import (
     OUTLINES_FILE,
     UNITS_PER_DEGREE,
     AtlasOutlines,
+    OutlinesError,
     OutlineSet,
     TriangleRun,
     indices,
+    load_outlines,
     pack_outlines,
     positions,
 )
@@ -450,13 +454,21 @@ def describe(outlines: AtlasOutlines) -> list[str]:
     return lines
 
 
+def _holds(path: Path, outlines: AtlasOutlines) -> bool:
+    """Say whether a file holds these outlines, however its bytes are packed."""
+    try:
+        return load_outlines(path) == outlines
+    except OutlinesError:
+        return False
+
+
 def main(argv: list[str] | None = None) -> int:
     """Make the outlines' file, or check it; return the exit status."""
     parser = argparse.ArgumentParser(description="Make the atlas's outlines from Natural Earth.")
     parser.add_argument(
         "--check",
         action="store_true",
-        help="write nothing: exit 1 unless the file is the one this would make",
+        help="write nothing: exit 1 unless the file holds the outlines this would make",
     )
     parser.add_argument(
         "--sources-dir",
@@ -478,16 +490,16 @@ def main(argv: list[str] | None = None) -> int:
     except OutlinesBuildError as error:
         print(error, file=sys.stderr)  # noqa: T201
         return 1
-    packed = pack_outlines(outlines)
     for line in describe(outlines):
         print(line)  # noqa: T201
 
     if args.check:
-        if not args.output.is_file() or args.output.read_bytes() != packed:
-            print(f"{args.output} is not the file this makes.", file=sys.stderr)  # noqa: T201
+        if not _holds(args.output, outlines):
+            print(f"{args.output} does not hold the outlines this makes.", file=sys.stderr)  # noqa: T201
             return 1
-        print(f"{args.output} is the file this makes.")  # noqa: T201
+        print(f"{args.output} holds the outlines this makes.")  # noqa: T201
         return 0
+    packed = pack_outlines(outlines)
     args.output.write_bytes(packed)
     print(f"Wrote {len(packed)} bytes to {args.output}.")  # noqa: T201
     return 0

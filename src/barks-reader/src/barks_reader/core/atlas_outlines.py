@@ -143,7 +143,9 @@ def load_outlines(path: Path = OUTLINES_FILE) -> AtlasOutlines:
 def pack_outlines(outlines: AtlasOutlines) -> bytes:
     """Return the outlines as the bytes of their file.
 
-    The same outlines always give the same bytes, so the file can be held to a hash.
+    On one machine the same outlines always give the same bytes. Another machine's
+    zlib may pack them otherwise (Windows' does), so two files are compared by what
+    they hold (`unpack_outlines`), and only the file in the repo is held to a hash.
 
     Raises:
         OutlinesError: A run has too many points for its triangles to name them, a
