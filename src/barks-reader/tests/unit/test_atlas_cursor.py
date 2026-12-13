@@ -3,12 +3,18 @@
 
 from __future__ import annotations
 
+from unittest.mock import patch
+
 import pytest
+from barks_reader.core import atlas_cursor as cursor_module
 from barks_reader.core.atlas import (
     ARROW_KEYS,
+    OPPOSITE_ARROW,
     REGIONS,
+    ROW_SHARE,
     Pin,
     Region,
+    arrow_moves,
     build_pins,
     pins_in,
     pins_in_no_region,
@@ -124,7 +130,9 @@ class TestTheArrows:
         while waiting:
             here = waiting.pop()
             for key in ARROW_KEYS:
+                # Put there as a tap would: with no way back for an arrow to retrace.
                 cursor._focus[each] = here
+                cursor._trail.clear()
                 moved = cursor.press(key) is Outcome.FOCUS
                 there = cursor.focus
                 if moved and there is not None and there not in seen:
@@ -135,6 +143,208 @@ class TestTheArrows:
     def test_a_key_that_is_no_key_of_the_atlas_does_nothing(self, cursor: AtlasCursor) -> None:
         assert cursor.press(KEY_TAB) is Outcome.NOTHING
         assert cursor.focus == NORTH_AMERICA
+
+
+def _one_way_moves(cursor: AtlasCursor) -> list[tuple[Pin, int, Pin]]:
+    """Return the moves on the cursor's map that the moves alone do not lead back from."""
+    moves = cursor._moves_on(cursor.atlas_map)
+    return [
+        (here, key, there)
+        for here, steps in moves.items()
+        for key, there in steps.items()
+        if isinstance(here, Pin)
+        and isinstance(there, Pin)
+        and moves[there].get(OPPOSITE_ARROW[key]) != here
+    ]
+
+
+class TestTheWayBack:
+    """The opposite arrow, pressed next, goes back to where the focus came from."""
+
+    @pytest.fixture
+    def in_north_america(self, cursor: AtlasCursor) -> AtlasCursor:
+        cursor.choose(NORTH_AMERICA)
+        return cursor
+
+    def test_right_goes_along_the_row_and_left_comes_back_along_it(
+        self, in_north_america: AtlasCursor
+    ) -> None:
+        """The case it was asked for: Kakimaw Country and the land of the Peeweegahs."""
+        in_north_america.choose(_pin("Kakimaw Country"))
+        assert in_north_america.press(KEY_RIGHT) is Outcome.FOCUS
+        assert in_north_america.focus == _pin("the land of the Peeweegahs")
+        assert in_north_america.press(KEY_LEFT) is Outcome.FOCUS
+        assert in_north_america.focus == _pin("Kakimaw Country")
+
+    @pytest.mark.parametrize("region", REGIONS, ids=lambda region: region.name)
+    def test_it_comes_back_from_every_move_the_moves_alone_would_not(self, region: Region) -> None:
+        cursor = AtlasCursor(PINS)
+        cursor.choose(region)
+        one_way = _one_way_moves(cursor)
+        assert one_way, "no move on this map needs the way back"
+        for here, key, there in one_way:
+            cursor.choose(here)
+            assert cursor.press(key) is Outcome.FOCUS
+            assert cursor.focus == there
+            assert cursor.press(OPPOSITE_ARROW[key]) is Outcome.FOCUS
+            assert cursor.focus == here
+
+    def test_it_goes_back_a_step_at_a_time_as_far_as_the_arrows_came(
+        self, in_north_america: AtlasCursor
+    ) -> None:
+        in_north_america.choose(_pin("Puget Sound"))
+        came = [in_north_america.focus]
+        for _ in range(3):
+            in_north_america.press(KEY_RIGHT)
+            came.append(in_north_america.focus)
+        assert len(set(came)) == len(came)
+
+        back = []
+        for _ in range(3):
+            in_north_america.press(KEY_LEFT)
+            back.append(in_north_america.focus)
+        assert back == came[-2::-1]
+
+    def test_a_turn_on_the_way_is_gone_back_round(self, in_north_america: AtlasCursor) -> None:
+        start = _pin("Kakimaw Country")
+        in_north_america.choose(start)
+        in_north_america.press(KEY_RIGHT)
+        corner = in_north_america.focus
+        assert in_north_america.press(KEY_DOWN) is Outcome.FOCUS
+        assert in_north_america.focus not in (start, corner)
+
+        in_north_america.press(KEY_UP)
+        assert in_north_america.focus == corner
+        in_north_america.press(KEY_LEFT)
+        assert in_north_america.focus == start
+
+    def test_back_at_the_start_the_arrow_goes_on_by_the_moves(
+        self, in_north_america: AtlasCursor
+    ) -> None:
+        in_north_america.choose(_pin("Kakimaw Country"))
+        in_north_america.press(KEY_RIGHT)
+        in_north_america.press(KEY_LEFT)
+        assert in_north_america._trail == []
+        assert in_north_america.press(KEY_LEFT) is Outcome.FOCUS
+        assert in_north_america.focus == _pin("Puget Sound")
+
+    def test_gone_back_the_same_arrow_goes_forward_to_the_same_place(
+        self, in_north_america: AtlasCursor
+    ) -> None:
+        in_north_america.choose(_pin("Kakimaw Country"))
+        for key in (KEY_RIGHT, KEY_LEFT, KEY_RIGHT):
+            in_north_america.press(key)
+        assert in_north_america.focus == _pin("the land of the Peeweegahs")
+
+    def test_a_press_that_goes_nowhere_leaves_the_way_back(
+        self, in_north_america: AtlasCursor
+    ) -> None:
+        in_north_america.choose(_pin("North Pacific"))
+        in_north_america.press(KEY_DOWN)
+        assert in_north_america.focus == _pin("Hawaii")
+        assert in_north_america.press(KEY_DOWN) is Outcome.NOTHING
+        in_north_america.press(KEY_UP)
+        assert in_north_america.focus == _pin("North Pacific")
+
+    def test_into_a_pins_stories_and_out_again_keeps_the_way_back(
+        self, in_north_america: AtlasCursor
+    ) -> None:
+        in_north_america.choose(_pin("Kakimaw Country"))
+        in_north_america.press(KEY_RIGHT)
+        # Up and Down in the list are the list's, and leave no trail of their own.
+        for key in (KEY_ENTER, KEY_DOWN, KEY_UP, KEY_LEFT, KEY_ESCAPE):
+            in_north_america.press(key)
+        assert in_north_america.focus == _pin("the land of the Peeweegahs")
+        in_north_america.press(KEY_LEFT)
+        assert in_north_america.focus == _pin("Kakimaw Country")
+
+    def test_a_tap_on_another_pin_leaves_no_way_back(self, in_north_america: AtlasCursor) -> None:
+        here, key, there = _one_way_moves(in_north_america)[0]
+        fresh = AtlasCursor(PINS)
+        fresh.choose(NORTH_AMERICA)
+        fresh.choose(there)
+        fresh.press(OPPOSITE_ARROW[key])
+        assert fresh.focus != here
+
+        # Round by a tap on the pin the arrow came from, and on the one it led to.
+        in_north_america.choose(here)
+        in_north_america.press(key)
+        in_north_america.choose(_pin("Hawaii"))
+        in_north_america.press(KEY_UP)
+        in_north_america.choose(there)
+        in_north_america.press(OPPOSITE_ARROW[key])
+        assert in_north_america.focus == fresh.focus
+
+    def test_a_move_made_on_another_map_is_not_gone_back_on_this_one(self) -> None:
+        """A pin in two regions' boxes is on both their maps: the way to it on one is not."""
+        emeraldville = _pin("Emeraldville")
+        south_america = REGIONS[1]
+        cursor = AtlasCursor(PINS)
+        cursor.choose(NORTH_AMERICA)
+        came_from = next(
+            (here, key)
+            for here, steps in cursor._moves_on(cursor.atlas_map).items()
+            for key, there in steps.items()
+            if there == emeraldville
+        )
+        cursor.choose(came_from[0])
+        cursor.press(came_from[1])
+        assert cursor.focus == emeraldville
+        cursor.back()
+        cursor.choose(south_america)
+        cursor.choose(emeraldville)
+        cursor.press(OPPOSITE_ARROW[came_from[1]])
+
+        fresh = AtlasCursor(PINS)
+        fresh.choose(south_america)
+        fresh.choose(emeraldville)
+        fresh.press(OPPOSITE_ARROW[came_from[1]])
+        assert cursor.focus == fresh.focus
+        assert cursor.focus != came_from[0]
+
+    def test_on_the_world_too(self, cursor: AtlasCursor) -> None:
+        cursor.press(KEY_RIGHT)
+        cursor.press(KEY_RIGHT)
+        assert cursor.focus == EUROPE
+        cursor.press(KEY_LEFT)
+        assert cursor.focus == ATLANTIS
+        cursor.press(KEY_LEFT)
+        assert cursor.focus == NORTH_AMERICA
+
+    def test_only_so_many_steps_are_kept(self, in_north_america: AtlasCursor) -> None:
+        in_north_america.choose(_pin("Puget Sound"))
+        with patch.object(cursor_module, "_LONGEST_TRAIL", 2):
+            for _ in range(3):
+                assert in_north_america.press(KEY_RIGHT) is Outcome.FOCUS
+        assert [step.came_from for step in in_north_america._trail] == [
+            _pin("Kakimaw Country"),
+            _pin("the land of the Peeweegahs"),
+        ]
+
+
+class TestWhichMapsHaveRows:
+    def test_a_regions_pins_stand_in_rows_and_the_worlds_things_do_not(self) -> None:
+        asked: list[float] = []
+
+        def moves(spots: dict, level: float) -> dict:
+            asked.append(level)
+            return arrow_moves(spots, level)
+
+        cursor = AtlasCursor(PINS)
+        with patch.object(cursor_module, "arrow_moves", side_effect=moves):
+            cursor.press(KEY_RIGHT)
+            cursor.choose(EUROPE)
+            cursor.press(KEY_RIGHT)
+        # A thirty-third of the square each map is fitted in, for a region.
+        assert asked == [0.0, ROW_SHARE * 1000]
+
+    def test_on_the_world_south_america_does_not_leap_to_australasia(
+        self, cursor: AtlasCursor
+    ) -> None:
+        cursor.press(KEY_DOWN)
+        assert cursor.focus == REGIONS[1]
+        cursor.press(KEY_RIGHT)
+        assert cursor.focus == REGIONS[3]  # Africa
 
 
 class TestReturn:

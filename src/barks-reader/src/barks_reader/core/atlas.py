@@ -172,51 +172,72 @@ _TOWARDS: dict[int, tuple[int, int]] = {
     KEY_UP: (0, 1),
     KEY_DOWN: (0, -1),
 }
-# How much a step to the side counts against one towards the arrow, for a target that
-# is more to the side than ahead.
+# The arrow that undoes each arrow.
+OPPOSITE_ARROW: dict[int, int] = {
+    KEY_LEFT: KEY_RIGHT,
+    KEY_RIGHT: KEY_LEFT,
+    KEY_UP: KEY_DOWN,
+    KEY_DOWN: KEY_UP,
+}
+# How far to the side of a pin another may be and still be level with it, as a share of
+# the side of the square a region's map is fitted in. About a label and a half's height.
+ROW_SHARE = 0.03
+# How much a step to the side counts against one towards the arrow, for a thing that
+# is not level.
 _SIDEWAYS_COST = 2.0
+# How many steps to the side, for each one towards the arrow, a thing may be and still
+# lie that way.
+_WIDEST = 2.0
 
 
-def arrow_moves[T](spots: Mapping[T, Spot]) -> dict[T, dict[int, T]]:
+def arrow_moves[T](spots: Mapping[T, Spot], level: float = 0.0) -> dict[T, dict[int, T]]:
     """Return where each arrow key takes the focus from each thing on a map.
 
-    An arrow goes to the nearest thing ahead: within a right angle about the arrow if
-    anything is, and otherwise to whatever lies that way at all, the less to the side
-    the better. That rule can leave a thing that no arrow reaches. Then the whole map
-    falls back to plain order, where Left and Right step through everything from side
-    to side, and Up and Down from bottom to top: every thing can be reached from every
-    other, which a remote with six keys needs before it needs the shortest way.
+    An arrow goes along its own row or column first: to the nearest thing ahead that is
+    level, however far. With nothing level it goes to the nearest thing that lies that
+    way, where a step to the side counts for two ahead and a thing more than twice as
+    far to the side as ahead does not lie that way at all. With nothing that way the
+    arrow does nothing (decided 2026-12-13, from pictures of all three rules tried).
+
+    That rule can leave a thing that no arrow reaches. Then the whole map falls back to
+    plain order, where Left and Right step through everything from side to side, and Up
+    and Down from bottom to top: every thing can be reached from every other, which a
+    remote with six keys needs before it needs the shortest way.
 
     Args:
         spots: Each thing and where it is on the map: across, then up.
+        level: How far to the side of a thing another must be to be no longer level
+            with it, in the spots' own measure. Nothing is level when this is nothing.
 
     Returns:
         For each thing, the thing each arrow key moves to. A key with nothing that way
         is left out.
 
     """
-    by_sight = _moves_by_sight(spots)
+    by_sight = _moves_by_sight(spots, level)
     if _all_reach_all(by_sight):
         return by_sight
     return _moves_in_order(spots)
 
 
-def _moves_by_sight[T](spots: Mapping[T, Spot]) -> dict[T, dict[int, T]]:
+def _moves_by_sight[T](spots: Mapping[T, Spot], level: float) -> dict[T, dict[int, T]]:
     moves: dict[T, dict[int, T]] = {}
     for here, (x, y) in spots.items():
         moves[here] = {}
         for key, (towards_x, towards_y) in _TOWARDS.items():
+            # A level thing before one that is not; then the least cost.
             best: tuple[bool, float] | None = None
             for there, (there_x, there_y) in spots.items():
                 ahead = (there_x - x) * towards_x + (there_y - y) * towards_y
                 if ahead <= 0:
                     continue
                 aside = abs((there_x - x) * towards_y - (there_y - y) * towards_x)
-                found = (
-                    (False, ahead * ahead + aside * aside)
-                    if aside <= ahead
-                    else (True, (ahead + _SIDEWAYS_COST * aside) ** 2)
-                )
+                if aside < level:
+                    found = (False, ahead)
+                elif aside <= _WIDEST * ahead:
+                    found = (True, ahead + _SIDEWAYS_COST * aside)
+                else:
+                    continue
                 if best is None or found < best:
                     best = found
                     moves[here][key] = there
@@ -224,27 +245,29 @@ def _moves_by_sight[T](spots: Mapping[T, Spot]) -> dict[T, dict[int, T]]:
 
 
 def _all_reach_all[T](moves: dict[T, dict[int, T]]) -> bool:
-    """Say whether the moves lead from every thing to every other."""
-    if not moves:
-        return True
-    back: dict[T, list[T]] = {here: [] for here in moves}
-    for here, steps in moves.items():
-        for there in steps.values():
-            back[there].append(here)
-    start = next(iter(moves))
-    forward = {here: list(steps.values()) for here, steps in moves.items()}
-    return all(len(_reached(start, links)) == len(moves) for links in (forward, back))
+    """Say whether the moves lead from every thing to every other.
+
+    Never by the arrow opposite to the one just pressed: that one goes back to where
+    the focus came from (`AtlasCursor`), whatever the moves say it does.
+    """
+    return all(len(_reached(start, moves)) == len(moves) for start in moves)
 
 
-def _reached[T](start: T, links: dict[T, list[T]]) -> set[T]:
-    seen = {start}
-    waiting = [start]
+def _reached[T](start: T, moves: dict[T, dict[int, T]]) -> set[T]:
+    """Return what the moves lead to from a thing the focus starts on."""
+    # A thing, and the arrow that led to it: what can be reached from there depends on both.
+    first: tuple[T, int | None] = (start, None)
+    seen = {first}
+    waiting = [first]
     while waiting:
-        for there in links[waiting.pop()]:
-            if there not in seen:
-                seen.add(there)
-                waiting.append(there)
-    return seen
+        here, came_by = waiting.pop()
+        for key, there in moves[here].items():
+            if came_by is not None and key == OPPOSITE_ARROW[came_by]:
+                continue
+            if (there, key) not in seen:
+                seen.add((there, key))
+                waiting.append((there, key))
+    return {thing for thing, _ in seen}
 
 
 def _moves_in_order[T](spots: Mapping[T, Spot]) -> dict[T, dict[int, T]]:

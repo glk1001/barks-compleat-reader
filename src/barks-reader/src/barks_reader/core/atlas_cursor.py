@@ -14,6 +14,12 @@ there a story can be opened.
 A tap does what the keys would have had to: on a region's name it enters the region,
 on a pin it puts the focus there, on a story it opens the story.
 
+An arrow goes where `arrow_moves` says, with one exception: the arrow opposite to the
+one just pressed goes back to where the focus came from, and pressed again, to where it
+was before that. The way back is the way that was come (decided 2026-12-13: the moves
+alone often lead back by another way, since what is nearest one way from a pin need not
+have that pin nearest the other way).
+
 The cursor only says what happened (`Outcome`); the screen draws it. It keeps the pin
 each map was left on, so a map gone back to has the focus where it was.
 """
@@ -21,9 +27,19 @@ each map was left on, so a map gone back to has the focus where it was.
 from __future__ import annotations
 
 from enum import Enum, auto
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
-from .atlas import ARROW_KEYS, REGIONS, Pin, Region, arrow_moves, pins_in, pins_in_no_region
+from .atlas import (
+    ARROW_KEYS,
+    OPPOSITE_ARROW,
+    REGIONS,
+    ROW_SHARE,
+    Pin,
+    Region,
+    arrow_moves,
+    pins_in,
+    pins_in_no_region,
+)
 from .atlas_map import ATLAS_MAPS, AtlasMap, map_view
 from .keys import KEY_DOWN, KEY_ENTER, KEY_NUMPAD_ENTER, KEY_UP, is_escape_key
 
@@ -36,6 +52,17 @@ type Focusable = Region | Pin
 # Where an arrow goes depends on the shape of a map and not on its size, so the moves
 # are worked out once, on a map fitted to a square of this side.
 _MOVES_MAP_SIDE = 1000.0
+# How many moves back the opposite arrows can retrace: more than anyone will.
+_LONGEST_TRAIL = 100
+
+
+class _Step(NamedTuple):
+    """One move an arrow made, kept so that the opposite arrow can undo it."""
+
+    atlas_map: AtlasMap
+    came_from: Focusable
+    key: int
+    arrived_at: Focusable
 
 
 class Outcome(Enum):
@@ -97,6 +124,8 @@ class AtlasCursor:
         self._focus: dict[AtlasMap, Focusable] = {}
         self._story: int | None = None
         self._moves: dict[AtlasMap, dict[Focusable, dict[int, Focusable]]] = {}
+        # The moves the arrows have made to where the focus is, the last one last.
+        self._trail: list[_Step] = []
 
     @property
     def atlas_map(self) -> AtlasMap:
@@ -233,9 +262,20 @@ class AtlasCursor:
         focus = self.focus
         if focus is None:
             return Outcome.NOTHING
+        if self._trail:
+            last = self._trail[-1]
+            if (last.atlas_map, last.arrived_at) != (self._map, focus):
+                # The focus got here some other way, a tap or another map: no way back.
+                self._trail.clear()
+            elif key == OPPOSITE_ARROW[last.key]:
+                self._trail.pop()
+                self._focus[self._map] = last.came_from
+                return Outcome.FOCUS
         there = self._moves_on(self._map)[focus].get(key)
         if there is None:
             return Outcome.NOTHING
+        self._trail.append(_Step(self._map, focus, key, there))
+        del self._trail[:-_LONGEST_TRAIL]
         self._focus[self._map] = there
         return Outcome.FOCUS
 
@@ -254,10 +294,15 @@ class AtlasCursor:
     def _moves_on(self, atlas_map: AtlasMap) -> dict[Focusable, dict[int, Focusable]]:
         if atlas_map not in self._moves:
             view = map_view(atlas_map, _MOVES_MAP_SIDE, _MOVES_MAP_SIDE)
+            # A region's pins stand in rows and columns to the eye. The world's ten
+            # things are too few and too far apart: a row there leaps from South
+            # America to Australasia over Africa.
+            level = 0.0 if atlas_map.region is None else ROW_SHARE * _MOVES_MAP_SIDE
             self._moves[atlas_map] = arrow_moves(
                 {
                     thing: view.spot(thing.longitude, thing.latitude)
                     for thing in things_on(atlas_map, self._pins)
-                }
+                },
+                level,
             )
         return self._moves[atlas_map]

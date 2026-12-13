@@ -7,8 +7,9 @@ last to the bar. A tap does the same on what it lands on. A story opened from th
 atlas is left by Go Back, which opens the atlas again where it was left.
 
 Which arrow leads where is the app's own rule (``core/atlas.py``'s ``arrow_moves``,
-unit-tested there): these tests ask a cursor of their own for the keys and hold the
-app to saying, in its log, that it went where that cursor did. What a map shows is
+and the cursor's way back by the opposite arrow, each unit-tested): these tests ask a
+cursor of their own for the keys and hold the app to saying, in its log, that it went
+where that cursor did. What a map shows is
 read from the line the app logs for it; that it was drawn at all, from the harness's
 look at each test's last frame. How it looks is for the eye.
 """
@@ -108,7 +109,9 @@ def _move_to(d: Driver, model: AtlasCursor, thing: Region | Pin) -> None:
 
     Each press waits on the app naming where the model says the focus now is.
     """
-    seen = {model.focus}
+    # Where an arrow goes from a thing depends on the arrow that led there: its
+    # opposite goes back. So a thing is seen once for each arrow it is reached by.
+    seen: set[tuple[Region | Pin | None, int | None]] = {(model.focus, None)}
     # Nearest first: the list is read from its head while its tail grows.
     waiting: list[tuple[AtlasCursor, tuple[int, ...]]] = [(model, ())]
     for at, keys in waiting:
@@ -116,8 +119,8 @@ def _move_to(d: Driver, model: AtlasCursor, thing: Region | Pin) -> None:
             break
         for key in ARROW_KEYS:
             beyond = copy.deepcopy(at)
-            if beyond.press(key) is Outcome.FOCUS and beyond.focus not in seen:
-                seen.add(beyond.focus)
+            if beyond.press(key) is Outcome.FOCUS and (beyond.focus, key) not in seen:
+                seen.add((beyond.focus, key))
                 waiting.append((beyond, (*keys, key)))
     else:
         pytest.fail(f"no arrows lead to {thing} on {model.atlas_map.name}")
@@ -229,6 +232,43 @@ def test_the_arrows_reach_every_region_and_return_goes_into_each(boot: AppBoot) 
     assert d.match_count(markers.ATLAS_CLOSING) == 0
     assert not d.in_menu_mode()
     _move_to(d, model, NORTH_AMERICA)
+    _close_by_the_bar(d)
+
+
+def test_an_arrow_goes_along_a_row_of_pins_and_its_opposite_comes_back(boot: AppBoot) -> None:
+    """Right from Kakimaw Country is the land of the Peeweegahs, and Left from there is back.
+
+    The pin level with this one, though Idaho is nearer and a little below; and back by
+    the way that was come, whatever lies nearest the other way (decided 2026-12-13,
+    after the arrows were tried on the app).
+    """
+    kakimaw, peeweegahs = _pin("Kakimaw Country"), _pin("the land of the Peeweegahs")
+    d = _open_the_atlas_from_its_node(boot)
+    model = AtlasCursor(PINS)
+    _go_into(d, model, NORTH_AMERICA)
+    _move_to(d, model, kakimaw)
+
+    for key, lands_on in (
+        (KEY_RIGHT, peeweegahs),
+        (KEY_RIGHT, _pin("Newfoundland")),
+        (KEY_LEFT, peeweegahs),
+        (KEY_LEFT, kakimaw),
+    ):
+        assert model.press(key) is Outcome.FOCUS
+        assert model.focus == lands_on
+        arrow = ARROW_NAMES[ARROW_CODES.index(key)]
+        d.key_then_wait(_focus_on(lands_on), arrow)
+
+    # A turn on the way is gone back round: down from the Peeweegahs and up again.
+    d.key_then_wait(_focus_on(peeweegahs), "Right")
+    model.press(KEY_RIGHT)
+    assert model.press(KEY_DOWN) is Outcome.FOCUS
+    below = model.focus
+    d.key_then_wait(_focus_on(below), "Down")
+    d.key_then_wait(_focus_on(peeweegahs), "Up")
+    d.key_then_wait(_focus_on(kakimaw), "Left")
+
+    d.key_then_wait(pattern(markers.ATLAS_REGION_LEFT, name="North America"), "Escape")
     _close_by_the_bar(d)
 
 

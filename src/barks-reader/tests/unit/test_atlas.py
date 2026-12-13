@@ -17,7 +17,9 @@ from barks_fantagraphics.barks_titles import Titles
 from barks_reader.core import atlas
 from barks_reader.core.atlas import (
     ARROW_KEYS,
+    OPPOSITE_ARROW,
     REGIONS,
+    ROW_SHARE,
     Pin,
     PinStory,
     Region,
@@ -327,14 +329,23 @@ class TestTheRegions:
 
 
 def _reachable[T](moves: Mapping[T, Mapping[int, T]], start: T) -> set[T]:
-    seen = {start}
-    waiting = [start]
+    """Return what the moves lead to from a start, never turning straight back.
+
+    The arrow opposite to the one just pressed goes back to where the focus came from
+    (the cursor's rule), so what the moves say it does cannot be counted on.
+    """
+    first: tuple[T, int | None] = (start, None)
+    seen = {first}
+    waiting = [first]
     while waiting:
-        for there in moves[waiting.pop()].values():
-            if there not in seen:
-                seen.add(there)
-                waiting.append(there)
-    return seen
+        here, came_by = waiting.pop()
+        for key, there in moves[here].items():
+            if came_by is not None and key == OPPOSITE_ARROW[came_by]:
+                continue
+            if (there, key) not in seen:
+                seen.add((there, key))
+                waiting.append((there, key))
+    return {thing for thing, _ in seen}
 
 
 def _all_reach_all[T](moves: Mapping[T, Mapping[int, T]]) -> bool:
@@ -348,10 +359,10 @@ CROSS: dict[str, Spot] = {
     "north": (1, 10),
     "south": (-1, -10),
 }
-# Three on a slant and one in the corner they turn about: from the middle one the corner
-# is exactly as near and as far to the side as an end of the slant, both ways, and loses
-# both times, so by sight no arrow ever reaches it.
-STRANDED: dict[str, Spot] = {"top": (6, 12), "middle": (3, 9), "bottom": (0, 6), "corner": (0, 12)}
+# Three on a slant and one off to the side of it: from each of the three, whichever way
+# the fourth lies, another of the three lies that way at half the cost, so by sight no
+# arrow ever reaches it.
+STRANDED: dict[str, Spot] = {"top": (4, 2), "middle": (3, 1), "bottom": (2, 0), "aside": (1, 3)}
 
 
 class TestWhereAnArrowGoes:
@@ -382,27 +393,31 @@ class TestWhereAnArrowGoes:
         assert moves["near"][KEY_RIGHT] == "far"
 
     def test_what_is_ahead_wins_over_what_is_nearer_but_more_to_the_side(self) -> None:
-        moves = arrow_moves({"here": (0, 0), "aside": (3, 5), "ahead": (10, 0)})
+        # A step to the side counts for two ahead: 3 ahead and 4 to the side is 11, and
+        # 8 ahead and 1 to the side is 10, though the first is nearer as the crow flies.
+        moves = arrow_moves({"here": (0, 0), "aside": (3, 4), "ahead": (8, 1)})
 
         assert moves["here"][KEY_RIGHT] == "ahead"
         assert moves["here"][KEY_UP] == "aside"
 
-    def test_with_nothing_ahead_it_goes_to_what_lies_that_way_at_all(self) -> None:
-        moves = arrow_moves({"here": (0, 0), "aside": (3, 5)})
+    def test_a_thing_up_to_twice_as_far_to_the_side_as_ahead_still_lies_that_way(self) -> None:
+        moves = arrow_moves({"here": (0, 0), "aside": (3, 6)})
 
         assert moves["here"] == {KEY_RIGHT: "aside", KEY_UP: "aside"}
 
-    def test_of_two_to_the_side_a_step_to_the_side_counts_for_two_ahead(self) -> None:
-        # Neither is within the right angle about the arrow. One is 2 ahead and 9 to the
-        # side, the other 5 ahead and 6 to the side: 20 against 17.
-        moves = arrow_moves({"here": (0, 0), "wide": (2, 9), "narrower": (5, 6)})
+    def test_a_thing_farther_to_the_side_than_that_does_not_and_the_arrow_does_nothing(
+        self,
+    ) -> None:
+        """Not a leap to the side: Down from Hawaii once landed across the Gulf of Mexico."""
+        moves = arrow_moves({"here": (0, 0), "aside": (3, 7), "level": (-9, 0)})
 
-        assert moves["here"][KEY_RIGHT] == "narrower"
+        assert moves["here"] == {KEY_UP: "aside", KEY_LEFT: "level"}
 
     def test_the_spots_scale_does_not_matter(self) -> None:
         larger = {name: (x * 37.5, y * 37.5) for name, (x, y) in CROSS.items()}
 
         assert arrow_moves(larger) == arrow_moves(CROSS)
+        assert arrow_moves(larger, 2 * 37.5) == arrow_moves(CROSS, 2)
 
     def test_nothing_and_one_thing_alone_have_no_moves(self) -> None:
         assert arrow_moves({}) == {}
@@ -413,30 +428,94 @@ class TestWhereAnArrowGoes:
 
         assert keys == set(ARROW_KEYS) == {KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN}
 
+    def test_each_arrow_has_its_opposite(self) -> None:
+        assert set(OPPOSITE_ARROW) == set(ARROW_KEYS)
+        assert all(OPPOSITE_ARROW[OPPOSITE_ARROW[key]] == key for key in ARROW_KEYS)
+        assert OPPOSITE_ARROW[KEY_LEFT] == KEY_RIGHT
+        assert OPPOSITE_ARROW[KEY_UP] == KEY_DOWN
+
+
+# A row: the far end is level with this end, and a nearer thing lies a little below.
+ROW: dict[str, Spot] = {"here": (0, 0), "near": (5, -4), "far": (40, 2)}
+
+
+class TestALevelThingFirst:
+    def test_an_arrow_goes_along_its_row_however_far_past_what_is_nearer(self) -> None:
+        moves = arrow_moves(ROW, 3)
+
+        assert moves["here"][KEY_RIGHT] == "far"
+        # And back along it: the same row seen from its other end.
+        assert moves["far"][KEY_LEFT] == "here"
+
+    def test_with_no_row_asked_for_the_nearer_thing_wins(self) -> None:
+        assert arrow_moves(ROW)["here"][KEY_RIGHT] == "near"
+
+    def test_of_two_in_the_row_the_nearer_wins_whichever_is_the_more_level(self) -> None:
+        moves = arrow_moves({"here": (0, 0), "first": (10, 2), "second": (20, 0)}, 3)
+
+        assert moves["here"][KEY_RIGHT] == "first"
+        assert moves["first"][KEY_RIGHT] == "second"
+
+    def test_a_thing_as_far_to_the_side_as_the_row_is_wide_is_out_of_it(self) -> None:
+        on_the_edge = {"here": (0, 0), "near": (5, -4), "far": (40, 3)}
+
+        assert arrow_moves(on_the_edge, 3)["here"][KEY_RIGHT] == "near"
+        assert arrow_moves(on_the_edge, 3.01)["here"][KEY_RIGHT] == "far"
+
+    def test_up_and_down_go_along_a_column_the_same_way(self) -> None:
+        moves = arrow_moves({"here": (0, 0), "near": (4, 5), "far": (-2, 40)}, 3)
+
+        assert moves["here"][KEY_UP] == "far"
+        assert moves["far"][KEY_DOWN] == "here"
+
+    def test_what_is_behind_is_in_no_row(self) -> None:
+        moves = arrow_moves({"here": (0, 0), "behind": (-10, 1)}, 3)
+
+        assert KEY_RIGHT not in moves["here"]
+        # Level across is not above or below, however wide the row.
+        assert moves["here"] == {KEY_LEFT: "behind"}
+
 
 class TestWhenSightWouldStrandSomething:
-    def test_by_sight_the_corner_is_never_reached(self) -> None:
-        by_sight = atlas._moves_by_sight(STRANDED)  # noqa: SLF001
+    def test_by_sight_the_one_aside_is_never_reached(self) -> None:
+        by_sight = atlas._moves_by_sight(STRANDED, 0.0)  # noqa: SLF001
 
-        assert "corner" not in {there for steps in by_sight.values() for there in steps.values()}
+        assert "aside" not in {there for steps in by_sight.values() for there in steps.values()}
+        assert not atlas._all_reach_all(by_sight)  # noqa: SLF001
 
     def test_the_map_falls_back_to_plain_order_and_everything_is_reached(self) -> None:
         moves = arrow_moves(STRANDED)
 
         assert _all_reach_all(moves)
         # Left and Right step from side to side, and Up and Down from bottom to top.
-        assert [moves[name].get(KEY_RIGHT) for name in ("bottom", "corner", "middle", "top")] == [
-            "corner",
+        assert [moves[name].get(KEY_RIGHT) for name in ("aside", "bottom", "middle", "top")] == [
+            "bottom",
             "middle",
             "top",
             None,
         ]
-        assert [moves[name].get(KEY_DOWN) for name in ("top", "corner", "middle", "bottom")] == [
-            "corner",
+        assert [moves[name].get(KEY_DOWN) for name in ("aside", "top", "middle", "bottom")] == [
+            "top",
             "middle",
             "bottom",
             None,
         ]
+
+    def test_a_thing_reached_only_by_turning_straight_back_counts_as_stranded(self) -> None:
+        """The opposite arrow goes back the way the focus came, not where the moves say.
+
+        Here Right leads from the first to the second, and only Left leads on from
+        there: pressed after that Right, it goes back to the first.
+        """
+        round_trip = {
+            "first": {KEY_RIGHT: "second"},
+            "second": {KEY_LEFT: "third"},
+            "third": {KEY_RIGHT: "first"},
+        }
+        onward = {**round_trip, "second": {KEY_UP: "third"}}
+
+        assert not atlas._all_reach_all(round_trip)  # noqa: SLF001
+        assert atlas._all_reach_all(onward)  # noqa: SLF001
 
     def test_two_things_at_one_spot_are_stepped_through_in_the_order_given(self) -> None:
         moves = arrow_moves({"first": (5, 5), "second": (5, 5), "third": (9, 5)})
@@ -446,13 +525,16 @@ class TestWhenSightWouldStrandSomething:
         assert moves["second"][KEY_LEFT] == "first"
         assert _all_reach_all(moves)
 
-    @given(st.lists(st.tuples(st.integers(-20, 20), st.integers(-20, 20)), min_size=0, max_size=14))
+    @given(
+        st.lists(st.tuples(st.integers(-20, 20), st.integers(-20, 20)), min_size=0, max_size=14),
+        st.sampled_from([0.0, 1.5, 4.0]),
+    )
     def test_every_thing_can_be_reached_from_every_other_wherever_they_are(
-        self, places: list[tuple[int, int]]
+        self, places: list[tuple[int, int]], level: float
     ) -> None:
         spots = dict(enumerate(places))
 
-        moves = arrow_moves(spots)
+        moves = arrow_moves(spots, level)
 
         assert set(moves) == set(spots)
         assert _all_reach_all(moves)
@@ -463,13 +545,16 @@ class TestWhenSightWouldStrandSomething:
             min_size=2,
             max_size=14,
             unique=True,
-        )
+        ),
+        st.sampled_from([0.0, 1.5, 4.0]),
     )
-    def test_an_arrow_never_goes_backwards(self, places: list[tuple[int, int]]) -> None:
+    def test_an_arrow_never_goes_backwards(
+        self, places: list[tuple[int, int]], level: float
+    ) -> None:
         spots = dict(enumerate(places))
         ahead = {KEY_LEFT: (-1, 0), KEY_RIGHT: (1, 0), KEY_UP: (0, 1), KEY_DOWN: (0, -1)}
 
-        for here, steps in arrow_moves(spots).items():
+        for here, steps in arrow_moves(spots, level).items():
             for key, there in steps.items():
                 across = spots[there][0] - spots[here][0]
                 up = spots[there][1] - spots[here][1]
@@ -480,19 +565,23 @@ def _name(thing: Pin | Region) -> str:
     return thing.name if isinstance(thing, Region) else thing.label
 
 
-def _views(pins: tuple[Pin, ...]) -> Iterator[tuple[str, dict[Pin | Region, Spot]]]:
-    """Yield each map the reader sees, with what the focus can rest on and where it is."""
+def _views(pins: tuple[Pin, ...]) -> Iterator[tuple[str, dict[Pin | Region, Spot], float]]:
+    """Yield each map the reader sees: what the focus can rest on, where, and how wide a row is.
+
+    A region's pins stand in rows; the world's few things do not (`AtlasCursor`).
+    """
     world = world_view(1000, 1000)
     on_the_world: dict[Pin | Region, Spot] = {
         thing: world.spot(thing.longitude, thing.latitude)
         for thing in (*REGIONS, *pins_in_no_region(pins))
     }
-    yield "the world", on_the_world
+    yield "the world", on_the_world, 0.0
     for region in REGIONS:
         view = region_view(region.box, 1000, 1000)
         yield (
             region.name,
             {pin: view.spot(pin.longitude, pin.latitude) for pin in pins_in(region, pins)},
+            ROW_SHARE * 1000,
         )
 
 
@@ -500,19 +589,19 @@ class TestTheArrowsOnTheRealMaps:
     def test_every_pin_and_region_can_be_reached_from_every_other(
         self, pins: tuple[Pin, ...]
     ) -> None:
-        for name, spots in _views(pins):
-            assert _all_reach_all(arrow_moves(spots)), name
+        for name, spots, level in _views(pins):
+            assert _all_reach_all(arrow_moves(spots, level)), name
 
     def test_no_map_has_had_to_fall_back_to_plain_order(self, pins: tuple[Pin, ...]) -> None:
         # Not a fault if this fails: the arrows still reach everything. But a map in plain
         # order moves less well than one by sight, and a new pin has just made one so.
-        for name, spots in _views(pins):
-            assert arrow_moves(spots) == atlas._moves_by_sight(spots), name  # noqa: SLF001
+        for name, spots, level in _views(pins):
+            assert arrow_moves(spots, level) == atlas._moves_by_sight(spots, level), name  # noqa: SLF001
 
     def test_on_the_world_the_arrows_go_between_neighbors(self, pins: tuple[Pin, ...]) -> None:
-        (_world, spots), *_ = _views(pins)
+        (_world, spots, level), *_ = _views(pins)
         named = {_name(thing): thing for thing in spots}
-        moves = arrow_moves(spots)
+        moves = arrow_moves(spots, level)
 
         def after(start: str, key: int) -> str:
             return _name(moves[named[start]][key])
@@ -525,3 +614,45 @@ class TestTheArrowsOnTheRealMaps:
         assert after("Asia", KEY_RIGHT) == "Australasia and the South Seas"
         assert after("North America", KEY_UP) == "Arctic Ocean"
         assert after("Africa", KEY_DOWN) == "Antarctica"
+        # With no rows, South America does not leap to Australasia over Africa.
+        assert after("South America", KEY_RIGHT) == "Africa"
+        # And nothing leaps to the side: there is nothing above Europe or Asia.
+        assert KEY_UP not in moves[named["Europe"]]
+        assert KEY_UP not in moves[named["Asia"]]
+
+    def test_in_north_america_the_arrows_go_along_the_rows_the_eye_sees(
+        self, pins: tuple[Pin, ...]
+    ) -> None:
+        """The case the rule was changed for (2026-12-13).
+
+        Right from Kakimaw Country went to Idaho, the nearest pin but below it, where
+        the eye reads the land of the Peeweegahs as the next along.
+        """
+        _world, (_name_of_it, spots, level), *_ = _views(pins)
+        named = {_name(thing): thing for thing in spots}
+        moves = arrow_moves(spots, level)
+
+        def along(start: str, key: int) -> list[str]:
+            row = [start]
+            while key in moves[named[row[-1]]]:
+                row.append(_name(moves[named[row[-1]]][key]))
+            return row
+
+        assert along("Puget Sound", KEY_RIGHT) == [
+            "Puget Sound",
+            "Kakimaw Country",
+            "the land of the Peeweegahs",
+            "Newfoundland",
+        ]
+        assert along("the land of the Peeweegahs", KEY_LEFT)[:3] == [
+            "the land of the Peeweegahs",
+            "Kakimaw Country",
+            "Puget Sound",
+        ]
+        assert along("British Columbia", KEY_RIGHT)[:3] == [
+            "British Columbia",
+            "Canada",
+            "Labrador",
+        ]
+        # No leap to the side: nothing is below Hawaii.
+        assert KEY_DOWN not in moves[named["Hawaii"]]

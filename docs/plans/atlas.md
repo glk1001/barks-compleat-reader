@@ -65,8 +65,12 @@ The six keys:
 | Where | Arrows | Return | Escape |
 |---|---|---|---|
 | The world | move between the regions, and the few pins that lie in no region | enter the region; on a pin, go into its stories | to the bar's Close button, where Return leaves the atlas |
-| A region | move from pin to pin, towards the arrow | go into the pin's stories | back to the world |
+| A region | move from pin to pin: along the row or column first, then to the nearest pin that way | go into the pin's stories | back to the world |
 | A pin's stories | Up and Down through the list | open the story, at its marked page where it has one | back to the pins |
+
+On every map the arrow opposite to the one just pressed goes back to where the focus came
+from, and pressed again, to where it was before that: the way back is the way that was
+come (decided 2026-12-13, see "The arrows, after trying them").
 
 Escape on the world lands on Close, and does not leave at once, because that is the one
 rule of every screen with a Close button (decided 2026-12-13, with stage 5); a second
@@ -296,10 +300,11 @@ box, but for the South Seas: the middle of that box is in the open Pacific at th
 edge of the world, so it is marked on Australia, at the right.
 
 **Arrows.** `arrow_moves` takes the spots of the things on a map, in pixels, and gives
-where each arrow key moves from each. An arrow goes to the nearest thing within a right
-angle about it; if there is none, to whatever lies that way at all, where a step to the
-side counts for two ahead. On the real pins every one can be reached from every other in
-all seven maps, and a test holds that.
+where each arrow key moves from each. An arrow went to the nearest thing within a right
+angle about it; if there was none, to whatever lay that way at all, where a step to the
+side counted for two ahead. (That rule was changed after it was tried: see "The arrows,
+after trying them" below. The fallback that follows stands.) On the real pins every one
+can be reached from every other in all seven maps, and a test holds that.
 
 That rule alone cannot promise it for pins not yet added: four spots are enough to strand
 one (three on a slant and one in the corner they turn about). So when the rule would
@@ -447,6 +452,47 @@ page. They ask a cursor of their own which arrow leads where.
 Not built yet: whether a story has been read (stage 8), the map beside the stories on
 the two-page spread (stage 9, which still shows one page), and timing budgets for the
 map's lines (stage 10). A release cut now would ship an atlas that works, without those.
+
+## The arrows, after trying them (2026-12-13)
+
+With stage 7 on the app the user found the arrows in a region hard to predict, and gave
+one case: Right from Kakimaw Country went to Idaho, the nearest pin but a little below,
+where the eye reads the land of the Peeweegahs as the next along; and Left from there
+came back by another way. Three rules were drawn on North America, each move as an
+arrow, and the user chose from the pictures.
+
+**Level first.** An arrow goes along its own row or column first: to the nearest pin
+ahead that is level, however far. A pin is level when it is less than three hundredths
+of the map's fitted square to the side (`ROW_SHARE`), about a label and a half's
+height. With no level pin, the arrow goes to the nearest pin that way, where a step to
+the side counts for two ahead and a pin more than twice as far to the side as ahead
+does not lie that way at all. With nothing that way the arrow does nothing: the old
+rule's leap to whatever lay that way at all (Down from Hawaii landing across the Gulf
+of Mexico) is gone. In North America Left and Right now run in rows the eye can see:
+Puget Sound, Kakimaw Country,
+the land of the Peeweegahs, Newfoundland.
+
+The cost is known and was accepted: a row reaches past nearer pins that are a little
+off it (Left from Idaho goes to North Pacific, past Kakimaw Country beside it), and
+more presses do nothing, about ten on a region's map where there were four.
+
+**The world has no rows.** Its ten things are too few and too far apart: with rows,
+Right from South America leaps to Australasia over Africa. The world's map uses the
+same rule with no row, so its moves are as they were but for the leaps to the side
+(nothing is above Europe or Asia now).
+
+**The way back.** No rule of nearest things leads back the way it came: about forty of
+North America's moves are one-way under any of the three. So the cursor keeps the
+moves the arrows have made (`AtlasCursor`, a hundred of them), and the arrow opposite
+to the last one undoes it, then the one before, a turn in the path included. A tap, or
+a move on another map, starts afresh. Going into a pin's stories and out keeps the way
+back.
+
+**Reaching everything.** Since the opposite arrow now goes back whatever the moves say,
+a move that could only be made by turning straight back can no longer be counted on.
+`arrow_moves` checks for that: from every thing, every other must be reached without
+ever pressing the arrow opposite to the one just pressed, or the whole map falls back
+to plain order as before. No map does today, with or without rows.
 
 ## Open points
 
