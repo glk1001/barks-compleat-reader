@@ -79,6 +79,18 @@ class MapBox:
             msg = f"A map's seam must be outside its box: {self}"
             raise ValueError(msg)
 
+    def holds(self, longitude: float, latitude: float) -> bool:
+        """Say whether a position is in the box, its edges included.
+
+        Args:
+            longitude: Degrees east, from 180 west to 180 east.
+            latitude: Degrees north.
+
+        """
+        if self.seam is not None and longitude < self.seam:
+            longitude += _FULL_TURN
+        return self.west <= longitude <= self.east and self.south <= latitude <= self.north
+
 
 class MapView(ABC):
     """A map at a size in pixels: where each position on it falls.

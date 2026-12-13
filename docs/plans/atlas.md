@@ -2,7 +2,7 @@
 
 <!-- cspell:ignore Calisota antimeridian equirectangular Tesselator -->
 
-> Status: **proposed 2026-12-12; stages 1 to 3 built.** The place tags it stands on are done
+> Status: **proposed 2026-12-12; stages 1 to 4 built.** The place tags it stands on are done
 > (`docs/plans/atlas-place-tags.md`). Tick a stage off here, with its commit, as it lands.
 >
 > - [x] Stage 1, positions: done 2026-12-13 (`b9ed266e`). The review is `docs/plans/atlas-positions.md`;
@@ -12,6 +12,8 @@
 > - [x] Stage 3, outlines and projection: done 2026-12-13 (`18e9d929`). The script, the file it makes
 >   (`core/atlas_outlines.dat`, read by `core/atlas_outlines.py`) and
 >   `core/atlas_projection.py`. See "What stage 3 built" below.
+> - [x] Stage 4, pins: done 2026-12-13. `core/atlas.py`: the pins, the six regions and
+>   where an arrow goes. See "What stage 4 built" below.
 
 A world map with a pin for each place a story is set in. With the remote, the reader moves
 to a region, then to a pin, sees the stories set there, and opens one.
@@ -248,9 +250,42 @@ Three things differ from the trial:
 the map's own edge, which is the sea's shape. The file's name ends `.dat` because the
 standalone build leaves a `.bin` out of a package's data.
 
-For stage 4: a box across the antimeridian names its seam, and the South Seas' is
-`MapBox(108, -50, 262, 25, seam=-30)`. When the region boxes go into `core/atlas.py`, a test
-should hold each seam to the outlines: no land crosses it within the box's latitudes.
+A box across the antimeridian names its seam, and the South Seas' is
+`MapBox(108, -50, 262, 25, seam=-30)`. A test of stage 4 holds each seam to the outlines: no
+land crosses it within the box's latitudes.
+
+## What stage 4 built (2026-12-13)
+
+`core/atlas.py`, used by nothing in the app yet.
+
+**Pins.** `build_pins` gives 92 pins for 120 stories: 78 places, and the 14 stories with a
+spot of their own. A pin has its place, its label, its spot and its stories, earliest
+first, each with the story's own name for the place where it has one. No cover or
+one-pager carries a place tag today, so the open point about them has nothing to decide
+yet; one that gains a tag will be on its pin like a story.
+
+**Regions.** The six boxes of the positions review, as `REGIONS`. A pin shows in every
+region whose box holds it (17 pins show in two) and the four in no box are
+`pins_in_no_region`. Each region is marked on the map of the world at the middle of its
+box, but for the South Seas: the middle of that box is in the open Pacific at the very left
+edge of the world, so it is marked on Australia, at the right.
+
+**Arrows.** `arrow_moves` takes the spots of the things on a map, in pixels, and gives
+where each arrow key moves from each. An arrow goes to the nearest thing within a right
+angle about it; if there is none, to whatever lies that way at all, where a step to the
+side counts for two ahead. On the real pins every one can be reached from every other in
+all seven maps, and a test holds that.
+
+That rule alone cannot promise it for pins not yet added: four spots are enough to strand
+one (three on a slant and one in the corner they turn about). So when the rule would
+strand anything, that whole map falls back to plain order: Left and Right step through
+everything from side to side, Up and Down from bottom to top. It moves less well and
+always reaches everything. A second test says when a map has had to fall back, which no
+map does today.
+
+For stage 7: the screen asks for the moves once it has laid a map out
+(`MapView.spot` gives each pin's spot), and looks the key up. Which thing has the focus
+when a map opens is not decided here.
 
 ## Open points
 

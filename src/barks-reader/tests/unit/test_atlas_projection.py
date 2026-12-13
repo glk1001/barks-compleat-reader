@@ -230,3 +230,29 @@ class TestABox:
     @pytest.mark.parametrize("seam", [-97, -30, 107])
     def test_a_seam_anywhere_outside_it_will_do(self, seam: int) -> None:
         assert MapBox(108, -50, 262, 25, seam=seam).seam == seam
+
+    def test_it_holds_what_is_within_it_and_on_its_edges(self) -> None:
+        box = MapBox(-10, 0, 10, 20)
+
+        assert box.holds(0, 10)
+        assert box.holds(-10, 0)
+        assert box.holds(10, 20)
+
+    @pytest.mark.parametrize(
+        ("longitude", "latitude"), [(-10.1, 10), (10.1, 10), (0, -0.1), (0, 20.1)]
+    )
+    def test_it_does_not_hold_what_is_past_an_edge(self, longitude: float, latitude: float) -> None:
+        assert not MapBox(-10, 0, 10, 20).holds(longitude, latitude)
+
+    def test_across_the_antimeridian_it_holds_both_sides(self) -> None:
+        assert SOUTH_SEAS.holds(166, -11)
+        assert SOUTH_SEAS.holds(180, 0)
+        assert SOUTH_SEAS.holds(-180, 0)
+        assert SOUTH_SEAS.holds(-161.1, -7.1)
+        assert SOUTH_SEAS.holds(-98, 25)
+
+    @pytest.mark.parametrize("longitude", [-97.9, -30.1, -29.9, 0, 107.9])
+    def test_across_the_antimeridian_it_does_not_hold_the_rest_of_the_globe(
+        self, longitude: float
+    ) -> None:
+        assert not SOUTH_SEAS.holds(longitude, 0)
