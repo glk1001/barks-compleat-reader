@@ -330,8 +330,9 @@ Both run the app, the unit tests and the build, and the GUI tests
     step 4) are copied to `~\Books\Carl Barks\The Comics`, where `prebuilt_dir` points:
     `robocopy "<stick>\barks-reader-windows\The Comics" "$HOME\Books\Carl Barks\The Comics" /E`.
 - **macOS.** CI runs the unit suite on its macOS runners, drawing on Apple's software
-  OpenGL through `scripts/macos/with-soft-gl.sh` (below), and builds the app, installing
-  `ccache` with Homebrew for the build.
+  OpenGL through `scripts/macos/with-soft-gl.sh` (below), and builds the app, with
+  `ccache` downloaded from its own releases at a pinned version (Homebrew no longer has a
+  ready-built one for Intel Macs).
 - **A macOS overnight machine**, from a clean Mac to a passing
   `scripts/run_overnight_desktop.py` (the unit suite with the data pack, the GUI suite, the
   soak and coverage). It assumes the Barks Reader is already installed with its data at

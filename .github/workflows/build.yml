@@ -62,9 +62,29 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libgl1 libmtdev1t64 patchelf ccache xvfb xdotool
 
+      # ccache's own release, not Homebrew's. Homebrew no longer ships ready-built
+      # packages for Intel Macs, so from 2026-12-12 `brew install ccache` compiled
+      # ccache and 28 dependencies (LLVM among them) from source on that leg, for
+      # hours. The release is one universal binary, so both mac legs use this step.
+      # Nuitka is told where it is, and it is on the PATH as well. To move to a
+      # newer release, change the version and the checksum together
+      # (`shasum -a 256` of the downloaded file).
       - name: Install ccache (macOS)
         if: runner.os == 'macOS'
-        run: brew install ccache
+        shell: bash
+        env:
+          CCACHE_VERSION: "4.14.4"
+          CCACHE_SHA256: de1429cbcd37d761c5b01153aa99f6f7df7b9a6796d0bd6661bea72782954c72
+        run: |
+          name="ccache-${CCACHE_VERSION}-darwin"
+          curl --fail --silent --show-error --location --retry 3 \
+            --output "$RUNNER_TEMP/$name.tar.gz" \
+            "https://github.com/ccache/ccache/releases/download/v${CCACHE_VERSION}/$name.tar.gz"
+          echo "${CCACHE_SHA256}  $RUNNER_TEMP/$name.tar.gz" | shasum -a 256 --check
+          tar -xzf "$RUNNER_TEMP/$name.tar.gz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/$name/ccache" --version
+          echo "$RUNNER_TEMP/$name" >> "$GITHUB_PATH"
+          echo "NUITKA_CCACHE_BINARY=$RUNNER_TEMP/$name/ccache" >> "$GITHUB_ENV"
 
       - name: Set macOS deployment target
         if: matrix.deploy_target
