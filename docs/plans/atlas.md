@@ -12,7 +12,7 @@
 > - [x] Stage 3, outlines and projection: done 2026-12-13 (`18e9d929`). The script, the file it makes
 >   (`core/atlas_outlines.dat`, read by `core/atlas_outlines.py`) and
 >   `core/atlas_projection.py`. See "What stage 3 built" below.
-> - [x] Stage 4, pins: done 2026-12-13. `core/atlas.py`: the pins, the six regions and
+> - [x] Stage 4, pins: done 2026-12-13 (`cd4972df`). `core/atlas.py`: the pins, the six regions and
 >   where an arrow goes. See "What stage 4 built" below.
 
 A world map with a pin for each place a story is set in. With the remote, the reader moves
