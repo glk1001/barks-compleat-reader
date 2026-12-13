@@ -20,7 +20,7 @@
 > - [x] Stage 6, the map: done 2026-12-13 (`825029d9`). `core/atlas_map.py` and `ui/atlas_map_widget.py`: the
 >   world and the six regions drawn, with their pins, dots and labels. See "What stage 6
 >   built" below.
-> - [x] Stage 7, moving about: done 2026-12-13. `core/atlas_cursor.py`, `core/atlas_place.py` and
+> - [x] Stage 7, moving about: done 2026-12-13 (`45a6a26b`). `core/atlas_cursor.py`, `core/atlas_place.py` and
 >   `ui/atlas_place_panel.py`: the focus on regions and pins, the stories below, opening a
 >   story, coming back to the same place. See "What stage 7 built" below.
 
