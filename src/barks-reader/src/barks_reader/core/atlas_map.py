@@ -520,6 +520,55 @@ def mark_at(
     return at if away <= reach else None
 
 
+def within(region: Region) -> str:
+    """Name a spot within a region that is not on its name, for a GUI test to tap.
+
+    Args:
+        region: The region.
+
+    """
+    return f"within {region.name}"
+
+
+def region_at(
+    view: MapView, marks: Sequence[Mark], boxes: Sequence[Rect | None], spot: tuple[float, float]
+) -> int | None:
+    """Find which region a tap on the map of the world is in.
+
+    A region is the part of the globe its own map shows, land and sea. Those parts
+    overlap, as Europe's, Africa's and Asia's do over the Middle East: a tap in more
+    than one is in the region whose name is drawn nearest it.
+
+    Args:
+        view: The map, at the size it is drawn.
+        marks: The marks on the map.
+        boxes: Each mark's label as it is drawn, or None where it has none.
+        spot: Where the tap is: across and up from the map's bottom left corner.
+
+    Returns:
+        The place among `marks` of the region's name; None for a tap in no region, or
+        off the map, or on a map that names no region: a region's own.
+
+    """
+    names = [(at, mark.region) for at, mark in enumerate(marks) if mark.region is not None]
+    position = view.position(*spot) if names else None
+    if position is None:
+        return None
+    x, y = spot
+    near: list[tuple[float, int]] = []
+    for at, region in names:
+        if region.box.holds(*position):
+            box = boxes[at]
+            # A name with no room to be drawn is as near as its region's own spot.
+            across, up = (
+                (marks[at].x, marks[at].y)
+                if box is None
+                else (box[0] + box[2] / 2, box[1] + box[3] / 2)
+            )
+            near.append((math.hypot(across - x, up - y), at))
+    return min(near, default=(math.inf, None))[1]
+
+
 def _reach(mark: Mark, room: LabelRoom) -> Rect | None:
     """Return the box about what is drawn at a mark's own spot; None for a region's name."""
     if mark.kind is MarkKind.REGION:

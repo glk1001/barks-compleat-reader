@@ -36,7 +36,7 @@ from barks_reader.core.atlas import (
     pins_in_no_region,
 )
 from barks_reader.core.atlas_cursor import AtlasCursor, Outcome
-from barks_reader.core.atlas_map import WORLD_NAME
+from barks_reader.core.atlas_map import WORLD_NAME, within
 from barks_reader.core.atlas_place import place_shown
 from barks_reader.core.atlas_read import NOTHING_READ
 from barks_reader.core.atlas_wallpaper import wallpaper_titles
@@ -314,7 +314,8 @@ def test_the_stories_are_under_the_map_on_one_page_and_beside_it_on_the_spread(
 
     (width, height), shown = taps.targets(d)
     on_the_map = [each for each in shown if each.kind == "AtlasMapWidget"]
-    assert len(on_the_map) == len(REGIONS) + len(pins_in_no_region(PINS))
+    # Each region twice: its name, and a spot within it.
+    assert len(on_the_map) == 2 * len(REGIONS) + len(pins_in_no_region(PINS))
     if on_the_spread:
         # Across both pages: what a tap reaches is well into each half of the window.
         leftmost = min(each.left for each in on_the_map)
@@ -671,6 +672,45 @@ def test_taps_go_into_a_region_onto_a_pin_and_open_a_story_at_its_marked_page(
         taps.tap(d, kind="AtlasMapWidget", text="Atlantis")
     with d.expect(markers.ATLAS_CLOSING), d.expect(MAIN_FROM_ATLAS), d.expect(MAIN_ENTERED):
         taps.tap(d, text="Close")
+
+
+@pytest.mark.parametrize("layout", [SINGLE_PAGE, TWO_PAGE_SPREAD])
+def test_a_tap_anywhere_within_a_region_of_the_world_goes_into_the_region(
+    boot: AppBoot, layout: str
+) -> None:
+    """Not on the region's name: on a spot within it that the app names, a place's dot.
+
+    Every region in turn, and the bar's Back out of each to the world again.
+    """
+    d = _open_the_atlas_from_its_node(boot, ini={"main_screen_layout": layout})
+    d.settle()
+    for region in REGIONS:
+        # The spot is not the name's: a tap on the name was a way in already.
+        _, shown = taps.targets(d)
+        name = taps.find(shown, kind="AtlasMapWidget", text=region.name)
+        spot = taps.find(shown, kind="AtlasMapWidget", text=within(region))
+        across, down = spot.center
+        assert not (
+            name.left <= across <= name.left + name.width
+            and name.top <= down <= name.top + name.height
+        ), (region.name, spot.describe(), name.describe())
+
+        held = len(pins_in(region, PINS))
+        with (
+            d.expect(pattern(markers.ATLAS_REGION_ENTERED, name=region.name)),
+            d.expect(pattern(markers.ATLAS_MAP_SHOWN, name=region.name, pins=held, dots=0)),
+        ):
+            taps.tap(d, kind="AtlasMapWidget", text=within(region))
+        d.settle()
+        with (
+            d.expect(pattern(markers.ATLAS_REGION_LEFT, name=region.name)),
+            d.expect(THE_WORLD_SHOWN),
+            d.expect(_focus_on(region)),
+        ):
+            taps.tap(d, text="Back")
+        d.settle()
+    assert d.match_count(pattern(markers.ATLAS_REGION_ENTERED)) == len(REGIONS)
+    _close_by_the_bar(d)
 
 
 @pytest.mark.skipif(sys.platform == "darwin", reason="the macOS probe cannot resize a window yet")

@@ -71,8 +71,10 @@ from barks_reader.core.atlas_map import (
     mark_at,
     marks_on,
     place_labels,
+    region_at,
     sea_mesh,
     sea_tile,
+    within,
 )
 from barks_reader.core.atlas_read import NOTHING_READ, count_marks
 from barks_reader.core.read_state import ReadState
@@ -182,6 +184,7 @@ class _Laid:
 
     Attributes:
         picture: What holds the texture of the sea, the land and the lines.
+        view: The map at the size it is drawn: where each position falls on it.
         size: The map's width and height in pixels.
         unit: How much larger than at the reference width everything is drawn.
         left: The map's left edge, across from the box's.
@@ -196,6 +199,7 @@ class _Laid:
     """
 
     picture: Fbo
+    view: MapView
     size: tuple[float, float]
     unit: float
     left: int
@@ -276,6 +280,7 @@ class AtlasMapWidget(Widget):
         boxes = place_labels(marks, [_box_size(texture, unit) for texture in labels], room)
         self._laid = _Laid(
             picture=self._drawn(atlas_map, outlines, view, unit),
+            view=view,
             size=(view.width, view.height),
             unit=unit,
             left=left,
@@ -331,21 +336,37 @@ class AtlasMapWidget(Widget):
     def tap_target_regions(self) -> dict[str, Rect]:
         """Return where a tap reaches each region and pin, by name, for a GUI test.
 
-        A pin is tapped on its own spot, a region on its name.
+        A pin is tapped on its own spot, a region on its name. A region of the world
+        is tapped within it too (`within` names the spot): on the first dot of its
+        own that no name is drawn over and no pin is within reach of.
         """
         laid = self._laid
         if laid is None:
             return {}
         regions: dict[str, Rect] = {}
-        radius = laid.room.pin_radius
+        boxes = self._boxes_drawn(laid)
         for mark, box in zip(laid.marks, laid.boxes, strict=True):
+            name = mark.label
             if mark.kind is MarkKind.PIN:
+                radius = laid.room.pin_radius
                 x, y, width, height = (mark.x - radius, mark.y - radius, 2 * radius, 2 * radius)
             elif mark.kind is MarkKind.REGION and box is not None:
                 x, y, width, height = box
+            elif mark.kind is MarkKind.DOT:
+                spot, radius = (mark.x, mark.y), laid.room.dot_radius
+                at = (
+                    region_at(laid.view, laid.marks, boxes, spot)
+                    if mark_at(laid.marks, boxes, spot, dp(_TAP_REACH)) is None
+                    else None
+                )
+                region = None if at is None else laid.marks[at].region
+                if region is None or within(region) in regions:
+                    continue
+                name = within(region)
+                x, y, width, height = (mark.x - radius, mark.y - radius, 2 * radius, 2 * radius)
             else:
                 continue
-            regions[mark.label] = window_rect(
+            regions[name] = window_rect(
                 self, self.x + laid.left + x, self.y + laid.bottom + y, width, height
             )
         return regions
@@ -354,7 +375,9 @@ class AtlasMapWidget(Widget):
     def on_touch_down(self, touch: MotionEvent) -> bool:
         """Hand a tap on a pin or on a label to whoever asked for the map's taps.
 
-        A turn of the mouse wheel arrives as a touch too, and is no tap.
+        On the map of the world a tap on neither, anywhere within a region, is handed
+        on as one on the region's name. A turn of the mouse wheel arrives as a touch
+        too, and is no tap.
         """
         laid = self._laid
         if (
@@ -365,7 +388,10 @@ class AtlasMapWidget(Widget):
         ):
             return bool(super().on_touch_down(touch))
         spot = (touch.x - self.x - laid.left, touch.y - self.y - laid.bottom)
-        at = mark_at(laid.marks, self._boxes_drawn(laid), spot, dp(_TAP_REACH))
+        boxes = self._boxes_drawn(laid)
+        at = mark_at(laid.marks, boxes, spot, dp(_TAP_REACH))
+        if at is None:
+            at = region_at(laid.view, laid.marks, boxes, spot)
         thing = None if at is None else laid.marks[at].thing
         if thing is None:
             return bool(super().on_touch_down(touch))

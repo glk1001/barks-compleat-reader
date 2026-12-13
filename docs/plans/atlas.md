@@ -643,6 +643,39 @@ marks (well into each half of the window on the spread), checks the world's map 
 drawn about twice as wide as Europe's there, and that it is as wide again once Europe
 is left. Screenshots were looked at before this was offered.
 
+## A tap anywhere within a region (2026-12-14)
+
+Asked for after the world was tried by touch: on the map of the world a tap went into a
+region only on the region's name. Now a tap anywhere within the region does, land or
+sea.
+
+**What a region is, for a tap.** The part of the globe its own map shows: its box of
+longitude and latitude, the sea in it too (chosen by the user: the South Seas' islands
+are too small for a finger, and the region's map shows that sea anyway). Sea in no
+box, the middle of the Atlantic or the far south, takes no tap, as before.
+
+**Where two overlap.** The boxes overlap in five places: Central America, the Middle
+East (three deep), south-east Asia. A tap there is in the region whose name is drawn
+nearest it (chosen by the user); a name with no room to be drawn counts from its
+region's own spot.
+
+**What still comes first.** A tap on a pin, within a finger's reach, or on any label
+is that pin's or that region's, as it was: only a tap on neither is looked up by
+where it is. A place's dot takes no tap of its own, so a tap on one goes into its
+region.
+
+**How.** A map can now be read backwards: `position` of a `MapView`
+(`core/atlas_projection.py`) gives the longitude and latitude at a spot, by Newton's
+method on the Equal Earth polynomial for the world. `region_at` of
+`core/atlas_map.py` finds the region from it, and the map widget asks it when
+`mark_at` finds no mark. The cursor's `choose` does the rest, as for a tap on the name.
+
+**Tests.** The way back is checked against the way there, on both kinds of map and
+at the world's edges. The GUI suite taps only what the app names, so the map names a
+spot within each region (`within` of `core/atlas_map.py`): a dot of the region's own
+that no name is drawn over and no pin is near. The GUI test taps it for every region,
+on one page and on the spread, and goes out by the bar's Back each time.
+
 Not built yet: timing budgets for the map's lines, the how-to and the walkthrough
 (stage 10).
 

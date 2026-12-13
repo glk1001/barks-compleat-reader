@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import math
 from array import array
 from itertools import batched, pairwise
 from typing import TYPE_CHECKING
@@ -28,8 +29,10 @@ from barks_reader.core.atlas_map import (
     mark_at,
     marks_on,
     place_labels,
+    region_at,
     sea_mesh,
     sea_tile,
+    within,
 )
 from barks_reader.core.atlas_outlines import TriangleRun, load_outlines
 from barks_reader.core.atlas_projection import MapView
@@ -41,6 +44,7 @@ from hypothesis import strategies as st
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+    from barks_reader.core.atlas import Region
     from barks_reader.core.atlas_map import Rect
     from barks_reader.core.atlas_outlines import AtlasOutlines
 
@@ -57,6 +61,9 @@ class _FlatView(MapView):
 
     def spot(self, longitude: float, latitude: float) -> tuple[float, float]:
         return (longitude, latitude)
+
+    def position(self, across: float, up: float) -> tuple[float, float] | None:
+        return (across, up)
 
     def spots(self, positions: Sequence[int]) -> list[float]:
         return [value / 100 for value in positions]
@@ -610,6 +617,104 @@ def _places_about(mark: Mark) -> list[Rect]:
         (mark.x + corner, mark.y - corner - height, width, height),
         (mark.x - corner - width, mark.y - corner - height, width, height),
     ]
+
+
+class TestWhichRegionATapIsIn:
+    """On the map of the world, a tap that is on no mark: anywhere within a region."""
+
+    VIEW = map_view(ATLAS_MAPS[0], 1000, 500)
+    MARKS = marks_on(ATLAS_MAPS[0], build_pins(), VIEW)
+    NO_NAMES: tuple[None, ...] = (None,) * len(MARKS)
+    # Europe's, Africa's and Asia's maps all show eastern Turkey.
+    IN_THREE = (40.0, 36.0)
+
+    def _region(self, place: tuple[float, float], boxes: Sequence[Rect | None]) -> Region | None:
+        at = region_at(self.VIEW, self.MARKS, boxes, self.VIEW.spot(*place))
+        return None if at is None else self.MARKS[at].region
+
+    def _name_at(self, region: Region, spot: tuple[float, float]) -> list[Rect | None]:
+        """Return every name left off but one region's, its middle at a spot."""
+        boxes: list[Rect | None] = list(self.NO_NAMES)
+        at = next(at for at, mark in enumerate(self.MARKS) if mark.region is region)
+        boxes[at] = (spot[0] - 20, spot[1] - 5, 40, 10)
+        return boxes
+
+    @pytest.mark.parametrize(
+        ("place", "region"),
+        [
+            ((-55.0, -10.0), REGIONS[1]),  # Brazil
+            ((-100.0, 45.0), REGIONS[0]),  # the Dakotas
+            ((10.0, 50.0), REGIONS[2]),  # Germany
+            ((20.0, -20.0), REGIONS[3]),  # Botswana
+            ((90.0, 50.0), REGIONS[4]),  # Siberia
+            ((135.0, -25.0), REGIONS[5]),  # Australia
+        ],
+    )
+    def test_a_tap_on_a_regions_land_is_in_the_region(
+        self, place: tuple[float, float], region: Region
+    ) -> None:
+        assert self._region(place, self.NO_NAMES) is region
+
+    @pytest.mark.parametrize(
+        ("place", "region"),
+        [
+            ((-155.0, 30.0), REGIONS[0]),  # the Pacific north of Hawaii
+            ((-150.0, -20.0), REGIONS[5]),  # the South Seas, across the antimeridian
+            ((179.0, 0.0), REGIONS[5]),
+            ((-179.0, 0.0), REGIONS[5]),
+        ],
+    )
+    def test_a_tap_on_the_sea_a_regions_map_shows_is_in_the_region(
+        self, place: tuple[float, float], region: Region
+    ) -> None:
+        assert self._region(place, self.NO_NAMES) is region
+
+    @pytest.mark.parametrize("place", [(-35.0, 30.0), (0.0, -60.0), (80.0, -40.0), (0.0, 85.0)])
+    def test_a_tap_in_no_region_is_in_none(self, place: tuple[float, float]) -> None:
+        assert self._region(place, self.NO_NAMES) is None
+
+    def test_a_tap_off_the_map_is_in_none(self) -> None:
+        for spot in ((2.0, 2.0), (-5.0, 250.0), (500.0, 600.0)):
+            assert region_at(self.VIEW, self.MARKS, self.NO_NAMES, spot) is None
+
+    def test_where_regions_overlap_it_is_in_the_one_whose_name_is_nearest(self) -> None:
+        spot = self.VIEW.spot(*self.IN_THREE)
+        for region in (REGIONS[2], REGIONS[3], REGIONS[4]):
+            assert region.box.holds(*self.IN_THREE)
+            # That region's name alone is drawn, and right at the tap: the others are
+            # as far off as their regions' own spots.
+            assert self._region(self.IN_THREE, self._name_at(region, spot)) is region
+
+    def test_a_name_with_no_room_to_be_drawn_is_as_near_as_its_regions_own_spot(self) -> None:
+        spot = self.VIEW.spot(*self.IN_THREE)
+        holders = [mark for mark in self.MARKS if mark.region in REGIONS[2:5]]
+        nearest = min(holders, key=lambda mark: math.hypot(mark.x - spot[0], mark.y - spot[1]))
+        assert self._region(self.IN_THREE, self.NO_NAMES) is nearest.region
+
+    def test_a_name_nearer_but_of_a_region_the_tap_is_not_in_does_not_count(self) -> None:
+        brazil = (-55.0, -10.0)
+        boxes = self._name_at(REGIONS[3], self.VIEW.spot(*brazil))
+        assert self._region(brazil, boxes) is REGIONS[1]
+
+    def test_a_regions_own_map_has_no_region_to_tap(self) -> None:
+        europe = ATLAS_MAPS[3]
+        view = map_view(europe, 600, 600)
+        marks = marks_on(europe, build_pins(), view)
+        assert region_at(view, marks, (None,) * len(marks), (300.0, 300.0)) is None
+
+    def test_a_spot_within_a_region_is_named_for_the_region(self) -> None:
+        assert within(REGIONS[1]) == "within South America"
+        assert len({within(region) for region in REGIONS}) == len(REGIONS)
+
+    def test_a_map_with_no_marks_has_none_either(self) -> None:
+        assert region_at(self.VIEW, (), (), (500.0, 250.0)) is None
+
+    def test_the_tap_is_worked_back_to_its_position_by_the_map_it_is_on(self) -> None:
+        """Whatever the map's projection: here a degree is a pixel."""
+        flat = _FlatView(360, 180)
+        marks = (Mark(MarkKind.REGION, 0, 0, region=REGIONS[2]),)
+        assert region_at(flat, marks, (None,), (10.0, 50.0)) == 0
+        assert region_at(flat, marks, (None,), (10.0, 20.0)) is None
 
 
 class TestWhichMarkATapIsOn:

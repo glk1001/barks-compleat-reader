@@ -10,6 +10,7 @@ from barks_reader.core.atlas_projection import MapBox, MapView, region_view, wor
 
 NORTH_AMERICA = MapBox(-170, 5, -50, 75)
 SOUTH_SEAS = MapBox(108, -50, 262, 25, seam=-30)
+HALF_TURN = 180
 # Width over height of the Equal Earth map of the whole globe.
 EQUAL_EARTH_SHAPE = 2.05458
 
@@ -165,6 +166,67 @@ class TestARegion:
 
         assert view.spot(-29.99, 0)[0] < 0
         assert view.spot(-30.01, 0)[0] - view.spot(-29.99, 0)[0] == pytest.approx(359.98 * degree)
+
+
+class TestTheWayBackFromASpot:
+    """A tap is at a spot: `position` says what on the globe falls there."""
+
+    VIEWS = (
+        world_view(1000, 1000),
+        world_view(640, 200),
+        region_view(NORTH_AMERICA, 800, 600),
+        region_view(SOUTH_SEAS, 800, 600),
+    )
+
+    @pytest.mark.parametrize("view", VIEWS[:2])
+    @pytest.mark.parametrize("place", SOME_POSITIONS)
+    def test_on_the_world_a_positions_spot_leads_back_to_the_position(
+        self, view: MapView, place: tuple[float, float]
+    ) -> None:
+        assert view.position(*view.spot(*place)) == pytest.approx(place, abs=1e-6)
+
+    @pytest.mark.parametrize("place", [(-124.1, 40.8), (-170.0, 5.0), (-50.0, 75.0)])
+    def test_in_a_region_it_does_too(self, place: tuple[float, float]) -> None:
+        view = self.VIEWS[2]
+        assert view.position(*view.spot(*place)) == pytest.approx(place)
+
+    @pytest.mark.parametrize("place", [(151.2, -33.9), (179.5, 0.0), (-179.5, 0.0), (-98.0, 24.9)])
+    def test_across_the_antimeridian_the_far_side_comes_back_as_a_western_longitude(
+        self, place: tuple[float, float]
+    ) -> None:
+        view = self.VIEWS[3]
+        found = view.position(*view.spot(*place))
+        assert found == pytest.approx(place)
+        assert found is not None
+        assert abs(found[0]) <= HALF_TURN
+
+    def test_the_poles_and_the_sides_of_the_world_are_still_on_it(self) -> None:
+        view = self.VIEWS[0]
+        top = view.position(view.width / 2, view.height)
+        assert top == pytest.approx((0.0, 90.0), abs=1e-4)
+        assert view.position(view.width / 2, 0) == pytest.approx((0.0, -90.0), abs=1e-4)
+        assert view.position(0, view.height / 2) == pytest.approx((-180.0, 0.0), abs=1e-6)
+        assert view.position(view.width, view.height / 2) == pytest.approx((180.0, 0.0), abs=1e-6)
+
+    @pytest.mark.parametrize(
+        ("across", "up"),
+        [
+            (0.5, 1.01),  # above the north pole's line
+            (0.5, -0.01),  # below the south pole's
+            (-0.01, 0.5),  # west of the western side
+            (1.01, 0.5),  # east of the eastern
+            (0.02, 0.98),  # in the corner the curved side leaves
+            (0.98, 0.02),
+        ],
+    )
+    def test_a_spot_off_the_world_is_nowhere(self, across: float, up: float) -> None:
+        view = self.VIEWS[0]
+        assert view.position(across * view.width, up * view.height) is None
+
+    @pytest.mark.parametrize(("across", "up"), [(-1, 10), (10, -1), (801, 10), (10, 601)])
+    def test_a_spot_off_a_regions_map_is_nowhere(self, across: float, up: float) -> None:
+        for view in self.VIEWS[2:]:
+            assert view.position(across * view.width / 800, up * view.height / 600) is None
 
 
 class TestManyPositionsAtOnce:

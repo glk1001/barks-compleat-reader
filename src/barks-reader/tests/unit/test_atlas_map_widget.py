@@ -10,13 +10,14 @@ from __future__ import annotations
 
 import math
 from contextlib import ExitStack
+from dataclasses import replace
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock, call, patch
 
 import pytest
 from barks_reader.core.atlas import REGIONS, Pin, build_pins, pins_in
-from barks_reader.core.atlas_map import ATLAS_MAPS, AtlasMap, Mark, MarkKind, map_view
+from barks_reader.core.atlas_map import ATLAS_MAPS, AtlasMap, Mark, MarkKind, map_view, within
 from barks_reader.core.atlas_outlines import load_outlines
 from barks_reader.core.atlas_read import NOTHING_READ
 from barks_reader.core.read_state import ReadStates
@@ -818,7 +819,32 @@ class TestTaps:
         assert widget.on_touch_down(_touch(*self._label(widget, "Asia"))) is True
         widget.on_mark_pressed.assert_called_once_with(REGIONS[4])
 
-    def test_a_tap_on_a_dot_or_on_open_sea_is_taken_by_nothing(
+    def _in_the_window(
+        self, widget: AtlasMapWidget, longitude: float, latitude: float
+    ) -> tuple[float, float]:
+        """Return where a position on the map now shown is in the window."""
+        laid = widget._laid
+        assert laid is not None
+        x, y = laid.view.spot(longitude, latitude)
+        return (widget.x + laid.left + x, widget.y + laid.bottom + y)
+
+    def test_a_tap_anywhere_within_a_region_of_the_world_is_handed_on_with_the_region(
+        self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        widget.pos = (40, 300)
+        _show(widget, WORLD, outlines, pins)
+        widget.on_mark_pressed = MagicMock()
+        brazil, siberia, north_of_hawaii = (-55.0, -10.0), (90.0, 55.0), (-155.0, 32.0)
+        for place, region in (
+            (brazil, REGIONS[1]),
+            (siberia, REGIONS[4]),
+            (north_of_hawaii, REGIONS[0]),
+        ):
+            assert widget.on_touch_down(_touch(*self._in_the_window(widget, *place))) is True
+            widget.on_mark_pressed.assert_called_with(region)
+        assert widget.on_mark_pressed.call_count == 1 + 1 + 1
+
+    def test_a_tap_on_a_dot_is_one_within_its_region(
         self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
     ) -> None:
         _show(widget, WORLD, outlines, pins)
@@ -826,13 +852,46 @@ class TestTaps:
         laid = widget._laid
         assert laid is not None
         dot = next(mark for mark in laid.marks if mark.kind is MarkKind.DOT)
-        far_from_any_pin = (widget.x + laid.left + dot.x, widget.y + laid.bottom + dot.y)
-        assert widget.on_touch_down(_touch(*far_from_any_pin)) is False
+        assert dot.pin is not None
+        on_the_dot = (widget.x + laid.left + dot.x, widget.y + laid.bottom + dot.y)
+        assert widget.on_touch_down(_touch(*on_the_dot)) is True
+        (region,) = widget.on_mark_pressed.call_args.args
+        assert region in REGIONS
+        assert region.holds(dot.pin)
+
+    def test_a_pin_or_a_name_within_a_region_still_takes_its_own_tap(
+        self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        """Africa's name is drawn within Africa; a pin of the world may stand in a region."""
+        _show(widget, WORLD, outlines, pins)
+        widget.on_mark_pressed = MagicMock()
+        assert widget.on_touch_down(_touch(*self._label(widget, "Africa"))) is True
+        widget.on_mark_pressed.assert_called_once_with(REGIONS[3])
+        assert widget.on_touch_down(_touch(*self._spot(widget, "Atlantis"))) is True
+        widget.on_mark_pressed.assert_called_with(_pin_named(pins, "Atlantis"))
+
+    def test_a_tap_on_sea_in_no_region_or_off_the_map_is_taken_by_nothing(
+        self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        _show(widget, WORLD, outlines, pins)
+        widget.on_mark_pressed = MagicMock()
+        laid = widget._laid
+        assert laid is not None
+        south_atlantic = self._in_the_window(widget, -15.0, -50.0)
+        assert widget.on_touch_down(_touch(*south_atlantic)) is False
+        # The corner of the map's box, outside the globe's curved side.
         assert (
             widget.on_touch_down(_touch(widget.x + laid.left + 2, widget.y + laid.bottom + 2))
             is False
         )
         widget.on_mark_pressed.assert_not_called()
+
+    def test_in_a_regions_own_map_a_tap_on_open_sea_is_taken_by_nothing(
+        self, widget: AtlasMapWidget, tapped: MagicMock
+    ) -> None:
+        north_sea = self._in_the_window(widget, 3.0, 56.0)
+        assert widget.on_touch_down(_touch(*north_sea)) is False
+        tapped.assert_not_called()
 
     def test_a_turn_of_the_mouse_wheel_over_a_pin_is_no_tap(
         self, widget: AtlasMapWidget, tapped: MagicMock
@@ -881,17 +940,14 @@ class TestTapTargets:
         )
         assert width == height == pytest.approx(2 * laid.room.pin_radius)
 
-    def test_the_world_names_its_regions_by_their_labels_and_its_four_pins_and_no_dot(
+    def test_the_world_names_its_regions_by_their_labels_and_within_and_its_four_pins(
         self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
     ) -> None:
         _show(widget, WORLD, outlines, pins)
         regions = widget.tap_target_regions()
         assert set(regions) == {region.name for region in REGIONS} | {
-            "Antarctica",
-            "Arctic Ocean",
-            "Atlantis",
-            "Indian Ocean",
-        }
+            within(region) for region in REGIONS
+        } | {"Antarctica", "Arctic Ocean", "Atlantis", "Indian Ocean"}
         laid = widget._laid
         assert laid is not None
         at = next(at for at, mark in enumerate(laid.marks) if mark.label == "Asia")
@@ -912,7 +968,55 @@ class TestTapTargets:
                 widget.on_mark_pressed.reset_mock()
                 assert widget.on_touch_down(_touch(x + width / 2, y + height / 2)) is True
                 (thing,), _ = widget.on_mark_pressed.call_args
-                assert getattr(thing, "label", None) == name or getattr(thing, "name", "") == name
+                names = (thing.label,) if isinstance(thing, Pin) else (thing.name, within(thing))
+                assert name in names
+
+    def test_a_spot_within_a_region_is_on_a_dot_of_its_own_clear_of_every_name_and_pin(
+        self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        widget.pos = (40, 300)
+        _show(widget, WORLD, outlines, pins)
+        regions = widget.tap_target_regions()
+        laid = widget._laid
+        assert laid is not None
+        dots = [mark for mark in laid.marks if mark.kind is MarkKind.DOT]
+        for region in REGIONS:
+            x, y, width, height = regions[within(region)]
+            assert width == height == pytest.approx(2 * laid.room.dot_radius)
+            middle = (x + width / 2 - 40 - laid.left, y + height / 2 - 300 - laid.bottom)
+            (dot,) = [mark for mark in dots if (mark.x, mark.y) == pytest.approx(middle)]
+            assert dot.pin is not None
+            assert region.holds(dot.pin)
+            # Not where the region's name is drawn: that is the other way in.
+            name_x, name_y, name_width, name_height = regions[region.name]
+            assert not (
+                name_x <= x + width / 2 <= name_x + name_width
+                and name_y <= y + height / 2 <= name_y + name_height
+            )
+
+    def test_a_region_whose_name_had_no_room_is_tapped_within_it_only(
+        self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        _show(widget, WORLD, outlines, pins)
+        laid = widget._laid
+        assert laid is not None
+        widget._laid = replace(laid, boxes=[None] * len(laid.boxes))
+        regions = widget.tap_target_regions()
+        assert not {region.name for region in REGIONS} & set(regions)
+        assert {within(region) for region in REGIONS} <= set(regions)
+
+    def test_a_dot_a_name_is_drawn_over_or_a_pin_is_near_is_no_spot_within(
+        self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        """With every dot counted as under a name, no region has a spot within it."""
+        _show(widget, WORLD, outlines, pins)
+        with patch.object(widget_module, "mark_at", return_value=0):
+            regions = widget.tap_target_regions()
+        assert not any(name.startswith("within ") for name in regions)
+        # And with every dot counted as in no region, the same.
+        with patch.object(widget_module, "region_at", return_value=None):
+            regions = widget.tap_target_regions()
+        assert not any(name.startswith("within ") for name in regions)
 
 
 class TestTheSeaTile:

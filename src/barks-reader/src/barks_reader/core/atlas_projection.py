@@ -6,8 +6,9 @@ area. A region is a plain grid of longitude and latitude, narrowed to suit the
 region's middle latitude so that the land there keeps its shape.
 
 A `MapView` is one such map at a size in pixels: it turns a position into a spot
-measured from the map's bottom left corner. The positions it is given in bulk are the
-outlines' own (`core/atlas_outlines.py`): whole hundredths of a degree.
+measured from the map's bottom left corner, and a spot, as a tap's, back into the
+position that falls there. The positions it is given in bulk are the outlines' own
+(`core/atlas_outlines.py`): whole hundredths of a degree.
 
 A region may run across the antimeridian, as the South Seas do from New Guinea to the
 Americas: its box then has an eastern edge beyond 180 degrees, and names a seam, a
@@ -42,6 +43,10 @@ _FULL_TURN = 360.0
 _POLE = 90.0
 _EDGE_STEP = 5
 _UNIT = 1 / UNITS_PER_DEGREE
+# Working a spot on the map of the world back to its latitude goes by steps, each
+# nearer: it is there, to a millionth of a degree, in four or five. A tap is rare
+# enough that every one takes them all.
+_STEPS_BACK = 8
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,6 +120,20 @@ class MapView(ABC):
         """
 
     @abstractmethod
+    def position(self, across: float, up: float) -> tuple[float, float] | None:
+        """Return the position that falls at a spot on the map: the other way from `spot`.
+
+        Args:
+            across: The spot, from the map's left edge in pixels.
+            up: The same, from its bottom edge.
+
+        Returns:
+            Degrees east, from 180 west to 180 east, and degrees north; None for a
+            spot that is off the map.
+
+        """
+
+    @abstractmethod
     def spots(self, positions: Sequence[int]) -> list[float]:
         """Return where each of the outlines' positions falls.
 
@@ -171,6 +190,29 @@ def _equal_earth(longitude: float, latitude: float) -> tuple[float, float]:
     return x, y
 
 
+def _from_equal_earth(x: float, y: float) -> tuple[float, float] | None:
+    """Return the position at a spot on the Equal Earth map of a globe of radius one.
+
+    None for a spot above or below the poles, or beyond the map's curved sides.
+    """
+    if abs(y) > _WORLD_HEIGHT / 2:
+        return None
+    # Newton's method on the polynomial that gives the height from theta.
+    theta = y
+    for _ in range(_STEPS_BACK):
+        theta2 = theta * theta
+        theta6 = theta2 * theta2 * theta2
+        slope = _A1 + 3 * _A2 * theta2 + theta6 * (7 * _A3 + 9 * _A4 * theta2)
+        theta -= (theta * (_A1 + _A2 * theta2 + theta6 * (_A3 + _A4 * theta2)) - y) / slope
+    theta2 = theta * theta
+    slope = _A1 + 3 * _A2 * theta2 + theta2**3 * (7 * _A3 + 9 * _A4 * theta2)
+    longitude = math.degrees(_M * x * slope / math.cos(theta))
+    if abs(longitude) > _HALF_TURN:
+        return None
+    # A spot on a pole's own line is a hair past one for the rounding.
+    return longitude, math.degrees(math.asin(max(-1.0, min(1.0, math.sin(theta) / _M))))
+
+
 _WORLD_WIDTH = 2 * _equal_earth(_HALF_TURN, 0)[0]
 _WORLD_HEIGHT = 2 * _equal_earth(0, _POLE)[1]
 
@@ -184,6 +226,11 @@ class _WorldView(MapView):
     def spot(self, longitude: float, latitude: float) -> tuple[float, float]:
         x, y = _equal_earth(longitude, latitude)
         return self.width / 2 + x * self._scale, self.height / 2 + y * self._scale
+
+    def position(self, across: float, up: float) -> tuple[float, float] | None:
+        return _from_equal_earth(
+            (across - self.width / 2) / self._scale, (up - self.height / 2) / self._scale
+        )
 
     def spots(self, positions: Sequence[int]) -> list[float]:
         # One loop with the projection written out: a call for each of the world's
@@ -231,6 +278,14 @@ class _RegionView(MapView):
         if self._seam is not None and longitude < self._seam:
             longitude += _FULL_TURN
         return (longitude - self._west) * self._across, (latitude - self._south) * self._up
+
+    def position(self, across: float, up: float) -> tuple[float, float] | None:
+        if not (0 <= across <= self.width and 0 <= up <= self.height):
+            return None
+        longitude = self._west + across / self._across
+        if longitude > _HALF_TURN:
+            longitude -= _FULL_TURN
+        return longitude, self._south + up / self._up
 
     def spots(self, positions: Sequence[int]) -> list[float]:
         across, up = self._across * _UNIT, self._up * _UNIT
