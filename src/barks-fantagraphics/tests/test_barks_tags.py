@@ -24,6 +24,7 @@ from barks_fantagraphics.barks_tags import (
     get_all_tags_in_tag_category,
     get_place_ancestors,
     get_sorted_tagged_titles,
+    get_story_places,
 )
 from barks_fantagraphics.comic_issues import Issues
 
@@ -719,6 +720,119 @@ class TestPlaceValidation:
         with patch.dict(barks_tags.BARKS_PLACE_CAPTIONS, captions):
             with pytest.raises(AssertionError, match="Caption for 'Himalayas' is blank or padded"):
                 barks_tags.validate_tag_data()
+
+
+class TestStoryPlaces:
+    def test_a_story_has_the_place_it_is_tagged_with_and_none_that_contain_it(self) -> None:
+        assert get_story_places()[Titles.MYSTERY_OF_THE_SWAMP] == [Tags.EVERGLADES]
+
+    def test_a_story_has_each_place_that_does_not_contain_another(self) -> None:
+        # Plain Awful is within the Andes; neither is within Peru.
+        assert set(get_story_places()[Titles.LOST_IN_THE_ANDES]) == {Tags.PLAIN_AWFUL, Tags.PERU}
+
+    def test_only_stories_with_a_place_are_listed(self) -> None:
+        assert Titles.FIREBUG_THE not in get_story_places()
+
+    def test_a_place_that_only_contains_the_places_of_its_stories_is_not_their_own(self) -> None:
+        own = {tag for tags in get_story_places().values() for tag in tags}
+        assert Tags.USA not in own
+        assert Tags.CAMBODIA not in own
+
+
+class TestPlacePositions:
+    def test_a_spot_for_a_tag_that_is_not_a_place_fails(self) -> None:
+        with patch.dict(barks_tags.BARKS_PLACE_POSITIONS, {Tags.FIRE: (0.0, 0.0)}):
+            with pytest.raises(AssertionError, match="'fire' has a spot on the atlas: not a place"):
+                barks_tags.validate_tag_data()
+
+    @pytest.mark.parametrize("position", [(90.5, 0.0), (-91.0, 0.0), (0.0, 180.5), (0.0, -200.0)])
+    def test_a_spot_that_is_not_on_the_globe_fails(self, position: tuple[float, float]) -> None:
+        with patch.dict(barks_tags.BARKS_PLACE_POSITIONS, {Tags.SAHARA: position}):
+            with pytest.raises(AssertionError, match="spot of 'Sahara' is not on the globe"):
+                barks_tags.validate_tag_data()
+
+    def test_latitude_comes_first(self) -> None:
+        # The Klondike is far enough west that its longitude is no latitude.
+        latitude, longitude = barks_tags.BARKS_PLACE_POSITIONS[Tags.KLONDIKE]
+        assert 60 < latitude < 70  # noqa: PLR2004
+        assert -145 < longitude < -135  # noqa: PLR2004
+
+    def test_a_place_left_off_the_atlas_that_is_not_a_place_fails(self) -> None:
+        off = barks_tags.BARKS_PLACES_OFF_THE_ATLAS | {Tags.FIRE}
+        with patch.object(barks_tags, "BARKS_PLACES_OFF_THE_ATLAS", off):
+            with pytest.raises(AssertionError, match="'fire' is left off the atlas: not a place"):
+                barks_tags.validate_tag_data()
+
+    def test_a_place_both_on_the_atlas_and_left_off_it_fails(self) -> None:
+        off = barks_tags.BARKS_PLACES_OFF_THE_ATLAS | {Tags.SAHARA}
+        with patch.object(barks_tags, "BARKS_PLACES_OFF_THE_ATLAS", off):
+            with pytest.raises(AssertionError, match="'Sahara' is both on the atlas and off it"):
+                barks_tags.validate_tag_data()
+
+    def test_the_own_place_of_a_story_with_no_spot_fails(self) -> None:
+        positions = dict(barks_tags.BARKS_PLACE_POSITIONS)
+        del positions[Tags.TIMBUKTU]
+        with patch.dict(barks_tags.BARKS_PLACE_POSITIONS, positions, clear=True):
+            with pytest.raises(AssertionError, match="'Timbuktu' has no spot on the atlas, and '"):
+                barks_tags.validate_tag_data()
+
+    def test_a_place_needs_no_spot_when_each_of_its_stories_has_its_own(self) -> None:
+        own = [title for title, tags in get_story_places().items() if Tags.SOUTH_SEAS in tags]
+        assert own
+        assert all(
+            (Tags.SOUTH_SEAS, title) in barks_tags.BARKS_PLACE_STORY_POSITIONS for title in own
+        )
+        positions = dict(barks_tags.BARKS_PLACE_POSITIONS)
+        del positions[Tags.SOUTH_SEAS]
+        with patch.dict(barks_tags.BARKS_PLACE_POSITIONS, positions, clear=True):
+            barks_tags.validate_tag_data()
+
+    def test_a_place_that_no_story_has_as_its_own_needs_no_spot(self) -> None:
+        assert Tags.USA not in barks_tags.BARKS_PLACE_POSITIONS
+
+    def test_a_place_left_off_the_atlas_needs_no_spot(self) -> None:
+        assert Tags.MOON in barks_tags.BARKS_PLACES_OFF_THE_ATLAS
+        assert Tags.MOON not in barks_tags.BARKS_PLACE_POSITIONS
+
+
+class TestPlaceStoryPositions:
+    def test_a_spot_in_a_place_that_only_contains_the_own_place_fails(self) -> None:
+        spot = {(Tags.USA, Titles.MYSTERY_OF_THE_SWAMP): (26.0, -81.0)}
+        with patch.dict(barks_tags.BARKS_PLACE_STORY_POSITIONS, spot):
+            with pytest.raises(AssertionError, match="in 'USA' is not in a place of its own"):
+                barks_tags.validate_tag_data()
+
+    def test_a_spot_for_a_story_the_place_does_not_list_fails(self) -> None:
+        spot = {(Tags.SAHARA, Titles.FIREBUG_THE): (22.0, 8.0)}
+        with patch.dict(barks_tags.BARKS_PLACE_STORY_POSITIONS, spot):
+            with pytest.raises(AssertionError, match="'FIREBUG_THE' in 'Sahara' is not in a place"):
+                barks_tags.validate_tag_data()
+
+    def test_a_spot_in_a_place_left_off_the_atlas_fails(self) -> None:
+        spot = {(Tags.MOON, Titles.FORBIDIUM_MONEY_BIN_THE): (0.0, 0.0)}
+        with patch.dict(barks_tags.BARKS_PLACE_STORY_POSITIONS, spot):
+            with pytest.raises(AssertionError, match="is in a place left off the atlas"):
+                barks_tags.validate_tag_data()
+
+    def test_a_spot_with_no_caption_to_label_it_fails(self) -> None:
+        spot = {(Tags.EVERGLADES, Titles.MYSTERY_OF_THE_SWAMP): (25.7, -80.9)}
+        captions = dict(barks_tags.BARKS_PLACE_CAPTIONS)
+        del captions[(Tags.EVERGLADES, Titles.MYSTERY_OF_THE_SWAMP)]
+        with patch.dict(barks_tags.BARKS_PLACE_STORY_POSITIONS, spot):
+            with patch.dict(barks_tags.BARKS_PLACE_CAPTIONS, captions, clear=True):
+                with pytest.raises(AssertionError, match="has no caption to label it"):
+                    barks_tags.validate_tag_data()
+
+    def test_a_spot_that_is_not_on_the_globe_fails(self) -> None:
+        spot = {(Tags.SOUTH_SEAS, Titles.MYSTERIOUS_STONE_RAY_THE): (-130.0, -20.0)}
+        with patch.dict(barks_tags.BARKS_PLACE_STORY_POSITIONS, spot):
+            with pytest.raises(AssertionError, match="in 'South Seas' is not on the globe"):
+                barks_tags.validate_tag_data()
+
+    def test_an_invented_island_is_labelled_with_its_invented_name(self) -> None:
+        spot = (Tags.SOUTH_SEAS, Titles.WISHING_STONE_ISLAND)
+        assert spot in barks_tags.BARKS_PLACE_STORY_POSITIONS
+        assert barks_tags.BARKS_PLACE_CAPTIONS[spot] == "Tuku Tiva"
 
 
 def test_a_place_is_found_by_its_other_names() -> None:

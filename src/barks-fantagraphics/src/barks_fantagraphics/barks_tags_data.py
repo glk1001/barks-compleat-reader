@@ -675,7 +675,12 @@ BARKS_TAGGED_TITLES: dict[Tags, list[Titles]] = {
         Titles.SWAMP_OF_NO_RETURN_THE,
         Titles.HOUSE_OF_HAUNTS,
     ],
-    Tags.ANDES: [Titles.VOLCANO_VALLEY, Titles.LOST_IN_THE_ANDES, Titles.PRIZE_OF_PIZARRO_THE],
+    Tags.ANDES: [
+        Titles.VOLCANO_VALLEY,
+        Titles.LOST_IN_THE_ANDES,
+        Titles.PRIZE_OF_PIZARRO_THE,
+        Titles.TWO_WAY_LUCK,
+    ],
     Tags.ANTARCTICA: [Titles.COLD_BARGAIN_A],
     Tags.APPLECHEEKS_TEENGIGGLE: [Titles.PERSISTENT_POSTMAN_THE],
     Tags.ARABIAN_PENINSULA: [
@@ -872,11 +877,7 @@ BARKS_TAGGED_TITLES: dict[Tags, list[Titles]] = {
     Tags.HAWAII: [Titles.MENEHUNE_MYSTERY_THE],
     Tags.IDAHO: [Titles.PAUL_BUNYAN_MACHINE_THE],
     Tags.KLONDIKE: [Titles.BACK_TO_THE_KLONDIKE],
-    Tags.LATIN_AMERICA: [
-        Titles.PIXILATED_PARROT_THE,
-        Titles.WISHING_WELL_THE,
-        Titles.TWO_WAY_LUCK,
-    ],
+    Tags.LATIN_AMERICA: [Titles.PIXILATED_PARROT_THE, Titles.WISHING_WELL_THE],
     Tags.CHEMICAL_FORMULA: [
         Titles.MAD_CHEMIST_THE,
         Titles.PIED_PIPER_OF_DUCKBURG_THE,
@@ -2347,13 +2348,13 @@ BARKS_PLACE_CAPTIONS: dict[tuple[Tags, Titles], str] = {
     (Tags.AMERICAN_SOUTHWEST, Titles.SEVEN_CITIES_OF_CIBOLA_THE): "Cibola",
     (Tags.AMERICAN_WEST, Titles.SHERIFF_OF_BULLET_VALLEY): "Bullet Valley",
     (Tags.ANDES, Titles.VOLCANO_VALLEY): "Volcanovia",
+    (Tags.ANDES, Titles.TWO_WAY_LUCK): "Emeraldville",
     (Tags.BRITISH_COLUMBIA, Titles.LAND_OF_THE_TOTEM_POLES): "Kickmiquick River",
     (Tags.CANADA, Titles.LAND_OF_THE_PYGMY_INDIANS): "the land of the Peeweegahs",
     (Tags.DISNEYLAND, Titles.MASTERING_THE_MATTERHORN): "the Matterhorn",
     (Tags.EVERGLADES, Titles.MYSTERY_OF_THE_SWAMP): "Gneezle Gnob",
     (Tags.HIMALAYAS, Titles.TRALLA_LA): "Tralla La",
     (Tags.LATIN_AMERICA, Titles.PIXILATED_PARROT_THE): "Tropicania",
-    (Tags.LATIN_AMERICA, Titles.TWO_WAY_LUCK): "Emeraldville",
     (Tags.MISSISSIPPI, Titles.GREAT_STEAMBOAT_RACE_THE): "Cornpone Gables",
     (Tags.MOUNT_RUSHMORE, Titles.LOSING_FACE): "Mount Mushmore",
     (Tags.NORTH_PACIFIC, Titles.STRANGE_SHIPWRECKS_THE): "Gloomgurgle Straits",
@@ -2364,10 +2365,129 @@ BARKS_PLACE_CAPTIONS: dict[tuple[Tags, Titles], str] = {
     (Tags.SOUTH_SEAS, Titles.RACE_TO_THE_SOUTH_SEAS): "Coca Bola Island",
     (Tags.SOUTH_SEAS, Titles.MYSTERIOUS_STONE_RAY_THE): "an uncharted island",
     (Tags.SOUTH_SEAS, Titles.BLACK_PEARLS_OF_TABU_YAMA_THE): "Tabu Yama",
-    (Tags.SOUTH_SEAS, Titles.WISHING_STONE_ISLAND): "Wishing Stone Island",
+    (Tags.SOUTH_SEAS, Titles.WISHING_STONE_ISLAND): "Tuku Tiva",
+    (Tags.SOUTH_SEAS, Titles.FLOATING_ISLAND_THE): "a floating island",
+    (Tags.SOUTH_SEAS, Titles.STATUS_SEEKER_THE): "Rippan Taro",
     (Tags.SOUTH_SEAS, Titles.ISLE_OF_GOLDEN_GEESE): "Featherbrain Island",
     (Tags.TOMALI, Titles.ALL_AT_SEA): "Bantu",
 }
+
+# Where each place sits on the atlas, as (latitude, longitude) in degrees: north and east
+# are positive, south and west negative. A country or a wide place is at its middle; an
+# invented place is a guess within the place it is in. Reviewed in
+# docs/plans/atlas-positions.md.
+BARKS_PLACE_POSITIONS: dict[Tags, tuple[float, float]] = {
+    # Africa
+    Tags.ALGERIA: (31.0, 2.5),
+    Tags.CENTRAL_AFRICA: (5.0, 21.0),
+    Tags.CONGO: (-2.5, 22.0),
+    Tags.EGYPT: (29.9, 31.2),
+    Tags.LIBYA: (27.5, 17.0),
+    Tags.TIMBUKTU: (16.8, -3.0),
+    Tags.MOROCCO: (32.0, -6.5),
+    Tags.SAHARA: (22.0, 8.0),
+    Tags.SOUTH_AFRICA: (-30.5, 24.0),
+    Tags.SUDAN: (15.5, 31.0),
+    Tags.TANGANYIKA: (-6.2, 35.0),
+    Tags.TOMALI: (3.5, 46.5),
+    # Asia
+    Tags.ARABIAN_PENINSULA: (23.5, 46.0),
+    Tags.CHINA: (35.0, 105.0),
+    Tags.COLCHIS: (42.2, 42.2),
+    Tags.HIMALAYAS: (28.0, 86.9),
+    Tags.INDIA: (22.0, 78.5),
+    Tags.INDO_CHINA: (16.5, 106.5),
+    Tags.TANGKOR_WAT: (13.4, 103.9),
+    Tags.IRAQ: (35.5, 43.0),
+    Tags.BAGDAD: (33.3, 44.4),
+    Tags.MONGOLIA: (47.0, 104.0),
+    Tags.PAKISTAN: (30.0, 70.0),
+    Tags.PERSIA: (33.0, 53.0),
+    Tags.ITSA_FAKA: (30.0, 57.0),
+    Tags.DAMASCUS: (33.5, 36.3),
+    # Australasia
+    Tags.AUSTRALIA: (-25.0, 134.0),
+    Tags.SYDNEY: (-33.9, 151.2),
+    # Europe
+    Tags.FRANCE: (47.0, 2.3),
+    Tags.GERMANY: (51.0, 10.3),
+    Tags.GREECE: (39.2, 22.5),
+    Tags.CRETE: (35.2, 24.9),
+    Tags.ITALY: (42.6, 12.6),
+    Tags.AEOLIAN_ISLANDS: (38.5, 14.95),
+    Tags.NORWAY: (61.0, 8.5),
+    Tags.RUSSIA: (55.7, 37.6),
+    Tags.SCOTLAND: (56.9, -4.3),
+    Tags.SPAIN: (40.3, -3.7),
+    Tags.SWEDEN: (60.5, 15.5),
+    Tags.SWITZERLAND: (46.8, 8.2),
+    # North America
+    Tags.CANADA: (56.0, -98.0),
+    Tags.BRITISH_COLUMBIA: (54.4, -128.5),
+    Tags.KLONDIKE: (64.1, -139.4),
+    Tags.LABRADOR: (54.5, -61.5),
+    Tags.NEWFOUNDLAND: (48.6, -56.0),
+    Tags.CARIBBEAN: (15.5, -70.0),
+    Tags.NIAGARA_FALLS: (43.1, -79.1),
+    Tags.ALASKA: (63.5, -150.0),
+    Tags.AMERICAN_WEST: (42.8, -107.5),
+    Tags.AMERICAN_SOUTHWEST: (33.0, -111.0),
+    Tags.GRAND_CANYON: (36.1, -112.1),
+    Tags.NEW_MEXICO: (34.4, -106.1),
+    Tags.CALIFORNIA: (35.5, -119.5),
+    Tags.DISNEYLAND: (33.8, -117.9),
+    Tags.IDAHO: (44.4, -114.6),
+    Tags.KAKIMAW_COUNTRY: (47.9, -119.8),
+    Tags.PUGET_SOUND: (47.7, -122.5),
+    Tags.FLORIDA: (28.5, -81.5),
+    Tags.EVERGLADES: (25.7, -80.9),
+    Tags.HAWAII: (21.3, -157.8),
+    Tags.MISSISSIPPI: (32.3, -91.1),
+    Tags.MOUNT_RUSHMORE: (43.9, -103.5),
+    Tags.OHIO: (39.1, -84.5),
+    # South America
+    Tags.AMAZON: (-3.4, -62.0),
+    Tags.ANDES: (-16.5, -69.5),
+    Tags.PLAIN_AWFUL: (-13.2, -72.3),
+    Tags.BRITISH_GUIANA: (5.0, -59.0),
+    Tags.PERU: (-9.5, -76.0),
+    # Other
+    Tags.ANTARCTICA: (-82.0, 0.0),
+    Tags.ARCTIC_OCEAN: (76.0, -150.0),
+    Tags.ATLANTIS: (32.0, -35.0),
+    Tags.DUCKBURG: (40.8, -124.1),
+    Tags.OLD_DEMON_TOOTH: (41.4, -122.2),
+    Tags.INDIAN_OCEAN: (-12.0, 75.0),
+    Tags.LATIN_AMERICA: (8.7, -80.0),
+    Tags.HONDORICA: (13.5, -85.5),
+    Tags.YUCATAN: (20.4, -89.0),
+    Tags.NORTH_PACIFIC: (42.0, -165.0),
+    Tags.SOUTH_SEAS: (-17.5, -150.0),
+}
+
+# A story with a spot of its own within its place: where the story fixes the spot, or
+# where the place it names is invented. Its pin is labelled with its caption.
+BARKS_PLACE_STORY_POSITIONS: dict[tuple[Tags, Titles], tuple[float, float]] = {
+    (Tags.HIMALAYAS, Titles.TRALLA_LA): (28.8, 83.5),
+    (Tags.CANADA, Titles.LAND_OF_THE_PYGMY_INDIANS): (49.8, -88.6),
+    (Tags.AMERICAN_WEST, Titles.SHERIFF_OF_BULLET_VALLEY): (31.2, -103.0),
+    (Tags.ANDES, Titles.VOLCANO_VALLEY): (-33.4, -69.8),
+    (Tags.ANDES, Titles.TWO_WAY_LUCK): (5.5, -74.1),
+    (Tags.LATIN_AMERICA, Titles.PIXILATED_PARROT_THE): (-1.5, -79.8),
+    (Tags.NORTH_PACIFIC, Titles.LOST_BENEATH_THE_SEA): (15.0, 130.0),
+    (Tags.SOUTH_SEAS, Titles.RACE_TO_THE_SOUTH_SEAS): (-25.0, -147.0),
+    (Tags.SOUTH_SEAS, Titles.MYSTERIOUS_STONE_RAY_THE): (-20.0, -130.0),
+    (Tags.SOUTH_SEAS, Titles.BLACK_PEARLS_OF_TABU_YAMA_THE): (-9.5, -139.5),
+    (Tags.SOUTH_SEAS, Titles.WISHING_STONE_ISLAND): (-15.5, -179.0),
+    (Tags.SOUTH_SEAS, Titles.FLOATING_ISLAND_THE): (-7.1, -161.1),
+    (Tags.SOUTH_SEAS, Titles.STATUS_SEEKER_THE): (-11.0, 166.0),
+    (Tags.SOUTH_SEAS, Titles.ISLE_OF_GOLDEN_GEESE): (-27.0, -108.0),
+}
+
+# Places with a story but no spot: off the Earth, or in a region that is not known.
+BARKS_PLACES_OFF_THE_ATLAS: frozenset[Tags] = frozenset(
+    {Tags.BARNACLE_BAY, Tags.MOON, Tags.OUTER_SPACE}
+)
 
 # Splash pages the panel boxes find (scripts/find-splash-pages.py) but that are left out of
 # Tags.SPLASH on purpose. A title with no pages is left out whole; with pages, only those

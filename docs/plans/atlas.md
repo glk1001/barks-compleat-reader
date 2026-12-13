@@ -5,8 +5,8 @@
 > Status: **proposed 2026-12-12; nothing built.** The place tags it stands on are done
 > (`docs/plans/atlas-place-tags.md`). Tick a stage off here, with its commit, as it lands.
 >
-> - Stage 1 positions: the review is drafted, 2026-12-13, and waits on the maintainer's
->   calls: `docs/plans/atlas-positions.md`.
+> - [x] Stage 1, positions: done 2026-12-13. The review is `docs/plans/atlas-positions.md`;
+>   the tables and their validation are in the tag data.
 
 A world map with a pin for each place a story is set in. With the remote, the reader moves
 to a region, then to a pin, sees the stories set there, and opens one.
@@ -65,7 +65,7 @@ Kivy-free logic in `barks_reader.core`, a thin screen in `barks_reader.ui`, as t
 screens are.
 
 **Positions** (data, in `src/barks-fantagraphics/src/barks_fantagraphics/barks_tags_data.py`).
-A table of longitude and latitude for each place tag, and a second one keyed by tag and
+A table of latitude and longitude for each place tag, and a second one keyed by tag and
 story for a story that sits somewhere of its own within a wide place: the island of *The
 Mysterious Stone Ray* at 130 W, 20 S, and *Isle of Golden Geese* in the far east of the
 South Pacific. A story with its own position gets its own pin. The tag validation holds

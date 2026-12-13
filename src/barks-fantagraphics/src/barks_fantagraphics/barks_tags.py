@@ -9,6 +9,9 @@ from .barks_bibliography import BIBLIOGRAPHY
 from .barks_tags_data import (
     BARKS_PLACE_CAPTIONS,
     BARKS_PLACE_PARENTS,
+    BARKS_PLACE_POSITIONS,
+    BARKS_PLACE_STORY_POSITIONS,
+    BARKS_PLACES_OFF_THE_ATLAS,
     BARKS_TAG_CATEGORIES,
     BARKS_TAG_GROUPS,
     BARKS_TAGGED_PAGES,
@@ -375,6 +378,30 @@ def get_place_ancestors(tag: Tags) -> list[Tags | TagGroups]:
     return ancestors
 
 
+def get_story_places() -> dict[Titles, list[Tags]]:
+    """Return each story's own places: its place tags, less any that contain another.
+
+    A place lists the stories of every place within it, so a story set in the Everglades
+    is listed by Florida and the USA too; its own place is the Everglades alone. A story
+    that visits places which do not contain each other has several.
+
+    Returns:
+        Each story with a place tag, and its own places in the order of
+        `BARKS_PLACE_PARENTS`.
+
+    """
+    listed: dict[Titles, list[Tags]] = {}
+    for tag in BARKS_PLACE_PARENTS:
+        for title in BARKS_TAGGED_TITLES.get(tag, ()):
+            listed.setdefault(title, []).append(tag)
+
+    story_places: dict[Titles, list[Tags]] = {}
+    for title, tags in listed.items():
+        containing = {place for tag in tags for place in get_place_ancestors(tag)}
+        story_places[title] = [tag for tag in tags if tag not in containing]
+    return story_places
+
+
 def _page_order(page: str) -> tuple[int, str]:
     return (int(page), "") if page.isdigit() else (-1, page)
 
@@ -462,6 +489,8 @@ def validate_tag_data() -> None:
     _validate_uncle_scrooge_tags()
     _validate_place_parents()
     _validate_place_captions()
+    _validate_place_positions()
+    _validate_place_story_positions()
 
 
 def _validate_places() -> None:
@@ -506,6 +535,44 @@ def _validate_place_captions() -> None:
             f"Caption '{caption}' is for '{title.name}', which '{tag.value}' does not list."
         )
         assert caption == caption.strip() != "", f"Caption for '{tag.value}' is blank or padded."
+
+
+_MAX_LATITUDE = 90
+_MAX_LONGITUDE = 180
+
+
+def _is_on_the_globe(position: tuple[float, float]) -> bool:
+    latitude, longitude = position
+    return abs(latitude) <= _MAX_LATITUDE and abs(longitude) <= _MAX_LONGITUDE
+
+
+def _validate_place_positions() -> None:
+    """Check each story's own place has a spot on the atlas, or is left off it on purpose."""
+    for tag, position in BARKS_PLACE_POSITIONS.items():
+        assert tag in BARKS_PLACE_PARENTS, f"'{tag.value}' has a spot on the atlas: not a place."
+        assert _is_on_the_globe(position), f"The spot of '{tag.value}' is not on the globe."
+    for tag in BARKS_PLACES_OFF_THE_ATLAS:
+        assert tag in BARKS_PLACE_PARENTS, f"'{tag.value}' is left off the atlas: not a place."
+        assert tag not in BARKS_PLACE_POSITIONS, f"'{tag.value}' is both on the atlas and off it."
+
+    for title, tags in get_story_places().items():
+        for tag in tags:
+            assert (
+                tag in BARKS_PLACE_POSITIONS
+                or tag in BARKS_PLACES_OFF_THE_ATLAS
+                or (tag, title) in BARKS_PLACE_STORY_POSITIONS
+            ), f"'{tag.value}' has no spot on the atlas, and '{title.name}' is set there."
+
+
+def _validate_place_story_positions() -> None:
+    """Check each story's spot is in a place of its own, on the atlas, and has a label."""
+    story_places = get_story_places()
+    for (tag, title), position in BARKS_PLACE_STORY_POSITIONS.items():
+        spot = f"The spot of '{title.name}' in '{tag.value}'"
+        assert tag in story_places.get(title, ()), f"{spot} is not in a place of its own."
+        assert tag not in BARKS_PLACES_OFF_THE_ATLAS, f"{spot} is in a place left off the atlas."
+        assert (tag, title) in BARKS_PLACE_CAPTIONS, f"{spot} has no caption to label it."
+        assert _is_on_the_globe(position), f"{spot} is not on the globe."
 
 
 def get_sorted_tagged_titles(tag: Tags) -> list[Titles]:

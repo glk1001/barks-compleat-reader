@@ -1,6 +1,6 @@
 # Plan: the atlas, and the place tags it stands on
 
-<!-- cspell:ignore Yucatán -->
+<!-- cspell:ignore Yucatán Rippan -->
 
 > Status: **place-tag review drafted, marked by the maintainer and applied, all on
 > 2026-12-12** (see "How the marks were read" and "What was applied"). The parent table and
@@ -403,6 +403,10 @@ Africa group to Asia, and Kakimaw Country from Other to North America.
 its caption: the maintainer reads Volcanovia as in the mountains near Mendoza in Argentina.
 The story names no real place. The same day *Taming the Rapids* gained Grand Canyon, at the
 maintainer's word: its first page is captioned "Grand Canyon of the Colorado".
+Also that day *Two-Way Luck* moved from Latin America to Andes ("found in a stream bed in
+the Andes"), the caption of *Wishing Stone Island* became "Tuku Tiva", the island's name in
+the story, and *The Floating Island* and *The Status Seeker* gained captions ("a floating
+island", "Rippan Taro"). The positions review records why: `docs/plans/atlas-positions.md`.
 
 Still to do:
 
