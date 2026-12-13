@@ -87,6 +87,11 @@ class CategoriesDestination(Destination):
 
 
 @dataclass(frozen=True, slots=True)
+class AtlasDestination(Destination):
+    """The 'Atlas' node under Stories: the stories by where they go, on a map."""
+
+
+@dataclass(frozen=True, slots=True)
 class SearchDestination(Destination):
     """The 'Search' parent node."""
 

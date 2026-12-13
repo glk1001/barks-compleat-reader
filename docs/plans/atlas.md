@@ -2,7 +2,7 @@
 
 <!-- cspell:ignore Calisota antimeridian equirectangular Tesselator -->
 
-> Status: **proposed 2026-12-12; stages 1 to 4 built.** The place tags it stands on are done
+> Status: **proposed 2026-12-12; stages 1 to 5 built.** The place tags it stands on are done
 > (`docs/plans/atlas-place-tags.md`). Tick a stage off here, with its commit, as it lands.
 >
 > - [x] Stage 1, positions: done 2026-12-13 (`b9ed266e`). The review is `docs/plans/atlas-positions.md`;
@@ -14,6 +14,9 @@
 >   `core/atlas_projection.py`. See "What stage 3 built" below.
 > - [x] Stage 4, pins: done 2026-12-13 (`cd4972df`). `core/atlas.py`: the pins, the six regions and
 >   where an arrow goes. See "What stage 4 built" below.
+> - [x] Stage 5, a screen that opens and closes: done 2026-12-13. The Atlas row under The
+>   Stories and `ui/atlas_screen.py`, an empty page under its bar. See "What stage 5 built"
+>   below.
 
 A world map with a pin for each place a story is set in. With the remote, the reader moves
 to a region, then to a pin, sees the stories set there, and opens one.
@@ -53,9 +56,13 @@ The six keys:
 
 | Where | Arrows | Return | Escape |
 |---|---|---|---|
-| The world | move between the regions, and the few pins that lie in no region | enter the region; on a pin, go into its stories | leave the atlas |
+| The world | move between the regions, and the few pins that lie in no region | enter the region; on a pin, go into its stories | to the bar's Close button, where Return leaves the atlas |
 | A region | move from pin to pin, towards the arrow | go into the pin's stories | back to the world |
 | A pin's stories | Up and Down through the list | open the story, at its marked page where it has one | back to the pins |
+
+Escape on the world lands on Close, and does not leave at once, because that is the one
+rule of every screen with a Close button (decided 2026-12-13, with stage 5); a second
+Escape there goes back to the map. A tap or a click on Close leaves too.
 
 Opening a story closes the atlas and selects the story in the tree, as the indexes and the
 search do. Go Back from there reopens the atlas at the same region and pin.
@@ -286,6 +293,34 @@ map does today.
 For stage 7: the screen asks for the moves once it has laid a map out
 (`MapView.spot` gives each pin's spot), and looks the key up. Which thing has the focus
 when a map opens is not decided here.
+
+## What stage 5 built (2026-12-13)
+
+**The row.** The Stories has a fourth row, Atlas, after Categories. It has nothing under
+it: Return or a press opens the atlas, as By the Numbers' row opens its page. While the
+row is selected the main screen shows what the other rows of The Stories show.
+
+**The screen.** `ui/atlas_screen.py` and its `.kv`: a bar with the title and a Close
+button over an empty page, the shape of a comic page on either layout. On the two-page
+spread the bar is the window's width and the page stays a page, until stage 9. It takes
+nothing yet but the font manager and the call that closes it; the read states and the
+call that opens a story come with the stages that use them.
+
+**The keys.** Escape lands on Close and Return there closes; Escape again goes back to
+the page. The arrows and Return do nothing yet and are left for the map: unlike By the
+Numbers, Left does not close and Up does not reach the bar.
+
+**Go Back.** Back onto the Atlas row opens the atlas again (`ReopenKind.ATLAS`), with a
+unit test. No GUI test reaches it yet: Go Back only returns to a row that was left by a
+jump, and nothing jumps from the atlas until a story can be opened from it (stage 7).
+
+**Log lines.** `ATLAS_NODE_PRESSED`, `SWITCHING_TO_ATLAS`, `ATLAS_ACTIVE`, `ATLAS_OPENED`
+and `ATLAS_CLOSING` in `core/log_markers.py`, and `FROM_ATLAS` for the main screen's
+line on the way back. The GUI tests are `tests/gui/test_the_atlas.py`: open from the
+row, close by Escape and Return, close by a tap on Close, and Escape twice staying in.
+
+The app now shows the Atlas row to every reader, with an empty page behind it. A release
+cut before stage 7 would ship it that way.
 
 ## Open points
 

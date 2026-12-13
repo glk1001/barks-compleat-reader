@@ -15,6 +15,7 @@ from barks_reader.core.document_chapters import DocumentChapter
 from barks_reader.core.navigation import (
     AllSearchDestination,
     ArticleDestination,
+    AtlasDestination,
     BackHistory,
     ChronologicalDestination,
     CorpusStatsDestination,
@@ -307,6 +308,25 @@ class TestTreeViewManager:
 
         screen_mocks["tree_view"].select_node.assert_called_with(stats_node)
         tree_view_manager_deps["nav_coordinator"].open_corpus_stats.assert_called_once_with()
+        mock_setup.assert_not_called()
+
+    def test_go_back_to_the_atlas_reopens_it(
+        self,
+        tree_view_manager: TreeViewManager,
+        tree_view_manager_deps: dict[str, MagicMock],
+        screen_mocks: dict[str, MagicMock],
+    ) -> None:
+        mock_tree = screen_mocks["tree_view"].ids.reader_tree_view
+        atlas_node = MagicMock(spec=ButtonTreeViewNode)
+        atlas_node.destination = AtlasDestination()
+        _remember(mock_tree, atlas_node)
+
+        with patch.object(tree_view_manager, "setup_and_select_node") as mock_setup:
+            tree_view_manager.go_back_to_previous_node()
+
+        screen_mocks["tree_view"].select_node.assert_called_with(atlas_node)
+        tree_view_manager_deps["nav_coordinator"].open_atlas.assert_called_once_with()
+        tree_view_manager_deps["nav_coordinator"].open_corpus_stats.assert_not_called()
         mock_setup.assert_not_called()
 
     def test_every_screen_go_back_reopens_has_a_way_to_open_it(self) -> None:
@@ -1391,6 +1411,19 @@ class TestWhatOnlyTheGuiTestsRan:
         nav.open_corpus_stats.assert_called_once_with()
         nav.open_wiki.assert_not_called()
         assert '"By the Numbers" node pressed.' in loguru_sink
+
+    def test_the_atlas_node_opens_the_atlas(
+        self,
+        tree_view_manager: TreeViewManager,
+        tree_view_manager_deps: dict[str, Any],
+        loguru_sink: list[str],
+    ) -> None:
+        tree_view_manager.on_atlas_node_pressed(MagicMock())
+
+        nav = tree_view_manager_deps["nav_coordinator"]
+        nav.open_atlas.assert_called_once_with()
+        nav.open_corpus_stats.assert_not_called()
+        assert "Atlas node pressed." in loguru_sink
 
     def test_the_censorship_fixes_node_opens_its_appendix(
         self, tree_view_manager: TreeViewManager, tree_view_manager_deps: dict[str, Any]

@@ -282,11 +282,14 @@ FROM_COMIC_READER: Final = "comic reader"
 FROM_DOCUMENT_READER: Final = "document reader"
 FROM_BY_THE_NUMBERS: Final = "By the Numbers"
 FROM_WIKI_READER: Final = "wiki reader"
+FROM_ATLAS: Final = "atlas"
 SWITCHING_TO_DOCUMENT_READER: Final = 'Switching to document reader for "{title}"...'
 DOCUMENT_READER_ACTIVE: Final = 'Document reader screen is active: "{title}".'
 SWITCHING_TO_BY_THE_NUMBERS: Final = "Switching to the By the Numbers page..."
 BY_THE_NUMBERS_ACTIVE: Final = "By the Numbers screen is active."
 WIKI_READER_ACTIVE: Final = "Wiki reader screen is active."
+SWITCHING_TO_ATLAS: Final = "Switching to the atlas..."
+ATLAS_ACTIVE: Final = "Atlas screen is active."
 
 # --------------------------------------------------- the document reader --
 DOCUMENT_OPENED: Final = 'Document reader opened "{title}" with {pages} pages.'
@@ -313,6 +316,11 @@ CORPUS_STATS_OPENED: Final = "CorpusStats: opened."
 # The 'You have read' row's count, logged at each open that shows the row.
 CORPUS_STATS_STORIES_READ: Final = "CorpusStats: showing {read} stories read."
 CORPUS_STATS_CLOSING: Final = "CorpusStats: closing."
+
+# -------------------------------------------------------------- the atlas --
+ATLAS_NODE_PRESSED: Final = "Atlas node pressed."
+ATLAS_OPENED: Final = "Atlas: opened."
+ATLAS_CLOSING: Final = "Atlas: closing."
 
 # ---------------------------------------------------------- the title view --
 TITLE_VIEW_ENTERED_NAV: Final = "BottomTitleViewScreen: entered nav focus."

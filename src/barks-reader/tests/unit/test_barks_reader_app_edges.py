@@ -42,6 +42,7 @@ def test_the_layout_mode_reaches_every_full_window_screen() -> None:
         _document_reader_screen=MagicMock(),
         _wiki_reader_screen=MagicMock(),
         _corpus_stats_screen=MagicMock(),
+        _atlas_screen=MagicMock(),
     )
     BarksReaderApp._set_layout_mode(app, MainLayoutMode.SPREAD)
     app._main_screen.set_layout_mode.assert_called_once_with(MainLayoutMode.SPREAD)
@@ -49,6 +50,7 @@ def test_the_layout_mode_reaches_every_full_window_screen() -> None:
     assert app._document_reader_screen.layout_mode == "spread"
     assert app._wiki_reader_screen.layout_mode == "spread"
     assert app._corpus_stats_screen.layout_mode == "spread"
+    assert app._atlas_screen.layout_mode == "spread"
 
 
 def test_settings_before_any_window_is_refused() -> None:

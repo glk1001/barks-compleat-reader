@@ -44,6 +44,7 @@ from barks_reader.core.filtered_title_lists import FilteredTitleLists
 from barks_reader.core.hyphen_break_engine import SOFT_HYPHEN
 from barks_reader.core.navigation import (
     ArticleDestination,
+    AtlasDestination,
     CategoryDestination,
     ChooseForMeDestination,
     ContinueReadingDestination,
@@ -249,13 +250,14 @@ MAIN text='Introduction' dest=IntroDestination() press=TOGGLE_ONLY register=None
   MAIN text='By the Numbers' dest=CorpusStatsDestination() press=OPEN_CORPUS_STATS register=None lazy=False repopulate=False
 """  # noqa: E501
 
-# Depth-limited: the three group headers are hand-written, everything below them is
+# Depth-limited: the four rows under it are hand-written, everything below them is
 # generated and covered by `TestStoriesSubtree`.
 _STORIES_SNAPSHOT = """
 MAIN text='The Stories' dest=StoriesDestination() press=TOGGLE_ONLY register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Chronological[/b]' dest=ChronologicalDestination() press=TOGGLE_ONLY register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Series[/b]' dest=AllSeriesDestination() press=TOGGLE_ONLY register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Categories[/b]' dest=CategoriesDestination() press=TOGGLE_ONLY register=None lazy=False repopulate=False
+  STORY_GROUP text='[b]Atlas[/b]' dest=AtlasDestination() press=OPEN_ATLAS register=None lazy=False repopulate=False
 """  # noqa: E501
 
 _SEARCH_SNAPSHOT = """
@@ -381,10 +383,21 @@ class TestTopLevelStructure:
 
 
 class TestStoriesSubtree:
-    def test_stories_has_chrono_series_categories(self, specs: tuple[NodeSpec, ...]) -> None:
+    def test_stories_has_chrono_series_categories_and_the_atlas(
+        self, specs: tuple[NodeSpec, ...]
+    ) -> None:
         stories = specs[1]
-        assert len(stories.children) == 3
+        assert len(stories.children) == 4
         assert all(child.kind is NodeKind.STORY_GROUP for child in stories.children)
+
+    def test_the_atlas_is_a_row_with_nothing_under_it_that_opens_its_screen(
+        self, specs: tuple[NodeSpec, ...]
+    ) -> None:
+        atlas = specs[1].children[-1]
+        assert atlas.destination == AtlasDestination()
+        assert atlas.press_action is PressAction.OPEN_ATLAS
+        assert atlas.children == ()
+        assert atlas.lazy_children is None
 
     def test_chrono_year_ranges(self, specs: tuple[NodeSpec, ...]) -> None:
         _assert_snapshot(specs[1].children[0], _CHRONO_SNAPSHOT)

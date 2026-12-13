@@ -34,6 +34,7 @@ if TYPE_CHECKING:
     from barks_reader.core.document_chapters import DocumentChapter
     from barks_reader.core.ports import SwitchToDocumentReader, SwitchToWikiReader
 
+    from .atlas_screen import AtlasScreen
     from .corpus_stats_screen import CorpusStatsScreen
     from .document_reader import DocumentReaderScreen
     from .wiki_reader import WikiReaderScreen
@@ -43,6 +44,7 @@ COMIC_BOOK_READER_SCREEN = "comic_book_reader"
 DOCUMENT_READER_SCREEN = "document_reader"
 WIKI_READER_SCREEN = "wiki_reader"
 CORPUS_STATS_SCREEN = "corpus_stats"
+ATLAS_SCREEN = "atlas"
 
 
 class _ReleasesFrameBuffers(ShaderTransition):
@@ -130,6 +132,9 @@ class ReaderScreen(Screen):
     def on_corpus_stats_closed(self) -> None:
         pass
 
+    def on_atlas_closed(self) -> None:
+        pass
+
 
 @dataclass(frozen=True, slots=True)
 class ReaderScreens:
@@ -138,6 +143,7 @@ class ReaderScreens:
     document_reader_screen: DocumentReaderScreen
     wiki_reader_screen: WikiReaderScreen
     corpus_stats_screen: CorpusStatsScreen
+    atlas_screen: AtlasScreen
 
 
 @dataclass(frozen=True, slots=True)
@@ -155,6 +161,9 @@ class ScreenSwitchers:
 
     switch_to_corpus_stats: Callable[[], None]
     close_corpus_stats: Callable[[], None]
+
+    switch_to_atlas: Callable[[], None]
+    close_atlas: Callable[[], None]
 
 
 class ReaderScreenManager:
@@ -193,6 +202,8 @@ class ReaderScreenManager:
             close_wiki_reader=self._close_wiki_reader,
             switch_to_corpus_stats=self._switch_to_corpus_stats,
             close_corpus_stats=self._close_corpus_stats,
+            switch_to_atlas=self._switch_to_atlas,
+            close_atlas=self._close_atlas,
         )
 
     def add_screens(self, reader_screens: ReaderScreens) -> ScreenManager:
@@ -206,6 +217,7 @@ class ReaderScreenManager:
         root.add_widget(self._reader_screens.document_reader_screen)
         root.add_widget(self._reader_screens.wiki_reader_screen)
         root.add_widget(self._reader_screens.corpus_stats_screen)
+        root.add_widget(self._reader_screens.atlas_screen)
 
         root.current = MAIN_READER_SCREEN
 
@@ -228,7 +240,7 @@ class ReaderScreenManager:
         Every switch goes through here, before it opens or tells any screen anything
         (a screen opened first was set up as the outgoing screen, then pulled from the
         window by the stop), including those that keep the transition they find (the
-        document reader, By the Numbers): Kivy's own stop() at the
+        document reader, By the Numbers, the atlas): Kivy's own stop() at the
         switch fires neither screen's enter/leave, and an overnight soak's walk,
         reopening the document reader within its closing slide, left the log with
         one 'main_screen' left more than entered.
@@ -377,6 +389,26 @@ class ReaderScreenManager:
         self._return_to_main(
             self._reader_screens.main_screen.on_corpus_stats_closed,
             log_markers.FROM_BY_THE_NUMBERS,
+        )
+
+    def _switch_to_atlas(self) -> None:
+        logger.debug(log_markers.SWITCHING_TO_ATLAS)
+        assert self._reader_screens
+        self._finish_running_transition("atlas")
+        self._reader_screens.atlas_screen.app_icon_filepath = (
+            self._reader_screens.main_screen.app_icon_filepath
+        )
+        self._reader_screens.atlas_screen.open()
+        self._hand_window_drag_to(self._reader_screens.atlas_screen)
+        self._screen_manager.current = ATLAS_SCREEN
+        logger.info(log_markers.ATLAS_ACTIVE)
+
+    def _close_atlas(self) -> None:
+        logger.debug("Closing the atlas and switching back to main screen...")
+        assert self._reader_screens
+        self._return_to_main(
+            self._reader_screens.main_screen.on_atlas_closed,
+            log_markers.FROM_ATLAS,
         )
 
     def _switch_to_wiki_reader(

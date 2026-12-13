@@ -490,6 +490,11 @@ class NavigationCoordinator:
         self._on_active_changed(False)  # noqa: FBT003
         self._screen_switchers.switch_to_corpus_stats()
 
+    def open_atlas(self) -> None:
+        """Open the atlas, The Stories' map of where they go, as a full-window screen."""
+        self._on_active_changed(False)  # noqa: FBT003
+        self._screen_switchers.switch_to_atlas()
+
     def open_wiki_page_for_title(self, title: Titles) -> bool:
         """Open the Carl Barks Wiki at ``title``'s story page.
 

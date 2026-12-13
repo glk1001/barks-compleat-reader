@@ -53,6 +53,7 @@ from barks_reader.core.reader_consts_and_types import (
     APPENDIX_NODE_TEXT,
     APPENDIX_STATISTICS_NODE_TEXT,
     ARTICLE_TITLE_TEXTS,
+    ATLAS_NODE_TEXT,
     CATEGORIES_NODE_TEXT,
     CHOOSE_FOR_ME_NODE_TEXT,
     CHRONO_YEAR_RANGES,
@@ -120,6 +121,7 @@ from .destinations import (
     AllSeriesDestination,
     AppendixDestination,
     ArticleDestination,
+    AtlasDestination,
     CategoriesDestination,
     CategoryDestination,
     CensorshipFixesDocDestination,
@@ -201,6 +203,7 @@ class PressAction(Enum):
     OPEN_WIKI_INDEX = auto()
     OPEN_CORPUS_STATS = auto()
     OPEN_DOCUMENT = auto()
+    OPEN_ATLAS = auto()
     TICK_ONLY_UNREAD = auto()
 
 
@@ -606,6 +609,14 @@ class _SpecBuilder:
                     text=get_bold_markup_text(CATEGORIES_NODE_TEXT),
                     destination=CategoriesDestination(),
                     children=tuple(self._category_spec(category) for category in TagCategories),
+                ),
+                # A fourth way through the stories, and the one that is no list: its
+                # row opens a screen of its own, as By the Numbers' does.
+                NodeSpec(
+                    kind=NodeKind.STORY_GROUP,
+                    text=get_bold_markup_text(ATLAS_NODE_TEXT),
+                    destination=AtlasDestination(),
+                    press_action=PressAction.OPEN_ATLAS,
                 ),
             ),
         )

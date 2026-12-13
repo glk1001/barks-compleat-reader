@@ -148,3 +148,8 @@ class ScreenSwitcherPort(Protocol):
     def switch_to_corpus_stats(self) -> Callable[[], None]:
         """Open "By the Numbers"."""
         ...
+
+    @property
+    def switch_to_atlas(self) -> Callable[[], None]:
+        """Open the atlas."""
+        ...

@@ -67,6 +67,7 @@ _REOPEN_ON_BACK: dict[ReopenKind, Callable[[NavigationCoordinator, Destination |
     ReopenKind.WIKI: lambda nav, _destination: nav.open_wiki(),
     ReopenKind.CORPUS_STATS: lambda nav, _destination: nav.open_corpus_stats(),
     ReopenKind.DOCUMENT: _open_chapter,
+    ReopenKind.ATLAS: lambda nav, _destination: nav.open_atlas(),
 }
 
 
@@ -642,6 +643,11 @@ class TreeViewManager:
         """Open the "By the Numbers" screen."""
         logger.info('"By the Numbers" node pressed.')
         self._nav.open_corpus_stats()
+
+    def on_atlas_node_pressed(self, _node: ButtonTreeViewNode) -> None:
+        """Open the atlas."""
+        logger.info(log_markers.ATLAS_NODE_PRESSED)
+        self._nav.open_atlas()
 
     def on_names_index_node_created(self, names_index_node: MainTreeViewNode) -> None:
         """Give the names index screen its tree node, where it keeps its place."""

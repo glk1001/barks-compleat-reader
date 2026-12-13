@@ -32,6 +32,7 @@ from .destinations import (
     AllSeriesDestination,
     AppendixDestination,
     ArticleDestination,
+    AtlasDestination,
     CategoriesDestination,
     CategoryDestination,
     CensorshipFixesDocDestination,
@@ -102,6 +103,7 @@ _SIMPLE_DESTINATION_TO_VIEW_STATE: dict[type[Destination], ViewStates] = {
     ChronologicalDestination: ViewStates.ON_CHRONO_BY_YEAR_NODE,
     AllSeriesDestination: ViewStates.ON_SERIES_NODE,
     CategoriesDestination: ViewStates.ON_CATEGORIES_NODE,
+    AtlasDestination: ViewStates.ON_ATLAS_NODE,
     SearchDestination: ViewStates.ON_SEARCH_NODE,
     AllSearchDestination: ViewStates.ON_ALL_SEARCH_NODE,
     TitleSearchDestination: ViewStates.ON_TITLE_SEARCH_NODE,
@@ -165,6 +167,7 @@ class ReopenKind(Enum):
     WIKI = auto()
     CORPUS_STATS = auto()
     DOCUMENT = auto()
+    ATLAS = auto()
 
 
 # The Words node under the Speech Bubble Index shows the speech index's own screen.
@@ -185,6 +188,7 @@ _DESTINATION_TO_REOPEN_KIND: dict[type[Destination], ReopenKind] = {
     WikiIndexDestination: ReopenKind.WIKI,
     CorpusStatsDestination: ReopenKind.CORPUS_STATS,
     DocumentDestination: ReopenKind.DOCUMENT,
+    AtlasDestination: ReopenKind.ATLAS,
 }
 
 

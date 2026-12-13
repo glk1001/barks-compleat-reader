@@ -38,6 +38,8 @@ THE_STORIES_NODE_TEXT = "The Stories"
 CHRONOLOGICAL_NODE_TEXT = "Chronological"
 SERIES_NODE_TEXT = "Series"
 CATEGORIES_NODE_TEXT = "Categories"
+# The atlas: its node under The Stories and the title in its screen's bar.
+ATLAS_NODE_TEXT = "Atlas"
 SEARCH_NODE_TEXT = "Search"
 ALL_SEARCH_NODE_TEXT = "All"
 TITLE_SEARCH_NODE_TEXT = "Titles"
