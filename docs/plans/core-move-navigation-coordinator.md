@@ -1,5 +1,7 @@
 # Plan: the navigation coordinator into `core`
 
+<!-- cspell:ignore groma -->
+
 > Status: **done 2026-11-22** (three commits). The coordinator is
 > `core/navigation/navigation_coordinator.py` (the file kept its name) and the ports
 > are `core/ports/navigation.py`. `TreePort` is `TreeViewManager` itself, with

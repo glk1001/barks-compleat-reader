@@ -1,5 +1,7 @@
 # Plan: an "All" search over titles, tags, words and the wiki
 
+<!-- cspell:ignore groma -->
+
 > Status: **planned 2026-11-30; built.** The defaults below were confirmed on 2026-11-30.
 > The how-to (944887d3), All's tap and leak tests and its run through the settings matrix
 > were done 2026-12-01. The website waits on a release: `docs/plans/website-all-search.md`.
@@ -235,7 +237,7 @@ The wiki (phase 4):
    - `docs/code-walkthrough.md` §7; `docs/BACKLOG.md`, "Search"; `cspell-words.txt` as needed.
    - The website's search screenshots and the demo video, if they show Search opening.
    - `groma/`: the `search-screen` component gains a file; its description is the
-     maintainer's to write (`docs/plans/architecture-map.md`).
+     maintainer's to write (`docs/plans/architecture-map.md`). <!-- docs-refs: ok -->
 
 ## GUI tests (`src/barks-reader/tests/gui/`)
 

@@ -229,7 +229,7 @@ class TestLinks:
         ]
 
     def test_an_angle_bracketed_target_is_the_path_inside_the_brackets(self, repo: Repo) -> None:
-        """CommonMark's `[a](<b>)`, as groma writes its index: the brackets are no part of it."""
+        """CommonMark's `[a](<b>)`, as an index may be written: the brackets are no part of it."""
         doc = _doc(
             repo.root,
             "README.md",

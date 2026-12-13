@@ -95,7 +95,6 @@ getpid
 getpixel
 gmic
 graphify
-groma
 hardbreak
 headlessly
 hidinput

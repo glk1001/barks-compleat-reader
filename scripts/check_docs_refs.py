@@ -100,7 +100,7 @@ _LINE_REF = re.compile(
 )
 _MODULE = re.compile(r"^(?P<pkg>[a-z_]+)(?:\.[A-Za-z_][A-Za-z0-9_]*)+$")
 _FLAG = re.compile(r"(?<![\w-])(--[a-z][\w-]*)")
-# A target is bare, or in angle brackets as CommonMark allows (groma writes its index so),
+# A target is bare, or in angle brackets as CommonMark allows (an index may be written so),
 # where it may hold spaces and the brackets are no part of the path.
 _MD_LINK = re.compile(
     r"!?\[[^\]]*\]\((?:<(?P<angled>[^<>\n]+)>|(?P<bare>[^)\s]+))(?:\s+\"[^\"]*\")?\)"

@@ -136,9 +136,6 @@ Each stage is its own change, green on its own.
     pages; `docs/code-walkthrough.md`; the backlog item ticked; a line of credit for
     Natural Earth.
 
-Before stage 3 changes any file, run `groma agent-instructions` and read the guide it
-names, as `CLAUDE.md` asks for a Backlog task.
-
 ## What the drawing trial settled (2026-12-13)
 
 A throwaway probe cut Natural Earth's land into triangles with Kivy's `Tesselator`, packed
