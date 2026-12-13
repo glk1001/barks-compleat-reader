@@ -9,7 +9,7 @@
 >   the tables and their validation are in the tag data.
 > - [x] Stage 2, a trial of the drawing: done 2026-12-13; nothing committed but this note.
 >   See "What the drawing trial settled" below.
-> - [x] Stage 3, outlines and projection: done 2026-12-13. The script, the file it makes
+> - [x] Stage 3, outlines and projection: done 2026-12-13 (`18e9d929`). The script, the file it makes
 >   (`core/atlas_outlines.dat`, read by `core/atlas_outlines.py`) and
 >   `core/atlas_projection.py`. See "What stage 3 built" below.
 
