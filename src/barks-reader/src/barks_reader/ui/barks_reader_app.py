@@ -476,7 +476,10 @@ class BarksReaderApp(App):
 
         logger.debug("Instantiating the atlas screen...")
         atlas_screen = get_atlas_screen(
-            ATLAS_SCREEN, self.font_manager, self._screen_switchers.close_atlas
+            ATLAS_SCREEN,
+            self.font_manager,
+            self._screen_switchers.close_atlas,
+            self._main_screen.goto_title_from_atlas,
         )
         self._atlas_screen = atlas_screen
 

@@ -11,7 +11,7 @@ from __future__ import annotations
 import math
 from contextlib import ExitStack
 from types import SimpleNamespace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock, call, patch
 
 import pytest
@@ -25,6 +25,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
 
     from barks_reader.core.atlas_outlines import AtlasOutlines
+    from kivy.input.motionevent import MotionEvent
 
 WORLD = ATLAS_MAPS[0]
 EUROPE = ATLAS_MAPS[3]
@@ -354,16 +355,352 @@ class TestClearing:
         outlines: AtlasOutlines,
         pins: tuple[Pin, ...],
     ) -> None:
+        widget.pos = (40, 300)
         _show(widget, WORLD, outlines, pins)
-        assert widget._picture is drawn.Fbo.return_value
+        assert widget._laid is not None
+        assert widget._laid.picture is drawn.Fbo.return_value
 
         widget.clear()
 
-        assert widget._picture is None
+        assert widget._laid is None
         assert widget._origin is None
         canvas = widget.canvas
         assert canvas is not None
         assert canvas.children == []
+        assert widget.map_foot == 300
+        assert widget.tap_target_regions() == {}
+
+
+def _pin_named(pins: tuple[Pin, ...], label: str) -> Pin:
+    return next(pin for pin in pins if pin.label == label)
+
+
+def _texts_drawn(drawn: SimpleNamespace) -> list[str]:
+    return [
+        each.kwargs["texture"].text
+        for each in drawn.Rectangle.call_args_list
+        if hasattr(each.kwargs.get("texture"), "text")
+    ]
+
+
+@pytest.mark.usefixtures("drawn")
+class TestTheFocus:
+    def test_the_pin_in_focus_is_ringed_and_larger(
+        self,
+        widget: AtlasMapWidget,
+        drawn: SimpleNamespace,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+    ) -> None:
+        _show(widget, EUROPE, outlines, pins)
+        usual = max(each.kwargs["size"][0] for each in drawn.Ellipse.call_args_list)
+        assert not any("circle" in each.kwargs for each in drawn.Line.call_args_list)
+
+        drawn.Ellipse.reset_mock()
+        widget.set_focus(_pin_named(pins, "Greece"))
+
+        rings = [each for each in drawn.Line.call_args_list if "circle" in each.kwargs]
+        assert len(rings) == 1
+        ring_x, ring_y, ring_radius = rings[0].kwargs["circle"]
+        largest = max(drawn.Ellipse.call_args_list, key=lambda each: each.kwargs["size"][0])
+        assert largest.kwargs["size"][0] == pytest.approx(1.4 * usual)
+        # The ring is about the pin, and outside it.
+        assert largest.kwargs["pos"][0] + largest.kwargs["size"][0] / 2 == pytest.approx(ring_x)
+        assert largest.kwargs["pos"][1] + largest.kwargs["size"][1] / 2 == pytest.approx(ring_y)
+        assert ring_radius > largest.kwargs["size"][0] / 2
+
+    def test_its_label_is_set_light_on_dark_and_the_others_dark_on_light(
+        self,
+        widget: AtlasMapWidget,
+        drawn: SimpleNamespace,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+    ) -> None:
+        order = MagicMock()
+        order.attach_mock(drawn.Color, "Color")
+        order.attach_mock(drawn.Rectangle, "Rectangle")
+        widget.show(EUROPE, outlines.regions, pins, _pin_named(pins, "Greece"))
+
+        def colour_of(text: str) -> tuple[float, ...]:
+            calls = order.mock_calls
+            at = next(
+                at
+                for at, each in enumerate(calls)
+                if each[0] == "Rectangle"
+                and getattr(each.kwargs.get("texture"), "text", "") == text
+            )
+            return next(each.args for each in reversed(calls[:at]) if each[0] == "Color")
+
+        assert colour_of("Greece") == widget_module._LABEL
+        assert colour_of("Italy") == widget_module._INK
+
+    def test_what_has_the_focus_is_drawn_last_over_all_else(
+        self,
+        widget: AtlasMapWidget,
+        drawn: SimpleNamespace,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+    ) -> None:
+        widget.show(EUROPE, outlines.regions, pins, _pin_named(pins, "Greece"))
+        texts = _texts_drawn(drawn)
+        assert texts[-1] == "Greece"
+        assert texts.count("Greece") == 1
+
+    def test_moving_the_focus_draws_the_marks_again_and_keeps_the_picture(
+        self,
+        widget: AtlasMapWidget,
+        drawn: SimpleNamespace,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+    ) -> None:
+        shown = widget.show(EUROPE, outlines.regions, pins, _pin_named(pins, "Italy"))
+        drawn.Mesh.reset_mock()
+        drawn.Ellipse.reset_mock()
+
+        widget.set_focus(_pin_named(pins, "Greece"))
+
+        drawn.Fbo.assert_called_once()
+        drawn.Mesh.assert_not_called()
+        assert drawn.Ellipse.call_count == 3 * shown.pins
+        assert _texts_drawn(drawn)[-1] == "Greece"
+
+    def test_a_region_in_focus_on_the_world_has_its_name_light_on_dark_and_no_ring(
+        self,
+        widget: AtlasMapWidget,
+        drawn: SimpleNamespace,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+    ) -> None:
+        widget.show(WORLD, outlines.world, pins, REGIONS[2])
+        assert _texts_drawn(drawn)[-1] == "Europe"
+        assert not any("circle" in each.kwargs for each in drawn.Line.call_args_list)
+
+    def test_no_focus_and_a_focus_that_is_not_on_this_map_show_nothing(
+        self,
+        widget: AtlasMapWidget,
+        drawn: SimpleNamespace,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+    ) -> None:
+        _show(widget, WORLD, outlines, pins)
+        before = _texts_drawn(drawn)
+        drawn.Rectangle.reset_mock()
+        # A dot on the world: too small to hold the focus.
+        widget.set_focus(_pin_named(pins, "Greece"))
+        assert _texts_drawn(drawn) == before
+        assert not any("circle" in each.kwargs for each in drawn.Line.call_args_list)
+
+    def test_a_focus_given_before_any_map_is_shown_draws_nothing(
+        self, widget: AtlasMapWidget, drawn: SimpleNamespace, pins: tuple[Pin, ...]
+    ) -> None:
+        widget.set_focus(pins[0])
+        drawn.Rectangle.assert_not_called()
+
+    def test_a_label_left_off_the_map_shows_while_its_pin_has_the_focus(
+        self, drawn: SimpleNamespace, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        small = AtlasMapWidget()
+        small.size = (300.0, 230.0)
+        north_america = ATLAS_MAPS[1]
+        shown = small.show(north_america, outlines.regions, pins)
+        assert shown.labels < shown.pins
+        laid = small._laid
+        assert laid is not None
+        left_off = next(
+            mark
+            for mark, box in zip(laid.marks, laid.boxes, strict=True)
+            if box is None and mark.pin is not None
+        )
+        assert left_off.label not in _texts_drawn(drawn)
+
+        drawn.Rectangle.reset_mock()
+        small.set_focus(left_off.pin)
+        assert _texts_drawn(drawn)[-1] == left_off.label
+
+        drawn.Rectangle.reset_mock()
+        small.set_focus(None)
+        assert left_off.label not in _texts_drawn(drawn)
+
+
+@pytest.mark.usefixtures("drawn")
+class TestWhereTheMapEnds:
+    def test_what_is_under_the_map_starts_at_the_foot_of_its_paper(
+        self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        widget.pos = (40, 300)
+        assert widget.map_foot == 300  # the box's own foot, until a map is drawn
+        _show(widget, EUROPE, outlines, pins)
+        view = map_view(EUROPE, BOX[0] - 2 * MARGIN, BOX[1] - 2 * MARGIN)
+        assert widget.map_foot == 300 + round(BOX[1] - MARGIN - view.height) - MARGIN
+
+    def test_the_worlds_wide_map_ends_higher_than_a_regions(
+        self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        _show(widget, EUROPE, outlines, pins)
+        under_a_region = widget.map_foot
+        _show(widget, WORLD, outlines, pins)
+        assert widget.map_foot > under_a_region + 100
+
+    def test_it_moves_with_the_box(
+        self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        _show(widget, WORLD, outlines, pins)
+        foot = widget.map_foot
+        widget.y = 250
+        assert widget.map_foot == foot + 250
+
+
+def _touch(x: float, y: float, *, wheel: bool = False) -> MotionEvent:
+    return cast("MotionEvent", SimpleNamespace(x=x, y=y, pos=(x, y), is_mouse_scrolling=wheel))
+
+
+@pytest.mark.usefixtures("drawn")
+class TestTaps:
+    @pytest.fixture
+    def tapped(
+        self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> MagicMock:
+        """Show Europe in a box away from the window's corner; return who hears its taps."""
+        widget.pos = (40, 300)
+        _show(widget, EUROPE, outlines, pins)
+        widget.on_mark_pressed = MagicMock()
+        return widget.on_mark_pressed
+
+    def _spot(self, widget: AtlasMapWidget, label: str) -> tuple[float, float]:
+        """Return where a mark is in the window."""
+        laid = widget._laid
+        assert laid is not None
+        mark = next(mark for mark in laid.marks if mark.label == label)
+        return (widget.x + laid.left + mark.x, widget.y + laid.bottom + mark.y)
+
+    def _label(self, widget: AtlasMapWidget, label: str) -> tuple[float, float]:
+        """Return the middle of a mark's label in the window."""
+        laid = widget._laid
+        assert laid is not None
+        box = next(
+            box for mark, box in zip(laid.marks, laid.boxes, strict=True) if mark.label == label
+        )
+        assert box is not None
+        return (
+            widget.x + laid.left + box[0] + box[2] / 2,
+            widget.y + laid.bottom + box[1] + box[3] / 2,
+        )
+
+    def test_a_tap_on_a_pin_is_handed_on_with_the_pin(
+        self, widget: AtlasMapWidget, tapped: MagicMock, pins: tuple[Pin, ...]
+    ) -> None:
+        assert widget.on_touch_down(_touch(*self._spot(widget, "Greece"))) is True
+        tapped.assert_called_once_with(_pin_named(pins, "Greece"))
+
+    def test_a_tap_on_a_label_is_handed_on_with_its_pin(
+        self, widget: AtlasMapWidget, tapped: MagicMock, pins: tuple[Pin, ...]
+    ) -> None:
+        assert widget.on_touch_down(_touch(*self._label(widget, "Russia"))) is True
+        tapped.assert_called_once_with(_pin_named(pins, "Russia"))
+
+    def test_a_tap_on_a_regions_name_is_handed_on_with_the_region(
+        self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        _show(widget, WORLD, outlines, pins)
+        widget.on_mark_pressed = MagicMock()
+        assert widget.on_touch_down(_touch(*self._label(widget, "Asia"))) is True
+        widget.on_mark_pressed.assert_called_once_with(REGIONS[4])
+
+    def test_a_tap_on_a_dot_or_on_open_sea_is_taken_by_nothing(
+        self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        _show(widget, WORLD, outlines, pins)
+        widget.on_mark_pressed = MagicMock()
+        laid = widget._laid
+        assert laid is not None
+        dot = next(mark for mark in laid.marks if mark.kind is MarkKind.DOT)
+        far_from_any_pin = (widget.x + laid.left + dot.x, widget.y + laid.bottom + dot.y)
+        assert widget.on_touch_down(_touch(*far_from_any_pin)) is False
+        assert (
+            widget.on_touch_down(_touch(widget.x + laid.left + 2, widget.y + laid.bottom + 2))
+            is False
+        )
+        widget.on_mark_pressed.assert_not_called()
+
+    def test_a_turn_of_the_mouse_wheel_over_a_pin_is_no_tap(
+        self, widget: AtlasMapWidget, tapped: MagicMock
+    ) -> None:
+        """Kivy sends the wheel as a touch: scrolling over the map would move the focus."""
+        assert widget.on_touch_down(_touch(*self._spot(widget, "Greece"), wheel=True)) is False
+        tapped.assert_not_called()
+
+    def test_a_tap_outside_the_box_is_not_looked_at(
+        self, widget: AtlasMapWidget, tapped: MagicMock
+    ) -> None:
+        x, y = self._spot(widget, "Greece")
+        assert widget.on_touch_down(_touch(x, y - 1000)) is False
+        tapped.assert_not_called()
+
+    def test_with_nobody_asking_a_tap_does_nothing(
+        self, widget: AtlasMapWidget, tapped: MagicMock
+    ) -> None:
+        spot = self._spot(widget, "Greece")
+        widget.on_mark_pressed = None
+        assert widget.on_touch_down(_touch(*spot)) is False
+        tapped.assert_not_called()
+
+    def test_before_a_map_is_shown_a_tap_does_nothing(self) -> None:
+        bare = AtlasMapWidget()
+        bare.on_mark_pressed = MagicMock()
+        assert bare.on_touch_down(_touch(10, 10)) is False
+        bare.on_mark_pressed.assert_not_called()
+
+
+@pytest.mark.usefixtures("drawn")
+class TestTapTargets:
+    def test_a_regions_map_names_each_pin_where_it_stands_in_the_window(
+        self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        widget.pos = (40, 300)
+        _show(widget, EUROPE, outlines, pins)
+        regions = widget.tap_target_regions()
+        assert set(regions) == {pin.label for pin in pins_in(REGIONS[2], pins)}
+        laid = widget._laid
+        assert laid is not None
+        greece = next(mark for mark in laid.marks if mark.label == "Greece")
+        x, y, width, height = regions["Greece"]
+        assert (x + width / 2, y + height / 2) == pytest.approx(
+            (40 + laid.left + greece.x, 300 + laid.bottom + greece.y)
+        )
+        assert width == height == pytest.approx(2 * laid.room.pin_radius)
+
+    def test_the_world_names_its_regions_by_their_labels_and_its_four_pins_and_no_dot(
+        self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        _show(widget, WORLD, outlines, pins)
+        regions = widget.tap_target_regions()
+        assert set(regions) == {region.name for region in REGIONS} | {
+            "Antarctica",
+            "Arctic Ocean",
+            "Atlantis",
+            "Indian Ocean",
+        }
+        laid = widget._laid
+        assert laid is not None
+        at = next(at for at, mark in enumerate(laid.marks) if mark.label == "Asia")
+        box = laid.boxes[at]
+        assert box is not None
+        assert regions["Asia"] == pytest.approx(
+            (laid.left + box[0], laid.bottom + box[1], box[2], box[3])
+        )
+
+    def test_a_tap_on_the_middle_of_each_target_reaches_what_it_names(
+        self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        """What a GUI test is told to tap is what the map takes the tap for."""
+        for each in (WORLD, EUROPE):
+            _show(widget, each, outlines, pins)
+            widget.on_mark_pressed = MagicMock()
+            for name, (x, y, width, height) in widget.tap_target_regions().items():
+                widget.on_mark_pressed.reset_mock()
+                assert widget.on_touch_down(_touch(x + width / 2, y + height / 2)) is True
+                (thing,), _ = widget.on_mark_pressed.call_args
+                assert getattr(thing, "label", None) == name or getattr(thing, "name", "") == name
 
 
 class TestTheSeaTile:

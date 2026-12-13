@@ -22,8 +22,10 @@ from barks_reader.core.atlas_map import (
     MarkKind,
     dashes,
     ink_lines,
+    label_in_focus,
     land_meshes,
     map_view,
+    mark_at,
     marks_on,
     place_labels,
     sea_mesh,
@@ -346,6 +348,14 @@ class TestMarks:
         assert Mark(MarkKind.PIN, 0, 0, pin=pin).story_count == len(pin.stories) > 1
         assert Mark(MarkKind.REGION, 0, 0, region=REGIONS[0]).story_count == 0
 
+    def test_the_focus_can_be_on_a_pin_or_a_regions_name_and_never_on_a_dot(
+        self, pins: tuple[Pin, ...]
+    ) -> None:
+        pin = pins[0]
+        assert Mark(MarkKind.PIN, 0, 0, pin=pin).thing == pin
+        assert Mark(MarkKind.REGION, 0, 0, region=REGIONS[0]).thing == REGIONS[0]
+        assert Mark(MarkKind.DOT, 0, 0, pin=pin).thing is None
+
 
 ROOM = LabelRoom(width=200, height=100, pin_radius=5, dot_radius=2, gap=3)
 SIZE = (40.0, 10.0)
@@ -492,6 +502,115 @@ class TestLabels:
         pinned = [box for mark, box in zip(marks, boxes, strict=True) if mark.kind is MarkKind.PIN]
         assert sum(box is None for box in pinned) <= 4
         assert sum(box is not None for box in pinned) >= 0.85 * len(pinned)
+
+
+class TestTheLabelInFocus:
+    CRAMPED = LabelRoom(width=30, height=30, pin_radius=5, dot_radius=2, gap=3)
+
+    def test_a_label_with_a_place_of_its_own_keeps_it(self) -> None:
+        marks = [_pin(100, 50)]
+        placed = place_labels(marks, [SIZE], ROOM)
+        assert label_in_focus(marks, [SIZE], ROOM, placed, 0) == placed[0] == (108, 45, 40, 10)
+
+    def test_a_label_left_off_the_map_is_given_a_place_on_it(self) -> None:
+        marks = [_pin(15, 15)]
+        placed = place_labels(marks, [(20.0, 10.0)], self.CRAMPED)
+        assert placed == [None]
+        box = label_in_focus(marks, [(20.0, 10.0)], self.CRAMPED, placed, 0)
+        assert box is not None
+        assert box[0] >= 0
+        assert box[1] >= 0
+        assert box[0] + box[2] <= self.CRAMPED.width
+        assert box[1] + box[3] <= self.CRAMPED.height
+
+    def test_it_takes_the_place_that_lies_over_the_least(self) -> None:
+        # Crowded on every side but below: pins to the right, the left and above.
+        marks = [_pin(100, 50, stories=1), *[_pin(x, y, stories=5) for x, y in CROWD]]
+        sizes = [SIZE] * len(marks)
+        placed = place_labels(marks, sizes, ROOM)
+        assert placed[0] is None
+        box = label_in_focus(marks, sizes, ROOM, placed, 0)
+        assert box is not None
+        in_the_way = [other for other in placed[1:] if other is not None and _overlap(box, other)]
+        every_other = [
+            sum(other is not None and _overlap(found, other) for other in placed[1:])
+            for found in _places_about(marks[0])
+        ]
+        assert len(in_the_way) <= min(every_other)
+
+    def test_a_dot_has_no_label_in_focus_either(self) -> None:
+        marks = [Mark(MarkKind.DOT, 10, 10)]
+        assert label_in_focus(marks, [(0.0, 0.0)], ROOM, [None], 0) is None
+
+    def test_a_regions_name_keeps_its_place(self) -> None:
+        marks = [Mark(MarkKind.REGION, 100, 50, region=REGIONS[0])]
+        placed = place_labels(marks, [SIZE], ROOM)
+        assert label_in_focus(marks, [SIZE], ROOM, placed, 0) == placed[0]
+
+
+CROWD = [(125, 50), (75, 50), (100, 62), (100, 38), (125, 62), (75, 62), (125, 38), (75, 38)]
+
+
+def _places_about(mark: Mark) -> list[Rect]:
+    """Return the eight places about a pin, as `place_labels` tries them in `ROOM`."""
+    width, height = SIZE
+    beside, corner = ROOM.pin_radius + ROOM.gap, ROOM.pin_radius
+    return [
+        (mark.x + beside, mark.y - height / 2, width, height),
+        (mark.x - beside - width, mark.y - height / 2, width, height),
+        (mark.x - width / 2, mark.y + beside, width, height),
+        (mark.x - width / 2, mark.y - beside - height, width, height),
+        (mark.x + corner, mark.y + corner, width, height),
+        (mark.x - corner - width, mark.y + corner, width, height),
+        (mark.x + corner, mark.y - corner - height, width, height),
+        (mark.x - corner - width, mark.y - corner - height, width, height),
+    ]
+
+
+class TestWhichMarkATapIsOn:
+    MARKS = (
+        _pin(50, 50),
+        _pin(150, 50),
+        Mark(MarkKind.DOT, 100, 20),
+        Mark(MarkKind.REGION, 100, 80, region=REGIONS[0]),
+    )
+    BOXES = ((58.0, 45.0, 40.0, 10.0), None, None, (80.0, 75.0, 40.0, 10.0))
+
+    def _at(self, x: float, y: float, reach: float = 12) -> int | None:
+        return mark_at(self.MARKS, self.BOXES, (x, y), reach)
+
+    def test_a_tap_on_a_pin_is_on_it(self) -> None:
+        assert self._at(50, 50) == 0
+        assert self._at(150, 50) == 1
+
+    def test_a_tap_near_a_pin_is_on_it_as_far_as_a_finger_reaches(self) -> None:
+        assert self._at(150, 62) == 1
+        assert self._at(150, 62.5) is None
+        assert self._at(150, 62.5, reach=20) == 1
+
+    def test_a_tap_between_two_pins_is_on_the_nearer(self) -> None:
+        marks = (_pin(50, 50), _pin(60, 50))
+        assert mark_at(marks, (None, None), (54, 50), 12) == 0
+        assert mark_at(marks, (None, None), (56, 50), 12) == 1
+
+    def test_a_tap_on_a_label_is_on_its_mark(self) -> None:
+        assert self._at(90, 50) == 0
+        assert self._at(58, 45) == 0
+        assert self._at(98, 55) == 0
+
+    def test_a_tap_on_a_regions_name_is_on_the_region(self) -> None:
+        assert self._at(100, 80) == 3
+        # Its own spot counts for nothing without its name: it is no pin.
+        assert mark_at(self.MARKS, (None, None, None, None), (100, 80), 12) is None
+
+    def test_a_dot_takes_no_tap(self) -> None:
+        assert self._at(100, 20) is None
+
+    def test_a_tap_on_nothing_is_on_nothing(self) -> None:
+        assert self._at(190, 95) is None
+
+    def test_a_map_with_no_marks_takes_no_tap(self) -> None:
+        assert mark_at((), (), (10, 10), 12) is None
 
 
 class TestTheSeaTile:

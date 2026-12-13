@@ -17,7 +17,7 @@
         width: min((root.height - atlas_action_bar.height) / root.ASPECT_RATIO, root.width)
         height: self.width * root.ASPECT_RATIO + atlas_action_bar.height
 
-        # The ground under the map, where the focused place's stories will be listed.
+        # The ground under the map, where the focused place's stories are listed.
         canvas.before:
             Color:
                 rgba: 0.08, 0.08, 0.08, 1
@@ -36,6 +36,16 @@
             x: atlas_page.x
             y: atlas_page.top - atlas_action_bar.height - self.height
 
+        # The place that has the focus: from the foot of the map's paper, which is
+        # higher for the world's wide map than for a region's, to the foot of the page.
+        AtlasPlacePanel:
+            id: atlas_place
+            size_hint: None, None
+            width: atlas_page.width
+            height: max(atlas_map.map_foot - atlas_page.y, 0)
+            x: atlas_page.x
+            y: atlas_page.y
+
     # Declared after the page so the page's ground cannot paint over it.
     ReaderActionBar:
         id: atlas_action_bar
@@ -47,6 +57,18 @@
         width: min(root.SPREAD_WIDTH_IN_PAGES * atlas_page.width, root.width) if root.layout_mode == 'spread' else atlas_page.width
         icon_source: root.app_icon_filepath
         title_text: root.action_bar_title
+
+        # For a mouse or a finger, which have no Escape: out of a pin's stories, or
+        # out of a region. The keys never reach it: Escape does its work, and reaches
+        # the bar only from the map of the world, where there is nothing to go back
+        # out of.
+        ChromeBarButton:
+            id: back_button
+            text: "Back"
+            icon: str(sys_paths.get_barks_reader_go_back_icon_file())
+            important: True
+            opacity: 1.0 if root.can_go_back else root.GREYED_BUTTON_OPACITY
+            on_release: root.go_back()
 
         ChromeBarButton:
             id: close_button

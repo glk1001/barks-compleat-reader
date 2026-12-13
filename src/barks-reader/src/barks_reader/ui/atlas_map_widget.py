@@ -7,8 +7,13 @@ The sea, the land and the lines are drawn once, into a texture twice the size of
 map, and the texture is what the window shows: Kivy redraws the whole window whenever
 anything in it changes, and drawing some tens of thousands of triangles each time is
 slow where there is no graphics card. Twice the size is also what gives the coasts a
-smooth edge. The pins and the labels are drawn over the texture, since they will
-change as the reader moves about.
+smooth edge. The pins and the labels are drawn over the texture, and drawn again
+alone when the focus moves: the texture is kept.
+
+The focus is shown in the picture's own way and not by the app's ring, which is the
+colour of the land: the pin that has it is larger and ringed, and its label is set
+light on dark. A tap on a pin or on a label is handed to whoever asked for it
+(`on_mark_pressed`).
 
 Everything drawn is worked out by ``core.atlas_map``; this module only hands its
 numbers to Kivy.
@@ -18,7 +23,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, override
 
 from comic_utils.timing import Timing
 from kivy.core.image import Texture
@@ -36,6 +41,8 @@ from kivy.graphics import (
     Rectangle,
     Translate,
 )
+from kivy.metrics import dp
+from kivy.properties import NumericProperty  # ty: ignore[import-not-found]
 from kivy.uix.widget import Widget
 
 from barks_reader.core.atlas_map import (
@@ -45,8 +52,10 @@ from barks_reader.core.atlas_map import (
     MarkKind,
     dashes,
     ink_lines,
+    label_in_focus,
     land_meshes,
     map_view,
+    mark_at,
     marks_on,
     place_labels,
     sea_mesh,
@@ -54,9 +63,14 @@ from barks_reader.core.atlas_map import (
 )
 
 from .font_manager import FontManager
+from .tap_targets import window_rect
 
 if TYPE_CHECKING:
-    from barks_reader.core.atlas import Pin
+    from collections.abc import Callable
+
+    from kivy.input.motionevent import MotionEvent
+
+    from barks_reader.core.atlas import Pin, Region
     from barks_reader.core.atlas_map import Rect
     from barks_reader.core.atlas_outlines import OutlineSet
     from barks_reader.core.atlas_projection import MapView
@@ -105,6 +119,13 @@ _REGION_TYPE = 14.5
 _LABEL_PADDING = (4.0, 1.5)
 _LABEL_INK = 1.0
 _LEAST_TYPE = 9.0
+# The pin that has the focus is this much larger, with a ring this far out from it.
+_FOCUS_PIN_GROWTH = 1.4
+_FOCUS_RING_RADIUS = 2.1
+_FOCUS_RING_INK = 1.4
+
+# A tap this near a pin is on it: a finger is wider than a pin.
+_TAP_REACH = 14  # dp
 
 _FONT_NAME = FontManager.main_index_item_font_name
 
@@ -131,6 +152,34 @@ class MapShown:
     elapsed: str
 
 
+@dataclass(frozen=True, slots=True)
+class _Laid:
+    """A map as it was last laid out for the box: what `show` worked out and keeps.
+
+    Attributes:
+        picture: What holds the texture of the sea, the land and the lines.
+        size: The map's width and height in pixels.
+        unit: How much larger than at the reference width everything is drawn.
+        left: The map's left edge, across from the box's.
+        bottom: Its bottom edge, up from the box's.
+        marks: What is marked on it.
+        labels: Each mark's name as a picture of its text; None for a dot.
+        boxes: Where each label is drawn; None for one with no room, and for a dot.
+        room: The sizes the labels were placed by.
+
+    """
+
+    picture: Fbo
+    size: tuple[float, float]
+    unit: float
+    left: int
+    bottom: int
+    marks: tuple[Mark, ...]
+    labels: list[Texture | None]
+    boxes: list[Rect | None]
+    room: LabelRoom
+
+
 class AtlasMapWidget(Widget):
     """Draws one map of the atlas at the top of its own box, centred across it.
 
@@ -138,20 +187,34 @@ class AtlasMapWidget(Widget):
     a margin of paper about it.
     """
 
+    # The foot of the paper the map lies on, up from the window's: what is under the
+    # map starts there. The box's own foot until a map is drawn.
+    map_foot = NumericProperty(0.0)
+
     def __init__(self, **kwargs: object) -> None:
         super().__init__(**kwargs)
         self._tile: Texture | None = None
-        self._picture: Fbo | None = None
+        self._laid: _Laid | None = None
+        self._focus: Region | Pin | None = None
         self._origin: Translate | None = None
+        # Called with the region or the pin a tap is on.
+        self.on_mark_pressed: Callable[[Region | Pin], None] | None = None
         self.bind(pos=self._follow_the_box)
 
-    def show(self, atlas_map: AtlasMap, outlines: OutlineSet, pins: tuple[Pin, ...]) -> MapShown:
+    def show(
+        self,
+        atlas_map: AtlasMap,
+        outlines: OutlineSet,
+        pins: tuple[Pin, ...],
+        focus: Region | Pin | None = None,
+    ) -> MapShown:
         """Draw a map to fit the box as it is now.
 
         Args:
             atlas_map: The map to draw.
             outlines: The land, coasts and borders at the detail that suits the map.
             pins: Every pin of the atlas; the map marks those it holds.
+            focus: The region or the pin that has the focus, if any has.
 
         Returns:
             What was drawn.
@@ -165,38 +228,25 @@ class AtlasMapWidget(Widget):
         left = round((self.width - view.width) / 2)
         bottom = round(self.height - margin - view.height)
 
-        self._picture = self._drawn(atlas_map, outlines, view, unit)
         marks = marks_on(atlas_map, pins, view)
         labels = [_label_texture(mark, unit) for mark in marks]
-        boxes = place_labels(
-            marks,
-            [_box_size(texture, unit) for texture in labels],
-            LabelRoom(
-                view.width, view.height, _PIN_RADIUS * unit, _DOT_RADIUS * unit, _LABEL_GAP * unit
-            ),
+        room = LabelRoom(
+            view.width, view.height, _PIN_RADIUS * unit, _DOT_RADIUS * unit, _LABEL_GAP * unit
         )
-
-        canvas = self.canvas
-        assert canvas is not None  # Kivy populates this on widget construction.
-        canvas.clear()
-        with canvas:
-            PushMatrix()
-            self._origin = Translate(round(self.x), round(self.y))
-            # Paper across the box, from the map's foot up: the box's own foot is
-            # left to the page, where the world's map does not reach it.
-            Color(*_PAPER)
-            Rectangle(pos=(0, bottom - margin), size=(self.width, view.height + 2 * margin))
-            PushMatrix()
-            Translate(left, bottom)
-            Color(*_WHITE)
-            Rectangle(texture=self._picture.texture, pos=(0, 0), size=(view.width, view.height))
-            for mark in marks:
-                _draw_mark(mark, unit)
-            for mark, texture, box in zip(marks, labels, boxes, strict=True):
-                if box is not None:
-                    _draw_label(mark, texture, box, unit)
-            PopMatrix()
-            PopMatrix()
+        boxes = place_labels(marks, [_box_size(texture, unit) for texture in labels], room)
+        self._laid = _Laid(
+            picture=self._drawn(atlas_map, outlines, view, unit),
+            size=(view.width, view.height),
+            unit=unit,
+            left=left,
+            bottom=bottom,
+            marks=marks,
+            labels=labels,
+            boxes=boxes,
+            room=room,
+        )
+        self._focus = focus
+        self._draw()
 
         return MapShown(
             width=round(view.width),
@@ -210,18 +260,136 @@ class AtlasMapWidget(Widget):
             elapsed=timing.get_elapsed_time_with_unit(),
         )
 
+    def set_focus(self, focus: Region | Pin | None) -> None:
+        """Show the focus on another region or pin of the map as it is drawn, or on none.
+
+        The map's picture is kept: only what lies over it is drawn again.
+
+        Args:
+            focus: The region or the pin that has the focus now.
+
+        """
+        self._focus = focus
+        if self._laid is not None:
+            self._draw()
+
     def clear(self) -> None:
         """Draw nothing, and let the map's picture go."""
         canvas = self.canvas
         assert canvas is not None  # Kivy populates this on widget construction.
         canvas.clear()
-        self._picture = None
+        self._laid = None
+        self._focus = None
         self._origin = None
+        self.map_foot = self.y
+
+    def tap_target_regions(self) -> dict[str, Rect]:
+        """Return where a tap reaches each region and pin, by name, for a GUI test.
+
+        A pin is tapped on its own spot, a region on its name.
+        """
+        laid = self._laid
+        if laid is None:
+            return {}
+        regions: dict[str, Rect] = {}
+        radius = laid.room.pin_radius
+        for mark, box in zip(laid.marks, laid.boxes, strict=True):
+            if mark.kind is MarkKind.PIN:
+                x, y, width, height = (mark.x - radius, mark.y - radius, 2 * radius, 2 * radius)
+            elif mark.kind is MarkKind.REGION and box is not None:
+                x, y, width, height = box
+            else:
+                continue
+            regions[mark.label] = window_rect(
+                self, self.x + laid.left + x, self.y + laid.bottom + y, width, height
+            )
+        return regions
+
+    @override
+    def on_touch_down(self, touch: MotionEvent) -> bool:
+        """Hand a tap on a pin or on a label to whoever asked for the map's taps.
+
+        A turn of the mouse wheel arrives as a touch too, and is no tap.
+        """
+        laid = self._laid
+        if (
+            laid is None
+            or self.on_mark_pressed is None
+            or touch.is_mouse_scrolling
+            or not self.collide_point(*touch.pos)
+        ):
+            return bool(super().on_touch_down(touch))
+        spot = (touch.x - self.x - laid.left, touch.y - self.y - laid.bottom)
+        at = mark_at(laid.marks, self._boxes_drawn(laid), spot, dp(_TAP_REACH))
+        thing = None if at is None else laid.marks[at].thing
+        if thing is None:
+            return bool(super().on_touch_down(touch))
+        self.on_mark_pressed(thing)
+        return True
+
+    def _boxes_drawn(self, laid: _Laid) -> list[Rect | None]:
+        """Return each label's box as it is drawn now: the focused pin's among them."""
+        boxes = list(laid.boxes)
+        at = self._focused_mark(laid)
+        if at is not None:
+            sizes = [_box_size(texture, laid.unit) for texture in laid.labels]
+            boxes[at] = label_in_focus(laid.marks, sizes, laid.room, laid.boxes, at)
+        return boxes
+
+    def _focused_mark(self, laid: _Laid) -> int | None:
+        """Return the place among the marks of the one that has the focus, if it is here."""
+        if self._focus is None:
+            return None
+        return next((at for at, mark in enumerate(laid.marks) if mark.thing == self._focus), None)
+
+    def _draw(self) -> None:
+        """Draw the map's picture and, over it, the marks and their labels."""
+        laid = self._laid
+        assert laid is not None
+        width, height = laid.size
+        unit = laid.unit
+        margin = _MARGIN * unit
+        focused = self._focused_mark(laid)
+        boxes = self._boxes_drawn(laid)
+
+        canvas = self.canvas
+        assert canvas is not None  # Kivy populates this on widget construction.
+        canvas.clear()
+        with canvas:
+            PushMatrix()
+            self._origin = Translate(round(self.x), round(self.y))
+            # Paper across the box, from the map's foot up: the box's own foot is
+            # left to the page, where the world's map does not reach it.
+            Color(*_PAPER)
+            Rectangle(pos=(0, laid.bottom - margin), size=(self.width, height + 2 * margin))
+            PushMatrix()
+            Translate(laid.left, laid.bottom)
+            Color(*_WHITE)
+            Rectangle(texture=laid.picture.texture, pos=(0, 0), size=(width, height))
+            for at, mark in enumerate(laid.marks):
+                if at != focused:
+                    _draw_mark(mark, unit)
+            for at, (mark, texture, box) in enumerate(
+                zip(laid.marks, laid.labels, boxes, strict=True)
+            ):
+                if box is not None and at != focused:
+                    _draw_label(mark, texture, box, unit)
+            # What has the focus goes on last, over anything its label has to cover.
+            if focused is not None:
+                _draw_mark(laid.marks[focused], unit, in_focus=True)
+                box = boxes[focused]
+                assert box is not None  # A pin or a region's name always has one in focus.
+                _draw_label(laid.marks[focused], laid.labels[focused], box, unit, in_focus=True)
+            PopMatrix()
+            PopMatrix()
+        self.map_foot = self.y + laid.bottom - margin
 
     def _follow_the_box(self, *_args: object) -> None:
         """Move what is drawn with the box: it is drawn from the box's own corner."""
         if self._origin is not None:
             self._origin.x, self._origin.y = round(self.x), round(self.y)
+        laid = self._laid
+        self.map_foot = self.y if laid is None else self.y + laid.bottom - _MARGIN * laid.unit
 
     def _drawn(self, atlas_map: AtlasMap, outlines: OutlineSet, view: MapView, unit: float) -> Fbo:
         """Draw the sea, the land and the lines into a texture and return what holds it."""
@@ -297,12 +465,22 @@ def _box_size(texture: Texture | None, unit: float) -> tuple[float, float]:
     return (texture.width + 2 * across * unit, texture.height + 2 * up * unit)
 
 
-def _draw_mark(mark: Mark, unit: float) -> None:
-    """Draw what stands on a mark's own spot: a pin, a dot, or nothing for a region."""
+def _draw_mark(mark: Mark, unit: float, *, in_focus: bool = False) -> None:
+    """Draw what stands on a mark's own spot: a pin, a dot, or nothing for a region.
+
+    The pin that has the focus is drawn larger, in a ring.
+    """
     if mark.kind is MarkKind.REGION:
         return
     radius = (_PIN_RADIUS if mark.kind is MarkKind.PIN else _DOT_RADIUS) * unit
     ink = _MARK_INK * unit if mark.kind is MarkKind.PIN else _MARK_INK * unit / 2
+    if in_focus:
+        Color(*_INK)
+        Line(
+            circle=(mark.x, mark.y, radius * _FOCUS_RING_RADIUS),
+            width=_FOCUS_RING_INK * unit,
+        )
+        radius *= _FOCUS_PIN_GROWTH
     Color(*_INK)
     _disc(mark.x, mark.y, radius)
     Color(*_PIN)
@@ -317,16 +495,23 @@ def _disc(x: float, y: float, radius: float) -> None:
     Ellipse(pos=(x - radius, y - radius), size=(2 * radius, 2 * radius))
 
 
-def _draw_label(mark: Mark, texture: Texture | None, box: Rect, unit: float) -> None:
-    """Draw a mark's name in its box: ink, the label's ground within it, and the text."""
+def _draw_label(
+    mark: Mark, texture: Texture | None, box: Rect, unit: float, *, in_focus: bool = False
+) -> None:
+    """Draw a mark's name in its box: ink, the label's ground within it, and the text.
+
+    The label that has the focus is set the other way about: light text on ink, in a
+    light edge that keeps it apart from the coasts.
+    """
     assert texture is not None  # A mark with a box has a name.
     x, y, width, height = (round(value) for value in box)
     ink = max(round(_LABEL_INK * unit), 1) * (2 if mark.kind is MarkKind.REGION else 1)
-    Color(*_INK)
+    edge, ground, text = (_LABEL, _INK, _LABEL) if in_focus else (_INK, _LABEL, _INK)
+    Color(*edge)
     Rectangle(pos=(x, y), size=(width, height))
-    Color(*_LABEL)
+    Color(*ground)
     Rectangle(pos=(x + ink, y + ink), size=(width - 2 * ink, height - 2 * ink))
-    Color(*_INK)
+    Color(*text)
     Rectangle(
         texture=texture,
         pos=(x + (width - texture.width) // 2, y + (height - texture.height) // 2),

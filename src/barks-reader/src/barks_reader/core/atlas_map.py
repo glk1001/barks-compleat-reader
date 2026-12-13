@@ -322,6 +322,13 @@ class Mark:
         """How many stories are set at the mark's place; none at a region's name."""
         return 0 if self.pin is None else len(self.pin.stories)
 
+    @property
+    def thing(self) -> Region | Pin | None:
+        """What the focus is on when it is on this mark; None for a dot, which takes none."""
+        if self.kind is MarkKind.DOT:
+            return None
+        return self.pin if self.kind is MarkKind.PIN else self.region
+
 
 def marks_on(atlas_map: AtlasMap, pins: tuple[Pin, ...], view: MapView) -> tuple[Mark, ...]:
     """Return what is marked on a map.
@@ -398,12 +405,7 @@ def place_labels(
     placed: list[Rect | None] = [None] * len(marks)
 
     def in_the_way(box: Rect, own: int) -> int:
-        """Count the labels placed and the other places' spots that a box lies over."""
-        return sum(
-            other is not None and _overlap(box, other)
-            for others in (placed, spots[:own], spots[own + 1 :])
-            for other in others
-        )
+        return _in_the_way(box, own, placed, spots)
 
     for at, mark in enumerate(marks):
         if mark.kind is MarkKind.REGION:
@@ -426,6 +428,81 @@ def place_labels(
             None,
         )
     return placed
+
+
+def _in_the_way(
+    box: Rect, own: int, placed: Sequence[Rect | None], spots: Sequence[Rect | None]
+) -> int:
+    """Count the labels placed and the other places' spots that a box lies over."""
+    return sum(
+        other is not None and _overlap(box, other)
+        for others in (placed, spots[:own], spots[own + 1 :])
+        for other in others
+    )
+
+
+def label_in_focus(
+    marks: Sequence[Mark],
+    sizes: Sequence[tuple[float, float]],
+    room: LabelRoom,
+    placed: Sequence[Rect | None],
+    at: int,
+) -> Rect | None:
+    """Find a place for the label of the mark that has the focus.
+
+    A pin whose label was left off the map for want of room shows it while it has the
+    focus: in whichever place about the pin lies over the least, since none is clear.
+    It is drawn over what it covers.
+
+    Args:
+        marks: The marks on the map.
+        sizes: The size of each mark's label.
+        room: The map's size and the sizes of what is drawn at a mark.
+        placed: Where `place_labels` put each label.
+        at: Which mark has the focus.
+
+    Returns:
+        The label's own place where it has one, and otherwise the best to be had;
+        None for a dot, which has no label.
+
+    """
+    if placed[at] is not None or marks[at].kind is not MarkKind.PIN:
+        return placed[at]
+    spots = [_reach(mark, room) for mark in marks]
+    return min(
+        (_moved_onto_the_map(box, room) for box in _about_a_pin(marks[at], sizes[at], room)),
+        key=lambda box: _in_the_way(box, at, placed, spots),
+    )
+
+
+def mark_at(
+    marks: Sequence[Mark], boxes: Sequence[Rect | None], spot: tuple[float, float], reach: float
+) -> int | None:
+    """Find which mark a tap on the map is on.
+
+    Args:
+        marks: The marks on the map.
+        boxes: Each mark's label as it is drawn, or None where it has none.
+        spot: Where the tap is: across and up from the map's bottom left corner.
+        reach: How far from a pin's own spot a tap still counts as on it.
+
+    Returns:
+        The place among `marks` of the mark tapped: one whose label holds the tap,
+        and failing that the nearest pin within reach. None for a tap on nothing, or
+        on a dot, which takes no tap.
+
+    """
+    x, y = spot
+    for at, box in enumerate(boxes):
+        if box is not None and box[0] <= x <= box[0] + box[2] and box[1] <= y <= box[1] + box[3]:
+            return at
+    near = [
+        (math.hypot(mark.x - x, mark.y - y), at)
+        for at, mark in enumerate(marks)
+        if mark.kind is MarkKind.PIN
+    ]
+    away, at = min(near, default=(math.inf, None))
+    return at if away <= reach else None
 
 
 def _reach(mark: Mark, room: LabelRoom) -> Rect | None:

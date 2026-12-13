@@ -327,6 +327,20 @@ ATLAS_MAP_SHOWN: Final = (
     'Atlas: showing "{name}" at {width}x{height}: {pins} pins, {labels} with their label, '
     "{dots} dots, drawn in {elapsed}."
 )
+# The focus on a region's name or on a pin, and so the place listed under the map:
+# `kind` is "region" or "pin", `counts` what is listed ("14 stories", "33 places, 54
+# stories"). A story's row logs its own focus, as every ring does (`NAV_FOCUS`).
+ATLAS_FOCUS_ON: Final = 'Atlas: the focus is on the {kind} "{name}" ({counts}).'
+ATLAS_REGION_ENTERED: Final = 'Atlas: entered the region "{name}".'
+ATLAS_REGION_LEFT: Final = 'Atlas: left the region "{name}" for the world.'
+ATLAS_STORIES_ENTERED: Final = 'Atlas: into the stories of "{name}".'
+ATLAS_STORIES_LEFT: Final = 'Atlas: out of the stories of "{name}".'
+# A story chosen: the atlas closes and the main screen selects it. `title` is the
+# title's enum name, as the tree's selection line gives it.
+ATLAS_STORY_OPENING: Final = 'Atlas: opening "{title}" from "{place}".'
+# The atlas opened where it was left for a story: `name` is the map, `place` what has
+# the focus on it.
+ATLAS_RESUMED: Final = 'Atlas: back on "{name}" at "{place}".'
 
 # ---------------------------------------------------------- the title view --
 TITLE_VIEW_ENTERED_NAV: Final = "BottomTitleViewScreen: entered nav focus."

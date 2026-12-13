@@ -1,7 +1,8 @@
-"""Tests for the atlas screen widget: its frame, its maps, its keys and its log lines.
+"""Tests for the atlas screen widget: its frame, its maps, its keys, taps and log lines.
 
 Kivy internals are patched out (the base screen's ``__init__`` injects a fake
-``ids`` dict) so no ``.kv`` needs loading and no window is created.
+``ids`` dict) so no ``.kv`` needs loading and no window is created. The map and the
+place panel are mocks; the pins and the cursor that moves over them are the real ones.
 """
 # ruff: noqa: SLF001
 
@@ -12,13 +13,17 @@ from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, call, patch
 
 import pytest
+from barks_fantagraphics.barks_titles import Titles
+from barks_reader.core.atlas import REGIONS, Pin, build_pins, pins_in, pins_in_no_region
 from barks_reader.core.atlas_map import ATLAS_MAPS
+from barks_reader.core.atlas_place import place_shown
 from barks_reader.core.keys import (
     KEY_DOWN,
     KEY_ENTER,
     KEY_ESCAPE,
     KEY_LEFT,
     KEY_RIGHT,
+    KEY_TAB,
     KEY_UP,
 )
 from barks_reader.core.main_layout import SPREAD_WIDTH_IN_PAGES
@@ -32,13 +37,27 @@ from kivy.lang.parser import Parser
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
+    from barks_reader.core.atlas import Region
     from kivy.lang.parser import ParserRule
 
 _KV_FILE = Path(atlas_screen_module.__file__).with_suffix(".kv")
 
 _OUTLINES = MagicMock(name="outlines")
-_PINS = ("a pin", "another")
 _SHOWN = MapShown(width=762, height=371, pins=4, dots=88, labels=3, elapsed="53ms")
+
+PINS = build_pins()
+WORLD = ATLAS_MAPS[0]
+NORTH_AMERICA, EUROPE = REGIONS[0], REGIONS[2]
+EUROPE_MAP = ATLAS_MAPS[3]
+
+
+def _pin(label: str) -> Pin:
+    return next(pin for pin in PINS if pin.label == label)
+
+
+# Europe opens on the pin with the most stories.
+ITALY = _pin("Italy")
+GREECE = _pin("Greece")
 
 
 @pytest.fixture
@@ -53,12 +72,17 @@ def screen() -> Iterator[AtlasScreen]:
             map_widget.show.return_value = _SHOWN
             instance.ids = {
                 "close_button": MagicMock(),
+                "back_button": MagicMock(),
                 "atlas_action_bar": MagicMock(),
                 "atlas_map": map_widget,
+                "atlas_place": MagicMock(name="atlas_place"),
             }
 
         mock_screen_init.side_effect = side_effect
-        built = AtlasScreen(font_manager=MagicMock(), on_close_screen=MagicMock())
+        built = AtlasScreen(
+            font_manager=MagicMock(), on_close_screen=MagicMock(), on_open_story=MagicMock()
+        )
+        # Close alone: the keys never reach Back, which Escape does the work of.
         setup_nav.assert_called_once_with([built.ids["close_button"]])
         built._menu_mode = False
         yield built
@@ -69,14 +93,41 @@ def _open(screen: AtlasScreen) -> MagicMock:
         patch.object(atlas_screen_module, "get_action_bar_title", return_value="t") as title,
         patch.object(atlas_screen_module, "Window"),
         patch.object(atlas_screen_module, "load_outlines", return_value=_OUTLINES),
-        patch.object(atlas_screen_module, "build_pins", return_value=_PINS),
+        patch.object(atlas_screen_module, "build_pins", return_value=PINS),
     ):
         screen.open()
     return title
 
 
+def _close(screen: AtlasScreen) -> None:
+    with patch.object(atlas_screen_module, "Window"):
+        screen.close()
+
+
+def _press(screen: AtlasScreen, *keys: int) -> None:
+    with patch.object(atlas_screen_module, "Window"):
+        for key in keys:
+            assert screen._handle_reading_key(key)
+
+
+def _into_europe(screen: AtlasScreen) -> None:
+    """Open the atlas and tap Europe's name: the focus is then on Italy."""
+    _open(screen)
+    screen._on_mark_pressed(EUROPE)
+
+
 def _maps_shown(screen: AtlasScreen) -> list[str]:
     return [each.args[0].name for each in screen.ids["atlas_map"].show.call_args_list]
+
+
+def _focus_shown(screen: AtlasScreen) -> Region | Pin | None:
+    """Return what the map was last told has the focus."""
+    return screen.ids["atlas_map"].set_focus.call_args.args[0]
+
+
+def _place_named(screen: AtlasScreen) -> str:
+    """Return the name of the place the panel was last told to show."""
+    return screen.ids["atlas_place"].show.call_args.args[0].name
 
 
 def _kv_rule(rule_id: str) -> ParserRule:
@@ -91,11 +142,24 @@ def _kv_rule(rule_id: str) -> ParserRule:
     return next(filter(None, (find(rule) for _, rule in parser.rules)))
 
 
+def _kv_values(rule_id: str) -> dict[str, str]:
+    return {each.name: each.value for each in _kv_rule(rule_id).properties.values()}
+
+
 class TestTheBar:
     def test_its_title_is_the_tree_nodes_name(self, screen: AtlasScreen) -> None:
         title = _open(screen)
-        title.assert_called_once_with(screen._font_manager, ATLAS_NODE_TEXT)
+        title.assert_called_once_with(screen._font_manager, ATLAS_NODE_TEXT, "")
         assert screen.action_bar_title == "t"
+
+    def test_in_a_region_the_title_has_the_regions_name_under_it(self, screen: AtlasScreen) -> None:
+        _open(screen)
+        with patch.object(atlas_screen_module, "get_action_bar_title", return_value="e") as title:
+            screen._on_mark_pressed(EUROPE)
+            title.assert_called_once_with(screen._font_manager, ATLAS_NODE_TEXT, "Europe")
+            assert screen.action_bar_title == "e"
+            screen.go_back()
+            assert title.call_args == call(screen._font_manager, ATLAS_NODE_TEXT, "")
 
     def test_the_bar_is_as_wide_as_the_spread(self) -> None:
         """The kv file widens the bar by the spread's own width in pages, not a copy of it."""
@@ -104,30 +168,57 @@ class TestTheBar:
     def test_the_bar_takes_the_window_drag(self, screen: AtlasScreen) -> None:
         assert screen.drag_region is screen.ids["atlas_action_bar"].drag_region
 
-    def test_close_acts_on_release_as_the_readers_bar_buttons_do(self) -> None:
+    @pytest.mark.parametrize("button", ["close_button", "back_button"])
+    def test_a_bar_button_acts_on_release_as_the_readers_do(self, button: str) -> None:
         """So the screen does not change under a held press, which can slide off to cancel."""
-        button = _kv_rule("close_button")
-        assert {handler.name for handler in button.handlers} == {"on_release"}
+        assert {handler.name for handler in _kv_rule(button).handlers} == {"on_release"}
+
+    def test_back_is_greyed_while_there_is_nothing_to_go_back_out_of(self) -> None:
+        """Greyed, not disabled: Kivy's disabled state drops an icon button's icon."""
+        values = _kv_values("back_button")
+        assert "root.can_go_back" in values["opacity"]
+        assert "root.GREYED_BUTTON_OPACITY" in values["opacity"]
+        assert "disabled" not in values
+        assert 0 < AtlasScreen.GREYED_BUTTON_OPACITY < 1
 
     def test_the_kv_file_names_the_widgets_the_screen_reads(self) -> None:
-        for rule_id in ("atlas_page", "atlas_action_bar", "close_button", "atlas_map"):
+        for rule_id in (
+            "atlas_page",
+            "atlas_action_bar",
+            "close_button",
+            "back_button",
+            "atlas_map",
+            "atlas_place",
+        ):
             assert _kv_rule(rule_id).id == rule_id
 
     def test_the_maps_box_is_sized_by_the_page_and_not_by_the_layout(self) -> None:
         """So its size is known as soon as the screen's is, before a frame has passed."""
-        sized = {each.name: each.value for each in _kv_rule("atlas_map").properties.values()}
+        sized = _kv_values("atlas_map")
         assert sized["size_hint"] == "None, None"
         assert "atlas_page.width" in sized["width"]
         assert "root.MAP_SHARE" in sized["height"]
         assert 0 < AtlasScreen.MAP_SHARE < 1
 
+    def test_the_place_starts_at_the_foot_of_the_maps_paper(self) -> None:
+        """Higher for the world's wide map than for a region's."""
+        sized = _kv_values("atlas_place")
+        assert sized["size_hint"] == "None, None"
+        assert "atlas_map.map_foot" in sized["height"]
+        assert sized["y"] == "atlas_page.y"
+
 
 class TestTheMaps:
-    def test_it_opens_on_the_world_drawn_from_the_coarse_outlines(
+    def test_it_opens_on_the_world_with_the_focus_on_its_first_region(
         self, screen: AtlasScreen
     ) -> None:
         _open(screen)
-        screen.ids["atlas_map"].show.assert_called_once_with(ATLAS_MAPS[0], _OUTLINES.world, _PINS)
+        screen.ids["atlas_map"].show.assert_called_once_with(
+            WORLD, _OUTLINES.world, PINS, NORTH_AMERICA
+        )
+        assert _focus_shown(screen) == NORTH_AMERICA
+        assert _place_named(screen) == "North America"
+        assert screen.can_go_back is False
 
     def test_the_outlines_are_read_and_the_pins_built_at_the_first_open_only(
         self, screen: AtlasScreen
@@ -136,7 +227,7 @@ class TestTheMaps:
             patch.object(atlas_screen_module, "get_action_bar_title", return_value="t"),
             patch.object(atlas_screen_module, "Window"),
             patch.object(atlas_screen_module, "load_outlines", return_value=_OUTLINES) as load,
-            patch.object(atlas_screen_module, "build_pins", return_value=_PINS) as build,
+            patch.object(atlas_screen_module, "build_pins", return_value=PINS) as build,
         ):
             load.assert_not_called()
             screen.open()
@@ -144,36 +235,22 @@ class TestTheMaps:
         load.assert_called_once_with()
         build.assert_called_once_with()
 
-    def test_right_steps_through_the_regions_and_back_round_to_the_world(
+    def test_a_region_is_drawn_from_the_finer_outlines_with_its_first_pin_in_focus(
         self, screen: AtlasScreen
     ) -> None:
-        _open(screen)
-        for _ in ATLAS_MAPS:
-            assert screen._handle_reading_key(KEY_RIGHT)
-        names = [each.name for each in ATLAS_MAPS]
-        assert _maps_shown(screen) == [*names, names[0]]
-
-    def test_left_from_the_world_goes_round_to_the_last_region(self, screen: AtlasScreen) -> None:
-        _open(screen)
-        assert screen._handle_reading_key(KEY_LEFT)
-        assert _maps_shown(screen) == [ATLAS_MAPS[0].name, ATLAS_MAPS[-1].name]
-
-    def test_a_region_is_drawn_from_the_finer_outlines(self, screen: AtlasScreen) -> None:
-        _open(screen)
-        screen._handle_reading_key(KEY_RIGHT)
+        _into_europe(screen)
         assert screen.ids["atlas_map"].show.call_args == call(
-            ATLAS_MAPS[1], _OUTLINES.regions, _PINS
+            EUROPE_MAP, _OUTLINES.regions, PINS, ITALY
         )
 
-    def test_it_opens_on_the_world_again_whatever_map_it_was_left_on(
+    def test_it_opens_on_the_world_again_after_a_close_from_a_region(
         self, screen: AtlasScreen
     ) -> None:
+        _into_europe(screen)
+        _close(screen)
         _open(screen)
-        screen._handle_reading_key(KEY_RIGHT)
-        with patch.object(atlas_screen_module, "Window"):
-            screen.close()
-        _open(screen)
-        assert _maps_shown(screen)[-1] == ATLAS_MAPS[0].name
+        assert _maps_shown(screen)[-1] == WORLD.name
+        assert screen.ids["atlas_map"].show.call_args.args[3] == NORTH_AMERICA
 
     def test_each_map_drawn_is_logged_with_what_it_shows(
         self, screen: AtlasScreen, loguru_sink: list[str]
@@ -183,8 +260,8 @@ class TestTheMaps:
             'Atlas: showing "The World" at 762x371: 4 pins, 3 with their label, '
             "88 dots, drawn in 53ms."
         ) in loguru_sink
-        screen._handle_reading_key(KEY_RIGHT)
-        assert any(line.startswith('Atlas: showing "North America" at') for line in loguru_sink)
+        screen._on_mark_pressed(EUROPE)
+        assert any(line.startswith('Atlas: showing "Europe" at') for line in loguru_sink)
 
     def test_it_takes_the_size_it_will_be_shown_at_before_the_map_is_drawn(
         self, screen: AtlasScreen
@@ -208,7 +285,19 @@ class TestTheMaps:
     def test_nothing_is_drawn_before_the_first_open(self, screen: AtlasScreen) -> None:
         """The resize trigger can fire before open() has read the outlines."""
         screen._draw_the_map()
+        screen._show_the_focus()
         screen.ids["atlas_map"].show.assert_not_called()
+        screen.ids["atlas_map"].set_focus.assert_not_called()
+
+    def test_a_map_with_nothing_on_it_shows_no_place(self, screen: AtlasScreen) -> None:
+        """No region is empty today; one that was would have nothing to list."""
+        _open(screen)
+        screen.ids["atlas_place"].reset_mock()
+        with patch.object(atlas_screen_module.AtlasCursor, "focus", new=None, create=True):
+            screen._show_the_focus()
+        screen.ids["atlas_place"].clear.assert_called_once_with()
+        screen.ids["atlas_place"].show.assert_not_called()
+        screen.ids["atlas_map"].set_focus.assert_called_with(None)
 
 
 class TestResizing:
@@ -235,46 +324,150 @@ class TestResizing:
         with patch.object(screen, "_redraw_trigger") as waiting:
             _open(screen)
             assert waiting.mock_calls == [call.cancel()]
-            screen._handle_reading_key(KEY_RIGHT)
+            screen._on_mark_pressed(EUROPE)
         assert waiting.mock_calls == [call.cancel(), call.cancel()]
 
-    def test_the_trigger_draws_the_map_now_shown(self, screen: AtlasScreen) -> None:
-        _open(screen)
-        screen._handle_reading_key(KEY_RIGHT)
+    def test_the_trigger_draws_the_map_now_shown_with_its_focus(self, screen: AtlasScreen) -> None:
+        _into_europe(screen)
+        _press(screen, KEY_DOWN)
+        moved_to = _focus_shown(screen)
+        assert moved_to != ITALY
         # Kivy holds a trigger's callback weakly, behind `get_callback`.
         screen._redraw_trigger.get_callback()(0.1)
-        assert _maps_shown(screen)[-2:] == [ATLAS_MAPS[1].name, ATLAS_MAPS[1].name]
+        assert _maps_shown(screen)[-2:] == ["Europe", "Europe"]
+        assert screen.ids["atlas_map"].show.call_args.args[3] == moved_to
         screen._redraw_trigger.cancel()
 
 
-class TestKeyboard:
-    def test_escape_reaches_the_action_bar_as_in_the_readers(self, screen: AtlasScreen) -> None:
+class TestMovingAbout:
+    def test_an_arrow_moves_the_focus_on_the_map_and_lists_the_place(
+        self, screen: AtlasScreen, loguru_sink: list[str]
+    ) -> None:
+        _open(screen)
+        _press(screen, KEY_RIGHT)
+        atlantis = _pin("Atlantis")
+        assert atlantis in pins_in_no_region(PINS)
+        assert _focus_shown(screen) == atlantis
+        screen.ids["atlas_place"].show.assert_called_with(
+            place_shown(atlantis, PINS), screen._on_story_pressed
+        )
+        assert 'Atlas: the focus is on the pin "Atlantis" (1 story).' in loguru_sink
+        # One map, drawn once: the focus alone is drawn again.
+        assert _maps_shown(screen) == [WORLD.name]
+
+    def test_the_focus_on_a_region_is_logged_with_what_it_holds(
+        self, screen: AtlasScreen, loguru_sink: list[str]
+    ) -> None:
+        _open(screen)
+        held = len(pins_in(NORTH_AMERICA, PINS))
+        stories = len(
+            {story.title for pin in pins_in(NORTH_AMERICA, PINS) for story in pin.stories}
+        )
+        assert (
+            f'Atlas: the focus is on the region "North America" ({held} places, {stories} stories).'
+            in loguru_sink
+        )
+
+    def test_a_move_takes_the_ring_off_the_list(self, screen: AtlasScreen) -> None:
+        _open(screen)
+        screen.ids["atlas_place"].reset_mock()
+        _press(screen, KEY_RIGHT)
+        screen.ids["atlas_place"].focus_story.assert_called_once_with(None)
+
+    def test_return_on_a_region_goes_into_it(
+        self, screen: AtlasScreen, loguru_sink: list[str]
+    ) -> None:
+        _open(screen)
+        _press(screen, KEY_ENTER)
+        assert _maps_shown(screen) == [WORLD.name, "North America"]
+        assert 'Atlas: entered the region "North America".' in loguru_sink
+        assert _place_named(screen) == "Duckburg"
+        assert screen.can_go_back is True
+
+    def test_escape_in_a_region_goes_back_to_the_world_with_the_region_in_focus(
+        self, screen: AtlasScreen, loguru_sink: list[str]
+    ) -> None:
+        _into_europe(screen)
+        with patch.object(screen, "_enter_menu_mode") as menu:
+            _press(screen, KEY_ESCAPE)
+        menu.assert_not_called()
+        assert _maps_shown(screen) == [WORLD.name, "Europe", WORLD.name]
+        assert screen.ids["atlas_map"].show.call_args.args[3] == EUROPE
+        assert 'Atlas: left the region "Europe" for the world.' in loguru_sink
+        assert screen.can_go_back is False
+
+    def test_return_on_a_pin_goes_into_its_stories_and_escape_comes_out(
+        self, screen: AtlasScreen, loguru_sink: list[str]
+    ) -> None:
+        _into_europe(screen)
+        panel = screen.ids["atlas_place"]
+        panel.reset_mock()
+
+        _press(screen, KEY_ENTER, KEY_DOWN, KEY_DOWN, KEY_UP)
+        assert panel.focus_story.call_args_list == [call(0), call(1), call(2), call(1)]
+        assert 'Atlas: into the stories of "Italy".' in loguru_sink
+
+        _press(screen, KEY_ESCAPE)
+        assert panel.focus_story.call_args == call(None)
+        assert 'Atlas: out of the stories of "Italy".' in loguru_sink
+        # Still in the region: there is the region to go back out of.
+        assert screen.can_go_back is True
+        assert _maps_shown(screen) == [WORLD.name, "Europe"]
+
+    def test_return_on_a_lone_pin_of_the_world_goes_into_its_stories(
+        self, screen: AtlasScreen
+    ) -> None:
+        _open(screen)
+        _press(screen, KEY_RIGHT, KEY_ENTER)
+        screen.ids["atlas_place"].focus_story.assert_called_with(0)
+        assert _maps_shown(screen) == [WORLD.name]
+        assert screen.can_go_back is True
+
+    def test_out_of_a_lone_pins_stories_there_is_nothing_left_to_go_back_out_of(
+        self, screen: AtlasScreen
+    ) -> None:
+        """On the world again, with no list: the Back button is greyed."""
+        _open(screen)
+        _press(screen, KEY_RIGHT, KEY_ENTER, KEY_ESCAPE)
+        screen.ids["atlas_place"].focus_story.assert_called_with(None)
+        assert screen.can_go_back is False
+
+    def test_escape_on_the_world_reaches_the_action_bar_as_in_the_readers(
+        self, screen: AtlasScreen
+    ) -> None:
         """Escape lands on the Close button; Return there closes."""
+        _open(screen)
         with patch.object(screen, "_enter_menu_mode") as mock_menu:
-            assert screen._handle_reading_key(KEY_ESCAPE)
+            _press(screen, KEY_ESCAPE)
         mock_menu.assert_called_once_with()
         screen._on_close_screen.assert_not_called()
 
-    @pytest.mark.parametrize("key", [KEY_UP, KEY_DOWN, KEY_ENTER])
-    def test_up_down_and_return_do_nothing_yet(self, screen: AtlasScreen, key: int) -> None:
-        """They are the map's: By the Numbers' Up would take one from it."""
-        _open(screen)
-        with patch.object(screen, "_enter_menu_mode") as mock_menu:
-            assert not screen._handle_reading_key(key)
-        mock_menu.assert_not_called()
-        screen._on_close_screen.assert_not_called()
-        assert _maps_shown(screen) == [ATLAS_MAPS[0].name]
-
-    @pytest.mark.parametrize("key", [KEY_LEFT, KEY_RIGHT])
-    def test_left_and_right_neither_close_nor_reach_the_bar(
+    @pytest.mark.parametrize("key", [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_ENTER])
+    def test_no_arrow_and_no_return_closes_or_reaches_the_bar(
         self, screen: AtlasScreen, key: int
     ) -> None:
-        """By the Numbers closes on Left: here it is the map's."""
+        """By the Numbers closes on Left and reaches its bar by Up: here they are the map's."""
         _open(screen)
         with patch.object(screen, "_enter_menu_mode") as mock_menu:
-            assert screen._handle_reading_key(key)
+            _press(screen, key)
         mock_menu.assert_not_called()
         screen._on_close_screen.assert_not_called()
+
+    def test_a_key_with_nothing_to_do_is_still_the_atlas_s(self, screen: AtlasScreen) -> None:
+        """Left in a list does nothing, and is not handed on to anything else."""
+        _into_europe(screen)
+        _press(screen, KEY_ENTER)
+        panel = screen.ids["atlas_place"]
+        panel.reset_mock()
+        _press(screen, KEY_LEFT)
+        assert panel.mock_calls == []
+
+    def test_any_other_key_is_not_the_atlas_s(self, screen: AtlasScreen) -> None:
+        _open(screen)
+        assert not screen._handle_reading_key(KEY_TAB)
+
+    def test_a_key_before_the_first_open_is_not_handled(self, screen: AtlasScreen) -> None:
+        assert not screen._handle_reading_key(KEY_ENTER)
 
     def test_a_key_goes_to_the_menu_while_it_is_open(self, screen: AtlasScreen) -> None:
         screen._menu_mode = True
@@ -292,13 +485,177 @@ class TestKeyboard:
         reading_key.assert_called_once_with(KEY_LEFT)
 
 
+class TestTaps:
+    def test_the_map_hands_its_taps_to_the_screen(self, screen: AtlasScreen) -> None:
+        assert screen.ids["atlas_map"].on_mark_pressed == screen._on_mark_pressed
+
+    def test_a_tap_on_a_regions_name_goes_into_it(
+        self, screen: AtlasScreen, loguru_sink: list[str]
+    ) -> None:
+        _into_europe(screen)
+        assert _maps_shown(screen) == [WORLD.name, "Europe"]
+        assert 'Atlas: entered the region "Europe".' in loguru_sink
+
+    def test_a_tap_on_a_pin_gives_it_the_focus_and_lists_its_stories(
+        self, screen: AtlasScreen
+    ) -> None:
+        _into_europe(screen)
+        screen._on_mark_pressed(GREECE)
+        assert _focus_shown(screen) == GREECE
+        assert _place_named(screen) == "Greece"
+        screen.ids["atlas_place"].focus_story.assert_called_with(None)
+
+    def test_a_tap_on_a_pin_takes_the_focus_out_of_another_pins_stories(
+        self, screen: AtlasScreen
+    ) -> None:
+        _into_europe(screen)
+        _press(screen, KEY_ENTER, KEY_DOWN)
+        screen._on_mark_pressed(GREECE)
+        screen.ids["atlas_place"].focus_story.assert_called_with(None)
+        assert screen._cursor is not None
+        assert screen._cursor.story_index is None
+
+    def test_a_tap_on_something_not_on_this_map_does_nothing(self, screen: AtlasScreen) -> None:
+        _open(screen)
+        screen.ids["atlas_map"].reset_mock()
+        screen._on_mark_pressed(GREECE)  # a dot on the world: it takes no tap
+        assert screen.ids["atlas_map"].mock_calls == []
+
+    @pytest.mark.parametrize("tap", ["_on_mark_pressed", "_on_story_pressed"])
+    def test_a_tap_before_the_first_open_does_nothing(self, screen: AtlasScreen, tap: str) -> None:
+        getattr(screen, tap)(GREECE if tap == "_on_mark_pressed" else 0)
+        screen.go_back()
+        assert screen.ids["atlas_map"].show.call_count == 0
+        screen._on_open_story.assert_not_called()
+
+    def test_back_leaves_the_stories_and_then_the_region(
+        self, screen: AtlasScreen, loguru_sink: list[str]
+    ) -> None:
+        _into_europe(screen)
+        _press(screen, KEY_ENTER)
+
+        screen.go_back()
+        assert 'Atlas: out of the stories of "Italy".' in loguru_sink
+        assert _maps_shown(screen)[-1] == "Europe"
+
+        screen.go_back()
+        assert 'Atlas: left the region "Europe" for the world.' in loguru_sink
+        assert _maps_shown(screen)[-1] == WORLD.name
+
+    def test_back_on_the_world_does_nothing_and_does_not_reach_the_bar(
+        self, screen: AtlasScreen
+    ) -> None:
+        """Greyed there. Escape is what lands the keys on the bar, not a press on Back."""
+        _open(screen)
+        screen.ids["atlas_map"].reset_mock()
+        with patch.object(screen, "_enter_menu_mode") as menu:
+            screen.go_back()
+        menu.assert_not_called()
+        assert screen.ids["atlas_map"].mock_calls == []
+
+
+class TestOpeningAStory:
+    def test_return_on_a_story_closes_the_atlas_and_then_hands_the_story_on(
+        self, screen: AtlasScreen, loguru_sink: list[str]
+    ) -> None:
+        _into_europe(screen)
+        order = MagicMock()
+        order.attach_mock(screen._on_close_screen, "close")
+        order.attach_mock(screen._on_open_story, "open_story")
+
+        _press(screen, KEY_ENTER, KEY_DOWN, KEY_ENTER)
+
+        story = place_shown(ITALY, PINS).stories[1]
+        assert order.mock_calls == [
+            call.close(),
+            call.open_story(story.title, story.pages, keyboard_initiated=True),
+        ]
+        assert f'Atlas: opening "{story.title.name}" from "Italy".' in loguru_sink
+        assert loguru_sink.index("Atlas: closing.") > loguru_sink.index(
+            f'Atlas: opening "{story.title.name}" from "Italy".'
+        )
+
+    def test_a_tap_on_a_story_opens_it_as_a_pick_by_mouse(self, screen: AtlasScreen) -> None:
+        _into_europe(screen)
+        with patch.object(atlas_screen_module, "Window"):
+            screen._on_story_pressed(2)
+        story = place_shown(ITALY, PINS).stories[2]
+        screen._on_open_story.assert_called_once_with(
+            story.title, story.pages, keyboard_initiated=False
+        )
+
+    def test_a_story_is_handed_on_with_the_pages_marked_for_the_place(
+        self, screen: AtlasScreen
+    ) -> None:
+        _open(screen)
+        screen._on_mark_pressed(REGIONS[3])  # Africa
+        screen._on_mark_pressed(_pin("Timbuktu"))
+        with patch.object(atlas_screen_module, "Window"):
+            screen._on_story_pressed(1)
+        screen._on_open_story.assert_called_once_with(
+            Titles.CANDY_KID_THE, ("10",), keyboard_initiated=False
+        )
+
+    def test_a_tap_on_a_row_that_is_not_there_opens_nothing(self, screen: AtlasScreen) -> None:
+        _into_europe(screen)
+        screen._on_story_pressed(len(ITALY.stories))
+        screen._on_open_story.assert_not_called()
+        screen._on_close_screen.assert_not_called()
+
+    def test_the_atlas_opens_next_where_it_was_left_for_the_story(
+        self, screen: AtlasScreen, loguru_sink: list[str]
+    ) -> None:
+        _into_europe(screen)
+        screen._on_mark_pressed(GREECE)
+        _press(screen, KEY_ENTER, KEY_DOWN, KEY_ENTER)
+        screen.ids["atlas_map"].reset_mock()
+        screen.ids["atlas_place"].reset_mock()
+
+        title = _open(screen)
+
+        screen.ids["atlas_map"].show.assert_called_once_with(
+            EUROPE_MAP, _OUTLINES.regions, PINS, GREECE
+        )
+        assert _place_named(screen) == "Greece"
+        screen.ids["atlas_place"].focus_story.assert_called_with(1)
+        assert screen.can_go_back is True
+        title.assert_called_once_with(screen._font_manager, ATLAS_NODE_TEXT, "Europe")
+        assert 'Atlas: back on "Europe" at "Greece".' in loguru_sink
+
+    def test_it_is_there_once_only_a_close_by_close_starts_over(
+        self, screen: AtlasScreen, loguru_sink: list[str]
+    ) -> None:
+        _into_europe(screen)
+        _press(screen, KEY_ENTER, KEY_ENTER)
+        _open(screen)
+        _close(screen)
+
+        _open(screen)
+
+        assert _maps_shown(screen)[-1] == WORLD.name
+        assert sum(line.startswith("Atlas: back on") for line in loguru_sink) == 1
+
+    def test_a_first_open_is_not_logged_as_a_return(
+        self, screen: AtlasScreen, loguru_sink: list[str]
+    ) -> None:
+        _open(screen)
+        assert not any(line.startswith("Atlas: back on") for line in loguru_sink)
+
+
+class TestNames:
+    def test_the_log_names_a_pin_by_its_label_and_a_region_by_its_name(self) -> None:
+        assert atlas_screen_module._name_of(GREECE) == "Greece"
+        assert atlas_screen_module._name_of(EUROPE) == "Europe"
+        assert atlas_screen_module._name_of(None) == ""
+
+
 class TestLifecycle:
     def test_opening_takes_the_keys(self, screen: AtlasScreen) -> None:
         with (
             patch.object(atlas_screen_module, "get_action_bar_title", return_value="t"),
             patch.object(atlas_screen_module, "Window") as mock_window,
             patch.object(atlas_screen_module, "load_outlines", return_value=_OUTLINES),
-            patch.object(atlas_screen_module, "build_pins", return_value=_PINS),
+            patch.object(atlas_screen_module, "build_pins", return_value=PINS),
         ):
             screen.open()
         mock_window.bind.assert_called_once_with(on_key_down=screen._on_key_down)
@@ -308,7 +665,7 @@ class TestLifecycle:
             patch.object(atlas_screen_module, "get_action_bar_title", return_value="t"),
             patch.object(atlas_screen_module, "Window") as mock_window,
             patch.object(atlas_screen_module, "load_outlines", return_value=_OUTLINES),
-            patch.object(atlas_screen_module, "build_pins", return_value=_PINS),
+            patch.object(atlas_screen_module, "build_pins", return_value=PINS),
         ):
             screen.open()
             screen.open()
@@ -326,19 +683,20 @@ class TestLifecycle:
             screen._redraw_after_a_pause()
         assert waiting.mock_calls == [call.cancel()]
 
-    def test_the_maps_picture_is_let_go_once_the_screen_has_left_the_window(
+    def test_the_map_and_the_place_are_let_go_once_the_screen_has_left_the_window(
         self, screen: AtlasScreen, loguru_sink: list[str]
     ) -> None:
         """Not at the close: the screen is still drawn while the switch back runs."""
         screen.name = "atlas"
         _open(screen)
-        with patch.object(atlas_screen_module, "Window"):
-            screen.close()
+        _close(screen)
         screen.ids["atlas_map"].clear.assert_not_called()
+        screen.ids["atlas_place"].clear.assert_not_called()
 
         screen.on_leave()
 
         screen.ids["atlas_map"].clear.assert_called_once_with()
+        screen.ids["atlas_place"].clear.assert_called_once_with()
         assert "Screen 'atlas' left." in loguru_sink
 
     def test_a_screen_opened_again_before_it_had_left_keeps_its_picture(
@@ -346,8 +704,7 @@ class TestLifecycle:
     ) -> None:
         screen.name = "atlas"
         _open(screen)
-        with patch.object(atlas_screen_module, "Window"):
-            screen.close()
+        _close(screen)
         _open(screen)
 
         screen.on_leave()
@@ -380,8 +737,7 @@ class TestMarkers:
         _open(screen)
         assert "Atlas: opened." in loguru_sink
         assert "Atlas: closing." not in loguru_sink
-        with patch.object(atlas_screen_module, "Window"):
-            screen.close()
+        _close(screen)
         assert "Atlas: closing." in loguru_sink
 
 
@@ -399,12 +755,12 @@ class TestTouch:
 
 class TestTheFactory:
     def test_it_loads_the_kv_file_and_builds_the_screen_under_its_name(self) -> None:
-        font_manager, on_close = MagicMock(), MagicMock()
+        font_manager, on_close, on_open_story = MagicMock(), MagicMock(), MagicMock()
         with (
             patch.object(atlas_screen_module, "Builder") as builder,
             patch.object(atlas_screen_module, "AtlasScreen") as screen_class,
         ):
-            built = get_atlas_screen("atlas", font_manager, on_close)
+            built = get_atlas_screen("atlas", font_manager, on_close, on_open_story)
         builder.load_file.assert_called_once_with(str(_KV_FILE))
-        screen_class.assert_called_once_with(font_manager, on_close, name="atlas")
+        screen_class.assert_called_once_with(font_manager, on_close, on_open_story, name="atlas")
         assert built is screen_class.return_value

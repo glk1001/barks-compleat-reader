@@ -1336,6 +1336,24 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         self._on_goto_history_title(title, page)
         self._nav.focus_title_portal_after_goto(keyboard_initiated=keyboard_initiated)
 
+    def goto_title_from_atlas(
+        self, title: Titles, pages: tuple[str, ...], *, keyboard_initiated: bool
+    ) -> None:
+        """Select ``title`` with the pages marked for its place offered, for the atlas.
+
+        The atlas closes itself first, so the user lands here with the title's reading
+        controls up, as from a tag in the search: the first of the place's pages
+        offered, and the goto-page row stepping through the rest. A story with no page
+        marked is offered where it was last read. Focus goes to the title portal for
+        a keyboard pick; a mouse pick stays in mouse mode.
+        """
+        image_info = ImageInfo(from_title=title, filename=None)
+        if pages:
+            self._nav_coord.navigate_to_title_with_page(image_info, pages[0], pages)
+        else:
+            self._nav_coord.navigate_to_chrono_title(image_info)
+        self._nav.focus_title_portal_after_goto(keyboard_initiated=keyboard_initiated)
+
     def _on_goto_history_title(self, title: Titles, page: str = "") -> None:
         """Select ``title`` in the tree and title view, from a history row.
 

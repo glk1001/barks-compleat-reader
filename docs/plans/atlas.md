@@ -2,7 +2,7 @@
 
 <!-- cspell:ignore Calisota antimeridian equirectangular Tesselator -->
 
-> Status: **proposed 2026-12-12; stages 1 to 6 built.** The place tags it stands on are done
+> Status: **proposed 2026-12-12; stages 1 to 7 built.** The place tags it stands on are done
 > (`docs/plans/atlas-place-tags.md`). Tick a stage off here, with its commit, as it lands.
 >
 > - [x] Stage 1, positions: done 2026-12-13 (`b9ed266e`). The review is `docs/plans/atlas-positions.md`;
@@ -20,6 +20,9 @@
 > - [x] Stage 6, the map: done 2026-12-13 (`825029d9`). `core/atlas_map.py` and `ui/atlas_map_widget.py`: the
 >   world and the six regions drawn, with their pins, dots and labels. See "What stage 6
 >   built" below.
+> - [x] Stage 7, moving about: done 2026-12-13. `core/atlas_cursor.py`, `core/atlas_place.py` and
+>   `ui/atlas_place_panel.py`: the focus on regions and pins, the stories below, opening a
+>   story, coming back to the same place. See "What stage 7 built" below.
 
 A world map with a pin for each place a story is set in. With the remote, the reader moves
 to a region, then to a pin, sees the stories set there, and opens one.
@@ -52,8 +55,10 @@ as wide as it is tall. The page is split in two.
 - **Above, the map.** The world fills the width and about a third of the height. A region
   is closer to square and gets about half the height.
 - **Below, the place.** The name of the focused pin, and its stories: title, year, the
-  story's own name for the place where it has one ("Tralla La"), and whether it has been
-  read. The list follows the focus, so moving between pins is enough to browse.
+  story's own name for the place where it has one ("the Matterhorn" at Disneyland), and
+  whether it has been read. The list follows the focus, so moving between pins is enough
+  to browse. While a region's name has the focus on the world, the region is below
+  instead: its name, how many places and stories it has, and the names of its places.
 
 The six keys:
 
@@ -67,13 +72,18 @@ Escape on the world lands on Close, and does not leave at once, because that is 
 rule of every screen with a Close button (decided 2026-12-13, with stage 5); a second
 Escape there goes back to the map. A tap or a click on Close leaves too.
 
-Until stage 7 gives the map a focus, Left and Right stand in for all of this: they step
-through the seven maps, the world and then each region, and go round at either end
-(decided 2026-12-13, with stage 6, so that every map can be seen before it can be
-entered). Stage 7 takes those two keys back.
+Return on a pin always goes into its list, with one story as with fourteen, and a second
+Return opens the story (decided 2026-12-13, with stage 7). A region opens on its pin with
+the most stories; a region gone back into, on the pin it was left on.
+
+A tap does what the keys do, on what it lands on: a region's name enters the region, a
+pin takes the focus and lists its stories, a story's row opens the story. The bar has a
+**Back** button beside Close for a reader with no Escape key: it leaves the stories, and
+then the region, and is greyed on the world. The keys do not reach it, since Escape does
+its work.
 
 Opening a story closes the atlas and selects the story in the tree, as the indexes and the
-search do. Go Back from there reopens the atlas at the same region and pin.
+search do. Go Back from there reopens the atlas at the same region, pin and story.
 
 **The regions** are six views, each a box of longitude and latitude: North America, South
 America, Europe, Africa, Asia, and Australasia with the South Seas (Australasia alone has
@@ -300,7 +310,9 @@ map does today.
 
 For stage 7: the screen asks for the moves once it has laid a map out
 (`MapView.spot` gives each pin's spot), and looks the key up. Which thing has the focus
-when a map opens is not decided here.
+when a map opens is not decided here. (Stage 7 asks for them once for each map, laid
+out in a square of 1,000: the moves depend on the map's shape, which a window does not
+change.)
 
 ## What stage 5 built (2026-12-13)
 
@@ -366,8 +378,10 @@ the page. The outlines are read and the pins built at the first open, not at boo
 atlas opens on the world each time. A resize draws the map again after a pause of a
 tenth of a second.
 
-**The keys.** Left and Right step through the seven maps for now (see "How it works for
-the reader"). Up, Down and Return still do nothing; Escape still lands on Close.
+**The keys.** Left and Right stepped through the seven maps, the world and then each
+region, going round at either end: a stand-in, so that every map could be seen before it
+could be entered (decided 2026-12-13). Up, Down and Return still did nothing; Escape
+still landed on Close. Stage 7 took the two keys back for the focus.
 
 **Log lines.** `ATLAS_MAP_SHOWN` in `core/log_markers.py`, for each map drawn: its name,
 its size, its pins, how many have their label, its dots, and the time the drawing took.
@@ -378,6 +392,61 @@ resize the window to see the map drawn smaller and then at its first size.
 
 A release cut before stage 7 would ship the maps to look at, with the stand-in keys and
 nothing to open.
+
+## What stage 7 built (2026-12-13)
+
+Four choices were the user's, asked before the work: taps as well as keys; a region's
+name, counts and places below the world; a region opening on its pin with the most
+stories; Return on a pin always going into its list.
+
+**Where the reader is** (`core/atlas_cursor.py`, no Kivy). `AtlasCursor` holds the map,
+the thing in focus on each map and the story in focus in a list, and answers a key
+(`press`), a tap (`choose`, `choose_story`) and the Back button (`back`) with an
+`Outcome` that says what changed. The screen draws what the outcome names and decides
+nothing itself. The world opens with the focus on North America. Each map remembers its
+own focus while the atlas is open; leaving a region puts the world's focus on that
+region. In a list Up and Down stop at the ends, and Left and Right do nothing.
+
+**What is below the map** (`core/atlas_place.py`, `ui/atlas_place_panel.py`).
+`place_shown` makes the text for a pin or a region: a story's title as the app shows it
+everywhere (in parentheses when the title is not Barks's own), the year it was
+submitted, its own name for the place unless that is the pin's label already, and the
+pages marked for the place. A region's story count is of different stories: one set in
+two of its places is counted once. The panel starts at the foot of the map's paper,
+higher for the world's wide map than for a region's. Its rows scroll, keep clear of the
+scroll bar, and take the app's focus ring; a region's place names wrap as one run of
+text that never breaks inside a name.
+
+**The focus on the map.** The theme's ring is close to the land's colour, so the map
+shows its focus in the picture's own style: the label light on dark, and a pin larger
+with a ring about it. A label left off the map for want of room shows while its pin has
+the focus, in whichever of its eight places covers the least. Moving the focus draws the
+pins and labels again and keeps the picture under them. `mark_at` in `core/atlas_map.py`
+says which mark a tap is on: a label first, else the nearest pin within a finger's
+reach; a dot on the world takes no tap.
+
+**Opening a story.** The atlas closes and then hands the story to
+`MainScreen.goto_title_from_atlas`, as the document reader hands on a figure's story:
+the title view offers the first marked page, with the rest to step through, where the
+story has pages marked for the place (19 of the 155 do), and the title otherwise. After
+a pick by key the keys are on the title view; after a tap they stay with the tree.
+
+**Coming back.** An atlas left for a story opens next where it was left (the region, the
+pin, the row), whether by Go Back or by the Atlas row itself; an atlas closed by Close
+opens next on the world (decided in the work, 2026-12-13). The bar's title has the
+region's name under it while the reader is in one.
+
+**Log lines.** `ATLAS_FOCUS_ON`, `ATLAS_REGION_ENTERED`, `ATLAS_REGION_LEFT`,
+`ATLAS_STORIES_ENTERED`, `ATLAS_STORIES_LEFT`, `ATLAS_STORY_OPENING` and `ATLAS_RESUMED`
+in `core/log_markers.py`; a story's row logs its ring as every ring does. The GUI tests
+reach every region and every lone pin with the arrows, go into each region and out, open
+a story by key and come back to its row by Go Back, walk Duckburg's fourteen rows to
+see the list scroll, and do the same round by taps, with a story opened at its marked
+page. They ask a cursor of their own which arrow leads where.
+
+Not built yet: whether a story has been read (stage 8), the map beside the stories on
+the two-page spread (stage 9, which still shows one page), and timing budgets for the
+map's lines (stage 10). A release cut now would ship an atlas that works, without those.
 
 ## Open points
 
