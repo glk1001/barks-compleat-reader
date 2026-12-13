@@ -17,6 +17,10 @@ selects it in the tree. The atlas opened next, by Go Back or from its row, is wh
 it was left: on the same map, pin and story. Closed by its Close button, it starts
 on the map of the world again.
 
+Behind the place is a wallpaper, as behind the tree: a picture from one of the
+stories listed, or for a region from any of its stories, picked afresh each time the
+focus comes to the place (``core.atlas_wallpaper``).
+
 What the reader has read is asked of the reading history at each open, and marked on
 the pins, in the counts and on the stories' rows: a story read from the atlas is
 marked when the atlas is come back to. The plan is ``docs/plans/atlas.md``.
@@ -27,12 +31,14 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, override
 
+from comic_utils.timing import Timing
 from kivy.clock import Clock
 from kivy.core.window import Window
 from kivy.lang import Builder
 from kivy.properties import (  # ty: ignore[import-not-found]
     BooleanProperty,
     NumericProperty,
+    ObjectProperty,
     StringProperty,
 )
 from loguru import logger
@@ -43,10 +49,12 @@ from barks_reader.core.atlas_cursor import AtlasCursor, Outcome
 from barks_reader.core.atlas_outlines import load_outlines
 from barks_reader.core.atlas_place import place_shown
 from barks_reader.core.atlas_read import NOTHING_READ, count_marks
+from barks_reader.core.atlas_wallpaper import pick_wallpaper
 from barks_reader.core.keys import KEY_ENTER, KEY_NUMPAD_ENTER, is_escape_key
 from barks_reader.core.main_layout import SPREAD_WIDTH_IN_PAGES, MainLayoutMode
 from barks_reader.core.reader_consts_and_types import ATLAS_NODE_TEXT
 from barks_reader.core.reader_formatter import get_action_bar_title
+from barks_reader.core.reader_palette import SCRIM_TOP_VIEW
 from barks_reader.core.reader_utils import COMIC_PAGE_ASPECT_RATIO
 
 from .action_bar_helpers import ACTION_BAR_SIZE_Y
@@ -55,6 +63,7 @@ from .action_bar_helpers import ACTION_BAR_SIZE_Y
 # register with Kivy.
 from .atlas_map_widget import AtlasMapWidget  # noqa: TC001
 from .atlas_place_panel import AtlasPlacePanel  # noqa: TC001
+from .panel_texture_loader import PanelTextureLoader
 from .reader_keyboard_nav import ActionBarNavMixin
 from .reader_screens import ReaderScreen
 
@@ -62,10 +71,12 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from barks_fantagraphics.barks_titles import Titles
+    from kivy.core.image import Texture
     from kivy.uix.widget import Widget
 
     from barks_reader.core.atlas import Region
     from barks_reader.core.atlas_outlines import AtlasOutlines
+    from barks_reader.core.image_selector import ImageSelector
     from barks_reader.core.read_state import ReadStates
 
     from .font_manager import FontManager
@@ -88,6 +99,7 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
 
     Args:
         font_manager: Supplies the action bar's title size.
+        image_selector: The app's image selector, which picks the wallpaper.
         read_states: Returns which stories are finished and which left mid-way,
             asked at every open.
         on_close_screen: Called to hand the window back to the main screen.
@@ -107,6 +119,12 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
     MAP_SHARE = 0.5
     # The spread's width in pages.
     SPREAD_WIDTH_IN_PAGES = SPREAD_WIDTH_IN_PAGES
+    # The wallpaper behind the place is dimmed as the tree's is: the same grey over
+    # it, at the same strength.
+    WALLPAPER_COLOR = SCRIM_TOP_VIEW
+    WALLPAPER_OPACITY = 0.5
+    # The wallpaper's picture; None until the first is loaded, and while shut.
+    wallpaper_texture = ObjectProperty(None, allownone=True)
     action_bar_title = StringProperty()
     app_icon_filepath = StringProperty()
     # The main screen's layout ("single" or "spread"); the app sets it. On the spread
@@ -123,6 +141,7 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
     def __init__(
         self,
         font_manager: FontManager,
+        image_selector: ImageSelector,
         read_states: Callable[[], ReadStates],
         on_close_screen: Callable[[], None],
         on_open_story: OpenStory,
@@ -131,6 +150,10 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
         super().__init__(**kwargs)
 
         self._font_manager = font_manager
+        self._image_selector = image_selector
+        self._wallpaper_loader = PanelTextureLoader()
+        # The place the wallpaper now up, or on its way, was picked for.
+        self._wallpaper_for: Region | Pin | None = None
         self._read_states = read_states
         # As the history stood at the last open: nothing is read while the atlas is.
         self._read = NOTHING_READ
@@ -205,6 +228,7 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
         self._left_for_a_story = False
         self._is_open = True
         self._read = self._read_states()
+        self._wallpaper_for = None
         self._take_the_managers_size()
         self._show_the_map()
 
@@ -237,6 +261,7 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
         Window.unbind(on_key_down=self._on_key_down)
         self._is_open = False
         self._redraw_trigger.cancel()
+        self._wallpaper_loader.cancel()
         self._on_close_screen()
 
     @override
@@ -250,6 +275,7 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
         if not self._is_open:
             self._map_widget.clear()
             self._place_panel.clear()
+            self.wallpaper_texture = None
 
     # --- The map and the place under it ----------------------------------
 
@@ -303,6 +329,7 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
             return
         shown = place_shown(focus, self._pins, self._read)
         self._place_panel.show(shown, self._on_story_pressed)
+        self._hang_the_wallpaper(focus, shown.name)
         logger.debug(
             log_markers.ATLAS_FOCUS_ON.format(
                 kind="pin" if isinstance(focus, Pin) else "region",
@@ -320,6 +347,44 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
                     unread=marks.unread,
                 )
             )
+
+    def _hang_the_wallpaper(self, focus: Region | Pin, name: str) -> None:
+        """Pick a picture for the place the focus has come to, and put it up once loaded.
+
+        The one already up stays until then, and stays for as long as the focus does:
+        going into the place's stories and out again changes nothing.
+        """
+        if focus == self._wallpaper_for:
+            return
+        self._wallpaper_for = focus
+        picked = pick_wallpaper(focus, self._pins, self._image_selector)
+        filename = picked.filename
+        if filename is None:
+            return
+        logger.debug(
+            log_markers.ATLAS_WALLPAPER_PICKED.format(
+                name=name,
+                image=filename.name,
+                title="" if picked.from_title is None else picked.from_title.name,
+            )
+        )
+        timing = Timing()
+
+        def put_up(texture: Texture | None, error: Exception | None) -> None:
+            if error is not None:
+                # Raised here, on the Kivy clock, one bad picture would end the app:
+                # the wallpaper already up stays.
+                logger.error(log_markers.IMAGE_LOAD_FAILED.format(filename=filename, error=error))
+                return
+            self.wallpaper_texture = texture
+            logger.debug(
+                log_markers.ATLAS_WALLPAPER_UP.format(
+                    name=name, image=filename.name, elapsed=timing.get_elapsed_time_with_unit()
+                )
+            )
+
+        # A load already on its way is overtaken by this one, and never delivered.
+        self._wallpaper_loader.load_texture(filename, put_up)
 
     def _act_on(self, outcome: Outcome, *, by_keyboard: bool) -> None:
         """Draw what a key or a tap did, and log it."""
@@ -428,6 +493,7 @@ def _name_of(thing: Region | Pin | None) -> str:
 def get_atlas_screen(
     screen_name: str,
     font_manager: FontManager,
+    image_selector: ImageSelector,
     read_states: Callable[[], ReadStates],
     on_close_screen: Callable[[], None],
     on_open_story: OpenStory,
@@ -437,6 +503,7 @@ def get_atlas_screen(
     Args:
         screen_name: The name the screen manager knows the screen by.
         font_manager: Supplies the action bar's title size.
+        image_selector: The app's image selector, which picks the wallpaper.
         read_states: Returns which stories are finished and which left mid-way,
             asked at every open.
         on_close_screen: Called to hand the window back to the main screen.
@@ -449,4 +516,11 @@ def get_atlas_screen(
     """
     Builder.load_file(str(ATLAS_SCREEN_KV_FILE))
 
-    return AtlasScreen(font_manager, read_states, on_close_screen, on_open_story, name=screen_name)
+    return AtlasScreen(
+        font_manager,
+        image_selector,
+        read_states,
+        on_close_screen,
+        on_open_story,
+        name=screen_name,
+    )

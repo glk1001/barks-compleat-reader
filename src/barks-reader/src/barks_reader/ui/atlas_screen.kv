@@ -43,6 +43,19 @@
             x: atlas_page.x
             y: atlas_page.top - atlas_action_bar.height - self.height
 
+        # The wallpaper behind the place: a picture from one of its stories, dimmed as
+        # the tree's wallpaper is. Under the place's own box, whatever that is.
+        Image:
+            id: atlas_wallpaper
+            size_hint: None, None
+            pos: atlas_place.pos
+            size: atlas_place.size
+            texture: root.wallpaper_texture
+            color: root.WALLPAPER_COLOR
+            opacity: root.WALLPAPER_OPACITY if root.wallpaper_texture else 0
+            fit_mode: "cover"
+            mipmap: True
+
         # The place that has the focus: from the foot of the map's paper, which is
         # higher for the world's wide map than for a region's, to the foot of the page.
         # On the spread, the whole of the right page.

@@ -76,7 +76,7 @@ if TYPE_CHECKING:
     from .reader_settings import ReaderSettings
 
 
-_TOP_VIEW_IMAGE_TYPES: set[FileTypes] = {
+TOP_VIEW_IMAGE_TYPES: set[FileTypes] = {
     t for t in FileTypes if t not in [FileTypes.NONTITLE, FileTypes.ORIGINAL_ART]
 }
 _TITLE_VIEW_IMAGE_TYPES: set[FileTypes] = {
@@ -629,7 +629,7 @@ class ViewPipeline:
 
     def _get_top_view_random_image(self, title_list: list[FantaComicBookInfo]) -> ImageInfo:
         return self._image_selector.get_random_image(
-            title_list, file_types=_TOP_VIEW_IMAGE_TYPES, use_only_edited_if_possible=True
+            title_list, file_types=TOP_VIEW_IMAGE_TYPES, use_only_edited_if_possible=True
         )
 
     def _set_top_view_image_for_search(self) -> None:

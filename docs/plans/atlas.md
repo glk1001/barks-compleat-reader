@@ -588,6 +588,36 @@ page. The atlas's GUI tests pass on the matrix's spread variant (`scripts/run_gu
 --only spread`), on its landscape screen. Screenshots of the spread were looked at
 before this was offered.
 
+## The wallpaper behind the place (2026-12-13)
+
+Asked for after the atlas was tried in the reader: the place's panel had a flat dark
+ground, where the tree has a picture behind it. Now the place has one too, as the tree
+has when a tag is pressed in Categories.
+
+**Which picture.** Behind a pin's stories, one from one of those stories. Behind a
+region's places, on the map of the world, one from any story set anywhere in the region
+(chosen by the user: the other way was no picture there). `core/atlas_wallpaper.py`
+picks it with the app's one image selector, shared so that what it has shown lately is
+remembered across the app, and from the kinds of picture the tree's wallpaper uses
+(`TOP_VIEW_IMAGE_TYPES` of `core/view_pipeline.py`, no longer private to it). A story in
+none of the volumes is left out.
+
+**When it changes.** When the focus comes to another place, and at no other time
+(chosen by the user: the tree's changes on a timer too). Going into a pin's stories,
+along them and out again keeps it; so does a redraw. An atlas opened again picks afresh.
+
+**How it looks.** Under the place's own box, whatever that is: below the map on one
+page, the whole right page on the spread. Dimmed as the tree's is, by the same grey at
+the same strength (`WALLPAPER_COLOR` and `WALLPAPER_OPACITY` of `AtlasScreen`), and
+fitted to cover the box. The rows' stripes were see-through already.
+
+**How.** The picture is read and decoded off the UI thread by a `PanelTextureLoader`,
+as the tree's is; the one already up stays until the next is ready, and a load overtaken
+by a later move of the focus is never put up. The picture is let go when the screen has
+left the window. Two lines are logged, `ATLAS_WALLPAPER_PICKED` and
+`ATLAS_WALLPAPER_UP`: the GUI test waits on the second, and checks the story named by
+the first is one of the place's own.
+
 Not built yet: timing budgets for the map's lines, the how-to and the walkthrough
 (stage 10).
 

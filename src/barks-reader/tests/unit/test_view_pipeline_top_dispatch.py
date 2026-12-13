@@ -264,7 +264,7 @@ class TestTopViewDispatchTable:
 
         selector_of(dispatch_pipeline).get_random_image.assert_called_once_with(
             [f"list:{ALL_LISTS}"],
-            file_types=vp_module._TOP_VIEW_IMAGE_TYPES,
+            file_types=vp_module.TOP_VIEW_IMAGE_TYPES,
             use_only_edited_if_possible=True,
         )
 

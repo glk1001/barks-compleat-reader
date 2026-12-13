@@ -342,6 +342,13 @@ ATLAS_REGION_ENTERED: Final = 'Atlas: entered the region "{name}".'
 ATLAS_REGION_LEFT: Final = 'Atlas: left the region "{name}" for the world.'
 ATLAS_STORIES_ENTERED: Final = 'Atlas: into the stories of "{name}".'
 ATLAS_STORIES_LEFT: Final = 'Atlas: out of the stories of "{name}".'
+# The wallpaper behind the place that has the focus: picked when the focus comes to
+# the place, and up once its picture is loaded. `image` is the picture's file name and
+# `title` the enum name of the story it is from.
+ATLAS_WALLPAPER_PICKED: Final = 'Atlas: the wallpaper behind "{name}" is "{image}" from "{title}".'
+ATLAS_WALLPAPER_UP: Final = (
+    'Atlas: the wallpaper behind "{name}" is up: "{image}", loaded in {elapsed}.'
+)
 # A story chosen: the atlas closes and the main screen selects it. `title` is the
 # title's enum name, as the tree's selection line gives it.
 ATLAS_STORY_OPENING: Final = 'Atlas: opening "{title}" from "{place}".'
