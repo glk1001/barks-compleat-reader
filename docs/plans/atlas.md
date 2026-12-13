@@ -14,7 +14,7 @@
 >   `core/atlas_projection.py`. See "What stage 3 built" below.
 > - [x] Stage 4, pins: done 2026-12-13 (`cd4972df`). `core/atlas.py`: the pins, the six regions and
 >   where an arrow goes. See "What stage 4 built" below.
-> - [x] Stage 5, a screen that opens and closes: done 2026-12-13. The Atlas row under The
+> - [x] Stage 5, a screen that opens and closes: done 2026-12-13 (`85e953f0`). The Atlas row under The
 >   Stories and `ui/atlas_screen.py`, an empty page under its bar. See "What stage 5 built"
 >   below.
 
