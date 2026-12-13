@@ -665,6 +665,103 @@ class TestWhereTheMapEnds:
         assert widget.map_foot == foot + 250
 
 
+class TestABoxThatIsAPageOfTheMapsOwn:
+    """The left page of the two-page spread: all paper, the map in the middle of it."""
+
+    PAGE = (780.0, 1180.0)
+
+    @pytest.fixture
+    def page(self) -> AtlasMapWidget:
+        built = AtlasMapWidget()
+        built.size = self.PAGE
+        built.fills_its_box = True
+        return built
+
+    def test_a_box_is_not_one_unless_it_is_said_to_be(self, widget: AtlasMapWidget) -> None:
+        assert widget.fills_its_box is False
+
+    @pytest.mark.parametrize("each", [WORLD, EUROPE, SOUTH_AMERICA], ids=lambda each: each.name)
+    def test_the_map_is_in_the_middle_of_the_page_both_ways(
+        self,
+        page: AtlasMapWidget,
+        drawn: SimpleNamespace,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+        each: AtlasMap,
+    ) -> None:
+        shown = _show(page, each, outlines, pins)
+        width, height = self.PAGE
+        view = map_view(each, width - 2 * MARGIN, height - 2 * MARGIN)
+        assert (shown.width, shown.height) == (round(view.width), round(view.height))
+        _, map_corner = drawn.Translate.call_args_list
+        assert map_corner == call(
+            round((width - view.width) / 2), round((height - view.height) / 2)
+        )
+
+    def test_the_paper_is_the_whole_page(
+        self,
+        page: AtlasMapWidget,
+        drawn: SimpleNamespace,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+    ) -> None:
+        _show(page, WORLD, outlines, pins)
+        paper = drawn.Rectangle.call_args_list[0].kwargs
+        assert (paper["pos"], paper["size"]) == ((0, 0.0), self.PAGE)
+
+    def test_nothing_is_under_the_map_so_its_foot_is_the_pages(
+        self, page: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        page.pos = (40, 300)
+        for each in (WORLD, EUROPE):
+            _show(page, each, outlines, pins)
+            assert page.map_foot == 300
+        page.y = 250
+        assert page.map_foot == 250
+
+    def test_a_tall_region_has_the_height_of_the_page_to_grow_into(
+        self,
+        widget: AtlasMapWidget,
+        page: AtlasMapWidget,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+    ) -> None:
+        under_the_bar = _show(widget, SOUTH_AMERICA, outlines, pins)
+        on_its_page = _show(page, SOUTH_AMERICA, outlines, pins)
+        assert on_its_page.height > under_the_bar.height
+        assert on_its_page.width > under_the_bar.width
+
+    def test_a_tap_lands_on_a_pin_where_the_pin_now_is(
+        self, page: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        page.pos = (40, 300)
+        _show(page, EUROPE, outlines, pins)
+        pressed = MagicMock()
+        page.on_mark_pressed = pressed
+        laid = page._laid
+        assert laid is not None
+        mark = next(mark for mark in laid.marks if mark.label == "Greece")
+        assert page.on_touch_down(_touch(40 + laid.left + mark.x, 300 + laid.bottom + mark.y))
+        pressed.assert_called_once_with(_pin_named(pins, "Greece"))
+
+    def test_a_page_made_one_draws_its_map_in_the_middle_at_the_next_showing(
+        self,
+        widget: AtlasMapWidget,
+        drawn: SimpleNamespace,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+    ) -> None:
+        _show(widget, WORLD, outlines, pins)
+        at_the_top = drawn.Translate.call_args_list[-1]
+        widget.fills_its_box = True
+        # Nothing is drawn again until the map is shown again: whoever sets it does that.
+        assert drawn.Translate.call_args_list[-1] == at_the_top
+        _show(widget, WORLD, outlines, pins)
+        in_the_middle = drawn.Translate.call_args_list[-1]
+        assert in_the_middle.args[0] == at_the_top.args[0]
+        assert in_the_middle.args[1] < at_the_top.args[1]
+
+
 def _touch(x: float, y: float, *, wheel: bool = False) -> MotionEvent:
     return cast("MotionEvent", SimpleNamespace(x=x, y=y, pos=(x, y), is_mouse_scrolling=wheel))
 

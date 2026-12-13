@@ -2,7 +2,9 @@
 
 A full-window screen opened from The Stories > Atlas, as By the Numbers is from the
 Introduction: a bar with a Close button over a box shaped like a comic page. The
-box is where the map and the focused place's stories are drawn.
+box is where the map and the focused place's stories are drawn: the map above and the
+stories below. On the two-page spread the box is two pages, the map in the middle of
+the left one and the stories down the whole of the right (the kv file lays both out).
 
 The reader moves about it with the remote's six keys, or by taps: over the map of
 the world to a region and into it, from pin to pin there, into a pin's stories, and
@@ -30,6 +32,7 @@ from kivy.core.window import Window
 from kivy.lang import Builder
 from kivy.properties import (  # ty: ignore[import-not-found]
     BooleanProperty,
+    NumericProperty,
     StringProperty,
 )
 from loguru import logger
@@ -100,14 +103,19 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
     ASPECT_RATIO = COMIC_PAGE_ASPECT_RATIO
     # How much of the page under the bar is the map's to fill: a region's map is near
     # square and takes it all; the world's is twice as wide as tall and takes less.
+    # On the spread the map has the left page whole.
     MAP_SHARE = 0.5
-    # The spread's width in pages: the bar there is the window's width.
+    # The spread's width in pages.
     SPREAD_WIDTH_IN_PAGES = SPREAD_WIDTH_IN_PAGES
     action_bar_title = StringProperty()
     app_icon_filepath = StringProperty()
-    # The main screen's layout ("single" or "spread"); the app sets it, the kv file
-    # widens the bar to the pair on the spread. The page itself stays a page.
+    # The main screen's layout ("single" or "spread"); the app sets it. On the spread
+    # the kv file gives the map the left page and the stories the right.
     layout_mode = StringProperty(MainLayoutMode.SINGLE.value)
+    # How many pages the atlas is laid out across, and a page's width in pixels: the
+    # kv file works both out, from the layout and the window.
+    pages_across = NumericProperty(1)
+    page_width = NumericProperty(0.0)
     # Whether there is anything to go back out of: a region, or a pin's stories. The
     # bar's Back button is greyed while there is not.
     can_go_back = BooleanProperty(defaultvalue=False)
@@ -144,7 +152,10 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
         self._redraw_trigger = Clock.create_trigger(
             lambda _dt: self._draw_the_map(), _REDRAW_AFTER_RESIZE_SECS
         )
-        self._map_widget.bind(size=self._redraw_after_a_pause)
+        # Its box changes size with the window, and its place in the box with the layout.
+        self._map_widget.bind(
+            size=self._redraw_after_a_pause, fills_its_box=self._redraw_after_a_pause
+        )
         self._map_widget.on_mark_pressed = self._on_mark_pressed
 
     @property

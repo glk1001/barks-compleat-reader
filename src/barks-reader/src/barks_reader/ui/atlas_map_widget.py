@@ -20,6 +20,11 @@ read, half red and half ink once something is, all ink when everything is. A dot
 the map of the world says the same of its place. With no reading history every pin
 is red.
 
+The map is at the top of its box, on paper that goes no lower than the map does: the
+place that has the focus is listed under it. A box that is a page of its own, the left
+page of the two-page spread, is all paper, with the map in the middle of it
+(`fills_its_box`).
+
 Everything drawn is worked out by ``core.atlas_map``; this module only hands its
 numbers to Kivy.
 """
@@ -47,7 +52,10 @@ from kivy.graphics import (
     Translate,
 )
 from kivy.metrics import dp
-from kivy.properties import NumericProperty  # ty: ignore[import-not-found]
+from kivy.properties import (  # ty: ignore[import-not-found]
+    BooleanProperty,
+    NumericProperty,
+)
 from kivy.uix.widget import Widget
 
 from barks_reader.core.atlas_map import (
@@ -178,6 +186,8 @@ class _Laid:
         unit: How much larger than at the reference width everything is drawn.
         left: The map's left edge, across from the box's.
         bottom: Its bottom edge, up from the box's.
+        paper_foot: The foot of the paper the map lies on, up from the box's.
+        paper_height: How far up from its foot the paper goes.
         marks: What is marked on it.
         labels: Each mark's name as a picture of its text; None for a dot.
         boxes: Where each label is drawn; None for one with no room, and for a dot.
@@ -190,6 +200,8 @@ class _Laid:
     unit: float
     left: int
     bottom: int
+    paper_foot: float
+    paper_height: float
     marks: tuple[Mark, ...]
     labels: list[Texture | None]
     boxes: list[Rect | None]
@@ -200,12 +212,16 @@ class AtlasMapWidget(Widget):
     """Draws one map of the atlas at the top of its own box, centred across it.
 
     The box is the most room the map may take; the map keeps its shape within it, with
-    a margin of paper about it.
+    a margin of paper about it. A box the map is to fill is paper throughout, with
+    the map in the middle of it.
     """
 
     # The foot of the paper the map lies on, up from the window's: what is under the
     # map starts there. The box's own foot until a map is drawn.
     map_foot = NumericProperty(0.0)
+    # Whether the box is a page of the map's own: all paper, the map in its middle.
+    # Read when a map is drawn (`show`): whoever sets it draws the map again.
+    fills_its_box = BooleanProperty(defaultvalue=False)
 
     def __init__(self, **kwargs: object) -> None:
         super().__init__(**kwargs)
@@ -245,7 +261,12 @@ class AtlasMapWidget(Widget):
         view = map_view(atlas_map, self.width - 2 * margin, self.height - 2 * margin)
         # On whole pixels, as the labels are: text drawn between two is soft.
         left = round((self.width - view.width) / 2)
-        bottom = round(self.height - margin - view.height)
+        if self.fills_its_box:
+            bottom = round((self.height - view.height) / 2)
+            paper_foot, paper_height = 0.0, self.height
+        else:
+            bottom = round(self.height - margin - view.height)
+            paper_foot, paper_height = bottom - margin, view.height + 2 * margin
 
         marks = marks_on(atlas_map, pins, view, read_states)
         labels = [_label_texture(mark, unit) for mark in marks]
@@ -259,6 +280,8 @@ class AtlasMapWidget(Widget):
             unit=unit,
             left=left,
             bottom=bottom,
+            paper_foot=paper_foot,
+            paper_height=paper_height,
             marks=marks,
             labels=labels,
             boxes=boxes,
@@ -370,7 +393,6 @@ class AtlasMapWidget(Widget):
         assert laid is not None
         width, height = laid.size
         unit = laid.unit
-        margin = _MARGIN * unit
         focused = self._focused_mark(laid)
         boxes = self._boxes_drawn(laid)
 
@@ -381,9 +403,10 @@ class AtlasMapWidget(Widget):
             PushMatrix()
             self._origin = Translate(round(self.x), round(self.y))
             # Paper across the box, from the map's foot up: the box's own foot is
-            # left to the page, where the world's map does not reach it.
+            # left to the page, where the world's map does not reach it. A box the
+            # map fills is paper from its own foot.
             Color(*_PAPER)
-            Rectangle(pos=(0, laid.bottom - margin), size=(self.width, height + 2 * margin))
+            Rectangle(pos=(0, laid.paper_foot), size=(self.width, laid.paper_height))
             PushMatrix()
             Translate(laid.left, laid.bottom)
             Color(*_WHITE)
@@ -404,14 +427,14 @@ class AtlasMapWidget(Widget):
                 _draw_label(laid.marks[focused], laid.labels[focused], box, unit, in_focus=True)
             PopMatrix()
             PopMatrix()
-        self.map_foot = self.y + laid.bottom - margin
+        self.map_foot = self.y + laid.paper_foot
 
     def _follow_the_box(self, *_args: object) -> None:
         """Move what is drawn with the box: it is drawn from the box's own corner."""
         if self._origin is not None:
             self._origin.x, self._origin.y = round(self.x), round(self.y)
         laid = self._laid
-        self.map_foot = self.y if laid is None else self.y + laid.bottom - _MARGIN * laid.unit
+        self.map_foot = self.y if laid is None else self.y + laid.paper_foot
 
     def _drawn(self, atlas_map: AtlasMap, outlines: OutlineSet, view: MapView, unit: float) -> Fbo:
         """Draw the sea, the land and the lines into a texture and return what holds it."""

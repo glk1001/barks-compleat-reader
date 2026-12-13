@@ -9,6 +9,7 @@ place panel are mocks; the pins and the cursor that moves over them are the real
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock, call, patch
 
@@ -168,9 +169,9 @@ class TestTheBar:
             screen.go_back()
             assert title.call_args == call(screen._font_manager, ATLAS_NODE_TEXT, "")
 
-    def test_the_bar_is_as_wide_as_the_spread(self) -> None:
-        """The kv file widens the bar by the spread's own width in pages, not a copy of it."""
-        assert AtlasScreen.SPREAD_WIDTH_IN_PAGES == SPREAD_WIDTH_IN_PAGES
+    def test_the_bar_is_as_wide_as_the_pages_under_it(self) -> None:
+        """One page's width, and on the spread the pair's."""
+        assert _kv_values("atlas_action_bar")["width"] == "atlas_page.width"
 
     def test_the_bar_takes_the_window_drag(self, screen: AtlasScreen) -> None:
         assert screen.drag_region is screen.ids["atlas_action_bar"].drag_region
@@ -203,7 +204,7 @@ class TestTheBar:
         """So its size is known as soon as the screen's is, before a frame has passed."""
         sized = _kv_values("atlas_map")
         assert sized["size_hint"] == "None, None"
-        assert "atlas_page.width" in sized["width"]
+        assert sized["width"] == "root.page_width"
         assert "root.MAP_SHARE" in sized["height"]
         assert 0 < AtlasScreen.MAP_SHARE < 1
 
@@ -213,6 +214,110 @@ class TestTheBar:
         assert sized["size_hint"] == "None, None"
         assert "atlas_map.map_foot" in sized["height"]
         assert sized["y"] == "atlas_page.y"
+
+
+def _kv_number(rule_id: str, name: str, **names: object) -> float:
+    """Work out one of the kv file's own sums, with the names it reads given values."""
+    return eval(_kv_values(rule_id)[name], {"min": min, "max": max}, names)  # noqa: S307
+
+
+def _root(layout: str, width: float, height: float, bar: float) -> SimpleNamespace:
+    """Stand in for the screen in the kv file's sums: its two page numbers worked out."""
+    root = SimpleNamespace(
+        layout_mode=layout,
+        width=width,
+        height=height,
+        ASPECT_RATIO=AtlasScreen.ASPECT_RATIO,
+        MAP_SHARE=AtlasScreen.MAP_SHARE,
+        SPREAD_WIDTH_IN_PAGES=SPREAD_WIDTH_IN_PAGES,
+    )
+    values = {
+        each.name: each.value
+        for _, rule in Parser(content=_KV_FILE.read_text(encoding="utf-8")).rules
+        for each in rule.properties.values()
+    }
+    names = {"self": root, "atlas_action_bar": SimpleNamespace(height=bar), "min": min}
+    root.pages_across = eval(values["pages_across"], names)  # noqa: S307
+    root.page_width = eval(values["page_width"], names)  # noqa: S307
+    return root
+
+
+class TestThePages:
+    """The kv file's sums, worked out as Kivy would: one page, or the spread's two."""
+
+    BAR = 44.0
+    PAGE = (900.0, 900.0 * AtlasScreen.ASPECT_RATIO)
+
+    def _boxes(self, layout: str, width: float, height: float) -> SimpleNamespace:
+        root = _root(layout, width, height, self.BAR)
+        bar = SimpleNamespace(height=self.BAR)
+        page = SimpleNamespace(x=0.0, y=0.0)
+        page.width = _kv_number("atlas_page", "width", root=root)
+        page.height = _kv_number("atlas_page", "height", root=root, atlas_action_bar=bar)
+        page.top = page.y + page.height
+        the_map = SimpleNamespace(fills_its_box=layout == "spread", map_foot=300.0)
+        names = {"root": root, "atlas_page": page, "atlas_action_bar": bar, "self": the_map}
+        the_map.width = _kv_number("atlas_map", "width", **names)
+        the_map.height = _kv_number("atlas_map", "height", **names)
+        the_map.x = _kv_number("atlas_map", "x", **names)
+        the_map.y = _kv_number("atlas_map", "y", **names)
+        names |= {"atlas_map": the_map}
+        place = SimpleNamespace(
+            **{
+                name: _kv_number("atlas_place", name, **names)
+                for name in ("width", "height", "x", "y")
+            }
+        )
+        return SimpleNamespace(root=root, page=page, map=the_map, place=place)
+
+    def test_the_kv_file_says_when_the_maps_box_is_a_page_of_its_own(self) -> None:
+        assert _kv_values("atlas_map")["fills_its_box"] == "root.layout_mode == 'spread'"
+
+    def test_a_screen_starts_on_one_page(self) -> None:
+        assert (AtlasScreen.pages_across.defaultvalue, AtlasScreen.page_width.defaultvalue) == (
+            1,
+            0.0,
+        )
+
+    def test_on_one_page_the_map_has_the_top_under_the_bar_and_the_place_the_rest(self) -> None:
+        width, height = self.PAGE
+        boxes = self._boxes("single", width, height + self.BAR)
+        assert (boxes.root.pages_across, boxes.root.page_width) == (1, pytest.approx(width))
+        assert (boxes.page.width, boxes.page.height) == pytest.approx((width, height + self.BAR))
+        assert (boxes.map.width, boxes.map.height) == pytest.approx(
+            (width, height * AtlasScreen.MAP_SHARE)
+        )
+        assert boxes.map.y + boxes.map.height == pytest.approx(height)
+        # The place: the page's width, from the page's foot up to the foot of the map's paper.
+        assert (boxes.place.x, boxes.place.y) == (0.0, 0.0)
+        assert (boxes.place.width, boxes.place.height) == pytest.approx((width, 300.0))
+
+    def test_on_the_spread_the_map_has_the_left_page_and_the_place_the_right(self) -> None:
+        width, height = self.PAGE
+        boxes = self._boxes("spread", 2 * width, height + self.BAR)
+        assert (boxes.root.pages_across, boxes.root.page_width) == (2, pytest.approx(width))
+        assert (boxes.page.width, boxes.page.height) == pytest.approx(
+            (2 * width, height + self.BAR)
+        )
+        # Each a whole page under the bar, side by side.
+        assert (boxes.map.x, boxes.map.y) == pytest.approx((0.0, 0.0))
+        assert (boxes.map.width, boxes.map.height) == pytest.approx((width, height))
+        assert (boxes.place.x, boxes.place.y) == pytest.approx((width, 0.0))
+        assert (boxes.place.width, boxes.place.height) == pytest.approx((width, height))
+
+    def test_a_window_too_narrow_for_two_pages_makes_both_narrower(self) -> None:
+        width, height = self.PAGE
+        boxes = self._boxes("spread", width, height + self.BAR)
+        assert boxes.root.page_width == pytest.approx(width / 2)
+        assert boxes.page.width == pytest.approx(width)
+        assert boxes.page.height == pytest.approx(height / 2 + self.BAR)
+        assert boxes.place.x == pytest.approx(boxes.map.width) == pytest.approx(width / 2)
+
+    def test_a_window_too_narrow_for_one_page_makes_it_narrower(self) -> None:
+        width, height = self.PAGE
+        boxes = self._boxes("single", width / 2, height + self.BAR)
+        assert boxes.root.page_width == pytest.approx(width / 2)
+        assert boxes.page.height == pytest.approx(height / 2 + self.BAR)
 
 
 class TestTheMaps:
@@ -309,7 +414,10 @@ class TestTheMaps:
 
 class TestResizing:
     def test_the_screen_watches_the_size_of_the_maps_box(self, screen: AtlasScreen) -> None:
-        screen.ids["atlas_map"].bind.assert_called_once_with(size=screen._redraw_after_a_pause)
+        # And whether the box is a page of the map's own, which the layout changes.
+        screen.ids["atlas_map"].bind.assert_called_once_with(
+            size=screen._redraw_after_a_pause, fills_its_box=screen._redraw_after_a_pause
+        )
 
     def test_a_resize_drag_waits_for_a_pause_before_the_map_is_drawn_again(
         self, screen: AtlasScreen

@@ -4,7 +4,8 @@ The reader moves about it with the remote's six keys (``docs/plans/atlas.md``): 
 arrows over the world's regions and a region's pins, Return into a region, into a
 pin's stories and onto a story's own page, Escape back out a step at a time and at
 last to the bar. A tap does the same on what it lands on. A story opened from the
-atlas is left by Go Back, which opens the atlas again where it was left.
+atlas is left by Go Back, which opens the atlas again where it was left. On the
+two-page spread the map has the left page and the stories the right.
 
 Which arrow leads where is the app's own rule (``core/atlas.py``'s ``arrow_moves``,
 and the cursor's way back by the opposite arrow, each unit-tested): these tests ask a
@@ -40,10 +41,13 @@ from barks_reader.core.atlas_place import place_shown
 from barks_reader.core.atlas_read import NOTHING_READ
 from barks_reader.core.keys import KEY_DOWN, KEY_ENTER, KEY_ESCAPE, KEY_LEFT, KEY_RIGHT, KEY_UP
 from barks_reader.core.log_markers import pattern
+from barks_reader.core.main_layout import SINGLE_PAGE, TWO_PAGE_SPREAD
 from barks_reader.core.nav_focus import logged_text
 from barks_reader.core.read_state import ReadStates
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from barks_gui.harness import AppBoot
     from barks_reader.core.atlas import Region
     from gui_driver import Driver
@@ -95,9 +99,11 @@ def _row_in_focus(text: str) -> str:
     return pattern(markers.NAV_FOCUS, widget=f'AtlasStoryRow "{logged_text(text)}"')
 
 
-def _open_the_atlas_from_its_node(boot: AppBoot, read: ReadStates = NOTHING_READ) -> Driver:
+def _open_the_atlas_from_its_node(
+    boot: AppBoot, read: ReadStates = NOTHING_READ, *, ini: Mapping[str, str] | None = None
+) -> Driver:
     """Boot on The Stories, walk down to the Atlas row and press it."""
-    d = boot(nodes.THE_STORIES)
+    d = boot(nodes.THE_STORIES, ini=ini)
     d.select_node(nodes.ATLAS)
     with (
         d.expect(markers.ATLAS_NODE_PRESSED),
@@ -283,6 +289,59 @@ def test_an_arrow_goes_along_a_row_of_pins_and_its_opposite_comes_back(boot: App
     d.key_then_wait(_focus_on(kakimaw), "Left")
 
     d.key_then_wait(pattern(markers.ATLAS_REGION_LEFT, name="North America"), "Escape")
+    _close_by_the_bar(d)
+
+
+@pytest.mark.parametrize("layout", [SINGLE_PAGE, TWO_PAGE_SPREAD])
+def test_the_stories_are_under_the_map_on_one_page_and_beside_it_on_the_spread(
+    boot: AppBoot, layout: str
+) -> None:
+    """Where the app says a tap reaches the map's pins and the stories' rows.
+
+    On one page the map is at the top under the bar and the place it shows below it.
+    On the two-page spread the map has the left page, in the middle of it, and the
+    place the right page, from the top.
+    """
+    on_the_spread = layout == TWO_PAGE_SPREAD
+    d = _open_the_atlas_from_its_node(boot, ini={"main_screen_layout": layout})
+    d.settle()
+
+    # The world's map is a third as tall as a page: on a page of its own it has
+    # paper above it and below.
+    (_, height), shown = taps.targets(d)
+    on_the_map = [each for each in shown if each.kind == "AtlasMapWidget"]
+    assert len(on_the_map) == len(REGIONS) + len(pins_in_no_region(PINS))
+    highest = min(each.top for each in on_the_map)
+    lowest = max(each.top + each.height for each in on_the_map)
+    if on_the_spread:
+        assert height / 4 < highest < lowest < 3 * height / 4, (highest, lowest, height)
+    else:
+        assert highest < height / 4, (highest, height)
+
+    model = AtlasCursor(PINS)
+    _go_into(d, model, EUROPE)
+    assert isinstance(model.focus, Pin)
+    d.settle()
+    (width, _), shown = taps.targets(d)
+    pins = [each for each in shown if each.kind == "AtlasMapWidget"]
+    rows = [each for each in shown if each.kind == "AtlasStoryRow"]
+    assert len(pins) == len(pins_in(EUROPE, PINS))
+    assert len(rows) == len(model.focus.stories) > 1
+
+    right_of_the_pins = max(each.left + each.width for each in pins)
+    foot_of_the_pins = max(each.top + each.height for each in pins)
+    if on_the_spread:
+        # Side by side: the pins on the left page, the rows on the right, and the
+        # first row higher than the lowest pin.
+        assert right_of_the_pins <= width / 2 <= min(each.left for each in rows)
+        assert min(each.top for each in rows) < foot_of_the_pins
+    else:
+        # One above the other, each the page's width.
+        assert min(each.top for each in rows) >= foot_of_the_pins
+        assert min(each.left for each in rows) < right_of_the_pins
+        assert max(each.left + each.width for each in rows) > width / 2
+
+    d.key_then_wait(pattern(markers.ATLAS_REGION_LEFT, name="Europe"), "Escape")
     _close_by_the_bar(d)
 
 

@@ -2,7 +2,7 @@
 
 <!-- cspell:ignore Calisota antimeridian equirectangular Tesselator -->
 
-> Status: **proposed 2026-12-12; stages 1 to 8 built.** The place tags it stands on are done
+> Status: **proposed 2026-12-12; stages 1 to 9 built.** The place tags it stands on are done
 > (`docs/plans/atlas-place-tags.md`). Tick a stage off here, with its commit, as it lands.
 >
 > - [x] Stage 1, positions: done 2026-12-13 (`b9ed266e`). The review is `docs/plans/atlas-positions.md`;
@@ -25,6 +25,8 @@
 >   story, coming back to the same place. See "What stage 7 built" below.
 > - [x] Stage 8, read state: done 2026-12-13 (`3f7fee97`). `core/atlas_read.py`: a pin, the counts under the
 >   map and each story's row say what has been read. See "What stage 8 built" below.
+> - [x] Stage 9, the two-page spread: done 2026-12-13. The map has the left page, in the middle
+>   of it, and the stories the right. See "What stage 9 built" below.
 
 A world map with a pin for each place a story is set in. With the remote, the reader moves
 to a region, then to a pin, sees the stories set there, and opens one.
@@ -329,7 +331,8 @@ row is selected the main screen shows what the other rows of The Stories show.
 
 **The screen.** `ui/atlas_screen.py` and its `.kv`: a bar with the title and a Close
 button over an empty page, the shape of a comic page on either layout. On the two-page
-spread the bar is the window's width and the page stays a page, until stage 9. It takes
+spread the bar is the window's width and the page stays a page, until stage 9 (since
+built: see "What stage 9 built"). It takes
 nothing yet but the font manager and the call that closes it; the read states and the
 call that opens a story come with the stages that use them.
 
@@ -549,6 +552,44 @@ history were looked at before this was offered.
 
 Not built yet: the map beside the stories on the two-page spread (stage 9), and timing
 budgets for the map's lines (stage 10).
+
+## What stage 9 built (2026-12-13)
+
+On the two-page spread the atlas is two pages under one bar: the map on the left page
+and the place that has the focus on the right, where on one page the place is under the
+map. Until now the atlas kept one page in the middle of the spread's window.
+
+**The map's page.** A map is smaller than a page: the world is a third of a page's
+height, and a region about two thirds. The user chose, of three placements put in
+words, the map in the middle of a page that is cream paper throughout, as a plate lies
+in a printed atlas. So the map's middle stays where it is from the world to a region
+and back. A tall region (South America) has the page's height to grow into and is
+drawn larger than under the bar of a single page. No spine is drawn between the pages:
+the paper's edge is one.
+
+**The stories' page.** The right page whole: the place's name and its count at the top,
+and the rows from there down. A long list (Duckburg's) has twice the room it has
+under the map.
+
+**How.** The kv file works out how many pages the screen is laid out across and a
+page's width (`pages_across` and `page_width` of `AtlasScreen`), and sizes the page
+box, the map's box and the place's box from those two. The map widget is told when its
+box is a page of its own (`fills_its_box`), and then lays its paper over the whole box
+and the map in the middle; its `map_foot` is the box's foot. The screen draws the map
+again when that changes, as it does for a change of size, so a layout changed with the
+atlas open is followed.
+
+**Tests.** The kv file's sums are worked out in a unit test as Kivy would work them
+out, for one page, for the spread, and for a window too narrow for either. A GUI test
+boots on each layout and asks the app where a tap reaches the pins and the stories'
+rows: under the map on one page; on the spread, the pins on the left half of the window
+and the rows on the right, with the world's map clear of the top and the foot of its
+page. The atlas's GUI tests pass on the matrix's spread variant (`scripts/run_gui_matrix.sh
+--only spread`), on its landscape screen. Screenshots of the spread were looked at
+before this was offered.
+
+Not built yet: timing budgets for the map's lines, the how-to and the walkthrough
+(stage 10).
 
 ## Open points
 
