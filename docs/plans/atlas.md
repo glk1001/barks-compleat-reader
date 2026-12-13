@@ -1,12 +1,14 @@
 # Plan: the atlas
 
-<!-- cspell:ignore Calisota antimeridian equirectangular -->
+<!-- cspell:ignore Calisota antimeridian equirectangular Tesselator -->
 
 > Status: **proposed 2026-12-12; nothing built.** The place tags it stands on are done
 > (`docs/plans/atlas-place-tags.md`). Tick a stage off here, with its commit, as it lands.
 >
 > - [x] Stage 1, positions: done 2026-12-13 (`b9ed266e`). The review is `docs/plans/atlas-positions.md`;
 >   the tables and their validation are in the tag data.
+> - [x] Stage 2, a trial of the drawing: done 2026-12-13; nothing committed but this note.
+>   See "What the drawing trial settled" below.
 
 A world map with a pin for each place a story is set in. With the remote, the reader moves
 to a region, then to a pin, sees the stories set there, and opens one.
@@ -85,15 +87,16 @@ South Seas view runs across the antimeridian.
 **Outlines** (a new script, `scripts/generate_atlas_outlines.py`, and the file it writes <!-- docs-refs: ok -->
 into the `barks_reader` package). It reads Natural Earth's land, lakes and country
 borders, cuts the land into triangles, and writes the triangles and the coast and border
-lines in a compact form. The triangles are cut by the script so that the app only draws
-them: the cutting uses a part of Kivy the app has never needed in its packaged builds. The
+lines in a compact form (the form is in "What the drawing trial settled" below). The
+triangles are cut by the script so that the app only draws them: the cutting uses a part of
+Kivy the app has never needed in its packaged builds. The
 file is recorded with `scripts/generated_files.py`, like the how-to pages.
 
 **The screen** (`ui/atlas_screen.py` and its `.kv`), modelled on `ui/corpus_stats_screen.py`:
 a full-window screen that takes the keys itself through `ActionBarNavMixin`
 (`ui/reader_keyboard_nav.py`), is given the read states and a call that opens a story, and
-redraws after a resize. The map is one widget that draws the sea, the land, the lines, the
-pins and the labels on its canvas.
+redraws after a resize. The map is one widget: it draws the sea, the land and the lines
+once into a texture, and the pins and the labels over it.
 
 **Navigation**, by the recipe By the Numbers followed: a destination in
 `core/navigation/destinations.py`, its view state and reopen kind in
@@ -136,14 +139,93 @@ Each stage is its own change, green on its own.
 Before stage 3 changes any file, run `groma agent-instructions` and read the guide it
 names, as `CLAUDE.md` asks for a Backlog task.
 
+## What the drawing trial settled (2026-12-13)
+
+A throwaway probe cut Natural Earth's land into triangles with Kivy's `Tesselator`, packed
+it, and drew the comic-book map live in a Kivy window: the world and three regions, with
+the real pins and labels. It ran on an invisible display, where the drawing is done in
+software as it is for the GUI tests and the virtual machines, and on this PC's graphics
+card. The probe is deleted.
+
+**Detail.** The coarse set (1:110 million) for the world and the middle set (1:50 million)
+for the regions, as in the samples. The middle set at world size is speckled with islands
+and its ink line clots. The coarse set at region size is crude: the Baltic is a blob, and
+the pins for Crete and the Aeolian Islands sit in open sea.
+
+| | Coarse | Middle |
+|---|---|---|
+| Triangles | 4,749 | 56,373 |
+| Vertices, shared | 5,001 | 59,210 |
+| Coast and lake-shore points | 5,601 | 69,045 |
+| Border points | 3,108 | 19,859 |
+| Time to cut into triangles | 15 ms | 240 ms |
+| Packed | 86 KiB | 993 KiB |
+
+The middle set keeps only lakes of half a square degree or more (46 of 412).
+
+**The file.** One binary file with both sets, read with the standard library alone (the
+app does not ship numpy): longitude and latitude as 16-bit hundredths of a degree, about a
+kilometer and under a third of a pixel at any size the app draws; triangles as 16-bit
+indices into shared vertices, in runs of at most 65,535 vertices; coasts and borders as a
+count for each line and then its points. It is 1.1 MiB, or 0.8 MiB through zlib, which
+costs 4 ms to open. The same data as JSON is 5 MiB and takes 75 ms to read. Use zlib.
+
+The triangles are cut once, in longitude and latitude, and serve both projections: no gap
+showed between them in the Equal Earth world or in a region.
+
+**Drawing.** Draw the map once into a texture twice the size of its box, then show the
+texture. The pins, labels and focus ring go on top.
+
+| 900 pixels wide | Graphics card | Software |
+|---|---|---|
+| Redraw, straight onto the window: world | 0.8 ms | 22 to 30 ms |
+| Redraw, straight onto the window: region | 1.6 ms | 64 ms |
+| Redraw, from the texture | 0.3 ms | 1 to 5 ms |
+| Build the world, once | 50 ms | 90 ms |
+| Build a region, once | 240 ms | 300 to 350 ms |
+
+Kivy redraws the whole window whenever anything in it changes, so straight onto the window
+every move of the focus would pay the redraw: fine on a graphics card, slow in software.
+From the texture it is cheap everywhere. The double-size texture is also the only route
+that gave smooth edges: the window's own smoothing and a same-size texture both left the
+coast jagged. Its cost is memory, 27 MB for a map 1,300 pixels square.
+
+Of a region's build, about 110 ms is projecting 150,000 points in plain Python and the
+rest is Kivy cutting the wide ink lines and filling. Two levers if that proves slow on a
+weak machine: skip the polygons outside the region's box (keep a box for each polygon in
+the file), and keep the texture of a region already visited.
+
+**The ink line** is Kivy's wide `Line`, 1.3 wide with round joints. The one-pixel line is
+too thin for the comic look and `SmoothLine` looked no better.
+
+**Traps found, for stages 3 and 6:**
+
+- `Tesselator` gives every triangle its own three vertices; the script must merge them
+  (5 triangles of the coarse set and 44 of the middle one collapse at hundredths of a
+  degree and are dropped).
+- A wide `Line` is cut into triangles with 16-bit indices: a coast of some thousands of
+  points overflows them and draws stray lines across the map. Draw each coast in runs of
+  1,000 points.
+- A repeating texture, as the dotted sea is, must have sides that are powers of two, or it
+  draws black. A tile 32 by 64 drawn over 9 by 18 pixels works.
+- Dashes work only on a one-pixel `Line`, which fades to half strength in the double-size
+  texture. The dashed borders need drawing as short wide lines.
+- The clipping box (`ScissorPush`) is in the texture's own pixels: a scale on the canvas
+  does not move it.
+- The view across the antimeridian works by adding 360 to every longitude west of 30 W,
+  where no land in that view's latitudes is cut.
+
+The software times are from this PC's processor; the older machines will be slower.
+Comparison images from the trial are in the ignored `build/atlas-trial` folder on the main PC. <!-- docs-refs: ok -->
+
 ## Open points
 
 - **Places with no natural spot.** Latin America has seven stories, most in invented
   countries; Atlantis is on a sea bed. Stage 1 proposes a spot for each.
 - **Covers and one-pagers** that carry a place tag: on the atlas with the stories, or left
   out? Proposed: on it, since the tag search lists them.
-- **How fine the outlines are.** The samples used Natural Earth's coarse set for the world
-  and its middle set for the regions. Stage 2 settles it.
+- **How fine the outlines are.** Settled by the trial: the coarse set for the world, the
+  middle set for the regions.
 
 ## Later, if at all
 
