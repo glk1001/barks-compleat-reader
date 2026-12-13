@@ -33,6 +33,8 @@ from barks_reader.core.atlas_map import (
 )
 from barks_reader.core.atlas_outlines import TriangleRun, load_outlines
 from barks_reader.core.atlas_projection import MapView
+from barks_reader.core.atlas_read import NOTHING_READ, pin_read_state
+from barks_reader.core.read_state import ReadState, ReadStates
 from hypothesis import given
 from hypothesis import strategies as st
 
@@ -347,6 +349,49 @@ class TestMarks:
         pin = max(pins, key=lambda each: len(each.stories))
         assert Mark(MarkKind.PIN, 0, 0, pin=pin).story_count == len(pin.stories) > 1
         assert Mark(MarkKind.REGION, 0, 0, region=REGIONS[0]).story_count == 0
+
+    @pytest.mark.parametrize("each", ATLAS_MAPS, ids=lambda each: each.name)
+    def test_with_no_reading_history_every_mark_is_unread(
+        self, pins: tuple[Pin, ...], each: AtlasMap
+    ) -> None:
+        marks = marks_on(each, pins, map_view(each, 800, 600))
+        assert {mark.read for mark in marks} == {ReadState.UNREAD}
+        assert marks == marks_on(each, pins, map_view(each, 800, 600), NOTHING_READ)
+
+    def test_a_regions_pins_say_how_far_the_reader_has_got_with_their_places(
+        self, pins: tuple[Pin, ...]
+    ) -> None:
+        read = ReadStates(
+            finished=frozenset({"The Prize of Pizarro"}), left_mid_way=("Lost in the Andes!",)
+        )
+        south_america = ATLAS_MAPS[2]
+        marks = marks_on(south_america, pins, map_view(south_america, 800, 600), read)
+        by_name = {mark.label: mark.read for mark in marks}
+        assert by_name["Andes"] is ReadState.FINISHED
+        assert by_name["Peru"] is ReadState.PART_READ
+        assert by_name["Plain Awful"] is ReadState.PART_READ
+        assert by_name["Volcanovia"] is ReadState.UNREAD
+        for mark in marks:
+            assert mark.pin is not None
+            assert mark.read is pin_read_state(mark.pin, read)
+
+    def test_the_worlds_dots_and_pins_say_it_too_and_its_regions_names_do_not(
+        self, pins: tuple[Pin, ...]
+    ) -> None:
+        read = ReadStates(
+            finished=frozenset({"The Prize of Pizarro", "The Secret of Atlantis"}),
+            left_mid_way=("Lost in the Andes!",),
+        )
+        marks = marks_on(WORLD, pins, map_view(WORLD, 800, 800), read)
+        dots = {mark.label: mark.read for mark in marks if mark.kind is MarkKind.DOT}
+        assert dots["Andes"] is ReadState.FINISHED
+        assert dots["Peru"] is ReadState.PART_READ
+        assert dots["Volcanovia"] is ReadState.UNREAD
+        pinned = {mark.label: mark.read for mark in marks if mark.kind is MarkKind.PIN}
+        assert pinned["Atlantis"] is ReadState.FINISHED
+        assert pinned["Antarctica"] is ReadState.UNREAD
+        named = [mark.read for mark in marks if mark.kind is MarkKind.REGION]
+        assert named == [ReadState.UNREAD] * len(REGIONS)
 
     def test_the_focus_can_be_on_a_pin_or_a_regions_name_and_never_on_a_dot(
         self, pins: tuple[Pin, ...]

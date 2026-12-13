@@ -13,7 +13,11 @@ map is ``ui/atlas_map_widget.py`` and the place under it ``ui/atlas_place_panel.
 Opening a story closes the atlas and hands the story to the main screen, which
 selects it in the tree. The atlas opened next, by Go Back or from its row, is where
 it was left: on the same map, pin and story. Closed by its Close button, it starts
-on the map of the world again. The plan is ``docs/plans/atlas.md``.
+on the map of the world again.
+
+What the reader has read is asked of the reading history at each open, and marked on
+the pins, in the counts and on the stories' rows: a story read from the atlas is
+marked when the atlas is come back to. The plan is ``docs/plans/atlas.md``.
 """
 
 from __future__ import annotations
@@ -35,6 +39,7 @@ from barks_reader.core.atlas import ARROW_KEYS, Pin, build_pins
 from barks_reader.core.atlas_cursor import AtlasCursor, Outcome
 from barks_reader.core.atlas_outlines import load_outlines
 from barks_reader.core.atlas_place import place_shown
+from barks_reader.core.atlas_read import NOTHING_READ, count_marks
 from barks_reader.core.keys import KEY_ENTER, KEY_NUMPAD_ENTER, is_escape_key
 from barks_reader.core.main_layout import SPREAD_WIDTH_IN_PAGES, MainLayoutMode
 from barks_reader.core.reader_consts_and_types import ATLAS_NODE_TEXT
@@ -58,6 +63,7 @@ if TYPE_CHECKING:
 
     from barks_reader.core.atlas import Region
     from barks_reader.core.atlas_outlines import AtlasOutlines
+    from barks_reader.core.read_state import ReadStates
 
     from .font_manager import FontManager
 
@@ -79,6 +85,8 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
 
     Args:
         font_manager: Supplies the action bar's title size.
+        read_states: Returns which stories are finished and which left mid-way,
+            asked at every open.
         on_close_screen: Called to hand the window back to the main screen.
         on_open_story: Called, once the atlas has closed, to select a story chosen
             from it.
@@ -107,6 +115,7 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
     def __init__(
         self,
         font_manager: FontManager,
+        read_states: Callable[[], ReadStates],
         on_close_screen: Callable[[], None],
         on_open_story: OpenStory,
         **kwargs: str,
@@ -114,6 +123,9 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
         super().__init__(**kwargs)
 
         self._font_manager = font_manager
+        self._read_states = read_states
+        # As the history stood at the last open: nothing is read while the atlas is.
+        self._read = NOTHING_READ
         self._on_close_screen = on_close_screen
         self._on_open_story = on_open_story
         # Read and built at the first open: neither is needed until the atlas is.
@@ -181,6 +193,7 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
             )
         self._left_for_a_story = False
         self._is_open = True
+        self._read = self._read_states()
         self._take_the_managers_size()
         self._show_the_map()
 
@@ -249,7 +262,9 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
             return
         atlas_map = self._cursor.atlas_map
         outlines = self._outlines.world if atlas_map.region is None else self._outlines.regions
-        shown = self._map_widget.show(atlas_map, outlines, self._pins, self._cursor.focus)
+        shown = self._map_widget.show(
+            atlas_map, outlines, self._pins, self._cursor.focus, self._read
+        )
         logger.info(
             log_markers.ATLAS_MAP_SHOWN.format(
                 name=atlas_map.name,
@@ -258,6 +273,8 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
                 pins=shown.pins,
                 labels=shown.labels,
                 dots=shown.dots,
+                all_read=shown.all_read,
+                part_read=shown.part_read,
                 elapsed=shown.elapsed,
             )
         )
@@ -273,7 +290,7 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
         if focus is None:
             self._place_panel.clear()
             return
-        shown = place_shown(focus, self._pins)
+        shown = place_shown(focus, self._pins, self._read)
         self._place_panel.show(shown, self._on_story_pressed)
         logger.debug(
             log_markers.ATLAS_FOCUS_ON.format(
@@ -282,6 +299,16 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
                 counts=shown.counts,
             )
         )
+        if isinstance(focus, Pin):
+            marks = count_marks(line.read for line in shown.stories)
+            logger.debug(
+                log_markers.ATLAS_STORY_MARKS.format(
+                    name=shown.name,
+                    finished=marks.finished,
+                    part_read=marks.part_read,
+                    unread=marks.unread,
+                )
+            )
 
     def _act_on(self, outcome: Outcome, *, by_keyboard: bool) -> None:
         """Draw what a key or a tap did, and log it."""
@@ -325,7 +352,7 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
         pin, index = cursor.pin, cursor.story_index
         assert pin is not None  # A story has the focus only within a pin's list.
         assert index is not None
-        line = place_shown(pin, self._pins).stories[index]
+        line = place_shown(pin, self._pins, self._read).stories[index]
         logger.info(log_markers.ATLAS_STORY_OPENING.format(title=line.title.name, place=pin.label))
         self.close(for_a_story=True)
         self._on_open_story(line.title, line.pages, keyboard_initiated=by_keyboard)
@@ -390,6 +417,7 @@ def _name_of(thing: Region | Pin | None) -> str:
 def get_atlas_screen(
     screen_name: str,
     font_manager: FontManager,
+    read_states: Callable[[], ReadStates],
     on_close_screen: Callable[[], None],
     on_open_story: OpenStory,
 ) -> AtlasScreen:
@@ -398,6 +426,8 @@ def get_atlas_screen(
     Args:
         screen_name: The name the screen manager knows the screen by.
         font_manager: Supplies the action bar's title size.
+        read_states: Returns which stories are finished and which left mid-way,
+            asked at every open.
         on_close_screen: Called to hand the window back to the main screen.
         on_open_story: Called, once the atlas has closed, to select a story chosen
             from it.
@@ -408,4 +438,4 @@ def get_atlas_screen(
     """
     Builder.load_file(str(ATLAS_SCREEN_KV_FILE))
 
-    return AtlasScreen(font_manager, on_close_screen, on_open_story, name=screen_name)
+    return AtlasScreen(font_manager, read_states, on_close_screen, on_open_story, name=screen_name)

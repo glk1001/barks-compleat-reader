@@ -9,7 +9,7 @@ atlas is left by Go Back, which opens the atlas again where it was left.
 Which arrow leads where is the app's own rule (``core/atlas.py``'s ``arrow_moves``,
 and the cursor's way back by the opposite arrow, each unit-tested): these tests ask a
 cursor of their own for the keys and hold the app to saying, in its log, that it went
-where that cursor did. What a map shows is
+where that cursor did. What a map shows, and how much of it is marked as read, is
 read from the line the app logs for it; that it was drawn at all, from the harness's
 look at each test's last frame. How it looks is for the eye.
 """
@@ -17,12 +17,13 @@ look at each test's last frame. How it looks is for the eye.
 from __future__ import annotations
 
 import copy
+import json
 import sys
 from typing import TYPE_CHECKING
 
 import pytest
 from barks_fantagraphics.barks_titles import Titles
-from barks_gui import nodes, taps
+from barks_gui import nodes, persisted, taps
 from barks_gui.logs import last_field, last_size
 from barks_reader.core import log_markers as markers
 from barks_reader.core.atlas import (
@@ -36,9 +37,11 @@ from barks_reader.core.atlas import (
 from barks_reader.core.atlas_cursor import AtlasCursor, Outcome
 from barks_reader.core.atlas_map import WORLD_NAME
 from barks_reader.core.atlas_place import place_shown
+from barks_reader.core.atlas_read import NOTHING_READ
 from barks_reader.core.keys import KEY_DOWN, KEY_ENTER, KEY_ESCAPE, KEY_LEFT, KEY_RIGHT, KEY_UP
 from barks_reader.core.log_markers import pattern
 from barks_reader.core.nav_focus import logged_text
+from barks_reader.core.read_state import ReadStates
 
 if TYPE_CHECKING:
     from barks_gui.harness import AppBoot
@@ -72,10 +75,14 @@ def _pin(label: str) -> Pin:
     return next(pin for pin in PINS if pin.label == label)
 
 
-def _focus_on(thing: Region | Pin | None) -> str:
-    """Return the line the app logs when the focus lands on a region or a pin."""
+def _focus_on(thing: Region | Pin | None, read: ReadStates = NOTHING_READ) -> str:
+    """Return the line the app logs when the focus lands on a region or a pin.
+
+    Its counts say how many stories are finished, once any is: none is in the canned
+    history, so only a test that boots with a history of its own passes one.
+    """
     assert thing is not None
-    shown = place_shown(thing, PINS)
+    shown = place_shown(thing, PINS, read)
     kind = "pin" if isinstance(thing, Pin) else "region"
     return pattern(markers.ATLAS_FOCUS_ON, kind=kind, name=shown.name, counts=shown.counts)
 
@@ -88,7 +95,7 @@ def _row_in_focus(text: str) -> str:
     return pattern(markers.NAV_FOCUS, widget=f'AtlasStoryRow "{logged_text(text)}"')
 
 
-def _open_the_atlas_from_its_node(boot: AppBoot) -> Driver:
+def _open_the_atlas_from_its_node(boot: AppBoot, read: ReadStates = NOTHING_READ) -> Driver:
     """Boot on The Stories, walk down to the Atlas row and press it."""
     d = boot(nodes.THE_STORIES)
     d.select_node(nodes.ATLAS)
@@ -96,7 +103,7 @@ def _open_the_atlas_from_its_node(boot: AppBoot) -> Driver:
         d.expect(markers.ATLAS_NODE_PRESSED),
         d.expect(markers.ATLAS_ACTIVE),
         d.expect(THE_WORLD_SHOWN),
-        d.expect(_focus_on(NORTH_AMERICA)),
+        d.expect(_focus_on(NORTH_AMERICA, read)),
         d.expect(markers.ATLAS_OPENED),
         d.expect(ATLAS_ENTERED),
     ):
@@ -104,7 +111,9 @@ def _open_the_atlas_from_its_node(boot: AppBoot) -> Driver:
     return d
 
 
-def _move_to(d: Driver, model: AtlasCursor, thing: Region | Pin) -> None:
+def _move_to(
+    d: Driver, model: AtlasCursor, thing: Region | Pin, read: ReadStates = NOTHING_READ
+) -> None:
     """Press the arrows that take the focus to a thing on the map, the fewest there are.
 
     Each press waits on the app naming where the model says the focus now is.
@@ -127,18 +136,20 @@ def _move_to(d: Driver, model: AtlasCursor, thing: Region | Pin) -> None:
     for key in keys:
         assert model.press(key) is Outcome.FOCUS
         arrow = ARROW_NAMES[ARROW_CODES.index(key)]
-        d.key_then_wait(_focus_on(model.focus), arrow)
+        d.key_then_wait(_focus_on(model.focus, read), arrow)
 
 
-def _go_into(d: Driver, model: AtlasCursor, region: Region) -> None:
+def _go_into(
+    d: Driver, model: AtlasCursor, region: Region, read: ReadStates = NOTHING_READ
+) -> None:
     """Move to a region's name on the world and press Return on it."""
-    _move_to(d, model, region)
+    _move_to(d, model, region, read)
     held = len(pins_in(region, PINS))
     assert model.press(KEY_ENTER) is Outcome.INTO_REGION
     with (
         d.expect(pattern(markers.ATLAS_REGION_ENTERED, name=region.name)),
         d.expect(pattern(markers.ATLAS_MAP_SHOWN, name=region.name, pins=held, dots=0)),
-        d.expect(_focus_on(model.focus)),
+        d.expect(_focus_on(model.focus, read)),
     ):
         d.key("Return")
 
@@ -206,6 +217,9 @@ def test_the_arrows_reach_every_region_and_return_goes_into_each(boot: AppBoot) 
     d = _open_the_atlas_from_its_node(boot)
     world = {"name": WORLD_NAME, "pins": len(apart), "dots": len(PINS) - len(apart)}
     assert d.match_count(pattern(markers.ATLAS_MAP_SHOWN, **world)) == 1
+    # The canned history left three stories mid-way. Two are set on the atlas, in
+    # three places between them, and none is finished.
+    assert d.match_count(pattern(markers.ATLAS_MAP_SHOWN, **world, all_read=0, part_read=3)) == 1
 
     model = AtlasCursor(PINS)
     for region in REGIONS:
@@ -269,6 +283,79 @@ def test_an_arrow_goes_along_a_row_of_pins_and_its_opposite_comes_back(boot: App
     d.key_then_wait(_focus_on(kakimaw), "Left")
 
     d.key_then_wait(pattern(markers.ATLAS_REGION_LEFT, name="North America"), "Escape")
+    _close_by_the_bar(d)
+
+
+def _read_session(event_id: str, title: str, *, finished: bool) -> dict[str, object]:
+    """Return a half-hour reading session as the history file keeps one.
+
+    Under a canned event's id: the end-of-test check counts every other event as a
+    read the app made in this run, and looks for its open in the log.
+    """
+    return {
+        "id": event_id,
+        "title": title,
+        "opened_at": "2026-12-01T10:00:00",
+        "closed_at": "2026-12-01T10:30:00",
+        "last_display_page": "0" if finished else "7",
+        "last_body_page": "32",
+        "finished": finished,
+    }
+
+
+def test_what_has_been_read_is_marked_on_the_pins_the_counts_and_the_rows(boot: AppBoot) -> None:
+    """Two stories finished and one left mid-way, by a reading history of the test's own.
+
+    The Prize of Pizarro is set in the Andes and in Peru, Volcano Valley in Volcanovia,
+    and Lost in the Andes!, left mid-way, in Peru and in Plain Awful. So the Andes and
+    Volcanovia are all read, Peru and Plain Awful part read, and the other 88 places
+    unread. How a pin looks for each is for the eye; that it was drawn so is logged.
+    """
+    finished, mid_way = ("The Prize of Pizarro", "Volcano Valley"), "Lost in the Andes!"
+    first_id, second_id, third_id, *_ = sorted(persisted.canned_history_ids())
+    sessions = [
+        _read_session(first_id, finished[0], finished=True),
+        _read_session(second_id, finished[1], finished=True),
+        _read_session(third_id, mid_way, finished=False),
+    ]
+    (boot.scratch / "barks-reader-history.json").write_text(
+        json.dumps({"version": 1, "events": sessions}), encoding="utf-8"
+    )
+    read = ReadStates(finished=frozenset(finished), left_mid_way=(mid_way,))
+    south_america = REGIONS[1]
+
+    d = _open_the_atlas_from_its_node(boot, read)
+    marked = {"all_read": 2, "part_read": 2}
+    assert d.match_count(pattern(markers.ATLAS_MAP_SHOWN, name=WORLD_NAME, **marked)) == 1
+
+    # The world's line for South America counts both finished stories once.
+    model = AtlasCursor(PINS)
+    _move_to(d, model, south_america, read)
+    assert place_shown(south_america, PINS, read).counts.endswith(", 2 read")
+
+    _go_into(d, model, south_america, read)
+    assert d.match_count(pattern(markers.ATLAS_MAP_SHOWN, name=south_america.name, **marked)) == 1
+
+    peru = _pin("Peru")
+    assert place_shown(peru, PINS, read).counts == "2 stories, 1 read"
+    _move_to(d, model, peru, read)
+    assert model.press(KEY_ENTER) is Outcome.INTO_STORIES
+    d.key_then_wait(pattern(markers.ATLAS_STORIES_ENTERED, name="Peru"), "Return")
+    # Logged with the focus line, before the list was gone into.
+    assert d.match_count(
+        pattern(markers.ATLAS_STORY_MARKS, name="Peru", finished=1, part_read=1, unread=0)
+    )
+
+    # A place with nothing read says so of its rows, and nothing of it in its count.
+    d.key_then_wait(pattern(markers.ATLAS_STORIES_LEFT, name="Peru"), "Escape")
+    model.press(KEY_ESCAPE)
+    tropicania = _pin("Tropicania")
+    assert place_shown(tropicania, PINS, read).counts == "1 story"
+    _move_to(d, model, tropicania, read)
+    d.key_then_wait(pattern(markers.ATLAS_REGION_LEFT, name=south_america.name), "Escape")
+    assert d.match_count(
+        pattern(markers.ATLAS_STORY_MARKS, name="Tropicania", finished=0, part_read=0, unread=1)
+    )
     _close_by_the_bar(d)
 
 

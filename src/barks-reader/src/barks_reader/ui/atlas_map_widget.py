@@ -15,6 +15,11 @@ colour of the land: the pin that has it is larger and ringed, and its label is s
 light on dark. A tap on a pin or on a label is handed to whoever asked for it
 (`on_mark_pressed`).
 
+A pin says how far the reader has got with its place: red while nothing there is
+read, half red and half ink once something is, all ink when everything is. A dot on
+the map of the world says the same of its place. With no reading history every pin
+is red.
+
 Everything drawn is worked out by ``core.atlas_map``; this module only hands its
 numbers to Kivy.
 """
@@ -61,6 +66,8 @@ from barks_reader.core.atlas_map import (
     sea_mesh,
     sea_tile,
 )
+from barks_reader.core.atlas_read import NOTHING_READ, count_marks
+from barks_reader.core.read_state import ReadState
 
 from .font_manager import FontManager
 from .tap_targets import window_rect
@@ -74,6 +81,7 @@ if TYPE_CHECKING:
     from barks_reader.core.atlas_map import Rect
     from barks_reader.core.atlas_outlines import OutlineSet
     from barks_reader.core.atlas_projection import MapView
+    from barks_reader.core.read_state import ReadStates
 
 type _Colour = tuple[float, float, float, float]
 
@@ -89,6 +97,10 @@ _LAND = _colour(0xF7, 0xD7, 0x74)
 _INK = _colour(0x14, 0x14, 0x14)
 _PIN = _colour(0xD9, 0x28, 0x1E)
 _PIN_SHINE = _colour(0xFF, 0xD9, 0xD2)
+# A pin whose stories are read is filled with the ink itself: of the darks tried, the
+# one a reader who sees red poorly tells most surely from the red.
+_READ_PIN = _INK
+_READ_PIN_SHINE = _colour(0x8C, 0x8C, 0x8C)
 _LABEL = _colour(0xFF, 0xFB, 0xE6)
 _WHITE = (1.0, 1.0, 1.0, 1.0)
 
@@ -140,6 +152,8 @@ class MapShown:
         pins: How many pins it has.
         dots: How many dots.
         labels: How many of the pins have their label on the map.
+        all_read: How many of the pins and dots are drawn as all read.
+        part_read: How many are drawn as part read.
         elapsed: How long the drawing took, as the log writes a time.
 
     """
@@ -149,6 +163,8 @@ class MapShown:
     pins: int
     dots: int
     labels: int
+    all_read: int
+    part_read: int
     elapsed: str
 
 
@@ -207,6 +223,7 @@ class AtlasMapWidget(Widget):
         outlines: OutlineSet,
         pins: tuple[Pin, ...],
         focus: Region | Pin | None = None,
+        read_states: ReadStates = NOTHING_READ,
     ) -> MapShown:
         """Draw a map to fit the box as it is now.
 
@@ -215,6 +232,8 @@ class AtlasMapWidget(Widget):
             outlines: The land, coasts and borders at the detail that suits the map.
             pins: Every pin of the atlas; the map marks those it holds.
             focus: The region or the pin that has the focus, if any has.
+            read_states: What the reading history says of every story; by default,
+                that none is read.
 
         Returns:
             What was drawn.
@@ -228,7 +247,7 @@ class AtlasMapWidget(Widget):
         left = round((self.width - view.width) / 2)
         bottom = round(self.height - margin - view.height)
 
-        marks = marks_on(atlas_map, pins, view)
+        marks = marks_on(atlas_map, pins, view, read_states)
         labels = [_label_texture(mark, unit) for mark in marks]
         room = LabelRoom(
             view.width, view.height, _PIN_RADIUS * unit, _DOT_RADIUS * unit, _LABEL_GAP * unit
@@ -248,6 +267,7 @@ class AtlasMapWidget(Widget):
         self._focus = focus
         self._draw()
 
+        read = count_marks(mark.read for mark in marks if mark.kind is not MarkKind.REGION)
         return MapShown(
             width=round(view.width),
             height=round(view.height),
@@ -257,6 +277,8 @@ class AtlasMapWidget(Widget):
                 box is not None and mark.kind is MarkKind.PIN
                 for mark, box in zip(marks, boxes, strict=True)
             ),
+            all_read=read.finished,
+            part_read=read.part_read,
             elapsed=timing.get_elapsed_time_with_unit(),
         )
 
@@ -468,7 +490,9 @@ def _box_size(texture: Texture | None, unit: float) -> tuple[float, float]:
 def _draw_mark(mark: Mark, unit: float, *, in_focus: bool = False) -> None:
     """Draw what stands on a mark's own spot: a pin, a dot, or nothing for a region.
 
-    The pin that has the focus is drawn larger, in a ring.
+    The pin that has the focus is drawn larger, in a ring. A place all read is ink
+    throughout; one part read has its left half in ink, as the tree's mark for a
+    part-read story is the left half of a disc.
     """
     if mark.kind is MarkKind.REGION:
         return
@@ -483,16 +507,26 @@ def _draw_mark(mark: Mark, unit: float, *, in_focus: bool = False) -> None:
         radius *= _FOCUS_PIN_GROWTH
     Color(*_INK)
     _disc(mark.x, mark.y, radius)
-    Color(*_PIN)
-    _disc(mark.x, mark.y, radius - ink)
+    within = radius - ink
+    Color(*(_READ_PIN if mark.read is ReadState.FINISHED else _PIN))
+    _disc(mark.x, mark.y, within)
+    if mark.read is ReadState.PART_READ:
+        Color(*_READ_PIN)
+        _disc(mark.x, mark.y, within, left_half=True)
     if mark.kind is MarkKind.PIN:
-        # The glint a comic gives anything round and red.
-        Color(*_PIN_SHINE)
+        # The glint a comic gives anything round and shiny: it falls on the left,
+        # which is ink once anything of the place is read.
+        Color(*(_PIN_SHINE if mark.read is ReadState.UNREAD else _READ_PIN_SHINE))
         _disc(mark.x - radius * 0.3, mark.y + radius * 0.3, radius * 0.25)
 
 
-def _disc(x: float, y: float, radius: float) -> None:
-    Ellipse(pos=(x - radius, y - radius), size=(2 * radius, 2 * radius))
+def _disc(x: float, y: float, radius: float, *, left_half: bool = False) -> None:
+    pos, size = (x - radius, y - radius), (2 * radius, 2 * radius)
+    if left_half:
+        # Kivy turns an ellipse's angles clockwise from the top.
+        Ellipse(pos=pos, size=size, angle_start=180, angle_end=360)
+    else:
+        Ellipse(pos=pos, size=size)
 
 
 def _draw_label(

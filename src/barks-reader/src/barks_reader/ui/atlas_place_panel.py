@@ -3,7 +3,9 @@
 A heading (the place's name, or the region's), a line of counts, and under them a
 pin's stories as rows, or a region's places as a run of names. A row is a button: a
 press on it chooses its story, and the keyboard's focus is shown on it by the app's
-ring. What to show is worked out by ``core.atlas_place``; this only lays it out.
+ring. At its right end is the tree's own read mark: a disc for a story finished, half
+a disc for one part read. What to show is worked out by ``core.atlas_place``; this
+only lays it out.
 
 Built here and not in a kv rule, as the history screen's rows are: the rows are made
 and thrown away as the focus moves from pin to pin.
@@ -25,6 +27,7 @@ from kivy.uix.label import Label
 from barks_reader.core.reader_palette import theme
 
 from .reader_keyboard_nav import clear_focus_in_list, update_focus_in_list
+from .tree_view_nodes import ReadStateDot
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -40,6 +43,7 @@ _NAME_HEIGHT = 34  # dp
 _COUNTS_HEIGHT = 22  # dp
 _ROW_HEIGHT = 34  # dp
 _YEAR_WIDTH = 56  # dp
+_READ_MARK_WIDTH = 20  # dp
 _CELL_PADDING = 10  # dp
 _PLACES_LINE_HEIGHT = 1.35
 # How much of a row's width the story's own name for the place may take.
@@ -96,6 +100,15 @@ class AtlasStoryRow(ButtonBehavior, BoxLayout):
         year.size_hint_x = None
         year.width = dp(_YEAR_WIDTH)
         self.add_widget(year)
+        # Drawn by the rule the tree's kv file gives the mark, which the app loads at
+        # its start; nothing is drawn for an unread story.
+        self.read_mark = ReadStateDot(
+            state=line.read.value,
+            size_hint=(None, None),
+            width=dp(_READ_MARK_WIDTH),
+            height=dp(_ROW_HEIGHT),
+        )
+        self.add_widget(self.read_mark)
 
     def _lay_the_stripe(self, *_args: object) -> None:
         self._stripe.pos = self.pos

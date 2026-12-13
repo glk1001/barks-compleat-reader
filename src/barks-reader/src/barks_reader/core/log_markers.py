@@ -323,14 +323,21 @@ ATLAS_OPENED: Final = "Atlas: opened."
 ATLAS_CLOSING: Final = "Atlas: closing."
 # A map drawn: at the open, at each step to another map, and after a resize. `labels` is
 # how many of its pins have their name on the map; a dot is a place too small to name.
+# `all_read` and `part_read` are how many of its pins and dots are drawn so: the rest
+# are unread.
 ATLAS_MAP_SHOWN: Final = (
     'Atlas: showing "{name}" at {width}x{height}: {pins} pins, {labels} with their label, '
-    "{dots} dots, drawn in {elapsed}."
+    "{dots} dots, {all_read} all read, {part_read} part read, drawn in {elapsed}."
 )
 # The focus on a region's name or on a pin, and so the place listed under the map:
 # `kind` is "region" or "pin", `counts` what is listed ("14 stories", "33 places, 54
 # stories"). A story's row logs its own focus, as every ring does (`NAV_FOCUS`).
 ATLAS_FOCUS_ON: Final = 'Atlas: the focus is on the {kind} "{name}" ({counts}).'
+# The read marks on the rows of the pin that has the focus, logged with its focus line.
+ATLAS_STORY_MARKS: Final = (
+    'Atlas: the stories of "{name}" are marked {finished} finished, {part_read} part read, '
+    "{unread} unread."
+)
 ATLAS_REGION_ENTERED: Final = 'Atlas: entered the region "{name}".'
 ATLAS_REGION_LEFT: Final = 'Atlas: left the region "{name}" for the world.'
 ATLAS_STORIES_ENTERED: Final = 'Atlas: into the stories of "{name}".'

@@ -7,6 +7,8 @@ from barks_fantagraphics.barks_titles import Titles
 from barks_fantagraphics.comic_book_info import BARKS_TITLE_INFO
 from barks_reader.core.atlas import REGIONS, Pin, build_pins, pins_in
 from barks_reader.core.atlas_place import PlaceShown, place_shown
+from barks_reader.core.atlas_read import NOTHING_READ
+from barks_reader.core.read_state import ReadState, ReadStates
 from barks_reader.core.reader_formatter import get_display_title_str
 
 PINS = build_pins()
@@ -105,3 +107,46 @@ class TestARegion:
         atlantis = _pin("Atlantis")
         only = place_shown(REGIONS[0], (Pin(atlantis.tag, "Here", 40.0, -100.0, atlantis.stories),))
         assert only == PlaceShown("North America", "1 place, 1 story", (), ("Here",))
+
+
+# As the reading history names them.
+LOST = "Lost in the Andes!"
+PIZARRO = "The Prize of Pizarro"
+SOUTH_AMERICA = REGIONS[1]
+
+
+class TestWhatIsRead:
+    def test_with_no_history_nothing_is_marked_and_the_counts_say_nothing_of_it(self) -> None:
+        peru = _pin("Peru")
+        shown = place_shown(peru, PINS)
+        assert shown == place_shown(peru, PINS, NOTHING_READ)
+        assert {line.read for line in shown.stories} == {ReadState.UNREAD}
+        assert shown.counts == "2 stories"
+        assert place_shown(SOUTH_AMERICA, PINS).counts.endswith(" stories")
+
+    def test_each_story_of_a_pin_says_how_far_the_reader_has_got_with_it(self) -> None:
+        read = ReadStates(finished=frozenset({PIZARRO}), left_mid_way=(LOST,))
+        lost, pizarro = place_shown(_pin("Peru"), PINS, read).stories
+        assert (lost.title, lost.read) == (Titles.LOST_IN_THE_ANDES, ReadState.PART_READ)
+        assert (pizarro.title, pizarro.read) == (Titles.PRIZE_OF_PIZARRO_THE, ReadState.FINISHED)
+
+    def test_a_pins_count_says_how_many_of_its_stories_are_finished(self) -> None:
+        read = ReadStates(finished=frozenset({PIZARRO}), left_mid_way=(LOST,))
+        assert place_shown(_pin("Peru"), PINS, read).counts == "2 stories, 1 read"
+        assert place_shown(_pin("Andes"), PINS, read).counts == "1 story, 1 read"
+
+    def test_a_story_left_mid_way_is_not_counted_as_read(self) -> None:
+        read = ReadStates(left_mid_way=(LOST,))
+        assert place_shown(_pin("Plain Awful"), PINS, read).counts == "1 story"
+
+    def test_a_regions_count_says_how_many_of_its_stories_are_finished(self) -> None:
+        nothing = place_shown(SOUTH_AMERICA, PINS)
+        read = ReadStates(finished=frozenset({PIZARRO, "Volcano Valley"}), left_mid_way=(LOST,))
+        shown = place_shown(SOUTH_AMERICA, PINS, read)
+        # The Prize of Pizarro is in Peru and in the Andes, and is one story read.
+        assert shown.counts == f"{nothing.counts}, 2 read"
+        assert (shown.name, shown.places, shown.stories) == (nothing.name, nothing.places, ())
+
+    def test_a_region_with_none_of_its_stories_finished_says_nothing_of_it(self) -> None:
+        read = ReadStates(finished=frozenset({PIZARRO}))
+        assert place_shown(REGIONS[2], PINS, read) == place_shown(REGIONS[2], PINS)

@@ -12,9 +12,12 @@ from unittest.mock import MagicMock, patch
 import pytest
 from barks_reader.core.atlas import REGIONS, Pin, build_pins
 from barks_reader.core.atlas_place import place_shown
+from barks_reader.core.read_state import ReadState, ReadStates
 from barks_reader.core.reader_palette import theme
 from barks_reader.ui import atlas_place_panel as panel_module
 from barks_reader.ui.atlas_place_panel import AtlasPlacePanel, AtlasStoryRow
+from barks_reader.ui.tree_view_nodes import ReadStateDot
+from kivy.metrics import dp
 from kivy.uix.label import Label
 
 PINS = build_pins()
@@ -112,6 +115,44 @@ class TestAPin:
         panel.show(ITALY, on_story)
         panel.rows[2].dispatch("on_release")
         on_story.assert_called_once_with(2)
+
+
+class TestTheReadMark:
+    def test_a_row_ends_in_the_trees_read_mark_for_its_story(self, panel: AtlasPlacePanel) -> None:
+        read = ReadStates(
+            finished=frozenset({"The Prize of Pizarro"}), left_mid_way=("Lost in the Andes!",)
+        )
+        peru = place_shown(_pin("Peru"), PINS, read)
+        panel.show(peru, MagicMock())
+        lost, pizarro = panel.rows
+        assert isinstance(lost.read_mark, ReadStateDot)
+        assert lost.read_mark.state == ReadState.PART_READ.value == "part_read"
+        assert pizarro.read_mark.state == ReadState.FINISHED.value == "finished"
+        # Kivy lists a layout's children last first: the mark is at the row's right end.
+        assert lost.children[0] is lost.read_mark
+
+    def test_the_mark_of_an_unread_story_is_there_and_says_unread(
+        self, panel: AtlasPlacePanel
+    ) -> None:
+        panel.show(ITALY, MagicMock())
+        assert {row.read_mark.state for row in panel.rows} == {"unread"}
+
+    def test_the_mark_keeps_its_own_width_and_the_rows_height(self, panel: AtlasPlacePanel) -> None:
+        panel.show(ITALY, MagicMock())
+        mark = panel.rows[0].read_mark
+        assert tuple(mark.size_hint) == (None, None)
+        assert (mark.width, mark.height) == (dp(20), panel.rows[0].height)
+
+    def test_the_same_place_with_a_story_since_read_is_shown_afresh(
+        self, panel: AtlasPlacePanel
+    ) -> None:
+        panel.show(ITALY, MagicMock())
+        before = panel.rows
+        read = ReadStates(finished=frozenset({"The Midas Touch"}))
+        panel.show(place_shown(_pin("Italy"), PINS, read), MagicMock())
+        assert panel.rows is not before
+        assert [row.read_mark.state for row in panel.rows].count("finished") == 1
+        assert panel._counts.text == f"{len(ITALY.stories)} stories, 1 read"
 
 
 class TestARegion:

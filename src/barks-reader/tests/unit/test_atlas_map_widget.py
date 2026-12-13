@@ -18,6 +18,8 @@ import pytest
 from barks_reader.core.atlas import REGIONS, Pin, build_pins, pins_in
 from barks_reader.core.atlas_map import ATLAS_MAPS, AtlasMap, Mark, MarkKind, map_view
 from barks_reader.core.atlas_outlines import load_outlines
+from barks_reader.core.atlas_read import NOTHING_READ
+from barks_reader.core.read_state import ReadStates
 from barks_reader.ui import atlas_map_widget as widget_module
 from barks_reader.ui.atlas_map_widget import AtlasMapWidget, MapShown
 
@@ -28,6 +30,7 @@ if TYPE_CHECKING:
     from kivy.input.motionevent import MotionEvent
 
 WORLD = ATLAS_MAPS[0]
+SOUTH_AMERICA = ATLAS_MAPS[2]
 EUROPE = ATLAS_MAPS[3]
 BOX = (780.0, 590.0)
 MARGIN = 10.0
@@ -87,10 +90,14 @@ def widget() -> AtlasMapWidget:
 
 
 def _show(
-    widget: AtlasMapWidget, atlas_map: AtlasMap, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    widget: AtlasMapWidget,
+    atlas_map: AtlasMap,
+    outlines: AtlasOutlines,
+    pins: tuple[Pin, ...],
+    read: ReadStates = NOTHING_READ,
 ) -> MapShown:
     which = outlines.world if atlas_map is WORLD else outlines.regions
-    return widget.show(atlas_map, which, pins)
+    return widget.show(atlas_map, which, pins, None, read)
 
 
 def _modes(drawn: SimpleNamespace) -> list[str]:
@@ -345,6 +352,114 @@ class TestTheMarks:
         _show(widget, EUROPE, outlines, pins)
         for each in drawn.Rectangle.call_args_list[2:]:
             assert all(float(value).is_integer() for value in each.kwargs["pos"])
+
+
+# As the reading history names them: Peru has both, the Andes the second alone, Plain
+# Awful the first alone.
+LOST = "Lost in the Andes!"
+PIZARRO = "The Prize of Pizarro"
+
+
+def _colours(drawn: SimpleNamespace) -> list[tuple[float, ...]]:
+    return [each.args for each in drawn.Color.call_args_list]
+
+
+def _halves(drawn: SimpleNamespace) -> list[dict]:
+    return [each.kwargs for each in drawn.Ellipse.call_args_list if "angle_start" in each.kwargs]
+
+
+class TestWhatIsRead:
+    def test_with_no_reading_history_every_pin_is_red_and_none_is_counted_read(
+        self,
+        widget: AtlasMapWidget,
+        drawn: SimpleNamespace,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+    ) -> None:
+        shown = _show(widget, SOUTH_AMERICA, outlines, pins)
+        assert (shown.all_read, shown.part_read) == (0, 0)
+        colours = _colours(drawn)
+        assert colours.count(widget_module._PIN) == shown.pins
+        assert colours.count(widget_module._PIN_SHINE) == shown.pins
+        assert widget_module._READ_PIN_SHINE not in colours
+        assert _halves(drawn) == []
+        assert drawn.Ellipse.call_count == 3 * shown.pins
+
+    def test_a_place_all_read_is_ink_throughout_with_a_grey_glint(
+        self,
+        widget: AtlasMapWidget,
+        drawn: SimpleNamespace,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+    ) -> None:
+        read = ReadStates(finished=frozenset({PIZARRO}))
+        shown = _show(widget, SOUTH_AMERICA, outlines, pins, read)
+        # The Andes are all read; Peru, with a second story, is part read.
+        assert (shown.all_read, shown.part_read) == (1, 1)
+        colours = _colours(drawn)
+        # Every pin but the one all read has red in it.
+        assert colours.count(widget_module._PIN) == shown.pins - 1
+        assert colours.count(widget_module._PIN_SHINE) == shown.pins - 2
+        assert colours.count(widget_module._READ_PIN_SHINE) == 2
+
+    def test_a_place_part_read_has_its_left_half_in_ink_over_the_red(
+        self,
+        widget: AtlasMapWidget,
+        drawn: SimpleNamespace,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+    ) -> None:
+        read = ReadStates(left_mid_way=(LOST,))
+        shown = _show(widget, SOUTH_AMERICA, outlines, pins, read)
+        # Peru and Plain Awful each hold the story left mid-way.
+        assert (shown.all_read, shown.part_read) == (0, 2)
+        halves = _halves(drawn)
+        assert len(halves) == 2
+        assert drawn.Ellipse.call_count == 3 * shown.pins + 2
+        whole = [each.kwargs for each in drawn.Ellipse.call_args_list]
+        for half in halves:
+            # Kivy turns the angles clockwise from the top: these are the left half.
+            assert (half["angle_start"], half["angle_end"]) == (180, 360)
+            # It lies exactly over the red disc drawn before it.
+            under = whole[whole.index(half) - 1]
+            assert (under["pos"], under["size"]) == (half["pos"], half["size"])
+        colours = _colours(drawn)
+        assert colours.count(widget_module._PIN) == shown.pins
+        assert colours.count(widget_module._READ_PIN_SHINE) == 2
+
+    def test_the_worlds_dots_are_marked_as_the_pins_are(
+        self,
+        widget: AtlasMapWidget,
+        drawn: SimpleNamespace,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+    ) -> None:
+        read = ReadStates(finished=frozenset({PIZARRO}), left_mid_way=(LOST,))
+        shown = _show(widget, WORLD, outlines, pins, read)
+        # The Andes all read; Peru and Plain Awful part read: all three are dots here.
+        assert (shown.all_read, shown.part_read) == (1, 2)
+        assert len(_halves(drawn)) == 2
+        assert drawn.Ellipse.call_count == 3 * shown.pins + 2 * shown.dots + 2
+        colours = _colours(drawn)
+        assert colours.count(widget_module._PIN) == shown.pins + shown.dots - 1
+        # A dot has no glint, read or not.
+        assert widget_module._READ_PIN_SHINE not in colours
+
+    def test_the_pin_in_focus_keeps_its_mark(
+        self,
+        widget: AtlasMapWidget,
+        drawn: SimpleNamespace,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+    ) -> None:
+        read = ReadStates(left_mid_way=(LOST,))
+        _show(widget, SOUTH_AMERICA, outlines, pins, read)
+        usual = max(half["size"][0] for half in _halves(drawn))
+        drawn.Ellipse.reset_mock()
+        widget.set_focus(_pin_named(pins, "Peru"))
+        sizes = sorted(half["size"][0] for half in _halves(drawn))
+        assert sizes == pytest.approx([usual, sizes[1]])
+        assert sizes[1] > usual
 
 
 class TestClearing:

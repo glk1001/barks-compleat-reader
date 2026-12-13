@@ -2,7 +2,7 @@
 
 <!-- cspell:ignore Calisota antimeridian equirectangular Tesselator -->
 
-> Status: **proposed 2026-12-12; stages 1 to 7 built.** The place tags it stands on are done
+> Status: **proposed 2026-12-12; stages 1 to 8 built.** The place tags it stands on are done
 > (`docs/plans/atlas-place-tags.md`). Tick a stage off here, with its commit, as it lands.
 >
 > - [x] Stage 1, positions: done 2026-12-13 (`b9ed266e`). The review is `docs/plans/atlas-positions.md`;
@@ -23,6 +23,8 @@
 > - [x] Stage 7, moving about: done 2026-12-13 (`45a6a26b`). `core/atlas_cursor.py`, `core/atlas_place.py` and
 >   `ui/atlas_place_panel.py`: the focus on regions and pins, the stories below, opening a
 >   story, coming back to the same place. See "What stage 7 built" below.
+> - [x] Stage 8, read state: done 2026-12-13. `core/atlas_read.py`: a pin, the counts under the
+>   map and each story's row say what has been read. See "What stage 8 built" below.
 
 A world map with a pin for each place a story is set in. With the remote, the reader moves
 to a region, then to a pin, sees the stories set there, and opens one.
@@ -449,9 +451,9 @@ a story by key and come back to its row by Go Back, walk Duckburg's fourteen row
 see the list scroll, and do the same round by taps, with a story opened at its marked
 page. They ask a cursor of their own which arrow leads where.
 
-Not built yet: whether a story has been read (stage 8), the map beside the stories on
-the two-page spread (stage 9, which still shows one page), and timing budgets for the
-map's lines (stage 10). A release cut now would ship an atlas that works, without those.
+Not built yet: the map beside the stories on the two-page spread (stage 9, which still
+shows one page), and timing budgets for the map's lines (stage 10). A release cut now
+would ship an atlas that works, without those.
 
 ## The arrows, after trying them (2026-12-13)
 
@@ -493,6 +495,60 @@ a move that could only be made by turning straight back can no longer be counted
 `arrow_moves` checks for that: from every thing, every other must be reached without
 ever pressing the arrow opposite to the one just pressed, or the whole map falls back
 to plain order as before. No map does today, with or without rows.
+
+## What stage 8 built (2026-12-13)
+
+The atlas now says what the reader has read. The user chose how from three looks put in
+words, and took the recommended answer to each of three questions.
+
+**A pin.** Red while nothing set at its place is read, as every pin was before; its left
+half in ink once something is; ink throughout when everything is. The left half, because
+the tree's mark for a part-read story is the left half of a disc. A place is all read
+when every one of its stories is finished, unread when none has been begun, and part
+read between: one of several finished, or its one story left mid-way
+(`core/atlas_read.py`, `pin_read_state`). The dots on the map of the world are marked
+the same way, so the world shows at a glance where the reader has been. A region's
+name is not marked.
+
+The ink is the map's own. Four darks were tried against the red with the palette
+checker of the charts' guidelines, for a reader who sees red poorly, and the ink keeps
+furthest from the red for one. A pin with any ink in it has a grey glint for the red
+pin's pink one.
+
+**The counts.** Under the map the count says how many stories are finished, once any
+is: "2 stories, 1 read" for a pin, "10 places, 11 stories, 2 read" for a region, where
+a story set in two of the region's places is one story read. A story left mid-way is
+not counted. With nothing finished the count is as it was.
+
+**A story's row** ends in the tree's own read mark (`ReadStateDot` of
+`ui/tree_view_nodes.py`): a disc for a story finished, half a disc for one part read,
+nothing for one unread. Its drawing is the rule in the tree's kv file, which the app
+loads at its start.
+
+**One rule for a story's state**, the tree's: a finished story being read again is part
+read for as long as it is (`ReadStates.state_of`). So a pin, its count and its rows
+never disagree, and a place all read goes back to half while one of its stories is
+being read again.
+
+**Where the states come from.** The screen is given the main screen's `read_states`,
+as By the Numbers is, and asks it at every open and not between: nothing is read while
+the atlas is open. A story opened from the atlas and read is marked when Go Back
+opens the atlas again. With no reading history, or with one that is not recorded,
+every pin is red and no count says anything of reading: the atlas as stage 7 left it.
+
+**In the log.** The line for a map drawn (`ATLAS_MAP_SHOWN`) now says how many of its
+pins and dots are all read and how many part read. A pin's focus line is followed by
+one for its rows' marks (`ATLAS_STORY_MARKS`). The focus line's counts say what the
+page's do.
+
+**Tests.** Unit tests for each part. A GUI test boots with a reading history of its
+own (two stories finished, one left mid-way) and holds the world, South America, Peru's
+count and Peru's rows to what that history gives; another holds the canned history to
+three places part read. How a pin looks is for the eye: screenshots of a made-up
+history were looked at before this was offered.
+
+Not built yet: the map beside the stories on the two-page spread (stage 9), and timing
+budgets for the map's lines (stage 10).
 
 ## Open points
 

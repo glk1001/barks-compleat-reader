@@ -29,11 +29,14 @@ from typing import TYPE_CHECKING
 
 from .atlas import REGIONS, Pin, Region, pins_in, pins_in_no_region
 from .atlas_projection import MapView, region_view, world_view
+from .atlas_read import NOTHING_READ, pin_read_state
+from .read_state import ReadState
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Sequence
 
     from .atlas_outlines import TriangleRun
+    from .read_state import ReadStates
 
 # The most indices Kivy draws one mesh from, and so the most triangles.
 MAX_MESH_INDICES = 65_535
@@ -301,6 +304,8 @@ class Mark:
         y: The same, up from its bottom edge.
         pin: The place, for a pin or a dot.
         region: The region, for a region's name.
+        read: How far the reader has got with the place's stories, for a pin or a
+            dot; a region's name is not marked, and is left unread.
 
     """
 
@@ -309,6 +314,7 @@ class Mark:
     y: float
     pin: Pin | None = None
     region: Region | None = None
+    read: ReadState = ReadState.UNREAD
 
     @property
     def label(self) -> str:
@@ -330,20 +336,33 @@ class Mark:
         return self.pin if self.kind is MarkKind.PIN else self.region
 
 
-def marks_on(atlas_map: AtlasMap, pins: tuple[Pin, ...], view: MapView) -> tuple[Mark, ...]:
+def marks_on(
+    atlas_map: AtlasMap,
+    pins: tuple[Pin, ...],
+    view: MapView,
+    read_states: ReadStates = NOTHING_READ,
+) -> tuple[Mark, ...]:
     """Return what is marked on a map.
 
     A region's map has a pin for each place its box holds. The map of the world has the
     regions' names, a pin for each place in no region, and a dot for every other place.
+    A pin and a dot each say how far the reader has got with the place's stories.
 
     Args:
         atlas_map: The map.
         pins: Every pin of the atlas.
         view: The map at its size in pixels.
+        read_states: What the reading history says of every story; by default, that
+            none is read.
 
     """
+
+    def place(kind: MarkKind, pin: Pin) -> Mark:
+        spot = view.spot(pin.longitude, pin.latitude)
+        return Mark(kind, *spot, pin=pin, read=pin_read_state(pin, read_states))
+
     if atlas_map.region is not None:
-        return tuple(_place(MarkKind.PIN, pin, view) for pin in pins_in(atlas_map.region, pins))
+        return tuple(place(MarkKind.PIN, pin) for pin in pins_in(atlas_map.region, pins))
 
     apart = pins_in_no_region(pins)
     return (
@@ -351,13 +370,9 @@ def marks_on(atlas_map: AtlasMap, pins: tuple[Pin, ...], view: MapView) -> tuple
             Mark(MarkKind.REGION, *view.spot(region.longitude, region.latitude), region=region)
             for region in REGIONS
         ),
-        *(_place(MarkKind.PIN, pin, view) for pin in apart),
-        *(_place(MarkKind.DOT, pin, view) for pin in pins if pin not in apart),
+        *(place(MarkKind.PIN, pin) for pin in apart),
+        *(place(MarkKind.DOT, pin) for pin in pins if pin not in apart),
     )
-
-
-def _place(kind: MarkKind, pin: Pin, view: MapView) -> Mark:
-    return Mark(kind, *view.spot(pin.longitude, pin.latitude), pin=pin)
 
 
 @dataclass(frozen=True, slots=True)
