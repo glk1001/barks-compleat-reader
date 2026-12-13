@@ -1,4 +1,13 @@
 {
+  "atlas-outlines": {
+    "outputs": {
+      "atlas_outlines.dat": "afbe271ab66ec94ca5833207e5addeabfac39ee3969bf922b47975433a720afd"
+    },
+    "sources": {
+      "scripts/generate_atlas_outlines.py": "08fbe7333f8ec4f0a49e6344268f011c10921564e2dbe97752c84b5854a38094",
+      "src/barks-reader/src/barks_reader/core/atlas_outlines.py": "fd3bc4515ce74cdf45e02d55d85092e7876c62d2afd4dba05121fad4227df9e8"
+    }
+  },
   "censorship-fixes": {
     "outputs": {
       "page-1.jpg": "87910463b478b1ae3469f41bae1baf51cf73d218ed8ece7be35960a8dcc01f0f",

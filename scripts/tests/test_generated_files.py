@@ -476,6 +476,37 @@ class TestTheSetsThereAre:
         assert "assets/reader-icon-sources/icon-power.svg" in found["sources"]
         assert generated_files.MISSING not in found["sources"].values()
 
+    def test_the_atlas_outlines_are_in_the_repo_with_the_two_files_they_are_made_from(
+        self, tmp_path: Path
+    ) -> None:
+        by_name = {generated.name: generated for generated in GENERATED_SETS}
+        outlines = by_name[generated_files.ATLAS_OUTLINES]
+
+        found = generated_files.current(outlines, _dirs(tmp_path))
+
+        assert list(found["outputs"]) == ["atlas_outlines.dat"]
+        assert sorted(found["sources"]) == [
+            "scripts/generate_atlas_outlines.py",
+            "src/barks-reader/src/barks_reader/core/atlas_outlines.py",
+        ]
+        assert generated_files.MISSING not in found["sources"].values()
+
+    def test_the_atlas_outlines_in_the_repo_are_the_ones_recorded(self, tmp_path: Path) -> None:
+        # Every other set is in Reader Files and is checked by the corpus validator, where
+        # the data is. This one is whole in the repo, so a change to its script or its
+        # form that is not followed by making and recording it fails here, on any machine.
+        by_name = {generated.name: generated for generated in GENERATED_SETS}
+        outlines = by_name[generated_files.ATLAS_OUTLINES]
+
+        assert stale_reasons(load_record(), _dirs(tmp_path), (outlines,)) == []
+
+    def test_outlines_that_are_not_there_are_no_file_to_record(self, tmp_path: Path) -> None:
+        by_name = {generated.name: generated for generated in GENERATED_SETS}
+        outlines = by_name[generated_files.ATLAS_OUTLINES]
+
+        with patch.object(generated_files, "OUTLINES_FILE", tmp_path / "none.dat"):
+            assert outlines.outputs(_dirs(tmp_path)) == []
+
     def test_the_reader_files_folder_is_the_one_the_icons_folder_is_in(
         self, tmp_path: Path
     ) -> None:

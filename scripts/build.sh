@@ -121,7 +121,9 @@ mkdir -p "${NUITKA_OUT_DIR}"
 #
 # Data files:
 #   - Kivy's data (kv lang, fonts, shaders) and each app package's bundled assets
-#     (.kv/.ttf/.db/images) are pulled in via --include-package-data.
+#     (.kv/.ttf/.db/images, the atlas's outlines) are pulled in via --include-package-data.
+#     Nuitka leaves a .bin, among other suffixes, out of a package's data: the outlines
+#     are a .dat for that reason.
 #   - barks_fantagraphics' INTERNAL_DATA_DIR lives outside the package in the source
 #     tree (src/barks-fantagraphics/data); map it alongside the package so the
 #     packaged-layout branch of comics_consts.INTERNAL_DATA_DIR resolves it.

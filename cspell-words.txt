@@ -6,6 +6,7 @@ actioned
 activatable
 alnum
 Andrae
+antimeridian
 apos
 arcname
 arcnames
@@ -226,6 +227,7 @@ sysfs
 syspath
 sysrsync
 tabcontent
+tesselator
 testpaths
 texels
 textbbox

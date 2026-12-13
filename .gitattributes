@@ -2,3 +2,5 @@
 # core.autocrlf (Git for Windows sets it true system-wide): a CRLF .sh script fails under
 # WSL with "$'\r': command not found". Git still leaves binary files alone.
 * text=auto eol=lf
+# The atlas's outlines open with a line of text; say so rather than leave it to a guess.
+src/barks-reader/src/barks_reader/core/atlas_outlines.dat binary

@@ -6,7 +6,8 @@ pages from ``docs/how-to-use.md``, the introduction page from its markdown and a
 the censorship fixes' pages from ``censorship-fixes.csv``,
 the Statistics screen's word table and word clouds from the search index, the app's
 icons from the SVGs in ``assets/reader-icon-sources``, an appendix article's pages
-from its markdown in ``docs/articles``. Edit a
+from its markdown in ``docs/articles``, the atlas's outlines from Natural Earth's by
+``generate_atlas_outlines.py``. Edit a
 source and nothing redoes the file: the how-to's pages lacked a button for days
 after its text gained one, and every check passed.
 
@@ -35,6 +36,11 @@ Fantagraphics fixes directories: a machine with no such directory cannot say whe
 they have changed, so there they are left out of the comparison, and such a machine
 cannot record the how-to.
 
+The atlas's outlines are not in Reader Files at all: the file is in the repo, in the
+app's own package, and so are its sources: the script that makes it, which names the
+hash of each file of Natural Earth it reads, and the module that has the file's form.
+Every machine can check it, and the unit tests do.
+
 An article's pages (``article_pages.py``) are not in Reader Files either: they are
 written into its volume's directory of fixes, where the comic build reads them. On a
 machine with no such directory the pages are left out of the comparison (the sources,
@@ -62,6 +68,7 @@ from article_pages import (
 from barks_fantagraphics.censorship_fixes import CENSORSHIP_FIXES_CSV
 from barks_reader.core.statistics_series import MOST_FREQUENT_FILE, WORDCLOUD_GLOB
 from dotenv import load_dotenv
+from generate_atlas_outlines import OUTLINES_FILE
 from page_backgrounds import (
     CENSORSHIP_BACKGROUNDS_DIR,
     HOW_TO_BACKGROUNDS,
@@ -86,12 +93,15 @@ INTRO_BACKGROUND = REPO_ROOT / "docs" / "intro-to-barks-reader-bgnd.png"
 CENSORSHIP_CSS = REPO_ROOT / "scripts" / "censorship-style.css"
 # The document's words and the shape of its tables are in the code that writes them.
 CENSORSHIP_TABLE = REPO_ROOT / "scripts" / "censorship_table.py"
+ATLAS_OUTLINES_SCRIPT = REPO_ROOT / "scripts" / "generate_atlas_outlines.py"
+ATLAS_OUTLINES_FORM = OUTLINES_FILE.with_suffix(".py")
 
 HOW_TO = "how-to"
 INTRODUCTION = "introduction"
 CENSORSHIP_FIXES = "censorship-fixes"
 WORD_STATISTICS = "word-statistics"
 ICONS = "icons"
+ATLAS_OUTLINES = "atlas-outlines"
 INDEX_SOURCE = "the search index"
 MISSING = "missing"
 # In place of a hash: this machine has nowhere to look for the source.
@@ -291,6 +301,10 @@ def _installed_icons(dirs: ReaderDirs) -> list[Path]:
     return sorted(path for path in installed_paths(dirs.reader_files) if path.is_file())
 
 
+def _atlas_outlines(_dirs: ReaderDirs) -> list[Path]:
+    return [OUTLINES_FILE] if OUTLINES_FILE.is_file() else []
+
+
 def _article_set(article: Article) -> GeneratedSet:
     def outputs(_dirs: ReaderDirs) -> list[Path]:
         pages_dir = article_pages_dir(article)
@@ -340,6 +354,12 @@ GENERATED_SETS: tuple[GeneratedSet, ...] = (
         _icon_sources,
         _installed_icons,
         "scripts/render_reader_icons.py, then the how-to's pages, which show them",
+    ),
+    GeneratedSet(
+        ATLAS_OUTLINES,
+        lambda _dirs: _hashes([ATLAS_OUTLINES_SCRIPT, ATLAS_OUTLINES_FORM]),
+        _atlas_outlines,
+        "scripts/generate_atlas_outlines.py",
     ),
     *(_article_set(article) for article in ARTICLES),
 )

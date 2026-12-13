@@ -2,13 +2,16 @@
 
 <!-- cspell:ignore Calisota antimeridian equirectangular Tesselator -->
 
-> Status: **proposed 2026-12-12; nothing built.** The place tags it stands on are done
+> Status: **proposed 2026-12-12; stages 1 to 3 built.** The place tags it stands on are done
 > (`docs/plans/atlas-place-tags.md`). Tick a stage off here, with its commit, as it lands.
 >
 > - [x] Stage 1, positions: done 2026-12-13 (`b9ed266e`). The review is `docs/plans/atlas-positions.md`;
 >   the tables and their validation are in the tag data.
 > - [x] Stage 2, a trial of the drawing: done 2026-12-13; nothing committed but this note.
 >   See "What the drawing trial settled" below.
+> - [x] Stage 3, outlines and projection: done 2026-12-13. The script, the file it makes
+>   (`core/atlas_outlines.dat`, read by `core/atlas_outlines.py`) and
+>   `core/atlas_projection.py`. See "What stage 3 built" below.
 
 A world map with a pin for each place a story is set in. With the remote, the reader moves
 to a region, then to a pin, sees the stories set there, and opens one.
@@ -84,7 +87,7 @@ it through lists and grids), so that function is new.
 a plain grid of longitude and latitude, narrowed for the region's middle latitude. The
 South Seas view runs across the antimeridian.
 
-**Outlines** (a new script, `scripts/generate_atlas_outlines.py`, and the file it writes <!-- docs-refs: ok -->
+**Outlines** (a new script, `scripts/generate_atlas_outlines.py`, and the file it writes
 into the `barks_reader` package). It reads Natural Earth's land, lakes and country
 borders, cuts the land into triangles, and writes the triangles and the coast and border
 lines in a compact form (the form is in "What the drawing trial settled" below). The
@@ -214,6 +217,38 @@ too thin for the comic look and `SmoothLine` looked no better.
 
 The software times are from this PC's processor; the older machines will be slower.
 Comparison images from the trial are in the ignored `build/atlas-trial` folder on the main PC. <!-- docs-refs: ok -->
+
+## What stage 3 built (2026-12-13)
+
+`scripts/generate_atlas_outlines.py` makes `core/atlas_outlines.dat`, 795 KiB, in under a
+second. Its six sources are fetched once from Natural Earth's release 5.1.2 into the
+ignored `build` folder and each is held to a hash in the script, so the file comes out the
+same on any machine; `--check` makes it again and compares. The file is a generated set
+(`atlas-outlines` in `scripts/generated_files.py`), and because it and its sources are all
+in the repo a unit test holds it to its record: a change to the script or to the file's
+form fails the tests until the file is made and recorded again.
+
+Three things differ from the trial:
+
+- **A lake is a hole in the land**, not sea-colored triangles drawn over it, so the dotted
+  sea shows through with nothing more to draw. The cutter is given the land turning one
+  way and the lakes the other, and fills where the turns leave more land than water: a
+  lake whose shore strays past the coast takes no more than the land it lies in. The
+  script checks the triangles' area against the polygons' and stops if they differ by more
+  than a part in a thousand.
+- **The counts**, with the lakes cut out: 5,220 triangles on 5,426 points for the world;
+  63,964 on 67,123 for the regions, in two runs.
+- **Projecting is fast**: 13 ms for a region's 155,000 points and 5 ms for the world's
+  14,000, against the trial's 110 ms. Reading the file takes 25 ms.
+
+`core/atlas_projection.py` gives a `MapView` for the world (Equal Earth) or for a region's
+`MapBox`: where a position falls, where a whole list of the outlines' positions falls, and
+the map's own edge, which is the sea's shape. The file's name ends `.dat` because the
+standalone build leaves a `.bin` out of a package's data.
+
+For stage 4: a box across the antimeridian names its seam, and the South Seas' is
+`MapBox(108, -50, 262, 25, seam=-30)`. When the region boxes go into `core/atlas.py`, a test
+should hold each seam to the outlines: no land crosses it within the box's latitudes.
 
 ## Open points
 

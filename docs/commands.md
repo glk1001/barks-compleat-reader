@@ -65,6 +65,14 @@ each goes; then `--record icons` below and regenerate the how-to's pages):
 uv run scripts/render_reader_icons.py
 ```
 
+**Make the atlas's outlines** (the land in triangles, the coasts and the borders, from six
+files of Natural Earth that are fetched once into the ignored `build` folder and held to
+hashes in the script; the file is `core/atlas_outlines.dat` in the app's package; `--check`
+makes it again and exits 1 if it differs; then `--record atlas-outlines` below):
+```bash
+uv run scripts/generate_atlas_outlines.py
+```
+
 **Smooth the panel PNGs' jagged edges** (in place, with G'MIC; says what it would do unless
 given `--apply`, copies each original to `--backup-dir` first, and `--restore` puts them
 back; `--include` names top-level folders, `--exclude` takes globs such as `AI/*`):
@@ -97,8 +105,8 @@ uv run scripts/generate_article_pages.py rich-tommaso --install
 ```
 
 **Check the generated files are current** (the how-to's pages, the introduction's page,
-the censorship fixes' pages, the app's icons, the Statistics screen's word table and clouds
-and each generated article's pages, each held to the hashes of its sources
+the censorship fixes' pages, the app's icons, the Statistics screen's word table and clouds,
+each generated article's pages and the atlas's outlines, each held to the hashes of its sources
 and of its files in `scripts/generated-files.json`; `validate` runs the same check;
 `--list`; after regenerating a set, `--record NAME` or `--record all`, then commit the record;
 the backgrounds of the how-to, and the articles' pages, are in the Fantagraphics fixes
