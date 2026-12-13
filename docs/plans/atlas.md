@@ -5,7 +5,7 @@
 > Status: **proposed 2026-12-12; nothing built.** The place tags it stands on are done
 > (`docs/plans/atlas-place-tags.md`). Tick a stage off here, with its commit, as it lands.
 >
-> - [x] Stage 1, positions: done 2026-12-13. The review is `docs/plans/atlas-positions.md`;
+> - [x] Stage 1, positions: done 2026-12-13 (`b9ed266e`). The review is `docs/plans/atlas-positions.md`;
 >   the tables and their validation are in the tag data.
 
 A world map with a pin for each place a story is set in. With the remote, the reader moves
