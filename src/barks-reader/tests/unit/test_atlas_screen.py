@@ -869,6 +869,49 @@ class TestOpeningAStory:
         title.assert_called_once_with(screen._font_manager, ATLAS_NODE_TEXT, "Europe")
         assert 'Atlas: back on "Europe" at "Greece".' in loguru_sink
 
+    def test_left_by_a_tap_on_a_story_it_opens_next_on_the_pin_with_no_story_ringed(
+        self, screen: AtlasScreen, loguru_sink: list[str]
+    ) -> None:
+        """A ring says where the keys are, and a tap put no key on the row."""
+        _into_europe(screen)
+        screen._on_mark_pressed(GREECE)
+        with patch.object(atlas_screen_module, "Window"):
+            screen._on_story_pressed(1)
+        screen.ids["atlas_map"].reset_mock()
+        screen.ids["atlas_place"].reset_mock()
+
+        _open(screen)
+
+        screen.ids["atlas_map"].show.assert_called_once_with(
+            EUROPE_MAP, _OUTLINES.regions, PINS, GREECE, NOTHING_READ
+        )
+        assert _focus_shown(screen) == GREECE
+        assert _place_named(screen) == "Greece"
+        screen.ids["atlas_place"].focus_story.assert_called_with(None)
+        assert screen.can_go_back is True  # out of the region still
+        assert 'Atlas: back on "Europe" at "Greece".' in loguru_sink
+        # The keys are on the pin: Return goes into its stories at the first.
+        _press(screen, KEY_ENTER)
+        screen.ids["atlas_place"].focus_story.assert_called_with(0)
+
+    def test_a_tap_on_a_story_while_the_keys_are_on_another_leaves_none_ringed_either(
+        self, screen: AtlasScreen
+    ) -> None:
+        _into_europe(screen)
+        _press(screen, KEY_ENTER, KEY_DOWN)
+        screen.ids["atlas_place"].focus_story.assert_called_with(1)
+        with patch.object(atlas_screen_module, "Window"):
+            screen._on_story_pressed(3)
+        story = place_shown(ITALY, PINS).stories[3]
+        screen._on_open_story.assert_called_once_with(
+            story.title, story.pages, keyboard_initiated=False
+        )
+
+        _open(screen)
+
+        assert _focus_shown(screen) == ITALY
+        screen.ids["atlas_place"].focus_story.assert_called_with(None)
+
     def test_it_is_there_once_only_a_close_by_close_starts_over(
         self, screen: AtlasScreen, loguru_sink: list[str]
     ) -> None:

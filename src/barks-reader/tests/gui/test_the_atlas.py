@@ -643,15 +643,25 @@ def test_taps_go_into_a_region_onto_a_pin_and_open_a_story_at_its_marked_page(
         taps.tap(d, kind="AtlasStoryRow", text=story.text)
     assert d.match_count(pattern(markers.ATLAS_STORIES_ENTERED)) == 0
 
-    # A tap leaves the keys with the tree, so Go Back needs no Escape first.
+    # A tap leaves the keys with the tree, so Go Back needs no Escape first. And it
+    # put no key on the story's row: the atlas is back on the pin, with no row ringed.
     with (
         d.expect(pattern(markers.ATLAS_RESUMED, name="Africa", place="Timbuktu")),
         d.expect(pattern(markers.ATLAS_MAP_SHOWN, name="Africa")),
-        d.expect(_row_in_focus(story.text)),
+        d.expect(_focus_on(timbuktu)),
         d.expect(ATLAS_ENTERED),
     ):
         d.go_back()
     d.settle()
+    assert d.match_count(_row_in_focus(story.text)) == 0
+    # The keys are on the pin: Return goes into its stories, at the first.
+    first, *_ = place_shown(timbuktu, PINS).stories
+    assert first.text != story.text
+    with (
+        d.expect(pattern(markers.ATLAS_STORIES_ENTERED, name="Timbuktu")),
+        d.expect(_row_in_focus(first.text)),
+    ):
+        d.key("Return")
 
     # Back goes out a step at a time, as Escape does, but never onto the bar.
     taps.tap_then_wait(d, pattern(markers.ATLAS_STORIES_LEFT, name="Timbuktu"), text="Back")

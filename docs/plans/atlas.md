@@ -698,6 +698,22 @@ so the place starts there: `MAP_SHARE` of the page, a half.
 one page, for the world as for a region. Screenshots of both, and of the spread, were
 looked at before this was offered.
 
+## No ring on a story opened by a tap (2026-12-14)
+
+Found by the user with the mouse: a story clicked in a region's list opened, and Go
+Back came back to the region with the focus ring on that story's row. A ring says
+where the keys are, and no key was ever on the row. Now an atlas left for a story by a
+tap opens next on the story's pin, its stories listed and none ringed; Return there
+goes into them at the first, as from any pin. Left by Return on a story, it opens next
+on that story with its ring, as stage 7 built it ("Coming back" above).
+
+**How.** `_open_the_story` of `AtlasScreen` takes the cursor out of the pin's stories
+(`back` of `AtlasCursor`) before it closes, when the story was not opened by the keys.
+
+**Tests.** Unit tests for a tap on a story from the pin and from another row the keys
+were on. The GUI test of taps goes back from a tapped story and checks no row was ever
+ringed, then that Return goes into the stories at the first.
+
 Not built yet: timing budgets for the map's lines, the how-to and the walkthrough
 (stage 10).
 

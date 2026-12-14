@@ -438,7 +438,12 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
         self.can_go_back = cursor.atlas_map.region is not None or cursor.story_index is not None
 
     def _open_the_story(self, *, by_keyboard: bool) -> None:
-        """Close the atlas and hand the story that has the focus to the main screen."""
+        """Close the atlas and hand the story that has the focus to the main screen.
+
+        The atlas opens next where it is now. On the story, with its ring, when the
+        keys opened it; on its pin, with no ring on any row, when a tap did: a ring
+        says where the keys are, and the keys were never on that row.
+        """
         cursor = self._cursor
         assert cursor is not None
         pin, index = cursor.pin, cursor.story_index
@@ -446,6 +451,8 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
         assert index is not None
         line = place_shown(pin, self._pins, self._read).stories[index]
         logger.info(log_markers.ATLAS_STORY_OPENING.format(title=line.title.name, place=pin.label))
+        if not by_keyboard:
+            cursor.back()  # out of the pin's stories, onto the pin
         self.close(for_a_story=True)
         self._on_open_story(line.title, line.pages, keyboard_initiated=by_keyboard)
 
