@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock, create_autospec, patch
@@ -724,10 +725,21 @@ class TestSearchEngineCreator:
 
     def test_an_engine_whose_prelim_pages_are_not_read_is_refused(self, tmp_path: Path) -> None:
         """It has no page to index, and an empty index looks like a built one."""
-        with pytest.raises(ValueError, match="No prelim pages are read"):
+        # The whole message: it is what the build prints, and it names the engine to use.
+        message = 'No prelim pages are read for "paddleocr": index one of easyocr.'
+        with pytest.raises(ValueError, match=f"^{re.escape(message)}$"):
             SearchEngineCreator(mock_comics_database(), tmp_path / "index", OcrTypes.PADDLEOCR)
 
         assert not (tmp_path / "index").exists()
+
+    def test_the_refusal_names_every_engine_whose_pages_are_read(self, tmp_path: Path) -> None:
+        """With one engine read there is nothing to join: two show the list as printed."""
+        message = 'No prelim pages are read for "easyocr": index one of first, second.'
+        with (
+            patch.object(whoosh_search_engine_module, "PRELIM_ENGINES", ("first", "second")),
+            pytest.raises(ValueError, match=f"^{re.escape(message)}$"),
+        ):
+            SearchEngineCreator(mock_comics_database(), tmp_path / "index", OcrTypes.EASYOCR)
 
     def test_the_built_index_answers_searches(self, tmp_path: Path) -> None:
         engine, _ = self._build(tmp_path)
