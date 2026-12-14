@@ -9,11 +9,18 @@ pinned here are the corpus's as of that date, the way ``test_corpus_stats`` pins
 
 from __future__ import annotations
 
+from collections import Counter
 from typing import TYPE_CHECKING
 
 import barks_reader.core.statistics_series
 import pytest
 from barks_fantagraphics.barks_payments import BARKS_PAYMENTS
+from barks_fantagraphics.barks_tags import (
+    BARKS_PLACE_PARENTS,
+    BARKS_TAGGED_TITLES,
+    get_place_ancestors,
+    get_story_places,
+)
 from barks_fantagraphics.barks_tags_enums import Tags
 from barks_fantagraphics.comic_book_info import BARKS_TITLE_INFO, COVERS_SET
 from barks_fantagraphics.fanta_comics_info import ALL_FANTA_COMIC_BOOK_INFO
@@ -152,6 +159,31 @@ class TestRankedCharts:
         # character between him and Daisy.
         for tag in (Tags.GYRO_IN_GG, Tags.GYRO_NOT_IN_GG, Tags.SCROOGE_NOT_IN_US):
             assert tag.value not in top_characters().labels
+
+    def test_no_location_ranked_is_within_another(self) -> None:
+        # The USA holds the American West, which holds the Grand Canyon: ranked
+        # together, one story filled a bar for each.
+        every = top_locations(top_n=len(BARKS_PLACE_PARENTS))
+        for inner in (Tags.GRAND_CANYON, Tags.AMERICAN_SOUTHWEST, Tags.AMERICAN_WEST):
+            assert inner.value not in every.labels
+        ranked = {Tags(label) for label in every.labels}
+        for place in ranked:
+            assert ranked.isdisjoint(get_place_ancestors(place))
+
+    def test_a_location_counts_the_stories_of_the_places_within_it(self) -> None:
+        every = top_locations(top_n=len(BARKS_PLACE_PARENTS))
+        counts = dict(zip(every.labels, every.values, strict=True))
+        # Worked out the other way: from each story's own places up to the outermost.
+        expected: Counter[str] = Counter()
+        for places in get_story_places().values():
+            outermost = {
+                [place, *(a for a in get_place_ancestors(place) if isinstance(a, Tags))][-1]
+                for place in places
+            }
+            expected.update(place.value for place in outermost)
+        assert counts == dict(expected)
+        # No story is tagged the USA itself: its whole bar is from the places within it.
+        assert counts[Tags.USA.value] > len(BARKS_TAGGED_TITLES[Tags.AMERICAN_WEST])
 
     def test_equal_counts_rank_by_name(self) -> None:
         ranked = barks_reader.core.statistics_series._ranked(  # noqa: SLF001

@@ -21,8 +21,12 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
 from barks_fantagraphics.barks_payments import BARKS_PAYMENTS
-from barks_fantagraphics.barks_tags import BARKS_TAGGED_TITLES, get_all_tags_in_tag_category
-from barks_fantagraphics.barks_tags_enums import TagCategories
+from barks_fantagraphics.barks_tags import (
+    BARKS_PLACE_PARENTS,
+    BARKS_TAGGED_TITLES,
+    get_all_tags_in_tag_category,
+)
+from barks_fantagraphics.barks_tags_enums import TagCategories, TagGroups
 from barks_fantagraphics.fanta_comics_info import ALL_FANTA_COMIC_BOOK_INFO
 from comic_utils.cpi_calculator import get_adjusted_usd
 
@@ -32,6 +36,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
     from pathlib import Path
 
+    from barks_fantagraphics.barks_tags_enums import Tags
     from barks_fantagraphics.comic_book_info import ComicBookInfo
 
 # The sidecar the generator writes beside the PNGs, holding every series below.
@@ -177,12 +182,19 @@ def stories_per_series() -> Series:
 
 def top_characters(top_n: int = TOP_N) -> Series:
     """Rank the characters by the number of stories they are tagged in."""
-    return _ranked("top_characters", _tag_counts(TagCategories.CHARACTERS), top_n)
+    characters = get_all_tags_in_tag_category(TagCategories.CHARACTERS)
+    return _ranked("top_characters", _tag_counts(characters), top_n)
 
 
 def top_locations(top_n: int = TOP_N) -> Series:
-    """Rank the places by the number of stories they are tagged in."""
-    return _ranked("top_locations", _tag_counts(TagCategories.PLACES), top_n)
+    """Rank the places by the number of stories set in them, each with those within it.
+
+    Only a place within no other is ranked. A place lists the stories of every place
+    within it, so with every place ranked a Grand Canyon story filled four bars (the
+    Grand Canyon, the American Southwest, the American West and the USA), and thirteen
+    of the twenty bars were inside another. Here it is one of the USA's, once.
+    """
+    return _ranked("top_locations", _tag_counts(_places_within_no_other()), top_n)
 
 
 def all_series() -> list[Series]:
@@ -237,10 +249,15 @@ def _ranked(name: str, counts: dict[str, int], top_n: int) -> Series:
     return Series(name, tuple(k for k, _ in ranked), tuple(v for _, v in ranked))
 
 
-def _tag_counts(category: TagCategories) -> dict[str, int]:
-    """Count the titles tagged with each tag of a category, leaving out untagged tags."""
+def _places_within_no_other() -> set[Tags]:
+    """Return the places whose parent is a group of places (a continent's), not a place."""
+    return {place for place, parent in BARKS_PLACE_PARENTS.items() if isinstance(parent, TagGroups)}
+
+
+def _tag_counts(tags: set[Tags]) -> dict[str, int]:
+    """Count the titles tagged with each of the tags, leaving out untagged and part tags."""
     return {
         tag.value: len(BARKS_TAGGED_TITLES[tag])
-        for tag in get_all_tags_in_tag_category(category) - PART_TAGS
+        for tag in tags - PART_TAGS
         if BARKS_TAGGED_TITLES.get(tag)
     }

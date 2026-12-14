@@ -205,7 +205,7 @@ def plot_top_characters(series: Series, output_dir: Path) -> None:
 
 
 def plot_top_locations(series: Series, output_dir: Path) -> None:
-    """Bar chart: the places tagged in the most stories."""
+    """Bar chart: the places the most stories are set in, each with those within it."""
     title = f"Top {len(series.labels)} Locations by Story Appearances"
     _plot_top_tags(series, output_dir, title, ACCENT_COLOR)
 
