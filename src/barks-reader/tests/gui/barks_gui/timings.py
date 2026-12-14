@@ -106,6 +106,9 @@ TIMED: dict[str, str] = {
     "page shown": markers.SHOWED_PAGE,
     "index built": markers.INDEX_BUILD_COMPLETE,
     "index letter populated": markers.INDEX_LETTER_POPULATED,
+    "atlas map shown": markers.ATLAS_MAP_SHOWN,
+    "atlas wallpaper up": markers.ATLAS_WALLPAPER_UP,
+    "atlas map wallpaper up": markers.ATLAS_MAP_WALLPAPER_UP,
 }
 
 # Seconds, the committed fallback: calibrated on 2026-09-23 from the slowest of
@@ -124,6 +127,11 @@ BUDGETS: dict[str, float] = {
     "page shown": 3.0,  # 0.9s
     "index built": 1.0,  # 0.01s
     "index letter populated": 1.0,  # 0.2s
+    # The atlas's, from its own tests on 2026-12-14, one page and the spread: a map
+    # drawn, and a wallpaper loaded behind the place and behind the map.
+    "atlas map shown": 1.0,  # 0.3s
+    "atlas wallpaper up": 2.0,  # 0.3s; the same work as the next
+    "atlas map wallpaper up": 2.0,  # 0.6s
 }
 
 _ELAPSED_RE = re.compile(r"^(\d+(?:\.\d+)?)(ms|s)$")
