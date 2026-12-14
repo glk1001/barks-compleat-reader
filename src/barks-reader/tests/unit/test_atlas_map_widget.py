@@ -35,6 +35,8 @@ SOUTH_AMERICA = ATLAS_MAPS[2]
 EUROPE = ATLAS_MAPS[3]
 BOX = (780.0, 590.0)
 MARGIN = 10.0
+# How much of the map's own picture is drawn: the rest is what is behind it.
+MAP_OPACITY = 0.8
 
 _INSTRUCTIONS = (
     "ClearBuffers",
@@ -245,6 +247,32 @@ class TestWhereTheMapGoes:
         assert first["texture"] is drawn.Fbo.return_value.texture
         # The texture is cleared to nothing, not to a colour, before the map is drawn in it.
         drawn.ClearColor.assert_called_once_with(0.0, 0.0, 0.0, 0.0)
+
+    @pytest.mark.parametrize("each", [WORLD, EUROPE], ids=lambda each: each.name)
+    def test_a_little_of_what_is_behind_shows_through_the_map_and_none_through_its_marks(
+        self,
+        widget: AtlasMapWidget,
+        drawn: SimpleNamespace,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+        each: AtlasMap,
+    ) -> None:
+        order = MagicMock()
+        order.attach_mock(drawn.Color, "Color")
+        order.attach_mock(drawn.Rectangle, "Rectangle")
+        _show(widget, each, outlines, pins)
+        calls = order.mock_calls
+        picture = next(
+            at
+            for at, made in enumerate(calls)
+            if made[0] == "Rectangle"
+            and made.kwargs.get("texture") is drawn.Fbo.return_value.texture
+        )
+        assert calls[picture - 1] == call.Color(1.0, 1.0, 1.0, MAP_OPACITY)
+        # Every pin, dot and label after it is drawn in a colour that lets nothing through.
+        after = [made.args for made in calls[picture + 1 :] if made[0] == "Color"]
+        assert after
+        assert {colour[3] for colour in after} == {1.0}
 
     def test_what_is_drawn_moves_with_the_box(
         self,

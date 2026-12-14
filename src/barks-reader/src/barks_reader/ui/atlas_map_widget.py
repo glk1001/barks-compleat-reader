@@ -20,12 +20,13 @@ read, half red and half ink once something is, all ink when everything is. A dot
 the map of the world says the same of its place. With no reading history every pin
 is red.
 
-The map is drawn on nothing of its own: whatever is behind its box shows about it, and
-in the corners the world's oval leaves. A box the map is to fill has the map in the
-middle of it (`fills_its_box`): the top half of a single page, and the left page of
-the two-page spread for a region. Otherwise the map is at the top of its box, and the
-place that has the focus is listed from a margin under it: the map of the world across
-the two-page spread.
+The map is drawn on nothing of its own: whatever is behind its box shows about it, in
+the corners the world's oval leaves, and a little through the map itself.
+
+A box the map is to fill has the map in the middle of it (`fills_its_box`): the top
+half of a single page, and the left page of the two-page spread for a region. Otherwise
+the map is at the top of its box, and the place that has the focus is listed from a
+margin under it: the map of the world across the two-page spread.
 
 Everything drawn is worked out by ``core.atlas_map``; this module only hands its
 numbers to Kivy.
@@ -115,6 +116,10 @@ _READ_PIN = _INK
 _READ_PIN_SHINE = _colour(0x8C, 0x8C, 0x8C)
 _LABEL = _colour(0xFF, 0xFB, 0xE6)
 _WHITE = (1.0, 1.0, 1.0, 1.0)
+# The map's picture lets a little of what is behind it through: the sea, the land and
+# the lines. The pins and the labels over it do not.
+_MAP_OPACITY = 0.8
+_MAP_TINT = (1.0, 1.0, 1.0, _MAP_OPACITY)
 
 # The texture is drawn at this many times the map's size, and shown at the map's.
 _TEXTURE_SCALE = 2
@@ -429,7 +434,7 @@ class AtlasMapWidget(Widget):
             self._origin = Translate(round(self.x), round(self.y))
             PushMatrix()
             Translate(laid.left, laid.bottom)
-            Color(*_WHITE)
+            Color(*_MAP_TINT)
             Rectangle(texture=laid.picture.texture, pos=(0, 0), size=(width, height))
             for at, mark in enumerate(laid.marks):
                 if at != focused:

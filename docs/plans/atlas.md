@@ -736,6 +736,10 @@ second has its own loader and its own two log lines (`ATLAS_MAP_WALLPAPER_PICKED
 `ATLAS_MAP_WALLPAPER_UP`), logged on one page only. A layout changed with the atlas open
 picks again for the new layout.
 
+The map's picture is drawn at four fifths of its strength (`_MAP_OPACITY` in
+`ui/atlas_map_widget.py`), so a little of the wallpaper shows through the sea and the
+land. The pins and the labels are drawn at full strength. 85% and 75% were tried first.
+
 Not built yet: timing budgets for the map's lines, the how-to and the walkthrough
 (stage 10).
 
