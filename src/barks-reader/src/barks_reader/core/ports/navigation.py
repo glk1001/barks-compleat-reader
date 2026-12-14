@@ -98,6 +98,10 @@ class TreePort(Protocol):
         """Select `node`, scrolling to it if asked."""
         ...
 
+    def setup_and_select_node(self, node: TreeNode, *, keep_images: bool = False) -> None:
+        """Put the tree at `node` and show its view: its parents open, the rest closed."""
+        ...
+
 
 class SwitchToDocumentReader(Protocol):
     """Open a folder of page images in the document reader.

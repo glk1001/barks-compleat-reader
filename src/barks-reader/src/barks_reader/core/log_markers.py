@@ -128,6 +128,8 @@ EXITED_BOTTOM_FOCUS: Final = "Exited bottom focus region."
 ENTERED_TOP_GOTO_ARROW: Final = "Entered top-view goto arrow focus."
 TOP_GOTO_ARROW_INACTIVE: Final = "Top-view goto arrow inactive: Up stays on the first node."
 GOTO_TITLE: Final = 'Goto title: "{name}", "{filename}".'
+# A collection (All One-Pagers, All Covers) has no row: the goto lands on its series.
+GOTO_COLLECTION_SERIES: Final = 'Goto title: "{name}" is a collection: going to "{series}".'
 QUIT_ASKING: Final = "Quit requested: asking for confirmation."
 QUIT_NO_CONFIRMATION: Final = "Quit requested: no confirmation needed."
 CLOSING_APP: Final = "Closing app..."

@@ -20,6 +20,7 @@ from barks_reader.core.navigation import (
     NodeKind,
     NodeRegistration,
     PressAction,
+    SeriesDestination,
     TagYearRangeDestination,
     YearRangeDestination,
     YearRangeKind,
@@ -87,6 +88,9 @@ class ReaderTreeBuilder:
         # The year-range nodes title rows sit under, for the goto-title flows
         # (`core.navigation.title_year_range` names a title's).
         self.year_range_nodes: dict[YearRangeKey, ButtonTreeViewNode] = {}
+        # Each series' node, by the series' name: a goto to a collection, which has
+        # no row of its own, lands on the node of its series.
+        self.series_nodes: dict[str, ButtonTreeViewNode] = {}
 
         self._press_handlers: dict[PressAction, Callable | None] = {
             PressAction.TOGGLE_ONLY: None,
@@ -236,6 +240,8 @@ class ReaderTreeBuilder:
         ):
             key = (destination.kind, (destination.start, destination.end))
             self.year_range_nodes[key] = node
+        elif isinstance(destination, SeriesDestination):
+            self.series_nodes[destination.series_name] = node
 
     def _defer_node_population(
         self,

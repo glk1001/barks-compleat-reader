@@ -7,7 +7,7 @@ callback methods that mediated between TreeViewManager, ViewStateManager, and Co
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 from barks_fantagraphics.barks_covers import get_cover_collection_page_num
 from barks_fantagraphics.barks_tags import TagGroups, Tags
@@ -21,6 +21,8 @@ from barks_fantagraphics.comic_book_info import (
 )
 from barks_fantagraphics.comics_database import TitleNotFoundError
 from barks_fantagraphics.fanta_comics_info import (
+    SERIES_COVERS,
+    SERIES_ONE_PAGERS,
     FantaComicBookInfo,
     get_fanta_info,
 )
@@ -63,6 +65,7 @@ if TYPE_CHECKING:
         ScreenSwitcherPort,
         TitleRenderer,
         TitleViewPort,
+        TreeNode,
         TreePort,
     )
     from barks_reader.core.reader_settings import ReaderSettings
@@ -72,6 +75,14 @@ if TYPE_CHECKING:
 
     from .title_position import YearRangeKey
     from .view_states import ViewStates
+
+
+# The series each collection's pages are listed under. A collection is read a page at a
+# time from a one-pager's row or a cover's, and has no row of its own to go to.
+COLLECTION_SERIES: Final[dict[Titles, str]] = {
+    Titles.ALL_ONE_PAGERS: SERIES_ONE_PAGERS,
+    Titles.ALL_COVERS: SERIES_COVERS,
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,6 +130,7 @@ class NavigationCoordinator:
 
         self._tree: TreePort | None = None
         self._year_range_nodes: Mapping[YearRangeKey, GroupNodePort] = {}
+        self._series_nodes: Mapping[str, TreeNode] = {}
         self._current_fanta_info: FantaComicBookInfo | None = None
         self._read_comic_view_state: ViewStates | None = None
         # A tag's pages in the comic open now, for the goto-page row when it closes.
@@ -132,6 +144,10 @@ class NavigationCoordinator:
     def set_year_range_nodes(self, year_range_nodes: Mapping[YearRangeKey, GroupNodePort]) -> None:
         """Set the year-range nodes title rows sit under (deferred: filled by the tree build)."""
         self._year_range_nodes = year_range_nodes
+
+    def set_series_nodes(self, series_nodes: Mapping[str, TreeNode]) -> None:
+        """Set each series' node, by the series' name (deferred: filled by the tree build)."""
+        self._series_nodes = series_nodes
 
     # === State queries ===
 
@@ -180,12 +196,15 @@ class NavigationCoordinator:
 
         Returns:
             True if the title view now shows the title. False if it does not: the
-            title is an article, opened in the reader instead, or has no row in the
-            tree. A caller with a page of its own to offer offers it only on True.
+            title is an article, opened in the reader instead; a collection, whose
+            series node is gone to instead; or has no row in the tree. A caller with
+            a page of its own to offer offers it only on True.
 
         """
         assert image_info.from_title is not None
         if self._read_instead_if_article(image_info.from_title):
+            return False
+        if self._go_to_series_instead_if_collection(image_info.from_title):
             return False
 
         logger.debug(
@@ -270,6 +289,26 @@ class NavigationCoordinator:
         # as after a comic. A fixed one showed the Indexes view in place of the Main
         # Index's letter, a search or the history.
         self.read_article(title, None)
+        return True
+
+    def _go_to_series_instead_if_collection(self, title: Titles) -> bool:
+        """Go to the series node of ``title`` if it is a collection, which has no row.
+
+        Every goto comes through here: a collection is dated 1982 and in no year
+        range, so the lookup of its tree node raised and ended the app (a top view
+        showing one of the All One-Pagers pictures, and its arrow pressed).
+        """
+        series_name = COLLECTION_SERIES.get(title)
+        if series_name is None:
+            return False
+        series_node = self._series_nodes.get(series_name)
+        if series_node is None:
+            msg = f"No series node found for '{series_name}'."
+            raise RuntimeError(msg)
+
+        logger.info(log_markers.GOTO_COLLECTION_SERIES.format(name=title.name, series=series_name))
+        assert self._tree is not None
+        self._tree.setup_and_select_node(series_node)
         return True
 
     def navigate_to_search_result(self, title_str: str, tags: Sequence[Tags] = ()) -> bool:

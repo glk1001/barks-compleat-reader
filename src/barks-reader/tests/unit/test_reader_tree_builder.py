@@ -15,6 +15,7 @@ from barks_reader.core.navigation import (
     NodeSpec,
     OnlyUnreadDestination,
     PressAction,
+    SeriesDestination,
     TagDestination,
     TagYearRangeDestination,
     YearRangeDestination,
@@ -233,6 +234,27 @@ class TestLookupNodeCollection:
         _build_with_spec(tree_builder, spec)
 
         assert set(tree_builder.year_range_nodes) == {(YearRangeKind.CHRONO, (1942, 1946))}
+
+    def test_series_nodes_are_indexed_by_the_series_name(
+        self, tree_builder: ReaderTreeBuilder, mock_dependencies: dict[str, MagicMock]
+    ) -> None:
+        specs = [
+            NodeSpec(
+                kind=NodeKind.STORY_GROUP,
+                text=f"[b]{name}[/b]",
+                destination=SeriesDestination(series_name=name),
+            )
+            for name in ("One Pagers", "Covers")
+        ]
+
+        _build_with_spec(tree_builder, *specs)
+
+        added = [c.args[0] for c in mock_dependencies["reader_tree_view"].add_node.call_args_list]
+        assert set(tree_builder.series_nodes) == {"One Pagers", "Covers"}
+        for name, node in tree_builder.series_nodes.items():
+            assert node in added
+            assert node.destination == SeriesDestination(series_name=name)
+        assert tree_builder.year_range_nodes == {}
 
     def test_cs_year_range_nodes_are_not_indexed(self, tree_builder: ReaderTreeBuilder) -> None:
         spec = NodeSpec(
