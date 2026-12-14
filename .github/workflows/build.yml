@@ -46,6 +46,11 @@ jobs:
           - os: windows-latest
             exe: barks-reader-win.exe
     runs-on: ${{ matrix.os }}
+    # A step that hangs is stopped here and not at the six hours a job may run by
+    # default: on 2026-12-14 the Windows leg sat for over an hour saving its build
+    # cache, the executable already built. The slowest leg, Windows, takes a quarter
+    # of an hour as a rule and has taken 33 minutes at most.
+    timeout-minutes: 60
     permissions:
       contents: read
     env:
