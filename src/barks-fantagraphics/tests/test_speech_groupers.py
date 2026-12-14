@@ -252,6 +252,25 @@ class TestGetSpeechTextList:
         assert joined == "re-enter, understand, something and a plain\nbreak"
         assert SpeechText.from_stored("1", 1, stored, "speech", []).ai_text_markup == joined
 
+    def test_join_line_breaks_joins_across_emphasis_tags(self) -> None:
+        """A tag closing at the line's end must not hide the break marker from the join."""
+        stored = (
+            "[b]MR. SOME\u00ad[/b]\n[b]BODY ELSE[/b], [i]VAN SNOOT\u200b[/i]\n[i]LEY[/i]"
+            " and [b]RE-[/b]\n[b]ENTER[/b]"
+        )
+        joined = join_line_breaks(stored)
+        assert joined == (
+            "[b]MR. SOME[/b][b]BODY ELSE[/b], [i]VAN SNOOT[/i][i]LEY[/i] and [b]RE-[/b][b]ENTER[/b]"
+        )
+        speech = SpeechText.from_stored("1", 1, stored, "speech", [])
+        assert speech.ai_text == "MR. SOMEBODY ELSE, VAN SNOOTLEY and RE-ENTER"
+        assert speech.ai_text_markup == joined
+
+    def test_join_line_breaks_keeps_a_tagged_line_with_no_marker(self) -> None:
+        """Only a marker joins: a tagged line ending in a plain word keeps its break."""
+        stored = "[b]BIG[/b]\n[b]SALE[/b] and a\u00ad[b]b[/b]\nc"
+        assert join_line_breaks(stored) == stored
+
     def test_raises_value_error_on_missing_file(self, tmp_path: Path) -> None:
         missing = tmp_path / "no-such-file.json"
         with pytest.raises(ValueError, match="Error reading ocr_prelim_groups"):

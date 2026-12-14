@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import shutil
 from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
@@ -22,7 +23,7 @@ from .comics_consts import RESTORABLE_PAGE_TYPES
 from .comics_database import ComicsDatabase
 from .ocr_file_paths import get_ocr_prelim_groups_json_filename
 from .pages import get_page_num_str, get_srce_and_dest_pages_in_order
-from .speech_markup import same_text_ignoring_markup, strip_markup
+from .speech_markup import EMPHASIS_TAGS, same_text_ignoring_markup, strip_markup
 from .speech_speakers import SpeakerCall, speaker_call_from_group
 
 
@@ -41,6 +42,15 @@ OCR_TYPE_DICT = {0: OcrTypes.EASYOCR, 1: OcrTypes.PADDLEOCR}
 PRELIM_ENGINES: tuple[OcrTypes, ...] = (OcrTypes.EASYOCR,)
 
 
+# The emphasis tags that may sit between a break marker and its line break. The pass
+# tags a bold or italic run line by line, so a word broken inside one is stored as
+# ``[b]SOME\u00ad[/b]\n[b]BODY[/b]``: the marker is not next to the ``\n`` it belongs to.
+_TAGS_THEN_BREAK = r"((?:\[/?(?:" + "|".join(EMPHASIS_TAGS) + r")\])*)\n"
+_HYPHEN_BREAK_RE = re.compile("-" + _TAGS_THEN_BREAK)
+_SOFT_HYPHEN_BREAK_RE = re.compile("\u00ad" + _TAGS_THEN_BREAK)
+_ZERO_WIDTH_SPACE_BREAK_RE = re.compile("\u200b" + _TAGS_THEN_BREAK)
+
+
 def join_line_breaks(stored_text: str) -> str:
     """Join the line breaks a lettered word was split across, as ``ai_text`` does.
 
@@ -49,6 +59,10 @@ def join_line_breaks(stored_text: str) -> str:
     step between the stored text and ``SpeechText.ai_text_markup``, and
     ``strip_markup`` of the result is ``ai_text``, the text the entity tagger reads.
 
+    Emphasis tags between a marker and its line break do not hide the break: they
+    are kept and the break is joined across them, so that joining and then stripping
+    the markup gives the same text as stripping it and then joining.
+
     Args:
         stored_text: A group's ``ai_text`` value as read from disk.
 
@@ -56,11 +70,9 @@ def join_line_breaks(stored_text: str) -> str:
         The text with its lettering breaks joined.
 
     """
-    return (
-        stored_text.replace("-\n", "-")
-        .replace("\u00ad\n", "")  # soft hyphen
-        .replace("\u200b\n", "")  # zero-width space
-    )
+    joined = _HYPHEN_BREAK_RE.sub(r"-\1", stored_text)
+    joined = _SOFT_HYPHEN_BREAK_RE.sub(r"\1", joined)
+    return _ZERO_WIDTH_SPACE_BREAK_RE.sub(r"\1", joined)
 
 
 @dataclass(frozen=True, slots=True)

@@ -113,6 +113,17 @@ def test_joining_line_breaks_never_grows_the_text_and_commutes_with_stripping(te
     assert strip_markup(join_line_breaks(escape_markup(text))) == joined
 
 
+@given(
+    st.lists(
+        st.sampled_from(["a", "-", "\n", "\u00ad", "\u200b", " ", "[b]", "[/b]", "[i]", "[/i]"]),
+        max_size=30,
+    ).map("".join)
+)
+def test_joining_line_breaks_commutes_with_stripping_emphasis_tags(text: str) -> None:
+    # A tag between a break marker and its line break must not change what is joined.
+    assert strip_markup(join_line_breaks(text)) == join_line_breaks(strip_markup(text))
+
+
 # --- tag queries ----------------------------------------------------------------
 
 _TAG_PIECES = [
