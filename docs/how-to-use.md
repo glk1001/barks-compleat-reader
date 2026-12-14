@@ -116,11 +116,13 @@ The tree on the left is the primary way to find stories. Its top-level sections 
   guide (*How to Use the Barks Reader*, which the menu's *How To* also opens), and
   *By the Numbers*, a one-page statistical portrait of the whole corpus, with a count of
   how many of the stories you have read.
-- **The Stories** — all Barks stories, browsable in three ways:
+- **The Stories** — all Barks stories, browsable in four ways:
   - *Chronological* — organised by Barks' submission dates.
   - *Series* — grouped by the comic series they appeared in (Comics & Stories, Donald Duck Adventures, 
     Uncle Scrooge Adventures, etc.).
   - *Categories* — thematic groupings.
+  - *Atlas* — a map of the world with a pin on every place the stories go: see
+    [The Atlas](#the-atlas) below.
 - **Search** — *All* searches titles, tags, words and the wiki at once; or find stories by
   *Titles*, by *Tags*, or by *Words* (speech-bubble text). Words and tags can be combined,
   narrowed to an era, and a word search to who says it or to a tag's stories: see
@@ -268,6 +270,42 @@ away again. In windowed mode the bar is always shown. It contains:
 
 ---
 
+## The Atlas
+
+**The Stories → Atlas** opens a map of the world, full window, with the stories pinned where
+they are set: Duckburg, the Klondike, Tralla La, Plain Awful, Atlantis on its sea bed. It is
+made from the *Places* tags, so it shows where the ducks go, not every place they speak of.
+
+- **The world** names its six regions, and marks with a small dot each place inside them. A
+  few places belong to no region (Atlantis, the Arctic Ocean, the Indian Ocean, Antarctica)
+  and have a pin on the world itself. Under the map is the region in focus, with the places
+  in it.
+- **Press a region's name**, or anywhere within the region, to go to its own map, where each
+  place has a pin and a label. Where pins crowd, a label or two is left off; its pin is
+  still there.
+- **Press a pin** to list its stories, in the order Barks sent them in, each with its year
+  and, where the story has a name of its own for the place, that name. On a single page the
+  list is under the map. On the two-page spread it is beside the map, or under a wide map
+  (North America, Asia, Australasia and the South Seas), which lies across both pages.
+- **Press a story** to go to its title view, with the page where the ducks reach the place
+  offered by the *Goto page* checkbox when one is marked. **Go Back** there returns to the
+  atlas, on the place you left.
+- **Back** in the atlas's bar steps out a level: from a pin's stories to the pin, from a
+  region to the world. **Close** returns to the tree.
+
+A pin shows how far you have got with its place, as the dots in the tree do with a story:
+**red** when none of its stories is read, **half red and half black** once any is, **all
+black** when all are. The dots on the map of the world say the same, and each story in a
+pin's list has its own dot. Once you have read any, the count above a list says how many.
+
+Behind the map and the stories is a picture from one of the stories of the place in focus;
+it changes when the focus moves to another place.
+
+The maps are drawn from [Natural Earth](https://www.naturalearthdata.com)'s outlines of the
+coasts and borders, which are in the public domain.
+
+---
+
 <!-- cspell:ignore irline duckin -->
 
 ## Searching
@@ -383,6 +421,12 @@ page, leaves the reader). Opening a story's wiki page lands focus straight in th
 The **search box** above the contents tree (<kbd>Up</kbd> off the tree's top reaches it) finds pages by
 their titles, headings and text, title matches first; a page found by its text shows the words
 round the match. Put words in double quotes to find them as a phrase: `"glen brown"`.
+
+In the **Atlas**, the arrow keys move the focus to the nearest region or pin that way, and the
+opposite arrow always goes back the way you came. <kbd>Enter</kbd> goes into a region, then into a pin's
+list of stories, where <kbd>Up</kbd> <kbd>Down</kbd> move along the list and <kbd>Enter</kbd> opens a story. <kbd>Esc</kbd> steps
+back out one level at a time, and from the map of the world lifts focus to the bar, where
+<kbd>Enter</kbd> on **Close** returns to the tree.
 
 ---
 

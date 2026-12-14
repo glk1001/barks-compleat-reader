@@ -776,8 +776,26 @@ from `barks_tags_enums.py` and `barks_tags_data.py`, and the pin with it; the st
 keeps Indo-China and Tangkor Wat. The wiki's table of tags still lists it until that
 repo's own session regenerates it.
 
-Not built yet: timing budgets for the map's lines, the how-to and the walkthrough
-(stage 10).
+## What stage 10 built (2026-12-14)
+
+The finish.
+
+- **Timing budgets.** The three atlas lines that carry a duration are held to a budget at
+  each GUI test's teardown (`tests/gui/barks_gui/timings.py`): a map drawn
+  (`ATLAS_MAP_SHOWN`, 0.3 seconds at the slowest over the atlas's tests, one page and
+  the spread, so a budget of one second), and a wallpaper loaded behind the place and
+  behind the map (`ATLAS_WALLPAPER_UP`, `ATLAS_MAP_WALLPAPER_UP`: 0.6 seconds at the
+  slowest, two seconds each).
+- **The how-to.** `docs/how-to-use.md` has a section, The Atlas, a line under The Stories
+  in its account of the tree and a paragraph on the keys. With it the how-to takes eight
+  pages where it took seven, so `scripts/page_backgrounds.py` lists an eighth background,
+  the maintainer's choice: the painting of the ducks under sail, among volume 8's extra
+  art. The app's pages were made again and recorded.
+- **The walkthrough.** `docs/code-walkthrough.md` counts six top-level screens and has a
+  section on the atlas, module by module.
+- **Credit.** Natural Earth is named in the how-to's section and beside the licence in the
+  README.
+- **The backlog.** The atlas is ticked.
 
 ## Open points
 

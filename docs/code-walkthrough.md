@@ -86,8 +86,8 @@ organized around them:
   visibility.
 - **The comic reader** (section 6): open a title → load its pages off-thread →
   paint textures. This is a separate top-level screen pushed over the main one.
-- **The screen manager** (section 7): a fixed registry of five top-level screens
-  (main, comic reader, document reader, wiki, *By the Numbers*) with named
+- **The screen manager** (section 7): a fixed registry of six top-level screens
+  (main, comic reader, document reader, wiki, *By the Numbers*, the atlas) with named
   switch/close callbacks.
 
 ---
@@ -180,7 +180,7 @@ Numbered, in the order it actually happens:
    `_finalize_window_setup()`; return the root `ScreenManager`.
 9. **`_build_screens()`** (`ui/barks_reader_app.py`) instantiates the
    `MainScreen` and all its sub-screens plus the comic/document/wiki reader
-   and *By the Numbers* screens, and registers the five top-level screens with
+   *By the Numbers* and atlas screens, and registers the six top-level screens with
    the `ReaderScreenManager`.
 10. **`build_tree_view()`** (`ui/main_screen.py`) builds a `ReaderTreeBuilder`
     and hands off to `AppInitializer.start` (`ui/app_initializer.py`), which
@@ -751,7 +751,7 @@ thumbnails, and wiki backgrounds — and those panels are *always* encrypted
 
 ## 7. The UI shell
 
-The visible app is a **fixed registry of five top-level screens** plus a set of
+The visible app is a **fixed registry of six top-level screens** plus a set of
 sub-screens toggled inside the main screen. Keeping these two mechanisms
 distinct is the key to reading `ui/`.
 
@@ -767,6 +767,7 @@ switching is an animated push/pop:
 | `DocumentReaderScreen` | `ui/document_reader.py` | A folder of page images: the How To and the Illustrated History chapters (`DocumentDestination`). A page may name its figures' stories (`core/document_links`) for *Go to Story*; each document's last page is kept for the session to resume at; a chapter reads on into the one beside it at either end (`adjacent_chapter`), the tree's selection following (`TreeViewManager.select_chapter_node`); on the spread the pages pair up (`build_document_units`). Which page shows and the moves between them are `core/document_pager.py`'s `DocumentPager`; the screen draws its `DocumentView`. |
 | `WikiReaderScreen` | `ui/wiki_reader.py` | Embedded Carl Barks Wiki (OKF viewer). |
 | `CorpusStatsScreen` | `ui/corpus_stats_screen.py` | The Introduction's full-window *By the Numbers* page (§7.7). |
+| `AtlasScreen` | `ui/atlas_screen.py` | The Stories' full-window atlas: a map of the world and of its regions, with the stories pinned where they go (§7.11). |
 
 **Sub-screens** are plain layouts stacked inside the `MainScreen` bottom pane,
 grouped by the `ScreenBundle` dataclass (`ui/screen_bundle.py`) and toggled by
@@ -1036,7 +1037,7 @@ importing Kivy; `ui/reader_keyboard_nav.py` holds the shared Kivy machinery: the
 focus-highlight group, and two mixins, `ActionBarNavMixin` (Up into the action
 bar, Left/Right along it, Return to press, the menu-mode entered by
 `_enter_menu_mode`) and `DropdownNavMixin` (Up/Down in a dropdown, Escape to
-dismiss, logged through `DROPDOWN_DISMISSED`). Four of the five top-level
+dismiss, logged through `DROPDOWN_DISMISSED`). Five of the six top-level
 screens mix `ActionBarNavMixin` in (the Statistics sub-screen mixes in only
 `DropdownNavMixin`, for its word-statistics dropdown); the
 wiki reader uses okf-reader's own `okf_reader.ui.keynav`. The main screen's own
@@ -1139,6 +1140,57 @@ Zoomed on the lower tier, the top goto button is that image's. A lone image has
 nothing to zoom. The GUI tests tap these regions by name (`tap_target_regions`:
 "upper middle", "lower middle") and wait on `FUN_VIEW_STACKED`,
 `FUN_VIEW_ZOOM` and `FUN_VIEW_LOWER_TIER`.
+
+### 7.11 The atlas
+
+**The atlas** (under *The Stories*) is the sixth top-level screen: a map of the
+world and one of each of its six regions, with a pin on every place a story is
+set. Its tree node is built the §4.4 way, an `AtlasDestination` whose
+`PressAction` is `OPEN_ATLAS`, answered by `ReaderScreenManager`
+(`_switch_to_atlas` / `_close_atlas`). The build plan, with what each stage
+settled, is `docs/plans/atlas.md`.
+
+Everything that decides what is shown is Kivy-free, in `core/`, and unit-tested
+without a window:
+
+- **`atlas.py`** — the data. A `Pin` is a place tag with a position and its
+  stories; `build_pins` makes them from the *Places* tags and the positions in
+  `barks_tags_data.py`. `REGIONS` are the six regions, each a `MapBox` of the
+  globe; `arrow_moves` says which pin or region an arrow key leads to.
+- **`atlas_outlines.py`** — the land, coasts and borders, read from
+  `atlas_outlines.dat` in the package. `scripts/generate_atlas_outlines.py`
+  makes that file from Natural Earth's public-domain outlines (a generated
+  set, held to its sources' hashes like the others).
+- **`atlas_projection.py`** — where a position falls on a map (`MapView.spot`)
+  and what position is at a spot (`position`, for taps). The world is Equal
+  Earth; a region is a plain grid narrowed for its middle latitude, stretched
+  by up to `MOST_STRETCH` to fill its space.
+- **`atlas_map.py`** — what a map marks and where: pins, the world's dots and
+  region names (`marks_on`), the labels' placing (`place_labels`), what a tap
+  lands on (`mark_at`, `region_at`), and which maps are wide (`is_wide`).
+- **`atlas_cursor.py`** — where the reader is and what each key does from
+  there (`AtlasCursor`): the table at the top of the module is the whole
+  policy. It reports an `Outcome`; the screen draws it.
+- **`atlas_place.py`**, **`atlas_read.py`**, **`atlas_wallpaper.py`** — the
+  list under the map for the place in focus, how much of a place is read (from
+  the reading history), and the picture behind it (the shared `ImageSelector`,
+  as the tree's wallpaper is picked).
+
+The UI only draws: `ui/atlas_map_widget.py` hands the map's numbers to Kivy (the
+sea, land and lines into one texture, the pins and labels over it),
+`ui/atlas_place_panel.py` lists the place's stories, and `ui/atlas_screen.py`
+routes keys and taps to the cursor. `atlas_screen.kv` holds the layout: on one
+page the map has the top half and the stories the bottom; on the spread the
+stories are beside the map, or under a wide one that lies across both pages
+(`map_lies_across`).
+
+A story opened from the atlas goes through `MainScreen.goto_title_from_atlas`
+with the pages marked for the place, and Go Back from it opens the atlas again
+where it was left. The GUI tests (`tests/gui/test_the_atlas.py`) ask a cursor of
+their own which arrow leads where and hold the app to the lines it logs
+(`ATLAS_MAP_SHOWN`, `ATLAS_FOCUS_ON`, and the rest in `core/log_markers.py`); the
+map's drawing and its wallpapers' loads are held to timing budgets
+(`tests/gui/barks_gui/timings.py`).
 
 ---
 

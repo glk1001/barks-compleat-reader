@@ -39,12 +39,13 @@
   "how-to": {
     "outputs": {
       "page-1.jpg": "9c9154af81fd7127b6dea09f4af63f9e4cebd88b4d4e626b09f7a678eb7bf560",
-      "page-2.jpg": "c73296988644bef6c31ad9ca29bc0eed1dfb68c4a4bdc25fb887823c22a12fd8",
-      "page-3.jpg": "f7a1aa32e377e29d53da6d13ef7a7652df258a88fe0dfb8e9f3dfc265ccde81a",
-      "page-4.jpg": "92c5fef5ca86776c982616362e0d40e505ea0b93d86c7a81e142f5b72d12b739",
-      "page-5.jpg": "703ac726b49ced4e1fcd3d6dd47a2c18aad3d1cb8aed05a8556fcf98e14ad71d",
-      "page-6.jpg": "eae02f8154fddda613340e1d4bb56503861a1430a124a87051198028f76fdfa6",
-      "page-7.jpg": "2a6dbe45a6e54cccacb64debbb8a93468b523371617ba6a22fafa101939486be"
+      "page-2.jpg": "f9d7fe97420efe971220c7c314e5ce1f0d363d873c2634262ff9e779032bc801",
+      "page-3.jpg": "1842478a2496d503a6057cf02701ad6dff8dde5c2f5063abff8b4d4a5753ef71",
+      "page-4.jpg": "5b54971e124e4a952de5e77bd5a4de77fe2b7141d20213f617de64abb086a002",
+      "page-5.jpg": "9cf935a113b561623ed2399568bbb3db9500e0e00bde5155531ec64bc8b3f82a",
+      "page-6.jpg": "3aff86a977b16171fac13741d15c9a49095a2a16d7370a563f15c46af22fffe7",
+      "page-7.jpg": "0b880f205bd8cc258cd63222dca788fbe583aa5e9181b4af2d41748510b6ac91",
+      "page-8.jpg": "0c230f0f8d03a8b2f5ca85fedb6195fa337cda5368c485872d049d9290531c5f"
     },
     "sources": {
       "Fantagraphics-fixes-and-additions/Carl Barks Vol. 7 - Donald Duck - Lost in the Andes (Digital-Empire)/images/242.jpg": "9a18cd7256a17883c7fc1a397febe6841a64cd3f7922ed16b60586d29ef8f7c7",
@@ -52,12 +53,13 @@
       "Fantagraphics-fixes-and-additions/Carl Barks Vol. 7 - Donald Duck - Lost in the Andes (Digital-Empire)/images/244.jpg": "53caacfe0d98272c201078187326f9b66cd84e22813ffd30a3dee49b8f0a58c5",
       "Fantagraphics-fixes-and-additions/Carl Barks Vol. 7 - Donald Duck - Lost in the Andes (Digital-Empire)/images/247.jpg": "30b77a887a82fc43288525811ca71846c892067404420dcb1518b832324ff8f3",
       "Fantagraphics-fixes-and-additions/Carl Barks Vol. 8 - Donald Duck - Trail of the Unicorn (Digital-Empire)/images/224.jpg": "48db75ff187d4b4aa3cc08d7a0f74a7174e9a1280627812cfa41c42f6ad53f2b",
+      "Fantagraphics-fixes-and-additions/Carl Barks Vol. 8 - Donald Duck - Trail of the Unicorn (Digital-Empire)/images/248.jpg": "9524ca22c64c75c724d9316a7dfb5b9704831dec7f508b83033f8604a85f9af4",
       "Fantagraphics-fixes-and-additions/Carl Barks Vol. 9 - Donald Duck - The Pixilated Parrot (Digital-Empire)/images/216.jpg": "284c54398d018b90fbab91792f1fc4e7c0361df2680a4084b4a2a54d7e8e0e57",
       "Fantagraphics-fixes-and-additions/Carl Barks Vol. 9 - Donald Duck - The Pixilated Parrot (Digital-Empire)/images/217.jpg": "a255b9db173fa2400d40e0d7f8590e5a7ee7d6144ca6064ed2b397e9eed4042c",
       "docs/how-to-press-the-picture.jpg": "73157f88ee02c8b0a1c42eea94a3be525d3309e5e1c0572a59253c5c4f591634",
       "docs/how-to-reader-bar-hidden.jpg": "6e8d60613f9c1c30f875310007ac9c90e7d693ea05b180db48fa9a0f2959a449",
       "docs/how-to-reader-bar-shown.jpg": "0839f51f0bb0e67e52f83a3eed9c1823244d83e47a6594574af2eeada627e65b",
-      "docs/how-to-use.md": "08254992bbbf41a0d6b7b510e8e49aa5b7693c19ddcd17570edf32e760e810fa",
+      "docs/how-to-use.md": "699de00010b9d6370c7e280eb9ecb68e7b27d41567a29d2cdd0ea8577d7cc14b",
       "docs/icon-back-arrow.png": "ef7a33735dde17a133fb3f129c71565a5727a7d02ae788293c7518168e594c97",
       "docs/icon-close.png": "de943f966ca046af99b54a174606c7638d3386ab1a2f2d0029fc3854fdc1dafe",
       "docs/icon-collapse.png": "4fb70bcfeef4a065e9b4ecc1dad492d96f4c67848b8941b97eda669a6fd19a31",
