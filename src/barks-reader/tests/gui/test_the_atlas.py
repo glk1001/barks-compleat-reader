@@ -20,6 +20,7 @@ from __future__ import annotations
 import copy
 import json
 import sys
+from contextlib import ExitStack, contextmanager
 from typing import TYPE_CHECKING
 
 import pytest
@@ -47,7 +48,7 @@ from barks_reader.core.nav_focus import logged_text
 from barks_reader.core.read_state import ReadStates
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Generator, Mapping
 
     from barks_gui.harness import AppBoot
     from barks_reader.core.atlas import Region
@@ -60,6 +61,7 @@ MAP_SHOWN = pattern(markers.ATLAS_MAP_SHOWN)
 THE_WORLD_SHOWN = pattern(markers.ATLAS_MAP_SHOWN, name=WORLD_NAME)
 RESUMED = pattern(markers.ATLAS_RESUMED)
 WALLPAPER_PICKED = pattern(markers.ATLAS_WALLPAPER_PICKED)
+MAP_WALLPAPER_PICKED = pattern(markers.ATLAS_MAP_WALLPAPER_PICKED)
 
 # The arrows as the app's key codes, and as the names the driver presses them by.
 ARROW_CODES = (KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN)
@@ -368,12 +370,37 @@ def _wallpaper_up(name: str) -> str:
     return pattern(markers.ATLAS_WALLPAPER_UP, name=name)
 
 
-def _assert_the_wallpaper_is_from(d: Driver, thing: Region | Pin, name: str) -> None:
-    """Check the picture now up behind a place is the one picked, from a story of its own."""
-    picked = last_field(d, markers.ATLAS_WALLPAPER_PICKED, "title", name=name)
+def _map_wallpaper_up(name: str) -> str:
+    """Return the pattern of the line that says the picture behind the map is on the screen."""
+    return pattern(markers.ATLAS_MAP_WALLPAPER_UP, name=name)
+
+
+def _assert_the_wallpaper_is_from(
+    d: Driver, thing: Region | Pin, name: str, *, behind_the_map: bool = False
+) -> None:
+    """Check the picture now up behind a place is the one picked, from a story of its own.
+
+    With `behind_the_map`, the same of the one behind the map's half of one page.
+    """
+    picked_line, up_line = (
+        (markers.ATLAS_MAP_WALLPAPER_PICKED, markers.ATLAS_MAP_WALLPAPER_UP)
+        if behind_the_map
+        else (markers.ATLAS_WALLPAPER_PICKED, markers.ATLAS_WALLPAPER_UP)
+    )
+    picked = last_field(d, picked_line, "title", name=name)
     assert picked in {title.name for title in wallpaper_titles(thing, PINS)}
-    image = last_field(d, markers.ATLAS_WALLPAPER_PICKED, "image", name=name)
-    assert last_field(d, markers.ATLAS_WALLPAPER_UP, "image", name=name) == image
+    image = last_field(d, picked_line, "image", name=name)
+    assert last_field(d, up_line, "image", name=name) == image
+
+
+@contextmanager
+def _both_wallpapers_up(d: Driver, name: str, *, one_page: bool) -> Generator[None]:
+    """Wait for the place's wallpaper and, on one page, for the one behind the map too."""
+    with ExitStack() as waits:
+        waits.enter_context(d.expect(_wallpaper_up(name)))
+        if one_page:
+            waits.enter_context(d.expect(_map_wallpaper_up(name)))
+        yield
 
 
 @pytest.mark.parametrize("layout", [SINGLE_PAGE, TWO_PAGE_SPREAD])
@@ -384,49 +411,73 @@ def test_the_wallpaper_behind_a_place_is_a_picture_from_one_of_its_stories(
 
     It changes when the focus moves to another place, and at no other time: not on
     the way into a pin's stories, along them, or out again.
+
+    On one page the map's half has a picture of its own, another from the same
+    stories. On the spread the one picture is behind both pages, and there is no other.
     """
+    one_page = layout == SINGLE_PAGE
     d = boot(nodes.THE_STORIES, ini={"main_screen_layout": layout})
     d.select_node(nodes.ATLAS)
     with (
         d.expect(_focus_on(NORTH_AMERICA)),
-        d.expect(_wallpaper_up("North America")),
+        _both_wallpapers_up(d, "North America", one_page=one_page),
         d.expect(ATLAS_ENTERED),
     ):
         d.key("Return")
     _assert_the_wallpaper_is_from(d, NORTH_AMERICA, "North America")
     assert d.match_count(WALLPAPER_PICKED) == 1
+    if one_page:
+        _assert_the_wallpaper_is_from(d, NORTH_AMERICA, "North America", behind_the_map=True)
+        # With the stories of a whole region to pick from, the two are not the same.
+        assert last_field(
+            d, markers.ATLAS_MAP_WALLPAPER_PICKED, "image", name="North America"
+        ) != last_field(d, markers.ATLAS_WALLPAPER_PICKED, "image", name="North America")
+    assert d.match_count(MAP_WALLPAPER_PICKED) == (1 if one_page else 0)
 
     # Into the region: the focus lands on a pin, and the wallpaper is one of its own.
     model = AtlasCursor(PINS)
     assert model.press(KEY_ENTER) is Outcome.INTO_REGION
     landed = model.focus
     assert isinstance(landed, Pin)
-    with d.expect(_focus_on(landed)), d.expect(_wallpaper_up(landed.label)):
+    with d.expect(_focus_on(landed)), _both_wallpapers_up(d, landed.label, one_page=one_page):
         d.key("Return")
     _assert_the_wallpaper_is_from(d, landed, landed.label)
+    if one_page:
+        _assert_the_wallpaper_is_from(d, landed, landed.label, behind_the_map=True)
 
     # The Klondike has one story: its wallpaper can be from no other.
     klondike = _pin("Klondike")
     (only,) = klondike.stories
-    with d.expect(_wallpaper_up("Klondike")):
+    with _both_wallpapers_up(d, "Klondike", one_page=one_page):
         _move_to(d, model, klondike)
     _assert_the_wallpaper_is_from(d, klondike, "Klondike")
+    if one_page:
+        _assert_the_wallpaper_is_from(d, klondike, "Klondike", behind_the_map=True)
     assert last_field(d, markers.ATLAS_WALLPAPER_PICKED, "title", name="Klondike") == (
         only.title.name
     )
 
     # Into its stories and out again, the focus has not moved: nor has the wallpaper.
     picked = d.match_count(WALLPAPER_PICKED)
+    behind_the_map = d.match_count(MAP_WALLPAPER_PICKED)
     d.key_then_wait(pattern(markers.ATLAS_STORIES_ENTERED, name="Klondike"), "Return")
     d.key_then_wait(pattern(markers.ATLAS_STORIES_LEFT, name="Klondike"), "Escape")
     assert d.match_count(WALLPAPER_PICKED) == picked
+    assert d.match_count(MAP_WALLPAPER_PICKED) == behind_the_map
 
     # Out to the world: the region's name has the focus again, with one of its own.
     up = d.match_count(_wallpaper_up("North America"))
-    with d.expect(_focus_on(NORTH_AMERICA)), d.expect(_wallpaper_up("North America")):
+    with (
+        d.expect(_focus_on(NORTH_AMERICA)),
+        _both_wallpapers_up(d, "North America", one_page=one_page),
+    ):
         d.key("Escape")
     assert d.match_count(_wallpaper_up("North America")) == up + 1
     _assert_the_wallpaper_is_from(d, NORTH_AMERICA, "North America")
+    # A picture behind the map for each place the focus came to, on one page only.
+    assert d.match_count(MAP_WALLPAPER_PICKED) == (
+        d.match_count(WALLPAPER_PICKED) if one_page else 0
+    )
     _close_by_the_bar(d)
 
 

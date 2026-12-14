@@ -232,20 +232,19 @@ class TestWhereTheMapGoes:
             round((BOX[0] - view.width) / 2), round(BOX[1] - MARGIN - view.height)
         )
 
-    def test_paper_runs_the_width_of_the_box_behind_the_map_and_no_lower(
+    def test_nothing_of_the_maps_own_is_drawn_behind_it(
         self,
         widget: AtlasMapWidget,
         drawn: SimpleNamespace,
         outlines: AtlasOutlines,
         pins: tuple[Pin, ...],
     ) -> None:
+        """What is behind the box shows about the map, and in the corners its oval leaves."""
         _show(widget, WORLD, outlines, pins)
-        view = map_view(WORLD, BOX[0] - 2 * MARGIN, BOX[1] - 2 * MARGIN)
-        paper = drawn.Rectangle.call_args_list[0].kwargs
-        bottom = round(BOX[1] - MARGIN - view.height)
-        assert paper["pos"] == (0, bottom - MARGIN)
-        assert paper["size"] == (BOX[0], view.height + 2 * MARGIN)
-        assert paper["pos"][1] > 100  # the world's map leaves the foot of the box alone
+        first = drawn.Rectangle.call_args_list[0].kwargs
+        assert first["texture"] is drawn.Fbo.return_value.texture
+        # The texture is cleared to nothing, not to a colour, before the map is drawn in it.
+        drawn.ClearColor.assert_called_once_with(0.0, 0.0, 0.0, 0.0)
 
     def test_what_is_drawn_moves_with_the_box(
         self,
@@ -317,11 +316,11 @@ class TestTheMarks:
         pins: tuple[Pin, ...],
     ) -> None:
         shown = _show(widget, EUROPE, outlines, pins)
-        # Paper, the map's texture, then three rectangles a label.
-        assert drawn.Rectangle.call_count == 2 + 3 * shown.labels
+        # The map's texture, then three rectangles a label.
+        assert drawn.Rectangle.call_count == 1 + 3 * shown.labels
         texts = [
             each.kwargs["texture"].text
-            for each in drawn.Rectangle.call_args_list[2:]
+            for each in drawn.Rectangle.call_args_list[1:]
             if "texture" in each.kwargs
         ]
         assert len(texts) == shown.labels
@@ -640,7 +639,7 @@ class TestTheFocus:
 
 @pytest.mark.usefixtures("drawn")
 class TestWhereTheMapEnds:
-    def test_what_is_under_the_map_starts_at_the_foot_of_its_paper(
+    def test_what_is_under_the_map_starts_a_margin_below_it(
         self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
     ) -> None:
         widget.pos = (40, 300)
@@ -667,7 +666,7 @@ class TestWhereTheMapEnds:
 
 
 class TestABoxThatIsAPageOfTheMapsOwn:
-    """The left page of the two-page spread: all paper, the map in the middle of it."""
+    """The half of one page, or the left page of the spread: the map in the middle of it."""
 
     PAGE = (780.0, 1180.0)
 
@@ -699,7 +698,7 @@ class TestABoxThatIsAPageOfTheMapsOwn:
             round((width - view.width) / 2), round((height - view.height) / 2)
         )
 
-    def test_the_paper_is_the_whole_page(
+    def test_nothing_of_the_maps_own_is_drawn_behind_it_there_either(
         self,
         page: AtlasMapWidget,
         drawn: SimpleNamespace,
@@ -707,8 +706,10 @@ class TestABoxThatIsAPageOfTheMapsOwn:
         pins: tuple[Pin, ...],
     ) -> None:
         _show(page, WORLD, outlines, pins)
-        paper = drawn.Rectangle.call_args_list[0].kwargs
-        assert (paper["pos"], paper["size"]) == ((0, 0.0), self.PAGE)
+        assert all("texture" in each.kwargs for each in drawn.Rectangle.call_args_list[:1])
+        assert drawn.Rectangle.call_args_list[0].kwargs["texture"] is (
+            drawn.Fbo.return_value.texture
+        )
 
     def test_nothing_is_under_the_map_so_its_foot_is_the_pages(
         self, page: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]

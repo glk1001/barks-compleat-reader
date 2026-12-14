@@ -20,11 +20,12 @@ read, half red and half ink once something is, all ink when everything is. A dot
 the map of the world says the same of its place. With no reading history every pin
 is red.
 
-A box the map is to fill is all paper, with the map in the middle of it
-(`fills_its_box`): the top half of a single page, and the left page of the two-page
-spread for a region. Otherwise the map is at the top of its box, on paper that goes no
-lower than the map does, and the place that has the focus is listed under it: the map
-of the world across the two-page spread.
+The map is drawn on nothing of its own: whatever is behind its box shows about it, and
+in the corners the world's oval leaves. A box the map is to fill has the map in the
+middle of it (`fills_its_box`): the top half of a single page, and the left page of
+the two-page spread for a region. Otherwise the map is at the top of its box, and the
+place that has the focus is listed from a margin under it: the map of the world across
+the two-page spread.
 
 Everything drawn is worked out by ``core.atlas_map``; this module only hands its
 numbers to Kivy.
@@ -103,7 +104,7 @@ def _colour(red: int, green: int, blue: int) -> _Colour:
 
 _SEA_RGB = (0x8C, 0xCF, 0xE6)
 _SEA_DOT_RGB = (0x6F, 0xBB, 0xD8)
-_PAPER = _colour(0xFD, 0xF6, 0xE3)
+_CLEAR = (0.0, 0.0, 0.0, 0.0)
 _LAND = _colour(0xF7, 0xD7, 0x74)
 _INK = _colour(0x14, 0x14, 0x14)
 _PIN = _colour(0xD9, 0x28, 0x1E)
@@ -190,8 +191,7 @@ class _Laid:
         unit: How much larger than at the reference width everything is drawn.
         left: The map's left edge, across from the box's.
         bottom: Its bottom edge, up from the box's.
-        paper_foot: The foot of the paper the map lies on, up from the box's.
-        paper_height: How far up from its foot the paper goes.
+        foot: Where what is under the map starts, up from the box's foot.
         marks: What is marked on it.
         labels: Each mark's name as a picture of its text; None for a dot.
         boxes: Where each label is drawn; None for one with no room, and for a dot.
@@ -205,8 +205,7 @@ class _Laid:
     unit: float
     left: int
     bottom: int
-    paper_foot: float
-    paper_height: float
+    foot: float
     marks: tuple[Mark, ...]
     labels: list[Texture | None]
     boxes: list[Rect | None]
@@ -217,14 +216,14 @@ class AtlasMapWidget(Widget):
     """Draws one map of the atlas at the top of its own box, centred across it.
 
     The box is the most room the map may take; the map keeps its shape within it, with
-    a margin of paper about it. A box the map is to fill is paper throughout, with
-    the map in the middle of it.
+    a margin about it. A box the map is to fill has the map in the middle of it.
     """
 
-    # The foot of the paper the map lies on, up from the window's: what is under the
-    # map starts there. The box's own foot until a map is drawn.
+    # Where what is under the map starts, up from the window's foot: a margin below
+    # the map, or the foot of a box the map fills. The box's own foot until a map is
+    # drawn.
     map_foot = NumericProperty(0.0)
-    # Whether the box is a page of the map's own: all paper, the map in its middle.
+    # Whether the box is all the map's own, with the map in its middle.
     # Read when a map is drawn (`show`): whoever sets it draws the map again.
     fills_its_box = BooleanProperty(defaultvalue=False)
 
@@ -268,10 +267,10 @@ class AtlasMapWidget(Widget):
         left = round((self.width - view.width) / 2)
         if self.fills_its_box:
             bottom = round((self.height - view.height) / 2)
-            paper_foot, paper_height = 0.0, self.height
+            foot = 0.0
         else:
             bottom = round(self.height - margin - view.height)
-            paper_foot, paper_height = bottom - margin, view.height + 2 * margin
+            foot = bottom - margin
 
         marks = marks_on(atlas_map, pins, view, read_states)
         labels = [_label_texture(mark, unit) for mark in marks]
@@ -286,8 +285,7 @@ class AtlasMapWidget(Widget):
             unit=unit,
             left=left,
             bottom=bottom,
-            paper_foot=paper_foot,
-            paper_height=paper_height,
+            foot=foot,
             marks=marks,
             labels=labels,
             boxes=boxes,
@@ -429,11 +427,6 @@ class AtlasMapWidget(Widget):
         with canvas:
             PushMatrix()
             self._origin = Translate(round(self.x), round(self.y))
-            # Paper across the box, from the map's foot up: the box's own foot is
-            # left to the page, where the world's map does not reach it. A box the
-            # map fills is paper from its own foot.
-            Color(*_PAPER)
-            Rectangle(pos=(0, laid.paper_foot), size=(self.width, laid.paper_height))
             PushMatrix()
             Translate(laid.left, laid.bottom)
             Color(*_WHITE)
@@ -454,14 +447,14 @@ class AtlasMapWidget(Widget):
                 _draw_label(laid.marks[focused], laid.labels[focused], box, unit, in_focus=True)
             PopMatrix()
             PopMatrix()
-        self.map_foot = self.y + laid.paper_foot
+        self.map_foot = self.y + laid.foot
 
     def _follow_the_box(self, *_args: object) -> None:
         """Move what is drawn with the box: it is drawn from the box's own corner."""
         if self._origin is not None:
             self._origin.x, self._origin.y = round(self.x), round(self.y)
         laid = self._laid
-        self.map_foot = self.y if laid is None else self.y + laid.paper_foot
+        self.map_foot = self.y if laid is None else self.y + laid.foot
 
     def _drawn(self, atlas_map: AtlasMap, outlines: OutlineSet, view: MapView, unit: float) -> Fbo:
         """Draw the sea, the land and the lines into a texture and return what holds it."""
@@ -474,7 +467,9 @@ class AtlasMapWidget(Widget):
 
         picture = Fbo(size=(math.ceil(large.width), math.ceil(large.height)))
         with picture:
-            ClearColor(*_PAPER)
+            # Clear, not paper: what is behind the map shows where its shape leaves
+            # the texture's corners, as the world's oval does.
+            ClearColor(*_CLEAR)
             ClearBuffers()
             Color(*_WHITE)
             sea = sea_mesh(large, tile_width, 2 * tile_width)

@@ -74,8 +74,9 @@ def screen() -> Iterator[AtlasScreen]:
     with (
         patch.object(ReaderScreen, "__init__", autospec=True) as mock_screen_init,
         patch.object(AtlasScreen, "_setup_action_bar_nav") as setup_nav,
-        # The wallpaper's loader starts a thread for each picture: a mock stands in.
-        patch.object(atlas_screen_module, "PanelTextureLoader"),
+        # A wallpaper's loader starts a thread for each picture: a mock stands in for
+        # each of the two.
+        patch.object(atlas_screen_module, "PanelTextureLoader", side_effect=MagicMock),
     ):
 
         def side_effect(instance: AtlasScreen, **_kwargs: object) -> None:
@@ -1155,6 +1156,11 @@ def _loads(screen: AtlasScreen) -> MagicMock:
     return cast("MagicMock", screen._wallpaper_loader).load_texture
 
 
+def _map_loads(screen: AtlasScreen) -> MagicMock:
+    """Return the same of the loader of the picture behind the map."""
+    return cast("MagicMock", screen._map_wallpaper_loader).load_texture
+
+
 def _in_the_volumes(titles: Iterable[Titles]) -> list[Titles]:
     """Return the stories that are in a volume: a picture can come from no other."""
     return [title for title in titles if get_fanta_info(title) is not None]
@@ -1167,30 +1173,53 @@ def _stories_picked_from(screen: AtlasScreen) -> list[Titles]:
 
 
 class TestTheWallpaper:
+    """The one picture behind the place: all there is on the two-page spread."""
+
     @pytest.fixture
     def hung(self, screen: AtlasScreen) -> AtlasScreen:
-        """Return a screen whose selector picks the one picture, whatever it is asked for."""
+        """Return a screen on the spread whose selector picks the one picture always."""
         _picks(screen).return_value = PICTURE
+        screen.pages_across = SPREAD_WIDTH_IN_PAGES
         return screen
 
     def test_it_is_dimmed_as_the_trees_wallpaper_is(self) -> None:
         assert AtlasScreen.WALLPAPER_COLOR is SCRIM_TOP_VIEW
         assert pytest.approx(0.5) == AtlasScreen.WALLPAPER_OPACITY
 
-    def test_the_kv_file_hangs_it_under_the_place_and_in_the_places_own_box(self) -> None:
+    def test_the_kv_file_hangs_it_under_the_map_and_the_place(self) -> None:
         hung = _kv_values("atlas_wallpaper")
-        assert (hung["pos"], hung["size"]) == ("atlas_place.pos", "atlas_place.size")
         assert hung["texture"] == "root.wallpaper_texture"
         assert hung["color"] == "root.WALLPAPER_COLOR"
         assert hung["fit_mode"] == '"cover"'
-        # Drawn before the place, so under it; and not drawn at all with no picture.
+        # Drawn before the map and the place, so under both; not at all with no picture.
         ids = [child.id for child in _kv_rule("atlas_page").children]
-        assert ids.index("atlas_wallpaper") < ids.index("atlas_place")
+        assert ids.index("atlas_wallpaper") < ids.index("atlas_map") < ids.index("atlas_place")
         shown = {"WALLPAPER_OPACITY": 0.5}
         with_one = SimpleNamespace(wallpaper_texture=object(), **shown)
         with_none = SimpleNamespace(wallpaper_texture=None, **shown)
         assert _kv_number("atlas_wallpaper", "opacity", root=with_one) == pytest.approx(0.5)
         assert _kv_number("atlas_wallpaper", "opacity", root=with_none) == 0
+
+    @pytest.mark.parametrize("pages", [1, SPREAD_WIDTH_IN_PAGES])
+    def test_it_is_behind_the_places_half_of_one_page_and_both_pages_of_the_spread(
+        self, pages: int
+    ) -> None:
+        bar = SimpleNamespace(height=44.0)
+        page = SimpleNamespace(pos=(10.0, 20.0), width=1800.0, height=1400.0)
+        place = SimpleNamespace(pos=(10.0, 20.0), size=(900.0, 678.0))
+        names = {
+            "root": SimpleNamespace(pages_across=pages),
+            "atlas_page": page,
+            "atlas_place": place,
+            "atlas_action_bar": bar,
+        }
+        pos = _kv_number("atlas_wallpaper", "pos", **names)
+        size = _kv_number("atlas_wallpaper", "size", **names)
+        if pages == 1:
+            assert (pos, size) == (place.pos, place.size)
+        else:
+            # The whole of both pages under the bar.
+            assert (pos, size) == (page.pos, (page.width, page.height - bar.height))
 
     def test_at_the_open_one_is_picked_from_the_stories_of_the_region_in_focus(
         self, hung: AtlasScreen, loguru_sink: list[str]
@@ -1319,6 +1348,175 @@ class TestTheWallpaper:
         _open(hung)
         assert _picks(hung).call_count == picked + 1
         assert _stories_picked_from(hung) == _in_the_volumes(story.title for story in ITALY.stories)
+
+
+PICTURES = tuple(
+    ImageInfo(Path(f"panels/Lost in the Andes!/{at}.png"), Titles.LOST_IN_THE_ANDES)
+    for at in range(40)
+)
+
+
+class TestTheWallpaperBehindTheMap:
+    """On one page the map's half has a picture of its own, another of the same place's."""
+
+    @pytest.fixture
+    def hung(self, screen: AtlasScreen) -> AtlasScreen:
+        """Return a screen on one page whose selector picks a new picture every time."""
+        _picks(screen).side_effect = PICTURES
+        assert screen.pages_across == 1
+        return screen
+
+    def test_the_kv_file_hangs_it_in_the_maps_box_under_the_map(self) -> None:
+        hung = _kv_values("atlas_map_wallpaper")
+        assert (hung["pos"], hung["size"]) == ("atlas_map.pos", "atlas_map.size")
+        assert hung["texture"] == "root.map_wallpaper_texture"
+        assert hung["color"] == "root.WALLPAPER_COLOR"
+        assert hung["fit_mode"] == '"cover"'
+        ids = [child.id for child in _kv_rule("atlas_page").children]
+        assert ids.index("atlas_map_wallpaper") < ids.index("atlas_map")
+
+    @pytest.mark.parametrize(
+        ("has_one", "pages", "shown"),
+        [(True, 1, True), (False, 1, False), (True, SPREAD_WIDTH_IN_PAGES, False)],
+    )
+    def test_it_is_drawn_on_one_page_only_and_only_with_a_picture(
+        self, has_one: bool, pages: int, shown: bool
+    ) -> None:
+        root = SimpleNamespace(
+            map_wallpaper_texture=object() if has_one else None,
+            pages_across=pages,
+            WALLPAPER_OPACITY=0.5,
+        )
+        opacity = _kv_number("atlas_map_wallpaper", "opacity", root=root)
+        assert opacity == (pytest.approx(0.5) if shown else 0)
+
+    def test_at_the_open_two_are_picked_from_the_same_stories_and_each_is_loaded(
+        self, hung: AtlasScreen, loguru_sink: list[str]
+    ) -> None:
+        _open(hung)
+        assert _picks(hung).call_count == 1 + 1
+        for picked in _picks(hung).call_args_list:
+            (stories,) = picked.args
+            assert [story.comic_book_info.title for story in stories] == _in_the_volumes(
+                wallpaper_titles(NORTH_AMERICA, PINS)
+            )
+        _loads(hung).assert_called_once()
+        _map_loads(hung).assert_called_once()
+        assert _loads(hung).call_args.args[0] == PICTURES[0].filename
+        assert _map_loads(hung).call_args.args[0] == PICTURES[1].filename
+        assert (
+            'Atlas: the wallpaper behind "North America" is "0.png" from "LOST_IN_THE_ANDES".'
+            in loguru_sink
+        )
+        assert (
+            'Atlas: the wallpaper behind the map, at "North America", is "1.png" '
+            'from "LOST_IN_THE_ANDES".' in loguru_sink
+        )
+
+    def test_each_goes_up_in_its_own_place_once_loaded(
+        self, hung: AtlasScreen, loguru_sink: list[str]
+    ) -> None:
+        _open(hung)
+        behind_the_place, behind_the_map = MagicMock(name="place"), MagicMock(name="map")
+        _map_loads(hung).call_args.args[1](behind_the_map, None)
+        assert (hung.wallpaper_texture, hung.map_wallpaper_texture) == (None, behind_the_map)
+        _loads(hung).call_args.args[1](behind_the_place, None)
+        assert hung.wallpaper_texture is behind_the_place
+        assert hung.map_wallpaper_texture is behind_the_map
+        up = 'Atlas: the wallpaper behind the map, at "North America", is up: "1.png", loaded in '
+        assert any(line.startswith(up) for line in loguru_sink)
+
+    def test_a_move_of_the_focus_picks_two_more(self, hung: AtlasScreen) -> None:
+        _open(hung)
+        _press(hung, KEY_RIGHT)
+        assert _picks(hung).call_count == 2 + 2
+        assert _map_loads(hung).call_count == 1 + 1
+        assert _map_loads(hung).call_args.args[0] == PICTURES[3].filename
+
+    def test_into_a_pins_stories_and_out_again_keeps_both(self, hung: AtlasScreen) -> None:
+        _into_europe(hung)
+        picked = _picks(hung).call_count
+        _press(hung, KEY_ENTER, KEY_DOWN, KEY_ESCAPE)
+        assert _picks(hung).call_count == picked
+        assert _map_loads(hung).call_count == picked // 2
+
+    def test_a_place_with_one_picture_to_its_stories_has_it_behind_both(
+        self, hung: AtlasScreen
+    ) -> None:
+        _picks(hung).side_effect = None
+        _picks(hung).return_value = PICTURE
+        _open(hung)
+        assert _loads(hung).call_args.args[0] == PICTURE.filename
+        assert _map_loads(hung).call_args.args[0] == PICTURE.filename
+
+    def test_with_no_picture_to_be_had_neither_is_loaded(self, hung: AtlasScreen) -> None:
+        _picks(hung).side_effect = None
+        _picks(hung).return_value = ImageInfo()
+        _open(hung)
+        _loads(hung).assert_not_called()
+        _map_loads(hung).assert_not_called()
+
+    def test_a_picture_that_cannot_be_loaded_leaves_the_one_up(
+        self, hung: AtlasScreen, loguru_sink: list[str]
+    ) -> None:
+        _open(hung)
+        up = MagicMock(name="the one up")
+        _map_loads(hung).call_args.args[1](up, None)
+        _press(hung, KEY_RIGHT)
+        _map_loads(hung).call_args.args[1](None, OSError("gone"))
+        assert hung.map_wallpaper_texture is up
+        assert f'Could not load image "{PICTURES[3].filename}": gone' in loguru_sink
+
+    def test_closing_drops_its_load_too_and_leaving_lets_its_picture_go(
+        self, hung: AtlasScreen
+    ) -> None:
+        hung.name = "atlas"
+        _open(hung)
+        _map_loads(hung).call_args.args[1](MagicMock(name="texture"), None)
+        loader = cast("MagicMock", hung._map_wallpaper_loader)
+        loader.cancel.assert_not_called()
+        _close(hung)
+        loader.cancel.assert_called_once_with()
+        assert hung.map_wallpaper_texture is not None  # still drawn while the screens change
+        hung.on_leave()
+        assert hung.map_wallpaper_texture is None
+
+    def test_on_the_spread_there_is_none_and_one_on_its_way_is_dropped(
+        self, hung: AtlasScreen, loguru_sink: list[str]
+    ) -> None:
+        hung.pages_across = SPREAD_WIDTH_IN_PAGES
+        hung.map_wallpaper_texture = MagicMock(name="left from one page")
+        _open(hung)
+        _picks(hung).assert_called_once()
+        _loads(hung).assert_called_once()
+        _map_loads(hung).assert_not_called()
+        cast("MagicMock", hung._map_wallpaper_loader).cancel.assert_called_once_with()
+        assert hung.map_wallpaper_texture is None
+        assert not any("the wallpaper behind the map" in line for line in loguru_sink)
+
+    def test_a_layout_changed_with_the_atlas_open_picks_again_for_the_new_one(
+        self, hung: AtlasScreen
+    ) -> None:
+        _into_europe(hung)
+        picked, loaded = _picks(hung).call_count, _map_loads(hung).call_count
+        hung.pages_across = SPREAD_WIDTH_IN_PAGES
+        assert _picks(hung).call_count == picked + 1
+        assert _map_loads(hung).call_count == loaded
+        assert _stories_picked_from(hung) == _in_the_volumes(story.title for story in ITALY.stories)
+        hung.pages_across = 1
+        assert _picks(hung).call_count == picked + 1 + 2
+        assert _map_loads(hung).call_count == loaded + 1
+
+    def test_a_layout_changed_while_the_atlas_is_shut_picks_nothing(
+        self, hung: AtlasScreen
+    ) -> None:
+        hung.pages_across = SPREAD_WIDTH_IN_PAGES
+        _picks(hung).assert_not_called()
+        _open(hung)
+        _close(hung)
+        picked = _picks(hung).call_count
+        hung.pages_across = 1
+        assert _picks(hung).call_count == picked
 
 
 class TestTheFactory:

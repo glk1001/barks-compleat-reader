@@ -714,6 +714,28 @@ on that story with its ring, as stage 7 built it ("Coming back" above).
 were on. The GUI test of taps goes back from a tapped story and checks no row was ever
 ringed, then that Return goes into the stories at the first.
 
+## A picture behind the map too (2026-12-14)
+
+The cream paper the map lay on is gone: the map is drawn on nothing of its own, and its
+texture is cleared to nothing, so whatever is behind its box shows about it and in the
+corners the world's oval leaves (`ui/atlas_map_widget.py`). The ink line about the map
+is its edge.
+
+What is behind it is the wallpaper (`ui/atlas_screen.kv`):
+
+- **On the two-page spread** the place's picture is behind both pages under the bar,
+  the map and the stories alike. One picture, as before.
+- **On one page** the one picture over the whole page would be cut to a tall strip, so
+  the map's half has a picture of its own (`atlas_map_wallpaper`): another from the same
+  place's stories, picked by `pick_another_wallpaper` in `core/atlas_wallpaper.py`,
+  which passes over the first picture if a few picks find another. A place whose stories
+  have one picture has it behind both halves.
+
+Both change together, when the focus moves to another place and at no other time. The
+second has its own loader and its own two log lines (`ATLAS_MAP_WALLPAPER_PICKED`,
+`ATLAS_MAP_WALLPAPER_UP`), logged on one page only. A layout changed with the atlas open
+picks again for the new layout.
+
 Not built yet: timing budgets for the map's lines, the how-to and the walkthrough
 (stage 10).
 

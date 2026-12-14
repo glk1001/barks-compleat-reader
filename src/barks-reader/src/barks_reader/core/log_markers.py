@@ -349,6 +349,14 @@ ATLAS_WALLPAPER_PICKED: Final = 'Atlas: the wallpaper behind "{name}" is "{image
 ATLAS_WALLPAPER_UP: Final = (
     'Atlas: the wallpaper behind "{name}" is up: "{image}", loaded in {elapsed}.'
 )
+# On one page the map has a wallpaper of its own, another picture of the same place's.
+# On the two-page spread the place's is behind both pages, and neither line is logged.
+ATLAS_MAP_WALLPAPER_PICKED: Final = (
+    'Atlas: the wallpaper behind the map, at "{name}", is "{image}" from "{title}".'
+)
+ATLAS_MAP_WALLPAPER_UP: Final = (
+    'Atlas: the wallpaper behind the map, at "{name}", is up: "{image}", loaded in {elapsed}.'
+)
 # A story chosen: the atlas closes and the main screen selects it. `title` is the
 # title's enum name, as the tree's selection line gives it.
 ATLAS_STORY_OPENING: Final = 'Atlas: opening "{title}" from "{place}".'

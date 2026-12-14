@@ -27,7 +27,7 @@
         width: root.pages_across * root.page_width
         height: root.page_width * root.ASPECT_RATIO + atlas_action_bar.height
 
-        # The ground under the map, where the focused place's stories are listed.
+        # The ground under everything: it shows until a wallpaper is up.
         canvas.before:
             Color:
                 rgba: 0.08, 0.08, 0.08, 1
@@ -35,10 +35,36 @@
                 pos: self.pos
                 size: self.size
 
+        # The wallpaper: a picture from one of the stories of the place in focus, dimmed
+        # as the tree's wallpaper is. On one page it is behind the place's half, and
+        # the map's half has another of its own. On the spread the one picture is
+        # behind both pages, the map and the place alike. Declared before the map, so
+        # that the map is drawn over it.
+        Image:
+            id: atlas_wallpaper
+            size_hint: None, None
+            pos: atlas_place.pos if root.pages_across == 1 else atlas_page.pos
+            size: atlas_place.size if root.pages_across == 1 else (atlas_page.width, atlas_page.height - atlas_action_bar.height)
+            texture: root.wallpaper_texture
+            color: root.WALLPAPER_COLOR
+            opacity: root.WALLPAPER_OPACITY if root.wallpaper_texture else 0
+            fit_mode: "cover"
+            mipmap: True
+
+        Image:
+            id: atlas_map_wallpaper
+            size_hint: None, None
+            pos: atlas_map.pos
+            size: atlas_map.size
+            texture: root.map_wallpaper_texture
+            color: root.WALLPAPER_COLOR
+            opacity: root.WALLPAPER_OPACITY if root.map_wallpaper_texture and root.pages_across == 1 else 0
+            fit_mode: "cover"
+            mipmap: True
+
         # The map's box: a page's width, and the top half of the page under the bar,
-        # all of it paper with the map in the middle. On the spread, a region's is the
-        # whole of the left page, as much paper; the world's is the top of both pages,
-        # on paper that goes no lower than the map does.
+        # with the map in the middle. On the spread, a region's is the whole of the
+        # left page; the world's is the top of both pages, and the map at the top of it.
         # Sized and placed here, not by the layout, so that its size is known as soon
         # as the screen's is: the map is drawn for it before the screen is first shown.
         AtlasMapWidget:
@@ -50,20 +76,7 @@
             x: atlas_page.x
             y: atlas_page.top - atlas_action_bar.height - self.height
 
-        # The wallpaper behind the place: a picture from one of its stories, dimmed as
-        # the tree's wallpaper is. Under the place's own box, whatever that is.
-        Image:
-            id: atlas_wallpaper
-            size_hint: None, None
-            pos: atlas_place.pos
-            size: atlas_place.size
-            texture: root.wallpaper_texture
-            color: root.WALLPAPER_COLOR
-            opacity: root.WALLPAPER_OPACITY if root.wallpaper_texture else 0
-            fit_mode: "cover"
-            mipmap: True
-
-        # The place that has the focus: from the foot of the map's paper to the foot of
+        # The place that has the focus: from where the map's part ends to the foot of
         # the page, which on one page is its bottom half. On the spread, the whole of
         # the right page; under the world's map, both pages across.
         AtlasPlacePanel:

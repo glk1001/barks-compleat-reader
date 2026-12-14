@@ -2,13 +2,18 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from barks_fantagraphics.barks_titles import Titles
 from barks_fantagraphics.fanta_comics_info import get_fanta_info
 from barks_reader.core import atlas_wallpaper
 from barks_reader.core.atlas import REGIONS, Pin, build_pins, pins_in
-from barks_reader.core.atlas_wallpaper import pick_wallpaper, wallpaper_titles
+from barks_reader.core.atlas_wallpaper import (
+    pick_another_wallpaper,
+    pick_wallpaper,
+    wallpaper_titles,
+)
 from barks_reader.core.image_selector import ImageInfo
 from barks_reader.core.view_pipeline import TOP_VIEW_IMAGE_TYPES
 
@@ -87,3 +92,36 @@ class TestThePick:
         with patch.object(atlas_wallpaper, "get_fanta_info", side_effect=only_lost):
             pick_wallpaper(_pin("Peru"), PINS, selector)
         assert selector.get_random_image.call_args.args == ([lost],)
+
+
+class TestAnotherPick:
+    FIRST = ImageInfo(Path("panels/a.png"), Titles.LOST_IN_THE_ANDES)
+    SECOND = ImageInfo(Path("panels/b.png"), Titles.PRIZE_OF_PIZARRO_THE)
+
+    def test_a_pick_that_is_not_the_first_again_is_taken_at_once(self) -> None:
+        selector = MagicMock()
+        selector.get_random_image.return_value = self.SECOND
+        assert pick_another_wallpaper(_pin("Peru"), PINS, selector, self.FIRST) is self.SECOND
+        selector.get_random_image.assert_called_once()
+
+    def test_it_is_picked_as_the_first_was(self) -> None:
+        selector = MagicMock()
+        selector.get_random_image.return_value = self.SECOND
+        pick_another_wallpaper(_pin("Peru"), PINS, selector, self.FIRST)
+        selector.get_random_image.assert_called_once_with(
+            [get_fanta_info(Titles.LOST_IN_THE_ANDES), get_fanta_info(Titles.PRIZE_OF_PIZARRO_THE)],
+            file_types=TOP_VIEW_IMAGE_TYPES,
+            use_only_edited_if_possible=True,
+        )
+
+    def test_the_first_picked_again_is_passed_over_for_another_pick(self) -> None:
+        selector = MagicMock()
+        selector.get_random_image.side_effect = [self.FIRST, self.FIRST, self.SECOND]
+        assert pick_another_wallpaper(_pin("Peru"), PINS, selector, self.FIRST) is self.SECOND
+        assert selector.get_random_image.call_count == 1 + 1 + 1
+
+    def test_a_place_with_the_one_picture_gets_it_again_after_a_few_picks(self) -> None:
+        selector = MagicMock()
+        selector.get_random_image.return_value = self.FIRST
+        assert pick_another_wallpaper(_pin("Peru"), PINS, selector, self.FIRST) is self.FIRST
+        assert selector.get_random_image.call_count == atlas_wallpaper.TRIES_FOR_ANOTHER

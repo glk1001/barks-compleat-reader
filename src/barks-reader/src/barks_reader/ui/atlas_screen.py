@@ -3,7 +3,7 @@
 A full-window screen opened from The Stories > Atlas, as By the Numbers is from the
 Introduction: a bar with a Close button over a box shaped like a comic page. The
 box is where the map and the focused place's stories are drawn: the map in the top
-half, on paper that fills it, and the stories in the bottom half. On the two-page
+half, in the middle of it, and the stories in the bottom half. On the two-page
 spread the box is two pages: a region's map in the middle of the left one and the
 stories down the whole of the right; the map of the world across the top of both, and
 the region in focus under it (the kv file lays all of it out).
@@ -19,9 +19,10 @@ selects it in the tree. The atlas opened next, by Go Back or from its row, is wh
 it was left: on the same map, pin and story. Closed by its Close button, it starts
 on the map of the world again.
 
-Behind the place is a wallpaper, as behind the tree: a picture from one of the
-stories listed, or for a region from any of its stories, picked afresh each time the
-focus comes to the place (``core.atlas_wallpaper``).
+Behind it all is a wallpaper, as behind the tree: a picture from one of the stories
+listed, or for a region from any of its stories, picked afresh each time the focus
+comes to the place (``core.atlas_wallpaper``). On one page there are two, one behind
+the place's half and another behind the map's; on the spread one is behind both pages.
 
 What the reader has read is asked of the reading history at each open, and marked on
 the pins, in the counts and on the stories' rows: a story read from the atlas is
@@ -31,7 +32,7 @@ marked when the atlas is come back to. The plan is ``docs/plans/atlas.md``.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, Protocol, override
+from typing import TYPE_CHECKING, NamedTuple, Protocol, override
 
 from comic_utils.timing import Timing
 from kivy.clock import Clock
@@ -51,7 +52,7 @@ from barks_reader.core.atlas_cursor import AtlasCursor, Outcome
 from barks_reader.core.atlas_outlines import load_outlines
 from barks_reader.core.atlas_place import place_shown
 from barks_reader.core.atlas_read import NOTHING_READ, count_marks
-from barks_reader.core.atlas_wallpaper import pick_wallpaper
+from barks_reader.core.atlas_wallpaper import pick_another_wallpaper, pick_wallpaper
 from barks_reader.core.keys import KEY_ENTER, KEY_NUMPAD_ENTER, is_escape_key
 from barks_reader.core.main_layout import SPREAD_WIDTH_IN_PAGES, MainLayoutMode
 from barks_reader.core.reader_consts_and_types import ATLAS_NODE_TEXT
@@ -78,7 +79,7 @@ if TYPE_CHECKING:
 
     from barks_reader.core.atlas import Region
     from barks_reader.core.atlas_outlines import AtlasOutlines
-    from barks_reader.core.image_selector import ImageSelector
+    from barks_reader.core.image_selector import ImageInfo, ImageSelector
     from barks_reader.core.read_state import ReadStates
 
     from .font_manager import FontManager
@@ -94,6 +95,24 @@ class OpenStory(Protocol):
 
     def __call__(self, title: Titles, pages: tuple[str, ...], *, keyboard_initiated: bool) -> None:
         """Select ``title`` on the main screen, offering the first of ``pages``."""
+
+
+class _Hung(NamedTuple):
+    """Where a wallpaper hangs: the property its picture goes to, and its log lines."""
+
+    texture: str
+    picked: str
+    up: str
+
+
+_BEHIND_THE_PLACE = _Hung(
+    "wallpaper_texture", log_markers.ATLAS_WALLPAPER_PICKED, log_markers.ATLAS_WALLPAPER_UP
+)
+_BEHIND_THE_MAP = _Hung(
+    "map_wallpaper_texture",
+    log_markers.ATLAS_MAP_WALLPAPER_PICKED,
+    log_markers.ATLAS_MAP_WALLPAPER_UP,
+)
 
 
 class AtlasScreen(ReaderScreen, ActionBarNavMixin):
@@ -116,8 +135,8 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
     GREYED_BUTTON_OPACITY = 0.4
     ASPECT_RATIO = COMIC_PAGE_ASPECT_RATIO
     # How much of one page under the bar is the map's: the top half, as the tree's is
-    # on the main screen, all of it paper. A region's map is near square and all but
-    # fills it; the world's is twice as wide as tall and has paper above and below.
+    # on the main screen. A region's map is near square and all but fills it; the
+    # world's is twice as wide as tall and has its wallpaper above and below.
     # On the spread a region's map has the left page whole.
     MAP_SHARE = 0.5
     # On the spread the world's map lies across both pages, and may take this much of
@@ -132,6 +151,9 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
     WALLPAPER_OPACITY = 0.5
     # The wallpaper's picture; None until the first is loaded, and while shut.
     wallpaper_texture = ObjectProperty(None, allownone=True)
+    # The picture behind the map's half of one page; None on the spread too, where
+    # the wallpaper is behind both pages.
+    map_wallpaper_texture = ObjectProperty(None, allownone=True)
     action_bar_title = StringProperty()
     app_icon_filepath = StringProperty()
     # The main screen's layout ("single" or "spread"); the app sets it. On the spread
@@ -166,6 +188,7 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
         self._font_manager = font_manager
         self._image_selector = image_selector
         self._wallpaper_loader = PanelTextureLoader()
+        self._map_wallpaper_loader = PanelTextureLoader()
         # The place the wallpaper now up, or on its way, was picked for.
         self._wallpaper_for: Region | Pin | None = None
         self._read_states = read_states
@@ -194,6 +217,8 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
             size=self._redraw_after_a_pause, fills_its_box=self._redraw_after_a_pause
         )
         self._map_widget.on_mark_pressed = self._on_mark_pressed
+        # One page has a wallpaper more than the spread has.
+        self.bind(pages_across=self._hang_the_wallpaper_again)
 
     @property
     def _map_widget(self) -> AtlasMapWidget:
@@ -276,6 +301,7 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
         self._is_open = False
         self._redraw_trigger.cancel()
         self._wallpaper_loader.cancel()
+        self._map_wallpaper_loader.cancel()
         self._on_close_screen()
 
     @override
@@ -290,6 +316,7 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
             self._map_widget.clear()
             self._place_panel.clear()
             self.wallpaper_texture = None
+            self.map_wallpaper_texture = None
 
     # --- The map and the place under it ----------------------------------
 
@@ -365,20 +392,41 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
             )
 
     def _hang_the_wallpaper(self, focus: Region | Pin, name: str) -> None:
-        """Pick a picture for the place the focus has come to, and put it up once loaded.
+        """Pick the pictures for the place the focus has come to; put each up once loaded.
 
-        The one already up stays until then, and stays for as long as the focus does:
+        Those already up stay until then, and stay for as long as the focus does:
         going into the place's stories and out again changes nothing.
         """
         if focus == self._wallpaper_for:
             return
         self._wallpaper_for = focus
         picked = pick_wallpaper(focus, self._pins, self._image_selector)
+        self._load_wallpaper(picked, name, self._wallpaper_loader, _BEHIND_THE_PLACE)
+        if self.pages_across > 1:
+            # The one picture is behind both pages.
+            self._map_wallpaper_loader.cancel()
+            self.map_wallpaper_texture = None
+            return
+        another = pick_another_wallpaper(focus, self._pins, self._image_selector, picked)
+        self._load_wallpaper(another, name, self._map_wallpaper_loader, _BEHIND_THE_MAP)
+
+    def _hang_the_wallpaper_again(self, *_args: object) -> None:
+        """Pick again when the layout changes with the atlas open."""
+        cursor = self._cursor
+        if not self._is_open or cursor is None or cursor.focus is None:
+            return
+        self._wallpaper_for = None
+        self._hang_the_wallpaper(cursor.focus, _name_of(cursor.focus))
+
+    def _load_wallpaper(
+        self, picked: ImageInfo, name: str, loader: PanelTextureLoader, hung: _Hung
+    ) -> None:
+        """Load a picture off the UI thread and put it up where it is to hang."""
         filename = picked.filename
         if filename is None:
             return
         logger.debug(
-            log_markers.ATLAS_WALLPAPER_PICKED.format(
+            hung.picked.format(
                 name=name,
                 image=filename.name,
                 title="" if picked.from_title is None else picked.from_title.name,
@@ -392,15 +440,15 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
                 # the wallpaper already up stays.
                 logger.error(log_markers.IMAGE_LOAD_FAILED.format(filename=filename, error=error))
                 return
-            self.wallpaper_texture = texture
+            setattr(self, hung.texture, texture)
             logger.debug(
-                log_markers.ATLAS_WALLPAPER_UP.format(
+                hung.up.format(
                     name=name, image=filename.name, elapsed=timing.get_elapsed_time_with_unit()
                 )
             )
 
         # A load already on its way is overtaken by this one, and never delivered.
-        self._wallpaper_loader.load_texture(filename, put_up)
+        loader.load_texture(filename, put_up)
 
     def _act_on(self, outcome: Outcome, *, by_keyboard: bool) -> None:
         """Draw what a key or a tap did, and log it."""
