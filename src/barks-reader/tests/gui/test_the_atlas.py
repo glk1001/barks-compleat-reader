@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 from barks_fantagraphics.barks_titles import Titles
+from barks_fantagraphics.fanta_comics_info import get_fanta_info
 from barks_gui import nodes, persisted, taps
 from barks_gui.logs import last_field, last_size
 from barks_reader.core import log_markers as markers
@@ -61,6 +62,8 @@ MAIN_ENTERED = pattern(markers.SCREEN_ENTERED, name="main_screen")
 MAP_SHOWN = pattern(markers.ATLAS_MAP_SHOWN)
 THE_WORLD_SHOWN = pattern(markers.ATLAS_MAP_SHOWN, name=WORLD_NAME)
 RESUMED = pattern(markers.ATLAS_RESUMED)
+# The notice for a story in no Fantagraphics volume, by its title.
+VOLUME_NOT_AVAILABLE = "Fantagraphics Volume Not Available"
 WALLPAPER_PICKED = pattern(markers.ATLAS_WALLPAPER_PICKED)
 MAP_WALLPAPER_PICKED = pattern(markers.ATLAS_MAP_WALLPAPER_PICKED)
 
@@ -658,6 +661,54 @@ def test_a_story_is_opened_from_its_place_and_go_back_returns_to_it(boot: AppBoo
         d.key("Return")
     assert d.match_count(RESUMED) == 1
     _close_by_the_bar(d)
+
+
+def test_a_story_in_no_volume_gets_the_notice_and_the_atlas_opens_on_it_again(
+    boot: AppBoot,
+) -> None:
+    """Return on a story in no Fantagraphics volume gives the volume notice.
+
+    The atlas pins every story set in a place, and the tree lists only those in a
+    volume: going to one of the others ended the app. The atlas has closed for the
+    story by then, so it opens next on that row.
+    """
+    switzerland = _pin("Switzerland")
+    (story,) = place_shown(switzerland, PINS).stories
+    assert get_fanta_info(story.title) is None, "the story is in a volume now: pick another"
+    d = _open_the_atlas_from_its_node(boot)
+    model = AtlasCursor(PINS)
+    _go_into(d, model, EUROPE)
+    _move_to(d, model, switzerland)
+    with (
+        d.expect(pattern(markers.ATLAS_STORIES_ENTERED, name="Switzerland")),
+        d.expect(_row_in_focus(story.text)),
+    ):
+        d.key("Return")
+
+    opened = pattern(markers.MESSAGE_POPUP_OPENED, title=VOLUME_NOT_AVAILABLE)
+    with (
+        d.expect(pattern(markers.ATLAS_STORY_OPENING, title=story.title.name, place="Switzerland")),
+        d.expect(markers.ATLAS_CLOSING),
+        d.expect(MAIN_FROM_ATLAS),
+        d.expect(opened),
+        d.expect(MAIN_ENTERED),
+    ):
+        d.key("Return")
+    assert d.current_node() == nodes.ATLAS
+    d.key_then_wait(pattern(markers.MESSAGE_POPUP_CLOSED, title=VOLUME_NOT_AVAILABLE), "Escape")
+
+    with (
+        d.expect(markers.ATLAS_OPENED),
+        d.expect(pattern(markers.ATLAS_RESUMED, name="Europe", place="Switzerland")),
+        d.expect(_row_in_focus(story.text)),
+        d.expect(ATLAS_ENTERED),
+    ):
+        d.key("Return")
+    d.key_then_wait(pattern(markers.ATLAS_STORIES_LEFT, name="Switzerland"), "Escape")
+    with d.expect(pattern(markers.ATLAS_REGION_LEFT, name="Europe")), d.expect(THE_WORLD_SHOWN):
+        d.key("Escape")
+    _close_by_the_bar(d)
+    assert d.match_count(opened) == 1
 
 
 def test_a_long_list_of_stories_scrolls_to_keep_the_ring_in_view(boot: AppBoot) -> None:

@@ -1333,6 +1333,23 @@ class TestAtlasGoto:
             keyboard_initiated=True
         )
 
+    @pytest.mark.parametrize("pages", [("7", "9"), ()])
+    def test_a_story_in_no_volume_gets_the_notice_and_the_app_goes_on(
+        self, main_screen: MainScreen, pages: tuple[str, ...]
+    ) -> None:
+        # The atlas pins it (South Africa), and no Fantagraphics volume holds it.
+        title = Titles.SO_FAR_AND_NO_SAFARI
+        error = TitleNotInFantaInfoError(title.name)
+        main_screen._nav_coord.navigate_to_title_with_page.side_effect = error
+        main_screen._nav_coord.navigate_to_chrono_title.side_effect = error
+
+        main_screen.goto_title_from_atlas(title, pages, keyboard_initiated=True)
+
+        error_type, error_info = main_screen._user_error_handler.handle_error.call_args.args
+        assert error_type is ErrorTypes.ArchiveVolumeNotAvailable
+        assert error_info.title is title
+        main_screen._nav.focus_title_portal_after_goto.assert_not_called()
+
 
 def test_the_settings_x_follows_the_panel_when_the_window_refits(main_screen: MainScreen) -> None:
     """The layout setting refits the window under the open panel, which is re-centred.

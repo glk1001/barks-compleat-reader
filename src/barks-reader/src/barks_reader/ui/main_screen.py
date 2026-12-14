@@ -1206,13 +1206,19 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         try:
             self._nav_coord.navigate_to_chrono_title(image_info)
         except TitleNotInFantaInfoError as e:
-            logger.warning(e)
-            self._user_error_handler.handle_error(
-                ErrorTypes.ArchiveVolumeNotAvailable,
-                get_volume_not_available_error_info(image_info),
-            )
+            self._give_the_volume_notice(image_info, e)
             return
         self._nav.focus_title_portal_after_goto(keyboard_initiated=keyboard_initiated)
+
+    def _give_the_volume_notice(
+        self, image_info: ImageInfo, error: TitleNotInFantaInfoError
+    ) -> None:
+        """Tell the user that the title asked for is in no Fantagraphics volume."""
+        logger.warning(error)
+        self._user_error_handler.handle_error(
+            ErrorTypes.ArchiveVolumeNotAvailable,
+            get_volume_not_available_error_info(image_info),
+        )
 
     @override
     def on_document_reader_closed(self) -> None:
@@ -1346,12 +1352,19 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         offered, and the goto-page row stepping through the rest. A story with no page
         marked is offered where it was last read. Focus goes to the title portal for
         a keyboard pick; a mouse pick stays in mouse mode.
+
+        The atlas pins every story set in a place, some in no Fantagraphics volume:
+        one of those gets the volume notice, as from the search, where it ended the app.
         """
         image_info = ImageInfo(from_title=title, filename=None)
-        if pages:
-            self._nav_coord.navigate_to_title_with_page(image_info, pages[0], pages)
-        else:
-            self._nav_coord.navigate_to_chrono_title(image_info)
+        try:
+            if pages:
+                self._nav_coord.navigate_to_title_with_page(image_info, pages[0], pages)
+            else:
+                self._nav_coord.navigate_to_chrono_title(image_info)
+        except TitleNotInFantaInfoError as e:
+            self._give_the_volume_notice(image_info, e)
+            return
         self._nav.focus_title_portal_after_goto(keyboard_initiated=keyboard_initiated)
 
     def _on_goto_history_title(self, title: Titles, page: str = "") -> None:
