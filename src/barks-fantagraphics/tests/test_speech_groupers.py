@@ -13,6 +13,7 @@ from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, Titles
 from barks_fantagraphics.comics_consts import PageType
 from barks_fantagraphics.speech_groupers import (
     OCR_TYPE_DICT,
+    PRELIM_ENGINES,
     OcrTypes,
     SpeechGroups,
     SpeechPageGroup,
@@ -120,6 +121,9 @@ class TestOcrTypes:
     def test_dict_mapping(self) -> None:
         assert OCR_TYPE_DICT[0] == OcrTypes.EASYOCR
         assert OCR_TYPE_DICT[1] == OcrTypes.PADDLEOCR
+
+    def test_prelim_pages_are_read_from_easyocr_alone(self) -> None:
+        assert PRELIM_ENGINES == (OcrTypes.EASYOCR,)
 
 
 # ---------------------------------------------------------------------------
@@ -946,16 +950,17 @@ def _write_prelim(tmp_path: Path, page: str, ocr_type: OcrTypes, text: str = "Qu
 
 
 class TestGetSpeechPageGroups:
-    def test_loads_both_engines_for_each_page(
+    def test_loads_the_kept_engine_alone_for_each_page(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
+        """A paddleocr prelim file still on disk is not read."""
         speech_groups = _make_speech_groups(tmp_path, {"001": "1"}, monkeypatch)
         for ocr_type in OcrTypes:
             _write_prelim(tmp_path, "001", ocr_type)
 
         result = speech_groups.get_speech_page_groups(Titles.DONALD_DUCK_FINDS_PIRATE_GOLD)
 
-        assert [g.ocr_index for g in result] == [OcrTypes.EASYOCR, OcrTypes.PADDLEOCR]
+        assert [g.ocr_index for g in result] == [OcrTypes.EASYOCR]
         assert all(g.fanta_page == "001" for g in result)
 
     def test_missing_file_raises_by_default(
@@ -973,17 +978,13 @@ class TestGetSpeechPageGroups:
         speech_groups = _make_speech_groups(tmp_path, {"001": "1", "002": "2"}, monkeypatch)
         for ocr_type in OcrTypes:
             _write_prelim(tmp_path, "001", ocr_type)
-        _write_prelim(tmp_path, "002", OcrTypes.EASYOCR)
+        _write_prelim(tmp_path, "002", OcrTypes.PADDLEOCR)
 
         result = speech_groups.get_speech_page_groups(
             Titles.DONALD_DUCK_FINDS_PIRATE_GOLD, skip_missing=True
         )
 
-        assert [(g.fanta_page, g.ocr_index) for g in result] == [
-            ("001", OcrTypes.EASYOCR),
-            ("001", OcrTypes.PADDLEOCR),
-            ("002", OcrTypes.EASYOCR),
-        ]
+        assert [(g.fanta_page, g.ocr_index) for g in result] == [("001", OcrTypes.EASYOCR)]
 
     def test_malformed_file_still_raises_when_opted_in(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -1007,14 +1008,22 @@ class TestGetMissingPrelimPages:
         speech_groups = _make_speech_groups(tmp_path, {"001": "1", "002": "2"}, monkeypatch)
         for ocr_type in OcrTypes:
             _write_prelim(tmp_path, "001", ocr_type)
-        _write_prelim(tmp_path, "002", OcrTypes.EASYOCR)
+        _write_prelim(tmp_path, "002", OcrTypes.PADDLEOCR)
 
         result = speech_groups.get_missing_prelim_pages(Titles.DONALD_DUCK_FINDS_PIRATE_GOLD)
 
         assert len(result) == 1
         assert result[0].fanta_page == "002"
-        assert result[0].ocr_index == OcrTypes.PADDLEOCR
-        assert result[0].json_file.name == "002-paddleocr-gemini-prelim-groups.json"
+        assert result[0].ocr_index == OcrTypes.EASYOCR
+        assert result[0].json_file.name == "002-easyocr-gemini-prelim-groups.json"
+
+    def test_a_page_with_no_paddleocr_file_is_not_missing(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        speech_groups = _make_speech_groups(tmp_path, {"001": "1"}, monkeypatch)
+        _write_prelim(tmp_path, "001", OcrTypes.EASYOCR)
+
+        assert speech_groups.get_missing_prelim_pages(Titles.DONALD_DUCK_FINDS_PIRATE_GOLD) == []
 
     def test_empty_when_nothing_is_missing(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -1056,7 +1065,7 @@ class TestOnePagerPages:
 
         result = SpeechGroups(db).get_speech_page_groups(Titles.IF_THE_HAT_FITS)
 
-        assert [g.ocr_index for g in result] == [OcrTypes.EASYOCR, OcrTypes.PADDLEOCR]
+        assert [g.ocr_index for g in result] == [OcrTypes.EASYOCR]
         assert all(g.fanta_page == "123" for g in result)
         # The issue page is what `comic_page` means everywhere else.
         assert all(g.comic_page == "002" for g in result)
@@ -1077,7 +1086,7 @@ class TestOnePagerPages:
         result = speech_groups.get_speech_page_groups(Titles.IF_THE_HAT_FITS)
         missing = speech_groups.get_missing_prelim_pages(Titles.IF_THE_HAT_FITS)
 
-        assert [g.fanta_vol for g in result] == [5, 5]
+        assert [g.fanta_vol for g in result] == [5]
         assert missing == []
         assert {
             call.args for call in db.get_fantagraphics_restored_ocr_prelim_volume_dir.mock_calls
@@ -1230,7 +1239,7 @@ class TestGetTitlesWithSpeech:
         pages = speech_groups.get_speech_page_groups(Titles.VOLCANO_VALLEY)
         speech_groups.get_missing_prelim_pages(Titles.VOLCANO_VALLEY)
 
-        assert [(page.fanta_vol, page.fanta_page) for page in pages] == [(5, "101"), (5, "101")]
+        assert [(page.fanta_vol, page.fanta_page) for page in pages] == [(5, "101")]
         db.get_comic_book_for.assert_called_once_with(Titles.VOLCANO_VALLEY)
 
     def test_another_speech_groups_works_the_page_map_out_again(

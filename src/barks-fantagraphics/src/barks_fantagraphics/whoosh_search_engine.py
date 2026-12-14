@@ -31,7 +31,7 @@ from .search_query import AnyTerm, Near, Phrase, SearchLeaf
 # The result types moved to search_results; imported here, they stay importable from
 # this module too (../barks-ocr's pipeline/whoosh_index.py imports TitleDict from it).
 from .search_results import PageInfo, SpeechInfo, TitleDict, TitleInfo, speech_sort_key
-from .speech_groupers import OcrTypes, SpeechGroups
+from .speech_groupers import PRELIM_ENGINES, OcrTypes, SpeechGroups
 from .speech_markup import strip_markup
 from .whoosh_barks_terms import (
     ALL_CAPS,
@@ -722,6 +722,13 @@ class SearchEngineCreator(SearchEngine):
     def __init__(
         self, comics_database: ComicsDatabase, index_dir: Path, ocr_index_to_use: OcrTypes
     ) -> None:
+        # An engine whose prelim files are never read has no page to index, and an
+        # index built from nothing looks exactly like one that was built.
+        if ocr_index_to_use not in PRELIM_ENGINES:
+            kept = ", ".join(PRELIM_ENGINES)
+            msg = f'No prelim pages are read for "{ocr_index_to_use}": index one of {kept}.'
+            raise ValueError(msg)
+
         self._comics_database = comics_database
         self._ocr_index_to_use = ocr_index_to_use
 

@@ -33,6 +33,13 @@ class OcrTypes(StrEnum):
 
 OCR_TYPE_DICT = {0: OcrTypes.EASYOCR, 1: OcrTypes.PADDLEOCR}
 
+# The engines whose prelim group files a title's pages are read from. Each page once had a
+# hand-corrected file per engine. Every volume has since been reviewed, the two files of a
+# page were proved to hold the same reviewed data, and from the prelim repo's
+# `two-engines-final` tag the easyocr file is the only one kept. `OcrTypes.PADDLEOCR` still
+# names the raw OCR output and the engine-named files of older steps.
+PRELIM_ENGINES: tuple[OcrTypes, ...] = (OcrTypes.EASYOCR,)
+
 
 def join_line_breaks(stored_text: str) -> str:
     """Join the line breaks a lettered word was split across, as ``ai_text`` does.
@@ -370,7 +377,7 @@ class SpeechGroups:
     def get_speech_page_groups(
         self, title: Titles, *, skip_missing: bool = False
     ) -> list[SpeechPageGroup]:
-        """Load every page/engine of a title.
+        """Load every page of a title, once per engine in ``PRELIM_ENGINES``.
 
         Args:
             title: The title to load.
@@ -382,7 +389,7 @@ class SpeechGroups:
                 the search-index builders.
 
         Returns:
-            The loaded page groups, two per page when both engines are present.
+            The loaded page groups, in page order.
 
         """
         # The volume the files were looked for in, not one asked for again: a
@@ -412,7 +419,7 @@ class SpeechGroups:
             title: The title to check.
 
         Returns:
-            One entry per missing page/engine, in page then engine order.
+            One entry per missing page and engine in ``PRELIM_ENGINES``, in page order.
 
         """
         return [
@@ -422,11 +429,15 @@ class SpeechGroups:
         ]
 
     def _iter_prelim_pages(self, title: Titles) -> Iterator[tuple[str, str, OcrTypes, Path]]:
-        """Yield (srce_page, dest_page, ocr_index, prelim_json_file) for a title."""
+        """Yield (srce_page, dest_page, ocr_index, prelim_json_file) for a title.
+
+        Only the engines in ``PRELIM_ENGINES``: no other engine's prelim file is read,
+        or reported missing, whatever is on disk.
+        """
         volume, srce_to_dest = self._volume_and_pages(title)
 
         for srce_page, dest_page in srce_to_dest.items():
-            for ocr_index in OcrTypes:
+            for ocr_index in PRELIM_ENGINES:
                 json_file = get_ocr_prelim_groups_json_file(
                     self._comics_database, volume, srce_page, ocr_index
                 )

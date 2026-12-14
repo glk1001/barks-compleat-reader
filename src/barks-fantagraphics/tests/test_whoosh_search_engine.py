@@ -722,6 +722,13 @@ class TestSearchEngineCreator:
             creator.index_volumes([5, 6], **kwargs)  # ty: ignore[invalid-argument-type]
         return creator, speech_groups
 
+    def test_an_engine_whose_prelim_pages_are_not_read_is_refused(self, tmp_path: Path) -> None:
+        """It has no page to index, and an empty index looks like a built one."""
+        with pytest.raises(ValueError, match="No prelim pages are read"):
+            SearchEngineCreator(mock_comics_database(), tmp_path / "index", OcrTypes.PADDLEOCR)
+
+        assert not (tmp_path / "index").exists()
+
     def test_the_built_index_answers_searches(self, tmp_path: Path) -> None:
         engine, _ = self._build(tmp_path)
         engine = engine.get_search_engine()
