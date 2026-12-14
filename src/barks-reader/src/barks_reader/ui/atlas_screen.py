@@ -2,11 +2,11 @@
 
 A full-window screen opened from The Stories > Atlas, as By the Numbers is from the
 Introduction: a bar with a Close button over a box shaped like a comic page. The
-box is where the map and the focused place's stories are drawn: the map above and the
-stories below. On the two-page spread the box is two pages: a region's map in the
-middle of the left one and the stories down the whole of the right; the map of the
-world across the top of both, and the region in focus under it (the kv file lays all
-of it out).
+box is where the map and the focused place's stories are drawn: the map in the top
+half, on paper that fills it, and the stories in the bottom half. On the two-page
+spread the box is two pages: a region's map in the middle of the left one and the
+stories down the whole of the right; the map of the world across the top of both, and
+the region in focus under it (the kv file lays all of it out).
 
 The reader moves about it with the remote's six keys, or by taps: over the map of
 the world to a region and into it, from pin to pin there, into a pin's stories, and
@@ -115,8 +115,9 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
     # drops an icon button's icon.
     GREYED_BUTTON_OPACITY = 0.4
     ASPECT_RATIO = COMIC_PAGE_ASPECT_RATIO
-    # How much of the page under the bar is the map's to fill: a region's map is near
-    # square and takes it all; the world's is twice as wide as tall and takes less.
+    # How much of one page under the bar is the map's: the top half, as the tree's is
+    # on the main screen, all of it paper. A region's map is near square and all but
+    # fills it; the world's is twice as wide as tall and has paper above and below.
     # On the spread a region's map has the left page whole.
     MAP_SHARE = 0.5
     # On the spread the world's map lies across both pages, and may take this much of
@@ -142,9 +143,11 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
     # it is then never worked out again when it changes.
     shows_the_world = BooleanProperty(defaultvalue=True)
     # How many pages the atlas is laid out across, and a page's width in pixels: the
-    # kv file works both out, from the layout and the window.
+    # kv file works both out, from the layout and the window. And whether the stories
+    # are beside the map, on a page of their own, and not under it.
     pages_across = NumericProperty(1)
     page_width = NumericProperty(0.0)
+    stories_beside = BooleanProperty(defaultvalue=False)
     # Whether there is anything to go back out of: a region, or a pin's stories. The
     # bar's Back button is greyed while there is not.
     can_go_back = BooleanProperty(defaultvalue=False)

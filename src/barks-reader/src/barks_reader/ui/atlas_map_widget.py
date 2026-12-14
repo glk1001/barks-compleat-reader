@@ -20,10 +20,11 @@ read, half red and half ink once something is, all ink when everything is. A dot
 the map of the world says the same of its place. With no reading history every pin
 is red.
 
-The map is at the top of its box, on paper that goes no lower than the map does: the
-place that has the focus is listed under it. A box that is a page of its own, as a
-region's is on the left page of the two-page spread, is all paper, with the map in the
-middle of it (`fills_its_box`).
+A box the map is to fill is all paper, with the map in the middle of it
+(`fills_its_box`): the top half of a single page, and the left page of the two-page
+spread for a region. Otherwise the map is at the top of its box, on paper that goes no
+lower than the map does, and the place that has the focus is listed under it: the map
+of the world across the two-page spread.
 
 Everything drawn is worked out by ``core.atlas_map``; this module only hands its
 numbers to Kivy.

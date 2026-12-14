@@ -1,5 +1,7 @@
 # The page box is the document reader's and By the Numbers': a comic page, centred,
-# with the action bar reserved out of the top. The map is drawn inside it. On the
+# with the action bar reserved out of the top. The map is drawn inside it: on one
+# page it has the top half under the bar, as the tree has on the main screen, and the
+# place that has the focus the bottom half. On the
 # two-page spread the box is the pair: a region's map has the left page and the place
 # that has the focus the right; the map of the world, twice as wide as tall, lies
 # across the top of both, with the place under it as on one page.
@@ -8,6 +10,8 @@
     pages_across: self.SPREAD_WIDTH_IN_PAGES if self.layout_mode == 'spread' else 1
     # A page as wide as the height under the bar allows, or as the window has room for.
     page_width: min((self.height - atlas_action_bar.height) / self.ASPECT_RATIO, self.width / self.pages_across)
+    # On the spread a region's stories have the right page, beside its map.
+    stories_beside: self.pages_across > 1 and not self.shows_the_world
 
     canvas.before:
         Color:
@@ -31,17 +35,18 @@
                 pos: self.pos
                 size: self.size
 
-        # The map's box: a page's width, and the top of the page under the bar. On the
-        # spread, a region's has the whole of the left page, with the map in the middle
-        # of its paper; the world's is the top of both pages.
+        # The map's box: a page's width, and the top half of the page under the bar,
+        # all of it paper with the map in the middle. On the spread, a region's is the
+        # whole of the left page, as much paper; the world's is the top of both pages,
+        # on paper that goes no lower than the map does.
         # Sized and placed here, not by the layout, so that its size is known as soon
         # as the screen's is: the map is drawn for it before the screen is first shown.
         AtlasMapWidget:
             id: atlas_map
-            fills_its_box: root.layout_mode == 'spread' and not root.shows_the_world
+            fills_its_box: root.pages_across == 1 or root.stories_beside
             size_hint: None, None
             width: root.page_width * (1 if self.fills_its_box else root.pages_across)
-            height: (atlas_page.height - atlas_action_bar.height) * (1 if self.fills_its_box else root.MAP_SHARE if root.pages_across == 1 else root.WORLD_SHARE_OF_THE_SPREAD)
+            height: (atlas_page.height - atlas_action_bar.height) * (root.MAP_SHARE if root.pages_across == 1 else 1 if root.stories_beside else root.WORLD_SHARE_OF_THE_SPREAD)
             x: atlas_page.x
             y: atlas_page.top - atlas_action_bar.height - self.height
 
@@ -58,16 +63,15 @@
             fit_mode: "cover"
             mipmap: True
 
-        # The place that has the focus: from the foot of the map's paper, which is
-        # higher for the world's wide map than for a region's, to the foot of the page.
-        # On the spread, the whole of the right page; under the world's map, both pages
-        # across.
+        # The place that has the focus: from the foot of the map's paper to the foot of
+        # the page, which on one page is its bottom half. On the spread, the whole of
+        # the right page; under the world's map, both pages across.
         AtlasPlacePanel:
             id: atlas_place
             size_hint: None, None
             width: atlas_map.width
-            height: atlas_map.height if atlas_map.fills_its_box else max(atlas_map.map_foot - atlas_page.y, 0)
-            x: atlas_page.x + (root.page_width if atlas_map.fills_its_box else 0)
+            height: atlas_map.height if root.stories_beside else max(atlas_map.map_foot - atlas_page.y, 0)
+            x: atlas_page.x + (root.page_width if root.stories_beside else 0)
             y: atlas_page.y
 
     # Declared after the page so the page's ground cannot paint over it.

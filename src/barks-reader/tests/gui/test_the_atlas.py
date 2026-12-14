@@ -304,7 +304,8 @@ def test_the_stories_are_under_the_map_on_one_page_and_beside_it_on_the_spread(
 ) -> None:
     """Where the app says a tap reaches the map's pins and the stories' rows.
 
-    On one page the map is at the top under the bar and the place it shows below it.
+    On one page the map is in the top half under the bar and the place it shows in
+    the bottom half.
     On the two-page spread a region's map has the left page, in the middle of it, and
     the place the right page, from the top; the map of the world lies across both.
     """

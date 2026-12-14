@@ -676,6 +676,28 @@ spot within each region (`within` of `core/atlas_map.py`): a dot of the region's
 that no name is drawn over and no pin is near. The GUI test taps it for every region,
 on one page and on the spread, and goes out by the bar's Back each time.
 
+## Half a page for the map (2026-12-14)
+
+Asked for after the single page was looked at again: the map's paper went no lower
+than the map did, so the place under it started higher for the world's wide map than
+for a region's, and never where the main screen's two views meet. On one page the
+map's paper is now the top half under the bar, exactly, as the tree's half is on the
+main screen, and the place has the bottom half. The map is in the middle of its
+paper: the world's has cream above it and below (accepted by the user), a region's
+all but fills it.
+
+The spread is as it was: a region's map on the left page, all paper; the world's
+across the top of both, on paper that goes no lower than the map does.
+
+**How.** The kv file works out one more thing of the screen's own, `stories_beside`
+(a region on the spread), and the map's box is all paper (`fills_its_box`) everywhere
+but for the world across the spread. Paper that fills its box ends at the box's foot,
+so the place starts there: `MAP_SHARE` of the page, a half.
+
+**Tests.** The kv file's sums say the map and the place have half the page each on
+one page, for the world as for a region. Screenshots of both, and of the spread, were
+looked at before this was offered.
+
 Not built yet: timing budgets for the map's lines, the how-to and the walkthrough
 (stage 10).
 

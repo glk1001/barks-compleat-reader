@@ -217,7 +217,7 @@ class TestTheBar:
         assert 0 < AtlasScreen.MAP_SHARE < 1
 
     def test_the_place_starts_at_the_foot_of_the_maps_paper(self) -> None:
-        """Higher for the world's wide map than for a region's."""
+        """Half way down one page; on the spread, wherever the world's map ends."""
         sized = _kv_values("atlas_place")
         assert sized["size_hint"] == "None, None"
         assert "atlas_map.map_foot" in sized["height"]
@@ -229,8 +229,17 @@ def _kv_number(rule_id: str, name: str, **names: object) -> float:
     return eval(_kv_values(rule_id)[name], {"min": min, "max": max}, names)  # noqa: S307
 
 
+def _screen_values() -> dict[str, str]:
+    """Return what the kv file sets each name to, as it is written there."""
+    return {
+        each.name: each.value
+        for _, rule in Parser(content=_KV_FILE.read_text(encoding="utf-8")).rules
+        for each in rule.properties.values()
+    }
+
+
 def _root(layout: str, width: float, height: float, bar: float, *, world: bool) -> SimpleNamespace:
-    """Stand in for the screen in the kv file's sums: its two page numbers worked out."""
+    """Stand in for the screen in the kv file's sums: what it works out of its own, done."""
     root = SimpleNamespace(
         layout_mode=layout,
         shows_the_world=world,
@@ -241,14 +250,11 @@ def _root(layout: str, width: float, height: float, bar: float, *, world: bool) 
         WORLD_SHARE_OF_THE_SPREAD=AtlasScreen.WORLD_SHARE_OF_THE_SPREAD,
         SPREAD_WIDTH_IN_PAGES=SPREAD_WIDTH_IN_PAGES,
     )
-    values = {
-        each.name: each.value
-        for _, rule in Parser(content=_KV_FILE.read_text(encoding="utf-8")).rules
-        for each in rule.properties.values()
-    }
+    values = _screen_values()
     names = {"self": root, "atlas_action_bar": SimpleNamespace(height=bar), "min": min}
     root.pages_across = eval(values["pages_across"], names)  # noqa: S307
     root.page_width = eval(values["page_width"], names)  # noqa: S307
+    root.stories_beside = eval(values["stories_beside"], names)  # noqa: S307
     return root
 
 
@@ -260,6 +266,9 @@ class TestThePages:
 
     BAR = 44.0
     PAGE = (900.0, 900.0 * AtlasScreen.ASPECT_RATIO)
+    # Where the map widget says its paper ends when the paper does not fill its box:
+    # up from the window's foot.
+    PAPER_FOOT = 300.0
     # Of the height under the bar, where the place is under the map: a quarter at
     # least is the place's.
     MOST_A_MAP_MAY_TAKE = 0.75
@@ -273,13 +282,15 @@ class TestThePages:
         page.width = _kv_number("atlas_page", "width", root=root)
         page.height = _kv_number("atlas_page", "height", root=root, atlas_action_bar=bar)
         page.top = page.y + page.height
-        the_map = SimpleNamespace(map_foot=300.0)
+        the_map = SimpleNamespace()
         names = {"root": root, "atlas_page": page, "atlas_action_bar": bar, "self": the_map}
         the_map.fills_its_box = _kv_number("atlas_map", "fills_its_box", **names)
         the_map.width = _kv_number("atlas_map", "width", **names)
         the_map.height = _kv_number("atlas_map", "height", **names)
         the_map.x = _kv_number("atlas_map", "x", **names)
         the_map.y = _kv_number("atlas_map", "y", **names)
+        # As the map widget has it: paper that fills the box ends at the box's foot.
+        the_map.map_foot = the_map.y if the_map.fills_its_box else self.PAPER_FOOT
         names |= {"atlas_map": the_map}
         place = SimpleNamespace(
             **{
@@ -290,7 +301,23 @@ class TestThePages:
         return SimpleNamespace(root=root, page=page, map=the_map, place=place)
 
     @pytest.mark.parametrize(
-        ("layout", "world", "a_page_of_its_own"),
+        ("layout", "world", "all_paper"),
+        [
+            ("single", True, True),
+            ("single", False, True),
+            ("spread", True, False),
+            ("spread", False, True),
+        ],
+    )
+    def test_the_maps_box_is_all_paper_but_for_the_world_across_the_spread(
+        self, layout: str, world: bool, all_paper: bool
+    ) -> None:
+        width, height = self.PAGE
+        boxes = self._boxes(layout, 2 * width, height + self.BAR, world=world)
+        assert boxes.map.fills_its_box is all_paper
+
+    @pytest.mark.parametrize(
+        ("layout", "world", "beside"),
         [
             ("single", True, False),
             ("single", False, False),
@@ -298,26 +325,27 @@ class TestThePages:
             ("spread", False, True),
         ],
     )
-    def test_the_maps_box_is_a_page_of_its_own_for_a_region_on_the_spread_only(
-        self, layout: str, world: bool, a_page_of_its_own: bool
+    def test_the_stories_are_beside_the_map_for_a_region_on_the_spread_only(
+        self, layout: str, world: bool, beside: bool
     ) -> None:
         width, height = self.PAGE
-        boxes = self._boxes(layout, 2 * width, height + self.BAR, world=world)
-        assert boxes.map.fills_its_box is a_page_of_its_own
+        assert _root(layout, width, height, self.BAR, world=world).stories_beside is beside
+        assert AtlasScreen.stories_beside.defaultvalue is False
 
     def test_the_kv_file_reads_which_map_is_shown_from_a_property_it_can_watch(self) -> None:
         """Kivy takes a name that starts "on_" for an event: a rule reading it never runs again."""
-        assert "root.shows_the_world" in _kv_values("atlas_map")["fills_its_box"]
+        assert "self.shows_the_world" in _screen_values()["stories_beside"]
+        assert "root.stories_beside" in _kv_values("atlas_map")["fills_its_box"]
         assert AtlasScreen.shows_the_world.defaultvalue is True
 
     @pytest.mark.parametrize("world", [True, False])
     def test_on_one_page_the_world_is_laid_out_as_a_region_is(self, world: bool) -> None:
+        """Its paper ends half way down whichever it is, as the tree does on the main screen."""
         width, height = self.PAGE
         boxes = self._boxes("single", width, height + self.BAR, world=world)
-        assert (boxes.map.width, boxes.map.height) == pytest.approx(
-            (width, height * AtlasScreen.MAP_SHARE)
-        )
+        assert (boxes.map.width, boxes.map.height) == pytest.approx((width, height / 2))
         assert (boxes.place.x, boxes.place.width) == pytest.approx((0.0, width))
+        assert boxes.place.height == pytest.approx(height / 2)
 
     def test_on_the_spread_the_world_lies_across_both_pages_with_the_place_under_it(
         self,
@@ -332,7 +360,9 @@ class TestThePages:
         # The place: both pages' width too, from the page's foot up to the foot of the
         # map's paper.
         assert (boxes.place.x, boxes.place.y) == (0.0, 0.0)
-        assert (boxes.place.width, boxes.place.height) == pytest.approx((2 * width, 300.0))
+        assert (boxes.place.width, boxes.place.height) == pytest.approx(
+            (2 * width, self.PAPER_FOOT)
+        )
 
     def test_the_world_across_the_spread_leaves_the_place_room_under_it(self) -> None:
         """Twice as wide as tall, at two pages' width it wants two thirds of their height."""
@@ -345,18 +375,21 @@ class TestThePages:
             0.0,
         )
 
-    def test_on_one_page_the_map_has_the_top_under_the_bar_and_the_place_the_rest(self) -> None:
+    def test_on_one_page_the_map_has_the_top_half_under_the_bar_and_the_place_the_bottom(
+        self,
+    ) -> None:
         width, height = self.PAGE
         boxes = self._boxes("single", width, height + self.BAR)
         assert (boxes.root.pages_across, boxes.root.page_width) == (1, pytest.approx(width))
         assert (boxes.page.width, boxes.page.height) == pytest.approx((width, height + self.BAR))
-        assert (boxes.map.width, boxes.map.height) == pytest.approx(
-            (width, height * AtlasScreen.MAP_SHARE)
-        )
+        assert pytest.approx(0.5) == AtlasScreen.MAP_SHARE
+        assert (boxes.map.width, boxes.map.height) == pytest.approx((width, height / 2))
         assert boxes.map.y + boxes.map.height == pytest.approx(height)
-        # The place: the page's width, from the page's foot up to the foot of the map's paper.
+        # All paper, so the place starts where the map's box ends: half each.
+        assert boxes.map.fills_its_box is True
         assert (boxes.place.x, boxes.place.y) == (0.0, 0.0)
-        assert (boxes.place.width, boxes.place.height) == pytest.approx((width, 300.0))
+        assert (boxes.place.width, boxes.place.height) == pytest.approx((width, height / 2))
+        assert boxes.place.y + boxes.place.height == pytest.approx(boxes.map.y)
 
     def test_on_the_spread_a_regions_map_has_the_left_page_and_the_place_the_right(self) -> None:
         width, height = self.PAGE
