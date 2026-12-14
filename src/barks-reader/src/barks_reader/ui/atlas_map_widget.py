@@ -24,9 +24,10 @@ The map is drawn on nothing of its own: whatever is behind its box shows about i
 the corners the world's oval leaves, and a little through the map itself.
 
 A box the map is to fill has the map in the middle of it (`fills_its_box`): the top
-half of a single page, and the left page of the two-page spread for a region. Otherwise
-the map is at the top of its box, and the place that has the focus is listed from a
-margin under it: the map of the world across the two-page spread.
+half of a single page, and on the two-page spread the left of the pair, for a region
+with its stories beside it. Otherwise the map is at the top of its box, and the place
+that has the focus is listed from a margin under it: a wide map across the two-page
+spread, the world's or a wide region's.
 
 Everything drawn is worked out by ``core.atlas_map``; this module only hands its
 numbers to Kivy.
@@ -276,6 +277,10 @@ class AtlasMapWidget(Widget):
         else:
             bottom = round(self.height - margin - view.height)
             foot = bottom - margin
+            # A map narrower than a box it does not fill, as a wide region's may be
+            # across the spread: its pins and labels are sized for the map, not for
+            # the box, or they crowd one another off it.
+            unit *= min(1.0, (view.width + 2 * margin) / self.width)
 
         marks = marks_on(atlas_map, pins, view, read_states)
         labels = [_label_texture(mark, unit) for mark in marks]

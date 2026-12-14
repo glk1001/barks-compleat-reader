@@ -740,6 +740,31 @@ The map's picture is drawn at four fifths of its strength (`_MAP_OPACITY` in
 `ui/atlas_map_widget.py`), so a little of the wallpaper shows through the sea and the
 land. The pins and the labels are drawn at full strength. 85% and 75% were tried first.
 
+## Larger maps of the regions (2026-12-14)
+
+On the two-page spread every region's map had the left page, a tall one: South America
+and Africa all but filled it, and the wide regions were small in it (Asia two fifths of
+it, Australasia a third). Three things changed.
+
+- **A wide region lies across both pages**, with its stories in a strip under it, as the
+  map of the world does. A map is a wide one at `WIDE_MAP_SHAPE` times as wide as tall
+  (`is_wide` in `core/atlas_map.py`): North America, Asia, and Australasia and the South
+  Seas. The screen keeps `map_lies_across` true for the world and for those, and the kv
+  file lays the spread out by it.
+- **The others have the stories beside them, in less room**: the map has
+  `MAP_SHARE_BESIDE_THE_STORIES` of the pair's width, two thirds or so, and the stories
+  the rest. The words quoted beside a story's title are cut shorter there.
+- **A region's map is stretched a little to fill its space**: by up to a fifth, one way
+  (`MOST_STRETCH`, `region_view` in `core/atlas_projection.py`). On one page too, where
+  Australasia, twice as wide as tall, was two thirds of the height of its half and is
+  now four fifths. An ordinary flat map of the world widens North America by more than
+  this does. The map of the world is not stretched.
+
+Across the spread North America's map is narrower than its box, and with its pins and
+labels sized for the box five of its thirty-three labels found no room. They are sized
+for the map there (`show` in `ui/atlas_map_widget.py`): a sixth smaller, and all but a
+few are on the map again.
+
 Not built yet: timing budgets for the map's lines, the how-to and the walkthrough
 (stage 10).
 

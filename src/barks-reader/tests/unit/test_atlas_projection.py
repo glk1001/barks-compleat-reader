@@ -6,9 +6,19 @@ import math
 
 import pytest
 from barks_reader.core.atlas_outlines import UNITS_PER_DEGREE
-from barks_reader.core.atlas_projection import MapBox, MapView, region_view, world_view
+from barks_reader.core.atlas_projection import (
+    MOST_STRETCH,
+    MapBox,
+    MapView,
+    region_shape,
+    region_view,
+    world_view,
+)
 
 NORTH_AMERICA = MapBox(-170, 5, -50, 75)
+# Width over height of its map drawn true to shape: 120 degrees east, narrowed for the
+# middle latitude, over 70 north.
+NORTH_AMERICAS_SHAPE = 120 * math.cos(math.radians(40)) / 70
 SOUTH_SEAS = MapBox(108, -50, 262, 25, seam=-30)
 HALF_TURN = 180
 # Width over height of the Equal Earth map of the whole globe.
@@ -126,7 +136,8 @@ class TestARegion:
         )
 
     def test_a_degree_east_is_narrowed_for_the_middle_latitude(self) -> None:
-        view = region_view(NORTH_AMERICA, 10_000, 10_000)
+        """In a space of the map's own shape, where nothing is stretched."""
+        view = region_view(NORTH_AMERICA, 10_000 * NORTH_AMERICAS_SHAPE, 10_000)
         east = view.spot(-99, 40)[0] - view.spot(-100, 40)[0]
         north = view.spot(-100, 41)[1] - view.spot(-100, 40)[1]
 
@@ -139,17 +150,57 @@ class TestARegion:
         assert view.spot(-60, 70)[0] - view.spot(-61, 70)[0] == pytest.approx(step)
         assert view.spot(-60, 10)[0] - view.spot(-61, 10)[0] == pytest.approx(step)
 
+    def test_its_shape_is_its_width_over_its_height_with_the_degrees_east_narrowed(self) -> None:
+        assert region_shape(NORTH_AMERICA) == pytest.approx(NORTH_AMERICAS_SHAPE)
+        assert pytest.approx(1.313, abs=0.001) == NORTH_AMERICAS_SHAPE
+
+    @pytest.mark.parametrize("height", [400, 1000, 3000])
+    def test_in_a_space_of_its_own_shape_the_map_fills_it_and_keeps_its_shape(
+        self, height: float
+    ) -> None:
+        view = region_view(NORTH_AMERICA, height * NORTH_AMERICAS_SHAPE, height)
+
+        assert (view.width, view.height) == pytest.approx((height * NORTH_AMERICAS_SHAPE, height))
+
     @pytest.mark.parametrize(("width", "height"), [(1000, 1000), (3000, 400), (400, 3000)])
-    def test_the_map_is_as_large_as_fits_and_keeps_its_shape(
+    def test_the_map_is_as_large_as_fits_and_never_larger_than_its_space(
         self, width: float, height: float
     ) -> None:
         view = region_view(NORTH_AMERICA, width, height)
-        shape = 120 * math.cos(math.radians(40)) / 70
 
-        assert view.width / view.height == pytest.approx(shape)
         assert view.width <= width + 1e-9
         assert view.height <= height + 1e-9
         assert view.width == pytest.approx(width) or view.height == pytest.approx(height)
+
+    def test_with_a_little_room_to_spare_it_is_stretched_to_fill_the_space(self) -> None:
+        """A space a tenth taller than the map's shape: the map is drawn a tenth taller."""
+        width = 1000.0
+        height = 1.1 * width / NORTH_AMERICAS_SHAPE
+        view = region_view(NORTH_AMERICA, width, height)
+
+        assert (view.width, view.height) == pytest.approx((width, height))
+
+    def test_it_is_stretched_no_more_than_a_fifth_however_tall_the_space(self) -> None:
+        width = 400.0
+        view = region_view(NORTH_AMERICA, width, 3000)
+
+        assert pytest.approx(1.2) == MOST_STRETCH
+        assert view.width == pytest.approx(width)
+        assert view.height == pytest.approx(MOST_STRETCH * width / NORTH_AMERICAS_SHAPE)
+
+    def test_nor_more_than_a_fifth_however_wide(self) -> None:
+        height = 400.0
+        view = region_view(NORTH_AMERICA, 3000, height)
+
+        assert view.height == pytest.approx(height)
+        assert view.width == pytest.approx(MOST_STRETCH * height * NORTH_AMERICAS_SHAPE)
+
+    def test_a_stretched_map_still_runs_from_corner_to_corner_of_its_box(self) -> None:
+        view = region_view(NORTH_AMERICA, 400, 3000)
+
+        assert view.spot(-170, 5) == pytest.approx((0, 0))
+        assert view.spot(-50, 75) == pytest.approx((view.width, view.height))
+        assert view.position(view.width / 2, view.height / 2) == pytest.approx((-110, 40))
 
     def test_across_the_antimeridian_the_far_side_follows_on(self) -> None:
         view = region_view(SOUTH_SEAS, 1000, 1000)

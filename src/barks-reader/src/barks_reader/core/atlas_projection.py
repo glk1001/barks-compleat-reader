@@ -150,6 +150,12 @@ class MapView(ABC):
         """Return the map's own outline, the sea's shape: across then up for each point."""
 
 
+# The most a region's map is stretched one way to fill its space: a region is drawn up
+# to a fifth wider, or taller, than true to its shape. An ordinary flat map of the world
+# widens North America by more.
+MOST_STRETCH = 1.2
+
+
 def world_view(width: float, height: float) -> MapView:
     """Return the map of the world, as large as fits a space and keeps its shape.
 
@@ -161,8 +167,22 @@ def world_view(width: float, height: float) -> MapView:
     return _WorldView(min(width / _WORLD_WIDTH, height / _WORLD_HEIGHT))
 
 
+def region_shape(box: MapBox) -> float:
+    """Return how many times as wide as tall a region's map is, drawn true to shape.
+
+    Args:
+        box: The part of the globe the map shows.
+
+    """
+    return (box.east - box.west) * _narrowing(box) / (box.north - box.south)
+
+
 def region_view(box: MapBox, width: float, height: float) -> MapView:
-    """Return the map of a region, as large as fits a space and keeps its shape.
+    """Return the map of a region, as large as fits a space and all but keeps its shape.
+
+    The way the map has room to spare it is stretched, by no more than `MOST_STRETCH`:
+    a wide region is drawn a little taller in a tall space, a tall one a little wider
+    in a wide space.
 
     Args:
         box: The part of the globe to show.
@@ -170,10 +190,15 @@ def region_view(box: MapBox, width: float, height: float) -> MapView:
         height: Its height.
 
     """
-    narrowing = math.cos(math.radians((box.south + box.north) / 2))
-    wide = (box.east - box.west) * narrowing
-    tall = box.north - box.south
-    return _RegionView(box, narrowing, min(width / wide, height / tall))
+    across = width / ((box.east - box.west) * _narrowing(box))
+    up = height / (box.north - box.south)
+    most = min(across, up) * MOST_STRETCH
+    return _RegionView(box, _narrowing(box) * min(across, most), min(up, most))
+
+
+def _narrowing(box: MapBox) -> float:
+    """Return how much narrower than at the equator a degree of longitude is in a box."""
+    return math.cos(math.radians((box.south + box.north) / 2))
 
 
 def _equal_earth(longitude: float, latitude: float) -> tuple[float, float]:
@@ -265,12 +290,13 @@ class _WorldView(MapView):
 
 
 class _RegionView(MapView):
-    def __init__(self, box: MapBox, narrowing: float, scale: float) -> None:
+    def __init__(self, box: MapBox, across: float, up: float) -> None:
+        """Make the map of a box at so many pixels a degree across, and so many up."""
         self._west = box.west
         self._south = box.south
         self._seam = box.seam
-        self._across = narrowing * scale
-        self._up = scale
+        self._across = across
+        self._up = up
         self.width = (box.east - box.west) * self._across
         self.height = (box.north - box.south) * self._up
 

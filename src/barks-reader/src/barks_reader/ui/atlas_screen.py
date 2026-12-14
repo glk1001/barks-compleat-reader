@@ -49,6 +49,7 @@ from loguru import logger
 from barks_reader.core import log_markers
 from barks_reader.core.atlas import ARROW_KEYS, Pin, build_pins
 from barks_reader.core.atlas_cursor import AtlasCursor, Outcome
+from barks_reader.core.atlas_map import is_wide
 from barks_reader.core.atlas_outlines import load_outlines
 from barks_reader.core.atlas_place import place_shown
 from barks_reader.core.atlas_read import NOTHING_READ, count_marks
@@ -135,14 +136,16 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
     GREYED_BUTTON_OPACITY = 0.4
     ASPECT_RATIO = COMIC_PAGE_ASPECT_RATIO
     # How much of one page under the bar is the map's: the top half, as the tree's is
-    # on the main screen. A region's map is near square and all but fills it; the
+    # on the main screen. A region's map is stretched a little to fill it; the
     # world's is twice as wide as tall and has its wallpaper above and below.
-    # On the spread a region's map has the left page whole.
     MAP_SHARE = 0.5
-    # On the spread the world's map lies across both pages, and may take this much of
-    # their height: at the pair's width it wants two thirds of it, and the place
-    # under it is left the rest.
+    # On the spread a wide map, the world's or a wide region's, lies across both pages
+    # and may take this much of their height: at the pair's width the world's wants two
+    # thirds of it, and the place under it is left the rest.
     WORLD_SHARE_OF_THE_SPREAD = 0.7
+    # On the spread a map with the stories beside it has this much of the pair's width,
+    # and the stories the rest.
+    MAP_SHARE_BESIDE_THE_STORIES = 0.65
     # The spread's width in pages.
     SPREAD_WIDTH_IN_PAGES = SPREAD_WIDTH_IN_PAGES
     # The wallpaper behind the place is dimmed as the tree's is: the same grey over
@@ -157,13 +160,14 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
     action_bar_title = StringProperty()
     app_icon_filepath = StringProperty()
     # The main screen's layout ("single" or "spread"); the app sets it. On the spread
-    # the kv file gives a region's map the left page and the stories the right, and
-    # the world's map the top of both.
+    # the kv file gives a region's map the left of the pair and the stories the right,
+    # and a wide map the top of both pages.
     layout_mode = StringProperty(MainLayoutMode.SINGLE.value)
-    # Whether the map shown is the world's: the kv file lays the spread out by it. Not
-    # named "on_...": Kivy takes such a name for an event, and a kv rule that reads
-    # it is then never worked out again when it changes.
-    shows_the_world = BooleanProperty(defaultvalue=True)
+    # Whether the map shown is a wide one, the world's or a wide region's: on the spread
+    # the kv file lays it across both pages. Not named "on_...": Kivy takes such a name
+    # for an event, and a kv rule that reads it is then never worked out again when it
+    # changes.
+    map_lies_across = BooleanProperty(defaultvalue=True)
     # How many pages the atlas is laid out across, and a page's width in pixels: the
     # kv file works both out, from the layout and the window. And whether the stories
     # are beside the map, on a page of their own, and not under it.
@@ -329,8 +333,8 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
         self.action_bar_title = get_action_bar_title(
             self._font_manager, ATLAS_NODE_TEXT, "" if region is None else region.name
         )
-        # Before the map is drawn: on the spread its box is another shape for the world.
-        self.shows_the_world = region is None
+        # Before the map is drawn: on the spread its box is another shape for a wide map.
+        self.map_lies_across = is_wide(cursor.atlas_map)
         self._draw_the_map()
         self._redraw_trigger.cancel()  # drawn for the size as it is: no second drawing
         self._show_the_focus()

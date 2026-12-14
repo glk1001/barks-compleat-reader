@@ -185,6 +185,8 @@ class TestThePicture:
         def border_width() -> float:
             return min(each.kwargs["width"] for each in drawn.Line.call_args_list)
 
+        # In a box each fills, so that both are drawn for the box's width.
+        widget.fills_its_box = True
         _show(widget, EUROPE, outlines, pins)
         in_a_region = border_width()
         drawn.Line.reset_mock()
@@ -691,6 +693,38 @@ class TestWhereTheMapEnds:
         foot = widget.map_foot
         widget.y = 250
         assert widget.map_foot == foot + 250
+
+
+@pytest.mark.usefixtures("drawn")
+class TestHowLargeThePinsAndLabelsAre:
+    """Sized for the box's width, or for the map's where the map does not fill its box."""
+
+    def test_a_map_as_wide_as_its_box_has_them_at_the_size_for_the_box(
+        self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        _show(widget, WORLD, outlines, pins)
+        assert widget._laid is not None
+        assert widget._laid.size[0] == pytest.approx(BOX[0] - 2 * MARGIN)
+        assert widget._laid.unit == pytest.approx(1.0)
+
+    def test_a_map_narrower_than_a_box_it_does_not_fill_has_them_smaller_as_the_map_is(
+        self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        """As a wide region's is across the spread: at the box's size they crowd."""
+        _show(widget, EUROPE, outlines, pins)
+        assert widget._laid is not None
+        width = widget._laid.size[0]
+        assert width < BOX[0] - 2 * MARGIN - 1
+        assert widget._laid.unit == pytest.approx((width + 2 * MARGIN) / BOX[0])
+
+    def test_in_a_box_the_map_is_to_fill_they_are_at_the_size_for_the_box_always(
+        self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        widget.fills_its_box = True
+        _show(widget, EUROPE, outlines, pins)
+        assert widget._laid is not None
+        assert widget._laid.size[0] < BOX[0] - 2 * MARGIN - 1
+        assert widget._laid.unit == pytest.approx(1.0)
 
 
 class TestABoxThatIsAPageOfTheMapsOwn:

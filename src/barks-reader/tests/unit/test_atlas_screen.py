@@ -239,16 +239,20 @@ def _screen_values() -> dict[str, str]:
     }
 
 
-def _root(layout: str, width: float, height: float, bar: float, *, world: bool) -> SimpleNamespace:
-    """Stand in for the screen in the kv file's sums: what it works out of its own, done."""
+def _root(layout: str, width: float, height: float, bar: float, *, wide: bool) -> SimpleNamespace:
+    """Stand in for the screen in the kv file's sums: what it works out of its own, done.
+
+    With `wide`, the map shown is a wide one: the world's, or a wide region's.
+    """
     root = SimpleNamespace(
         layout_mode=layout,
-        shows_the_world=world,
+        map_lies_across=wide,
         width=width,
         height=height,
         ASPECT_RATIO=AtlasScreen.ASPECT_RATIO,
         MAP_SHARE=AtlasScreen.MAP_SHARE,
         WORLD_SHARE_OF_THE_SPREAD=AtlasScreen.WORLD_SHARE_OF_THE_SPREAD,
+        MAP_SHARE_BESIDE_THE_STORIES=AtlasScreen.MAP_SHARE_BESIDE_THE_STORIES,
         SPREAD_WIDTH_IN_PAGES=SPREAD_WIDTH_IN_PAGES,
     )
     values = _screen_values()
@@ -262,7 +266,8 @@ def _root(layout: str, width: float, height: float, bar: float, *, world: bool) 
 class TestThePages:
     """The kv file's sums, worked out as Kivy would: one page, or the spread's two.
 
-    On a region's map unless a test says the world's: only the spread tells them apart.
+    On a map that is not a wide one, as Europe's is not, unless a test says a wide one,
+    as the world's is and North America's: only the spread tells them apart.
     """
 
     BAR = 44.0
@@ -275,9 +280,9 @@ class TestThePages:
     MOST_A_MAP_MAY_TAKE = 0.75
 
     def _boxes(
-        self, layout: str, width: float, height: float, *, world: bool = False
+        self, layout: str, width: float, height: float, *, wide: bool = False
     ) -> SimpleNamespace:
-        root = _root(layout, width, height, self.BAR, world=world)
+        root = _root(layout, width, height, self.BAR, wide=wide)
         bar = SimpleNamespace(height=self.BAR)
         page = SimpleNamespace(x=0.0, y=0.0)
         page.width = _kv_number("atlas_page", "width", root=root)
@@ -302,7 +307,7 @@ class TestThePages:
         return SimpleNamespace(root=root, page=page, map=the_map, place=place)
 
     @pytest.mark.parametrize(
-        ("layout", "world", "all_paper"),
+        ("layout", "wide", "all_its_own"),
         [
             ("single", True, True),
             ("single", False, True),
@@ -310,15 +315,15 @@ class TestThePages:
             ("spread", False, True),
         ],
     )
-    def test_the_maps_box_is_all_paper_but_for_the_world_across_the_spread(
-        self, layout: str, world: bool, all_paper: bool
+    def test_the_maps_box_is_all_its_own_but_for_a_wide_map_across_the_spread(
+        self, layout: str, wide: bool, all_its_own: bool
     ) -> None:
         width, height = self.PAGE
-        boxes = self._boxes(layout, 2 * width, height + self.BAR, world=world)
-        assert boxes.map.fills_its_box is all_paper
+        boxes = self._boxes(layout, 2 * width, height + self.BAR, wide=wide)
+        assert boxes.map.fills_its_box is all_its_own
 
     @pytest.mark.parametrize(
-        ("layout", "world", "beside"),
+        ("layout", "wide", "beside"),
         [
             ("single", True, False),
             ("single", False, False),
@@ -326,33 +331,34 @@ class TestThePages:
             ("spread", False, True),
         ],
     )
-    def test_the_stories_are_beside_the_map_for_a_region_on_the_spread_only(
-        self, layout: str, world: bool, beside: bool
+    def test_the_stories_are_beside_a_map_that_is_not_wide_on_the_spread_only(
+        self, layout: str, wide: bool, beside: bool
     ) -> None:
         width, height = self.PAGE
-        assert _root(layout, width, height, self.BAR, world=world).stories_beside is beside
+        assert _root(layout, width, height, self.BAR, wide=wide).stories_beside is beside
         assert AtlasScreen.stories_beside.defaultvalue is False
 
     def test_the_kv_file_reads_which_map_is_shown_from_a_property_it_can_watch(self) -> None:
         """Kivy takes a name that starts "on_" for an event: a rule reading it never runs again."""
-        assert "self.shows_the_world" in _screen_values()["stories_beside"]
+        assert "self.map_lies_across" in _screen_values()["stories_beside"]
         assert "root.stories_beside" in _kv_values("atlas_map")["fills_its_box"]
-        assert AtlasScreen.shows_the_world.defaultvalue is True
+        assert AtlasScreen.map_lies_across.defaultvalue is True
 
-    @pytest.mark.parametrize("world", [True, False])
-    def test_on_one_page_the_world_is_laid_out_as_a_region_is(self, world: bool) -> None:
-        """Its paper ends half way down whichever it is, as the tree does on the main screen."""
+    @pytest.mark.parametrize("wide", [True, False])
+    def test_on_one_page_a_wide_map_is_laid_out_as_any_other_is(self, wide: bool) -> None:
+        """Its half ends half way down whichever it is, as the tree does on the main screen."""
         width, height = self.PAGE
-        boxes = self._boxes("single", width, height + self.BAR, world=world)
+        boxes = self._boxes("single", width, height + self.BAR, wide=wide)
         assert (boxes.map.width, boxes.map.height) == pytest.approx((width, height / 2))
         assert (boxes.place.x, boxes.place.width) == pytest.approx((0.0, width))
         assert boxes.place.height == pytest.approx(height / 2)
 
-    def test_on_the_spread_the_world_lies_across_both_pages_with_the_place_under_it(
+    def test_on_the_spread_a_wide_map_lies_across_both_pages_with_the_place_under_it(
         self,
     ) -> None:
+        """The world's, and a wide region's as North America's is."""
         width, height = self.PAGE
-        boxes = self._boxes("spread", 2 * width, height + self.BAR, world=True)
+        boxes = self._boxes("spread", 2 * width, height + self.BAR, wide=True)
         assert (boxes.root.pages_across, boxes.root.page_width) == (2, pytest.approx(width))
         # The map: both pages' width, down from the bar for its share of their height.
         assert (boxes.map.x, boxes.map.width) == pytest.approx((0.0, 2 * width))
@@ -392,18 +398,30 @@ class TestThePages:
         assert (boxes.place.width, boxes.place.height) == pytest.approx((width, height / 2))
         assert boxes.place.y + boxes.place.height == pytest.approx(boxes.map.y)
 
-    def test_on_the_spread_a_regions_map_has_the_left_page_and_the_place_the_right(self) -> None:
+    def test_on_the_spread_a_map_that_is_not_wide_has_the_stories_beside_it(self) -> None:
         width, height = self.PAGE
+        share = AtlasScreen.MAP_SHARE_BESIDE_THE_STORIES
         boxes = self._boxes("spread", 2 * width, height + self.BAR)
         assert (boxes.root.pages_across, boxes.root.page_width) == (2, pytest.approx(width))
         assert (boxes.page.width, boxes.page.height) == pytest.approx(
             (2 * width, height + self.BAR)
         )
-        # Each a whole page under the bar, side by side.
+        # Side by side, each the whole height under the bar: the map has its share of
+        # the pair's width, and the place the rest of it.
         assert (boxes.map.x, boxes.map.y) == pytest.approx((0.0, 0.0))
-        assert (boxes.map.width, boxes.map.height) == pytest.approx((width, height))
-        assert (boxes.place.x, boxes.place.y) == pytest.approx((width, 0.0))
-        assert (boxes.place.width, boxes.place.height) == pytest.approx((width, height))
+        assert (boxes.map.width, boxes.map.height) == pytest.approx((2 * width * share, height))
+        assert (boxes.place.x, boxes.place.y) == pytest.approx((2 * width * share, 0.0))
+        assert (boxes.place.width, boxes.place.height) == pytest.approx(
+            (2 * width * (1 - share), height)
+        )
+        assert boxes.map.width + boxes.place.width == pytest.approx(boxes.page.width)
+
+    def test_beside_the_stories_the_map_has_more_than_a_page_and_the_stories_a_third(
+        self,
+    ) -> None:
+        share = AtlasScreen.MAP_SHARE_BESIDE_THE_STORIES
+        assert pytest.approx(0.65) == share
+        assert 1 / SPREAD_WIDTH_IN_PAGES < share <= 1 - 1 / 3
 
     def test_a_window_too_narrow_for_two_pages_makes_both_narrower(self) -> None:
         width, height = self.PAGE
@@ -411,7 +429,8 @@ class TestThePages:
         assert boxes.root.page_width == pytest.approx(width / 2)
         assert boxes.page.width == pytest.approx(width)
         assert boxes.page.height == pytest.approx(height / 2 + self.BAR)
-        assert boxes.place.x == pytest.approx(boxes.map.width) == pytest.approx(width / 2)
+        assert boxes.place.x == pytest.approx(boxes.map.width)
+        assert boxes.map.width == pytest.approx(width * AtlasScreen.MAP_SHARE_BESIDE_THE_STORIES)
 
     def test_a_window_too_narrow_for_one_page_makes_it_narrower(self) -> None:
         width, height = self.PAGE
@@ -421,24 +440,32 @@ class TestThePages:
 
 
 class TestWhichMapTheLayoutIsFor:
-    """The kv file lays the spread out by `shows_the_world`: the screen keeps it true."""
+    """The kv file lays the spread out by `map_lies_across`: the screen keeps it true."""
 
-    def test_it_is_the_worlds_at_the_open_a_regions_within_one_and_the_worlds_out_again(
+    def test_the_worlds_lies_across_a_region_not_wide_does_not_and_the_world_does_again(
         self, screen: AtlasScreen
     ) -> None:
         _open(screen)
-        assert screen.shows_the_world is True
-        _press(screen, KEY_ENTER)
-        assert screen.shows_the_world is False
+        assert screen.map_lies_across is True
+        screen._on_mark_pressed(EUROPE)
+        assert screen.map_lies_across is False
         _press(screen, KEY_ESCAPE)
-        assert screen.shows_the_world is True
+        assert screen.map_lies_across is True
+
+    def test_a_wide_regions_map_lies_across_as_the_worlds_does(self, screen: AtlasScreen) -> None:
+        _into_europe(screen)
+        _press(screen, KEY_ESCAPE)
+        screen._on_mark_pressed(NORTH_AMERICA)
+        assert _maps_shown(screen)[-1] == "North America"
+        assert screen.map_lies_across is True
 
     def test_it_is_set_before_the_map_is_drawn_for_its_new_box(self, screen: AtlasScreen) -> None:
         was: list[bool] = []
         show = screen.ids["atlas_map"].show
-        show.side_effect = lambda *_args: was.append(screen.shows_the_world) or _SHOWN
+        show.side_effect = lambda *_args: was.append(screen.map_lies_across) or _SHOWN
         _open(screen)
-        _press(screen, KEY_ENTER, KEY_ESCAPE)
+        screen._on_mark_pressed(EUROPE)
+        _press(screen, KEY_ESCAPE)
         assert was == [True, False, True]
 
     def test_an_atlas_opened_again_within_a_region_is_laid_out_for_the_region(
@@ -448,9 +475,9 @@ class TestWhichMapTheLayoutIsFor:
         _press(screen, KEY_ENTER)
         with patch.object(atlas_screen_module, "Window"):
             screen._handle_reading_key(KEY_ENTER)  # opens the story: the atlas closes
-        screen.shows_the_world = True
+        screen.map_lies_across = True
         _open(screen)
-        assert screen.shows_the_world is False
+        assert screen.map_lies_across is False
 
 
 class TestTheMaps:

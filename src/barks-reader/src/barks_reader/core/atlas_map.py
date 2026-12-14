@@ -28,7 +28,7 @@ from itertools import batched, pairwise
 from typing import TYPE_CHECKING
 
 from .atlas import REGIONS, Pin, Region, pins_in, pins_in_no_region
-from .atlas_projection import MapView, region_view, world_view
+from .atlas_projection import MapView, region_shape, region_view, world_view
 from .atlas_read import NOTHING_READ, pin_read_state
 from .read_state import ReadState
 
@@ -73,6 +73,24 @@ ATLAS_MAPS: tuple[AtlasMap, ...] = (
     AtlasMap(WORLD_NAME, None),
     *(AtlasMap(region.name, region) for region in REGIONS),
 )
+
+
+# A region's map this many times as wide as tall, or more, is a wide one.
+WIDE_MAP_SHAPE = 1.2
+
+
+def is_wide(atlas_map: AtlasMap) -> bool:
+    """Return whether a map is a wide one: the world's, and a region's much wider than tall.
+
+    On the two-page spread a wide map lies across both pages, with the place in focus
+    under it; any other has the stories beside it.
+
+    Args:
+        atlas_map: The map.
+
+    """
+    region = atlas_map.region
+    return region is None or region_shape(region.box) >= WIDE_MAP_SHAPE
 
 
 def map_view(atlas_map: AtlasMap, width: float, height: float) -> MapView:

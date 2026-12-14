@@ -16,6 +16,7 @@ from barks_reader.core.atlas_map import (
     ATLAS_MAPS,
     MAX_LINE_POINTS,
     MAX_MESH_INDICES,
+    WIDE_MAP_SHAPE,
     WORLD_NAME,
     AtlasMap,
     LabelRoom,
@@ -23,6 +24,7 @@ from barks_reader.core.atlas_map import (
     MarkKind,
     dashes,
     ink_lines,
+    is_wide,
     label_in_focus,
     land_meshes,
     map_view,
@@ -35,7 +37,7 @@ from barks_reader.core.atlas_map import (
     within,
 )
 from barks_reader.core.atlas_outlines import TriangleRun, load_outlines
-from barks_reader.core.atlas_projection import MapView
+from barks_reader.core.atlas_projection import MapView, region_shape
 from barks_reader.core.atlas_read import NOTHING_READ, pin_read_state
 from barks_reader.core.read_state import ReadState, ReadStates
 from hypothesis import given
@@ -798,3 +800,32 @@ class TestTheSeaTile:
         assert len(reds) > 2
         assert min(reds) == self.SEA[0]
         assert max(reds) == self.DOT[0]
+
+
+class TestWhichMapsAreWide:
+    """On the two-page spread a wide map lies across both pages."""
+
+    def test_the_worlds_is(self) -> None:
+        assert is_wide(ATLAS_MAPS[0]) is True
+        assert ATLAS_MAPS[0].region is None
+
+    @pytest.mark.parametrize(
+        ("name", "wide"),
+        [
+            ("North America", True),
+            ("South America", False),
+            ("Europe", False),
+            ("Africa", False),
+            ("Asia", True),
+            ("Australasia and the South Seas", True),
+        ],
+    )
+    def test_a_regions_is_if_it_is_much_wider_than_tall(self, name: str, wide: bool) -> None:
+        (the_map,) = (each for each in ATLAS_MAPS if each.name == name)
+        assert is_wide(the_map) is wide
+
+    def test_every_region_is_one_or_the_other_by_a_clear_margin(self) -> None:
+        """None is so near the line that a small change to its box would move it."""
+        shapes = [region_shape(each.region.box) for each in ATLAS_MAPS if each.region]
+        assert len(shapes) == len(REGIONS)
+        assert all(abs(shape - WIDE_MAP_SHAPE) > 0.1 for shape in shapes), shapes
