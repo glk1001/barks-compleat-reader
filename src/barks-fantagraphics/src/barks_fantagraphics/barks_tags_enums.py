@@ -44,6 +44,7 @@ class Tags(Enum):
     BEAGLE_BOYS = "The Beagle Boys"
     BENZENE_BANZOONY = "Benzene Banzoony"
     BERNIE = "Bernie"
+    BLACK_MASK_BURGLAR = "Black Mask Burglar"
     BLACK_PETE = "Black Pete"
     BOLIVAR = "Bolivar"
     BOMBIE_THE_ZOMBIE = "Bombie the Zombie"

@@ -396,7 +396,7 @@ class TestCastSection:
     @pytest.mark.parametrize(
         ("label", "expected"),
         [
-            ("Named characters", "47"),
+            ("Named characters", "48"),
             ("Places", "87"),
             ("Themes", "79"),
             ("Things", "43"),

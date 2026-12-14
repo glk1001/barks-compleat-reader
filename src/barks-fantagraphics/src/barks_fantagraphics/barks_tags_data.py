@@ -352,6 +352,7 @@ BARKS_TAG_GROUPS = {
         Tags.ARGUS_MCFIENDY,
         Tags.AZURE_BLUE,
         Tags.BENZENE_BANZOONY,
+        Tags.BLACK_MASK_BURGLAR,
         Tags.BOMBIE_THE_ZOMBIE,
         Tags.BOP_BOP,
         Tags.CABBAGE_PROFESSOR,
@@ -784,6 +785,7 @@ BARKS_TAGGED_TITLES: dict[Tags, list[Titles]] = {
         Titles.MAPLE_SUGAR_TIME_HOW_SWEET_IT_IS,
     ],
     Tags.BENZENE_BANZOONY: [Titles.FIREBUG_THE],
+    Tags.BLACK_MASK_BURGLAR: [Titles.PLENTY_OF_PETS],
     Tags.BLACK_PETE: [
         # From barks-wiki okf/concept/characters/black-pete.md
         Titles.RIDDLE_OF_THE_RED_HAT_THE,
