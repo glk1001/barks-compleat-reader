@@ -183,6 +183,11 @@ BARKS_EXTRA_INFO = {
     " stories of the same era. So, in this digital edition, the Southern accents have been restored"
     " to what Barks (likely) intended, using [i]Dis, Dat, Dey, D', De,[/i] and [i]Deah.[/i] (Pages"
     " 20-24, 26-29, and 31, reconstructed by GLK, October 2026)",
+    Titles.PLENTY_OF_PETS: '"In a letter to a fan, Barks said this about WDCS 106: [i]"Am'
+    " glad you like the story of Donald and the kids' zoo of animals. Now and then I thought up"
+    " plots that could justify crazy gags like the ones in this story and in the hotel story"
+    " &bl;WDCS 206&br; that is printed also in the book &bl;An Australian reprint the fan sent to"
+    ' barks&br;."[/i]',
     Titles.VOODOO_HOODOO: "Barks originally drew Bombie the Zombie with blank eyeballs and no"
     " eyelids. An editor at Western feared the vacant eyes might frighten children, and had a staff"
     " artist add pupils and half-closed lids. Barks went back to the blank eyes in his 1972"
