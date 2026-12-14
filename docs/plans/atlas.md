@@ -765,6 +765,17 @@ labels sized for the box five of its thirty-three labels found no room. They are
 for the map there (`show` in `ui/atlas_map_widget.py`): a sixth smaller, and all but a
 few are on the map again.
 
+## The Russia tag is gone (2026-12-14)
+
+*City of Golden Roofs* was the one story tagged Russia, and so the one story at the pin
+on Moscow. The story never goes there: all that is Russian in it is a line of Scrooge's
+on its second page, in Duckburg, "Things are different than when I sold concertinas to
+the Czar's cavalry!". The tag is older than the atlas, which took it over as it was
+(`atlas-place-tags.md` and `atlas-positions.md` record it as it stood). It is removed
+from `barks_tags_enums.py` and `barks_tags_data.py`, and the pin with it; the story
+keeps Indo-China and Tangkor Wat. The wiki's table of tags still lists it until that
+repo's own session regenerates it.
+
 Not built yet: timing budgets for the map's lines, the how-to and the walkthrough
 (stage 10).
 

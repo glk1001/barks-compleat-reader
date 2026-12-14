@@ -871,8 +871,8 @@ class TestTaps:
     def test_a_tap_on_a_label_is_handed_on_with_its_pin(
         self, widget: AtlasMapWidget, tapped: MagicMock, pins: tuple[Pin, ...]
     ) -> None:
-        assert widget.on_touch_down(_touch(*self._label(widget, "Russia"))) is True
-        tapped.assert_called_once_with(_pin_named(pins, "Russia"))
+        assert widget.on_touch_down(_touch(*self._label(widget, "Norway"))) is True
+        tapped.assert_called_once_with(_pin_named(pins, "Norway"))
 
     def test_a_tap_on_a_regions_name_is_handed_on_with_the_region(
         self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]

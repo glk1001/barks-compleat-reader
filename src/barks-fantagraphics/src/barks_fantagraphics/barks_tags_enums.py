@@ -204,7 +204,6 @@ class Tags(Enum):
     PULPHEART_CLABBERHEAD = "Pulpheart Clabberhead"
     P_J_MC_BRINE = "P.J.McBrine"
     ROCKJAW_BUMRISK = "Rockjaw Bumrisk"
-    RUSSIA = "Russia"
     SAHARA = "Sahara"
     SCOTLAND = "Scotland"
     SCROOGE_NOT_IN_US = "Uncle Scrooge not in US series"

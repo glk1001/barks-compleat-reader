@@ -397,7 +397,7 @@ class TestCastSection:
         ("label", "expected"),
         [
             ("Named characters", "47"),
-            ("Places", "88"),
+            ("Places", "87"),
             ("Themes", "79"),
             ("Things", "43"),
             ("Most-tagged character", "Gyro Gearloose, 86 stories"),
