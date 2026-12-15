@@ -525,40 +525,43 @@ class TestWhenSightWouldStrandSomething:
         assert moves["second"][KEY_LEFT] == "first"
         assert _all_reach_all(moves)
 
-    @given(
-        st.lists(st.tuples(st.integers(-20, 20), st.integers(-20, 20)), min_size=0, max_size=14),
-        st.sampled_from([0.0, 1.5, 4.0]),
-    )
-    def test_every_thing_can_be_reached_from_every_other_wherever_they_are(
-        self, places: list[tuple[int, int]], level: float
-    ) -> None:
-        spots = dict(enumerate(places))
 
-        moves = arrow_moves(spots, level)
+# At module level, not in TestWhenSightWouldStrandSomething: mutmut runs pytest many times in one
+# process, and a @given method fails there from the second run on
+# (test_wiki_integration.py says why).
+@given(
+    st.lists(st.tuples(st.integers(-20, 20), st.integers(-20, 20)), min_size=0, max_size=14),
+    st.sampled_from([0.0, 1.5, 4.0]),
+)
+def test_every_thing_can_be_reached_from_every_other_wherever_they_are(
+    places: list[tuple[int, int]], level: float
+) -> None:
+    spots = dict(enumerate(places))
 
-        assert set(moves) == set(spots)
-        assert _all_reach_all(moves)
+    moves = arrow_moves(spots, level)
 
-    @given(
-        st.lists(
-            st.tuples(st.integers(-20, 20), st.integers(-20, 20)),
-            min_size=2,
-            max_size=14,
-            unique=True,
-        ),
-        st.sampled_from([0.0, 1.5, 4.0]),
-    )
-    def test_an_arrow_never_goes_backwards(
-        self, places: list[tuple[int, int]], level: float
-    ) -> None:
-        spots = dict(enumerate(places))
-        ahead = {KEY_LEFT: (-1, 0), KEY_RIGHT: (1, 0), KEY_UP: (0, 1), KEY_DOWN: (0, -1)}
+    assert set(moves) == set(spots)
+    assert _all_reach_all(moves)
 
-        for here, steps in arrow_moves(spots, level).items():
-            for key, there in steps.items():
-                across = spots[there][0] - spots[here][0]
-                up = spots[there][1] - spots[here][1]
-                assert across * ahead[key][0] + up * ahead[key][1] >= 0
+
+@given(
+    st.lists(
+        st.tuples(st.integers(-20, 20), st.integers(-20, 20)),
+        min_size=2,
+        max_size=14,
+        unique=True,
+    ),
+    st.sampled_from([0.0, 1.5, 4.0]),
+)
+def test_an_arrow_never_goes_backwards(places: list[tuple[int, int]], level: float) -> None:
+    spots = dict(enumerate(places))
+    ahead = {KEY_LEFT: (-1, 0), KEY_RIGHT: (1, 0), KEY_UP: (0, 1), KEY_DOWN: (0, -1)}
+
+    for here, steps in arrow_moves(spots, level).items():
+        for key, there in steps.items():
+            across = spots[there][0] - spots[here][0]
+            up = spots[there][1] - spots[here][1]
+            assert across * ahead[key][0] + up * ahead[key][1] >= 0
 
 
 def _name(thing: Pin | Region) -> str:

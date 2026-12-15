@@ -554,47 +554,6 @@ class TestLabels:
         boxes = place_labels(marks, sizes, room)
         assert [mark.label for mark, box in zip(marks, boxes, strict=True) if box is None] == []
 
-    @given(
-        spots=st.lists(
-            st.tuples(st.integers(0, 200), st.integers(0, 100), st.sampled_from(list(MarkKind))),
-            max_size=25,
-            unique_by=lambda spot: spot[:2],
-        ),
-        width=st.integers(5, 80),
-    )
-    def test_no_label_lies_over_another_or_over_another_place_or_off_the_map(
-        self, spots: list[tuple[int, int, MarkKind]], width: int
-    ) -> None:
-        marks = [
-            Mark(kind, x, y, region=REGIONS[0]) if kind is MarkKind.REGION else Mark(kind, x, y)
-            for x, y, kind in spots
-        ]
-        boxes = place_labels(marks, [(float(width), 10.0)] * len(marks), ROOM)
-
-        assert len(boxes) == len(marks)
-        for at, (mark, box) in enumerate(zip(marks, boxes, strict=True)):
-            if mark.kind is MarkKind.DOT:
-                assert box is None
-            if mark.kind is MarkKind.REGION:
-                assert box is not None
-            if box is None:
-                continue
-            assert box[0] >= 0
-            assert box[1] >= 0
-            assert box[0] + box[2] <= ROOM.width
-            assert box[1] + box[3] <= ROOM.height
-            if mark.kind is not MarkKind.PIN:
-                continue
-            for other_at, (other, other_box) in enumerate(zip(marks, boxes, strict=True)):
-                if other_at == at:
-                    continue
-                if other_box is not None:
-                    assert not _overlap(box, other_box)
-                if other.kind is not MarkKind.REGION:
-                    radius = ROOM.pin_radius if other.kind is MarkKind.PIN else ROOM.dot_radius
-                    reach = (other.x - radius, other.y - radius, 2 * radius, 2 * radius)
-                    assert not _overlap(box, reach)
-
     @pytest.mark.parametrize("each", ATLAS_MAPS, ids=lambda each: each.name)
     def test_on_the_real_maps_nearly_every_pin_has_its_label(
         self, pins: tuple[Pin, ...], each: AtlasMap
@@ -608,6 +567,51 @@ class TestLabels:
         pinned = [box for mark, box in zip(marks, boxes, strict=True) if mark.kind is MarkKind.PIN]
         assert sum(box is None for box in pinned) <= 4
         assert sum(box is not None for box in pinned) >= 0.85 * len(pinned)
+
+
+# At module level, not in TestLabels: mutmut runs pytest many times in one
+# process, and a @given method fails there from the second run on
+# (test_wiki_integration.py says why).
+@given(
+    spots=st.lists(
+        st.tuples(st.integers(0, 200), st.integers(0, 100), st.sampled_from(list(MarkKind))),
+        max_size=25,
+        unique_by=lambda spot: spot[:2],
+    ),
+    width=st.integers(5, 80),
+)
+def test_no_label_lies_over_another_or_over_another_place_or_off_the_map(
+    spots: list[tuple[int, int, MarkKind]], width: int
+) -> None:
+    marks = [
+        Mark(kind, x, y, region=REGIONS[0]) if kind is MarkKind.REGION else Mark(kind, x, y)
+        for x, y, kind in spots
+    ]
+    boxes = place_labels(marks, [(float(width), 10.0)] * len(marks), ROOM)
+
+    assert len(boxes) == len(marks)
+    for at, (mark, box) in enumerate(zip(marks, boxes, strict=True)):
+        if mark.kind is MarkKind.DOT:
+            assert box is None
+        if mark.kind is MarkKind.REGION:
+            assert box is not None
+        if box is None:
+            continue
+        assert box[0] >= 0
+        assert box[1] >= 0
+        assert box[0] + box[2] <= ROOM.width
+        assert box[1] + box[3] <= ROOM.height
+        if mark.kind is not MarkKind.PIN:
+            continue
+        for other_at, (other, other_box) in enumerate(zip(marks, boxes, strict=True)):
+            if other_at == at:
+                continue
+            if other_box is not None:
+                assert not _overlap(box, other_box)
+            if other.kind is not MarkKind.REGION:
+                radius = ROOM.pin_radius if other.kind is MarkKind.PIN else ROOM.dot_radius
+                reach = (other.x - radius, other.y - radius, 2 * radius, 2 * radius)
+                assert not _overlap(box, reach)
 
 
 class TestTheLabelInFocus:
