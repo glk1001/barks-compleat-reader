@@ -788,6 +788,7 @@ BARKS_TAGGED_TITLES: dict[Tags, list[Titles]] = {
     Tags.BLACK_MASK_BURGLAR: [Titles.PLENTY_OF_PETS],
     Tags.BLACK_PETE: [
         # From barks-wiki okf/concept/characters/black-pete.md
+        Titles.DONALD_DUCK_FINDS_PIRATE_GOLD,  # from the OCR speaker review (2026-12-15)
         Titles.RIDDLE_OF_THE_RED_HAT_THE,
         Titles.GREAT_DUCKBURG_FROG_JUMPING_CONTEST_THE,
         Titles.INVENTORS_CONTEST_THE,
@@ -1089,6 +1090,7 @@ BARKS_TAGGED_TITLES: dict[Tags, list[Titles]] = {
         Titles.BEACH_BOY,
         Titles.DUCK_OUT_OF_LUCK,
         Titles.PHANTOM_OF_NOTRE_DUCK_THE,
+        Titles.LET_SLEEPING_BONES_LIE,  # from the OCR speaker review (2026-12-15)
     ],
     Tags.GERMANY: [Titles.FABULOUS_PHILOSOPHERS_STONE_THE],
     Tags.GHOST_STORIES: [
@@ -1399,6 +1401,7 @@ BARKS_TAGGED_TITLES: dict[Tags, list[Titles]] = {
     Tags.HERBERT: [
         Titles.THREE_DIRTY_LITTLE_DUCKS,
         Titles.TEN_CENTS_WORTH_OF_TROUBLE,
+        Titles.DONALDS_BAY_LOT,  # from the OCR speaker review (2026-12-15)
         Titles.SMUGSNORKLE_SQUATTIE_THE,
     ],
     Tags.HIMALAYAS: [
@@ -1561,6 +1564,7 @@ BARKS_TAGGED_TITLES: dict[Tags, list[Titles]] = {
         Titles.ISLE_OF_GOLDEN_GEESE,
         Titles.MANY_FACES_OF_MAGICA_DE_SPELL_THE,
         Titles.RUG_RIDERS_IN_THE_SKY,
+        Titles.BOTTLED_BATTLERS,  # from the OCR speaker review (2026-12-15)
     ],
     Tags.MALI: [
         Titles.DAY_DUCKBURG_GOT_DYED_THE,
