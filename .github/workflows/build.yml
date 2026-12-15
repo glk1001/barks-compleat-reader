@@ -216,6 +216,8 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write  # Needed to create/update the draft release.
+      id-token: write  # Needed to sign the build attestation.
+      attestations: write  # Needed to store it.
     steps:
       - name: Download built executables
         if: ${{ !env.ACT }}
@@ -239,6 +241,17 @@ jobs:
               barks-reader-macos-x64.zip \
               barks-reader-win.exe > SHA256SUMS.txt
           cat SHA256SUMS.txt
+
+      # A signed record that this workflow built these files from this commit. The
+      # checksums alone cannot say that: whoever could swap a file on the release
+      # could swap its checksum too. To check a download:
+      #   gh attestation verify <file> --repo glk1001/barks-compleat-reader
+      # The data packs have none: they are built and uploaded from a PC, not here.
+      - name: Attest the executables
+        if: ${{ !env.ACT }}
+        uses: actions/attest@v4
+        with:
+          subject-checksums: dist/SHA256SUMS.txt
 
       - name: Generate release notes against the previous app release
         if: ${{ !env.ACT }}
