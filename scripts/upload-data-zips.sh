@@ -176,7 +176,7 @@ Download **both** packs and place them beside the app executable before first la
 - ${DATA1_ZIP}
 - ${DATA2_ZIP}
 
-\`${CHECKSUMS_FILE}\` lists the SHA-256 of both packs. A download of this size can truncate silently, so if the reader reports a bad or empty archive, check the packs against it first (`sha256sum -c ${CHECKSUMS_FILE}`)."
+\`${CHECKSUMS_FILE}\` lists the SHA-256 of both packs. A download of this size can truncate silently, so if the reader reports a bad or empty archive, check the packs against it first (\`sha256sum -c ${CHECKSUMS_FILE}\`)."
 
 echo -e "${YELLOW}Uploading both zips (this is ~2GB - be patient)...${NC}"
 gh release upload "$NEW_TAG" --repo "$REPO" \
