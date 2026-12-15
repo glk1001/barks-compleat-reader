@@ -1487,11 +1487,12 @@ BARKS_TAGGED_TITLES: dict[Tags, list[Titles]] = {
         Titles.MEDALING_AROUND,
         Titles.BEACH_BOY,
         Titles.BUBBLEWEIGHT_CHAMP,
-        # The next fourteen from the OCR speaker review (2026-12-15): troop
-        # members speak in each.
+        # The rest from the OCR speaker review (2026-12-15): the troop's own
+        # stories.
         Titles.PERIL_OF_THE_BLACK_FOREST,
         Titles.LIFE_SAVERS,
         Titles.WHALE_OF_A_GOOD_DEED,
+        Titles.BAD_DAY_FOR_TROOP_A,
         Titles.LET_SLEEPING_BONES_LIE,
         Titles.SAVIORS_OF_THE_LAKE,
         Titles.BOTTLED_BATTLERS,
@@ -1503,6 +1504,8 @@ BARKS_TAGGED_TITLES: dict[Tags, list[Titles]] = {
         Titles.DAY_THE_MOUNTAIN_SHOOK_THE,
         Titles.GOLD_OF_THE_49ERS,
         Titles.DUCKMADE_DISASTER,
+        Titles.WAILING_WHALERS,
+        Titles.WHERE_THERES_SMOKE,
     ],
     Tags.J_MORGANBILT_GILTWHISKERS: [Titles.WIRED],
     Tags.KAKIMAW_INDIANS: [Titles.IN_KAKIMAW_COUNTRY],
