@@ -1607,7 +1607,11 @@ BARKS_TAGGED_TITLES: dict[Tags, list[Titles]] = {
         Titles.FANTASTIC_RIVER_RACE_THE,
     ],
     Tags.MONGOLIA: [Titles.MONEY_CHAMP_THE],
-    Tags.MOON: [Titles.FORBIDIUM_MONEY_BIN_THE],
+    Tags.MOON: [
+        Titles.MAD_CHEMIST_THE,
+        Titles.ROCKET_RACE_TO_THE_MOON,
+        Titles.FORBIDIUM_MONEY_BIN_THE,
+    ],
     Tags.MOROCCO: [Titles.MAGIC_HOURGLASS_THE],
     Tags.MOUNT_RUSHMORE: [Titles.LOSING_FACE],
     Tags.MOURNFUL_MARY: [Titles.ADVENTURE_DOWN_UNDER],
