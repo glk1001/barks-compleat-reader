@@ -529,6 +529,16 @@ Releases are assembled by CI — don't upload executables by hand.
    automatically (any tag with a `-` suffix, e.g. `-alpha.2`, is a pre-release), release
    notes auto-generated from commits, and links to the data packs included. Watch it with
    `gh run watch` or on the Actions tab.
+1. Read the result of the workflow's `VirusTotal scan` job, on the run's summary page: which
+   antivirus engines flag the Windows executable. Each release is a new file, so it is scored
+   afresh. The job fails, leaving the draft as it is, if three or more engines flag it or if
+   Microsoft does, or if it could not scan at all (*Re-run failed jobs* tries again). Do not
+   publish until you know why. One or two vague machine-learning flags are the usual false
+   positives and pass (v1.0.0-alpha.17 had one, `Malicious.moderate.ml.score`), but read the
+   names: one that is specific malware needs looking into. If Microsoft flags it, report a
+   [false positive](https://www.microsoft.com/en-us/wdsi/filesubmission) first, as Defender
+   will probably block the download for users. The job needs the `VT_API_KEY` repository
+   secret, a free VirusTotal key; to scan a file by hand see [docs/commands.md](docs/commands.md).
 1. Review the draft on ['Releases' on GitHub](https://github.com/glk1001/barks-compleat-reader/releases):
    check all four executables are attached and "Set as a pre-release" is ticked as expected,
    edit the notes if needed, and click **"Publish release"**. Nothing is public until then.

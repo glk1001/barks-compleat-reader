@@ -309,3 +309,38 @@ jobs:
             dist/SHA256SUMS.txt
           fail_on_unmatched_files: true
           body_path: release-notes.md
+
+  # What antivirus engines will say of the executable they tend to flag, known before
+  # the draft is published. A job of its own, after the draft: a flag, a missing key or
+  # VirusTotal being down turns it red and leaves the draft as it is. The result is on
+  # the run's summary page; "Re-run failed jobs" scans again without building again.
+  # Its name must not say "Windows": the overnight fetch-build stage takes the first job
+  # whose name does for the build (windows_job in scripts/run_overnight_desktop.py).
+  virustotal:
+    name: VirusTotal scan
+    needs: release
+    if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50  # The script gives up on a scan after 30.
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v8.0.0
+
+      - name: Download the built executable
+        if: ${{ !env.ACT }}
+        uses: actions/download-artifact@v4
+        with:
+          name: barks-reader-win.exe
+          path: dist
+
+      - name: Scan it
+        if: ${{ !env.ACT }}
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: >-
+          uv run --no-project scripts/virustotal_scan.py dist/barks-reader-win.exe
+          --summary "$GITHUB_STEP_SUMMARY"

@@ -58,6 +58,13 @@ stamps the packs):
 uv run scripts/data_manifest.py --pack
 ```
 
+**Scan a file on VirusTotal** (what `build.yml` does to each release's Windows executable; needs
+`VT_API_KEY` in `.env.runtime`, a free VirusTotal key; exits 1 if three engines or Microsoft flag
+it, 2 if there is no result. VirusTotal shares what it is given, so scan only what is public):
+```bash
+uv run --env-file .env.runtime scripts/virustotal_scan.py barks-reader-win.exe
+```
+
 **Render the app's icons from their SVG sources** (`assets/reader-icon-sources`, with
 Inkscape, into Reader Files and, in black, into `docs/` for the how-to; `--list` says where
 each goes; then `--record icons` below and regenerate the how-to's pages):
