@@ -136,6 +136,7 @@ lita
 llm
 llvmpipe
 loadedmetadata
+localappdata
 logr
 makereport
 markersize

@@ -1326,7 +1326,9 @@
                     in all &mdash; but later updates usually need only the new app. Your browser may warn
                     that the app is unsafe because it is unsigned; the
                     <a href="#" onclick="openTab(event, 'troubleshooting'); return false;">Troubleshooting
-                    tab</a> shows how to keep it.</p>
+                    tab</a> shows how to keep it, and <a href="#is-it-safe"
+                    onclick="document.getElementById('is-it-safe').scrollIntoView(); return false;">Is
+                    It Safe?</a> below shows how to check it first.</p>
                 <figure class="art-panel">
                     <img src="download-computer-bg.jpg" alt="" width="766" height="514" loading="lazy">
                 </figure>
@@ -1345,6 +1347,78 @@
                 After downloading, head to the <a href="#" onclick="openTab(event, 'installation'); return false;">Installation
                 tab</a> for platform-specific setup instructions.
             </p>
+
+            <h3 id="is-it-safe" style="margin-top: 35px;">Is It Safe?</h3>
+            <p>It's sensible to be wary of an app from the internet, especially one that your browser
+                warns about. You don't have to take our word for it: here is how to check the app, how
+                to try it with little at risk, and how to remove it.</p>
+
+            <div class="install-step">
+                <h4>Check the Download</h4>
+                <ul>
+                    <li><strong>Get it from the right place:</strong> only from this site or the project's
+                        <a href="https://github.com/glk1001/barks-compleat-reader/releases">GitHub Releases
+                        page</a>.</li>
+                    <li><strong>Scan it:</strong> upload the app to
+                        <a href="https://www.virustotal.com/">VirusTotal</a>, which runs it past dozens of
+                        antivirus engines. One or two vague "machine learning" flags are common for an
+                        unsigned app packed like this one. If many engines name the same malware, don't run
+                        it, and please <a href="https://github.com/glk1001/barks-compleat-reader/issues">tell
+                        us</a>.</li>
+                    <li><strong>Compare its checksum</strong> with the one in
+                        <strong>"SHA256SUMS.txt"</strong> on the release's page. A match means that you have
+                        the file that was published, whole and unaltered; it doesn't say whether to trust
+                        the publisher. To get the checksum of your copy:
+                        <ul>
+                            <li>Windows (PowerShell): <code>Get-FileHash barks-reader-win.exe</code></li>
+                            <li>macOS: <code>shasum -a 256 barks-reader-macos.zip</code> (the zip, not the
+                                unzipped app; on an Intel Mac, <strong>"barks-reader-macos-x64.zip"</strong>)</li>
+                            <li>Linux: <code>sha256sum barks-reader-linux</code></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="install-step">
+                <h4>Try It With Little at Risk</h4>
+                <ul>
+                    <li><strong>Keep it offline:</strong> the app needs no internet connection, so block it in
+                        your firewall, or disconnect while you try it. Everything still works.</li>
+                    <li><strong>Give it copies:</strong> point it at a folder holding copies of a few of your
+                        Fantagraphics zips rather than your whole collection.</li>
+                    <li><strong>Don't run it as an administrator</strong> (or with <code>sudo</code>). It never
+                        needs that.</li>
+                    <li><strong>Use a spare computer, or a separate user account</strong> without administrator
+                        rights. A virtual machine is safer still, but the app needs OpenGL graphics, which
+                        some virtual machines can't provide.</li>
+                </ul>
+            </div>
+
+            <div class="install-step">
+                <h4>What You Can't Check</h4>
+                <ul>
+                    <li><strong>Who made it:</strong> the app isn't signed, so Windows and macOS can't confirm
+                        its publisher.</li>
+                    <li><strong>Every line of it:</strong> the
+                        <a href="https://github.com/glk1001/barks-compleat-reader">source code</a> is public,
+                        and GitHub's own servers build each release from it. The exception is one small
+                        module, which unlocks the app's artwork. It is encrypted in the repository, so you
+                        can't read it, or build the app yourself without its key.</li>
+                </ul>
+            </div>
+
+            <div class="install-step">
+                <h4>Remove It</h4>
+                <p>There is no uninstaller. Close the app and delete its folder, which holds the app, your
+                    settings and its data (move your Fantagraphics zips out first if you keep them there).
+                    Then delete what it keeps elsewhere:</p>
+                <ul>
+                    <li>Windows: <code>%LOCALAPPDATA%\BarksReader</code>, the unpacked app</li>
+                    <li>Linux: <code>~/.cache/BarksReader</code>, the unpacked app, and the menu entry and its
+                        icon, <code>~/.local/share/applications/barks-reader.desktop</code> and
+                        <code>~/.local/share/icons/hicolor/128x128/apps/barks-reader.png</code></li>
+                </ul>
+            </div>
         </div>
 
         <!-- Installation Tab -->
