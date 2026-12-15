@@ -204,6 +204,7 @@ class Tags(Enum):
     POTASH = "potash"
     PUGET_SOUND = "Puget Sound"
     PULPHEART_CLABBERHEAD = "Pulpheart Clabberhead"
+    PUMPKINBURG = "Pumpkinburg"
     P_J_MC_BRINE = "P.J. McBrine"
     ROCKJAW_BUMRISK = "Rockjaw Bumrisk"
     SAHARA = "Sahara"

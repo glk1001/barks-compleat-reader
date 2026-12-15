@@ -97,6 +97,7 @@ BARKS_TAG_CATEGORIES = {
         Tags.PERU,
         Tags.PLAIN_AWFUL,
         Tags.PUGET_SOUND,
+        Tags.PUMPKINBURG,
         Tags.SAHARA,
         Tags.SCOTLAND,
         Tags.SOUTH_AFRICA,
@@ -343,6 +344,7 @@ BARKS_TAG_GROUPS = {
         Tags.NIAGARA_FALLS,
         Tags.OHIO,
         Tags.PUGET_SOUND,
+        Tags.PUMPKINBURG,
         Tags.USA,
         Tags.WASHINGTON_STATE,
     ],
@@ -511,6 +513,7 @@ BARKS_PLACE_PARENTS: dict[Tags, Tags | TagGroups] = {
     Tags.MISSISSIPPI: Tags.USA,
     Tags.MOUNT_RUSHMORE: Tags.USA,
     Tags.OHIO: Tags.USA,
+    Tags.PUMPKINBURG: Tags.USA,
     # South America
     Tags.AMAZON: TagGroups.SOUTH_AMERICA,
     Tags.ANDES: TagGroups.SOUTH_AMERICA,
@@ -1700,6 +1703,7 @@ BARKS_TAGGED_TITLES: dict[Tags, list[Titles]] = {
     Tags.POTASH: [Titles.KRANKENSTEIN_GYRO],
     Tags.PUGET_SOUND: [Titles.SALMON_DERBY],
     Tags.PULPHEART_CLABBERHEAD: [Titles.SPOIL_THE_ROD],
+    Tags.PUMPKINBURG: [Titles.LONG_RACE_TO_PUMPKINBURG_THE],
     Tags.P_J_MC_BRINE: [Titles.FORBIDDEN_VALLEY],
     Tags.ROCKJAW_BUMRISK: [Titles.HYPNO_GUN_THE],
     Tags.SAHARA: [
@@ -2486,6 +2490,8 @@ BARKS_PLACE_POSITIONS: dict[Tags, tuple[float, float]] = {
     Tags.MISSISSIPPI: (32.3, -91.1),
     Tags.MOUNT_RUSHMORE: (43.9, -103.5),
     Tags.OHIO: (39.1, -84.5),
+    # Three miles down the river from Duckburg: set further off, for the two pins to show.
+    Tags.PUMPKINBURG: (38.2, -122.5),
     # South America
     Tags.AMAZON: (-3.4, -62.0),
     Tags.ANDES: (-16.5, -69.5),
