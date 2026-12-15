@@ -26,6 +26,7 @@ Vol 28, 008, panel 2 Two blue caps. Left is Dewey
 Vol 27, 072, panel 2 It's red and blue wrong
 Vol 27, Terrible Tourist: remove musical notes?
 Vol 27, 025, panel 2 It's Dewey should be blue cap
+Vol 27, 023, Colorist error with HDL - goes on to 024
 Vol 26, 091, panel 1 Redo panels
 Vol 26, 109, panel 8 Colorist error: HDL: Red, blue, green
 Vol 26, 061, panel 1 Colorist error: Green cap should be red from then on
@@ -76,9 +77,11 @@ Vol 18, 143, panel 5 Colorist error: the cap is mostly green but in error there 
 Vol 18, 099, panel 4 Colorist error: should be green cap
 Vol 18, 036, panel 7 Colorist error: should be blue cap
 Vol 18, 035, panel 7 Colorist error: should be blue cap
+Vol 17, 173, panel 3 Colorist error: swap red and green - see previous panel
 Vol 17, 148, panel 3 Colorist error: swap red and green
 Vol 17, 122, panel 1 blue cap should be red
 Vol 17, 103, is Bernie tagged?
+Vol 17, 085, panel 6, Colorist error: read and green swapped - see previous panel
 Vol 17, 083, blue uniform in front of Johnny
 Vol 17, 083, panel 2 blue head
 Vol 17, 069, panel 3 two red caps
@@ -92,12 +95,14 @@ Vol 15, 142, panel 2 '!'
 Vol 15, 108, panel 3 Louie should be in front
 Vol 15, 098, panel 7 letter 'H'
 Vol 15, 090, panel 4 letter 'A'
+Vol 14, 195, panel 7: Colorist error: swap green and blue - see previous panel
+Vol 14, 189, panel 1: Colorist error: Should be green cap - see previous panel
 Vol 14, 179, panel 3: Colorist error: should be blue cap
 Vol 14, 132, panel 7, 81: lemon eyes
 Vol 14, 113, panel 1: 'E'
 Vol 14, 095, panel 7: Colorist error: should be Dewey carrying cheese
 Vol 14, 083, panel 5 uncolored cap should be red
-Vol 14, 054, panel 3 cap should be green - and keeps going see 055
+Vol 14, 054, panel 3 cap should be green - and keeps going see 055 -- Colorist error: Should be green cap - Huey was left at the boat  to guard the Beagle Boy (053 g3)
 Vol 14, 040, panel 8 text glitch
 Vol 13, 144, panel 4 beak not colored
 Vol 13, 128, panel 2 should be split
@@ -111,7 +116,9 @@ Vol 12, 46 panel 3 num error
 Vol 12, 28+- Huey/Louie error
 Vol 11, 129 panel 8, should be blue - see 130
 Vol 11, 87, panel 4 cap should be blue
+Vol 11, 83, panel 5 Colorist error: red and blue are swapped
 Vol 11, 68, panel 8 missed cuffs
+Vol 11, 55, panel 5 Colorist error: Huey is holding the ticket
 Vol 10, fix all panel num issues
 Vol 10, 85 panel 6 caps not colored
 Vol 10, 174, panel 6 should be green cap
@@ -127,6 +134,7 @@ Vol 8, 184, two green caps
 Vol 8, 183, panel 1
 Vol 8, 172, panel 1 no color cap
 Vol 8, 122 Louie yellow->green
+Vol 8, 102, Colorist error: should be blue cap
 Vol 8, 102 - Green cap -> blue cap
 Vol 7 040 panel 5 cap swap
 Vol 6 119 Dewey red cap error
@@ -137,7 +145,10 @@ Vol 4 110 Honest Huey error (Huey is red costume and referring to himself?)
 Vol 4 123 Green->Blue every panel
 Vol 4 148-5 Named nephews colors wrong
 Vol 4 118-4 Don's hat needs color
+Vol 3 205, panel 4: Colorist error: should not be green (answering Louie in previous panel). Wrong in next panel too
+Vol 3 198, panel 6: Colorist error: blue and red swapped - see next panel
 Vol 3 168-2 Uncolored cap (fanta p. 159, comic 3)
+Vol 3 134, panel7, Colorist error: cannot be Huey so make cap green
 
 Playin' Hookey Vol 3. 115 panel 2 redo inset
 Fix mush panels - last page of Land Beneath
