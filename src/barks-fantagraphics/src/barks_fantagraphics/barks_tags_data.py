@@ -1401,7 +1401,6 @@ BARKS_TAGGED_TITLES: dict[Tags, list[Titles]] = {
     Tags.HERBERT: [
         Titles.THREE_DIRTY_LITTLE_DUCKS,
         Titles.TEN_CENTS_WORTH_OF_TROUBLE,
-        Titles.DONALDS_BAY_LOT,  # from the OCR speaker review (2026-12-15)
         Titles.SMUGSNORKLE_SQUATTIE_THE,
     ],
     Tags.HIMALAYAS: [
