@@ -1162,14 +1162,21 @@ BARKS_TAGGED_TITLES: dict[Tags, list[Titles]] = {
     Tags.GOLDIE_OGILT: [Titles.BACK_TO_THE_KLONDIKE],
     Tags.GRANDMA_DUCK: [
         # From barks-wiki okf/concept/characters/grandma-duck.md
+        # The five marked 'speaker review' are from the OCR speaker review (2026-12-15):
+        # she has lines in them, and the wiki page does not list them.
+        Titles.DONALD_DUCKS_BEST_CHRISTMAS,  # speaker review
         Titles.MASTERS_OF_MELODY_THE,
         Titles.DONALDS_GRANDMA_DUCK,
         Titles.YOU_CANT_GUESS,
         Titles.ATTIC_ANTICS,
+        Titles.HOBBLIN_GOBLINS,  # speaker review
+        Titles.DONALD_DUCK_TELLS_ABOUT_KITES,  # speaker review
         Titles.UNORTHODOX_OX_THE,
         Titles.LUNCHEON_LAMENT,
+        Titles.THREE_UN_DUCKS,  # speaker review
         Titles.TRAPPED_LIGHTNING,
         Titles.GRANDMAS_PRESENT,
+        Titles.RED_APPLE_SAP,  # speaker review
         Titles.FANTASTIC_RIVER_RACE_THE,
         Titles.OLD_FROGGIE_CATAPULT,
         Titles.LITTLEST_CHICKEN_THIEF_THE,
