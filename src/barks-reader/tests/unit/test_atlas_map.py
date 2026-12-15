@@ -502,6 +502,58 @@ class TestLabels:
         assert name == (110, 45, 40, 10)
         assert label == (52, 45, 40, 10)
 
+    # So low that a label has room only to the right and to the left of its pin.
+    STRIP = LabelRoom(width=200, height=26, pin_radius=5, dot_radius=2, gap=3)
+
+    def test_a_label_moves_to_leave_another_its_only_place(self) -> None:
+        # The second pin's label has room only on its left, where the first one's goes.
+        boxes = place_labels([_pin(100, 13, stories=2), _pin(160, 13)], [SIZE, SIZE], self.STRIP)
+        assert boxes == [(52, 8, 40, 10), (112, 8, 40, 10)]
+
+    def test_a_label_with_nowhere_else_to_go_stays_and_the_other_is_left_off(self) -> None:
+        # As above, but the first pin is too near the left edge for a label there.
+        boxes = place_labels([_pin(45, 13, stories=2), _pin(103, 13)], [SIZE, (90, 10)], self.STRIP)
+        assert boxes == [(53, 8, 40, 10), None]
+
+    def test_a_regions_name_does_not_move_for_a_pins_label(self) -> None:
+        region = Mark(MarkKind.REGION, 130, 13, region=REGIONS[0])
+        boxes = place_labels([region, _pin(160, 13)], [SIZE, SIZE], self.STRIP)
+        assert boxes == [(110, 8, 40, 10), None]
+
+    # A pin whose label has room only on its right, over two small labels, or its left.
+    LOW = LabelRoom(width=264, height=21, pin_radius=1, dot_radius=1, gap=1)
+    BETWEEN = (_pin(200, 10.5), _pin(252, 6.5, stories=2), _pin(252, 14.5, stories=2))
+    BETWEEN_SIZES = (SIZE, (20.0, 3.0), (20.0, 3.0))
+
+    def test_two_labels_move_for_one(self) -> None:
+        on_the_left = Mark(MarkKind.DOT, 180, 10.5)
+        marks, sizes = [*self.BETWEEN, on_the_left], [*self.BETWEEN_SIZES, (0.0, 0.0)]
+        own, *small, _dot = place_labels(marks, sizes, self.LOW)
+        assert own == (202, 5.5, 40, 10)
+        assert small == [(242, 8.5, 20, 3), (242, 16.5, 20, 3)]
+
+    def test_as_few_labels_move_as_need_be(self) -> None:
+        on_the_left = _pin(140, 10.5, stories=2)
+        marks, sizes = [*self.BETWEEN, on_the_left], [*self.BETWEEN_SIZES, (20.0, 10.0)]
+        own, *small, left = place_labels(marks, sizes, self.LOW)
+        assert own == (158, 5.5, 40, 10)
+        assert small == [(230, 5, 20, 3), (230, 13, 20, 3)]
+        assert left == (118, 5.5, 20, 10)
+
+    def test_on_the_map_of_asia_every_pin_has_its_label(self, pins: tuple[Pin, ...]) -> None:
+        """At the size of a 4K screen's spread, where Pakistan's left Itsa Faka's no place."""
+        asia = next(each for each in ATLAS_MAPS if each.name == "Asia")
+        unit = 2.245
+        view = map_view(asia, 1704, 879)
+        marks = marks_on(asia, pins, view)
+        # The widths of the app's own type for the pins that crowd one another.
+        widths = {"Itsa Faka": 132, "Pakistan": 128, "Tralla La": 126, "Persia": 98}
+        widths |= {"Himalayas": 150, "Iraq": 67, "Bagdad": 113, "Damascus": 149, "Egypt": 89}
+        sizes = [(widths.get(mark.label, len(mark.label) * 13.0 + 18), 40.0) for mark in marks]
+        room = LabelRoom(view.width, view.height, 5 * unit, 2.6 * unit, 3 * unit)
+        boxes = place_labels(marks, sizes, room)
+        assert [mark.label for mark, box in zip(marks, boxes, strict=True) if box is None] == []
+
     @given(
         spots=st.lists(
             st.tuples(st.integers(0, 200), st.integers(0, 100), st.sampled_from(list(MarkKind))),

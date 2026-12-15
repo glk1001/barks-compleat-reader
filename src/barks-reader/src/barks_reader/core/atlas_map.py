@@ -33,7 +33,7 @@ from .atlas_read import NOTHING_READ, pin_read_state
 from .read_state import ReadState
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Sequence
+    from collections.abc import Iterator, Mapping, Sequence
 
     from .atlas_outlines import TriangleRun
     from .read_state import ReadStates
@@ -422,7 +422,9 @@ def place_labels(
     under it; it is always shown. A pin's label takes the first of the places about
     its pin (to the right, to the left, above, below, then the corners) that is on
     the map, clear of every label already placed and clear of every other pin and
-    dot. The pins with the most stories choose first. A dot has no label.
+    dot. The pins with the most stories choose first. A pin left with no clear place
+    then has one that other pins' labels are over, if each of those has another clear
+    place to move to. A dot has no label.
 
     Args:
         marks: The marks on the map.
@@ -437,30 +439,65 @@ def place_labels(
     spots: list[Rect | None] = [_reach(mark, room) for mark in marks]
     placed: list[Rect | None] = [None] * len(marks)
 
-    def in_the_way(box: Rect, own: int) -> int:
-        return _in_the_way(box, own, placed, spots)
-
     for at, mark in enumerate(marks):
         if mark.kind is MarkKind.REGION:
             placed[at] = min(
                 (_moved_onto_the_map(box, room) for box in _about_the_middle(mark, sizes[at])),
-                key=lambda box: in_the_way(box, at),
+                key=lambda box: _in_the_way(box, at, placed, spots),
             )
 
     by_stories = sorted(
         (at for at, mark in enumerate(marks) if mark.kind is MarkKind.PIN),
         key=lambda at: -marks[at].story_count,
     )
+    # The places each pin's label could take were there no other label.
+    places = {
+        at: [
+            box
+            for box in _about_a_pin(marks[at], sizes[at], room)
+            if _inside(box, room) and not _in_the_way(box, at, (), spots)
+        ]
+        for at in by_stories
+    }
     for at in by_stories:
-        placed[at] = next(
-            (
-                box
-                for box in _about_a_pin(marks[at], sizes[at], room)
-                if _inside(box, room) and not in_the_way(box, at)
-            ),
-            None,
-        )
+        placed[at] = _first_clear(places[at], placed)
+    for at in by_stories:
+        if placed[at] is None:
+            _make_room(at, placed, places)
     return placed
+
+
+def _first_clear(boxes: Sequence[Rect], placed: Sequence[Rect | None]) -> Rect | None:
+    """Return the first of some boxes that lies over no label placed; None if all do."""
+    return next((box for box in boxes if not _labels_under(box, placed)), None)
+
+
+def _labels_under(box: Rect, placed: Sequence[Rect | None]) -> list[int]:
+    """Return which of the labels placed a box lies over."""
+    return [at for at, other in enumerate(placed) if other is not None and _overlap(box, other)]
+
+
+def _make_room(own: int, placed: list[Rect | None], places: Mapping[int, Sequence[Rect]]) -> None:
+    """Place a label where others are, if each of those has another clear place.
+
+    The place that moves the fewest labels is taken. With none to be had, every label
+    stays as it was. A region's name has no places here, and so never moves.
+
+    Args:
+        own: Which mark's label to place.
+        placed: Where every label is; changed only if this one is placed.
+        places: For each pin, the places its label could take were there no other.
+
+    """
+    for box in sorted(places[own], key=lambda box: len(_labels_under(box, placed))):
+        under = _labels_under(box, placed)
+        trial = [None if at in under else other for at, other in enumerate(placed)]
+        trial[own] = box
+        for at in under:
+            trial[at] = _first_clear(places.get(at, ()), trial)
+        if all(trial[at] is not None for at in under):
+            placed[:] = trial
+            return
 
 
 def _in_the_way(

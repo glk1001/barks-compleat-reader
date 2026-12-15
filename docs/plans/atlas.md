@@ -369,7 +369,10 @@ region, and a small dot with no label for every other place (decided 2026-12-13)
 **The labels.** A label goes to the right of its pin; where that is taken or off the
 map it tries the left, above, below and then the four corners, and takes the first
 place that is on the map and clear of every other pin and label. The pins with the most
-stories choose first. A label with no clear place is left off, and its pin still shows;
+stories choose first. A label with no clear place then takes one that other labels are
+over, if each of those has another clear place to move to (added 2026-12-15: Pakistan's
+label had left Itsa Faka's no place on the map of Asia, though it had others itself). A
+label that still has none is left off, and its pin still shows;
 from stage 7 a pin shows its label whenever it has the focus (decided 2026-12-13). At
 the usual window North America leaves off 2 of its 33, Africa 1 of its 18 and the others
 none. A region's name on the world is set on the region's middle and moved to where it
