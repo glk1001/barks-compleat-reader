@@ -57,7 +57,7 @@ def tag_term_to_enum_name(tag_term: str) -> str:
         "copper trail"  -> "COPPER_TRAIL"
         "Barks' Picks"  -> "BARKS_PICKS"
         "Indo-China"    -> "INDO_CHINA"
-        "P.J.McBrine"   -> "PJMCBRINE"
+        "P.J. McBrine"  -> "PJ_MCBRINE"
 
     """
     name = tag_term.lower()
