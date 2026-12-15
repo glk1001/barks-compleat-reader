@@ -162,6 +162,7 @@ class Tags(Enum):
     MALI = "Mali"
     MANGANESE = "manganese"
     MERCURY = "mercury"
+    MEXICO = "Mexico"
     MISSISSIPPI = "Mississippi"
     MONGOLIA = "Mongolia"
     MOON = "The Moon"
