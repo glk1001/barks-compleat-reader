@@ -18,6 +18,8 @@ from comic_utils.panel_segmentation import (
     PanelSegmentsFault,
     PanelSegmentsFinding,
     apply_panel_order_override,
+    find_absorbing_panels,
+    get_distance_outside_outline,
     get_enclosing_panel,
     get_kumiko_panel_bound,
     get_min_max_panel_values,
@@ -26,6 +28,7 @@ from comic_utils.panel_segmentation import (
     get_panel_outlines,
     get_panel_segments_finding_msg,
     get_reading_order,
+    get_rect_area_in_outline,
     is_point_in_outline,
     is_rect_in_outline,
     match_panels,
@@ -652,6 +655,111 @@ class TestGetEnclosingPanel:
 
         assert get_enclosing_panel(boxes, [TOP_AND_RIGHT_L, None], (410, 10, 490, 90)) == 1
         assert get_enclosing_panel(boxes, [TOP_AND_RIGHT_L, None], (10, 110, 190, 290)) == -1
+
+
+class TestGetRectAreaInOutline:
+    @pytest.mark.parametrize(
+        ("rect", "area"),
+        [
+            ((10, 10, 110, 60), 5000),  # wholly inside the top arm
+            ((10, 110, 190, 290), 0),  # wholly in the corner cut out of the L
+            ((400, 0, 500, 100), 0),  # clear of it altogether
+            ((250, 50, 350, 90), 2000),  # half out of the right side
+            ((150, 50, 250, 150), 7500),  # over the inner corner: a quarter is cut out
+            ((0, 0, 300, 300), 50000),  # the whole square: all of the L
+        ],
+    )
+    def test_the_area_inside_is_what_the_l_covers_of_the_rect(
+        self, rect: tuple[int, int, int, int], area: int
+    ) -> None:
+        assert get_rect_area_in_outline(rect, TOP_AND_RIGHT_L) == pytest.approx(area)
+
+    def test_the_way_round_the_outline_is_drawn_makes_no_difference(self) -> None:
+        over_the_corner = (150, 50, 250, 150)
+
+        assert get_rect_area_in_outline(over_the_corner, TOP_AND_RIGHT_L[::-1]) == pytest.approx(
+            7500
+        )
+
+    def test_a_slanted_edge_cuts_a_rect_cornerwise(self) -> None:
+        triangle = [[0, 0], [100, 0], [0, 100]]
+
+        assert get_rect_area_in_outline((0, 0, 100, 100), triangle) == pytest.approx(5000)
+        assert get_rect_area_in_outline((50, 50, 100, 100), triangle) == pytest.approx(0)
+
+    def test_the_bear_balloon_is_all_but_a_sliver_inside_its_panel(self) -> None:
+        """Volume 9 page 076: a corner of the balloon's box is a pixel over the gutter."""
+        bear = (747, 716, 986, 793)
+        whole = (986 - 747) * (793 - 716)
+
+        inside = get_rect_area_in_outline(bear, PAGE_9_076_OUTLINES[2])
+
+        assert 0.999 * whole < inside < whole
+
+
+class TestGetDistanceOutsideOutline:
+    @pytest.mark.parametrize(
+        ("point", "distance"),
+        [
+            ((150, 50), 0.0),  # inside
+            ((300, 150), 0.0),  # on an edge
+            ((340, 150), 40.0),  # straight out from the right side
+            ((100, 130), 30.0),  # in the cut corner, below the top arm
+            ((330, 340), 50.0),  # out past the bottom right corner, a 3-4-5 away
+        ],
+    )
+    def test_a_point_is_as_far_out_as_the_nearest_edge(
+        self, point: tuple[int, int], distance: float
+    ) -> None:
+        assert get_distance_outside_outline(*point, TOP_AND_RIGHT_L) == pytest.approx(distance)
+
+
+class TestFindAbsorbingPanels:
+    def test_the_lesser_piece_of_a_split_panel_is_part_of_the_whole_one(self) -> None:
+        """Volume 28 page 107: two boxes across the page are one panel now."""
+        old = [[148, 1524, 1001, 609], [1149, 1523, 811, 608]]
+        new = [[148, 1521, 1812, 613]]
+        match = match_panels(old, new)
+
+        assert match == PanelMatch((0,), (1,))
+        assert find_absorbing_panels(old, new, match) == {1: 0}
+
+    def test_two_pieces_too_small_to_match_are_both_part_of_the_whole(self) -> None:
+        """Volume 1 page 634: neither piece is a third of the panel they were cut from."""
+        old = [[149, 1885, 724, 559], [899, 2033, 1045, 411]]
+        new = [[148, 1518, 1797, 1032]]
+        match = match_panels(old, new)
+
+        assert match == PanelMatch((None,), (0, 1))
+        assert find_absorbing_panels(old, new, match) == {0: 0, 1: 0}
+
+    def test_a_piece_need_not_be_inside_to_the_pixel(self) -> None:
+        """Volume 1 page 624: nine tenths of the old box is inside the new panel."""
+        old = [[226, 187, 892, 639], [1139, 187, 887, 636]]
+        new = [[147, 192, 1799, 872]]
+        match = match_panels(old, new)
+
+        assert find_absorbing_panels(old, new, match) == {match.unmatched_old[0]: 0}
+
+    def test_a_panel_that_is_simply_gone_is_part_of_nothing(self) -> None:
+        old = [[0, 0, 100, 100], [200, 0, 100, 100]]
+        new = [[0, 0, 100, 100]]
+        match = match_panels(old, new)
+
+        assert match.unmatched_old == (1,)
+        assert find_absorbing_panels(old, new, match) == {}
+
+    def test_a_panel_half_inside_another_is_not_a_piece_of_it(self) -> None:
+        old = [[0, 0, 300, 100], [250, 0, 100, 100]]
+        new = [[0, 0, 300, 100]]
+        match = match_panels(old, new)
+
+        assert find_absorbing_panels(old, new, match) == {}
+
+    def test_nothing_unmatched_means_nothing_absorbed(self) -> None:
+        boxes = [[0, 0, 100, 100]]
+
+        assert find_absorbing_panels(boxes, boxes, match_panels(boxes, boxes)) == {}
 
 
 class TestMatchPanels:

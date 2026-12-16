@@ -19,6 +19,7 @@ from comic_utils.panel_segmentation import (
     get_enclosing_panel,
     get_outline_box,
     get_reading_order,
+    get_rect_area_in_outline,
     is_rect_in_outline,
     match_panels,
     order_panel_outlines,
@@ -154,6 +155,24 @@ def test_a_rect_is_in_an_l_when_it_is_in_its_square_and_misses_the_cut_corner(
     meets_the_cut_corner = x0 < 200 and y1 > 100  # noqa: PLR2004
 
     assert is_rect_in_outline(rect, l_shape) == (in_the_square and not meets_the_cut_corner)
+
+
+def _shared(a: tuple[int, int, int, int], b: tuple[int, int, int, int]) -> int:
+    return max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
+
+
+@given(rectangles())
+def test_the_area_of_a_rect_in_an_l_is_its_part_of_the_square_less_the_cut_corner(
+    rect: tuple[int, int, int, int],
+) -> None:
+    l_shape = [[0, 0], [300, 0], [300, 300], [200, 300], [200, 100], [0, 100]]
+    expected = _shared(rect, (0, 0, 300, 300)) - _shared(rect, (0, 100, 200, 300))
+
+    area = get_rect_area_in_outline(rect, l_shape)
+
+    assert abs(area - expected) < 1e-6  # noqa: PLR2004
+    x0, y0, x1, y1 = rect
+    assert (abs(area - (x1 - x0) * (y1 - y0)) < 1e-6) == is_rect_in_outline(rect, l_shape)  # noqa: PLR2004
 
 
 @given(_PANELS)

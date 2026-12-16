@@ -37,6 +37,11 @@ MAX_OUTLINE_MASK_SIDE = 20_000
 # slanted panel shares about half of that with the tighter box it replaces.
 MIN_PANEL_MATCH_OVERLAP = 0.3
 
+# An old box with no match was part of a panel that is now whole when at least this much of
+# it is inside one new box. The pieces a panel was wrongly split into lie inside it, but
+# not to the pixel: the new box comes from another drawing of the same border.
+MIN_ABSORBED_PANEL_INSIDE = 0.85
+
 RawPanel = Sequence[int]
 RawOutline = Sequence[Sequence[int]]
 
@@ -432,6 +437,71 @@ def is_rect_in_outline(rect: Rect, outline: RawOutline) -> bool:
     return is_point_in_outline((x0 + x1) / 2, (y0 + y1) / 2, outline)
 
 
+def get_rect_area_in_outline(rect: Rect, outline: RawOutline) -> float:
+    """Return how much of a rectangle's area is inside an outline.
+
+    Found by cutting the outline down to the rectangle, one side at a time, and measuring
+    what is left.
+
+    Args:
+        rect: The rectangle's corners: x0, y0, x1, y1.
+        outline: The outline's points.
+
+    Returns:
+        The area, in square pixels: none of it for a rectangle clear of the outline, all
+        of the rectangle's for one wholly inside.
+
+    """
+    x0, y0, x1, y1 = rect
+    points: list[tuple[float, float]] = [(point[0], point[1]) for point in outline]
+    for axis, limit, keep_above in ((0, x0, True), (0, x1, False), (1, y0, True), (1, y1, False)):
+        kept: list[tuple[float, float]] = []
+        for start, end in zip(points, [*points[1:], *points[:1]], strict=True):
+            start_in = start[axis] >= limit if keep_above else start[axis] <= limit
+            end_in = end[axis] >= limit if keep_above else end[axis] <= limit
+            if start_in != end_in:
+                along = (limit - start[axis]) / (end[axis] - start[axis])
+                kept.append(
+                    (start[0] + along * (end[0] - start[0]), start[1] + along * (end[1] - start[1]))
+                )
+            if end_in:
+                kept.append(end)
+        points = kept
+
+    twice_area = sum(
+        start[0] * end[1] - end[0] * start[1]
+        for start, end in zip(points, [*points[1:], *points[:1]], strict=True)
+    )
+    return abs(twice_area) / 2
+
+
+def get_distance_outside_outline(x: float, y: float, outline: RawOutline) -> float:
+    """Return how far outside an outline a point is.
+
+    Args:
+        x: The point's x.
+        y: The point's y.
+        outline: The outline's points.
+
+    Returns:
+        The distance to the nearest of the outline's edges, in pixels, or 0.0 for a point
+        inside the outline or on it.
+
+    """
+    if is_point_in_outline(x, y, outline):
+        return 0.0
+
+    nearest = float("inf")
+    for (x0, y0), (x1, y1) in _outline_edges(outline):
+        dx, dy = x1 - x0, y1 - y0
+        length_squared = dx * dx + dy * dy
+        along = 0.0 if not length_squared else ((x - x0) * dx + (y - y0) * dy) / length_squared
+        along = min(1.0, max(0.0, along))
+        nearest = min(nearest, ((x - x0 - along * dx) ** 2 + (y - y0 - along * dy) ** 2) ** 0.5)
+
+    return nearest
+
+
 def get_enclosing_panel(
     panels: Sequence[RawPanel], outlines: Sequence[RawOutline | None], rect: Rect
 ) -> int:
@@ -544,6 +614,47 @@ def match_panels(old_panels: Sequence[RawPanel], new_panels: Sequence[RawPanel])
         tuple(old_for_new),
         tuple(at for at in range(len(old_panels)) if at not in matched_old),
     )
+
+
+def find_absorbing_panels(
+    old_panels: Sequence[RawPanel], new_panels: Sequence[RawPanel], match: PanelMatch
+) -> dict[int, int]:
+    """Find the new panel that each unmatched old panel is now a part of.
+
+    A panel that was wrongly split in two is, once its page is segmented properly, one
+    panel: the larger piece is matched with it and the other is left over, or neither
+    piece is enough of it to be matched and both are. A leftover piece is not a panel the
+    page lost. It lies inside the panel it was a piece of.
+
+    Args:
+        old_panels: The page's boxes as they were, each ``[x, y, w, h]``.
+        new_panels: The page's boxes as they are.
+        match: How the two pair off, from ``match_panels``.
+
+    Returns:
+        For each unmatched old panel that has one, by position: the position of the new
+        panel that holds ``MIN_ABSORBED_PANEL_INSIDE`` of it. An old panel that no new
+        panel holds that much of is not in the result: it is gone.
+
+    """
+    absorbed_by: dict[int, int] = {}
+    for old_at in match.unmatched_old:
+        old = old_panels[old_at]
+        inside, new_at = max(
+            (
+                (
+                    max(0, min(old[0] + old[2], new[0] + new[2]) - max(old[0], new[0]))
+                    * max(0, min(old[1] + old[3], new[1] + new[3]) - max(old[1], new[1])),
+                    -at,
+                )
+                for at, new in enumerate(new_panels)
+            ),
+            default=(0, 0),
+        )
+        if inside >= MIN_ABSORBED_PANEL_INSIDE * old[2] * old[3] and inside > 0:
+            absorbed_by[old_at] = -new_at
+
+    return absorbed_by
 
 
 class PanelSegmentsFault(StrEnum):
