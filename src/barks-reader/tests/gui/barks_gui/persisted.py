@@ -14,7 +14,7 @@ from functools import cache
 from typing import TYPE_CHECKING, Any
 
 from barks_gui import expected
-from barks_gui.harness import FIXTURES_DIR, booted_two_up
+from barks_gui.harness import FIXTURES_DIR
 from barks_reader.core import log_markers as markers
 from barks_reader.core.log_markers import pattern
 from barks_reader.core.reader_consts_and_types import COMIC_BEGIN_PAGE, FIRST_BODY_PAGE
@@ -29,13 +29,15 @@ _QUOTED = re.compile(r'([^"]*)')
 _SAVED_RE = re.compile(pattern(markers.LAST_READ_PAGE_SAVED, title=_QUOTED, page=_QUOTED))
 _OPEN_RE = re.compile(pattern(markers.HISTORY_OPEN_RECORDED, title=_QUOTED))
 _CLOSE_RE = re.compile(pattern(markers.HISTORY_CLOSE_RECORDED, title=_QUOTED))
-_SHOWED_RE = re.compile(pattern(markers.SHOWED_PAGE, index=re.compile(r"(\d+)")))
-_AWAITING_RE = re.compile(pattern(markers.PAGE_AWAITING_LOAD, index=re.compile(r"(\d+)")))
+_TURNED_TO_RE = re.compile(pattern(markers.PAGE_IMAGE_SHOWN, index=re.compile(r"(\d+)")))
+_PAIR_RE = re.compile(
+    pattern(markers.PAGE_PAIR_SHOWN, left=re.compile(r"(\d+)"), right=re.compile(r"(\d+)"))
+)
 _LOADED_RE = re.compile(pattern(markers.COMIC_IMAGES_LOADED, count=re.compile(r"(\d+)")))
-_DOUBLE_PAGE_ON = pattern(markers.DOUBLE_PAGE_TOGGLED, mode=True)
 
-# A save: (title, page saved, index of the page the reader was last on, pages loaded).
-type Save = tuple[str, str, int | None, int | None]
+# A save: (title, page saved, indices of the one or two pages the reader was last on,
+# pages loaded).
+type Save = tuple[str, str, tuple[int, ...] | None, int | None]
 
 
 def cues(scratch: Path) -> dict[str, dict[str, Any]]:
@@ -60,24 +62,28 @@ def canned_history_ids() -> set[str]:
 
 
 def _saves_logged(app_log: str) -> list[Save]:
-    """Return every save the app logged, with the page the reader was on and the pages loaded.
+    """Return every save the app logged, with the pages the reader was on and the pages loaded.
 
-    The page the reader was on is the last one shown, or one turned to and still
-    loading: a read closed before that page arrived saves it, never having shown it
-    (the soak on 2026-10-06).
+    The page the reader was on is the last one turned to, whether it was shown or was
+    still loading: a read closed before that page arrived saves it, never having shown
+    it (the soak on 2026-10-06). With two pages up it is both. That comes from the log
+    at each page turn, not from the layout setting, which a random walk can change
+    after the app has started (the soak on 2026-12-16).
 
     Both belong to the read that saved: each open forgets the last read's. A read
     closed before its comic finished loading logs no page count, and pairing its
     save with the comic before's count had it judged by the wrong layout.
     """
     saves: list[Save] = []
-    last_on: int | None = None
+    last_on: tuple[int, ...] | None = None
     loaded: int | None = None
     for line in app_log.splitlines():
         if _OPEN_RE.search(line):
             last_on, loaded = None, None
-        elif found := _SHOWED_RE.search(line) or _AWAITING_RE.search(line):
-            last_on = int(found[1])
+        elif found := _TURNED_TO_RE.search(line):
+            last_on = (int(found[1]),)
+        elif found := _PAIR_RE.search(line):
+            last_on = (int(found[1]), int(found[2]))
         elif found := _LOADED_RE.search(line):
             loaded = int(found[1])
         elif found := _SAVED_RE.search(line):
@@ -85,12 +91,12 @@ def _saves_logged(app_log: str) -> list[Save]:
     return saves
 
 
-def _cue_problems(scratch: Path, saves: list[Save], *, hold_index: bool) -> list[str]:
+def _cue_problems(scratch: Path, saves: list[Save]) -> list[str]:
     """Check each title's cue against the last save the app logged for it."""
     problems: list[str] = []
     saved_cues = cues(scratch)
-    last_save_for = {title: (page, index) for title, page, index, _loaded in saves}
-    for title, (page, index) in last_save_for.items():
+    last_save_for = {title: (page, last_on) for title, page, last_on, _loaded in saves}
+    for title, (page, last_on) in last_save_for.items():
         cue = saved_cues.get(title)
         if cue is None:
             problems.append(f'no last-read cue for "{title}", which the app said it saved')
@@ -98,9 +104,10 @@ def _cue_problems(scratch: Path, saves: list[Save], *, hold_index: bool) -> list
         cue_page, cue_index = cue.get("display_page_num"), cue.get("page_index")
         if cue_page != page:
             problems.append(f'"{title}": cue page {cue_page!r}, app saved {page!r}')
-        if hold_index and index is not None and cue_index != index:
+        if last_on is not None and cue_index not in last_on:
+            pages = " and ".join(map(str, last_on))
             problems.append(
-                f'"{title}": cue page index {cue_index}, the reader was last on {index}'
+                f'"{title}": cue page index {cue_index}, the reader was last on {pages}'
             )
     return problems
 
@@ -166,7 +173,7 @@ def _history_problems(scratch: Path, app_log: str, saves: list[Save]) -> list[st
         if i < len(closes) and not event.get("closed_at"):
             problems.append(f'history event for "{event["title"]}" closed but has no close time')
     pages_saved = [
-        _page_history_records(scratch, title, page, loaded) for title, page, _index, loaded in saves
+        _page_history_records(scratch, title, page, loaded) for title, page, _on, loaded in saves
     ]
     pages_recorded = [e["last_display_page"] for e in new_events if e.get("last_display_page")]
     if pages_recorded != pages_saved[: len(pages_recorded)]:
@@ -174,17 +181,12 @@ def _history_problems(scratch: Path, app_log: str, saves: list[Save]) -> list[st
     return problems
 
 
-def _double_page_booted(scratch: Path) -> bool:
-    """Whether the profile opens comics two-up (the matrix's spread variant does)."""
-    return booted_two_up(scratch)
-
-
 def reads_persisted_problems(scratch: Path, app_log: str) -> list[str]:
     """Return how the profile disagrees with the reads the app logged.
 
     For every read that saved progress: the title's cue holds the page the app
-    said it saved, and (in single-page mode) the index of the page the reader was
-    last on.
+    said it saved, and the index of the page the reader was last on (of either page,
+    with two up).
     For the history: one event per open the app recorded, in order; each close
     the app recorded set its event's close time; each event with a page carries
     the page the read saved.
@@ -198,10 +200,7 @@ def reads_persisted_problems(scratch: Path, app_log: str) -> list[str]:
 
     """
     saves = _saves_logged(app_log)
-    single_page_only = (
-        not _double_page_booted(scratch) and re.search(_DOUBLE_PAGE_ON, app_log) is None
-    )
     return [
-        *_cue_problems(scratch, saves, hold_index=single_page_only),
+        *_cue_problems(scratch, saves),
         *_history_problems(scratch, app_log, saves),
     ]

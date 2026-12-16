@@ -959,10 +959,22 @@ class TestReadsPersisted:
         (tmp_path / "barks-reader-history.json").write_text(json.dumps(canned))
         return tmp_path
 
-    def _log(self, *, page: str = "4", index: int = 3, closed: bool = True) -> str:
+    @staticmethod
+    def _turned_to(left: int, right: int | None = None) -> list[str]:
+        """Return the lines a page turn logs before the page is shown, with one page up or two."""
+        lines = [markers.PAGE_IMAGE_SHOWN.format(index=left, page_type="BODY", image='"a.jpg"')]
+        if right is not None:
+            lines.append(markers.PAGE_PAIR_SHOWN.format(left=left, right=right))
+        return lines
+
+    def _log(
+        self, *, page: str = "4", index: int = 3, right: int | None = None, closed: bool = True
+    ) -> str:
         lines = [
             markers.HISTORY_OPEN_RECORDED.format(title=self.TITLE),
+            *self._turned_to(0),
             markers.SHOWED_PAGE.format(index=0, elapsed="1s"),
+            *self._turned_to(index, right),
             markers.SHOWED_PAGE.format(index=index, elapsed="1s"),
         ]
         if closed:
@@ -1018,26 +1030,55 @@ class TestReadsPersisted:
         scratch = self._scratch(tmp_path, self._cue(page="3", index=2), [self._event(page="3")])
         log = self._log(page="3").replace(
             markers.LAST_READ_PAGE_SAVED.format(title=self.TITLE, page="3"),
-            markers.PAGE_AWAITING_LOAD.format(index=2)
-            + "\n"
-            + markers.LAST_READ_PAGE_SAVED.format(title=self.TITLE, page="3"),
+            "\n".join(
+                [
+                    *self._turned_to(2),
+                    markers.PAGE_AWAITING_LOAD.format(index=2),
+                    markers.LAST_READ_PAGE_SAVED.format(title=self.TITLE, page="3"),
+                ]
+            ),
         )
         assert persisted.reads_persisted_problems(scratch, log) == []
 
-    def test_the_index_is_not_held_to_the_page_shown_in_double_page_mode(
-        self, tmp_path: Path
+    @pytest.mark.parametrize("saved", [3, 4])
+    def test_with_two_pages_up_either_may_be_the_one_saved(
+        self, tmp_path: Path, saved: int
     ) -> None:
-        scratch = self._scratch(tmp_path, self._cue(index=8), [self._event()])
-        log = markers.DOUBLE_PAGE_TOGGLED.format(mode=True) + "\n" + self._log()
-        assert persisted.reads_persisted_problems(scratch, log) == []
+        scratch = self._scratch(tmp_path, self._cue(index=saved), [self._event()])
+        assert persisted.reads_persisted_problems(scratch, self._log(index=3, right=4)) == []
 
-    def test_a_profile_booted_two_up_does_not_hold_the_index_either(self, tmp_path: Path) -> None:
-        """The matrix's spread variant opens comics two-up; no toggle line is logged then."""
-        scratch = self._scratch(tmp_path, self._cue(index=9), [self._event()])
+    def test_with_two_pages_up_a_third_page_saved_is_a_problem(self, tmp_path: Path) -> None:
+        scratch = self._scratch(tmp_path, self._cue(index=5), [self._event()])
+        assert persisted.reads_persisted_problems(scratch, self._log(index=3, right=4)) == [
+            f'"{self.TITLE}": cue page index 5, the reader was last on 3 and 4'
+        ]
+
+    @pytest.mark.parametrize("layout", ["Match the screen", "Two-page spread"])
+    def test_the_layout_setting_at_the_end_does_not_say_how_many_pages_were_up(
+        self, tmp_path: Path, layout: str
+    ) -> None:
+        """The soak, 2026-12-16: the walk's own keys changed the setting it had booted with."""
+        scratch = self._scratch(tmp_path, self._cue(index=4), [self._event()])
         (scratch / "barks-reader.ini").write_text(
-            "[Barks Reader]\nmain_screen_layout = Two-page spread\n"
+            f"[Barks Reader]\nmain_screen_layout = {layout}\n"
         )
-        assert persisted.reads_persisted_problems(scratch, self._log()) == []
+        assert persisted.reads_persisted_problems(scratch, self._log(index=3, right=4)) == []
+        assert persisted.reads_persisted_problems(scratch, self._log(index=3)) == [
+            f'"{self.TITLE}": cue page index 4, the reader was last on 3'
+        ]
+
+    def test_back_on_one_page_the_pair_before_it_is_forgotten(self, tmp_path: Path) -> None:
+        """Double Page pressed off: the same page, alone now, so its neighbor is not on show."""
+        scratch = self._scratch(tmp_path, self._cue(index=4), [self._event()])
+        log = self._log(index=3).replace(
+            markers.HISTORY_OPEN_RECORDED.format(title=self.TITLE),
+            "\n".join(
+                [markers.HISTORY_OPEN_RECORDED.format(title=self.TITLE), *self._turned_to(3, 4)]
+            ),
+        )
+        assert persisted.reads_persisted_problems(scratch, log) == [
+            f'"{self.TITLE}": cue page index 4, the reader was last on 3'
+        ]
 
     def test_an_open_without_its_event_is_a_problem(self, tmp_path: Path) -> None:
         scratch = self._scratch(tmp_path, self._cue(), [])
@@ -1090,7 +1131,7 @@ class TestReadsPersisted:
         log = "\n".join(
             [
                 markers.HISTORY_OPEN_RECORDED.format(title="Rocks to Riches"),
-                markers.SHOWED_PAGE.format(index=0, elapsed="1s"),
+                *self._turned_to(0),
                 markers.COMIC_IMAGES_LOADED.format(count=11, comic="Rocks to Riches.cbz"),
                 markers.LAST_READ_PAGE_SAVED.format(title="Rocks to Riches", page="i"),
                 markers.HISTORY_OPEN_RECORDED.format(title=self.TITLE),
@@ -1099,7 +1140,7 @@ class TestReadsPersisted:
         )
 
         assert persisted._saves_logged(log) == [  # noqa: SLF001
-            ("Rocks to Riches", "i", 0, 11),
+            ("Rocks to Riches", "i", (0,), 11),
             (self.TITLE, "i", None, None),
         ]
 
@@ -1633,6 +1674,7 @@ class TestLayoutOfAnotherLength:
             [
                 markers.HISTORY_OPEN_RECORDED.format(title=title),
                 markers.COMIC_IMAGES_LOADED.format(count=43, comic="459 All One-Pagers.cbz"),
+                markers.PAGE_IMAGE_SHOWN.format(index=42, page_type="BODY", image='"43.jpg"'),
                 markers.SHOWED_PAGE.format(index=42, elapsed=17),
                 markers.LAST_READ_PAGE_SAVED.format(title=title, page="43"),
                 markers.HISTORY_CLOSE_RECORDED.format(title=title),

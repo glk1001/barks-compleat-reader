@@ -518,10 +518,12 @@ class ComicBookReader(FloatLayout):
             )
         )
 
+        left_idx, right_idx = self._get_current_display_indices()
+        if right_idx is not None:
+            logger.debug(log_markers.PAGE_PAIR_SHOWN.format(left=left_idx, right=right_idx))
+
         if self._collection_titles is not None:
             self._set_collection_action_bar_title(self._collection_titles, page_str)
-
-        left_idx, right_idx = self._get_current_display_indices()
 
         if self._pages_ready(left_idx, right_idx):
             self._render_page(left_idx, right_idx)

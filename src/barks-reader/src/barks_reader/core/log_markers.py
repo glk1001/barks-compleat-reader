@@ -255,6 +255,10 @@ PAGE_PLACED: Final = "Page placed: {width}x{height}+{x}+{y} in a {win_width}x{wi
 # prebuilt comic's blank page) is one plain colour, as a render that failed is: the GUI
 # harness reads this to tell the two apart in a final frame (reader_shows_a_blank_page).
 PAGE_IMAGE_SHOWN: Final = "Displaying image {index} ({page_type}): {image}."
+# Straight after it when two pages are up side by side, and only then: which two. A read
+# closed there saves one of them (ComicLayout.resolve_last_read), and the GUI harness holds
+# the saved page to this.
+PAGE_PAIR_SHOWN: Final = "Displaying images {left} and {right} side by side."
 # The image named for a volume's title page and blank pages: the reader's empty page.
 EMPTY_PAGE_IMAGE: Final = "__empty_page__"
 # The reader's size as its closing animation starts, which draws the screen as it

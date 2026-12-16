@@ -416,6 +416,33 @@ class TestComicBookReader:
         expected = log_markers.PAGE_IMAGE_SHOWN.format(index=3, page_type="BLANK_PAGE", image=image)
         assert any(expected in line for line in loguru_sink)
 
+    @pytest.mark.parametrize("loaded", [True, False])
+    def test_show_page_logs_both_pages_when_two_are_up(
+        self, reader: ComicBookReader, loguru_sink: list[str], loaded: bool
+    ) -> None:
+        """The GUI harness holds the page a read saves to them, shown yet or still loading."""
+        self._stub_current_page(reader, 3)
+        reader._page_manager.get_current_display_indices.return_value = (3, 4)
+
+        with (
+            patch.object(reader, "_render_page"),
+            patch.object(reader, "_pages_ready", return_value=loaded),
+            patch.object(reader, "_start_pending_poll"),
+        ):
+            reader._show_page()
+
+        shown = [i for i, line in enumerate(loguru_sink) if line.startswith("Displaying image 3 ")]
+        pair = loguru_sink.index(log_markers.PAGE_PAIR_SHOWN.format(left=3, right=4))
+        assert shown == [pair - 1], "the pair's line comes straight after its left page's"
+
+    def test_show_page_logs_no_pair_for_a_page_alone(
+        self, reader: ComicBookReader, loguru_sink: list[str]
+    ) -> None:
+        self._stub_current_page(reader, 3)
+        with patch.object(reader, "_render_page"):
+            reader._show_page()
+        assert not [line for line in loguru_sink if "side by side" in line]
+
     def test_show_page_keeps_current_page_and_polls_when_not_loaded(
         self, reader: ComicBookReader, loguru_sink: list[str]
     ) -> None:
