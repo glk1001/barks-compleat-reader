@@ -1,9 +1,15 @@
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 from comic_utils.comic_consts import JSON_FILE_EXT
-from comic_utils.panel_segmentation import RawOutline, get_panel_outlines
+from comic_utils.panel_segmentation import (
+    RawOutline,
+    Rect,
+    get_enclosing_panel,
+    get_panel_outlines,
+)
 
 from .barks_titles import Titles
 from .comic_book import ComicBook, get_page_str
@@ -38,6 +44,29 @@ class PanelBox:
     def box(self) -> tuple[int, int, int, int]:
         """Return the box's corners: x0, y0, x1, y1 (both corners included)."""
         return self.x0, self.y0, self.x1, self.y1
+
+
+def get_enclosing_panel_position(panel_boxes: Sequence[PanelBox], rect: Rect) -> int:
+    """Return which of a page's panels a rectangle is wholly inside.
+
+    By the panel's real shape: its outline where it has one, its box where it does not.
+    This is the one rule for which panel a piece of text is in. See
+    ``comic_utils.panel_segmentation.get_enclosing_panel``.
+
+    Args:
+        panel_boxes: The page's panels.
+        rect: The rectangle's corners: x0, y0, x1, y1.
+
+    Returns:
+        The position in ``panel_boxes`` of the panel that holds the rectangle, or -1 if
+        none does.
+
+    """
+    return get_enclosing_panel(
+        [(panel.x0, panel.y0, panel.w, panel.h) for panel in panel_boxes],
+        [panel.outline for panel in panel_boxes],
+        rect,
+    )
 
 
 @dataclass(frozen=True, slots=True)

@@ -32,8 +32,16 @@ NUM_POINT_COORDS = 2
 # drawing worth making.
 MAX_OUTLINE_MASK_SIDE = 20_000
 
+# Two boxes are the same panel, before and after a page is segmented again, when the part
+# they share is at least this much of the area the two cover between them. The box round a
+# slanted panel shares about half of that with the tighter box it replaces.
+MIN_PANEL_MATCH_OVERLAP = 0.3
+
 RawPanel = Sequence[int]
 RawOutline = Sequence[Sequence[int]]
+
+# A rectangle with its sides along the axes, by its corners: x0, y0, x1, y1.
+Rect = tuple[float, float, float, float]
 
 
 @dataclass(frozen=True, slots=True)
@@ -347,6 +355,194 @@ def order_panel_outlines(
     return (
         [boxes[i] for i in order],
         [[list(point) for point in outlines[i]] for i in order],
+    )
+
+
+def _outline_edges(
+    outline: RawOutline,
+) -> list[tuple[Sequence[int], Sequence[int]]]:
+    return list(zip(outline, [*outline[1:], outline[0]], strict=True))
+
+
+def is_point_in_outline(x: float, y: float, outline: RawOutline) -> bool:
+    """Return whether a point is inside an outline or on it.
+
+    Args:
+        x: The point's x.
+        y: The point's y.
+        outline: The outline's points.
+
+    Returns:
+        True for a point inside the outline or on one of its edges.
+
+    """
+    inside = False
+    for (x0, y0), (x1, y1) in _outline_edges(outline):
+        on_the_line = (x1 - x0) * (y - y0) == (y1 - y0) * (x - x0)
+        if on_the_line and min(x0, x1) <= x <= max(x0, x1) and min(y0, y1) <= y <= max(y0, y1):
+            return True
+        # Count the edges to the point's right: an odd number of them puts it inside.
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            inside = not inside
+
+    return inside
+
+
+def _edge_enters_rect(start: Sequence[int], end: Sequence[int], rect: Rect) -> bool:
+    """Return whether any of an edge lies strictly inside a rectangle.
+
+    An edge that only touches the rectangle - along a side, or at a corner - does not.
+    """
+    x0, y0, x1, y1 = rect
+    enters, leaves = 0.0, 1.0
+    for at, to, low, high in ((start[0], end[0], x0, x1), (start[1], end[1], y0, y1)):
+        delta = to - at
+        if delta == 0:
+            if not low < at < high:
+                return False
+            continue
+        crossings = ((low - at) / delta, (high - at) / delta)
+        enters, leaves = max(enters, min(crossings)), min(leaves, max(crossings))
+
+    return enters < leaves
+
+
+def is_rect_in_outline(rect: Rect, outline: RawOutline) -> bool:
+    """Return whether the whole of a rectangle is inside an outline.
+
+    The rectangle may touch the outline. It is inside when none of the outline's edges
+    passes through it and its middle is inside.
+
+    Args:
+        rect: The rectangle's corners: x0, y0, x1, y1.
+        outline: The outline's points.
+
+    Returns:
+        True if no part of the rectangle is outside the outline.
+
+    """
+    x0, y0, x1, y1 = rect
+    if x0 >= x1 or y0 >= y1:
+        # A line or a point: it has no inside for an edge to pass through.
+        return all(is_point_in_outline(x, y, outline) for x in (x0, x1) for y in (y0, y1))
+
+    if any(_edge_enters_rect(start, end, rect) for start, end in _outline_edges(outline)):
+        return False
+
+    return is_point_in_outline((x0 + x1) / 2, (y0 + y1) / 2, outline)
+
+
+def get_enclosing_panel(
+    panels: Sequence[RawPanel], outlines: Sequence[RawOutline | None], rect: Rect
+) -> int:
+    """Return which panel a rectangle is wholly inside, by the panel's real shape.
+
+    A panel's shape is its outline where it has one and its box where it does not. The
+    boxes of a page with slanted gutters overlap, so a piece of text can be inside two or
+    three of them, and "the first box that holds it" is then the lowest-numbered and not
+    the right one. Outlines do not overlap.
+
+    Args:
+        panels: The page's panel boxes, each ``[x, y, w, h]``.
+        outlines: Each panel's outline, or None for a panel that is its box. See
+            ``get_panel_outlines``.
+        rect: The rectangle's corners: x0, y0, x1, y1.
+
+    Returns:
+        The position in ``panels`` of the first panel that holds the whole rectangle, or
+        -1 if none does. A rectangle may touch the edge of the panel that holds it.
+
+    """
+    x0, y0, x1, y1 = rect
+    for position, (panel, outline) in enumerate(zip(panels, outlines, strict=True)):
+        if outline is not None:
+            held = is_rect_in_outline(rect, outline)
+        else:
+            x, y, w, h = panel
+            held = (
+                x <= min(x0, x1)
+                and max(x0, x1) <= x + w
+                and y <= min(y0, y1)
+                and max(y0, y1) <= y + h
+            )
+        if held:
+            return position
+
+    return -1
+
+
+@dataclass(frozen=True, slots=True)
+class PanelMatch:
+    """How a page's panels pair off before and after the page is segmented again.
+
+    Attributes:
+        old_for_new: For each new panel, in the new order, the position of the old panel
+            it was, or None for a panel the page did not have before.
+        unmatched_old: The positions of the old panels that are none of the new ones.
+
+    """
+
+    old_for_new: tuple[int | None, ...]
+    unmatched_old: tuple[int, ...]
+
+    @property
+    def is_unchanged(self) -> bool:
+        """Return whether every panel is still there and still has its place."""
+        return not self.unmatched_old and all(
+            old == new for new, old in enumerate(self.old_for_new)
+        )
+
+
+def _shared_fraction(a: RawPanel, b: RawPanel) -> float:
+    """Return the part two boxes share, as a fraction of what they cover between them."""
+    shared_w = min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0])
+    shared_h = min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])
+    if shared_w <= 0 or shared_h <= 0:
+        return 0.0
+
+    shared = shared_w * shared_h
+    return shared / (a[2] * a[3] + b[2] * b[3] - shared)
+
+
+def match_panels(old_panels: Sequence[RawPanel], new_panels: Sequence[RawPanel]) -> PanelMatch:
+    """Pair a page's old panel boxes with its new ones, by how much they share.
+
+    For whatever keeps something against a panel - a tag, a number in a caption - and has
+    to follow the panel when the page is segmented again and its boxes move, or a panel is
+    found or lost and the ones after it are renumbered.
+
+    The pair that shares most is made first, then the next of what is left, and so on. A
+    pair has to share ``MIN_PANEL_MATCH_OVERLAP`` to be made at all.
+
+    Args:
+        old_panels: The page's boxes as they were, each ``[x, y, w, h]``.
+        new_panels: The page's boxes as they are.
+
+    Returns:
+        The pairing.
+
+    """
+    candidates = sorted(
+        (
+            (-_shared_fraction(old, new), old_at, new_at)
+            for old_at, old in enumerate(old_panels)
+            for new_at, new in enumerate(new_panels)
+        ),
+    )
+
+    old_for_new: list[int | None] = [None] * len(new_panels)
+    matched_old: set[int] = set()
+    for neg_shared, old_at, new_at in candidates:
+        if -neg_shared < MIN_PANEL_MATCH_OVERLAP:
+            break
+        if old_at in matched_old or old_for_new[new_at] is not None:
+            continue
+        old_for_new[new_at] = old_at
+        matched_old.add(old_at)
+
+    return PanelMatch(
+        tuple(old_for_new),
+        tuple(at for at in range(len(old_panels)) if at not in matched_old),
     )
 
 

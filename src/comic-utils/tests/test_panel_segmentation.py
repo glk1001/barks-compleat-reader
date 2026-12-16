@@ -14,9 +14,11 @@ import pytest
 from comic_utils.panel_segmentation import (
     KumikoBound,
     KumikoPanelSegmentation,
+    PanelMatch,
     PanelSegmentsFault,
     PanelSegmentsFinding,
     apply_panel_order_override,
+    get_enclosing_panel,
     get_kumiko_panel_bound,
     get_min_max_panel_values,
     get_outline_box,
@@ -24,6 +26,9 @@ from comic_utils.panel_segmentation import (
     get_panel_outlines,
     get_panel_segments_finding_msg,
     get_reading_order,
+    is_point_in_outline,
+    is_rect_in_outline,
+    match_panels,
     order_panel_outlines,
     read_panel_order_override,
     read_panel_outlines,
@@ -476,6 +481,264 @@ def _findings(info: dict[str, Any], **kwargs: Any) -> list[PanelSegmentsFinding]
 
 def _faults(info: dict[str, Any], **kwargs: Any) -> list[PanelSegmentsFault]:
     return [f.fault for f in _findings(info, **kwargs)]
+
+
+# An L across the top and down the right: a 300 pixel square with its bottom left corner,
+# 200 pixels wide and 200 high, cut out of it.
+TOP_AND_RIGHT_L = [[0, 0], [300, 0], [300, 300], [200, 300], [200, 100], [0, 100]]
+
+# Volume 22 page 062 and volume 9 page 076, as traced: the two pages whose text went to
+# the wrong panel while a panel was only ever its box.
+PAGE_22_062_OUTLINES = [
+    [[2017, 192], [233, 194], [230, 822], [1185, 822], [1188, 1062], [2011, 1064]],
+    [[1158, 850], [230, 856], [232, 2034], [1073, 2033], [1074, 1933], [1162, 1931]],
+    [[1189, 1093], [1191, 1931], [2016, 1931], [2016, 1095]],
+    [[1074, 2061], [232, 2063], [235, 2802], [1078, 2804]],
+    [[1105, 1964], [1110, 2804], [2020, 2803], [2017, 1963]],
+]
+PAGE_9_076_OUTLINES = [
+    [[239, 944], [1143, 478], [1144, 201], [242, 197]],
+    [[1174, 199], [1175, 462], [1349, 744], [2049, 799], [2049, 199]],
+    [[1162, 501], [239, 982], [240, 1508], [643, 1505], [1211, 583]],
+    [
+        [675, 1502],
+        [2048, 1510],
+        [2049, 830],
+        [1436, 779],
+        [1424, 761],
+        [1409, 776],
+        [1336, 771],
+        [1225, 607],
+        [985, 998],
+        [960, 997],
+        [972, 1019],
+    ],
+    [[240, 1538], [241, 2333], [2050, 2117], [2048, 1541]],
+    [[1212, 2246], [241, 2360], [239, 2847], [1209, 2850]],
+    [[2050, 2147], [1245, 2239], [1239, 2849], [2048, 2853]],
+]
+
+
+def _boxes(outlines: list[list[list[int]]]) -> list[list[int]]:
+    return [get_outline_box(outline) for outline in outlines]
+
+
+class TestIsPointInOutline:
+    @pytest.mark.parametrize(
+        ("point", "inside"),
+        [
+            ((150, 50), True),  # in the L's top arm
+            ((250, 200), True),  # in its right arm
+            ((100, 200), False),  # in the corner cut out of it
+            ((350, 50), False),  # off to the right
+            ((100, 100), True),  # on the edge of the cut-out corner
+            ((200, 100), True),  # on the inner corner itself
+            ((0, 0), True),  # on an outer corner
+            ((300, 150), True),  # on the right side
+        ],
+    )
+    def test_a_point_is_inside_or_on_the_outline_or_it_is_not(
+        self, point: tuple[int, int], inside: bool
+    ) -> None:
+        assert is_point_in_outline(*point, TOP_AND_RIGHT_L) is inside
+
+    def test_the_way_round_the_outline_is_drawn_makes_no_difference(self) -> None:
+        assert is_point_in_outline(250, 200, TOP_AND_RIGHT_L[::-1])
+        assert not is_point_in_outline(100, 200, TOP_AND_RIGHT_L[::-1])
+
+
+class TestIsRectInOutline:
+    @pytest.mark.parametrize(
+        ("rect", "inside"),
+        [
+            ((10, 10, 290, 90), True),  # in the top arm
+            ((210, 110, 290, 290), True),  # in the right arm
+            ((0, 0, 300, 100), True),  # the whole top arm, touching it all round
+            ((200, 0, 300, 300), True),  # the whole right arm
+            ((10, 110, 190, 290), False),  # in the corner cut out of the L
+            ((150, 50, 250, 150), False),  # over the inner corner
+            ((250, 50, 350, 90), False),  # hanging out of the right side
+            ((0, 100, 200, 300), False),  # exactly the cut-out corner: it only touches
+        ],
+    )
+    def test_a_rect_is_wholly_inside_the_outline_or_it_is_not(
+        self, rect: tuple[int, int, int, int], inside: bool
+    ) -> None:
+        assert is_rect_in_outline(rect, TOP_AND_RIGHT_L) is inside
+
+    def test_all_four_corners_inside_is_not_enough(self) -> None:
+        """The corner cut out of an L can cut into a rectangle whose corners all miss it."""
+        notched = [[0, 0], [300, 0], [300, 300], [0, 300], [0, 200], [100, 200], [100, 100]]
+        notched += [[0, 100]]
+        across_the_notch = (50, 50, 250, 250)
+
+        x0, y0, x1, y1 = across_the_notch
+        assert all(is_point_in_outline(x, y, notched) for x in (x0, x1) for y in (y0, y1))
+        assert not is_rect_in_outline(across_the_notch, notched)
+
+    def test_a_rect_with_no_width_is_judged_by_its_corners(self) -> None:
+        assert is_rect_in_outline((250, 110, 250, 290), TOP_AND_RIGHT_L)
+        assert not is_rect_in_outline((100, 110, 100, 290), TOP_AND_RIGHT_L)
+
+
+class TestGetEnclosingPanel:
+    BOXES: ClassVar = [[0, 0, 100, 100], [200, 0, 100, 100]]
+    NO_OUTLINES: ClassVar = [None, None]
+
+    def test_a_rect_inside_a_box_is_in_that_panel(self) -> None:
+        assert get_enclosing_panel(self.BOXES, self.NO_OUTLINES, (210, 10, 290, 90)) == 1
+
+    def test_a_rect_that_touches_the_edges_of_its_box_is_still_inside_it(self) -> None:
+        assert get_enclosing_panel(self.BOXES, self.NO_OUTLINES, (0, 0, 100, 100)) == 0
+
+    def test_a_rect_that_hangs_out_of_every_box_is_in_no_panel(self) -> None:
+        assert get_enclosing_panel(self.BOXES, self.NO_OUTLINES, (90, 10, 210, 90)) == -1
+        assert get_enclosing_panel(self.BOXES, self.NO_OUTLINES, (50, 50, 101, 90)) == -1
+
+    def test_the_first_of_two_overlapping_boxes_wins(self) -> None:
+        """What a page without outlines has always done, and still does."""
+        overlapping = [[0, 0, 200, 200], [100, 100, 200, 200]]
+
+        assert get_enclosing_panel(overlapping, [None, None], (120, 120, 180, 180)) == 0
+
+    def test_an_outline_decides_where_a_panel_has_one(self) -> None:
+        """Each of an L and the panel in its corner is inside the other's box, or nearly."""
+        in_the_corner = [[0, 120], [180, 120], [180, 300], [0, 300]]
+        boxes = _boxes([TOP_AND_RIGHT_L, in_the_corner])
+
+        by_box = get_enclosing_panel(boxes, [None, None], (20, 140, 160, 280))
+        by_shape = get_enclosing_panel(boxes, [TOP_AND_RIGHT_L, in_the_corner], (20, 140, 160, 280))
+
+        assert by_box == 0, "the L's box holds the corner panel's text"
+        assert by_shape == 1
+
+    def test_soon_is_in_the_panel_it_was_lettered_in(self) -> None:
+        """Volume 22 page 062: the caption is in panel 2, under panel 1's overhang."""
+        soon = (254, 865, 470, 993)
+        boxes = _boxes(PAGE_22_062_OUTLINES)
+
+        assert get_enclosing_panel(boxes, [None] * 5, soon) == 0
+        assert get_enclosing_panel(boxes, PAGE_22_062_OUTLINES, soon) == 1
+
+    def test_text_in_the_arm_of_an_l_stays_in_the_l(self) -> None:
+        """Volume 22 page 062: the barrel's label, in the part of panel 1 beside panel 2."""
+        cosmic_rays = (1829, 903, 1991, 1002)
+
+        assert (
+            get_enclosing_panel(_boxes(PAGE_22_062_OUTLINES), PAGE_22_062_OUTLINES, cosmic_rays)
+            == 0
+        )
+
+    def test_a_balloon_inside_three_slanted_panels_boxes_goes_to_none_of_the_wrong_ones(
+        self,
+    ) -> None:
+        """Volume 9 page 076: by the boxes the bear balloon was panel 1's. It is panel 3's.
+
+        Its corner is a pixel over the slanted gutter, so the whole of it is inside no
+        outline. Whoever asks then tries a smaller rectangle, as they always have for
+        text that overhangs a border, and that is in panel 3.
+        """
+        bear = (747, 716, 986, 793)
+        smaller = (767, 736, 966, 773)
+        boxes = _boxes(PAGE_9_076_OUTLINES)
+
+        assert get_enclosing_panel(boxes, [None] * 7, bear) == 0
+        assert get_enclosing_panel(boxes, PAGE_9_076_OUTLINES, bear) == -1
+        panel_3 = 2
+        assert get_enclosing_panel(boxes, PAGE_9_076_OUTLINES, smaller) == panel_3
+
+    def test_a_page_can_mix_panels_with_outlines_and_panels_without(self) -> None:
+        boxes = [*_boxes([TOP_AND_RIGHT_L]), [400, 0, 100, 100]]
+
+        assert get_enclosing_panel(boxes, [TOP_AND_RIGHT_L, None], (410, 10, 490, 90)) == 1
+        assert get_enclosing_panel(boxes, [TOP_AND_RIGHT_L, None], (10, 110, 190, 290)) == -1
+
+
+class TestMatchPanels:
+    def test_the_same_boxes_are_unchanged(self) -> None:
+        boxes = [[0, 0, 100, 100], [200, 0, 100, 100]]
+
+        match = match_panels(boxes, boxes)
+
+        assert match == PanelMatch((0, 1), ())
+        assert match.is_unchanged
+
+    def test_boxes_that_moved_a_little_keep_their_places(self) -> None:
+        old = [[0, 0, 100, 100], [200, 0, 100, 100]]
+        new = [[2, 3, 97, 95], [198, 0, 104, 101]]
+
+        assert match_panels(old, new).is_unchanged
+
+    def test_a_panel_the_page_did_not_have_pushes_the_later_ones_along(self) -> None:
+        """Volume 21 page 024, where the segments had missed the inset in the bottom row."""
+        old = [
+            [154, 192, 1054, 871],
+            [1233, 192, 699, 843],
+            [154, 1066, 692, 863],
+            [871, 1038, 1061, 892],
+            [154, 1932, 903, 876],
+            [1082, 1933, 850, 875],
+        ]
+        new = [
+            [154, 194, 1049, 840],
+            [1233, 193, 698, 843],
+            [155, 1067, 690, 837],
+            [873, 1051, 1057, 855],
+            [155, 1932, 902, 871],
+            [839, 1932, 304, 471],
+            [1082, 1933, 847, 875],
+        ]
+
+        match = match_panels(old, new)
+
+        assert match == PanelMatch((0, 1, 2, 3, 4, None, 5), ())
+        assert not match.is_unchanged
+
+    def test_the_bigger_boxes_round_slanted_panels_are_still_the_same_panels(self) -> None:
+        """Volume 9 page 076: every box grew to hold its slanted panel, and none moved."""
+        old = [
+            [235, 195, 920, 473],
+            [1171, 195, 883, 529],
+            [235, 681, 910, 839],
+            [1161, 737, 893, 783],
+            [235, 1533, 1819, 590],
+            [235, 2136, 986, 720],
+            [1237, 2136, 817, 720],
+        ]
+
+        assert match_panels(old, _boxes(PAGE_9_076_OUTLINES)).is_unchanged
+
+    def test_a_panel_that_is_gone_is_left_unmatched(self) -> None:
+        old = [[0, 0, 100, 100], [200, 0, 100, 100], [0, 200, 300, 100]]
+        new = [[0, 0, 100, 100], [0, 200, 300, 100]]
+
+        match = match_panels(old, new)
+
+        assert match == PanelMatch((0, 2), (1,))
+        assert not match.is_unchanged
+
+    def test_panels_read_in_another_order_are_matched_by_where_they_are(self) -> None:
+        old = [[0, 0, 100, 100], [200, 0, 100, 100]]
+
+        match = match_panels(old, old[::-1])
+
+        assert match == PanelMatch((1, 0), ())
+        assert not match.is_unchanged
+
+    def test_two_panels_merged_into_one_leave_the_lesser_part_unmatched(self) -> None:
+        old = [[0, 0, 180, 100], [200, 0, 100, 100]]
+        new = [[0, 0, 300, 100]]
+
+        assert match_panels(old, new) == PanelMatch((0,), (1,))
+
+    def test_a_box_that_barely_meets_another_is_not_the_same_panel(self) -> None:
+        old = [[0, 0, 100, 100]]
+        new = [[90, 90, 100, 100]]
+
+        assert match_panels(old, new) == PanelMatch((None,), (0,))
+
+    def test_a_page_with_no_panels_before_has_all_new_ones(self) -> None:
+        assert match_panels([], [[0, 0, 10, 10]]) == PanelMatch((None,), ())
 
 
 class TestValidatePanelSegments:

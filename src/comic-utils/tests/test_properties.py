@@ -16,8 +16,11 @@ from comic_utils.cpi_table import ANNUAL_CPI
 from comic_utils.panel_segmentation import (
     TIER_TOLERANCE_FRACTION,
     apply_panel_order_override,
+    get_enclosing_panel,
     get_outline_box,
     get_reading_order,
+    is_rect_in_outline,
+    match_panels,
     order_panel_outlines,
     sort_panels_in_reading_order,
 )
@@ -113,6 +116,64 @@ def test_an_outlines_box_touches_it_on_all_four_sides(outline: list[list[int]]) 
     assert all(x <= px < x + w and y <= py < y + h for px, py in outline)
     assert {px for px, _ in outline} >= {x, x + w - 1}
     assert {py for _, py in outline} >= {y, y + h - 1}
+
+
+# --- which panel a rectangle is in -------------------------------------------------
+
+
+@st.composite
+def rectangles(draw: st.DrawFn) -> tuple[int, int, int, int]:
+    x0, y0 = draw(st.integers(-50, 350)), draw(st.integers(-50, 350))
+    return x0, y0, x0 + draw(st.integers(1, 200)), y0 + draw(st.integers(1, 200))
+
+
+@given(rectangles(), st.tuples(_COORD, _COORD, _SIZE, _SIZE))
+def test_a_box_drawn_as_an_outline_holds_what_the_box_holds(
+    rect: tuple[int, int, int, int], panel: tuple[int, int, int, int]
+) -> None:
+    """The outline rule is the box rule when the outline is the box.
+
+    So a page's panels can be given outlines one at a time and nothing else moves.
+    """
+    x, y, w, h = panel
+    as_outline = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]
+
+    by_box = get_enclosing_panel([panel], [None], rect)
+
+    assert get_enclosing_panel([panel], [as_outline], rect) == by_box
+
+
+@given(rectangles())
+def test_a_rect_is_in_an_l_when_it_is_in_its_square_and_misses_the_cut_corner(
+    rect: tuple[int, int, int, int],
+) -> None:
+    """An L is a square with a corner cut out, which says exactly what is inside it."""
+    l_shape = [[0, 0], [300, 0], [300, 300], [200, 300], [200, 100], [0, 100]]
+    x0, y0, x1, y1 = rect
+    in_the_square = x0 >= 0 and x1 <= 300 and y0 >= 0 and y1 <= 300  # noqa: PLR2004
+    meets_the_cut_corner = x0 < 200 and y1 > 100  # noqa: PLR2004
+
+    assert is_rect_in_outline(rect, l_shape) == (in_the_square and not meets_the_cut_corner)
+
+
+@given(_PANELS)
+def test_a_pages_panels_match_themselves(panels: list[list[int]]) -> None:
+    """Every panel is matched to a panel in the same place, and none is left over."""
+    match = match_panels(panels, panels)
+
+    assert not match.unmatched_old
+    assert all(
+        old is not None and panels[old] == panels[new] for new, old in enumerate(match.old_for_new)
+    )
+
+
+@given(_PANELS, _PANELS)
+def test_a_match_uses_each_panel_once(old: list[list[int]], new: list[list[int]]) -> None:
+    match = match_panels(old, new)
+
+    matched = [at for at in match.old_for_new if at is not None]
+    assert len(match.old_for_new) == len(new)
+    assert sorted([*matched, *match.unmatched_old]) == list(range(len(old)))
 
 
 # --- inflation ----------------------------------------------------------------------

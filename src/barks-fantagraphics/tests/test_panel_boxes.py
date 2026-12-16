@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
@@ -19,6 +20,7 @@ from barks_fantagraphics.panel_boxes import (
     PagePanelBoxes,
     TitlePanelBoxes,
     check_page_panel_boxes,
+    get_enclosing_panel_position,
 )
 from panel_factories import make_page_panel_boxes, make_panel_box
 from spec_mocks import mock_comic_book, mock_comics_database
@@ -67,6 +69,39 @@ class TestPanelBox:
 # ---------------------------------------------------------------------------
 # TitlePanelBoxes._get_panel_box
 # ---------------------------------------------------------------------------
+
+
+class TestGetEnclosingPanelPosition:
+    """Which panel a piece of text is in: by the outline where there is one."""
+
+    def test_a_rect_inside_a_plain_panels_box_is_in_that_panel(self) -> None:
+        panels = [make_panel_box(1, 0, 0, 99, 99), make_panel_box(2, 200, 0, 299, 99)]
+
+        assert get_enclosing_panel_position(panels, (210, 10, 290, 90)) == 1
+
+    def test_a_rect_inside_no_panel_is_minus_one(self) -> None:
+        panels = [make_panel_box(1, 0, 0, 99, 99)]
+
+        assert get_enclosing_panel_position(panels, (50, 50, 150, 90)) == -1
+
+    def test_a_panel_with_an_outline_holds_only_what_its_outline_holds(self) -> None:
+        """An L's box holds the panel in its corner. The L does not."""
+        l_shape = ((0, 0), (300, 0), (300, 300), (200, 300), (200, 100), (0, 100))
+        in_the_corner = ((0, 120), (180, 120), (180, 300), (0, 300))
+        boxed = [make_panel_box(1, 0, 0, 300, 300), make_panel_box(2, 0, 120, 180, 300)]
+        outlined = [
+            dataclasses.replace(panel, outline=outline)
+            for panel, outline in zip(boxed, (l_shape, in_the_corner), strict=True)
+        ]
+        text_in_the_corner_panel = (20, 140, 160, 280)
+
+        assert get_enclosing_panel_position(boxed, text_in_the_corner_panel) == 0
+        assert get_enclosing_panel_position(outlined, text_in_the_corner_panel) == 1
+
+    def test_the_position_is_the_place_in_the_list_and_not_the_panels_number(self) -> None:
+        panels = [make_panel_box(7, 0, 0, 99, 99)]
+
+        assert get_enclosing_panel_position(panels, (10, 10, 20, 20)) == 0
 
 
 class TestGetPanelBox:
