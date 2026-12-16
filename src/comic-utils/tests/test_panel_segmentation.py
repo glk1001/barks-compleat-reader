@@ -6,7 +6,7 @@ import contextlib
 import json
 import subprocess
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 from unittest.mock import patch
 
 import comic_utils.panel_segmentation as panel_segmentation_module
@@ -21,6 +21,7 @@ from comic_utils.panel_segmentation import (
     get_min_max_panel_values,
     get_outline_box,
     get_panel_order,
+    get_panel_outlines,
     get_panel_segments_finding_msg,
     get_reading_order,
     order_panel_outlines,
@@ -361,6 +362,44 @@ class TestGetOutlineBox:
 
     def test_the_box_starts_where_the_outline_does(self) -> None:
         assert get_outline_box([[30, 70], [10, 80], [25, 95]]) == [10, 70, 21, 26]
+
+
+class TestGetPanelOutlines:
+    """What a page's panels are shown with: never an error, the validator's job is that."""
+
+    PANELS: ClassVar = [[0, 0, 100, 100], [0, 50, 40, 50]]
+
+    def test_each_panel_gets_its_outline(self) -> None:
+        info = {"panels": self.PANELS, "outlines": [L_SHAPE, IN_THE_CORNER]}
+
+        assert get_panel_outlines(info) == [L_SHAPE, IN_THE_CORNER]
+
+    def test_a_page_without_outlines_has_none_for_each_panel(self) -> None:
+        assert get_panel_outlines({"panels": self.PANELS}) == [None, None]
+
+    @pytest.mark.parametrize(
+        "outlines",
+        [
+            pytest.param([L_SHAPE], id="too few"),
+            pytest.param([L_SHAPE] * 3, id="too many"),
+            pytest.param("outlines", id="a string"),
+            pytest.param(None, id="nothing"),
+        ],
+    )
+    def test_outlines_that_do_not_pair_off_with_the_panels_are_left_out(
+        self, outlines: Any
+    ) -> None:
+        info = {"panels": self.PANELS, "outlines": outlines}
+
+        assert get_panel_outlines(info) == [None, None]
+
+    def test_an_outline_that_is_not_one_is_left_out_and_the_rest_kept(self) -> None:
+        info = {"panels": self.PANELS, "outlines": [L_SHAPE, [[0, 50], [39, 50]]]}
+
+        assert get_panel_outlines(info) == [L_SHAPE, None]
+
+    def test_a_page_with_no_panels_has_no_outlines(self) -> None:
+        assert get_panel_outlines({"panels": []}) == []
 
 
 class TestOrderPanelOutlines:

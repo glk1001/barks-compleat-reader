@@ -20,7 +20,19 @@ from .comics_database import ComicsDatabase, TitleNotFoundError
 from .comics_utils import get_safe_title, get_titles_sorted_by_submission_date
 from .fanta_comics_info import FantaComicBookInfo
 from .pages import get_sorted_srce_and_dest_pages
-from .panel_boxes import PagePanelBoxes
+from .panel_boxes import PagePanelBoxes, PanelBox
+
+PANEL_NUMBER_FONT_SIZE = 80
+
+# The box round a panel that has an outline. The outline is the panel; the box is what
+# anything that does not know about outlines takes the panel to be.
+OUTLINED_PANEL_BOX_RGB = (0, 90, 255)
+OUTLINED_PANEL_BOX_WIDTH = 3
+
+# How far along the way from an outline's corner to its middle a panel number is tried
+# at, and how much room is kept round the number.
+_NUMBER_STEP = 10
+_NUMBER_MARGIN = 10
 
 
 def get_titles_and_info(
@@ -267,18 +279,101 @@ def get_title_from_volume_page(
     return found_title, found_page
 
 
+def _is_inside_outline(x: float, y: float, outline: tuple[tuple[int, int], ...]) -> bool:
+    """Return whether a point is inside an outline, by counting the edges to its right."""
+    inside = False
+    for (x0, y0), (x1, y1) in zip(outline, (*outline[1:], outline[0]), strict=True):
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            inside = not inside
+    return inside
+
+
+def _get_number_place_in_outline(
+    outline: tuple[tuple[int, int], ...], number_size: tuple[float, float]
+) -> tuple[int, int]:
+    """Return where to draw a panel's number so that it is inside the panel's outline.
+
+    As near the outline's top right corner as it fits, which is where an ordinary panel's
+    number goes. The corner of the box will not do: where two slanted edges meet in an
+    apex the box's corner is on the gutter, or in the next panel.
+
+    Args:
+        outline: The panel's outline.
+        number_size: The width and height of the number as it will be drawn.
+
+    Returns:
+        The top left corner of the number.
+
+    """
+    corner_x, corner_y = max(outline, key=lambda point: point[0] - point[1])
+    middle_x = sum(x for x, _ in outline) / len(outline)
+    middle_y = sum(y for _, y in outline) / len(outline)
+    half_w = number_size[0] / 2 + _NUMBER_MARGIN
+    half_h = number_size[1] / 2 + _NUMBER_MARGIN
+
+    distance = max(abs(middle_x - corner_x), abs(middle_y - corner_y))
+    num_steps = max(1, int(distance / _NUMBER_STEP))
+    # If it fits nowhere on the way - a sliver of a panel - the middle will have to do.
+    x, y = middle_x, middle_y
+    for step in range(num_steps + 1):
+        try_x = corner_x + (middle_x - corner_x) * step / num_steps
+        try_y = corner_y + (middle_y - corner_y) * step / num_steps
+        if all(
+            _is_inside_outline(try_x + dx, try_y + dy, outline)
+            for dx in (-half_w, half_w)
+            for dy in (-half_h, half_h)
+        ):
+            x, y = try_x, try_y
+            break
+
+    return round(x - number_size[0] / 2), round(y - number_size[1] / 2)
+
+
+def _draw_outlined_panel_box(
+    draw: ImageDraw.ImageDraw, panel: PanelBox, bounds_color: tuple[int, int, int, int]
+) -> None:
+    """Draw, thinly, the box round a panel that has an outline."""
+    box_color = (*OUTLINED_PANEL_BOX_RGB, bounds_color[3])
+    draw.rectangle(panel.box, outline=box_color, width=OUTLINED_PANEL_BOX_WIDTH)
+
+
+def _draw_panel(
+    draw: ImageDraw.ImageDraw,
+    font: ImageFont.FreeTypeFont | ImageFont.ImageFont,
+    panel: PanelBox,
+    bounds_color: tuple[int, int, int, int],
+) -> None:
+    """Draw a panel's shape, heavily, and its number: its outline if it has one, else its box."""
+    number = str(panel.panel_num)
+    if panel.outline is None:
+        draw.rectangle(panel.box, outline=bounds_color, width=10)
+        draw.text((panel.x1 - 80, panel.y0 + 20), number, fill="red", font=font)
+        return
+
+    draw.polygon(panel.outline, outline=bounds_color, width=10)
+    left, top, right, bottom = draw.textbbox((0, 0), number, font=font)
+    x, y = _get_number_place_in_outline(panel.outline, (right - left, bottom - top))
+    draw.text((x - left, y - top), number, fill="red", font=font)
+
+
 def draw_panel_bounds_on_image(
     image: Image.Image,
     page_panel_boxes: PagePanelBoxes,
     bounds_color: tuple[int, int, int, int] = (0, 128, 0, 255),
     include_overall_bound: bool = True,
 ) -> bool:
-    """Draw a page's panel boxes, each with its number, onto an image of the page.
+    """Draw a page's panels, each with its number, onto an image of the page.
+
+    An ordinary panel is drawn as its box, with its number in the top right corner. A
+    panel with an outline is drawn as the outline, with its number inside it, and its
+    box is drawn thinly in another colour: the outline is the panel, and the box is what
+    everything that does not know about outlines takes it to be, so where that overlaps
+    a neighbour is worth seeing.
 
     Args:
         image: The page image, drawn on in place.
         page_panel_boxes: The page's panels.
-        bounds_color: The colour of the panel outlines.
+        bounds_color: The colour of the panels' shapes.
         include_overall_bound: Whether to outline the box around all the panels as well.
 
     Returns:
@@ -286,10 +381,14 @@ def draw_panel_bounds_on_image(
 
     """
     draw = ImageDraw.Draw(image)
-    font = ImageFont.load_default(size=80)
+    font = ImageFont.load_default(size=PANEL_NUMBER_FONT_SIZE)
+
+    # The thin boxes first, so that no panel's shape or number is drawn over by one.
     for panel in page_panel_boxes.panel_boxes:
-        draw.rectangle(panel.box, outline=bounds_color, width=10)
-        draw.text((panel.x1 - 80, panel.y0 + 20), str(panel.panel_num), fill="red", font=font)
+        if panel.outline is not None:
+            _draw_outlined_panel_box(draw, panel, bounds_color)
+    for panel in page_panel_boxes.panel_boxes:
+        _draw_panel(draw, font, panel, bounds_color)
 
     if include_overall_bound:
         draw.rectangle(page_panel_boxes.overall_bounds.box, outline="red", width=2)

@@ -161,6 +161,41 @@ class TestGetPanelBoxes:
         assert pb.x1 == 5 + 80 - 1
         assert pb.y1 == 10 + 160 - 1
 
+    def test_an_ordinary_panel_has_no_outline(self, tmp_path: Path) -> None:
+        f = tmp_path / "panels.json"
+        f.write_text(_make_panel_segments_json(panels=[[5, 10, 80, 160]]))
+
+        result = self._make_tpb().get_panel_boxes(f, "002")
+
+        assert result.panel_boxes[0].outline is None
+        assert result.overall_bounds.outline is None
+
+    def test_a_page_with_outlines_gives_each_panel_its_own(self, tmp_path: Path) -> None:
+        l_shape = [[0, 0], [99, 0], [99, 99], [50, 99], [50, 39], [0, 39]]
+        in_the_corner = [[0, 50], [39, 50], [39, 99], [0, 99]]
+        segments = json.loads(_make_panel_segments_json(panels=[[0, 0, 100, 100], [0, 50, 40, 50]]))
+        f = tmp_path / "panels.json"
+        f.write_text(json.dumps({**segments, "outlines": [l_shape, in_the_corner]}))
+
+        result = self._make_tpb().get_panel_boxes(f, "062")
+
+        first, second = result.panel_boxes
+        assert first.outline == ((0, 0), (99, 0), (99, 99), (50, 99), (50, 39), (0, 39))
+        assert second.outline == ((0, 50), (39, 50), (39, 99), (0, 99))
+        # The boxes are still the rectangles, for every reader that knows nothing else.
+        assert (first.box, second.box) == ((0, 0, 99, 99), (0, 50, 39, 99))
+
+    def test_outlines_that_do_not_pair_off_with_the_panels_are_not_shown(
+        self, tmp_path: Path
+    ) -> None:
+        segments = json.loads(_make_panel_segments_json(panels=[[0, 0, 100, 100]]))
+        f = tmp_path / "panels.json"
+        f.write_text(json.dumps({**segments, "outlines": []}))
+
+        result = self._make_tpb().get_panel_boxes(f, "062")
+
+        assert result.panel_boxes[0].outline is None
+
     def test_parses_multiple_panels_in_order(self, tmp_path: Path) -> None:
         tpb = self._make_tpb()
         f = tmp_path / "panels.json"

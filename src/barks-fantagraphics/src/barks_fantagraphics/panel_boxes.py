@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from comic_utils.comic_consts import JSON_FILE_EXT
+from comic_utils.panel_segmentation import RawOutline, get_panel_outlines
 
 from .barks_titles import Titles
 from .comic_book import ComicBook, get_page_str
@@ -14,6 +15,16 @@ from .pages import get_sorted_srce_and_dest_pages
 
 @dataclass(frozen=True, slots=True)
 class PanelBox:
+    """One panel of a page, as the rectangle round it.
+
+    Attributes:
+        outline: The panel's real shape, as ``(x, y)`` points round it, for a page whose
+            panels a rectangle cannot hold - an L-shaped panel, a slanted gutter. The
+            box is then the rectangle round the outline, and may overlap a neighbour's.
+            None for an ordinary panel, whose box is its shape.
+
+    """
+
     panel_num: int
     x0: int
     y0: int
@@ -21,6 +32,7 @@ class PanelBox:
     y1: int
     w: int
     h: int
+    outline: tuple[tuple[int, int], ...] | None = None
 
     @property
     def box(self) -> tuple[int, int, int, int]:
@@ -120,21 +132,27 @@ class TitlePanelBoxes:
         page_width = panel_segments["size"][0]
         page_height = panel_segments["size"][1]
         panel_boxes = [
-            self._get_panel_box(i + 1, panel) for i, panel in enumerate(panel_segments["panels"])
+            self._get_panel_box(i + 1, panel, outline)
+            for i, (panel, outline) in enumerate(
+                zip(panel_segments["panels"], get_panel_outlines(panel_segments), strict=True)
+            )
         ]
         overall_bounds = self._get_overall_bounds_box(0, panel_segments["overall_bounds"])
 
         return PagePanelBoxes(page_num, page_width, page_height, overall_bounds, panel_boxes)
 
     @staticmethod
-    def _get_panel_box(panel_num: int, ocr_box: list[int]) -> PanelBox:
+    def _get_panel_box(
+        panel_num: int, ocr_box: list[int], outline: RawOutline | None = None
+    ) -> PanelBox:
         x0 = ocr_box[0]
         y0 = ocr_box[1]
         w = ocr_box[2]
         h = ocr_box[3]
         x1 = x0 + w - 1
         y1 = y0 + h - 1
-        return PanelBox(panel_num, x0, y0, x1, y1, w, h)
+        points = None if outline is None else tuple((point[0], point[1]) for point in outline)
+        return PanelBox(panel_num, x0, y0, x1, y1, w, h, points)
 
     @staticmethod
     def _get_overall_bounds_box(panel_num: int, overall_bounds: list[int]) -> PanelBox:

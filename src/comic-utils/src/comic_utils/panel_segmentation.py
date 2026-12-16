@@ -282,6 +282,32 @@ def read_panel_outlines(outlines_file: Path) -> list[list[list[int]]]:
     return [[list(point) for point in outline] for outline in outlines]
 
 
+def get_panel_outlines(segment_info: Mapping[str, Any]) -> list[RawOutline | None]:
+    """Return each panel's outline from a panel segments file, None where there is none.
+
+    For whoever shows or uses a page's panels, not for whoever checks them. Outlines that
+    do not pair off with the panels, and an outline that is not one, are left out rather
+    than raised: ``validate_panel_segments`` is what reports them.
+
+    Args:
+        segment_info: The parsed segments JSON.
+
+    Returns:
+        One entry per panel, in the panels' order.
+
+    """
+    panels = segment_info["panels"]
+    outlines = segment_info.get("outlines")
+    if (
+        not isinstance(outlines, Sequence)
+        or isinstance(outlines, str)
+        or len(outlines) != len(panels)
+    ):
+        return [None] * len(panels)
+
+    return [outline if _is_outline(outline) else None for outline in outlines]
+
+
 def get_outline_box(outline: RawOutline) -> list[int]:
     """Return the rectangle around an outline, as a panel's ``[x, y, w, h]``.
 

@@ -3,7 +3,8 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+import dataclasses
+from typing import TYPE_CHECKING, ClassVar
 from unittest.mock import MagicMock, patch
 
 import barks_fantagraphics.comics_helpers as comics_helpers_module
@@ -371,6 +372,119 @@ class TestGetTitleFromVolumePage:
 # ---------------------------------------------------------------------------
 # draw_panel_bounds_on_image
 # ---------------------------------------------------------------------------
+
+
+def _outlined(panel_num: int, outline: list[tuple[int, int]]) -> PanelBox:
+    """Make a panel with an outline, its box the rectangle round it."""
+    xs, ys = [x for x, _ in outline], [y for _, y in outline]
+    box = make_panel_box(panel_num, min(xs), min(ys), max(xs), max(ys))
+    return dataclasses.replace(box, outline=tuple(outline))
+
+
+class TestDrawPanelBoundsOnImageWithOutlines:
+    """Pixel checks on a white page: an L-shaped panel with an ordinary one in its corner.
+
+    The L runs across the top of a 600x600 page and down its right side. Its box is the
+    whole page, so the box's bottom left corner is far from the L itself.
+    """
+
+    WHITE = (255, 255, 255)
+    GREEN = (0, 128, 0)  # the default bounds colour
+    BLUE = (0, 90, 255)  # the box round an outlined panel
+    RED = (255, 0, 0)  # the numbers
+
+    L_SHAPE: ClassVar = [(0, 0), (599, 0), (599, 599), (400, 599), (400, 200), (0, 200)]
+    ON_THE_LS_INNER_EDGE = (200, 197)  # its lower edge, far from either number
+    ON_THE_LS_BOX_ONLY = (1, 400)  # the box's left side, well below the L
+    IN_THE_CORNER = (20, 260, 360, 580)
+
+    def _page(self) -> PagePanelBoxes:
+        panels = [_outlined(1, self.L_SHAPE), make_panel_box(2, *self.IN_THE_CORNER)]
+        overall = make_panel_box(0, 0, 0, 599, 599)
+        return make_page_panel_boxes(panels, overall, page_width=600, page_height=600)
+
+    def _drawn(self, bounds_color: tuple[int, int, int, int] = (0, 128, 0, 255)) -> Image.Image:
+        image = Image.new("RGB", (600, 600), "white")
+        draw_panel_bounds_on_image(
+            image, self._page(), bounds_color=bounds_color, include_overall_bound=False
+        )
+        return image
+
+    @staticmethod
+    def _red_pixels(image: Image.Image, box: tuple[int, int, int, int]) -> int:
+        x0, y0, x1, y1 = box
+        return sum(
+            image.getpixel((x, y)) == (255, 0, 0) for x in range(x0, x1) for y in range(y0, y1)
+        )
+
+    def test_the_outline_is_drawn_heavily_in_the_bounds_colour(self) -> None:
+        assert self._drawn().getpixel(self.ON_THE_LS_INNER_EDGE) == self.GREEN
+
+    def test_its_box_is_drawn_thinly_in_another_colour(self) -> None:
+        image = self._drawn()
+
+        assert image.getpixel(self.ON_THE_LS_BOX_ONLY) == self.BLUE
+        # Thin: three pixels in from the page's edge there is paper again.
+        assert image.getpixel((self.ON_THE_LS_BOX_ONLY[0] + 3, 400)) == self.WHITE
+
+    def test_the_bounds_colour_is_for_the_outline_and_not_for_its_box(self) -> None:
+        image = self._drawn(bounds_color=(128, 0, 128, 255))
+
+        assert image.getpixel(self.ON_THE_LS_INNER_EDGE) == (128, 0, 128)
+        assert image.getpixel(self.ON_THE_LS_BOX_ONLY) == self.BLUE
+
+    def test_the_ordinary_panel_beside_it_is_drawn_as_its_box(self) -> None:
+        image = self._drawn()
+        x0, y0, x1, _y1 = self.IN_THE_CORNER
+
+        assert image.getpixel((x0 + 100, y0 + 5)) == self.GREEN
+        # And numbered where an ordinary panel always was: in its top right corner.
+        assert self._red_pixels(image, (x1 - 80, y0 + 20, x1, y0 + 120)) > 0
+
+    def test_an_outline_is_not_drawn_over_by_another_panels_thin_box(self) -> None:
+        """The L's box crosses the corner panel; the corner panel's own box wins there."""
+        x0, y0, _x1, _y1 = self.IN_THE_CORNER
+
+        assert self._drawn().getpixel((x0 + 2, y0 + 100)) == self.GREEN
+
+    def test_the_number_of_an_outlined_panel_is_inside_its_outline(self) -> None:
+        image = self._drawn()
+
+        # In the L's top right, and nowhere in the notch its box also covers.
+        assert self._red_pixels(image, (400, 10, 590, 190)) > 0
+        assert self._red_pixels(image, (10, 210, 390, 250)) == 0
+
+    def test_a_number_at_an_apex_is_moved_in_until_it_fits(self) -> None:
+        """Two slanted edges meeting top right: the box's corner there is on the gutter."""
+        triangle = [(20, 580), (580, 20), (580, 580)]
+        page = make_page_panel_boxes(
+            [_outlined(1, triangle)],
+            make_panel_box(0, 0, 0, 599, 599),
+            page_width=600,
+            page_height=600,
+        )
+        image = Image.new("RGB", (600, 600), "white")
+
+        draw_panel_bounds_on_image(image, page, include_overall_bound=False)
+
+        red = [(x, y) for x in range(600) for y in range(600) if image.getpixel((x, y)) == self.RED]
+        assert red
+        # Every pixel of the number is below the slanted edge, which is the line x + y = 600.
+        assert all(x + y > 600 for x, y in red)
+
+    def test_a_panel_too_thin_for_its_number_still_gets_one(self) -> None:
+        sliver = [(100, 100), (500, 100), (500, 110), (100, 110)]
+        page = make_page_panel_boxes(
+            [_outlined(7, sliver)],
+            make_panel_box(0, 0, 0, 599, 599),
+            page_width=600,
+            page_height=600,
+        )
+        image = Image.new("RGB", (600, 600), "white")
+
+        draw_panel_bounds_on_image(image, page, include_overall_bound=False)
+
+        assert self._red_pixels(image, (200, 50, 400, 160)) > 0
 
 
 class TestDrawPanelBoundsOnImage:
