@@ -5,13 +5,7 @@ from typing import Any
 from loguru import logger
 from PIL.Image import Image
 
-from .comic_consts import (
-    JPG_FILE_EXT,
-    JSON_FILE_EXT,
-    OVERALL_BOUNDS_ONLY_SUFFIX,
-    PANEL_ORDER_SUFFIX,
-    PNG_FILE_EXT,
-)
+from .panel_override_files import PanelOverrideFiles
 from .panel_segmentation import (
     KumikoPanelSegmentation,
     apply_panel_order_override,
@@ -31,13 +25,28 @@ class BoundingBoxProcessor:
     def get_panels_segment_info_from_kumiko(
         self,
         srce_file: Path,
-        srce_bounded_override_dir: Path,
+        override_files: PanelOverrideFiles,
     ) -> dict[str, Any]:
+        """Find a page's panels, going by its hand-made overrides where it has them.
+
+        Args:
+            srce_file: The page to find the panels of.
+            override_files: Where the page's overrides are, if it has any.
+
+        Returns:
+            Kumiko's segment info, with the panels in reading order and overall bounds added.
+
+        Raises:
+            RuntimeError: If there is a bounds override but it is a png, or there is an
+                overall bounds override without a bounds override.
+            ValueError: If the panel order override does not fit the panels found.
+
+        """
         logger.debug("Getting panels segment info from kumiko.")
 
-        bounds_override_file, overall_bounds_override_file = self._get_bounds_override_files(
-            srce_bounded_override_dir, srce_file
-        )
+        self._check_override_files(override_files)
+        bounds_override_file = override_files.bounds_file
+        overall_bounds_override_file = override_files.overall_bounds_file
 
         if not bounds_override_file.is_file():
             srce_bounded_image = load_pil_image_for_reading(srce_file)
@@ -53,7 +62,7 @@ class BoundingBoxProcessor:
             )
             srce_overall_bounded_image = load_pil_image_for_reading(overall_bounds_override_file)
 
-        panel_order = self.get_panel_order_override(srce_bounded_override_dir, srce_file)
+        panel_order = self.get_panel_order_override(override_files)
 
         bounds_segment_info = self._get_segment_info(srce_bounded_image, srce_file, panel_order)
 
@@ -85,45 +94,36 @@ class BoundingBoxProcessor:
         return segment_info
 
     @staticmethod
-    def _get_bounds_override_files(
-        srce_bounded_override_dir: Path, srce_file: Path
-    ) -> tuple[Path, Path]:
-        bad_override_file = srce_bounded_override_dir / (srce_file.stem + PNG_FILE_EXT)
-        if bad_override_file.is_file():
-            msg = f'Override panels bounds files should not be .png: "{bad_override_file}".'
-            raise RuntimeError(msg)
-
-        bounds_override_file = srce_bounded_override_dir / (Path(srce_file).stem + JPG_FILE_EXT)
-        overall_bounds_override_file = srce_bounded_override_dir / (
-            Path(srce_file).stem + OVERALL_BOUNDS_ONLY_SUFFIX + JPG_FILE_EXT
-        )
-
-        if overall_bounds_override_file.is_file() and not bounds_override_file.is_file():
+    def _check_override_files(override_files: PanelOverrideFiles) -> None:
+        if override_files.wrong_bounds_file.is_file():
             msg = (
-                f'Cannot have an overall bounds file "{overall_bounds_override_file}"'
-                f' AND NOT a bounds file "{bounds_override_file}".'
+                "Override panels bounds files should not be .png:"
+                f' "{override_files.wrong_bounds_file}".'
             )
             raise RuntimeError(msg)
 
-        return bounds_override_file, overall_bounds_override_file
+        if (
+            override_files.overall_bounds_file.is_file()
+            and not override_files.bounds_file.is_file()
+        ):
+            msg = (
+                f'Cannot have an overall bounds file "{override_files.overall_bounds_file}"'
+                f' AND NOT a bounds file "{override_files.bounds_file}".'
+            )
+            raise RuntimeError(msg)
 
     @staticmethod
-    def get_panel_order_override(
-        srce_bounded_override_dir: Path, srce_file: Path
-    ) -> list[int] | None:
+    def get_panel_order_override(override_files: PanelOverrideFiles) -> list[int] | None:
         """Return the page's hand-chosen panel order, or None when there is no override file.
 
         Args:
-            srce_bounded_override_dir: The "bounded" fixes dir.
-            srce_file: The page whose stem names the override.
+            override_files: Where the page's overrides are, if it has any.
 
         Returns:
             The 1-based panel numbers in the wanted order, or None.
 
         """
-        order_file = srce_bounded_override_dir / (
-            srce_file.stem + PANEL_ORDER_SUFFIX + JSON_FILE_EXT
-        )
+        order_file = override_files.panel_order_file
         if not order_file.is_file():
             return None
         return read_panel_order_override(order_file)

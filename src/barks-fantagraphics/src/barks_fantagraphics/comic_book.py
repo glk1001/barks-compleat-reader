@@ -9,16 +9,16 @@ from comic_utils.comic_consts import (
     CBZ_FILE_EXT,
     JPG_FILE_EXT,
     JSON_FILE_EXT,
-    OVERALL_BOUNDS_ONLY_SUFFIX,
-    PANEL_ORDER_SUFFIX,
     PNG_FILE_EXT,
     SVG_FILE_EXT,
 )
+from comic_utils.panel_override_files import PanelOverrideFiles
 from loguru import logger
 
 from .barks_titles import ENUM_TO_STR_TITLE, STR_TITLE_TO_ENUM, Titles
 from .comic_book_info import (
     FILENAME_TO_TITLE_SPECIAL_CASE_MAP,
+    get_panel_override_home,
     is_covers_collection,
     is_one_pager_collection,
 )
@@ -46,10 +46,12 @@ from .comics_utils import (
 )
 from .fanta_comics_info import (
     CENSORED_TITLES,
+    FANTA_SOURCE_COMICS,
     HAND_RESTORED_PAGES,
     HAND_RESTORED_TITLES,
     FantaBook,
     FantaComicBookInfo,
+    get_fanta_volume_str,
 )
 from .ocr_file_paths import (
     get_ocr_boxes_annotated_filename,
@@ -271,9 +273,23 @@ class ComicBook:
         """Return the directory of the volume's fixes to its upscayled pages."""
         return self._get_image_subdir(self.dirs.srce_upscayled_fixes_dir)
 
-    def get_srce_original_fixes_bounded_dir(self) -> Path:
-        """Return the directory of fixes pages with their panel bounds drawn on."""
-        return self.get_srce_original_fixes_image_dir() / BOUNDED_SUBDIR
+    def get_panel_override_files(self, page_num: int) -> PanelOverrideFiles:
+        """Return where a page's hand-made panel overrides go, whether or not it has any.
+
+        In this volume, unless this is the "All One-Pagers" collection: a one-pager's are in
+        its own volume, under its own page number.
+        """
+        volume = self.get_fanta_volume()
+        home_volume, home_page = get_panel_override_home(volume, page_num)
+        fixes_dir = self.dirs.srce_fixes_dir
+        if home_volume != volume:
+            fixes_dir = fixes_dir.with_name(
+                FANTA_SOURCE_COMICS[get_fanta_volume_str(home_volume)].title
+            )
+
+        return PanelOverrideFiles(
+            self._get_image_subdir(fixes_dir) / BOUNDED_SUBDIR, get_page_str(home_page)
+        )
 
     def get_srce_original_story_files(self, page_types: list[PageType]) -> list[Path]:
         """Return the original scan of each of the story's pages of the given types."""
@@ -739,27 +755,17 @@ class ComicBook:
 
     def get_final_fixes_panel_bounds_file(self, page_num: int) -> Path | None:
         """Return a fixes page's image with its panel bounds drawn on, or None if there is none."""
-        panels_bounds_file = self.get_srce_original_fixes_bounded_dir() / (
-            get_page_str(page_num) + JPG_FILE_EXT
-        )
-
-        if panels_bounds_file.is_file():
-            return panels_bounds_file
-
-        return None
+        panels_bounds_file = self.get_panel_override_files(page_num).bounds_file
+        return panels_bounds_file if panels_bounds_file.is_file() else None
 
     def get_final_fixes_overall_panel_bounds_file(self, page_num: int) -> Path | None:
         """Return the page's "NNN-overall-bounds-only.jpg" fix, or None when there is none."""
-        overall_bounds_file = self.get_srce_original_fixes_bounded_dir() / (
-            get_page_str(page_num) + OVERALL_BOUNDS_ONLY_SUFFIX + JPG_FILE_EXT
-        )
+        overall_bounds_file = self.get_panel_override_files(page_num).overall_bounds_file
         return overall_bounds_file if overall_bounds_file.is_file() else None
 
     def get_final_fixes_panel_order_file(self, page_num: int) -> Path | None:
         """Return the page's "NNN-panel-order.json" fix, or None when there is none."""
-        panel_order_file = self.get_srce_original_fixes_bounded_dir() / (
-            get_page_str(page_num) + PANEL_ORDER_SUFFIX + JSON_FILE_EXT
-        )
+        panel_order_file = self.get_panel_override_files(page_num).panel_order_file
         return panel_order_file if panel_order_file.is_file() else None
 
     # TODO: Should dest stuff be elsewhere??

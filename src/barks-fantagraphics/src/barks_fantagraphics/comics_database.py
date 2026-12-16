@@ -7,6 +7,7 @@ from configparser import ConfigParser, ExtendedInterpolation
 from pathlib import Path
 
 from comic_utils.comic_consts import JPG_FILE_EXT, PNG_FILE_EXT, PanelPath
+from comic_utils.panel_override_files import PanelOverrideFiles
 from loguru import logger
 
 from .barks_covers import get_cover_collection_pages
@@ -22,17 +23,20 @@ from .comic_book import (
     ComicBookDirs,
     _get_pages_in_order,
     get_main_publication_info,
+    get_page_str,
 )
 from .comic_book_info import (
     NON_COMIC_TITLES,
     get_filename_from_title_str,
     get_one_pager_collection_pages,
+    get_panel_override_home,
     get_title_str_from_filename,
     is_covers_collection,
     is_one_pager_collection,
 )
 from .comics_consts import (
     BARKS_ROOT_DIR,
+    BOUNDED_SUBDIR,
     FANTA_VOLUME_OVERRIDES_ROOT,
     IMAGES_SUBDIR,
     INTERNAL_DATA_DIR,
@@ -490,6 +494,26 @@ class ComicsDatabase:
     def get_fantagraphics_fixes_volume_image_dir(self, volume_num: int) -> Path:
         """Return the images directory of a volume's fixes to its original scans."""
         return self.get_fantagraphics_fixes_volume_dir(volume_num) / IMAGES_SUBDIR
+
+    def get_panel_override_files(self, volume_num: int, page_num: int) -> PanelOverrideFiles:
+        """Return where a page's hand-made panel overrides go, whether or not it has any.
+
+        Args:
+            volume_num: The Fantagraphics volume.
+            page_num: The page in that volume. One of the "All One-Pagers" collection's
+                pages gives the one-pager's own volume and page - see
+                `get_panel_override_home`.
+
+        Returns:
+            The page's override files.
+
+        """
+        home_volume, home_page = get_panel_override_home(volume_num, page_num)
+
+        return PanelOverrideFiles(
+            self.get_fantagraphics_fixes_volume_image_dir(home_volume) / BOUNDED_SUBDIR,
+            get_page_str(home_page),
+        )
 
     def get_fantagraphics_upscayled_fixes_root_dir(self) -> Path:
         """Return the directory holding every volume's fixes to its upscayled pages."""

@@ -9,6 +9,7 @@ from unittest.mock import patch
 import comic_utils.panel_bounding_box_processor as processor_module
 import pytest
 from comic_utils.panel_bounding_box_processor import BoundingBoxProcessor
+from comic_utils.panel_override_files import PanelOverrideFiles
 from PIL import Image
 
 if TYPE_CHECKING:
@@ -89,7 +90,9 @@ class TestGetPanelsSegmentInfoFromKumiko:
     ) -> None:
         srce, override_dir = _page(tmp_path)
 
-        info = processor.get_panels_segment_info_from_kumiko(srce, override_dir)
+        info = processor.get_panels_segment_info_from_kumiko(
+            srce, PanelOverrideFiles(override_dir, srce.stem)
+        )
 
         assert len(fake_kumiko.images) == 1
         assert fake_kumiko.filenames == [srce]
@@ -101,7 +104,9 @@ class TestGetPanelsSegmentInfoFromKumiko:
     ) -> None:
         srce, override_dir = _page(tmp_path, size=(8, 8), mode="RGBA")
 
-        processor.get_panels_segment_info_from_kumiko(srce, override_dir)
+        processor.get_panels_segment_info_from_kumiko(
+            srce, PanelOverrideFiles(override_dir, srce.stem)
+        )
 
         assert fake_kumiko.images[0].mode == "RGB"
 
@@ -111,7 +116,9 @@ class TestGetPanelsSegmentInfoFromKumiko:
         srce, override_dir = _page(tmp_path)
         _write_image(override_dir / "010.jpg", (50, 60))
 
-        info = processor.get_panels_segment_info_from_kumiko(srce, override_dir)
+        info = processor.get_panels_segment_info_from_kumiko(
+            srce, PanelOverrideFiles(override_dir, srce.stem)
+        )
 
         assert len(fake_kumiko.images) == 1
         # Kumiko is given the override's image under the page's own name, which names
@@ -120,6 +127,21 @@ class TestGetPanelsSegmentInfoFromKumiko:
         assert info["panels"] == [[0, 0, 50, 60]]
         assert info["overall_bounds"] == (0, 0, 49, 59)
 
+    def test_the_overrides_page_number_need_not_be_the_images(
+        self, tmp_path: Path, processor: BoundingBoxProcessor, fake_kumiko: FakeKumiko
+    ) -> None:
+        """A one-pager in the collection is image 624, with its override under page 036."""
+        srce, override_dir = _page(tmp_path, "624")
+        _write_image(override_dir / "036.jpg", (50, 60))
+        _write_image(override_dir / "624.jpg", (70, 80))
+
+        info = processor.get_panels_segment_info_from_kumiko(
+            srce, PanelOverrideFiles(override_dir, "036")
+        )
+
+        assert fake_kumiko.filenames == [srce]
+        assert info["panels"] == [[0, 0, 50, 60]]
+
     def test_overall_bounds_override_replaces_only_overall_bounds(
         self, tmp_path: Path, processor: BoundingBoxProcessor, fake_kumiko: FakeKumiko
     ) -> None:
@@ -127,7 +149,9 @@ class TestGetPanelsSegmentInfoFromKumiko:
         _write_image(override_dir / "010.jpg", (50, 60))
         _write_image(override_dir / "010-overall-bounds-only.jpg", (70, 80))
 
-        info = processor.get_panels_segment_info_from_kumiko(srce, override_dir)
+        info = processor.get_panels_segment_info_from_kumiko(
+            srce, PanelOverrideFiles(override_dir, srce.stem)
+        )
 
         assert len(fake_kumiko.images) == 2
         assert fake_kumiko.filenames == [srce, srce]
@@ -142,7 +166,9 @@ class TestGetPanelsSegmentInfoFromKumiko:
         _write_image(override_dir / "010.png", (50, 60))
 
         with pytest.raises(RuntimeError, match=r"should not be \.png"):
-            processor.get_panels_segment_info_from_kumiko(srce, override_dir)
+            processor.get_panels_segment_info_from_kumiko(
+                srce, PanelOverrideFiles(override_dir, srce.stem)
+            )
 
     def test_overall_override_without_bounds_override_is_rejected(
         self, tmp_path: Path, processor: BoundingBoxProcessor
@@ -151,7 +177,9 @@ class TestGetPanelsSegmentInfoFromKumiko:
         _write_image(override_dir / "010-overall-bounds-only.jpg", (70, 80))
 
         with pytest.raises(RuntimeError, match="AND NOT a bounds file"):
-            processor.get_panels_segment_info_from_kumiko(srce, override_dir)
+            processor.get_panels_segment_info_from_kumiko(
+                srce, PanelOverrideFiles(override_dir, srce.stem)
+            )
 
 
 class TestSavePanelsSegmentInfo:
@@ -183,7 +211,9 @@ class TestPanelOrdering:
     ) -> None:
         srce, override_dir = _page(tmp_path, "020", (8, 8))
 
-        info = processor.get_panels_segment_info_from_kumiko(srce, override_dir)
+        info = processor.get_panels_segment_info_from_kumiko(
+            srce, PanelOverrideFiles(override_dir, srce.stem)
+        )
 
         j = JOGGED_PANELS
         assert info["panels"] == [j[0], j[2], j[1], j[3]]
@@ -195,7 +225,9 @@ class TestPanelOrdering:
         srce, override_dir = _page(tmp_path, "020", (8, 8))
         (override_dir / "020-panel-order.json").write_text("[4, 3, 2, 1]", encoding="utf-8")
 
-        info = processor.get_panels_segment_info_from_kumiko(srce, override_dir)
+        info = processor.get_panels_segment_info_from_kumiko(
+            srce, PanelOverrideFiles(override_dir, srce.stem)
+        )
 
         j = JOGGED_PANELS
         assert info["panels"] == [j[3], j[1], j[2], j[0]]
@@ -207,7 +239,11 @@ class TestPanelOrdering:
         (override_dir / "020-panel-order.json").write_text("[1, 2]", encoding="utf-8")
 
         with pytest.raises(ValueError, match="not a permutation"):
-            processor.get_panels_segment_info_from_kumiko(srce, override_dir)
+            processor.get_panels_segment_info_from_kumiko(
+                srce, PanelOverrideFiles(override_dir, srce.stem)
+            )
 
     def test_get_panel_order_override_without_file(self, tmp_path: Path) -> None:
-        assert BoundingBoxProcessor.get_panel_order_override(tmp_path, tmp_path / "020.png") is None
+        override_files = PanelOverrideFiles(tmp_path, "020")
+
+        assert BoundingBoxProcessor.get_panel_order_override(override_files) is None

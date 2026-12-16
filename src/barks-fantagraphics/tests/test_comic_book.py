@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from barks_fantagraphics import comic_book as comic_book_module
+from barks_fantagraphics import comic_book_info as cbi
 from barks_fantagraphics.barks_titles import Titles
 from barks_fantagraphics.comic_book import (
     ComicBook,
@@ -39,8 +40,13 @@ from barks_fantagraphics.comics_consts import (
     THE_YEARS_COMICS_DIR,
     PageType,
 )
-from barks_fantagraphics.fanta_comics_info import FantaBook, FantaComicBookInfo
+from barks_fantagraphics.fanta_comics_info import (
+    FANTA_SOURCE_COMICS,
+    FantaBook,
+    FantaComicBookInfo,
+)
 from barks_fantagraphics.page_classes import OriginalPage
+from comic_utils.panel_override_files import PanelOverrideFiles
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -261,10 +267,24 @@ class TestImageDirMethods:
         expected = Path("/root/upscayled-fixes") / IMAGES_SUBDIR
         assert comic.get_srce_upscayled_fixes_image_dir() == expected
 
-    def test_get_srce_original_fixes_bounded_dir(self) -> None:
+    def test_get_panel_override_files(self) -> None:
         comic = _make_comic(base_dir=Path("/root"))
-        expected = Path("/root/fixes") / IMAGES_SUBDIR / BOUNDED_SUBDIR
-        assert comic.get_srce_original_fixes_bounded_dir() == expected
+        bounded_dir = Path("/root/fixes") / IMAGES_SUBDIR / BOUNDED_SUBDIR
+        assert comic.get_panel_override_files(42) == PanelOverrideFiles(bounded_dir, "042")
+
+    def test_a_staged_one_pagers_overrides_are_in_its_own_volume(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Collection page 500 is the first located one-pager, here volume 27 page 36."""
+        monkeypatch.setattr(cbi, "ONE_PAGER_LOCATIONS", {Titles.SMALL_FRYERS: (27, 36, 0)})
+        comic = _make_comic(volume=1, base_dir=Path("/root"))
+
+        override_files = comic.get_panel_override_files(500)
+
+        volume_dir = Path("/root") / FANTA_SOURCE_COMICS["FANTA_27"].title
+        assert override_files == PanelOverrideFiles(
+            volume_dir / IMAGES_SUBDIR / BOUNDED_SUBDIR, "036"
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -949,7 +969,7 @@ class TestGetFinalFixesPanelBoundsFile:
 
     def test_returns_path_when_exists(self, tmp_path: Path) -> None:
         comic = _make_comic(base_dir=tmp_path)
-        bounds_dir = comic.get_srce_original_fixes_bounded_dir()
+        bounds_dir = comic.get_panel_override_files(42).bounded_dir
         bounds_dir.mkdir(parents=True, exist_ok=True)
         bounds_file = bounds_dir / "042.jpg"
         bounds_file.touch()
@@ -1135,7 +1155,7 @@ class TestPanelFixes:
     ) -> None:
         comic = _make_comic(base_dir=tmp_path)
         assert getattr(comic, lookup)(7) is None
-        fix = _touch(comic.get_srce_original_fixes_bounded_dir() / f"007{suffix}")
+        fix = _touch(comic.get_panel_override_files(7).bounded_dir / f"007{suffix}")
         assert getattr(comic, lookup)(7) == fix
 
 

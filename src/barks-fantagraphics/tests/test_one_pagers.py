@@ -13,9 +13,11 @@ from barks_fantagraphics.comic_book_info import (
     get_located_one_pagers,
     get_one_pager_collection_page_num,
     get_one_pager_collection_pages,
+    get_one_pager_collection_slot,
     get_one_pager_display_title,
     get_one_pager_file,
     get_one_pager_issue_page,
+    get_panel_override_home,
     is_one_pager_collection,
     is_one_pager_located,
 )
@@ -275,3 +277,42 @@ class TestOnePagerCollectionBuild:
     def test_regular_comic_disallows_added_body_pages(self, db: ComicsDatabase) -> None:
         comic = db.get_comic_book("Sheriff of Bullet Valley")
         assert comic._is_added_fixes_special_case("999", PageType.BODY) is False  # noqa: SLF001
+
+
+class TestPanelOverrideHome:
+    """A one-pager's panel overrides are filed under its own volume and page, always.
+
+    The collection's page numbers shift as one-pagers are located, so an override filed
+    under one would end up being used for another one-pager.
+    """
+
+    @pytest.fixture(autouse=True)
+    def _locations(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        fake = {Titles.IF_THE_HAT_FITS: (10, 123, 0), Titles.FASHION_IN_FLIGHT: (20, 36, 0)}
+        monkeypatch.setattr(cbi, "ONE_PAGER_LOCATIONS", fake)
+
+    def test_a_collection_page_leads_to_its_one_pagers_own_page(self) -> None:
+        assert get_panel_override_home(1, 500) == (10, 123)
+        assert get_panel_override_home(1, 501) == (20, 36)
+
+    def test_the_slot_is_the_page_the_home_is_found_from(self) -> None:
+        slot = get_one_pager_collection_slot(Titles.FASHION_IN_FLIGHT)
+
+        assert slot is not None
+        assert get_panel_override_home(cbi.ONE_PAGER_COLLECTION_VOLUME, slot) == (20, 36)
+
+    @pytest.mark.parametrize(
+        ("volume", "page_num"),
+        [
+            pytest.param(20, 36, id="a one-pager in its own volume"),
+            pytest.param(1, 42, id="an ordinary page of the collection's volume"),
+            pytest.param(1, 499, id="just below the collection"),
+            pytest.param(1, 502, id="just past the last one-pager"),
+            pytest.param(2, 500, id="a cover in the other collection"),
+        ],
+    )
+    def test_any_other_page_is_its_own_home(self, volume: int, page_num: int) -> None:
+        assert get_panel_override_home(volume, page_num) == (volume, page_num)
+
+    def test_an_unlocated_one_pager_has_no_slot(self) -> None:
+        assert get_one_pager_collection_slot(Titles.TOASTY_TOYS) is None

@@ -1619,6 +1619,56 @@ ONE_PAGER_COLLECTION_VOLUME = 1
 COVER_COLLECTION_VOLUME = 2
 
 
+def get_one_pager_collection_slot(title: Titles) -> int | None:
+    """Return the page number a one-pager is staged under in the collection's volume.
+
+    This is the number its collection files are named by - 624, where
+    `get_one_pager_collection_page_num` gives 125.
+
+    Args:
+        title: The one-pager title.
+
+    Returns:
+        The page number in `ONE_PAGER_COLLECTION_VOLUME`, or None if the one-pager has no
+        authored location.
+
+    """
+    page_num = get_one_pager_collection_page_num(title)
+
+    # Numbered as `get_one_pager_collection_pages` numbers the collection's pages.
+    return None if page_num is None else ONE_PAGER_COLLECTION_PAGE_BASE + page_num - 1
+
+
+def get_panel_override_home(volume: int, page_num: int) -> tuple[int, int]:
+    """Return the volume and page that a page's hand-made panel overrides are kept under.
+
+    That is the page itself, except for a one-pager staged in the collection: its
+    overrides go in its own volume under its own page number, whichever of the two holds
+    its restored page. The collection's page numbers shift whenever a one-pager is
+    located or inserted, and an override filed under one would stay behind and be used for
+    another one-pager.
+
+    Args:
+        volume: The Fantagraphics volume.
+        page_num: The page in that volume.
+
+    Returns:
+        The volume and the page number to look for the overrides under.
+
+    """
+    if volume != ONE_PAGER_COLLECTION_VOLUME:
+        return volume, page_num
+
+    index = page_num - ONE_PAGER_COLLECTION_PAGE_BASE
+    located = get_located_one_pagers()
+    if not 0 <= index < len(located):
+        return volume, page_num
+
+    home_volume, home_page, _issue_page = ONE_PAGER_LOCATIONS[located[index]]
+
+    return home_volume, home_page
+
+
 def get_one_pager_file(title: Titles, get_volume_dir: Callable[[int], Path], suffix: str) -> Path:
     """Return a located one-pager's file in one of the per-volume trees, wherever it lives.
 
@@ -1644,8 +1694,8 @@ def get_one_pager_file(title: Titles, get_volume_dir: Callable[[int], Path], suf
 
     """
     volume, page = get_one_pager_fanta_vol_and_page(title)
-    collection_page_num = get_one_pager_collection_page_num(title)
-    if volume is None or page is None or collection_page_num is None:
+    collection_page = get_one_pager_collection_slot(title)
+    if volume is None or page is None or collection_page is None:
         msg = f'One-pager "{title.name}" has no location in ONE_PAGER_LOCATIONS.'
         raise ValueError(msg)
 
@@ -1653,8 +1703,6 @@ def get_one_pager_file(title: Titles, get_volume_dir: Callable[[int], Path], suf
     if home_file.exists():
         return home_file
 
-    # Numbered as `get_one_pager_collection_pages` numbers the collection's pages.
-    collection_page = ONE_PAGER_COLLECTION_PAGE_BASE + collection_page_num - 1
     collection_file = (
         Path(get_volume_dir(ONE_PAGER_COLLECTION_VOLUME)) / f"{collection_page:03d}{suffix}"
     )

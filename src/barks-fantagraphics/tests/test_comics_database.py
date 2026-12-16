@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock, patch
 
 import pytest
+from barks_fantagraphics import comic_book_info as cbi
 from barks_fantagraphics import comics_database as comics_database_module
 from barks_fantagraphics.barks_titles import STR_TITLE_TO_ENUM, Titles
 from barks_fantagraphics.comic_book import BYLINES, TITLE_COLORS
@@ -681,3 +682,21 @@ class TestCheckComicOkForBuilding:
         with patch.object(comics_database_module, "check_comic_ok_for_building") as checked:
             ComicsDatabase.check_comic_ok_for_building(comic)
         checked.assert_called_once_with(comic)
+
+
+class TestPanelOverrideFiles:
+    def test_a_pages_overrides_are_in_its_volumes_bounded_dir(self) -> None:
+        db = ComicsDatabase()
+
+        override_files = db.get_panel_override_files(20, 7)
+
+        bounded_dir = db.get_fantagraphics_fixes_volume_image_dir(20) / "bounded"
+        assert override_files.bounds_file == bounded_dir / "007.jpg"
+
+    def test_a_collection_page_gives_the_one_pagers_own(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(cbi, "ONE_PAGER_LOCATIONS", {Titles.SMALL_FRYERS: (27, 36, 0)})
+        db = ComicsDatabase()
+
+        assert db.get_panel_override_files(1, 500) == db.get_panel_override_files(27, 36)
