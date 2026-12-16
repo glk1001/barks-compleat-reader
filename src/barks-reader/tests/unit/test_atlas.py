@@ -29,7 +29,7 @@ from barks_reader.core.atlas import (
     pins_in_no_region,
 )
 from barks_reader.core.atlas_outlines import UNITS_PER_DEGREE, load_outlines
-from barks_reader.core.atlas_projection import region_view, world_view
+from barks_reader.core.atlas_projection import MapBox, region_view, world_view
 from barks_reader.core.keys import KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_UP
 from hypothesis import given
 from hypothesis import strategies as st
@@ -151,6 +151,13 @@ class TestPinsFromASmallTable:
     def test_a_place_with_no_story_of_its_own_has_no_pin(self) -> None:
         assert _pins_of({WIDE: [], FINE: [FIRST]}) == _pins_of({FINE: [FIRST]})
 
+    def test_a_place_no_story_is_tagged_with_has_no_pin(self) -> None:
+        with (
+            patch.object(atlas, "BARKS_PLACE_PARENTS", {WIDE: None}),
+            patch.object(atlas, "BARKS_TAGGED_TITLES", {}),
+        ):
+            assert build_pins() == ()
+
     def test_the_pins_come_in_the_order_of_the_table_of_places(self) -> None:
         found = _pins_of({FINE: [FIRST], WIDE: [SECOND]})
 
@@ -243,6 +250,14 @@ class TestTheRegions:
         for region in REGIONS:
             box = region.box
             assert (box.west, box.south, box.east, box.north) == _expected_box(region.name)
+
+    def test_one_is_marked_at_the_middle_of_its_box_unless_told_where(self) -> None:
+        # Made here: the app's own are made as the module loads, before a test can look.
+        box = MapBox(10, -40, 30, 60)
+
+        assert atlas._region("Here", box) == Region("Here", box, 10.0, 20.0)  # noqa: SLF001
+        told = atlas._region("There", box, marked_at=(-25.0, 12.0))  # noqa: SLF001
+        assert told == Region("There", box, -25.0, 12.0)
 
     def test_only_the_south_seas_run_across_the_antimeridian(self) -> None:
         assert [region.name for region in REGIONS if region.box.seam is not None] == [
@@ -450,6 +465,11 @@ class TestALevelThingFirst:
     def test_with_no_row_asked_for_the_nearer_thing_wins(self) -> None:
         assert arrow_moves(ROW)["here"][KEY_RIGHT] == "near"
 
+    def test_with_no_row_asked_for_not_even_a_thing_exactly_level_is_in_one(self) -> None:
+        moves = arrow_moves({"here": (0, 0), "far": (40, 0), "near": (5, 3)})
+
+        assert moves["here"][KEY_RIGHT] == "near"
+
     def test_of_two_in_the_row_the_nearer_wins_whichever_is_the_more_level(self) -> None:
         moves = arrow_moves({"here": (0, 0), "first": (10, 2), "second": (20, 0)}, 3)
 
@@ -474,6 +494,13 @@ class TestALevelThingFirst:
         assert KEY_RIGHT not in moves["here"]
         # Level across is not above or below, however wide the row.
         assert moves["here"] == {KEY_LEFT: "behind"}
+
+
+class TestOfTwoAsNear:
+    def test_the_one_given_first_wins(self) -> None:
+        moves = arrow_moves({"here": (0, 0), "upper": (5, 1), "lower": (5, -1)})
+
+        assert moves["here"][KEY_RIGHT] == "upper"
 
 
 class TestWhenSightWouldStrandSomething:
@@ -516,6 +543,17 @@ class TestWhenSightWouldStrandSomething:
 
         assert not atlas._all_reach_all(round_trip)  # noqa: SLF001
         assert atlas._all_reach_all(onward)  # noqa: SLF001
+
+    def test_plain_order_goes_by_where_things_are_and_not_by_what_they_are_or_the_order_given(
+        self,
+    ) -> None:
+        moves = atlas._moves_in_order({"a": (5, 0), "b": (0, 0)})  # noqa: SLF001
+
+        # Side by side: the one to the left comes first up as well as across.
+        assert moves == {
+            "b": {KEY_RIGHT: "a", KEY_UP: "a"},
+            "a": {KEY_LEFT: "b", KEY_DOWN: "b"},
+        }
 
     def test_two_things_at_one_spot_are_stepped_through_in_the_order_given(self) -> None:
         moves = arrow_moves({"first": (5, 5), "second": (5, 5), "third": (9, 5)})

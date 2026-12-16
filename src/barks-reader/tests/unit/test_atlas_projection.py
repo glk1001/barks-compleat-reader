@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 
 import pytest
+from barks_reader.core import atlas_projection
 from barks_reader.core.atlas_outlines import UNITS_PER_DEGREE
 from barks_reader.core.atlas_projection import (
     MOST_STRETCH,
@@ -119,6 +120,8 @@ class TestTheWorld:
         assert max(across) == pytest.approx(view.width)
         assert min(up) == pytest.approx(0)
         assert max(up) == pytest.approx(view.height)
+        # A point every five degrees from pole to pole, up one side and down the other.
+        assert len(edge) == 2 * 2 * (180 // 5 + 1)
         # Curved: at the poles the sides are well in from the corners.
         assert across[up.index(max(up))] < 0.85 * view.width
         # And the same on both sides of the middle.
@@ -218,6 +221,14 @@ class TestARegion:
         assert view.spot(-29.99, 0)[0] < 0
         assert view.spot(-30.01, 0)[0] - view.spot(-29.99, 0)[0] == pytest.approx(359.98 * degree)
 
+    def test_what_is_on_the_seam_itself_is_not_moved(self) -> None:
+        view = region_view(SOUTH_SEAS, 1000, 1000)
+        assert SOUTH_SEAS.seam is not None
+        here = view.spot(SOUTH_SEAS.seam, 0)
+
+        assert here[0] < 0
+        assert view.spots(_hundredths([(SOUTH_SEAS.seam, 0)])) == pytest.approx(here)
+
 
 class TestTheWayBackFromASpot:
     """A tap is at a spot: `position` says what on the globe falls there."""
@@ -250,6 +261,11 @@ class TestTheWayBackFromASpot:
         assert found == pytest.approx(place)
         assert found is not None
         assert abs(found[0]) <= HALF_TURN
+
+    def test_the_antimeridian_itself_comes_back_as_180_east(self) -> None:
+        # A degree to a pixel, so that the spot is exactly on it.
+        view = atlas_projection._RegionView(SOUTH_SEAS, 1.0, 1.0)  # noqa: SLF001
+        assert view.position(HALF_TURN - SOUTH_SEAS.west, 50) == (HALF_TURN, 0)
 
     def test_the_poles_and_the_sides_of_the_world_are_still_on_it(self) -> None:
         view = self.VIEWS[0]

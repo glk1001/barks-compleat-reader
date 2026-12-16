@@ -138,6 +138,12 @@ class TestTheSea:
         sea = sea_mesh(view, 9, 18)
         assert len(sea.vertices) == 4 * (len(view.edge()) // 2 + 2)
 
+    def test_the_worlds_sea_closes_on_the_first_point_of_its_edge(self) -> None:
+        view = map_view(WORLD, 800, 800)
+        sea = sea_mesh(view, 9, 18)
+        assert sea.vertices[-4:] == sea.vertices[4:8]
+        assert tuple(sea.vertices[4:6]) == tuple(view.edge()[:2])
+
 
 class TestTheLand:
     def test_a_triangle_on_the_map_is_drawn_from_its_own_points(self) -> None:
@@ -162,6 +168,26 @@ class TestTheLand:
         land = [_run([-5, 5, 5, 5, -5, 15], [0, 1, 2])]
         (mesh,) = land_meshes(land, _FlatView(10, 10))
         assert mesh.indices == [0, 1, 2]
+
+    @pytest.mark.parametrize("triangle", [[0, 1, 2], [1, 0, 2], [1, 2, 0]])
+    def test_one_point_on_the_map_keeps_a_triangle_whichever_point_it_is(
+        self, triangle: list[int]
+    ) -> None:
+        # The first point is on the map, the others south of it.
+        land = [_run([5, 5, 4, -5, 6, -5], triangle)]
+        assert len(land_meshes(land, _FlatView(10, 10))) == 1
+
+    @pytest.mark.parametrize(
+        "points",
+        [
+            [-5, 1, 0, 3, -5, 5],  # the western edge
+            [15, 1, 10, 3, 15, 5],  # the eastern
+            [1, -5, 3, 0, 5, -5],  # the southern
+            [1, 15, 3, 10, 5, 15],  # the northern
+        ],
+    )
+    def test_a_triangle_that_only_touches_the_maps_edge_is_kept(self, points: list[float]) -> None:
+        assert len(land_meshes([_run(points, [0, 1, 2])], _FlatView(10, 10))) == 1
 
     def test_a_mesh_holds_only_the_points_its_triangles_use(self) -> None:
         # Four points; the first triangle, which alone uses the first point, is off the map.
@@ -233,6 +259,10 @@ class TestInkLines:
 
     def test_a_step_right_across_the_map_is_kept_though_both_its_ends_are_off(self) -> None:
         assert ink_lines([_degrees(-5, 5, 15, 5)], _FlatView(10, 10)) == [[-5, 5, 15, 5]]
+
+    @pytest.mark.parametrize("line", [[0, 1, 0, 5], [10, 1, 10, 5], [1, 0, 5, 0], [1, 10, 5, 10]])
+    def test_a_line_along_the_maps_edge_is_kept(self, line: list[float]) -> None:
+        assert ink_lines([_degrees(*line)], _FlatView(10, 10)) == [line]
 
     def test_a_line_that_leaves_the_map_and_comes_back_is_two(self) -> None:
         line = _degrees(1, 1, 5, 1, 5, 20, 5, 30, 8, 30, 8, 9, 8, 1)
@@ -448,6 +478,46 @@ class TestLabels:
         sizes = [SIZE, *[(1.0, 1.0)] * len(crowd)]
         assert place_labels([_pin(100, 50), *crowd], sizes, ROOM)[0] == (105, 55, 40, 10)
 
+    # What a label's eight places about a pin at (100, 50) are, in the order they are
+    # tried, and for each a spot that is in it and in no other.
+    PLACES = (
+        ((108, 45), (130, 50)),  # to the right
+        ((52, 45), (70, 50)),  # to the left
+        ((80, 58), (100, 63)),  # above
+        ((80, 32), (100, 37)),  # below
+        ((105, 55), (130, 60)),  # the corners: above to the right
+        ((55, 55), (70, 60)),  # above to the left
+        ((105, 35), (130, 40)),  # below to the right
+        ((55, 35), (70, 40)),  # below to the left
+    )
+
+    @pytest.mark.parametrize("taken", range(len(PLACES) + 1))
+    def test_each_place_is_tried_once_those_before_it_are_taken(self, taken: int) -> None:
+        dots = [Mark(MarkKind.DOT, *spot) for _, spot in self.PLACES[:taken]]
+        label, *_ = place_labels([_pin(100, 50), *dots], [SIZE, *[(0.0, 0.0)] * taken], ROOM)
+        expected = (*self.PLACES[taken][0], *SIZE) if taken < len(self.PLACES) else None
+        assert label == expected
+
+    @pytest.mark.parametrize("touching", [(128, 57), (128, 43), (150, 50)])
+    def test_a_label_may_touch_what_is_beside_it(self, touching: tuple[float, float]) -> None:
+        dot = Mark(MarkKind.DOT, *touching)
+        assert place_labels([_pin(100, 50), dot], [SIZE, (0, 0)], ROOM)[0] == (108, 45, 40, 10)
+
+    @pytest.mark.parametrize(
+        ("pin", "width", "height", "box"),
+        [
+            ((100, 50), 148, 100, (108, 45, 40, 10)),  # up to the right edge
+            ((48, 50), 60, 100, (0, 45, 40, 10)),  # to the left
+            ((25, 50), 50, 68, (5, 58, 40, 10)),  # to the top
+            ((25, 18), 50, 30, (5, 0, 40, 10)),  # to the bottom
+        ],
+    )
+    def test_a_label_may_reach_the_maps_very_edge(
+        self, pin: tuple[float, float], width: float, height: float, box: Rect
+    ) -> None:
+        room = LabelRoom(width, height, pin_radius=5, dot_radius=2, gap=3)
+        assert place_labels([_pin(*pin)], [SIZE], room) == [box]
+
     def test_a_label_with_no_room_anywhere_is_left_off(self) -> None:
         cramped = LabelRoom(width=30, height=30, pin_radius=5, dot_radius=2, gap=3)
         assert place_labels([_pin(15, 15)], [SIZE], cramped) == [None]
@@ -482,6 +552,27 @@ class TestLabels:
         region = Mark(MarkKind.REGION, 100, 50, region=REGIONS[0])
         assert place_labels([region], [(300.0, 10.0)], ROOM) == [(0, 45, 300, 10)]
 
+    @pytest.mark.parametrize(
+        ("at", "size", "corner"),
+        [
+            ((5, 50), SIZE, (0, 45)),  # over the left edge
+            ((100, 2), SIZE, (80, 0)),  # over the bottom
+            ((198, 50), (300.0, 10.0), (0, 45)),  # wider than the map, and to its right
+            ((100, 98), (40.0, 150.0), (80, 0)),  # taller, and towards its top
+        ],
+    )
+    def test_a_regions_name_goes_no_further_in_than_the_edge(
+        self, at: tuple[float, float], size: tuple[float, float], corner: tuple[float, float]
+    ) -> None:
+        region = Mark(MarkKind.REGION, *at, region=REGIONS[0])
+        assert place_labels([region], [size], ROOM) == [(*corner, *size)]
+
+    def test_a_regions_name_tries_its_own_spot_then_steps_aside_and_up_and_down(self) -> None:
+        region = Mark(MarkKind.REGION, 100, 50, region=REGIONS[0])
+        tried = list(atlas_map._about_the_middle(region, SIZE))  # noqa: SLF001
+        # Half its width to the right and to the left, at each of five heights.
+        assert tried == [(x, y, *SIZE) for y in (45, 55, 35, 65, 25) for x in (80, 100, 60)]
+
     def test_a_regions_name_moves_off_the_places_under_it(self) -> None:
         region = Mark(MarkKind.REGION, 100, 50, region=REGIONS[0])
         dot = Mark(MarkKind.DOT, 100, 50)
@@ -515,6 +606,13 @@ class TestLabels:
         boxes = place_labels([_pin(45, 13, stories=2), _pin(103, 13)], [SIZE, (90, 10)], self.STRIP)
         assert boxes == [(53, 8, 40, 10), None]
 
+    def test_every_label_with_a_clear_place_has_it_before_any_moves_for_another(self) -> None:
+        # The first pin's label could move to the left for the second's, but the third's
+        # has room only there: it has its place, for all that its pin has the fewest stories.
+        marks = [_pin(100, 13, stories=3), _pin(160, 13, stories=2), _pin(40, 13)]
+        boxes = place_labels(marks, [SIZE] * 3, self.STRIP)
+        assert boxes == [(108, 8, 40, 10), None, (48, 8, 40, 10)]
+
     def test_a_regions_name_does_not_move_for_a_pins_label(self) -> None:
         region = Mark(MarkKind.REGION, 130, 13, region=REGIONS[0])
         boxes = place_labels([region, _pin(160, 13)], [SIZE, SIZE], self.STRIP)
@@ -539,6 +637,21 @@ class TestLabels:
         assert own == (158, 5.5, 40, 10)
         assert small == [(230, 5, 20, 3), (230, 13, 20, 3)]
         assert left == (118, 5.5, 20, 10)
+
+    def test_the_fewest_labels_move_whichever_side_they_are_on(self) -> None:
+        # As above, the other way round: two labels on the left, and one on the right.
+        marks = [
+            _pin(64, 10.5),
+            _pin(12, 6.5, stories=2),
+            _pin(12, 14.5, stories=2),
+            _pin(112, 10.5, stories=2),
+            Mark(MarkKind.DOT, 125, 10.5),
+        ]
+        sizes = [SIZE, *[(20.0, 3.0)] * 3, (0.0, 0.0)]
+        own, *small, right, _dot = place_labels(marks, sizes, self.LOW)
+        assert own == (66, 5.5, 40, 10)
+        assert small == [(14, 5, 20, 3), (14, 13, 20, 3)]
+        assert right == (113, 11.5, 20, 3)
 
     def test_on_the_map_of_asia_every_pin_has_its_label(self, pins: tuple[Pin, ...]) -> None:
         """At the size of a 4K screen's spread, where Pakistan's left Itsa Faka's no place."""
@@ -754,6 +867,16 @@ class TestWhichRegionATapIsIn:
         boxes = self._name_at(REGIONS[3], self.VIEW.spot(*brazil))
         assert self._region(brazil, boxes) is REGIONS[1]
 
+    def test_a_names_distance_is_from_its_middle(self) -> None:
+        # The tap is at the middle of Europe's name, and a pixel from Africa's own spot.
+        tap = self.IN_THREE
+        marks = (
+            Mark(MarkKind.REGION, 0, 0, region=REGIONS[2]),
+            Mark(MarkKind.REGION, tap[0] + 1, tap[1], region=REGIONS[3]),
+        )
+        name = (tap[0] - 30, tap[1] - 15, 60.0, 30.0)
+        assert region_at(_FlatView(360, 180), marks, (name, None), tap) == 0
+
     def test_a_regions_own_map_has_no_region_to_tap(self) -> None:
         europe = ATLAS_MAPS[3]
         view = map_view(europe, 600, 600)
@@ -806,6 +929,13 @@ class TestWhichMarkATapIsOn:
         assert self._at(58, 45) == 0
         assert self._at(98, 55) == 0
 
+    def test_a_label_holds_a_tap_on_its_edge_and_none_outside_it(self) -> None:
+        # The region's name, which has no pin near it to take the tap instead.
+        for edge in ((80, 80), (120, 80), (100, 75), (100, 85)):
+            assert self._at(*edge) == 3
+        for outside in ((77, 80), (123, 80), (100, 60), (100, 88)):
+            assert self._at(*outside) is None
+
     def test_a_tap_on_a_regions_name_is_on_the_region(self) -> None:
         assert self._at(100, 80) == 3
         # Its own spot counts for nothing without its name: it is no pin.
@@ -845,6 +975,23 @@ class TestTheSeaTile:
         assert self._pixel(tile, 16, 15, 24) == (*self.DOT, 255)
         assert self._pixel(tile, 16, 8, 24) == (*self.SEA, 255)
 
+    def test_each_dot_is_the_same_on_every_side(self) -> None:
+        side = 16
+        tile = sea_tile(side, self.SEA, self.DOT)
+        for half in (0, side):
+            for row in range(side):
+                for column in range(side):
+                    here = self._pixel(tile, side, column, half + row)
+                    assert here == self._pixel(tile, side, side - 1 - column, half + row)
+                    assert here == self._pixel(tile, side, column, half + side - 1 - row)
+
+    def test_a_dot_reaches_a_fifth_of_the_tiles_width(self) -> None:
+        # 3.2 pixels of 16, from the middle at 8: the third pixel across is all dot, and
+        # the fourth, whose own middle is 3.5 away, has no more than the dot's rim.
+        tile = sea_tile(16, self.SEA, self.DOT)
+        assert self._pixel(tile, 16, 10, 8) == (*self.DOT, 255)
+        assert self.SEA[0] < self._pixel(tile, 16, 11, 8)[0] < self.DOT[0] / 2
+
     def test_between_the_dots_is_sea(self) -> None:
         tile = sea_tile(16, self.SEA, self.DOT)
         assert self._pixel(tile, 16, 0, 0) == (*self.SEA, 255)
@@ -879,6 +1026,12 @@ class TestWhichMapsAreWide:
     def test_a_regions_is_if_it_is_much_wider_than_tall(self, name: str, wide: bool) -> None:
         (the_map,) = (each for each in ATLAS_MAPS if each.name == name)
         assert is_wide(the_map) is wide
+
+    def test_one_of_just_the_shape_is_wide(self) -> None:
+        europe = ATLAS_MAPS[3]
+        assert europe.region is not None
+        with patch.object(atlas_map, "WIDE_MAP_SHAPE", region_shape(europe.region.box)):
+            assert is_wide(europe) is True
 
     def test_every_region_is_one_or_the_other_by_a_clear_margin(self) -> None:
         """None is so near the line that a small change to its box would move it."""

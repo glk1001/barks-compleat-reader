@@ -480,9 +480,10 @@ class TestTaps:
         assert cursor.choose(NORTH_AMERICA) is Outcome.NOTHING
         assert cursor.focus == ITALY
 
-    def test_a_tap_on_a_story_chooses_it(self, in_europe: AtlasCursor) -> None:
-        assert in_europe.choose_story(2) is Outcome.OPEN_STORY
-        assert in_europe.story == ITALY.stories[2]
+    @pytest.mark.parametrize("index", [0, 2, len(ITALY.stories) - 1])
+    def test_a_tap_on_a_story_chooses_it(self, in_europe: AtlasCursor, index: int) -> None:
+        assert in_europe.choose_story(index) is Outcome.OPEN_STORY
+        assert in_europe.story == ITALY.stories[index]
 
     @pytest.mark.parametrize("index", [-1, len(ITALY.stories)])
     def test_a_tap_on_a_story_that_is_not_there_does_nothing(

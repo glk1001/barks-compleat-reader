@@ -157,6 +157,12 @@ class TestNavigationCoordinator:
         with pytest.raises(RuntimeError, match="No series node found for 'One Pagers'"):
             nav_coord.navigate_to_chrono_title(ImageInfo(from_title=Titles.ALL_ONE_PAGERS))
 
+    def test_a_collection_gone_to_before_the_tree_is_built_is_the_same_error(
+        self, nav_coord: NavigationCoordinator
+    ) -> None:
+        with pytest.raises(RuntimeError, match="No series node found for 'One Pagers'"):
+            nav_coord.navigate_to_chrono_title(ImageInfo(from_title=Titles.ALL_ONE_PAGERS))
+
     def test_every_collection_has_a_series_to_go_to(self) -> None:
         # A collection added with no series here is in no year range either: its
         # goto would end the app as the one-pagers' did.

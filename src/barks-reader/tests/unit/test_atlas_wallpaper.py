@@ -125,3 +125,10 @@ class TestAnotherPick:
         selector.get_random_image.return_value = self.FIRST
         assert pick_another_wallpaper(_pin("Peru"), PINS, selector, self.FIRST) is self.FIRST
         assert selector.get_random_image.call_count == atlas_wallpaper.TRIES_FOR_ANOTHER
+
+    def test_a_regions_too_is_picked_from_its_places_each_time(self) -> None:
+        selector = MagicMock()
+        selector.get_random_image.side_effect = [self.FIRST, self.SECOND]
+        assert pick_another_wallpaper(SOUTH_AMERICA, PINS, selector, self.FIRST) is self.SECOND
+        first, again = selector.get_random_image.call_args_list
+        assert first == again

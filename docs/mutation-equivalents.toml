@@ -2883,3 +2883,309 @@ change = """
 + best_depth = -2
 """
 reason = "Where the search for the deepest mount point starts: every mount point has at least one part, so any start below 1 is passed by the first one holding the path."
+
+[[equivalent]]
+module = "barks_reader.core.atlas"
+function = "_moves_by_sight"
+change = """
+- aside = abs((there_x - x) * towards_y - (there_y - y) * towards_x)
++ aside = abs((there_x - x) * towards_y + (there_y - y) * towards_x)
+"""
+reason = "An arrow goes across or up, never both, so one of the two terms is always 0 and its sign cannot be seen inside abs()."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_projection"
+function = "_from_equal_earth"
+change = """
+- slope = _A1 + 3 * _A2 * theta2 + theta6 * (7 * _A3 + 9 * _A4 * theta2)
++ slope = _A1 + 3 * _A2 * theta2 + theta6 * (8 * _A3 + 9 * _A4 * theta2)
+"""
+reason = "The slope only steers the steps to the answer, and eight are more than enough with it a little off: the same to 5e-16 over 40,001 heights from pole to pole."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_projection"
+function = "_from_equal_earth"
+change = """
+- slope = _A1 + 3 * _A2 * theta2 + theta6 * (7 * _A3 + 9 * _A4 * theta2)
++ slope = _A1 + 3 * _A2 * theta2 + theta6 * (7 * _A3 + 10 * _A4 * theta2)
+"""
+reason = "The slope only steers the steps to the answer, and eight are more than enough with it a little off: the same to 5e-16 over 40,001 heights from pole to pole."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_projection"
+function = "_from_equal_earth"
+change = """
+- return longitude, math.degrees(math.asin(max(-1.0, min(1.0, math.sin(theta) / _M))))
++ return longitude, math.degrees(math.asin(max(-2.0, min(1.0, math.sin(theta) / _M))))
+"""
+reason = "The clamp is a guard against rounding that has not been seen to act: the sine is at most 1.0 at the pole's own line and at each of the 200,000 numbers below it."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_projection"
+function = "_from_equal_earth"
+change = """
+- return longitude, math.degrees(math.asin(max(-1.0, min(1.0, math.sin(theta) / _M))))
++ return longitude, math.degrees(math.asin(max(-1.0, min(2.0, math.sin(theta) / _M))))
+"""
+reason = "The clamp is a guard against rounding that has not been seen to act: the sine is at most 1.0 at the pole's own line and at each of the 200,000 numbers below it."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_projection"
+function = "_WorldView.spots"
+change = """
+- found = [0.0] * len(positions)
++ found = [1.0] * len(positions)
+"""
+reason = "Only the list's first values: the loop gives every one its own, two for each whole position."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_projection"
+function = "_WorldView.edge"
+change = """
+- latitudes = range(-int(_POLE), int(_POLE) + 1, _EDGE_STEP)
++ latitudes = range(-int(_POLE), int(_POLE) + 2, _EDGE_STEP)
+"""
+reason = "The range steps by 5 from -90, so it stops at 90 whether its end is 91 or 92."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_projection"
+function = "_RegionView.spots"
+change = """
+- found = [0.0] * len(positions)
++ found = [1.0] * len(positions)
+"""
+reason = "Only the list's first values: the two slices, across and up, give every one its own."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_map"
+function = "land_meshes"
+change = """
+- for corners in batched(run.triangles, 3, strict=True)
++ for corners in batched(run.triangles, 3, strict=None)
+"""
+reason = "The outlines hold three numbers to a triangle (pack_outlines refuses any other run, and unpack_outlines reads them by threes), so strict never fires."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_map"
+function = "land_meshes"
+change = """
+- for corners in batched(run.triangles, 3, strict=True)
++ for corners in batched(run.triangles, 3, )
+"""
+reason = "The outlines hold three numbers to a triangle (pack_outlines refuses any other run, and unpack_outlines reads them by threes), so strict never fires."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_map"
+function = "land_meshes"
+change = """
+- for corners in batched(run.triangles, 3, strict=True)
++ for corners in batched(run.triangles, 3, strict=False)
+"""
+reason = "The outlines hold three numbers to a triangle (pack_outlines refuses any other run, and unpack_outlines reads them by threes), so strict never fires."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_map"
+function = "ink_lines"
+change = """
+- for start in range(0, len(stretch) - 2, 2 * (MAX_LINE_POINTS - 1))
++ for start in range(0, len(stretch) - 3, 2 * (MAX_LINE_POINTS - 1))
+"""
+reason = "A stretch holds two numbers a point and is cut by whole points, so its length and every start are even: the odd start that -3 would leave out is never one."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_map"
+function = "_dashes_of"
+change = """
+- if inking and len(current) > 2:  # noqa: PLR2004
++ if inking or len(current) > 2:  # noqa: PLR2004
+"""
+reason = "A stretch has two points or more, so a dash being drawn at its end holds four numbers or more, and a gap exactly two: each form of the test says the same (checked over 200,000 random lines)."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_map"
+function = "_dashes_of"
+change = """
+- if inking and len(current) > 2:  # noqa: PLR2004
++ if inking and len(current) >= 2:  # noqa: PLR2004
+"""
+reason = "A stretch has two points or more, so a dash being drawn at its end holds four numbers or more, and a gap exactly two: each form of the test says the same (checked over 200,000 random lines)."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_map"
+function = "_dashes_of"
+change = """
+- if inking and len(current) > 2:  # noqa: PLR2004
++ if inking and len(current) > 3:  # noqa: PLR2004
+"""
+reason = "A stretch has two points or more, so a dash being drawn at its end holds four numbers or more, and a gap exactly two: each form of the test says the same (checked over 200,000 random lines)."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_map"
+function = "_pairs"
+change = """
+- return zip(values[0::2], values[1::2], strict=True)
++ return zip(values[0::2], values[1::2], strict=None)
+"""
+reason = "Every list given to it holds two numbers a point, so the two slices are always the same length: strict never fires."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_map"
+function = "_pairs"
+change = """
+- return zip(values[0::2], values[1::2], strict=True)
++ return zip(values[0::2], values[1::2], )
+"""
+reason = "Every list given to it holds two numbers a point, so the two slices are always the same length: strict never fires."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_map"
+function = "_pairs"
+change = """
+- return zip(values[0::2], values[1::2], strict=True)
++ return zip(values[0::2], values[1::2], strict=False)
+"""
+reason = "Every list given to it holds two numbers a point, so the two slices are always the same length: strict never fires."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_map"
+function = "sea_tile"
+change = """
+- pixels += bytes(round(s + (d - s) * cover) for s, d in zip(sea, dot, strict=True))
++ pixels += bytes(round(s + (d - s) * cover) for s, d in zip(sea, dot, strict=None))
+"""
+reason = "Both colors are red, green and blue, so they are always the same length: strict never fires."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_map"
+function = "sea_tile"
+change = """
+- pixels += bytes(round(s + (d - s) * cover) for s, d in zip(sea, dot, strict=True))
++ pixels += bytes(round(s + (d - s) * cover) for s, d in zip(sea, dot, ))
+"""
+reason = "Both colors are red, green and blue, so they are always the same length: strict never fires."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_map"
+function = "sea_tile"
+change = """
+- pixels += bytes(round(s + (d - s) * cover) for s, d in zip(sea, dot, strict=True))
++ pixels += bytes(round(s + (d - s) * cover) for s, d in zip(sea, dot, strict=False))
+"""
+reason = "Both colors are red, green and blue, so they are always the same length: strict never fires."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_outlines"
+function = "pack_outlines"
+change = """
+- return _FORM + zlib.compress(b"".join(parts), _ZLIB_LEVEL)
++ return _FORM + zlib.compress(b"".join(parts), )
+"""
+reason = "The level only says how hard zlib tries: the bytes unpack to the same outlines, and files are compared by what they hold."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_outlines"
+function = "unpack_outlines"
+change = """
+- msg = "The atlas's outlines are in a form this version of the app does not read."
++ msg = "XXThe atlas's outlines are in a form this version of the app does not read.XX"
+"""
+reason = "Only the wording of an OutlinesError, which no code reads: it is raised the same, and the tests match the words it is about."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_outlines"
+function = "unpack_outlines"
+change = """
+- msg = "The atlas's outlines are in a form this version of the app does not read."
++ msg = "the atlas's outlines are in a form this version of the app does not read."
+"""
+reason = "Only the wording of an OutlinesError, which no code reads: it is raised the same, and the tests match the words it is about."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_outlines"
+function = "_check_run"
+change = """
+- msg = "A run's points are not whole positions."
++ msg = "XXA run's points are not whole positions.XX"
+"""
+reason = "Only the wording of an OutlinesError, which no code reads: it is raised the same, and the tests match the words it is about."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_outlines"
+function = "_check_run"
+change = """
+- msg = "A run's points are not whole positions."
++ msg = "a run's points are not whole positions."
+"""
+reason = "Only the wording of an OutlinesError, which no code reads: it is raised the same, and the tests match the words it is about."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_outlines"
+function = "_check_run"
+change = """
+- msg = "A run's triangles are not whole triangles."
++ msg = "XXA run's triangles are not whole triangles.XX"
+"""
+reason = "Only the wording of an OutlinesError, which no code reads: it is raised the same, and the tests match the words it is about."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_outlines"
+function = "_check_run"
+change = """
+- msg = "A run's triangles are not whole triangles."
++ msg = "a run's triangles are not whole triangles."
+"""
+reason = "Only the wording of an OutlinesError, which no code reads: it is raised the same, and the tests match the words it is about."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_outlines"
+function = "_check_line"
+change = """
+- msg = "A line is not two whole positions at least."
++ msg = "XXA line is not two whole positions at least.XX"
+"""
+reason = "Only the wording of an OutlinesError, which no code reads: it is raised the same, and the tests match the words it is about."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_outlines"
+function = "_check_line"
+change = """
+- msg = "A line is not two whole positions at least."
++ msg = "a line is not two whole positions at least."
+"""
+reason = "Only the wording of an OutlinesError, which no code reads: it is raised the same, and the tests match the words it is about."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_outlines"
+function = "_Reader.numbers"
+change = """
+- msg = "The atlas's outlines are cut short."
++ msg = "XXThe atlas's outlines are cut short.XX"
+"""
+reason = "Only the wording of an OutlinesError, which no code reads: it is raised the same, and the tests match the words it is about."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_outlines"
+function = "_Reader.numbers"
+change = """
+- msg = "The atlas's outlines are cut short."
++ msg = "the atlas's outlines are cut short."
+"""
+reason = "Only the wording of an OutlinesError, which no code reads: it is raised the same, and the tests match the words it is about."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_outlines"
+function = "_Reader.expect_the_end"
+change = """
+- msg = "The atlas's outlines have something after their end."
++ msg = "XXThe atlas's outlines have something after their end.XX"
+"""
+reason = "Only the wording of an OutlinesError, which no code reads: it is raised the same, and the tests match the words it is about."
+
+[[equivalent]]
+module = "barks_reader.core.atlas_outlines"
+function = "_Reader.expect_the_end"
+change = """
+- msg = "The atlas's outlines have something after their end."
++ msg = "the atlas's outlines have something after their end."
+"""
+reason = "Only the wording of an OutlinesError, which no code reads: it is raised the same, and the tests match the words it is about."
