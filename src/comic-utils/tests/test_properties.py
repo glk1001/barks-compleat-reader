@@ -16,6 +16,9 @@ from comic_utils.cpi_table import ANNUAL_CPI
 from comic_utils.panel_segmentation import (
     TIER_TOLERANCE_FRACTION,
     apply_panel_order_override,
+    get_outline_box,
+    get_reading_order,
+    order_panel_outlines,
     sort_panels_in_reading_order,
 )
 from hypothesis import given
@@ -77,6 +80,39 @@ def test_an_order_that_is_no_permutation_is_refused(
             continue
         with pytest.raises(ValueError, match="not a permutation"):
             apply_panel_order_override(panels, bad)
+
+
+# --- panel outlines ---------------------------------------------------------------
+
+_POINT = st.tuples(_COORD, _COORD).map(list)
+_OUTLINES = st.lists(st.lists(_POINT, min_size=3, max_size=8), max_size=10)
+
+
+@given(_PANELS)
+def test_reading_order_positions_are_a_permutation_that_sorts_the_panels(
+    panels: list[list[int]],
+) -> None:
+    order = get_reading_order(panels)
+    assert sorted(order) == list(range(len(panels)))
+    assert [panels[i] for i in order] == sort_panels_in_reading_order(panels)
+
+
+@given(_OUTLINES)
+def test_ordered_outlines_are_the_same_outlines_each_beside_its_own_box(
+    outlines: list[list[list[int]]],
+) -> None:
+    panels, ordered = order_panel_outlines(outlines)
+    assert sorted(ordered) == sorted(outlines)
+    assert panels == [get_outline_box(outline) for outline in ordered]
+    assert panels == sort_panels_in_reading_order(panels)
+
+
+@given(st.lists(_POINT, min_size=3, max_size=8))
+def test_an_outlines_box_touches_it_on_all_four_sides(outline: list[list[int]]) -> None:
+    x, y, w, h = get_outline_box(outline)
+    assert all(x <= px < x + w and y <= py < y + h for px, py in outline)
+    assert {px for px, _ in outline} >= {x, x + w - 1}
+    assert {py for _, py in outline} >= {y, y + h - 1}
 
 
 # --- inflation ----------------------------------------------------------------------

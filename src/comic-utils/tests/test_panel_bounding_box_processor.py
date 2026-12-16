@@ -182,6 +182,118 @@ class TestGetPanelsSegmentInfoFromKumiko:
             )
 
 
+# An L-shaped panel across the top and down the right, with a square one in its corner.
+L_SHAPE = [[0, 0], [29, 0], [29, 39], [15, 39], [15, 19], [0, 19]]
+IN_THE_CORNER = [[0, 25], [11, 25], [11, 39], [0, 39]]
+
+
+class TestAPageWithAnOutlinesOverride:
+    @staticmethod
+    def _outlines(override_dir: Path, outlines: list[list[list[int]]], stem: str = "010") -> None:
+        (override_dir / f"{stem}-outlines.json").write_text(json.dumps(outlines), encoding="utf-8")
+
+    def test_its_panels_are_the_boxes_round_its_outlines(
+        self, tmp_path: Path, processor: BoundingBoxProcessor, fake_kumiko: FakeKumiko
+    ) -> None:
+        srce, override_dir = _page(tmp_path)
+        self._outlines(override_dir, [IN_THE_CORNER, L_SHAPE])
+
+        info = processor.get_panels_segment_info_from_kumiko(
+            srce, PanelOverrideFiles(override_dir, srce.stem)
+        )
+
+        # The boxes overlap, which is the point: neither panel is cut to make room.
+        assert info == {
+            "size": [30, 40],
+            "numbering": "ltr",
+            "panels": [[0, 0, 30, 40], [0, 25, 12, 15]],
+            "outlines": [L_SHAPE, IN_THE_CORNER],
+            "overall_bounds": (0, 0, 29, 39),
+        }
+        assert fake_kumiko.images == []
+
+    def test_the_order_override_moves_each_outline_with_its_panel(
+        self, tmp_path: Path, processor: BoundingBoxProcessor
+    ) -> None:
+        srce, override_dir = _page(tmp_path)
+        self._outlines(override_dir, [L_SHAPE, IN_THE_CORNER])
+        (override_dir / "010-panel-order.json").write_text("[2, 1]", encoding="utf-8")
+
+        info = processor.get_panels_segment_info_from_kumiko(
+            srce, PanelOverrideFiles(override_dir, srce.stem)
+        )
+
+        assert info["panels"] == [[0, 25, 12, 15], [0, 0, 30, 40]]
+        assert info["outlines"] == [IN_THE_CORNER, L_SHAPE]
+
+    def test_the_overrides_page_number_need_not_be_the_images(
+        self, tmp_path: Path, processor: BoundingBoxProcessor
+    ) -> None:
+        """A one-pager in the collection is image 624, with its outlines under page 036."""
+        srce, override_dir = _page(tmp_path, "624")
+        self._outlines(override_dir, [IN_THE_CORNER], "036")
+        self._outlines(override_dir, [L_SHAPE], "624")
+
+        info = processor.get_panels_segment_info_from_kumiko(
+            srce, PanelOverrideFiles(override_dir, "036")
+        )
+
+        assert info["outlines"] == [IN_THE_CORNER]
+
+    def test_the_overall_bounds_override_still_decides_the_overall_bounds(
+        self, tmp_path: Path, processor: BoundingBoxProcessor, fake_kumiko: FakeKumiko
+    ) -> None:
+        srce, override_dir = _page(tmp_path)
+        self._outlines(override_dir, [IN_THE_CORNER])
+        _write_image(override_dir / "010-overall-bounds-only.jpg", (70, 80))
+
+        info = processor.get_panels_segment_info_from_kumiko(
+            srce, PanelOverrideFiles(override_dir, srce.stem)
+        )
+
+        # Kumiko is asked about the overall bounds image, and about nothing else.
+        assert len(fake_kumiko.images) == 1
+        assert info["panels"] == [[0, 25, 12, 15]]
+        assert info["overall_bounds"] == (0, 0, 69, 79)
+
+    def test_a_bounds_override_as_well_is_rejected(
+        self, tmp_path: Path, processor: BoundingBoxProcessor
+    ) -> None:
+        srce, override_dir = _page(tmp_path)
+        self._outlines(override_dir, [IN_THE_CORNER])
+        _write_image(override_dir / "010.jpg", (50, 60))
+
+        with pytest.raises(RuntimeError, match="AND an outlines file"):
+            processor.get_panels_segment_info_from_kumiko(
+                srce, PanelOverrideFiles(override_dir, srce.stem)
+            )
+
+    def test_outlines_that_are_not_outlines_are_rejected(
+        self, tmp_path: Path, processor: BoundingBoxProcessor
+    ) -> None:
+        srce, override_dir = _page(tmp_path)
+        (override_dir / "010-outlines.json").write_text('{"panels": 5}', encoding="utf-8")
+
+        with pytest.raises(ValueError, match="JSON list of outlines"):
+            processor.get_panels_segment_info_from_kumiko(
+                srce, PanelOverrideFiles(override_dir, srce.stem)
+            )
+
+    def test_the_segments_are_saved_with_their_outlines(
+        self, tmp_path: Path, processor: BoundingBoxProcessor
+    ) -> None:
+        srce, override_dir = _page(tmp_path)
+        self._outlines(override_dir, [IN_THE_CORNER])
+        info = processor.get_panels_segment_info_from_kumiko(
+            srce, PanelOverrideFiles(override_dir, srce.stem)
+        )
+
+        out = tmp_path / "010.json"
+        BoundingBoxProcessor.save_panels_segment_info(out, info)
+
+        assert json.loads(out.read_text(encoding="utf-8"))["outlines"] == [IN_THE_CORNER]
+
+
 class TestSavePanelsSegmentInfo:
     def test_writes_json_without_processing_time(self, tmp_path: Path) -> None:
         out = tmp_path / "010.json"

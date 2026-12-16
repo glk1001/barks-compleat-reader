@@ -22,7 +22,12 @@ MAX_PANEL_OVERLAP_PERCENT = 10.0
 
 NUM_PANEL_COORDS = 4
 
+# An outline is a closed polygon: its last point joins its first.
+MIN_OUTLINE_POINTS = 3
+NUM_POINT_COORDS = 2
+
 RawPanel = Sequence[int]
+RawOutline = Sequence[Sequence[int]]
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,14 +101,43 @@ def _is_raw_panel(panel: object) -> bool:
     )
 
 
-def sort_panels_in_reading_order(panels: Sequence[RawPanel]) -> list[list[int]]:
-    """Order kumiko panels the way a Barks page is read: tier by tier, left to right.
+def get_reading_order(panels: Sequence[RawPanel]) -> list[int]:
+    """Return where each panel is, in the order a Barks page is read: tier by tier, left to right.
 
     Panels are grouped into tiers by their top edge: walking the panels by ``(y, x)``, a
     panel starts a new tier when its top is more than ``TIER_TOLERANCE_FRACTION`` of the
     page's median panel height below the first panel of the current tier. A panel that
     spans two tiers is therefore read in the tier its top belongs to. Tiers are emitted
     top to bottom, and each tier left to right (``(x, y)``).
+
+    The positions rather than the panels, so that whatever else is kept per panel can be
+    put in the same order. Two panels can have the same box - a slanted gutter cuts a
+    rectangle into two triangles - and then the boxes alone cannot say which is which.
+
+    Args:
+        panels: Kumiko ``[x, y, w, h]`` panels in any order.
+
+    Returns:
+        The 0-based positions in ``panels``, in reading order. Stable for panels that tie.
+
+    """
+    if not panels:
+        return []
+
+    tolerance = TIER_TOLERANCE_FRACTION * statistics.median(p[3] for p in panels)
+
+    tiers: list[list[int]] = []
+    for i in sorted(range(len(panels)), key=lambda i: (panels[i][1], panels[i][0])):
+        if tiers and (panels[i][1] - panels[tiers[-1][0]][1]) <= tolerance:
+            tiers[-1].append(i)
+        else:
+            tiers.append([i])
+
+    return [i for tier in tiers for i in sorted(tier, key=lambda i: (panels[i][0], panels[i][1]))]
+
+
+def sort_panels_in_reading_order(panels: Sequence[RawPanel]) -> list[list[int]]:
+    """Order kumiko panels the way a Barks page is read (see ``get_reading_order``).
 
     Args:
         panels: Kumiko ``[x, y, w, h]`` panels in any order.
@@ -112,19 +146,15 @@ def sort_panels_in_reading_order(panels: Sequence[RawPanel]) -> list[list[int]]:
         The same panels, as new lists, in reading order. Stable for panels that tie.
 
     """
-    if not panels:
-        return []
+    return [list(panels[i]) for i in get_reading_order(panels)]
 
-    tolerance = TIER_TOLERANCE_FRACTION * statistics.median(p[3] for p in panels)
 
-    tiers: list[list[RawPanel]] = []
-    for panel in sorted(panels, key=lambda p: (p[1], p[0])):
-        if tiers and (panel[1] - tiers[-1][0][1]) <= tolerance:
-            tiers[-1].append(panel)
-        else:
-            tiers.append([panel])
-
-    return [list(p) for tier in tiers for p in sorted(tier, key=lambda p: (p[0], p[1]))]
+def _check_panel_order(order: Sequence[int], num_panels: int) -> None:
+    """Raise ValueError unless ``order`` is a permutation of ``1..num_panels``."""
+    expected = list(range(1, num_panels + 1))
+    if not all(_is_int(n) for n in order) or sorted(order) != expected:
+        msg = f"Panel order override {list(order)} is not a permutation of {expected}."
+        raise ValueError(msg)
 
 
 def apply_panel_order_override(panels: Sequence[RawPanel], order: Sequence[int]) -> list[list[int]]:
@@ -141,10 +171,7 @@ def apply_panel_order_override(panels: Sequence[RawPanel], order: Sequence[int])
         ValueError: If ``order`` is not a permutation of ``1..len(panels)``.
 
     """
-    expected = list(range(1, len(panels) + 1))
-    if not all(_is_int(n) for n in order) or sorted(order) != expected:
-        msg = f"Panel order override {list(order)} is not a permutation of {expected}."
-        raise ValueError(msg)
+    _check_panel_order(order, len(panels))
 
     return [list(panels[n - 1]) for n in order]
 
@@ -170,6 +197,100 @@ def read_panel_order_override(order_file: Path) -> list[int]:
         raise ValueError(msg)
 
     return order
+
+
+def _is_outline(outline: object) -> bool:
+    return (
+        isinstance(outline, Sequence)
+        and not isinstance(outline, str)
+        and len(outline) >= MIN_OUTLINE_POINTS
+        and all(
+            isinstance(point, Sequence)
+            and not isinstance(point, str)
+            and len(point) == NUM_POINT_COORDS
+            and all(_is_int(v) for v in point)
+            for point in outline
+        )
+    )
+
+
+def read_panel_outlines(outlines_file: Path) -> list[list[list[int]]]:
+    """Read a ``NNN-outlines.json`` override: a JSON list with one outline per panel.
+
+    Each outline is a list of three or more ``[x, y]`` points, in page pixels. The panels
+    may be in any order.
+
+    Args:
+        outlines_file: The override file.
+
+    Returns:
+        The outlines, as written.
+
+    Raises:
+        ValueError: If the file is not a JSON list of at least one such outline.
+
+    """
+    with outlines_file.open() as f:
+        outlines = json.load(f)
+
+    if not isinstance(outlines, list) or not outlines:
+        msg = f'Panel outlines "{outlines_file}" must be a JSON list of outlines, not {outlines!r}.'
+        raise ValueError(msg)
+
+    for num, outline in enumerate(outlines, start=1):
+        if not _is_outline(outline):
+            msg = (
+                f'Outline {num} of panel outlines "{outlines_file}" must be'
+                f" {MIN_OUTLINE_POINTS} or more [x, y] points, not {outline!r}."
+            )
+            raise ValueError(msg)
+
+    return [[list(point) for point in outline] for outline in outlines]
+
+
+def get_outline_box(outline: RawOutline) -> list[int]:
+    """Return the rectangle around an outline, as a panel's ``[x, y, w, h]``.
+
+    Args:
+        outline: The outline's ``[x, y]`` points.
+
+    Returns:
+        The smallest box holding every point. A point on the right or bottom edge is
+        inside it, so the width of an outline from x=10 to x=19 is 10.
+
+    """
+    xs = [point[0] for point in outline]
+    ys = [point[1] for point in outline]
+    return [min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1]
+
+
+def order_panel_outlines(
+    outlines: Sequence[RawOutline], panel_order: Sequence[int] | None = None
+) -> tuple[list[list[int]], list[list[list[int]]]]:
+    """Return a page's panels and their outlines, numbered the way the page is read.
+
+    Args:
+        outlines: One outline per panel, in any order.
+        panel_order: The page's hand-chosen order, if it has one: a permutation of the
+            1-based panel numbers the automatic order gives.
+
+    Returns:
+        ``(panels, outlines)``: each outline's box, and the outlines, in the same order.
+
+    Raises:
+        ValueError: If ``panel_order`` is not a permutation of the panel numbers.
+
+    """
+    boxes = [get_outline_box(outline) for outline in outlines]
+    order = get_reading_order(boxes)
+    if panel_order is not None:
+        _check_panel_order(panel_order, len(order))
+        order = [order[n - 1] for n in panel_order]
+
+    return (
+        [boxes[i] for i in order],
+        [[list(point) for point in outlines[i]] for i in order],
+    )
 
 
 class PanelSegmentsFault(StrEnum):

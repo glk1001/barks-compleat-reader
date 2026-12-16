@@ -7,10 +7,13 @@ from PIL.Image import Image
 
 from .panel_override_files import PanelOverrideFiles
 from .panel_segmentation import (
+    KUMIKO_LTR_NUMBERING,
     KumikoPanelSegmentation,
     apply_panel_order_override,
     get_min_max_panel_values,
+    order_panel_outlines,
     read_panel_order_override,
+    read_panel_outlines,
     sort_panels_in_reading_order,
 )
 from .pil_image_utils import load_pil_image_for_reading
@@ -29,17 +32,23 @@ class BoundingBoxProcessor:
     ) -> dict[str, Any]:
         """Find a page's panels, going by its hand-made overrides where it has them.
 
+        A page with an outlines override is not given to kumiko at all: its panels are the
+        boxes round its outlines, and the outlines are kept beside them.
+
         Args:
             srce_file: The page to find the panels of.
             override_files: Where the page's overrides are, if it has any.
 
         Returns:
-            Kumiko's segment info, with the panels in reading order and overall bounds added.
+            The segment info - kumiko's, or one made from the page's outlines - with the
+            panels in reading order and overall bounds added.
 
         Raises:
-            RuntimeError: If there is a bounds override but it is a png, or there is an
-                overall bounds override without a bounds override.
-            ValueError: If the panel order override does not fit the panels found.
+            RuntimeError: If there is a bounds override but it is a png, there are both a
+                bounds override and an outlines override, or there is an overall bounds
+                override with neither.
+            ValueError: If the panel order override does not fit the panels found, or the
+                outlines override is not a list of outlines.
 
         """
         logger.debug("Getting panels segment info from kumiko.")
@@ -47,12 +56,7 @@ class BoundingBoxProcessor:
         self._check_override_files(override_files)
         bounds_override_file = override_files.bounds_file
         overall_bounds_override_file = override_files.overall_bounds_file
-
-        if not bounds_override_file.is_file():
-            srce_bounded_image = load_pil_image_for_reading(srce_file)
-        else:
-            logger.warning(f'Using panels bounds override file "{bounds_override_file}".')
-            srce_bounded_image = load_pil_image_for_reading(bounds_override_file)
+        outlines_override_file = override_files.outlines_file
 
         if not overall_bounds_override_file.is_file():
             srce_overall_bounded_image = None
@@ -64,7 +68,20 @@ class BoundingBoxProcessor:
 
         panel_order = self.get_panel_order_override(override_files)
 
-        bounds_segment_info = self._get_segment_info(srce_bounded_image, srce_file, panel_order)
+        if outlines_override_file.is_file():
+            logger.warning(f'Using panel outlines override file "{outlines_override_file}".')
+            bounds_segment_info = self._get_segment_info_from_outlines(
+                outlines_override_file, srce_file, panel_order
+            )
+        elif bounds_override_file.is_file():
+            logger.warning(f'Using panels bounds override file "{bounds_override_file}".')
+            bounds_segment_info = self._get_segment_info(
+                load_pil_image_for_reading(bounds_override_file), srce_file, panel_order
+            )
+        else:
+            bounds_segment_info = self._get_segment_info(
+                load_pil_image_for_reading(srce_file), srce_file, panel_order
+            )
 
         if srce_overall_bounded_image:
             overall_bounds_segment_info = self._get_segment_info(
@@ -94,6 +111,28 @@ class BoundingBoxProcessor:
         return segment_info
 
     @staticmethod
+    def _get_segment_info_from_outlines(
+        outlines_file: Path, srce_file: Path, panel_order: list[int] | None = None
+    ) -> dict[str, Any]:
+        """Return the segment info of a page whose panels are given by an outlines override.
+
+        It has the keys of kumiko's that anything reads, and the outlines.
+        """
+        panels, outlines = order_panel_outlines(read_panel_outlines(outlines_file), panel_order)
+        if panel_order is not None:
+            logger.warning(f'Applying panel order override {panel_order} to "{srce_file}".')
+
+        segment_info: dict[str, Any] = {
+            "size": list(load_pil_image_for_reading(srce_file).size),
+            "numbering": KUMIKO_LTR_NUMBERING,
+            "panels": panels,
+            "outlines": outlines,
+        }
+        segment_info["overall_bounds"] = get_min_max_panel_values(segment_info)
+
+        return segment_info
+
+    @staticmethod
     def _check_override_files(override_files: PanelOverrideFiles) -> None:
         if override_files.wrong_bounds_file.is_file():
             msg = (
@@ -102,13 +141,23 @@ class BoundingBoxProcessor:
             )
             raise RuntimeError(msg)
 
+        if override_files.bounds_file.is_file() and override_files.outlines_file.is_file():
+            # Only one of them could be used, and whoever made the other would not be told.
+            msg = (
+                f'Cannot have a bounds file "{override_files.bounds_file}"'
+                f' AND an outlines file "{override_files.outlines_file}".'
+            )
+            raise RuntimeError(msg)
+
         if (
             override_files.overall_bounds_file.is_file()
             and not override_files.bounds_file.is_file()
+            and not override_files.outlines_file.is_file()
         ):
             msg = (
                 f'Cannot have an overall bounds file "{override_files.overall_bounds_file}"'
-                f' AND NOT a bounds file "{override_files.bounds_file}".'
+                f' AND NOT a bounds file "{override_files.bounds_file}"'
+                f' or an outlines file "{override_files.outlines_file}".'
             )
             raise RuntimeError(msg)
 

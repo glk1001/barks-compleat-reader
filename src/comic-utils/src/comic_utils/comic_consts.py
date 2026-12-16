@@ -16,6 +16,7 @@ TEXT_FILE_EXT = ".txt"
 # Hand-made panel bounds fixes live in the "bounded" fixes dir as "NNN.jpg" plus these variants.
 OVERALL_BOUNDS_ONLY_SUFFIX = "-overall-bounds-only"
 PANEL_ORDER_SUFFIX = "-panel-order"
+OUTLINES_SUFFIX = "-outlines"
 
 JAN = 1
 FEB = 2

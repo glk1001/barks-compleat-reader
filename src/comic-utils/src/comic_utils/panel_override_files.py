@@ -4,6 +4,7 @@ from pathlib import Path
 from .comic_consts import (
     JPG_FILE_EXT,
     JSON_FILE_EXT,
+    OUTLINES_SUFFIX,
     OVERALL_BOUNDS_ONLY_SUFFIX,
     PANEL_ORDER_SUFFIX,
     PNG_FILE_EXT,
@@ -39,6 +40,11 @@ class PanelOverrideFiles:
     def panel_order_file(self) -> Path:
         """The "NNN-panel-order.json" that renumbers the panels."""
         return self.bounded_dir / (self.page_str + PANEL_ORDER_SUFFIX + JSON_FILE_EXT)
+
+    @property
+    def outlines_file(self) -> Path:
+        """The "NNN-outlines.json" that gives each panel's outline, in place of finding them."""
+        return self.bounded_dir / (self.page_str + OUTLINES_SUFFIX + JSON_FILE_EXT)
 
     @property
     def wrong_bounds_file(self) -> Path:

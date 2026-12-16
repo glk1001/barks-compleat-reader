@@ -19,8 +19,12 @@ from comic_utils.panel_segmentation import (
     apply_panel_order_override,
     get_kumiko_panel_bound,
     get_min_max_panel_values,
+    get_outline_box,
     get_panel_segments_finding_msg,
+    get_reading_order,
+    order_panel_outlines,
     read_panel_order_override,
+    read_panel_outlines,
     sort_panels_in_reading_order,
     validate_panel_segments,
 )
@@ -212,6 +216,27 @@ class TestSortPanelsInReadingOrder:
         assert isinstance(result[0], list)
 
 
+class TestGetReadingOrder:
+    def test_it_gives_positions_in_the_order_the_panels_are_read(self) -> None:
+        assert get_reading_order(JOGGED_2X2_TIERS) == [0, 2, 1, 3]
+
+    def test_it_agrees_with_the_sorted_panels(self) -> None:
+        order = get_reading_order(TALL_RIGHT_PANEL)
+
+        assert [TALL_RIGHT_PANEL[i] for i in order] == sort_panels_in_reading_order(
+            TALL_RIGHT_PANEL
+        )
+
+    def test_panels_with_the_same_box_keep_the_order_they_came_in(self) -> None:
+        # What a slanted gutter leaves: two panels the boxes cannot tell apart.
+        panels = [[500, 0, 400, 300], [0, 0, 400, 300], [0, 0, 400, 300]]
+
+        assert get_reading_order(panels) == [1, 2, 0]
+
+    def test_empty(self) -> None:
+        assert get_reading_order([]) == []
+
+
 class TestApplyPanelOrderOverride:
     def test_reorders(self) -> None:
         panels = [[1, 0, 1, 1], [2, 0, 1, 1], [3, 0, 1, 1]]
@@ -251,6 +276,104 @@ class TestReadPanelOrderOverride:
         f.write_text(text, encoding="utf-8")
         with pytest.raises(ValueError, match="JSON list of ints"):
             read_panel_order_override(f)
+
+
+# An L-shaped panel across the top and down the right, with a square one in its corner.
+L_SHAPE = [[0, 0], [99, 0], [99, 99], [50, 99], [50, 39], [0, 39]]
+IN_THE_CORNER = [[0, 50], [39, 50], [39, 99], [0, 99]]
+
+
+class TestReadPanelOutlines:
+    def test_reads_the_outlines_as_written(self, tmp_path: Path) -> None:
+        f = tmp_path / "012-outlines.json"
+        f.write_text(json.dumps([IN_THE_CORNER, L_SHAPE]), encoding="utf-8")
+
+        assert read_panel_outlines(f) == [IN_THE_CORNER, L_SHAPE]
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            pytest.param('{"panels": 5}', id="not a list"),
+            pytest.param("[]", id="no outlines"),
+        ],
+    )
+    def test_rejects_what_is_not_a_list_of_outlines(self, tmp_path: Path, text: str) -> None:
+        f = tmp_path / "012-outlines.json"
+        f.write_text(text, encoding="utf-8")
+
+        with pytest.raises(ValueError, match="JSON list of outlines"):
+            read_panel_outlines(f)
+
+    @pytest.mark.parametrize(
+        "outline",
+        [
+            pytest.param([[0, 0], [9, 0]], id="two points"),
+            pytest.param([[0, 0], [9, 0], [9]], id="a point with one coordinate"),
+            pytest.param([[0, 0], [9, 0], [9, 9, 9]], id="a point with three"),
+            pytest.param([[0, 0], [9, 0], [9, 9.5]], id="a coordinate that is not an int"),
+            pytest.param([[0, 0], [9, 0], [9, True]], id="a coordinate that is a bool"),
+            pytest.param([[0, 0], [9, 0], "99"], id="a point that is a string"),
+            pytest.param("0,0 9,0 9,9", id="an outline that is a string"),
+            pytest.param(5, id="an outline that is a number"),
+        ],
+    )
+    def test_rejects_a_bad_outline_and_says_which(self, tmp_path: Path, outline: Any) -> None:
+        f = tmp_path / "012-outlines.json"
+        f.write_text(json.dumps([IN_THE_CORNER, outline]), encoding="utf-8")
+
+        with pytest.raises(ValueError, match=r"Outline 2 .* 3 or more \[x, y\] points"):
+            read_panel_outlines(f)
+
+    def test_three_points_are_enough(self, tmp_path: Path) -> None:
+        f = tmp_path / "012-outlines.json"
+        f.write_text("[[[0, 0], [9, 0], [9, 9]]]", encoding="utf-8")
+
+        assert read_panel_outlines(f) == [[[0, 0], [9, 0], [9, 9]]]
+
+
+class TestGetOutlineBox:
+    def test_the_box_holds_every_point_edges_included(self) -> None:
+        # x runs 0..99 and y 0..99, which is 100 pixels each way.
+        assert get_outline_box(L_SHAPE) == [0, 0, 100, 100]
+
+    def test_the_box_starts_where_the_outline_does(self) -> None:
+        assert get_outline_box([[30, 70], [10, 80], [25, 95]]) == [10, 70, 21, 26]
+
+
+class TestOrderPanelOutlines:
+    def test_panels_are_the_outlines_boxes_in_reading_order(self) -> None:
+        panels, outlines = order_panel_outlines([IN_THE_CORNER, L_SHAPE])
+
+        assert panels == [[0, 0, 100, 100], [0, 50, 40, 50]]
+        assert outlines == [L_SHAPE, IN_THE_CORNER]
+
+    def test_the_order_override_moves_each_outline_with_its_panel(self) -> None:
+        panels, outlines = order_panel_outlines([L_SHAPE, IN_THE_CORNER], [2, 1])
+
+        assert panels == [[0, 50, 40, 50], [0, 0, 100, 100]]
+        assert outlines == [IN_THE_CORNER, L_SHAPE]
+
+    def test_outlines_with_the_same_box_are_not_mixed_up(self) -> None:
+        # A slanted gutter cuts a rectangle into two triangles with one box between them.
+        upper = [[0, 0], [99, 0], [0, 99]]
+        lower = [[99, 0], [99, 99], [0, 99]]
+
+        panels, outlines = order_panel_outlines([upper, lower], [2, 1])
+
+        assert panels == [[0, 0, 100, 100], [0, 0, 100, 100]]
+        assert outlines == [lower, upper]
+
+    def test_a_bad_order_override_raises(self) -> None:
+        with pytest.raises(ValueError, match="not a permutation"):
+            order_panel_outlines([L_SHAPE, IN_THE_CORNER], [1, 2, 3])
+
+    def test_the_outlines_given_are_not_the_lists_returned(self) -> None:
+        given = [[[0, 0], [9, 0], [9, 9]]]
+
+        _panels, outlines = order_panel_outlines(given)
+        outlines[0][0][0] = 5
+
+        assert given == [[[0, 0], [9, 0], [9, 9]]]
 
 
 # ---------------------------------------------------------------------------
