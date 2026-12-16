@@ -25,6 +25,7 @@ Vol 28, 009, panel 7 Two red caps. Right is Huey
 Vol 28, 008, panel 2 Two blue caps. Left is Dewey
 Vol 27, 072, panel 2 It's red and blue wrong
 Vol 27, Terrible Tourist: remove musical notes?
+Vol 27, 036, fix panel 1
 Vol 27, 025, panel 2 It's Dewey should be blue cap
 Vol 27, 023, Colorist error with HDL - goes on to 024
 Vol 26, 091, panel 1 Redo panels
@@ -85,6 +86,7 @@ Vol 17, 085, panel 6, Colorist error: read and green swapped - see previous pane
 Vol 17, 083, blue uniform in front of Johnny
 Vol 17, 083, panel 2 blue head
 Vol 17, 069, panel 3 two red caps
+Vol 16, 178, panel 5, glitch with 'We'
 Vol 16, 167, panel 5, 'them'
 Vol 16, 145, panel 4 Colorist error: swap colors here
 Vol 16, 070+, maybe add pound symbols?
@@ -141,10 +143,15 @@ Vol 6 119 Dewey red cap error
 Vol 6 154 panel 6: it is possible to have diamond. Maye backfill others
 Vol 6 15 Scrooge collar color - should be brown?
 Vol 6 13 Scrooge collar color should not cover neck
-Vol 4 110 Honest Huey error (Huey is red costume and referring to himself?)
-Vol 4 123 Green->Blue every panel
+Vol 4 201, panel 5: Colorist error: fix caps
+Vol 4 197, panel 5: Colorist error: Swap blue with red
+Vol 4 149-6 Named nephews colors wrong
 Vol 4 148-5 Named nephews colors wrong
+Vol 4 123 Green->Blue every panel
 Vol 4 118-4 Don's hat needs color
+Vol 4 110 Honest Huey error (Huey is red costume and referring to himself?)
+Vol 4 055, panel 5, glitch in '!'
+Vol 4 037, panel 3: Colorist error: previous panel Huey said he'd pitch.
 Vol 3 205, panel 4: Colorist error: should not be green (answering Louie in previous panel). Wrong in next panel too
 Vol 3 198, panel 6: Colorist error: blue and red swapped - see next panel
 Vol 3 168-2 Uncolored cap (fanta p. 159, comic 3)
