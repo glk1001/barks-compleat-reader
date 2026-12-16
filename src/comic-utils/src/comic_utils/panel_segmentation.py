@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from loguru import logger
+from PIL import Image, ImageChops, ImageDraw
 from PIL.Image import Image as PilImage
 
 KUMIKO_LTR_NUMBERING = "ltr"
@@ -25,6 +26,11 @@ NUM_PANEL_COORDS = 4
 # An outline is a closed polygon: its last point joins its first.
 MIN_OUTLINE_POINTS = 3
 NUM_POINT_COORDS = 2
+
+# How far two outlines overlap is measured by drawing them, and an outline with a point
+# a million pixels out is a typing mistake that is reported as outside the page, not a
+# drawing worth making.
+MAX_OUTLINE_MASK_SIDE = 20_000
 
 RawPanel = Sequence[int]
 RawOutline = Sequence[Sequence[int]]
@@ -176,6 +182,34 @@ def apply_panel_order_override(panels: Sequence[RawPanel], order: Sequence[int])
     return [list(panels[n - 1]) for n in order]
 
 
+def get_panel_order(
+    panels: Sequence[RawPanel], panel_order: Sequence[int] | None = None
+) -> list[int]:
+    """Return where each panel is, in the order the page's panels are numbered.
+
+    That is reading order, and then the page's hand-chosen order if it has one. The
+    positions rather than the panels, so that outlines can be put in the same order.
+
+    Args:
+        panels: ``[x, y, w, h]`` panels in any order.
+        panel_order: The page's hand-chosen order, if it has one: a permutation of the
+            1-based panel numbers reading order gives.
+
+    Returns:
+        The 0-based positions in ``panels``, in numbering order.
+
+    Raises:
+        ValueError: If ``panel_order`` is not a permutation of the panel numbers.
+
+    """
+    order = get_reading_order(panels)
+    if panel_order is None:
+        return order
+
+    _check_panel_order(panel_order, len(order))
+    return [order[n - 1] for n in panel_order]
+
+
 def read_panel_order_override(order_file: Path) -> list[int]:
     """Read a ``NNN-panel-order.json`` override: a JSON list of 1-based panel numbers.
 
@@ -282,10 +316,7 @@ def order_panel_outlines(
 
     """
     boxes = [get_outline_box(outline) for outline in outlines]
-    order = get_reading_order(boxes)
-    if panel_order is not None:
-        _check_panel_order(panel_order, len(order))
-        order = [order[n - 1] for n in panel_order]
+    order = get_panel_order(boxes, panel_order)
 
     return (
         [boxes[i] for i in order],
@@ -304,6 +335,10 @@ class PanelSegmentsFault(StrEnum):
     NOT_IN_READING_ORDER = "not_in_reading_order"
     BAD_ORDER_OVERRIDE = "bad_order_override"
     PANEL_OVERLAP = "panel_overlap"
+    OUTLINES_DO_NOT_MATCH_PANELS = "outlines_do_not_match_panels"
+    BAD_OUTLINE_SHAPE = "bad_outline_shape"
+    OUTLINE_OUTSIDE_PAGE = "outline_outside_page"
+    OUTLINE_BOX_MISMATCH = "outline_box_mismatch"
     BAD_OVERALL_BOUNDS = "bad_overall_bounds"
     OVERALL_BOUNDS_MISMATCH = "overall_bounds_mismatch"
     PAGE_SIZE_MISMATCH = "page_size_mismatch"
@@ -338,6 +373,19 @@ _FINDING_MSG_TEMPLATES: dict[PanelSegmentsFault, str] = {
     ),
     PanelSegmentsFault.BAD_ORDER_OVERRIDE: "Bad panel order override: {detail}",
     PanelSegmentsFault.PANEL_OVERLAP: ("Panels {panels} overlap by {detail} of the smaller panel."),
+    PanelSegmentsFault.OUTLINES_DO_NOT_MATCH_PANELS: (
+        "The outlines do not match the panels: {detail}."
+    ),
+    PanelSegmentsFault.BAD_OUTLINE_SHAPE: (
+        f"The outline of panel {{panels}} must be {MIN_OUTLINE_POINTS} or more [x, y] points,"
+        " not {detail}."
+    ),
+    PanelSegmentsFault.OUTLINE_OUTSIDE_PAGE: (
+        "The outline of panel {panels} lies outside the page: {detail}."
+    ),
+    PanelSegmentsFault.OUTLINE_BOX_MISMATCH: (
+        "Panel {panels} is not the box round its outline: {detail}."
+    ),
     PanelSegmentsFault.BAD_OVERALL_BOUNDS: (
         "Overall bounds are malformed or outside the page: {detail}."
     ),
@@ -380,6 +428,136 @@ def _overlap_percent(a: RawPanel, b: RawPanel) -> float:
         return 0.0
     smaller_area = min(a[2] * a[3], b[2] * b[3])
     return 100.0 * (ix * iy) / smaller_area
+
+
+def _outline_mask(outline: RawOutline, box: RawPanel) -> PilImage:
+    """Return the part of an outline's inside that lies in a box, as that box's mask."""
+    x, y, w, h = box
+    mask = Image.new("1", (w, h), 0)
+    ImageDraw.Draw(mask).polygon([(point[0] - x, point[1] - y) for point in outline], fill=1)
+    return mask
+
+
+def _mask_area(mask: PilImage) -> int:
+    # Everything that is not background: a drawn mask and one made by `logical_and` do
+    # not agree on what value a set pixel has.
+    return mask.width * mask.height - mask.histogram()[0]
+
+
+def _outline_overlap_percent(a: RawOutline, b: RawOutline) -> float:
+    """Return how much of the smaller outline's inside is also inside the other.
+
+    Measured by drawing the two, which is the measure that suits any shape. Only where
+    their boxes meet is drawn, as that is the only place they can.
+    """
+    box_a, box_b = get_outline_box(a), get_outline_box(b)
+    x0, y0 = max(box_a[0], box_b[0]), max(box_a[1], box_b[1])
+    x1 = min(box_a[0] + box_a[2], box_b[0] + box_b[2])
+    y1 = min(box_a[1] + box_a[3], box_b[1] + box_b[3])
+    if x1 <= x0 or y1 <= y0:
+        return 0.0
+
+    meeting = [x0, y0, x1 - x0, y1 - y0]
+    overlap = _mask_area(
+        ImageChops.logical_and(_outline_mask(a, meeting), _outline_mask(b, meeting))
+    )
+    if not overlap:
+        return 0.0
+
+    smaller_area = min(_mask_area(_outline_mask(a, box_a)), _mask_area(_outline_mask(b, box_b)))
+    return 100.0 * overlap / smaller_area
+
+
+def _is_drawable(outline: RawOutline) -> bool:
+    _x, _y, w, h = get_outline_box(outline)
+    return w <= MAX_OUTLINE_MASK_SIDE and h <= MAX_OUTLINE_MASK_SIDE
+
+
+def _check_outlines(
+    outlines: object, panels: Sequence[object], page_size: tuple[int, int] | None
+) -> tuple[list[PanelSegmentsFinding], list[tuple[int, RawOutline]]]:
+    """Return the outlines' findings, and the outlines that can be compared with each other."""
+    if not isinstance(outlines, Sequence) or isinstance(outlines, str):
+        return [
+            PanelSegmentsFinding(
+                PanelSegmentsFault.OUTLINES_DO_NOT_MATCH_PANELS, (), f"not a list, {outlines!r}"
+            )
+        ], []
+    if len(outlines) != len(panels):
+        # Which outline is whose cannot be told, so nothing more can be said of them.
+        return [
+            PanelSegmentsFinding(
+                PanelSegmentsFault.OUTLINES_DO_NOT_MATCH_PANELS,
+                (),
+                f"{len(outlines)} outlines for {len(panels)} panels",
+            )
+        ], []
+
+    findings: list[PanelSegmentsFinding] = []
+    usable: list[tuple[int, RawOutline]] = []
+    for num, (outline, panel) in enumerate(zip(outlines, panels, strict=True), start=1):
+        if not _is_outline(outline):
+            findings.append(
+                PanelSegmentsFinding(PanelSegmentsFault.BAD_OUTLINE_SHAPE, (num,), repr(outline))
+            )
+            continue
+        assert isinstance(outline, Sequence)
+
+        box = get_outline_box(outline)
+        # A panel that is not four ints has been reported as that already.
+        if _is_raw_panel(panel):
+            assert isinstance(panel, Sequence)
+            if list(panel) != box:
+                findings.append(
+                    PanelSegmentsFinding(
+                        PanelSegmentsFault.OUTLINE_BOX_MISMATCH,
+                        (num,),
+                        f"the panel is {list(panel)} and the box is {box}",
+                    )
+                )
+
+        x, y, w, h = box
+        if x < 0 or y < 0 or (page_size and (x + w > page_size[0] or y + h > page_size[1])):
+            where = f" on a {page_size[0]}x{page_size[1]} page" if page_size else ""
+            findings.append(
+                PanelSegmentsFinding(
+                    PanelSegmentsFault.OUTLINE_OUTSIDE_PAGE, (num,), f"its box is {box}{where}"
+                )
+            )
+        elif _is_drawable(outline):
+            usable.append((num, outline))
+
+    return findings, usable
+
+
+def _check_overlaps(
+    usable_panels: Sequence[tuple[int, RawPanel]],
+    usable_outlines: Sequence[tuple[int, RawOutline]] | None,
+    max_overlap_percent: float,
+) -> list[PanelSegmentsFinding]:
+    """Return the pairs of panels that overlap too much: by outline where there are outlines.
+
+    The boxes of a page with outlines overlap by design - the box round an L-shaped panel
+    holds the panel in its corner - so there it is the outlines that must keep apart.
+    """
+    if usable_outlines is None:
+        overlaps = [
+            (num_a, num_b, _overlap_percent(a, b))
+            for i, (num_a, a) in enumerate(usable_panels)
+            for num_b, b in usable_panels[i + 1 :]
+        ]
+    else:
+        overlaps = [
+            (num_a, num_b, _outline_overlap_percent(a, b))
+            for i, (num_a, a) in enumerate(usable_outlines)
+            for num_b, b in usable_outlines[i + 1 :]
+        ]
+
+    return [
+        PanelSegmentsFinding(PanelSegmentsFault.PANEL_OVERLAP, (num_a, num_b), f"{pct:.1f}%")
+        for num_a, num_b, pct in overlaps
+        if pct > max_overlap_percent
+    ]
 
 
 def _check_panels(
@@ -518,6 +696,9 @@ def validate_panel_segments(
 ) -> list[PanelSegmentsFinding]:
     """Check a panel segments file's content. Never raises; returns findings.
 
+    A page with an ``outlines`` key has one outline per panel, each panel being the box
+    round its outline. Its boxes may overlap, and it is its outlines that may not.
+
     Args:
         segment_info: The parsed segments JSON.
         has_overall_bounds_override: A ``NNN-overall-bounds-only.jpg`` fix exists, so
@@ -548,15 +729,14 @@ def validate_panel_segments(
         if order_finding:
             findings.append(order_finding)
 
-    for i, (num_a, a) in enumerate(usable):
-        for num_b, b in usable[i + 1 :]:
-            pct = _overlap_percent(a, b)
-            if pct > max_overlap_percent:
-                findings.append(
-                    PanelSegmentsFinding(
-                        PanelSegmentsFault.PANEL_OVERLAP, (num_a, num_b), f"{pct:.1f}%"
-                    )
-                )
+    usable_outlines = None
+    if "outlines" in segment_info:
+        outline_findings, usable_outlines = _check_outlines(
+            segment_info["outlines"], panels, page_size
+        )
+        findings.extend(outline_findings)
+
+    findings.extend(_check_overlaps(usable, usable_outlines, max_overlap_percent))
 
     if "overall_bounds" in segment_info:
         bounds_finding = _check_overall_bounds(

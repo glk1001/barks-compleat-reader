@@ -577,18 +577,24 @@ def get_restored_srce_dependencies(comic: ComicBook, srce_page: CleanPage) -> li
                 independent=False,
             ),
         )
-        panel_bounds_file = comic.get_final_fixes_panel_bounds_file(srce_page.page_num)
-        if panel_bounds_file:
+        # A page has one of these or the other, never both: the image its panels are
+        # found in, or the outlines that are its panels.
+        for panel_override_file in (
+            comic.get_final_fixes_panel_bounds_file(srce_page.page_num),
+            comic.get_final_fixes_panel_outlines_file(srce_page.page_num),
+        ):
+            if panel_override_file is None:
+                continue
             # Independent, because the chain is linear and this dependency is not: the
-            # panel segments are computed from the bounds override *and* the restored
-            # page. Putting it in the chain would make the restored page compare against
-            # it instead of against the segments, which masks a real inverted-segments
+            # panel segments are computed from the override *and* the restored page.
+            # Putting it in the chain would make the restored page compare against it
+            # instead of against the segments, which masks a real inverted-segments
             # fault whenever the override is the newest of the three. The segments are
             # graded against it by `stale_panel_segments` in the integrity checker.
             underlying_files.append(
                 SrceDependency(
-                    panel_bounds_file,
-                    get_timestamp(panel_bounds_file),
+                    panel_override_file,
+                    get_timestamp(panel_override_file),
                     independent=True,
                 ),
             )

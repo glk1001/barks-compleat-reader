@@ -1148,6 +1148,7 @@ class TestPanelFixes:
         [
             ("get_final_fixes_overall_panel_bounds_file", "-overall-bounds-only.jpg"),
             ("get_final_fixes_panel_order_file", "-panel-order.json"),
+            ("get_final_fixes_panel_outlines_file", "-outlines.json"),
         ],
     )
     def test_a_fix_is_found_only_when_it_is_there(

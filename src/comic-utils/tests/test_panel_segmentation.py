@@ -20,6 +20,7 @@ from comic_utils.panel_segmentation import (
     get_kumiko_panel_bound,
     get_min_max_panel_values,
     get_outline_box,
+    get_panel_order,
     get_panel_segments_finding_msg,
     get_reading_order,
     order_panel_outlines,
@@ -235,6 +236,28 @@ class TestGetReadingOrder:
 
     def test_empty(self) -> None:
         assert get_reading_order([]) == []
+
+
+class TestGetPanelOrder:
+    def test_without_an_override_it_is_reading_order(self) -> None:
+        assert get_panel_order(JOGGED_2X2_TIERS) == [0, 2, 1, 3]
+
+    def test_the_override_picks_from_reading_order_not_from_the_order_given(self) -> None:
+        # Reading order is positions 0, 2, 1, 3, and the override asks for its 2nd first.
+        assert get_panel_order(JOGGED_2X2_TIERS, [2, 1, 3, 4]) == [2, 0, 1, 3]
+
+    def test_it_agrees_with_sorting_the_panels_and_then_applying_the_override(self) -> None:
+        override = [4, 3, 2, 1]
+
+        order = get_panel_order(JOGGED_2X2_TIERS, override)
+
+        assert [JOGGED_2X2_TIERS[i] for i in order] == apply_panel_order_override(
+            sort_panels_in_reading_order(JOGGED_2X2_TIERS), override
+        )
+
+    def test_an_override_that_is_no_permutation_raises(self) -> None:
+        with pytest.raises(ValueError, match="not a permutation"):
+            get_panel_order(JOGGED_2X2_TIERS, [1, 2, 3])
 
 
 class TestApplyPanelOrderOverride:
@@ -571,6 +594,171 @@ class TestValidatePanelSegments:
         assert _faults(info, actual_page_size=(1000, 1500)) == []
 
 
+def _outlined(outlines: list[Any], **kwargs: Any) -> dict[str, Any]:
+    """Segments as the bounding run makes them for a page with an outlines override."""
+    panels, ordered = order_panel_outlines(outlines)
+    return {**_segments(panels, **kwargs), "outlines": ordered}
+
+
+# Either side of a gutter that slants across a 1000x1500 page, and sharing one box.
+ABOVE_THE_SLANT = [[0, 0], [999, 0], [0, 1499]]
+BELOW_THE_SLANT = [[999, 20], [999, 1499], [20, 1499]]
+
+
+class TestValidatePanelSegmentsWithOutlines:
+    """A page whose panels are outlines: the boxes may overlap, the outlines may not."""
+
+    def test_an_l_shape_with_a_panel_in_its_corner_is_good(self) -> None:
+        info = _outlined([L_SHAPE, IN_THE_CORNER])
+
+        # The boxes overlap by the whole of the smaller panel, and that is as it should be.
+        assert info["panels"] == [[0, 0, 100, 100], [0, 50, 40, 50]]
+        assert _findings(info) == []
+
+    def test_the_same_boxes_without_outlines_overlap(self) -> None:
+        info = _outlined([L_SHAPE, IN_THE_CORNER])
+        del info["outlines"]
+
+        assert _faults(info) == [PanelSegmentsFault.PANEL_OVERLAP]
+
+    def test_panels_either_side_of_a_slanted_gutter_are_good(self) -> None:
+        assert _findings(_outlined([ABOVE_THE_SLANT, BELOW_THE_SLANT])) == []
+
+    def test_outlines_that_cross_are_an_overlap(self) -> None:
+        # The corner panel drawn twice as wide, so its right half is inside the L's leg.
+        too_wide = [[0, 50], [79, 50], [79, 99], [0, 99]]
+
+        findings = _findings(_outlined([L_SHAPE, too_wide]))
+
+        assert [f.fault for f in findings] == [PanelSegmentsFault.PANEL_OVERLAP]
+        assert findings[0].panel_nums == (1, 2)
+        # Columns 50 to 79 of the 80 it is wide lie inside the L.
+        assert findings[0].detail == "37.5%"
+
+    def test_the_overlap_allowed_is_the_caller_s_to_set(self) -> None:
+        too_wide = [[0, 50], [79, 50], [79, 99], [0, 99]]
+        info = _outlined([L_SHAPE, too_wide])
+
+        assert _findings(info, max_overlap_percent=37.5) == []
+        assert _faults(info, max_overlap_percent=37.4) == [PanelSegmentsFault.PANEL_OVERLAP]
+
+    def test_outlines_that_share_an_edge_do_not_overlap(self) -> None:
+        left = [[0, 0], [50, 0], [50, 99], [0, 99]]
+        right = [[50, 0], [99, 0], [99, 99], [50, 99]]
+
+        assert _findings(_outlined([left, right])) == []
+
+    @pytest.mark.parametrize(
+        ("outlines", "detail"),
+        [
+            pytest.param([L_SHAPE], "1 outlines for 2 panels", id="too few"),
+            pytest.param([L_SHAPE] * 3, "3 outlines for 2 panels", id="too many"),
+            pytest.param([], "0 outlines for 2 panels", id="none"),
+            pytest.param(5, "not a list, 5", id="not a list"),
+            pytest.param("outlines", "not a list, 'outlines'", id="a string"),
+        ],
+    )
+    def test_outlines_that_do_not_match_the_panels(self, outlines: Any, detail: str) -> None:
+        info = _outlined([L_SHAPE, IN_THE_CORNER])
+        info["outlines"] = outlines
+
+        findings = _findings(info)
+
+        # Nothing is said of the boxes' overlap: a page with outlines is not judged by it.
+        assert [f.fault for f in findings] == [PanelSegmentsFault.OUTLINES_DO_NOT_MATCH_PANELS]
+        assert findings[0].detail == detail
+
+    @pytest.mark.parametrize(
+        "outline",
+        [
+            pytest.param([[0, 50], [39, 50]], id="two points"),
+            pytest.param([[0, 50], [39, 50], [39]], id="a point with one coordinate"),
+            pytest.param([[0, 50], [39, 50], [39, 99.0]], id="a coordinate that is not an int"),
+            pytest.param([0, 50, 40, 50], id="a box"),
+            pytest.param(None, id="nothing"),
+        ],
+    )
+    def test_a_bad_outline_is_named_by_its_panel(self, outline: Any) -> None:
+        info = _outlined([L_SHAPE, IN_THE_CORNER])
+        info["outlines"][1] = outline
+
+        findings = _findings(info)
+
+        assert [f.fault for f in findings] == [PanelSegmentsFault.BAD_OUTLINE_SHAPE]
+        assert findings[0].panel_nums == (2,)
+
+    def test_a_panel_that_is_not_the_box_round_its_outline(self) -> None:
+        info = _outlined([L_SHAPE, IN_THE_CORNER])
+        info["panels"][1] = [0, 50, 40, 49]
+        info["overall_bounds"] = list(get_min_max_panel_values(info))
+
+        findings = _findings(info)
+
+        assert [f.fault for f in findings] == [PanelSegmentsFault.OUTLINE_BOX_MISMATCH]
+        assert findings[0].panel_nums == (2,)
+        assert findings[0].detail == "the panel is [0, 50, 40, 49] and the box is [0, 50, 40, 50]"
+
+    def test_outlines_out_of_step_with_their_panels(self) -> None:
+        """What a re-sort that moved the panels and left the outlines would leave behind."""
+        info = _outlined([L_SHAPE, IN_THE_CORNER])
+        info["outlines"].reverse()
+
+        assert _faults(info) == [
+            PanelSegmentsFault.OUTLINE_BOX_MISMATCH,
+            PanelSegmentsFault.OUTLINE_BOX_MISMATCH,
+        ]
+
+    @pytest.mark.parametrize(
+        "outline",
+        [
+            pytest.param([[0, 50], [1000, 50], [1000, 99], [0, 99]], id="off the right"),
+            pytest.param([[0, 50], [39, 50], [39, 1500], [0, 1500]], id="off the bottom"),
+            pytest.param([[-1, 50], [39, 50], [39, 99], [-1, 99]], id="off the left"),
+            pytest.param([[0, -1], [39, -1], [39, 99], [0, 99]], id="off the top"),
+        ],
+    )
+    def test_an_outline_outside_the_page(self, outline: list[list[int]]) -> None:
+        info = {"outlines": [outline], **_segments([[0, 0, 10, 10]], overall=[0, 0, 9, 9])}
+        info["panels"] = [get_outline_box(outline)]
+
+        faults = _faults(info)
+
+        assert PanelSegmentsFault.OUTLINE_OUTSIDE_PAGE in faults
+        assert PanelSegmentsFault.OUTLINE_BOX_MISMATCH not in faults
+
+    def test_an_outline_on_the_pages_last_pixels_is_inside_it(self) -> None:
+        whole_page = [[0, 0], [999, 0], [999, 1499], [0, 1499]]
+
+        assert _findings(_outlined([whole_page])) == []
+
+    def test_a_point_a_million_pixels_out_is_reported_and_not_drawn(self) -> None:
+        far_out = [[0, 50], [10**9, 50], [10**9, 10**9]]
+        info = _outlined([L_SHAPE, far_out], overall=[0, 0, 99, 99])
+
+        # No page size, so nothing says it is outside one, and still nothing is drawn.
+        info["size"] = "unknown"
+        faults = _faults(info)
+
+        assert PanelSegmentsFault.PANEL_OVERLAP not in faults
+
+    def test_the_order_override_is_checked_against_the_outlines_boxes(self) -> None:
+        info = _outlined([L_SHAPE, IN_THE_CORNER])
+
+        assert _faults(info, panel_order_override=[2, 1]) == [
+            PanelSegmentsFault.NOT_IN_READING_ORDER
+        ]
+
+    def test_a_malformed_panel_does_not_stop_its_outline_being_checked(self) -> None:
+        info = _outlined([L_SHAPE, IN_THE_CORNER])
+        info["panels"][1] = "not a panel"
+        info["outlines"][1] = [[0, 50], [39, 50]]
+
+        assert _faults(info) == [
+            PanelSegmentsFault.BAD_PANEL_SHAPE,
+            PanelSegmentsFault.BAD_OUTLINE_SHAPE,
+        ]
+
+
 class TestGetPanelSegmentsFindingMsg:
     @pytest.mark.parametrize("fault", list(PanelSegmentsFault))
     def test_every_fault_formats(self, fault: PanelSegmentsFault) -> None:
@@ -584,4 +772,10 @@ class TestGetPanelSegmentsFindingMsg:
         finding = PanelSegmentsFinding(PanelSegmentsFault.PANEL_OVERLAP, (2, 3), "23.4%")
         assert get_panel_segments_finding_msg(finding) == (
             "Panels 2 and 3 overlap by 23.4% of the smaller panel."
+        )
+
+    def test_a_bad_outline_names_its_panel_and_what_was_found(self) -> None:
+        finding = PanelSegmentsFinding(PanelSegmentsFault.BAD_OUTLINE_SHAPE, (2,), "[[0, 0]]")
+        assert get_panel_segments_finding_msg(finding) == (
+            "The outline of panel 2 must be 3 or more [x, y] points, not [[0, 0]]."
         )

@@ -586,6 +586,7 @@ class TestGetRestoredSrceDependencies:
         comic.intro_inset_file = files["inset"]
         comic.get_srce_panel_segments_file.return_value = files["segments"]
         comic.get_final_fixes_panel_bounds_file.return_value = files["bounds"]
+        comic.get_final_fixes_panel_outlines_file.return_value = None
         comic.get_final_srce_story_file.return_value = (files["restored"], ModifiedType.MODIFIED)
         comic.get_srce_restored_upscayled_story_file.return_value = files["upscayled"]
         comic.get_srce_restored_svg_story_file.return_value = files["svg"]
@@ -646,6 +647,25 @@ class TestGetRestoredSrceDependencies:
         files = [d.file for d in self._deps(comic, PageType.BODY)]
         assert comic.files["bounds"] not in files
         assert len(files) == len(self.FILES) - 1
+
+    def test_an_outlines_override_takes_the_bounds_overrides_place(
+        self, comic: MagicMock, tmp_path: Path
+    ) -> None:
+        """A page has the one or the other, and its segments are computed from either."""
+        outlines = tmp_path / "012-outlines.json"
+        outlines.write_text("[]")
+        os.utime(outlines, (2_000, 2_000))
+        comic.get_final_fixes_panel_bounds_file.return_value = None
+        comic.get_final_fixes_panel_outlines_file.return_value = outlines
+
+        deps = self._deps(comic, PageType.BODY)
+
+        assert [d.file for d in deps][:3] == [
+            comic.files["segments"],
+            outlines,
+            comic.files["restored"],
+        ]
+        assert (deps[1].independent, deps[1].timestamp) == (True, 2_000)
 
     def test_an_added_fixes_page_stops_at_the_restored_file(self, comic: MagicMock) -> None:
         """A page added in the fixes has no upscayled or original source behind it."""

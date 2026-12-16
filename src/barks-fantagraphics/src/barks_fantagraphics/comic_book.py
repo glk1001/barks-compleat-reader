@@ -758,6 +758,11 @@ class ComicBook:
         panels_bounds_file = self.get_panel_override_files(page_num).bounds_file
         return panels_bounds_file if panels_bounds_file.is_file() else None
 
+    def get_final_fixes_panel_outlines_file(self, page_num: int) -> Path | None:
+        """Return the page's "NNN-outlines.json" fix, or None when there is none."""
+        outlines_file = self.get_panel_override_files(page_num).outlines_file
+        return outlines_file if outlines_file.is_file() else None
+
     def get_final_fixes_overall_panel_bounds_file(self, page_num: int) -> Path | None:
         """Return the page's "NNN-overall-bounds-only.jpg" fix, or None when there is none."""
         overall_bounds_file = self.get_panel_override_files(page_num).overall_bounds_file
