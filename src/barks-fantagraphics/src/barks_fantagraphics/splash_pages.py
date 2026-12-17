@@ -1,11 +1,15 @@
-"""Find a story's splash pages from its panel bounding boxes.
+"""Find a story's splash pages from the areas of its panels.
 
-A splash panel covers half the page or more, whatever the story's layout.
+A splash panel covers half the page or more, whatever the story's layout. A panel's area
+is that of its outline where it has one: the box round a slanted or L-shaped panel takes
+in parts of the panels beside it, and overstates the panel.
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any, Final
+
+from comic_utils.panel_segmentation import get_outline_pixel_area, get_panel_outlines
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -25,7 +29,8 @@ def get_panel_area_fractions(segments: Mapping[str, Any]) -> list[float]:
 
     Args:
         segments: A page's panel-segments JSON: "panels" as [x, y, width, height]
-            boxes and "overall_bounds" as inclusive [x0, y0, x1, y1] pixel coordinates.
+            boxes, "overall_bounds" as inclusive [x0, y0, x1, y1] pixel coordinates,
+            and for a page that has them "outlines", one list of points per panel.
 
     Returns:
         One fraction per panel, in the JSON's order; empty for a page with no panels.
@@ -35,7 +40,12 @@ def get_panel_area_fractions(segments: Mapping[str, Any]) -> list[float]:
     page_area = (x1 - x0 + 1) * (y1 - y0 + 1)
     if page_area <= 0:
         return []
-    return [width * height / page_area for _x, _y, width, height in segments["panels"]]
+    return [
+        (width * height if outline is None else get_outline_pixel_area(outline)) / page_area
+        for (_x, _y, width, height), outline in zip(
+            segments["panels"], get_panel_outlines(segments), strict=True
+        )
+    ]
 
 
 def get_splash_pages(pages: Mapping[str, Sequence[float]]) -> list[str]:

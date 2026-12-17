@@ -24,6 +24,7 @@ from comic_utils.panel_segmentation import (
     get_kumiko_panel_bound,
     get_min_max_panel_values,
     get_outline_box,
+    get_outline_pixel_area,
     get_panel_order,
     get_panel_outlines,
     get_panel_segments_finding_msg,
@@ -655,6 +656,35 @@ class TestGetEnclosingPanel:
 
         assert get_enclosing_panel(boxes, [TOP_AND_RIGHT_L, None], (410, 10, 490, 90)) == 1
         assert get_enclosing_panel(boxes, [TOP_AND_RIGHT_L, None], (10, 110, 190, 290)) == -1
+
+
+class TestGetOutlinePixelArea:
+    def test_an_outline_that_is_a_box_holds_the_boxes_pixels(self) -> None:
+        """A box 101 wide and 51 high, whose corners are 100 and 50 apart."""
+        as_outline = [[10, 20], [110, 20], [110, 70], [10, 70]]
+
+        assert get_outline_pixel_area(as_outline) == 101 * 51
+
+    def test_the_way_round_it_is_drawn_makes_no_difference(self) -> None:
+        assert get_outline_pixel_area(TOP_AND_RIGHT_L) == get_outline_pixel_area(
+            TOP_AND_RIGHT_L[::-1]
+        )
+
+    def test_an_l_holds_its_square_less_the_corner_cut_out(self) -> None:
+        """The pixels on the two edges of the cut belong to the L, not to the cut."""
+        whole_square = 301 * 301
+        cut_corner = 200 * 200
+
+        assert get_outline_pixel_area(TOP_AND_RIGHT_L) == whole_square - cut_corner
+
+    def test_a_slanted_edge_is_counted_to_the_pixel(self) -> None:
+        """Half a 4 by 4 square: 15 of the 25 points of the grid are in or on it."""
+        triangle = [[0, 0], [4, 0], [0, 4]]
+
+        assert get_outline_pixel_area(triangle) == 15  # noqa: PLR2004
+
+    def test_fewer_than_three_points_hold_nothing(self) -> None:
+        assert get_outline_pixel_area([[0, 0], [10, 10]]) == 0.0
 
 
 class TestGetRectAreaInOutline:

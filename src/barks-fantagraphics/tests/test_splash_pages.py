@@ -68,3 +68,56 @@ class TestGetSplashPages:
     def test_pages_with_no_panels_are_never_splashes(self) -> None:
         assert get_splash_pages({"1": [], "2": _EIGHT_PANELS}) == []
         assert get_splash_pages({"1": []}) == []
+
+
+class TestGetPanelAreaFractionsWithOutlines:
+    def test_an_outline_that_is_its_box_changes_nothing(self) -> None:
+        boxes = {"overall_bounds": [0, 0, 99, 99], "panels": [[0, 0, 100, 50], [0, 50, 50, 50]]}
+        outlined = {
+            **boxes,
+            "outlines": [
+                [[0, 0], [99, 0], [99, 49], [0, 49]],
+                [[0, 50], [49, 50], [49, 99], [0, 99]],
+            ],
+        }
+
+        assert get_panel_area_fractions(outlined) == get_panel_area_fractions(boxes)
+
+    def test_a_slanted_panel_is_measured_by_its_outline_not_its_box(self) -> None:
+        """Two panels split corner to corner: each box is the whole page, each panel half."""
+        segments = {
+            "overall_bounds": [0, 0, 100, 100],
+            "panels": [[0, 0, 101, 101], [0, 0, 101, 101]],
+            "outlines": [[[0, 0], [100, 0], [0, 100]], [[100, 0], [100, 100], [0, 100]]],
+        }
+
+        upper, lower = get_panel_area_fractions(segments)
+
+        assert upper == lower
+        # A little over half, as each has the pixels of the shared edge.
+        assert 0.5 < upper < 0.51  # noqa: PLR2004
+
+    def test_an_l_shaped_panel_does_not_count_the_panel_in_its_corner(self) -> None:
+        segments = {
+            "overall_bounds": [0, 0, 299, 299],
+            "panels": [[0, 0, 300, 300], [0, 110, 190, 190]],
+            "outlines": [
+                [[0, 0], [299, 0], [299, 299], [200, 299], [200, 100], [0, 100]],
+                [[0, 110], [189, 110], [189, 299], [0, 299]],
+            ],
+        }
+
+        l_shaped, in_its_corner = get_panel_area_fractions(segments)
+
+        # Its box alone would say the whole page.
+        assert l_shaped < 0.6  # noqa: PLR2004
+        assert in_its_corner == 190 * 190 / (300 * 300)
+
+    def test_outlines_that_do_not_pair_off_with_the_panels_are_ignored(self) -> None:
+        segments = {
+            "overall_bounds": [0, 0, 99, 99],
+            "panels": [[0, 0, 100, 50], [0, 50, 50, 50]],
+            "outlines": [[[0, 0], [99, 0], [0, 49]]],
+        }
+
+        assert get_panel_area_fractions(segments) == [0.5, 0.25]

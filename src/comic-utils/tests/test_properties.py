@@ -18,6 +18,7 @@ from comic_utils.panel_segmentation import (
     apply_panel_order_override,
     get_enclosing_panel,
     get_outline_box,
+    get_outline_pixel_area,
     get_reading_order,
     get_rect_area_in_outline,
     is_rect_in_outline,
@@ -155,6 +156,19 @@ def test_a_rect_is_in_an_l_when_it_is_in_its_square_and_misses_the_cut_corner(
     meets_the_cut_corner = x0 < 200 and y1 > 100  # noqa: PLR2004
 
     assert is_rect_in_outline(rect, l_shape) == (in_the_square and not meets_the_cut_corner)
+
+
+@given(rectangles())
+def test_an_outline_that_is_a_box_has_the_boxes_pixel_area(
+    rect: tuple[int, int, int, int],
+) -> None:
+    x0, y0, x1, y1 = rect
+    as_outline = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
+
+    assert get_outline_pixel_area(as_outline) == (x1 - x0 + 1) * (y1 - y0 + 1)
+    assert get_outline_box(as_outline)[2] * get_outline_box(as_outline)[3] == (
+        get_outline_pixel_area(as_outline)
+    )
 
 
 def _shared(a: tuple[int, int, int, int], b: tuple[int, int, int, int]) -> int:

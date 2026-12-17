@@ -1,4 +1,5 @@
 import json
+import math
 import statistics
 import subprocess
 from collections.abc import Mapping, Sequence
@@ -435,6 +436,33 @@ def is_rect_in_outline(rect: Rect, outline: RawOutline) -> bool:
         return False
 
     return is_point_in_outline((x0 + x1) / 2, (y0 + y1) / 2, outline)
+
+
+def get_outline_pixel_area(outline: RawOutline) -> float:
+    """Return how many pixels an outline holds, those under its line included.
+
+    A panel's box ``[x, y, w, h]`` holds ``w * h`` pixels, its border among them. This is
+    the same count for an outline, so that an outline which is its panel's box has exactly
+    the box's area and the two kinds of panel can be compared. It is the area inside the
+    line plus half the pixels on it plus one (Pick's theorem), which is exact for points
+    at whole pixels, as stored outlines are.
+
+    Args:
+        outline: The outline's points.
+
+    Returns:
+        The number of pixels, or 0.0 for fewer than three points.
+
+    """
+    if len(outline) < MIN_OUTLINE_POINTS:
+        return 0.0
+
+    edges = _outline_edges(outline)
+    twice_inside = abs(sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in edges))
+    on_the_line = sum(
+        math.gcd(round(abs(x1 - x0)), round(abs(y1 - y0))) for (x0, y0), (x1, y1) in edges
+    )
+    return twice_inside / 2 + on_the_line / 2 + 1
 
 
 def get_rect_area_in_outline(rect: Rect, outline: RawOutline) -> float:
