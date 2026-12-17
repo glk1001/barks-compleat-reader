@@ -107,7 +107,9 @@ if command -v systemd-inhibit >/dev/null; then
     systemd-inhibit --what=sleep:idle --who="Barks Reader GUI tests" \
         --why="The overnight GUI test run" sleep infinity >/dev/null 2>&1 &
     inhibitor=$!
-    trap '[[ -n "$inhibitor" ]] && kill "$inhibitor" 2>/dev/null; true' EXIT
+    # `|| true`: an inhibitor refused its lock has already gone, and under set -e a kill
+    # that finds nothing would make a run that passed exit 1.
+    trap '[[ -n "$inhibitor" ]] && kill "$inhibitor" 2>/dev/null || true' EXIT
 fi
 
 # Let blanked monitors stay blank: see SDL_VIDEO_ALLOW_SCREENSAVER in run_overnight.sh.

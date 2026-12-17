@@ -115,15 +115,16 @@ class TestOvernightStages:
         record = tmp_path / "calls.txt"
         for name in ("run_gui_tests.sh", "run_gui_matrix.sh", "gui-probe.sh"):
             (scripts / name).write_text(RECORDER.replace("CALLS", str(record)), encoding="utf-8")
-        app = tmp_path / "built-reader"
-        app.write_text("", encoding="utf-8")
-        app.chmod(0o755)
+        app = _executable(tmp_path / "built-reader", "")
+        # An inhibitor refused its lock, as on CI's runners: gone before the run ends.
+        _executable(tmp_path / "bin" / "systemd-inhibit", "#!/usr/bin/env bash\nexit 1\n")
         output = _run(
             scripts / "run_gui_overnight.sh",
             "--app",
             str(app),
             BARKS_PROBE_COVERAGE="measured",
             BARKS_OVERNIGHT_SOAK_SEEDS="1",
+            PATH=f"{tmp_path / 'bin'}{os.pathsep}{os.environ['PATH']}",
         )
         lines = record.read_text(encoding="utf-8").splitlines()
         calls = [line.split("|") for line in lines if not line.startswith("gui-probe.sh")]
@@ -144,6 +145,13 @@ class TestOvernightStages:
         assert f"{len(STAGES)} stages: {' '.join(STAGES)}" in overnight.output
         listed = _run(SCRIPTS / "run_gui_overnight.sh", "--list")
         assert [line.split()[0] for line in listed.splitlines() if _names_a_stage(line)] == STAGES
+
+
+def _executable(path: Path, text: str) -> Path:
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    path.chmod(0o755)
+    return path
 
 
 def _names_a_stage(line: str) -> bool:
