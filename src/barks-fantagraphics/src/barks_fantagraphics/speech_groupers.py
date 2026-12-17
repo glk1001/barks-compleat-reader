@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import re
 import shutil
@@ -180,9 +181,46 @@ class SpeechText:
 # fall in the same bucket are treated as the same row and sorted left-to-right.
 _Y_BUCKET_PX = 100
 
+# A group's place in its panel's reading order, counted from 1, where a person has had to
+# give it one: a caption set half way down the side of its panel is read first, and where
+# its box is does not say so. Few groups have it, and it means nothing outside the panel.
+ORDER_IN_PANEL_KEY = "order_in_panel"
 
-def _group_sort_key(group: dict) -> tuple[int, float, float]:
-    """Sort key for OCR groups: (panel_num, bucketed_y, min_x).  panel_num -1 sorts last."""
+
+def move_group_to_panel(group: dict[str, Any], panel_num: int) -> None:
+    """Put a group in another panel of its page.
+
+    A place in the reading order that was given by hand is dropped, as it was a place in
+    the old panel. A panel that has only been renumbered is not another panel: set
+    ``panel_num`` itself for that.
+
+    Args:
+        group: One group's JSON dict, changed in place.
+        panel_num: The number of the panel it is in now, or -1 for none.
+
+    """
+    if panel_num != group.get("panel_num"):
+        group.pop(ORDER_IN_PANEL_KEY, None)
+    group["panel_num"] = panel_num
+
+
+def _get_order_in_panel(group: dict) -> float:
+    """Return the place a group was given in its panel, or infinity if it has none."""
+    order = group.get(ORDER_IN_PANEL_KEY)
+    if order is None:
+        return math.inf
+    if not isinstance(order, int) or isinstance(order, bool) or order < 1:
+        msg = f"OCR group's {ORDER_IN_PANEL_KEY} must be a whole number from 1: {group}"
+        raise ValueError(msg)
+    return order
+
+
+def _group_sort_key(group: dict) -> tuple[int, float, float, float]:
+    """Sort key for OCR groups: (panel_num, order_in_panel, bucketed_y, min_x).
+
+    panel_num -1 sorts last. The groups of a panel that were given a place in it come
+    first, in that order, and the rest follow by position.
+    """
     panel_num = int(group.get("panel_num", -1))
     text_box = group.get("text_box", [])
     if not text_box:
@@ -192,7 +230,7 @@ def _group_sort_key(group: dict) -> tuple[int, float, float]:
     min_x = min(p[0] for p in text_box)
     sort_panel = panel_num if panel_num >= 0 else 999
     bucket_y = round(min_y / _Y_BUCKET_PX) * _Y_BUCKET_PX
-    return sort_panel, bucket_y, min_x
+    return sort_panel, _get_order_in_panel(group), bucket_y, min_x
 
 
 @dataclass(frozen=True, slots=True)
@@ -263,7 +301,8 @@ class SpeechPageGroup:
 
         Groups are sorted by (panel_num, min_y, min_x) so that both OCR engines
         produce the same ordering for the same page.  Groups with panel_num == -1
-        sort last.
+        sort last.  A group with an ``order_in_panel`` goes by that instead, ahead
+        of the groups of its panel that have none.
 
         ``speech_groups`` is rekeyed to the new ids in the same step.  It used
         to be left behind under the old ids, and ``save_group()`` — which looks

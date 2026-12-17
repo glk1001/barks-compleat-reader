@@ -5,6 +5,7 @@ from __future__ import annotations
 import errno
 import json
 from pathlib import Path
+from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -23,6 +24,7 @@ from barks_fantagraphics.speech_groupers import (
     _is_page_number,
     get_speech_page_group,
     join_line_breaks,
+    move_group_to_panel,
 )
 from barks_fantagraphics.speech_markup import strip_markup
 from barks_fantagraphics.speech_speakers import SpeakerCall
@@ -84,14 +86,17 @@ def _make_group_entry(
     speaker: str | None = None,
     cap_colour: str | None = None,
     identified_by: list[str] | None = None,
+    order_in_panel: int | None = None,
 ) -> dict:
-    entry = {
+    entry: dict[str, Any] = {
         "ai_text": ai_text,
         "panel_num": panel_num,
         "type": stype,
         "notes": notes,
         "text_box": text_box or [[0, 0], [100, 100]],
     }
+    if order_in_panel is not None:
+        entry["order_in_panel"] = order_in_panel
     if speaker is not None:
         # The shape the vision pass writes, review bookkeeping included, so a
         # test can check that keys `SpeechText` does not model still round-trip.
@@ -408,6 +413,27 @@ class TestGetPanelGroups:
 
 
 # ---------------------------------------------------------------------------
+# move_group_to_panel
+# ---------------------------------------------------------------------------
+
+
+class TestMoveGroupToPanel:
+    def test_the_place_it_had_in_the_old_panel_goes(self) -> None:
+        group = _make_group_entry(panel_num=1, order_in_panel=2)
+
+        move_group_to_panel(group, 3)
+
+        assert group == _make_group_entry(panel_num=3)
+
+    def test_a_group_put_where_it_is_keeps_its_place(self) -> None:
+        group = _make_group_entry(panel_num=1, order_in_panel=2)
+
+        move_group_to_panel(group, 1)
+
+        assert group == _make_group_entry(panel_num=1, order_in_panel=2)
+
+
+# ---------------------------------------------------------------------------
 # SpeechPageGroup.renumber_groups
 # ---------------------------------------------------------------------------
 
@@ -494,6 +520,34 @@ class TestRenumberGroups:
                 ["A", "B"],
                 id="keys made sequential",
             ),
+            pytest.param(
+                # A caption beside the middle of its panel, read before the balloon above it.
+                {
+                    "0": _make_group_entry(
+                        panel_num=1, ai_text="top", text_box=[[500, 0], [600, 50]]
+                    ),
+                    "1": _make_group_entry(
+                        panel_num=1,
+                        ai_text="caption",
+                        text_box=[[0, 300], [100, 400]],
+                        order_in_panel=1,
+                    ),
+                    "2": _make_group_entry(
+                        panel_num=1, ai_text="bottom", text_box=[[500, 600], [600, 650]]
+                    ),
+                },
+                ["caption", "top", "bottom"],
+                id="a given place comes before position",
+            ),
+            pytest.param(
+                {
+                    "0": _make_group_entry(panel_num=2, ai_text="B", order_in_panel=1),
+                    "1": _make_group_entry(panel_num=1, ai_text="A2", order_in_panel=2),
+                    "2": _make_group_entry(panel_num=1, ai_text="A1", order_in_panel=1),
+                },
+                ["A1", "A2", "B"],
+                id="a given place is a place in its own panel",
+            ),
         ],
     )
     def test_groups_are_reordered_and_rekeyed(
@@ -513,6 +567,29 @@ class TestRenumberGroups:
 
         assert spg.renumber_groups() is False
         assert json_data["groups"] == {}
+
+    def test_given_places_already_in_order_return_false(self) -> None:
+        # The order a person gave is the page's order: saving again must not undo it.
+        json_data = _make_json_content(
+            {
+                "0": _make_group_entry(
+                    ai_text="caption", text_box=[[0, 300], [100, 400]], order_in_panel=1
+                ),
+                "1": _make_group_entry(ai_text="top"),
+            }
+        )
+        spg = _make_speech_page_group(speech_page_json=json_data)
+
+        assert spg.renumber_groups() is False
+
+    @pytest.mark.parametrize("order", [0, -1, "1", 1.5, True])
+    def test_a_place_that_is_not_a_whole_number_from_1_raises(self, order: object) -> None:
+        entry = _make_group_entry()
+        entry["order_in_panel"] = order
+        spg = _make_speech_page_group(speech_page_json=_make_json_content({"0": entry}))
+
+        with pytest.raises(ValueError, match="order_in_panel must be a whole number from 1"):
+            spg.renumber_groups()
 
     def test_empty_text_box_raises_value_error(self) -> None:
         no_box = _make_group_entry(panel_num=1, ai_text="no-box")
