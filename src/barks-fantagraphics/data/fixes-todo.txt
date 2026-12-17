@@ -139,8 +139,11 @@ Vol 8, 122 Louie yellow->green
 Vol 8, 102, Colorist error: should be blue cap
 Vol 8, 102 - Green cap -> blue cap
 Vol 7 040 panel 5 cap swap
+Vol 6 197 panel 4: Colorist error: swap red and blue
+Vol 6 196 panel 5: Colorist error: Huey planted the pearls
 Vol 6 119 Dewey red cap error
 Vol 6 154 panel 6: it is possible to have diamond. Maye backfill others
+Vol 6 056 panel 4: Colorist error: swap cap colors - see next panel
 Vol 6 15 Scrooge collar color - should be brown?
 Vol 6 13 Scrooge collar color should not cover neck
 Vol 4 201, panel 5: Colorist error: fix caps
