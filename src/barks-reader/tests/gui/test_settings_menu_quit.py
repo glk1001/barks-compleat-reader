@@ -298,7 +298,7 @@ KEY_TAB_CODE = 9
 def test_an_options_setting_takes_a_new_value_by_keyboard(boot: AppBoot) -> None:
     """Return opens the theme's options on the current one; a step and Return picks its neighbour.
 
-    Down, unless the current theme is the last (the matrix's four-color-theme):
+    Down, unless the current theme is the last (Four Color, the matrix's fixes-prebuilt):
     below the last option is the list's Cancel button.
     """
     ini = boot.scratch / "barks-reader.ini"

@@ -3,7 +3,7 @@
 The reader is laid out for a 1920x1080 screen: its window, locked to the comic page's
 shape, is then the screen's height less the taskbar and a margin (about 1020 tall and
 650 wide), the window main.py opens by default there. That is the smallest window the
-layouts are tested at (the overnight run's screen-1080p stage), so it is the window's
+layouts are tested at (the settings matrix's 1080p variants), so it is the window's
 minimum size. A smaller screen gets its own largest window instead, and a warning,
 once, that some text may be cut short.
 

@@ -7,8 +7,8 @@ description: Run, set up, check or debug the overnight runs (run_overnight.sh on
 
 **Run the whole repo overnight** (the data-pack validators, full-lint, the suite with coverage,
 in random order and against upgraded dependencies, the sibling repos' tests, a Nuitka build and
-its smoke test, every stage of `run_gui_overnight.sh` (the suite on each comic and panel
-source, the settings matrix, a 1080p screen, touch, the soaks, and the suite, matrix and a soak
+its smoke test, every stage of `run_gui_overnight.sh` (the suite, the settings matrix
+with each comic and panel source and a 1080p screen, touch, the soaks, and the suite, matrix and a soak
 against that build), GUI timing drift, unused code that nothing ran (`dead_code_report.py`,
 warns only), mutation testing of all of `core/` and the fantagraphics search modules
 (`BARKS_OVERNIGHT_MUTATION_SCOPE=core` or `fantagraphics` gives a machine one share, kept in its gitignored `.env.overnight`), and last `tidy`: the built app's old

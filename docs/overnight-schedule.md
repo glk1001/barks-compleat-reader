@@ -253,8 +253,8 @@ collect their logs. They live outside any repo; each one's header says what it a
 - **`overnight-local`** runs them one at a time, since run together they share the main
   machine's 16 threads and fail each other's timing budgets: win-vm (about 2h50m), then
   mac-vm (about 1h50m), each VM shut down after its run, then the main machine's own run
-  (`~/bin/nightly-job`, about 5h15m); with the VMs' boots and shutdowns, a round takes
-  about 10 h (December 2026). `--no-win`, `--no-mac` and `--no-pc` each leave out one
+  (`~/bin/nightly-job`, about 3h15m); with the VMs' boots and shutdowns, a round takes
+  about 8h30m (December 2026). `--no-win`, `--no-mac` and `--no-pc` each leave out one
   machine's run (any two together, not all three); `--suspend` suspends the main machine
   when all are done; `--blank` turns its monitors off as the round starts and again before
   each machine's turn, so ones woken mid-round go dark at the next step. Kivy asks the

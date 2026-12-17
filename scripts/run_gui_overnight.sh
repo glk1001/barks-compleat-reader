@@ -2,23 +2,21 @@
 # Run every GUI test there is, every way it can run: the overnight run.
 #
 # The default GUI run is one pass of the suite on this machine's settings. Each
-# stage below is another pass the default never makes - the other comic and
-# panel sources, the settings matrix, another screen shape, real touch, the
-# random-walk soak, and a built executable when one is given - run one after
+# stage below is another pass the default never makes - the settings matrix (which
+# also reads the other comic and panel sources, on another screen shape), real touch,
+# the random-walk soak, and a built executable when one is given - run one after
 # another, headless, every stage even after one fails. The summary at the end
 # says which passed, which failed and how long each took; the exit status is
 # non-zero if any failed.
 #
 # Stages (name: what it runs):
-#   suite          the whole suite, as this machine is configured
-#   png-panels     the suite viewing images from the PNG panels (--png-images 1)
-#   jpg-panels     ... and from the encrypted JPG panels zip (--png-images 0)
-#   volumes        the suite reading comics from the Fantagraphics volumes (--prebuilt 0)
-#   prebuilt       ... and from the prebuilt comic archives (--prebuilt 1)
-#   matrix         run_gui_matrix.sh: the suite once per settings variant (themes,
-#                  virtual keyboard, title info off, censorship fixes, the two-page
-#                  spread on a 1920x1080 screen, where comics open two-up)
-#   screen-1080p   the suite on a landscape 1920x1080 nested screen
+#   suite          the whole suite, as this machine is configured; the one stage whose
+#                  coverage is measured, when BARKS_PROBE_COVERAGE asks for it
+#   matrix         run_gui_matrix.sh: the suite once per settings variant, three passes
+#                  that between them take both other themes, the virtual keyboard, title
+#                  info off, the censorship fixes, each comic source (volumes, prebuilt)
+#                  and panel source (PNG, the JPG zip), a 1920x1080 screen, and there
+#                  the two-page spread, where comics open two-up
 #   notes-fit      test_notes_fit.py: every story's notes show all their lines, single
 #                  page on 1080p, 1440 and 4K screens, the spread on 1080p and 1440,
 #                  and fullscreen on a portrait 1440x2560
@@ -43,7 +41,9 @@
 #   --app    also run the suite, the matrix and one soak seed against this built
 #            executable (the built-app stages)
 # Env: BARKS_OVERNIGHT_SOAK_STEPS (default 500), BARKS_OVERNIGHT_SOAK_SEEDS
-# (default "1 2 3").
+# (default "1 2 3"). BARKS_PROBE_COVERAGE (run_gui_tests.sh) measures the suite stage
+# only: measuring makes a pass a fifth slower, and all the other stages together added
+# 0.03 points to what the unit suite and one pass reach (2026-12-17).
 #
 # A laptop left overnight goes to sleep, and a run on battery is throttled, which
 # the timing budgets can fail. So the run holds off sleep while it lasts (through
@@ -61,8 +61,7 @@ cd "$REPO_ROOT"
 
 SOAK_STEPS="${BARKS_OVERNIGHT_SOAK_STEPS:-500}"
 SOAK_SEEDS="${BARKS_OVERNIGHT_SOAK_SEEDS:-1 2 3}"
-STAGES=(suite png-panels jpg-panels volumes prebuilt matrix screen-1080p notes-fit touch soak spread-soak
-    built-app built-app-matrix built-app-soak)
+STAGES=(suite matrix notes-fit touch soak spread-soak built-app built-app-matrix built-app-soak)
 
 only=""
 skip=""
@@ -143,14 +142,11 @@ gui=(bash "${SCRIPT_DIR}/run_gui_tests.sh" --headless --progress)
 # Run one stage's command, its output to the screen and its log. A stage that
 # returns 3 was skipped (it says why); anything else non-zero failed.
 run_stage() {
+    # Only the suite is measured (Env, above); empty is off, for this stage alone.
+    [[ "$1" == suite ]] || local -x BARKS_PROBE_COVERAGE=""
     case "$1" in
     suite) "${gui[@]}" ;;
-    png-panels) "${gui[@]}" --png-images 1 ;;
-    jpg-panels) "${gui[@]}" --png-images 0 ;;
-    volumes) "${gui[@]}" --prebuilt 0 ;;
-    prebuilt) "${gui[@]}" --prebuilt 1 ;;
     matrix) bash "${SCRIPT_DIR}/run_gui_matrix.sh" --progress ;;
-    screen-1080p) "${gui[@]}" --screen 1920x1080 ;;
     notes-fit)
         local screen status=0
         for screen in 1920x1080 2560x1440 3840x2160; do

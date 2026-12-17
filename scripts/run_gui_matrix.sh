@@ -1,12 +1,22 @@
 #!/usr/bin/env bash
 # Run the GUI suite once per settings variant: the whole suite, headless, on
-# each setting the default run never sees. The suite itself runs on one
+# the settings the default run never sees. The suite itself runs on one
 # profile (the live ini with the harness's pins and defaults); a bug that only
 # a setting brings out - the JPG panels zip was one - stays hidden until
 # someone runs with that setting. This is the someone, for a nightly or a
 # release: each variant is one `run_gui_tests.sh --headless --quiet --ini ...`
 # run, every variant runs even after one fails, and the summary at the end
 # says which passed, which failed and how long each took.
+#
+# A variant holds several settings that do not touch each other (a theme, the
+# censorship fixes, where the pictures come from), so that a few passes reach them
+# all: a pass a setting was six, and with the build's six nearly half of the overnight
+# run (2026-12-17).
+# Settings that could hide each other's bugs belong in different variants. When a
+# variant fails, the failing test run on one setting at a time says which it was:
+# `run_gui_tests.sh --headless --ini color_theme=Duckburg -k <the test>`.
+# Between them the variants read every comic and panel source, whatever the live ini
+# says (scripts/tests/test_gui_stage_lists.py holds them to it).
 #
 # The variants are listed below, one per line: a name, then the settings for
 # that run as "key=value;key=value" (what run_gui_tests.sh --ini takes, and the
@@ -39,12 +49,9 @@ cd "$REPO_ROOT"
 
 # name|settings. Names are what --only takes and what the log files are called.
 VARIANTS=(
-    "duckburg-theme|color_theme=Duckburg"
-    "four-color-theme|color_theme=Four Color"
-    "virtual-keyboard|use_virtual_keyboard=1"
-    "no-title-info|show_tree_view_title_info=0;show_fun_view_title_info=0"
-    "censorship-fixes|use_harpies=1;use_deah=1;use_blank_eyeballs=1;use_glk_firebug_ending=1"
-    "spread|main_screen_layout=Two-page spread|1920x1080"
+    "fixes-prebuilt|color_theme=Four Color;use_harpies=1;use_deah=1;use_blank_eyeballs=1;use_glk_firebug_ending=1;use_png_images=0;use_prebuilt_comics=1"
+    "spread-keyboard|main_screen_layout=Two-page spread;color_theme=Duckburg;use_virtual_keyboard=1;use_png_images=1;use_prebuilt_comics=0|1920x1080"
+    "no-title-info-1080p|show_tree_view_title_info=0;show_fun_view_title_info=0|1920x1080"
 )
 
 # The three fields of a variant line: its name, its settings and its own screen size
@@ -70,7 +77,7 @@ while [[ "${1:-}" == --* ]]; do
     --list)
         for variant in "${VARIANTS[@]}"; do
             split_variant "$variant"
-            printf '%-18s %s%s\n' "$name" "$settings" \
+            printf '%-20s %s%s\n' "$name" "$settings" \
                 "${variant_screen:+ (on a ${variant_screen} screen)}"
         done
         exit 0
@@ -160,7 +167,7 @@ done
 echo
 echo "==== settings matrix ===="
 for i in "${!names[@]}"; do
-    printf '%-18s %-7s %3dm%02ds\n' "${names[$i]}" "${results[$i]}" \
+    printf '%-20s %-7s %3dm%02ds\n' "${names[$i]}" "${results[$i]}" \
         "$((durations[i] / 60))" "$((durations[i] % 60))"
 done
 echo "logs: ${log_dir}/"

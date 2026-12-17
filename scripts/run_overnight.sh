@@ -57,8 +57,8 @@
 #   smoke          smoke-test-build.sh on that build (or on --app PATH), pressing
 #                  Escape to close its popup, as CI does
 #   gui            run_gui_overnight.sh: every GUI stage, the built app's three too,
-#                  and a longer soak on new seeds each night; the workspace app's
-#                  coverage is measured (BARKS_PROBE_COVERAGE, ~10% slower); only
+#                  and a longer soak on new seeds each night; its suite stage's
+#                  coverage is measured (BARKS_PROBE_COVERAGE, ~20% slower); only
 #                  those BARKS_OVERNIGHT_GUI_STAGES names, when it is set
 #   gui-timings    the GUI suite once more, recording its timings, then each
 #                  kind's third-slowest test against .benchmarks/gui-timings.json

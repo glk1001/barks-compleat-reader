@@ -16,10 +16,11 @@ about 2.5 minutes a screen, and the overnight `notes-fit` stage does six); `--ap
 against a Nuitka build; `--prebuilt`, `--png-images` and `--ini` move a run to other
 settings; `--screen WxH` picks another nested screen size; `--keep-logs` saves every
 passing test's artifacts too (logs, profile, final frame), as a failure's;
-`bash scripts/run_gui_matrix.sh` runs the suite once per settings variant (the two
-themes, the virtual keyboard, no title info, the censorship fixes, the two-page spread on
-its landscape screen;
-`--list`, `--only NAME`). Every boot is held to the layout its ini names
+`bash scripts/run_gui_matrix.sh` runs the suite on three settings variants, each several
+settings at once (the two other themes, the virtual keyboard, no title info, the censorship
+fixes, both comic and both panel sources, the two-page spread on its landscape screen;
+`--list`, `--only NAME`); `run_gui_tests.sh --ini` on one setting at a time says which one
+a failing variant's test fails on. Every boot is held to the layout its ini names
 (`harness.layout_problem`): the harness pins the single page, and one test boots on the
 default, "Match the screen", whose layout the run's screen shape decides.
 

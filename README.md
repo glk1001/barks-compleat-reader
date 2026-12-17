@@ -234,22 +234,23 @@ just reader
   Select the tap tests with `-k`: a test file given as a path is added to the suite, so
   it runs the whole suite on one worker. Touch mode is Linux only for now; on Windows a
   tap is a click. The design is in `docs/plans/touch-gui-tests.md`.
-- **The settings matrix** runs the GUI suite once per setting the default run never sees
-  (the other two colour themes, the virtual keyboard, the title-info
-  switches off, the censorship fixes on, the two-page spread on a 1920x1080 screen),
-  headless, every variant even after one fails,
-  with a pass/fail table at the end. About twenty minutes; for a nightly or a release.
+- **The settings matrix** runs the GUI suite on the settings the default run never sees
+  (the other two colour themes, the virtual keyboard, the title-info switches off, the
+  censorship fixes on, each comic and panel source, the two-page spread, a 1920x1080
+  screen), several at once in each of three variants, headless, every variant even after
+  one fails, with a pass/fail table at the end. When a variant fails, run the failing test
+  on one setting at a time to see which it was (`run_gui_tests.sh --ini key=value -k TEST`).
+  About thirty-five minutes; for a nightly or a release.
     ```
     bash scripts/run_gui_matrix.sh                     # every variant
     bash scripts/run_gui_matrix.sh --list              # the variants and their settings
-    bash scripts/run_gui_matrix.sh --only spread       # one of them (comma-separated for more)
+    bash scripts/run_gui_matrix.sh --only spread-keyboard  # one of them (comma-separated for more)
     bash scripts/run_gui_matrix.sh --app ./barks-reader-linux  # every variant against a build
     ```
 - **The GUI overnight run** runs every GUI test there is, every way it can run: the suite as
-  configured, then on each panels source and each comic source, the settings matrix, a
-  landscape 1920x1080 screen, the tap tests by real touch (skipped when the udev rule is
-  missing), the random-walk soak from three seeds, and that walk on the two-page spread
-  from one. With `--app PATH` it also runs the
+  configured, the settings matrix, every story's notes on six screens, the tap tests by
+  real touch (skipped when the udev rule is missing), the random-walk soak from three
+  seeds, and that walk on the two-page spread from one. With `--app PATH` it also runs the
   suite, the settings matrix and one soak seed against a built executable: a setting that
   loads files only it needs (the virtual keyboard's layouts) and a walk's deep paths (lazy
   imports) test the packaging, which the workspace run cannot. It keeps going after a failure, prints a pass/fail
@@ -370,7 +371,7 @@ just reader
   | `siblings` | The sibling repos that use `barks-fantagraphics` and `comic-utils`, against this checkout: their own `ty` and `pyrefly`, then their tests where they have any |
   | `build` | `build.sh`, the Nuitka executable; skipped with `--app` |
   | `smoke` | `smoke-test-build.sh --press-escape` on that build (or on `--app PATH`), as CI does |
-  | `gui` | `run_gui_overnight.sh`, the built app's stages too (the suite, the matrix, one soak seed), with a longer soak on new seeds each night; the workspace app's coverage is measured (`BARKS_PROBE_COVERAGE`, about 10% slower) |
+  | `gui` | `run_gui_overnight.sh`, the built app's stages too (the suite, the matrix, one soak seed), with a longer soak on new seeds each night; its `suite` stage's coverage is measured (`BARKS_PROBE_COVERAGE`, about 20% slower) |
   | `gui-timings` | The GUI suite once more, then each timing's third-slowest test against `.benchmarks/gui-timings.json` (one slow sample is not a drift); warns on drift well before a budget would fail |
   | `coverage` | The unit suite's and the GUI tests' coverage, each and combined, and an HTML report of what nothing tests. Fails when the combined total falls more than a point below its best (`coverage_floor.py`, `.benchmarks/coverage.json`); judged only when `pytest` and `gui` both passed |
   | `dead-code` | `dead_code_report.py`: vulture's unused functions, methods and classes (at 60%, below the gate's 80) that the `coverage` stage's data never ran and no `.kv` file, script or sibling repo names; warns only |
