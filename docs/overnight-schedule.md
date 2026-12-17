@@ -82,7 +82,7 @@ the details.
 - **On demand only, for now**: not in `~/bin/nightly-job`. Start it after the night's run,
   when nothing else on gmktec is timed, from the main machine: `gmktec-fedora run`
   ([below](#from-the-main-machine-running-watching-and-collecting)). Chained after the
-  nightly run (about 4h20m in December 2026), it would only just fit in the 5 h limit.
+  nightly run (about 2h35m in December 2026), it would fit in the 5 h limit.
 - **Timed** on 2026-10-28 on f9f3d63c (Fedora 44, glibc 2.43): everything passed in 33
   minutes, 22 for the first part (the build 3.5, with its ccache warm: 11 cold;
   `built-app` 7, `built-app-soak` 3, the base suite 7) and 10 for gmktec's build, plus
