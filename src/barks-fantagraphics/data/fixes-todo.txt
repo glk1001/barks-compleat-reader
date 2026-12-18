@@ -139,6 +139,7 @@ Vol 8, 122 Louie yellow->green
 Vol 8, 102, Colorist error: should be blue cap
 Vol 8, 102 - Green cap -> blue cap
 Vol 7 040 panel 5 cap swap
+Vol 7 033 panel 3 right border glitch
 Vol 6 197 panel 4: Colorist error: swap red and blue
 Vol 6 196 panel 5: Colorist error: Huey planted the pearls
 Vol 6 119 Dewey red cap error
