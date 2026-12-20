@@ -23,7 +23,11 @@ from barks_fantagraphics.barks_tags import (
 )
 from barks_fantagraphics.barks_tags_enums import Tags
 from barks_fantagraphics.comic_book_info import BARKS_TITLE_INFO, COVERS_SET
-from barks_fantagraphics.fanta_comics_info import ALL_FANTA_COMIC_BOOK_INFO
+from barks_fantagraphics.fanta_comics_info import (
+    ALL_FANTA_COMIC_BOOK_INFO,
+    SERIES_COVERS,
+    SERIES_EXTRAS,
+)
 from barks_reader.core.corpus_stats import (
     _adjusted_payment_total,
     _story_page_counts,
@@ -138,21 +142,41 @@ class TestPaymentCharts:
 
 
 class TestRankedCharts:
-    def test_series_counts_every_fantagraphics_entry(self) -> None:
+    def test_series_counts_every_fantagraphics_title_but_the_extras(self) -> None:
         series = stories_per_series()
-        assert series.total == len(ALL_FANTA_COMIC_BOOK_INFO)
+        names = [info.series_name for info in ALL_FANTA_COMIC_BOOK_INFO.values()]
+        extras = names.count(SERIES_EXTRAS)
+        assert extras > 0
+        assert series.total == len(ALL_FANTA_COMIC_BOOK_INFO) - extras
         assert "Unknown" not in series.labels
-        assert set(series.labels) == {i.series_name for i in ALL_FANTA_COMIC_BOOK_INFO.values()}
+        assert set(series.labels) == set(names) - {SERIES_EXTRAS}
         assert _is_descending(series)
 
+    def test_covers_are_a_series_of_titles(self) -> None:
+        # The chart counts titles, not stories: the covers keep their bar.
+        series = stories_per_series()
+        names = [info.series_name for info in ALL_FANTA_COMIC_BOOK_INFO.values()]
+        assert series.values[series.labels.index(SERIES_COVERS)] == names.count(SERIES_COVERS) > 0
+
     # Called in the test, not at collection, so mutmut sees the test run them.
-    @pytest.mark.parametrize("make_series", [top_characters, top_locations])
-    def test_top_n_descending(self, make_series: Callable[[], Series]) -> None:
+    @pytest.mark.parametrize(
+        ("make_series", "bars"), [(top_characters, TOP_N), (top_locations, TOP_N - 1)]
+    )
+    def test_top_n_descending(self, make_series: Callable[[], Series], bars: int) -> None:
+        # Ten characters; nine places, the tenth being one of four with four stories.
         series = make_series()
-        assert len(series.labels) == TOP_N
+        assert len(series.labels) == bars
         assert _is_descending(series)
-        assert len(set(series.labels)) == TOP_N
+        assert len(set(series.labels)) == bars
         assert max(series.values) <= _NUM_STORIES
+
+    @pytest.mark.parametrize("make_series", [top_characters, top_locations])
+    def test_no_tie_is_cut_in_two(self, make_series: Callable[..., Series]) -> None:
+        shown = make_series()
+        every = make_series(top_n=_NUM_STORIES)
+        left_out = every.values[len(shown.values) :]
+        assert left_out
+        assert shown.values[-1] > left_out[0]
 
     def test_a_part_tag_is_not_a_character(self) -> None:
         # "Gyro not in GG series" holds part of Gyro's stories; it is not a third
@@ -190,6 +214,43 @@ class TestRankedCharts:
             "ranked", {"b": 1, "c": 2, "a": 1}, 3
         )
         assert ranked == Series("ranked", ("c", "a", "b"), (2, 1, 1))
+
+
+class TestTheCutOfARankedChart:
+    """At most top_n bars, and a run of equal counts is shown whole or not at all."""
+
+    @staticmethod
+    def _ranked(counts: dict[str, int], top_n: int) -> Series:
+        return barks_reader.core.statistics_series._ranked("ranked", counts, top_n)  # noqa: SLF001
+
+    def test_a_cut_between_different_counts_keeps_top_n(self) -> None:
+        ranked = self._ranked({"a": 5, "b": 4, "c": 3, "d": 2}, 2)
+        assert ranked == Series("ranked", ("a", "b"), (5, 4))
+
+    def test_a_tie_across_the_cut_is_left_out_whole(self) -> None:
+        # Kept by name, "b" had a bar and "c", with as many, had none.
+        ranked = self._ranked({"a": 5, "b": 3, "c": 3, "d": 1}, 2)
+        assert ranked == Series("ranked", ("a",), (5,))
+
+    def test_a_tie_that_ends_at_the_cut_is_kept(self) -> None:
+        ranked = self._ranked({"a": 5, "b": 3, "c": 3, "d": 1}, 3)
+        assert ranked == Series("ranked", ("a", "b", "c"), (5, 3, 3))
+
+    def test_a_tie_wholly_above_the_cut_is_kept(self) -> None:
+        ranked = self._ranked({"a": 5, "b": 5, "c": 3, "d": 1}, 3)
+        assert ranked == Series("ranked", ("a", "b", "c"), (5, 5, 3))
+
+    def test_fewer_than_top_n_are_all_kept(self) -> None:
+        ranked = self._ranked({"a": 2, "b": 2}, 5)
+        assert ranked == Series("ranked", ("a", "b"), (2, 2))
+
+    def test_a_tie_for_first_wider_than_the_cut_is_kept_whole(self) -> None:
+        # Nothing ranks above it, and a chart of no bars says less than one of three.
+        ranked = self._ranked({"a": 4, "b": 4, "c": 4, "d": 1}, 2)
+        assert ranked == Series("ranked", ("a", "b", "c"), (4, 4, 4))
+
+    def test_no_counts_is_no_bars(self) -> None:
+        assert self._ranked({}, 3) == Series("ranked", (), ())
 
 
 class TestWordcloudEras:

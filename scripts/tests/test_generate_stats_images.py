@@ -7,17 +7,25 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import generate_stats_images as gen
+import numpy as np
+import pytest
 from barks_reader.core.statistics_series import (
     CHART_DATA_FILE,
     CHART_FILES,
+    CHART_GROUND,
     MOST_FREQUENT_FILE,
+    Series,
     all_series,
     load_series,
+    payment_rate,
+    stories_per_year,
 )
 from PIL import Image
 
 if TYPE_CHECKING:
-    import pytest
+    from collections.abc import Callable
+
+_SPAN = (1942, 1973)
 
 
 class TestMain:
@@ -30,6 +38,19 @@ class TestMain:
             with Image.open(tmp_path / name) as image:
                 assert image.size[0] > 1000  # noqa: PLR2004
         assert load_series((tmp_path / CHART_DATA_FILE).read_text(encoding="utf-8")) == all_series()
+
+    def test_every_chart_is_drawn_on_the_ground_the_screen_paints(self, tmp_path: Path) -> None:
+        # The screen fills the window round a chart with CHART_GROUND: a chart drawn
+        # on any other colour would show as a panel with bands beside it.
+        gen.main(tmp_path, None)
+
+        ground = tuple(round(channel * 255) for channel in CHART_GROUND[:3])
+        for name in CHART_FILES.values():
+            with Image.open(tmp_path / name) as image:
+                rgb = image.convert("RGB")
+                width, height = rgb.size
+                corners = [(0, 0), (width - 1, 0), (0, height - 1), (width - 1, height - 1)]
+                assert [rgb.getpixel(corner) for corner in corners] == [ground] * 4, name
 
     def test_a_quoted_tilde_is_the_home_folder(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -61,3 +82,128 @@ class TestMain:
 class TestPlotters:
     def test_one_plotter_per_chart(self) -> None:
         assert gen.PLOTTERS.keys() == CHART_FILES.keys()
+
+    def test_the_per_year_charts_share_the_years_of_every_series(self) -> None:
+        # The pay series stop at 1971; the stories go on to 1973.
+        assert gen.year_span(all_series()) == _SPAN
+        assert gen.year_span([Series("s", (1950, 1944), (1, 2)), Series("t", ("a",), (3,))]) == (
+            1944,
+            1950,
+        )
+
+    def test_an_event_is_a_year_with_stories(self) -> None:
+        years = stories_per_year().labels
+        assert all(event.year in years for event in gen.EVENTS)
+        assert gen.SCRIPT_YEARS[0] > max(event.year for event in gen.EVENTS)
+        assert gen.SCRIPT_YEARS[1] == _SPAN[1]
+
+    def test_a_series_with_one_lone_year_is_drawn(self, tmp_path: Path) -> None:
+        # A run of one year has no line to draw: it is a dot.
+        lone = Series("payment_rate", (1942, 1943, 1950), (10.0, 20.0, 15.0))
+        gen.plot_payment_rate(lone, tmp_path, (1942, 1950))
+        assert (tmp_path / CHART_FILES["payment_rate"]).is_file()
+
+
+class TestConsecutiveRuns:
+    def test_the_pay_rate_breaks_at_the_years_with_no_amount(self) -> None:
+        # The line once ran from 1966 to 1969 through two years of no record.
+        years = [int(year) for year in payment_rate().labels]
+        runs = [[years[i] for i in run] for run in gen.consecutive_runs(years)]
+        assert [(run[0], run[-1]) for run in runs] == [(1942, 1966), (1969, 1971)]
+
+    @pytest.mark.parametrize(
+        ("years", "runs"),
+        [
+            ([], []),
+            ([1950], [[0]]),
+            ([1950, 1951, 1952], [[0, 1, 2]]),
+            ([1950, 1952], [[0], [1]]),
+            ([1950, 1951, 1953, 1954, 1960], [[0, 1], [2, 3], [4]]),
+        ],
+    )
+    def test_runs(self, years: list[int], runs: list[list[int]]) -> None:
+        assert gen.consecutive_runs(years) == runs
+
+
+class TestYearsInWords:
+    @pytest.mark.parametrize(
+        ("years", "words"),
+        [
+            ([], ""),
+            ([1967], "1967"),
+            ([1967, 1968], "1967 or 1968"),
+            ([1967, 1968, 1972, 1973], "1967, 1968, 1972 or 1973"),
+        ],
+    )
+    def test_year_list(self, years: list[int], words: str) -> None:
+        assert gen.year_list(years) == words
+
+    def test_years_without_a_value(self) -> None:
+        series = Series("s", (1942, 1944), (1, 2))
+        assert gen.years_without(series, (1942, 1945)) == [1943, 1945]
+        assert gen.years_without(series, (1942, 1942)) == []
+
+    def test_the_pay_charts_name_the_years_with_no_amount(self) -> None:
+        assert gen._missing_amounts(payment_rate(), _SPAN) == (  # noqa: SLF001
+            " No amount is recorded for 1967, 1968, 1972 or 1973."
+        )
+        assert gen._missing_amounts(stories_per_year(), _SPAN) == ""  # noqa: SLF001
+
+
+class TestPeak:
+    def test_the_first_of_equal_peaks(self) -> None:
+        assert gen.peak_of(Series("s", (1942, 1943, 1944), (3, 7, 7))) == (1943, 7)
+
+    def test_the_stories_peak(self) -> None:
+        assert gen.peak_of(stories_per_year()) == (1959, 53)
+
+
+class TestRoundEndedBar:
+    def test_a_tall_bar_has_its_corners_at_the_radius(self) -> None:
+        outline = gen.round_ended_bar(1.0, 3.0, 10.0, 0.5, 2.0)
+        expected = [
+            (1.0, 0.0),
+            (1.0, 8.0),
+            (1.0, 10.0),
+            (1.5, 10.0),
+            (2.5, 10.0),
+            (3.0, 10.0),
+            (3.0, 8.0),
+            (3.0, 0.0),
+            (1.0, 0.0),
+        ]
+        assert [tuple(point) for point in outline.tolist()] == expected
+        assert len(outline) == len(gen._ROUND_ENDED_CODES)  # noqa: SLF001
+
+    def test_a_bar_shorter_than_the_radius_stays_its_own_height(self) -> None:
+        # Its corners shrink in proportion: it never dips below zero nor rises past its value.
+        outline = gen.round_ended_bar(1.0, 3.0, 1.0, 0.5, 2.0)
+        assert outline[:, 1].min() == 0.0
+        assert outline[:, 1].max() == 1.0
+        assert outline[1].tolist() == [1.0, 0.0]
+        assert outline[3].tolist() == [1.25, 1.0]
+
+    def test_a_bar_narrower_than_two_radii_is_a_round_top(self) -> None:
+        outline = gen.round_ended_bar(0.0, 1.0, 10.0, 1.0, 2.0)
+        assert outline[3].tolist() == outline[4].tolist() == [0.5, 10.0]
+        assert outline[1].tolist() == [0.0, 9.0]
+
+    def test_a_row_is_the_same_outline_turned(self) -> None:
+        outline = gen.round_ended_bar(1.0, 3.0, 10.0, 0.5, 2.0)
+        assert np.array_equal(outline[:, ::-1][:, 0], outline[:, 1])
+
+
+class TestAxisFigures:
+    @pytest.mark.parametrize(
+        ("format_figure", "amount", "figure"),
+        [
+            (gen.COUNTS, 1200.0, "1,200"),
+            (gen.DOLLARS, 450.0, "$450"),
+            (gen.THOUSANDS_OF_DOLLARS, 160000.0, "$160K"),
+            (gen.THOUSANDS_OF_DOLLARS, 0.0, "$0"),
+        ],
+    )
+    def test_figures(
+        self, format_figure: Callable[[float, int], str], amount: float, figure: str
+    ) -> None:
+        assert format_figure(amount, 0) == figure

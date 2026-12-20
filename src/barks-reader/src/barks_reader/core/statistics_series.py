@@ -27,7 +27,7 @@ from barks_fantagraphics.barks_tags import (
     get_all_tags_in_tag_category,
 )
 from barks_fantagraphics.barks_tags_enums import TagCategories, TagGroups
-from barks_fantagraphics.fanta_comics_info import ALL_FANTA_COMIC_BOOK_INFO
+from barks_fantagraphics.fanta_comics_info import ALL_FANTA_COMIC_BOOK_INFO, SERIES_EXTRAS
 from comic_utils.cpi_calculator import get_adjusted_usd
 
 from .corpus_stats import PART_TAGS, get_paid_records, get_stories
@@ -66,7 +66,7 @@ CHART_ITEMS: Final[list[tuple[str, str]]] = [
     ("Pages per Year", CHART_FILES["pages_per_year"]),
     ("Payments per Year", CHART_FILES["payments_per_year"]),
     ("Payment Rate ($/page)", CHART_FILES["payment_rate"]),
-    ("Stories per Series", CHART_FILES["stories_per_series"]),
+    ("Titles per Series", CHART_FILES["stories_per_series"]),
     ("Top Characters", CHART_FILES["top_characters"]),
     ("Top Locations", CHART_FILES["top_locations"]),
 ]
@@ -95,8 +95,13 @@ def wordcloud_items(statistics_dir: Path) -> list[tuple[str, str]]:
     return results
 
 
-TOP_N: Final = 20
+# The most bars a ranked chart shows; it shows fewer where a tie straddles the cut.
+TOP_N: Final = 10
 _CENTS: Final = 2
+
+# The ground the charts are drawn on, which the screen paints around them: a neutral
+# near-black, so the one set of charts sits in every theme.
+CHART_GROUND: Final[tuple[float, float, float, float]] = (0.08, 0.08, 0.08, 1.0)
 
 
 @dataclass(frozen=True, slots=True)
@@ -172,16 +177,27 @@ def payment_rate() -> Series:
 
 
 def stories_per_series() -> Series:
-    """Count the Fantagraphics entries in each series, most numerous first."""
+    """Count the Fantagraphics titles in each series, most numerous first.
+
+    Covers and one-pagers are series of their own and are counted: these are titles,
+    not stories, whatever the series is still named. The Extras (the volumes'
+    introductions and collections) are no series of Barks's work and are left out.
+    """
     counts: dict[str, int] = {}
     for info in ALL_FANTA_COMIC_BOOK_INFO.values():
         series = info.series_name or "Unknown"
+        if series == SERIES_EXTRAS:
+            continue
         counts[series] = counts.get(series, 0) + 1
     return _ranked("stories_per_series", counts, len(counts))
 
 
 def top_characters(top_n: int = TOP_N) -> Series:
-    """Rank the characters by the number of stories they are tagged in."""
+    """Rank the characters by the number of stories they are tagged in.
+
+    Donald, Scrooge and the nephews have no tag, being in most stories, so this is
+    the supporting cast.
+    """
     characters = get_all_tags_in_tag_category(TagCategories.CHARACTERS)
     return _ranked("top_characters", _tag_counts(characters), top_n)
 
@@ -244,9 +260,21 @@ def _per_year(name: str, items: Iterable[tuple[int, int | float]]) -> Series:
 
 
 def _ranked(name: str, counts: dict[str, int], top_n: int) -> Series:
-    """Order the counts largest first, ties by name so the series is stable run to run."""
-    ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))[:top_n]
-    return Series(name, tuple(k for k, _ in ranked), tuple(v for _, v in ranked))
+    """Give the largest counts first, at most top_n of them, with no tie cut in two.
+
+    Equal counts are ordered by name, so the series is stable run to run. Where the
+    cut would fall inside a run of equal counts the whole run is left out: with the
+    cut at ten, the tenth place tied with three more, and which of the four had a
+    bar was a matter of spelling. A tie at the top that alone overflows top_n is
+    kept whole, there being nothing above it to show.
+    """
+    ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+    kept = ranked[:top_n]
+    if kept and len(ranked) > top_n and ranked[top_n][1] == kept[-1][1]:
+        tied = kept[-1][1]
+        above = [item for item in kept if item[1] != tied]
+        kept = above or [item for item in ranked if item[1] == tied]
+    return Series(name, tuple(k for k, _ in kept), tuple(v for _, v in kept))
 
 
 def _places_within_no_other() -> set[Tags]:

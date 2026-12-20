@@ -903,7 +903,9 @@ overshoot can't hit it).
   list and paid-records filter as By the Numbers), which the script also writes
   beside the PNGs as `chart-data.json`; the corpus validator recomputes the series
   against that sidecar, so a data edit without a rerun is reported as a stale
-  chart. The Word Statistics menu's table is the same script's `most_frequent.png`
+  chart. The charts are one set for every theme, drawn on `CHART_GROUND`, which
+  the screen paints round the chart on show (the word images keep their white).
+  The Word Statistics menu's table is the same script's `most_frequent.png`
   (from the search index); the era word clouds come from
   `scripts/generate_tfidf_wordcloud.py`.
 

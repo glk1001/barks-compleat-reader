@@ -12,7 +12,10 @@ if TYPE_CHECKING:
 from barks_kivy_ui.scrolling import ReaderDropDown
 from kivy.clock import Clock
 from kivy.metrics import dp
-from kivy.properties import BooleanProperty  # ty: ignore[import-not-found]
+from kivy.properties import (  # ty: ignore[import-not-found]
+    BooleanProperty,
+    ListProperty,
+)
 from kivy.uix.button import Button
 from kivy.uix.floatlayout import FloatLayout
 from kivy.uix.togglebutton import ToggleButton
@@ -21,7 +24,13 @@ from loguru import logger
 from barks_reader.core import log_markers
 from barks_reader.core.focus_cursors import wrapped
 from barks_reader.core.keys import KEY_ENTER, KEY_LEFT, KEY_NUMPAD_ENTER, KEY_RIGHT, is_escape_key
-from barks_reader.core.statistics_series import CHART_ITEMS, MOST_FREQUENT_ITEM, wordcloud_items
+from barks_reader.core.statistics_series import (
+    CHART_FILES,
+    CHART_GROUND,
+    CHART_ITEMS,
+    MOST_FREQUENT_ITEM,
+    wordcloud_items,
+)
 
 from .reader_keyboard_nav import (
     DROPDOWN_DISMISSED_LOG,
@@ -33,6 +42,9 @@ from .reader_keyboard_nav import (
 )
 
 STATISTICS_SCREEN_KV_FILE = Path(__file__).with_suffix(".kv")
+
+# The word table and the word clouds are drawn on white.
+WORD_IMAGE_GROUND = (1.0, 1.0, 1.0, 1.0)
 
 
 class StatMenuButton(ToggleButton):
@@ -53,6 +65,9 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
     """
 
     is_visible = BooleanProperty(defaultvalue=False)
+    # The colour painted round the image on show, which is the image's own ground: an
+    # image keeps its shape in a window of another, and the bands beside it must not show.
+    image_ground = ListProperty(CHART_GROUND)
 
     def __init__(self, statistics_dir: Path, **kwargs: object) -> None:
         super().__init__(**kwargs)
@@ -141,6 +156,8 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
 
         """
         stat_image = self.ids.stat_image
+        is_chart = png_path.name in CHART_FILES.values()
+        self.image_ground = CHART_GROUND if is_chart else WORD_IMAGE_GROUND
         if png_path.is_file():
             logger.debug(log_markers.STATISTICS_LOADING_IMAGE.format(path=png_path))
             # The charts are made once, before the app runs: a reload on top of

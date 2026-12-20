@@ -117,6 +117,25 @@ class TestStatisticsScreen:
         assert screen.ids.stat_image.source == ""
         screen.ids.stat_image.reload.assert_not_called()
 
+    def test_a_chart_is_shown_on_the_charts_ground(
+        self, screen: StatisticsScreen, statistics_dir: Path
+    ) -> None:
+        # A chart keeps its shape in a wider window: the bands beside it are its ground.
+        screen.show_stat(statistics_dir / "word_stat.png")
+        screen.show_stat(statistics_dir / "pages_per_year.png")
+
+        assert tuple(screen.image_ground) == statistics_screen_module.CHART_GROUND
+
+    def test_a_word_image_is_shown_on_white(
+        self, screen: StatisticsScreen, statistics_dir: Path
+    ) -> None:
+        assert tuple(screen.image_ground) == statistics_screen_module.CHART_GROUND
+
+        screen.show_stat(statistics_dir / "word_stat.png")
+
+        assert tuple(screen.image_ground) == statistics_screen_module.WORD_IMAGE_GROUND
+        assert statistics_screen_module.WORD_IMAGE_GROUND != statistics_screen_module.CHART_GROUND
+
     def test_word_stat_button_opens_dropdown(self, screen: StatisticsScreen) -> None:
         """Test that pressing the word statistics button opens the dropdown."""
         word_button = screen._word_stat_button
