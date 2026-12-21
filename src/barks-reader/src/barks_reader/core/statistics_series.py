@@ -11,6 +11,9 @@ The populations are the ones ``corpus_stats`` already vets, for the two traps th
 charts fell into: ``is_barks_title`` means "Barks named it", not "Barks made it", and
 the payment ledger's ``-1`` sentinel (an unknown amount or date) must never be summed
 or charted. This module is Kivy-free and imports no plotting library.
+
+The per-year series are split by Barks's part in each story (``ROLES``), from the
+bibliography's ``get_barks_role``: a column is drawn as its parts, one on another.
 """
 
 from __future__ import annotations
@@ -20,6 +23,7 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
+from barks_fantagraphics.barks_bibliography import Qualifier, get_barks_role
 from barks_fantagraphics.barks_payments import BARKS_PAYMENTS
 from barks_fantagraphics.barks_tags import (
     BARKS_PLACE_PARENTS,
@@ -37,6 +41,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from barks_fantagraphics.barks_tags_enums import Tags
+    from barks_fantagraphics.barks_titles import Titles
     from barks_fantagraphics.comic_book_info import ComicBookInfo
 
 # The sidecar the generator writes beside the PNGs, holding every series below.
@@ -129,17 +134,61 @@ _CENTS: Final = 2
 CHART_GROUND: Final[tuple[float, float, float, float]] = (0.08, 0.08, 0.08, 1.0)
 
 
+# Barks's part in a story, as the per-year charts split it, in the order the parts are
+# stacked. A story whose script he rewrote is with those he wrote and drew: he had a
+# hand in both, and eleven stories are too few for a part of their own.
+SCRIPT_AND_ART: Final = "Script and art"
+ART_ONLY: Final = "Art only"
+SCRIPT_ONLY: Final = "Script only"
+ROLES: Final = (SCRIPT_AND_ART, ART_ONLY, SCRIPT_ONLY)
+
+
+def role_of(title: Titles) -> str:
+    """Return which of ROLES a title is charted under.
+
+    Args:
+        title: A story, or any title the bibliography gives a role.
+
+    Returns:
+        The role's name: one of ROLES.
+
+    Raises:
+        KeyError: No role is known for the title (see ``get_barks_role``).
+
+    """
+    qualifier = get_barks_role(title)
+    if qualifier is Qualifier.ART_ONLY:
+        return ART_ONLY
+    if qualifier is Qualifier.SCRIPT_ONLY:
+        return SCRIPT_ONLY
+    return SCRIPT_AND_ART
+
+
+@dataclass(frozen=True, slots=True)
+class Part:
+    """One role's part of a series: its value at each of the series' labels.
+
+    A value is None only in a series of rates, where the role has nothing to divide
+    in that year; in a series of sums it is zero there.
+    """
+
+    name: str
+    values: tuple[int | float | None, ...]
+
+
 @dataclass(frozen=True, slots=True)
 class Series:
     """One chart's data: a label per bar or point and the value at each.
 
     Labels are years for the per-year charts and names for the rest. Money is
-    rounded to cents so a series survives the JSON sidecar unchanged.
+    rounded to cents so a series survives the JSON sidecar unchanged. A per-year
+    series has its parts too, one for each of ROLES; the other charts have none.
     """
 
     name: str
     labels: tuple[int | str, ...]
     values: tuple[int | float, ...]
+    parts: tuple[Part, ...] = ()
 
     @property
     def total(self) -> float:
@@ -149,7 +198,10 @@ class Series:
 
 def stories_per_year() -> Series:
     """Count the stories Barks submitted each year, by their submitted date."""
-    return _per_year("stories_per_year", ((info.submitted_year, 1) for info in get_stories()))
+    return _per_year_by_role(
+        "stories_per_year",
+        ((info.submitted_year, role_of(info.title), 1) for info in get_stories()),
+    )
 
 
 def pages_per_year() -> Series:
@@ -161,10 +213,10 @@ def pages_per_year() -> Series:
     the payment ledger, so a story without a record is omitted rather than counted
     as zero (today every story has one).
     """
-    return _per_year(
+    return _per_year_by_role(
         "pages_per_year",
         (
-            (info.submitted_year, BARKS_PAYMENTS[info.title].num_pages)
+            (info.submitted_year, role_of(info.title), BARKS_PAYMENTS[info.title].num_pages)
             for info in get_stories()
             if info.title in BARKS_PAYMENTS
         ),
@@ -173,24 +225,40 @@ def pages_per_year() -> Series:
 
 def payments_per_year() -> Series:
     """Sum what Barks was paid each year, in the latest CPI year's dollars."""
-    nominal = _per_year(
+    nominal = _per_year_by_role(
         "payments_per_year",
-        ((record.accepted_year, record.payment) for record in get_paid_records()),
+        (
+            (record.accepted_year, role_of(record.title), record.payment)
+            for record in get_paid_records()
+        ),
     )
+
+    def adjusted(amounts: tuple[int | float | None, ...]) -> tuple[float, ...]:
+        return tuple(
+            round(get_adjusted_usd(amount or 0, int(year)), _CENTS)
+            for year, amount in zip(nominal.labels, amounts, strict=True)
+        )
+
     return Series(
         nominal.name,
         nominal.labels,
-        tuple(
-            round(get_adjusted_usd(amount, int(year)), _CENTS)
-            for year, amount in zip(nominal.labels, nominal.values, strict=True)
-        ),
+        adjusted(nominal.values),
+        tuple(Part(part.name, adjusted(part.values)) for part in nominal.parts),
     )
 
 
 def payment_rate() -> Series:
-    """Give the pay per page each year, in the latest CPI year's dollars."""
-    pages = _per_year(
-        "pages", ((record.accepted_year, record.num_pages) for record in get_paid_records())
+    """Give the pay per page each year, in the latest CPI year's dollars.
+
+    A part's rate is that role's pay over that role's pages, and None in a year the
+    role was paid for none: the rates are not parts of the year's rate, as sums are.
+    """
+    pages = _per_year_by_role(
+        "pages",
+        (
+            (record.accepted_year, role_of(record.title), record.num_pages)
+            for record in get_paid_records()
+        ),
     )
     paid = payments_per_year()
     assert pages.labels == paid.labels
@@ -200,6 +268,16 @@ def payment_rate() -> Series:
         tuple(
             round(amount / num_pages, _CENTS)
             for amount, num_pages in zip(paid.values, pages.values, strict=True)
+        ),
+        tuple(
+            Part(
+                paid_part.name,
+                tuple(
+                    round(amount / num_pages, _CENTS) if amount and num_pages else None
+                    for amount, num_pages in zip(paid_part.values, pages_part.values, strict=True)
+                ),
+            )
+            for paid_part, pages_part in zip(paid.parts, pages.parts, strict=True)
         ),
     )
 
@@ -265,15 +343,27 @@ def stories_submitted_in(start_year: int, end_year: int) -> list[ComicBookInfo]:
 
 def dump_series(series: list[Series]) -> str:
     """Serialize the series as the JSON text of the sidecar."""
-    return json.dumps(
-        [{"name": s.name, "labels": s.labels, "values": s.values} for s in series], indent=2
-    )
+    items = []
+    for s in series:
+        item: dict[str, object] = {"name": s.name, "labels": s.labels, "values": s.values}
+        if s.parts:
+            item["parts"] = [{"name": part.name, "values": part.values} for part in s.parts]
+        items.append(item)
+    return json.dumps(items, indent=2)
 
 
 def load_series(text: str) -> list[Series]:
-    """Read the series back from the sidecar's JSON text."""
+    """Read the series back from the sidecar's JSON text.
+
+    A sidecar written before the per-year series had parts has none, and loads so.
+    """
     return [
-        Series(item["name"], tuple(item["labels"]), tuple(item["values"]))
+        Series(
+            item["name"],
+            tuple(item["labels"]),
+            tuple(item["values"]),
+            tuple(Part(part["name"], tuple(part["values"])) for part in item.get("parts", ())),
+        )
         for item in json.loads(text)
     ]
 
@@ -285,6 +375,29 @@ def _per_year(name: str, items: Iterable[tuple[int, int | float]]) -> Series:
         totals[year] = totals.get(year, 0) + amount
     years = sorted(totals)
     return Series(name, tuple(years), tuple(totals[year] for year in years))
+
+
+def _per_year_by_role(name: str, items: Iterable[tuple[int, str, int | float]]) -> Series:
+    """Sum the (year, role, amount) triples by year, and by role within each year.
+
+    Every role has a part, of zeros where it has nothing, so a chart's legend and
+    its colours do not depend on which roles the corpus happens to have.
+    """
+    by_role: dict[str, dict[int, int | float]] = {role: {} for role in ROLES}
+    pairs = []
+    for year, role, amount in items:
+        by_role[role][year] = by_role[role].get(year, 0) + amount
+        pairs.append((year, amount))
+    total = _per_year(name, pairs)
+    return Series(
+        name,
+        total.labels,
+        total.values,
+        tuple(
+            Part(role, tuple(by_role[role].get(int(year), 0) for year in total.labels))
+            for role in ROLES
+        ),
+    )
 
 
 def _ranked(name: str, counts: dict[str, int], top_n: int) -> Series:

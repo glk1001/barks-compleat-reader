@@ -58,7 +58,7 @@ from barks_fantagraphics.comics_consts import CARL_BARKS_FONT_FILE, FONT_DIR
 from comic_utils.cpi_calculator import get_latest_year
 from matplotlib import font_manager, ticker
 from matplotlib.colors import to_hex
-from matplotlib.patches import PathPatch
+from matplotlib.patches import PathPatch, Rectangle
 from matplotlib.path import Path as MplPath
 from matplotlib.transforms import Bbox
 
@@ -66,11 +66,16 @@ mpl.use("Agg")  # headless backend - no display required
 
 from barks_reader.core.reader_palette import MASTHEAD
 from barks_reader.core.statistics_series import (
+    ART_ONLY,
     CHART_DATA_FILE,
     CHART_FILES,
     CHART_GROUND,
     MOST_FREQUENT_FILE,
     PAGE_CHART_FILES,
+    ROLES,
+    SCRIPT_AND_ART,
+    SCRIPT_ONLY,
+    Part,
     Series,
     all_series,
     dump_series,
@@ -87,7 +92,8 @@ DPI = 100  # the word table's
 GROUND: Final = to_hex(CHART_GROUND[:3])
 GOLD: Final = to_hex(MASTHEAD.focus_ring[:3])  # coin gold: every theme's focus ring
 CREAM: Final = to_hex(MASTHEAD.text_secondary[:3])  # newsprint cream
-ACCENT: Final = "#D9523F"  # Scrooge-coat red, lifted to read on the dark ground: a peak
+ACCENT: Final = "#D9523F"  # Scrooge-coat red, lifted to read on the dark ground
+BLUE: Final = "#6C9BD9"  # a sailor-suit blue, lifted likewise
 MUTED: Final = "#A39A86"  # axis figures and leader lines
 GRID: Final = "#2C2C2C"
 
@@ -191,6 +197,12 @@ ROW_VALUE_GAP_PT = 8.0
 ROW_VALUE_ROOM = 1.10  # the rows' plot over its longest bar: room for the value at its tip
 NOTE_GAP_YEARS = 0.3  # the least between a note and the shaded years, or the plot's side
 NOTE_OVER_NOTE_PT = 7.0  # between a note and the one it stands over
+PART_GAP_PT = 1.5  # the ground showing between a column's parts
+LEGEND_GAP_EM = 0.75  # between the line under the title and the legend, in its type's size
+LEGEND_SWATCH_EM = 0.78  # a legend swatch's side
+LEGEND_ENTRY_GAP_EM = 1.7  # between one legend entry and the next
+PLOT_UNDER_LEGEND = 0.014  # of the sheet: the least between the legend and the plot
+END_VALUE_GAP_PT = 9.0  # between a line's last point and its value
 BAND_INSET_PT = 2.0  # the least between the shaded years' sides and their note
 _EVEN_WRAP_STEPS: Final = 20  # the widths an even wrap tries, as twentieths of the widest
 
@@ -217,7 +229,15 @@ CHART_EVENTS: Final[dict[str, tuple[Event, ...]]] = {
     "pages_per_year": (Event(1946, "Paper shortage eases"),),
 }
 SCRIPT_YEARS: Final = (1969, 1973)
-SCRIPT_YEARS_NOTE: Final = "mostly Junior Woodchucks scripts"
+SCRIPT_YEARS_NOTE: Final = "mostly for the Junior Woodchucks"  # scripts: the colour says so
+
+# Barks's part in a story, by its colour in a column or a line: the gold of the marks
+# for what he wrote and drew, which is nearly all of it, and a colour apart for each
+# half he did alone. The three hold apart for colour-blind readers (checked with a
+# palette validator on this ground); the gold is lighter than its band allows, and
+# is kept: it is the app's own, and the part it marks is the main one.
+ROLE_COLORS: Final[dict[str, str]] = {SCRIPT_AND_ART: GOLD, ART_ONLY: BLUE, SCRIPT_ONLY: ACCENT}
+assert tuple(ROLE_COLORS) == ROLES
 
 # --- Word Stats Pixel Configuration ---
 # Adjusted widths: Make Count slightly wider for the gray background to look good
@@ -408,6 +428,31 @@ def note_middle(year: float, half_width: float, left_limit: float, right_limit: 
     return min(max(year, left_limit + half_width), right_limit - half_width)
 
 
+def stacked_spans(values: Sequence[float | None], gap: float) -> list[tuple[float, float]]:
+    """Stand the parts of a column one on another, a little ground between them.
+
+    The gap is taken from the foot of the upper part, so the column's top is its
+    total. A part too thin to give it up (under twice the gap) gives none: at a
+    page a pixel, a single one-pager would otherwise vanish.
+
+    Args:
+        values: Each part's amount, the lowest part first; None counts as nothing.
+        gap: The ground to show between two parts, in the amounts' units.
+
+    Returns:
+        Each part's foot and top. A part of nothing has the two equal.
+
+    """
+    spans: list[tuple[float, float]] = []
+    top = 0.0
+    for value in values:
+        amount = value or 0.0
+        foot = top
+        top += amount
+        spans.append((foot + gap if foot and amount >= 2 * gap else foot, top))
+    return spans
+
+
 def events_for(chart: str) -> tuple[Event, ...]:
     """Return a per-year chart's notes: those of every chart and its own, by year.
 
@@ -509,8 +554,14 @@ def _width_of(fig: plt.Figure, size: float) -> Callable[[str], float]:
     return lambda text: size_of(text)[0]
 
 
-def _figure(shape: Shape, title: str, subtitle: str, bottom: float) -> tuple[plt.Figure, plt.Axes]:
-    """Make the sheet every chart shares: the ground, the title, the line under it, the plot."""
+def _figure(
+    shape: Shape, title: str, subtitle: str, bottom: float, legend: Sequence[str] = ()
+) -> tuple[plt.Figure, plt.Axes]:
+    """Make the sheet every chart shares: the ground, the title, the line under it, the plot.
+
+    A legend, where there is one, is a row of the roles under that line, each with a
+    swatch of its colour; the plot starts lower if it must to clear it.
+    """
     fig = plt.figure(figsize=(shape.width, shape.height), dpi=CHART_DPI, facecolor=GROUND)
     ax = fig.add_axes(
         (shape.margin_left, bottom, shape.plot_width, shape.plot_top - bottom),
@@ -526,7 +577,7 @@ def _figure(shape: Shape, title: str, subtitle: str, bottom: float) -> tuple[plt
         color=GOLD,
         va="center",
     )
-    fig.text(
+    under_title = fig.text(
         shape.margin_left,
         shape.subtitle_top,
         wrap_evenly(subtitle, width_of, shape.plot_width * fig.bbox.width),
@@ -536,11 +587,61 @@ def _figure(shape: Shape, title: str, subtitle: str, bottom: float) -> tuple[plt
         va="top",
         linespacing=LINE_SPACING,
     )
+    if legend:
+        renderer = fig.canvas.get_renderer()  # ty:ignore[missing-attribute]
+        legend_foot = _legend(fig, shape, legend, under_title.get_window_extent(renderer).y0)
+        plot_top = min(shape.plot_top, legend_foot / fig.bbox.height - PLOT_UNDER_LEGEND)
+        ax.set_position((shape.margin_left, bottom, shape.plot_width, plot_top - bottom))
     for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
     ax.spines["bottom"].set_color(MUTED)
     ax.tick_params(colors=MUTED, labelsize=shape.axis_size, length=0, labelfontfamily=TEXT_FONT)
     return fig, ax
+
+
+def _legend(fig: plt.Figure, shape: Shape, roles: Sequence[str], under: float) -> float:
+    """Draw a row of the roles, each after a swatch of its colour, and return its foot.
+
+    The names are in cream like every other word: the swatch carries the colour.
+
+    Args:
+        fig: The sheet.
+        shape: Its shape, for the margin and the type's size.
+        roles: The roles to name, in order.
+        under: The foot of what the row goes under, in the sheet's pixels.
+
+    Returns:
+        The row's foot, in the sheet's pixels.
+
+    """
+    em = shape.axis_size * fig.dpi / 72
+    width_of = _width_of(fig, shape.axis_size)
+    swatch = LEGEND_SWATCH_EM * em
+    middle = under - LEGEND_GAP_EM * em - em / 2
+    x = shape.margin_left * fig.bbox.width
+    for role in roles:
+        fig.add_artist(
+            Rectangle(
+                (x / fig.bbox.width, (middle - swatch / 2) / fig.bbox.height),
+                swatch / fig.bbox.width,
+                swatch / fig.bbox.height,
+                fc=ROLE_COLORS[role],
+                ec="none",
+                transform=fig.transFigure,
+            )
+        )
+        x += swatch + 0.45 * em
+        fig.text(
+            x / fig.bbox.width,
+            middle / fig.bbox.height,
+            role,
+            fontsize=shape.axis_size,
+            fontfamily=TEXT_FONT,
+            color=CREAM,
+            va="center_baseline",
+        )
+        x += width_of(role) + LEGEND_ENTRY_GAP_EM * em
+    return middle - em / 2
 
 
 def _points(ax: plt.Axes, points: float) -> tuple[float, float]:
@@ -572,9 +673,10 @@ def _year_figure(
     span: tuple[int, int],
     top: float,
     y_format: ticker.Formatter,
+    legend: Sequence[str] = (),
 ) -> tuple[plt.Figure, plt.Axes]:
     """Make a per-year chart's sheet: the shared span of years and a light grid."""
-    fig, ax = _figure(shape, title, subtitle, shape.year_plot_bottom)
+    fig, ax = _figure(shape, title, subtitle, shape.year_plot_bottom, legend)
     ax.set_xlim(span[0] - 0.8, span[1] + 0.8)
     ax.set_ylim(0, top * HEADROOM)
     ax.set_xticks([y for y in range(span[0], span[1] + 1) if y % YEAR_TICK_STEP == 0])
@@ -658,15 +760,32 @@ def _columns_per_year(
     y_format: ticker.Formatter = COUNTS,
     peak_format: str = "{:,.0f}",
 ) -> None:
-    """Draw a column a year, the tallest in the accent colour with its value over it."""
+    """Draw a column a year, in its parts by Barks's role, the tallest with its value over it.
+
+    A column's parts stand one on another in the roles' colours, the top one with the
+    column's round end. A series with no parts is drawn whole, in the gold.
+    """
     peak_year, peak = peak_of(series)
-    fig, ax = _year_figure(shape, title, subtitle, span, peak, y_format)
+    parts = series.parts or (Part(SCRIPT_AND_ART, series.values),)
+    legend = [part.name for part in series.parts]
+    fig, ax = _year_figure(shape, title, subtitle, span, peak, y_format, legend)
     radius_x, radius_y = _points(ax, ROUND_END_PT)
-    for year, value in zip(series.labels, series.values, strict=True):
-        outline = round_ended_bar(
-            int(year) - COLUMN_WIDTH / 2, int(year) + COLUMN_WIDTH / 2, value, radius_x, radius_y
-        )
-        _bar(ax, outline, ACCENT if year == peak_year else GOLD)
+    gap = _points(ax, PART_GAP_PT)[1]
+    for index, year in enumerate(series.labels):
+        low, high = int(year) - COLUMN_WIDTH / 2, int(year) + COLUMN_WIDTH / 2
+        spans = stacked_spans([part.values[index] for part in parts], gap)
+        drawn = [i for i, (foot, top) in enumerate(spans) if top > foot]
+        for i in drawn:
+            foot, top = spans[i]
+            color = ROLE_COLORS[parts[i].name]
+            if i == drawn[-1]:
+                outline = round_ended_bar(low, high, top - foot, radius_x, radius_y)
+                outline[:, 1] += foot
+                _bar(ax, outline, color)
+            else:
+                ax.add_patch(
+                    Rectangle((low, foot), high - low, top - foot, fc=color, ec="none", zorder=3)
+                )
     _text(
         ax,
         int(peak_year),
@@ -733,30 +852,64 @@ def plot_payments_per_year(
 def plot_payment_rate(
     series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
 ) -> None:
-    """Line: the pay per page each year, broken where a year has no amount."""
-    peak_year, peak = peak_of(series)
-    subtitle = f"In {get_latest_year()} dollars.{_missing_amounts(series, span)}"
-    fig, ax = _year_figure(shape, "Pay per Page", subtitle, span, peak, DOLLARS)
+    """Lines: the pay per page each year for each of Barks's roles, broken where it has none.
+
+    Each role's line ends in its value, and the first role's best year has its value
+    too. A series with no parts is one line, of its own values.
+    """
+    parts = series.parts or (Part(SCRIPT_AND_ART, series.values),)
     years = [int(year) for year in series.labels]
-    for run in consecutive_runs(years):
-        xs = [years[i] for i in run]
-        ys = [series.values[i] for i in run]
-        ax.fill_between(xs, ys, color=GOLD, alpha=0.10, linewidth=0, zorder=2)
-        ax.plot(
-            xs,
-            ys,
-            color=GOLD,
-            linewidth=2.5,
-            solid_capstyle="round",
-            solid_joinstyle="round",
-            marker="o" if len(run) == 1 else None,
-            zorder=3,
-        )
-    gap = _points(ax, 9)[1]
-    for year, value in ((int(peak_year), peak), (years[-1], series.values[-1])):
-        ax.plot([year], [value], "o", ms=9, color=GOLD, mec=GROUND, mew=2, zorder=4)
-        _text(ax, year, value + gap, f"${value:,.0f}", shape.value_size, weight=SEMIBOLD)
-    _mark_events(fig, ax, series, shape)
+    ceiling = Series(
+        series.name,
+        series.labels,
+        tuple(
+            max(value for part in parts if (value := part.values[i]) is not None)
+            for i in range(len(years))
+        ),
+    )
+    subtitle = f"In {get_latest_year()} dollars.{_missing_amounts(series, span)}"
+    legend = [part.name for part in series.parts]
+    fig, ax = _year_figure(
+        shape, "Pay per Page", subtitle, span, max(ceiling.values), DOLLARS, legend
+    )
+    width_of = _width_of(fig, shape.value_size)
+    years_per_pixel = _points(ax, 72 / fig.dpi)[0]
+    gap_x, gap_y = _points(ax, END_VALUE_GAP_PT)
+    for part in parts:
+        color = ROLE_COLORS[part.name]
+        known = [(year, value) for year, value in zip(years, part.values, strict=True) if value]
+        if not known:
+            continue
+        for run in consecutive_runs([year for year, _value in known]):
+            ax.plot(
+                [known[i][0] for i in run],
+                [known[i][1] for i in run],
+                color=color,
+                linewidth=2.5,
+                solid_capstyle="round",
+                solid_joinstyle="round",
+                marker="o" if len(run) == 1 else None,
+                ms=6,
+                zorder=3,
+            )
+        last_year, last = known[-1]
+        ax.plot([last_year], [last], "o", ms=9, color=color, mec=GROUND, mew=2, zorder=4)
+        value = f"${last:,.0f}"
+        if last_year + gap_x + width_of(value) * years_per_pixel <= ax.get_xlim()[1]:
+            beside = last_year + gap_x
+            _text(
+                ax, beside, last, value, shape.value_size, ha="left", va="center", weight=SEMIBOLD
+            )
+        else:
+            _text(ax, last_year, last + gap_y, value, shape.value_size, weight=SEMIBOLD)
+        if part is parts[0]:
+            peak_year, peak = max(known, key=lambda point: point[1])
+            if peak_year != last_year:
+                ax.plot([peak_year], [peak], "o", ms=9, color=color, mec=GROUND, mew=2, zorder=4)
+                _text(
+                    ax, peak_year, peak + gap_y, f"${peak:,.0f}", shape.value_size, weight=SEMIBOLD
+                )
+    _mark_events(fig, ax, ceiling, shape)
     _save(fig, output_dir, shape.files[series.name])
 
 

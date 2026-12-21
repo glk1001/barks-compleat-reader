@@ -22,6 +22,7 @@ from barks_fantagraphics.barks_tags import (
     get_story_places,
 )
 from barks_fantagraphics.barks_tags_enums import Tags
+from barks_fantagraphics.barks_titles import Titles
 from barks_fantagraphics.comic_book_info import BARKS_TITLE_INFO, COVERS_SET
 from barks_fantagraphics.fanta_comics_info import (
     ALL_FANTA_COMIC_BOOK_INFO,
@@ -35,13 +36,18 @@ from barks_reader.core.corpus_stats import (
     get_stories,
 )
 from barks_reader.core.statistics_series import (
+    ART_ONLY,
     CHART_FILES,
     CHART_ITEMS,
     MOST_FREQUENT_FILE,
     MOST_FREQUENT_ITEM,
     PAGE_CHART_FILES,
+    ROLES,
+    SCRIPT_AND_ART,
+    SCRIPT_ONLY,
     TOP_N,
     WORDCLOUD_GLOB,
+    Part,
     Series,
     all_series,
     dump_series,
@@ -50,6 +56,7 @@ from barks_reader.core.statistics_series import (
     pages_per_year,
     payment_rate,
     payments_per_year,
+    role_of,
     stories_per_series,
     stories_per_year,
     stories_submitted_in,
@@ -171,6 +178,125 @@ class TestPaymentCharts:
     def test_money_is_rounded_to_cents(self) -> None:
         for series in (payments_per_year(), payment_rate()):
             assert all(round(value, 2) == value for value in series.values)
+
+
+def _part(series: Series, role: str) -> dict[int | str, int | float | None]:
+    """Return one role's part of a series, by label."""
+    (part,) = [part for part in series.parts if part.name == role]
+    return dict(zip(series.labels, part.values, strict=True))
+
+
+class TestBarksRole:
+    """A per-year series is split by Barks's part in each story."""
+
+    @pytest.mark.parametrize(
+        ("title", "role"),
+        [
+            (Titles.VACATION_TIME, SCRIPT_AND_ART),
+            (Titles.DONALD_DUCK_FINDS_PIRATE_GOLD, ART_ONLY),
+            (Titles.DAY_THE_FARM_STOOD_STILL_THE, ART_ONLY),  # a correction to Barrier's mark
+            (Titles.PHANTOM_JOKER_THE, SCRIPT_ONLY),
+            (Titles.TOO_MANY_PETS, SCRIPT_AND_ART),  # he drew it and rewrote the script
+            (Titles.SILENT_NIGHT, SCRIPT_AND_ART),  # not in the bibliography
+            (Titles.PIED_PIPER_OF_DUCKBURG, SCRIPT_ONLY),  # nor this: another finished it
+        ],
+    )
+    def test_a_title_is_charted_under_one_role(self, title: Titles, role: str) -> None:
+        assert role_of(title) == role
+
+    def test_every_story_and_every_paid_record_has_a_role(self) -> None:
+        for info in get_stories():
+            assert role_of(info.title) in ROLES
+        for record in get_paid_records():
+            assert role_of(record.title) in ROLES
+
+    @pytest.mark.parametrize(
+        "make_series", [stories_per_year, pages_per_year, payments_per_year, payment_rate]
+    )
+    def test_a_per_year_series_has_a_part_for_each_role(
+        self, make_series: Callable[[], Series]
+    ) -> None:
+        series = make_series()
+        assert tuple(part.name for part in series.parts) == ROLES
+        assert all(len(part.values) == len(series.labels) for part in series.parts)
+
+    @pytest.mark.parametrize("make_series", [stories_per_series, top_characters, top_locations])
+    def test_a_ranked_series_has_no_parts(self, make_series: Callable[[], Series]) -> None:
+        assert make_series().parts == ()
+
+    @pytest.mark.parametrize("make_series", [stories_per_year, pages_per_year])
+    def test_the_parts_of_a_count_add_up_to_it_each_year(
+        self, make_series: Callable[[], Series]
+    ) -> None:
+        series = make_series()
+        for index, value in enumerate(series.values):
+            assert sum(part.values[index] or 0 for part in series.parts) == value
+
+    def test_the_parts_of_the_pay_add_up_to_it_each_year(self) -> None:
+        # Each part is rounded to cents after it is adjusted, so a cent or two can go.
+        series = payments_per_year()
+        for index, value in enumerate(series.values):
+            parts = sum(part.values[index] or 0 for part in series.parts)
+            assert parts == pytest.approx(value, abs=0.02)
+
+    def test_stories_by_role(self) -> None:
+        # By the Numbers has 563 script and art and 11 with the script rewritten.
+        series = stories_per_year()
+        totals = {part.name: sum(value or 0 for value in part.values) for part in series.parts}
+        assert totals == {SCRIPT_AND_ART: 574, ART_ONLY: 79, SCRIPT_ONLY: 30}
+        assert sum(totals.values()) == _NUM_STORIES
+
+    def test_pages_by_role(self) -> None:
+        series = pages_per_year()
+        totals = {part.name: sum(value or 0 for value in part.values) for part in series.parts}
+        assert totals == {SCRIPT_AND_ART: 5790, ART_ONLY: 402, SCRIPT_ONLY: 399}
+        assert sum(totals.values()) == _NUM_PAGES
+
+    def test_the_busiest_year_was_near_half_art_only(self) -> None:
+        stories = stories_per_year()
+        assert _part(stories, SCRIPT_AND_ART)[1959] == 28  # noqa: PLR2004
+        assert _part(stories, ART_ONLY)[1959] == 23  # noqa: PLR2004
+        assert _part(stories, SCRIPT_ONLY)[1959] == 2  # noqa: PLR2004  the unfinished story
+
+    def test_after_1966_every_story_is_a_script(self) -> None:
+        stories = stories_per_year()
+        for year in range(1967, LAST_YEAR + 1):
+            assert (
+                _part(stories, SCRIPT_ONLY)[year]
+                == dict(zip(stories.labels, stories.values, strict=True))[year]
+            )
+
+    def test_a_role_with_no_pages_in_a_year_has_no_rate(self) -> None:
+        rate = payment_rate()
+        script_only = _part(rate, SCRIPT_ONLY)
+        assert script_only[1955] is None
+        assert [year for year, value in script_only.items() if value is not None] == [
+            1966,
+            1969,
+            1970,
+            1971,
+        ]
+        assert _part(rate, SCRIPT_AND_ART)[1971] is None
+        assert all(value is None or value > 0 for part in rate.parts for value in part.values)
+
+    def test_a_roles_rate_is_its_pay_over_its_pages(self) -> None:
+        rate = payment_rate()
+        paid = _part(payments_per_year(), ART_ONLY)
+        pages: dict[int, int] = {}
+        for record in get_paid_records():
+            if role_of(record.title) == ART_ONLY:
+                pages[record.accepted_year] = pages.get(record.accepted_year, 0) + record.num_pages
+        art_only = _part(rate, ART_ONLY)
+        assert {year for year, value in art_only.items() if value is not None} == set(pages)
+        for year, num_pages in pages.items():
+            assert art_only[year] == pytest.approx((paid[year] or 0) / num_pages, abs=0.01)
+
+    def test_a_script_was_paid_about_a_fifth_of_a_whole_story(self) -> None:
+        rate = payment_rate()
+        whole, script = _part(rate, SCRIPT_AND_ART)[1966], _part(rate, SCRIPT_ONLY)[1966]
+        assert whole is not None
+        assert script is not None
+        assert 0.2 < script / whole < 0.35  # noqa: PLR2004
 
 
 class TestRankedCharts:
@@ -313,6 +439,20 @@ class TestSidecar:
     def test_round_trips_through_json(self) -> None:
         series = all_series()
         assert load_series(dump_series(series)) == series
+
+    def test_the_parts_go_through_json_with_their_gaps(self) -> None:
+        series = Series("s", (1942, 1943), (2, 3), (Part("a", (2, None)), Part("b", (0, 3.5))))
+        text = dump_series([series])
+        assert '"parts"' in text
+        assert "null" in text
+        assert load_series(text) == [series]
+
+    def test_a_sidecar_from_before_the_parts_loads_with_none(self) -> None:
+        old = '[{"name": "stories_per_year", "labels": [1942], "values": [3]}]'
+        assert load_series(old) == [Series("stories_per_year", (1942,), (3,))]
+        # And it is not the series of today, so the corpus check asks for a rerun.
+        assert load_series(old)[0].parts == ()
+        assert stories_per_year().parts != ()
 
     def test_is_deterministic(self) -> None:
         assert dump_series(all_series()) == dump_series(all_series())

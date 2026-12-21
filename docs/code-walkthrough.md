@@ -909,6 +909,10 @@ overshoot can't hit it).
   (`stories_per_year-page.png`): the main screen passes its `layout_mode` on, and on
   the two-page spread, where the screen is the right-hand page, the page-shaped one
   is shown (the wide one where an older data pack has no other).
+  The four per-year charts are split by Barks's part in each story (`ROLES`: script
+  and art, art only, script only), each series carrying a `Part` for each role, from
+  `get_barks_role` in `barks_bibliography.py`: Barrier's mark, a correction to it, or
+  `UNLISTED_ROLES` for the stories he does not list.
   The Word Statistics menu's table is the same script's `most_frequent.png`
   (from the search index); the era word clouds come from
   `scripts/generate_tfidf_wordcloud.py`.

@@ -15,6 +15,8 @@ from barks_reader.core.statistics_series import (
     CHART_GROUND,
     MOST_FREQUENT_FILE,
     PAGE_CHART_FILES,
+    ROLES,
+    SCRIPT_AND_ART,
     Series,
     all_series,
     load_series,
@@ -318,6 +320,61 @@ class TestAxisFigures:
         self, format_figure: Callable[[float, int], str], amount: float, figure: str
     ) -> None:
         assert format_figure(amount, 0) == figure
+
+
+class TestStackedSpans:
+    def test_one_part_stands_on_the_ground(self) -> None:
+        assert gen.stacked_spans([5], 0.2) == [(0, 5)]
+
+    def test_parts_stand_one_on_another_with_ground_between(self) -> None:
+        assert gen.stacked_spans([5, 3, 2], 0.2) == [(0, 5), (5.2, 8), (8.2, 10)]
+
+    def test_the_top_is_the_total(self) -> None:
+        assert gen.stacked_spans([5, 3, 2], 0.2)[-1][1] == 10  # noqa: PLR2004
+
+    def test_a_part_of_nothing_has_no_height_and_takes_no_gap(self) -> None:
+        spans = gen.stacked_spans([5, 0, 2], 0.2)
+        assert spans == [(0, 5), (5, 5), (5.2, 7)]
+        assert gen.stacked_spans([0, None, 2], 0.2) == [(0, 0), (0, 0), (0, 2)]
+
+    def test_a_thin_part_keeps_all_its_height(self) -> None:
+        # Under twice the gap: the gap would be half of it or more.
+        assert gen.stacked_spans([5, 0.3], 0.2) == [(0, 5), (5, 5.3)]
+        assert gen.stacked_spans([5, 0.4], 0.2) == [(0, 5), (5.2, 5.4)]
+
+
+def _has_colour(path: Path, colour: str) -> bool:
+    """Say whether an image has a fair patch of exactly this colour."""
+    wanted = tuple(int(colour[i : i + 2], 16) for i in (1, 3, 5))
+    with Image.open(path) as image:
+        pixels = np.asarray(image.convert("RGB")).reshape(-1, 3)
+    return int((pixels == wanted).all(axis=1).sum()) > 200  # noqa: PLR2004
+
+
+class TestTheRolesColours:
+    def test_each_role_has_a_colour_of_its_own(self) -> None:
+        assert tuple(gen.ROLE_COLORS) == ROLES
+        assert len(set(gen.ROLE_COLORS.values())) == len(ROLES)
+        assert gen.ROLE_COLORS[SCRIPT_AND_ART] == gen.GOLD
+
+    def test_a_per_year_chart_is_drawn_in_every_roles_colour(self, tmp_path: Path) -> None:
+        gen.main(tmp_path, None)
+
+        for files in (CHART_FILES, PAGE_CHART_FILES):
+            for name in ("stories_per_year", "pages_per_year", "payments_per_year", "payment_rate"):
+                for role in ROLES:
+                    assert _has_colour(tmp_path / files[name], gen.ROLE_COLORS[role]), (name, role)
+            # A ranked chart is of no role: it is all in the gold.
+            assert _has_colour(tmp_path / files["top_characters"], gen.GOLD)
+            assert not _has_colour(tmp_path / files["top_characters"], gen.BLUE)
+            assert not _has_colour(tmp_path / files["top_characters"], gen.ACCENT)
+
+    def test_a_series_with_no_parts_is_drawn_whole_in_the_gold(self, tmp_path: Path) -> None:
+        whole = Series("stories_per_year", (1942, 1943, 1944), (3, 14, 13))
+        gen.plot_stories_per_year(whole, tmp_path, (1942, 1944), gen.WIDE)
+        drawn = tmp_path / CHART_FILES["stories_per_year"]
+        assert _has_colour(drawn, gen.GOLD)
+        assert not _has_colour(drawn, gen.BLUE)
 
 
 class TestNoteBottoms:
