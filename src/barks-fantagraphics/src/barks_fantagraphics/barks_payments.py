@@ -495,7 +495,7 @@ BARKS_PAYMENTS = {
     Titles.MONEY_HAT_THE: PaymentInfo(Titles.MONEY_HAT_THE, 1, 20, 5, 1959, 0.0),
     Titles.CHRISTMAS_CHA_CHA_THE: PaymentInfo(Titles.CHRISTMAS_CHA_CHA_THE, 16, 16, 6, 1959, 528.0),
     Titles.DONALDS_PARTY: PaymentInfo(Titles.DONALDS_PARTY, 7, 4, 6, 1959, 231.0),
-    Titles.ISLAND_IN_THE_SKY: PaymentInfo(Titles.ISLAND_IN_THE_SKY, 18, 18, 6, 1960, 801.0),
+    Titles.ISLAND_IN_THE_SKY: PaymentInfo(Titles.ISLAND_IN_THE_SKY, 18, 18, 6, 1959, 801.0),
     Titles.UNDER_THE_POLAR_ICE: PaymentInfo(Titles.UNDER_THE_POLAR_ICE, 10, 16, 7, 1959, 445.0),
     Titles.HOUND_OF_THE_WHISKERVILLES: PaymentInfo(Titles.HOUND_OF_THE_WHISKERVILLES, 8, 16, 7, 1959, 356.0),
     Titles.TOUCHE_TOUPEE: PaymentInfo(Titles.TOUCHE_TOUPEE, 6, 23, 7, 1959, 198.0),
