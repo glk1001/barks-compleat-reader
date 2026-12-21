@@ -8,18 +8,22 @@ regeneration regression is caught.
 
 import re
 
+import pytest
 from barks_fantagraphics.barks_bibliography import (
     BIBLIOGRAPHY,
     TITLE_TO_BIB_ENTRY,
+    UNLISTED_ROLES,
     BibEntry,
     BibIssue,
     BibSeries,
     Disposition,
     Qualifier,
+    get_barks_role,
 )
 from barks_fantagraphics.barks_covers import BARKS_COVER_BY_KEY, BARKS_COVERS, get_cover_title
 from barks_fantagraphics.barks_titles import Titles
 from barks_fantagraphics.comic_book_info import BARKS_TITLE_INFO, COVERS_SET
+from barks_fantagraphics.comic_issues import Issues
 
 # Barrier's bibliography ends with issues bearing 1978 cover dates.
 LAST_BIBLIOGRAPHY_YEAR = 1978
@@ -291,3 +295,34 @@ def test_every_correction_changes_barriers_mark_and_cites_evidence() -> None:
         for e in TITLE_TO_BIB_ENTRY.values()
         if e.correction_note is None
     )
+
+
+def test_a_story_the_bibliography_does_not_list_has_a_role_of_its_own() -> None:
+    """Every title with no entry is an unlisted story with a role, or no story at all."""
+    extras = {c.title for c in BARKS_TITLE_INFO if c.issue_name is Issues.EXTRAS}
+    assert set(UNLISTED_ROLES) == EXPECTED_WITHOUT_BIB_ENTRY - extras
+    assert not set(UNLISTED_ROLES) & set(TITLE_TO_BIB_ENTRY)
+    for title, (role, evidence) in UNLISTED_ROLES.items():
+        assert role is None or isinstance(role, Qualifier), title
+        assert evidence.strip(), title
+
+
+def test_a_role_comes_from_the_bibliography_or_from_the_unlisted_roles() -> None:
+    """get_barks_role reads the entry's effective role first, then UNLISTED_ROLES."""
+    # Barrier's own mark, a correction to it, and an unmarked entry.
+    assert get_barks_role(Titles.DONALD_DUCK_FINDS_PIRATE_GOLD) is Qualifier.ART_ONLY
+    assert get_barks_role(Titles.PHANTOM_JOKER_THE) is Qualifier.SCRIPT_ONLY
+    assert TITLE_TO_BIB_ENTRY[Titles.PHANTOM_JOKER_THE].qualifier is None
+    assert get_barks_role(Titles.VACATION_TIME) is None
+    # Stories he does not list: one wholly Barks's, one another artist finished.
+    assert get_barks_role(Titles.SILENT_NIGHT) is None
+    assert get_barks_role(Titles.PIED_PIPER_OF_DUCKBURG_THE) is Qualifier.SCRIPT_ONLY
+    assert get_barks_role(Titles.PIED_PIPER_OF_DUCKBURG) is Qualifier.SCRIPT_ONLY
+    for title, entry in TITLE_TO_BIB_ENTRY.items():
+        assert get_barks_role(title) is entry.effective_qualifier
+
+
+def test_a_title_with_no_role_known_is_an_error() -> None:
+    """An article is in neither table, and asking its role is a mistake, not "all his"."""
+    with pytest.raises(KeyError):
+        get_barks_role(Titles.GEORGE_LUCAS___AN_APPRECIATION)

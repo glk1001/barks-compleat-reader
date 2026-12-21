@@ -215,3 +215,36 @@ ROLE_CORRECTIONS: dict[Titles, tuple[Qualifier | None, str]] = {
         ),
     ),
 }
+
+# Barks's role in the stories Barrier's bibliography does not list: (role, the
+# evidence), with None for a story wholly his, as an unmarked entry is. They are the
+# stories pinned None in OVERRIDES above and those first printed after the book. A
+# story that has an entry is corrected in ROLE_CORRECTIONS instead: the parser
+# refuses it here. Emitted as UNLISTED_ROLES, which get_barks_role reads.
+UNLISTED_ROLES: dict[Titles, tuple[Qualifier | None, str]] = {
+    Titles.SILENT_NIGHT: (
+        None,
+        (
+            "Written and drawn by Barks and rejected by Western in 1945; the payment record"
+            " has $225 for its ten pages, as for most of that year's ten-pagers."
+        ),
+    ),
+    Titles.MILKMAN_THE: (
+        None,
+        (
+            "Written and drawn by Barks and rejected by Western in 1957; the payment record"
+            " has $425 for its ten pages, as for most of that year's ten-pagers."
+        ),
+    ),
+    Titles.PIED_PIPER_OF_DUCKBURG_THE: (
+        Qualifier.SCRIPT_ONLY,
+        (
+            "Unfinished and never submitted: Barks shelved it after the pencils of pages 1"
+            " to 3, and Don Rosa inked and completed it as an eight-pager."
+        ),
+    ),
+    Titles.PIED_PIPER_OF_DUCKBURG: (
+        Qualifier.SCRIPT_ONLY,
+        "The same unfinished story, completed by Daan Jippes.",
+    ),
+}

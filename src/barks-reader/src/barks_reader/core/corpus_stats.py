@@ -9,8 +9,9 @@ Kivy-free and does no widget work - the screen in
 Two figures here are easy to get wrong, so they are computed deliberately:
 
 * Attribution (art vs. script) comes from Barrier's bibliography
-  (``BibEntry.effective_qualifier``: his mark, or its correction where he left one
-  out or other evidence overrules it), never from ``ComicBookInfo.is_barks_title``
+  (``get_barks_role``: his mark, or its correction where he left one out or other
+  evidence overrules it, or ``UNLISTED_ROLES`` for the few stories he does not
+  list), never from ``ComicBookInfo.is_barks_title``
   - that flag means "Barks himself titled it", not "Barks made it".
 * The payment ledger records an unknown amount two ways: ``-1`` (nearly all
   covers, a few with an unknown accepted date as well) and ``0`` (nearly all
@@ -30,7 +31,12 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Final
 
-from barks_fantagraphics.barks_bibliography import TITLE_TO_BIB_ENTRY, Qualifier
+from barks_fantagraphics.barks_bibliography import (
+    TITLE_TO_BIB_ENTRY,
+    UNLISTED_ROLES,
+    Qualifier,
+    get_barks_role,
+)
 from barks_fantagraphics.barks_payments import BARKS_PAYMENTS
 from barks_fantagraphics.barks_tags import BARKS_TAGGED_TITLES, get_all_tags_in_tag_category
 from barks_fantagraphics.barks_tags_enums import TagCategories, Tags
@@ -317,37 +323,32 @@ def _script_and_art_titles(stories: list[ComicBookInfo]) -> frozenset[Titles]:
 
     An unqualified entry in Barrier's bibliography means the whole story is his;
     every other entry carries a `Qualifier` saying which half was not. A
-    correction to Barrier's mark counts over the mark itself.
+    correction to Barrier's mark counts over the mark itself, and a story he does
+    not list has its role from `UNLISTED_ROLES`.
 
     Args:
         stories: The corpus stories to filter.
 
     Returns:
-        The titles with an unqualified bibliography entry.
+        The titles whose role is the whole story.
 
     """
-    return frozenset(
-        info.title
-        for info in stories
-        if (entry := TITLE_TO_BIB_ENTRY.get(info.title)) is not None
-        and entry.effective_qualifier is None
-    )
+    return frozenset(info.title for info in stories if get_barks_role(info.title) is None)
 
 
 def _attribution_section(stories: list[ComicBookInfo]) -> StatSection:
     """Build the "how much of this is Barks" section from Barrier's bibliography."""
     counts: dict[Qualifier | None, int] = {}
-    num_with_entry = 0
     num_corrected = 0
+    num_unlisted = 0
     for info in stories:
         entry = TITLE_TO_BIB_ENTRY.get(info.title)
-        if entry is None:
-            continue
-        num_with_entry += 1
-        num_corrected += entry.correction_note is not None
-        counts[entry.effective_qualifier] = counts.get(entry.effective_qualifier, 0) + 1
+        num_corrected += entry is not None and entry.correction_note is not None
+        num_unlisted += info.title in UNLISTED_ROLES
+        role = get_barks_role(info.title)
+        counts[role] = counts.get(role, 0) + 1
 
-    # Every story falls into exactly one of these five buckets, so each one is a
+    # Every story falls into exactly one of these four buckets, so each one is a
     # slice of the same whole and carries a share.
     def _row(label: str, count: int) -> StatRow:
         return StatRow(label, f"{count:,}", share=count / len(stories))
@@ -359,11 +360,10 @@ def _attribution_section(stories: list[ComicBookInfo]) -> StatSection:
             _row("Art only", counts.get(Qualifier.ART_ONLY, 0)),
             _row("Script only", counts.get(Qualifier.SCRIPT_ONLY, 0)),
             _row("Art, script rewritten", counts.get(Qualifier.ART_AND_REWRITING_OF_SCRIPT, 0)),
-            _row("Not in the bibliography", len(stories) - num_with_entry),
         ),
         footnote=(
-            f"Attribution as stated in Michael Barrier's bibliography,"
-            f" with {num_corrected} roles corrected."
+            f"Attribution as stated in Michael Barrier's bibliography, with {num_corrected}"
+            f" roles corrected and {num_unlisted} added for stories it does not list."
         ),
     )
 

@@ -1,12 +1,12 @@
 """A story's ini credits agree with Barks's role in Barrier's bibliography.
 
 The ini's ``extra_pub_info`` credits the script and the art (``story_credits``); the
-bibliography's ``BibEntry.effective_qualifier`` says which of them was Barks's: all of it
-(``None``), the art only, the script only, or the art and a rewrite of another's script.
-The two are kept apart, so they can disagree: a story Barrier marks art only whose ini
-names no other scriptwriter, or a wholly-Barks story whose ini credits someone else. A
-story with no bibliography entry has no role to disagree with (which stories those are is
-``EXPECTED_WITHOUT_BIB_ENTRY``, in ``test_barks_bibliography``).
+bibliography's ``get_barks_role`` says which of them was Barks's: all of it (``None``),
+the art only, the script only, or the art and a rewrite of another's script. The two are
+kept apart, so they can disagree: a story Barrier marks art only whose ini names no other
+scriptwriter, or a wholly-Barks story whose ini credits someone else. A story the
+bibliography does not list has the role ``UNLISTED_ROLES`` gives it; a title with no
+role at all (an article) has none to disagree with.
 
 A disagreement awaiting review is held in ``KNOWN_DISAGREEMENTS`` until one side or the
 other is corrected. A new disagreement fails, and so does an entry that no longer
@@ -18,7 +18,11 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
-from barks_fantagraphics.barks_bibliography import TITLE_TO_BIB_ENTRY, Qualifier
+from barks_fantagraphics.barks_bibliography import (
+    TITLE_TO_BIB_ENTRY,
+    Qualifier,
+    get_barks_role,
+)
 from barks_fantagraphics.barks_titles import STR_TITLE_TO_ENUM, Titles
 from story_credits import StoryCredits, read_credits
 
@@ -40,10 +44,11 @@ def disagreement(title: Titles, story_credits: StoryCredits) -> str | None:
         The disagreement, or None.
 
     """
-    entry = TITLE_TO_BIB_ENTRY.get(title)
-    if entry is None:  # no role to disagree with
+    try:
+        role = get_barks_role(title)
+    except KeyError:  # no role to disagree with
         return None
-    return _role_disagreement(entry.effective_qualifier, story_credits)
+    return _role_disagreement(role, story_credits)
 
 
 def _role_disagreement(role: Qualifier | None, story_credits: StoryCredits) -> str | None:
@@ -159,11 +164,17 @@ class TestTheAgreementRules:
     ) -> None:
         assert (_role_disagreement(role, story_credits) is None) == agrees
 
-    def test_a_story_with_no_bibliography_entry_has_no_role_to_disagree_with(
-        self, monkeypatch: pytest.MonkeyPatch
-    ) -> None:
-        monkeypatch.setitem(globals(), "TITLE_TO_BIB_ENTRY", {})
-        assert disagreement(Titles.VACATION_TIME, StoryCredits(other_script=True)) is None
+    def test_a_title_with_no_role_has_none_to_disagree_with(self) -> None:
+        article = Titles.GEORGE_LUCAS___AN_APPRECIATION
+        assert disagreement(article, StoryCredits(other_script=True)) is None
+
+    def test_a_story_the_bibliography_does_not_list_takes_the_role_added_for_it(self) -> None:
+        assert Titles.PIED_PIPER_OF_DUCKBURG not in TITLE_TO_BIB_ENTRY
+        assert disagreement(Titles.PIED_PIPER_OF_DUCKBURG, StoryCredits(barks_script=True)) == (
+            "SCRIPT_ONLY, but the ini names no other artist"
+        )
+        finished_by_another = StoryCredits(barks_script=True, other_art=True)
+        assert disagreement(Titles.PIED_PIPER_OF_DUCKBURG, finished_by_another) is None
 
     def test_a_story_takes_the_role_its_bibliography_entry_gives(self) -> None:
         # One real story, to show the entry's role is the one the rules are asked about.

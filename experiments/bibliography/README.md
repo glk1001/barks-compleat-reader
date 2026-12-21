@@ -78,6 +78,11 @@ evidence, wrong, `ROLE_CORRECTIONS` in `overrides.py` adds `corrected_qualifier`
 and `correction_note` (the evidence) beside it; `BibEntry.effective_qualifier`
 gives the corrected role when there is one, else Barrier's.
 
+A story the bibliography does not list (pinned `None` in `OVERRIDES`, or first
+printed after the book) has no entry to correct. Its role goes in `UNLISTED_ROLES`
+in `overrides.py`, with the evidence, and is emitted as the module's
+`UNLISTED_ROLES`. `get_barks_role(title)` gives a title's role from either place.
+
 Text fields (descriptions, notes, titles) preserve inline formatting tags
 (`<em>`, `<i>`, `<strong>`, ...); structural tags are stripped. Dates are parsed
 on a tag-stripped copy, so a wrapped date like `<em>(Mar. 14, 1957)</em>` still

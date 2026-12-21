@@ -24421,3 +24421,47 @@ TITLE_TO_BIB_ENTRY: dict[Titles, BibEntry] = {
     for entry in issue.entries
     if entry.title is not None
 }
+
+# Barks's role in the stories the bibliography does not list, and the evidence for
+# it (UNLISTED_ROLES in experiments/bibliography/overrides.py). None is a story
+# wholly his, as an unmarked entry is.
+UNLISTED_ROLES: dict[Titles, tuple[Qualifier | None, str]] = {
+    Titles.SILENT_NIGHT: (
+        None,
+        "Written and drawn by Barks and rejected by Western in 1945; the payment record has $225 for its ten pages, as for most of that year's ten-pagers.",
+    ),
+    Titles.MILKMAN_THE: (
+        None,
+        "Written and drawn by Barks and rejected by Western in 1957; the payment record has $425 for its ten pages, as for most of that year's ten-pagers.",
+    ),
+    Titles.PIED_PIPER_OF_DUCKBURG_THE: (
+        Qualifier.SCRIPT_ONLY,
+        "Unfinished and never submitted: Barks shelved it after the pencils of pages 1 to 3, and Don Rosa inked and completed it as an eight-pager.",
+    ),
+    Titles.PIED_PIPER_OF_DUCKBURG: (
+        Qualifier.SCRIPT_ONLY,
+        "The same unfinished story, completed by Daan Jippes.",
+    ),
+}
+
+
+def get_barks_role(title: Titles) -> Qualifier | None:
+    """Return the part of a title that was Barks's, where it was not the whole of it.
+
+    The role is the bibliography's (``BibEntry.effective_qualifier``) for a title it
+    lists, and the one in ``UNLISTED_ROLES`` for a story it does not.
+
+    Args:
+        title: The title.
+
+    Returns:
+        The qualifier of Barks's part, or None where he wrote and drew it all.
+
+    Raises:
+        KeyError: The title is in neither: no role is known for it.
+
+    """
+    entry = TITLE_TO_BIB_ENTRY.get(title)
+    if entry is not None:
+        return entry.effective_qualifier
+    return UNLISTED_ROLES[title][0]

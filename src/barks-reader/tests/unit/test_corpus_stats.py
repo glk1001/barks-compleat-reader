@@ -171,11 +171,10 @@ class TestAttributionSection:
     @pytest.mark.parametrize(
         ("label", "expected"),
         [
-            ("Script and art", "561"),
+            ("Script and art", "563"),
             ("Art only", "79"),
-            ("Script only", "28"),
+            ("Script only", "30"),
             ("Art, script rewritten", "11"),
-            ("Not in the bibliography", "4"),
         ],
     )
     def test_row(self, stats: CorpusStats, label: str, expected: str) -> None:
@@ -188,7 +187,27 @@ class TestAttributionSection:
     def test_the_footnote_credits_the_bibliography(self, stats: CorpusStats) -> None:
         assert (
             _section(stats, "Barks's hand").footnote
-            == "Attribution as stated in Michael Barrier's bibliography, with 5 roles corrected."
+            == "Attribution as stated in Michael Barrier's bibliography, with 5 roles corrected"
+            " and 4 added for stories it does not list."
+        )
+
+    def test_a_story_barrier_does_not_list_has_the_role_added_for_it(self) -> None:
+        # Two rejected stories wholly his, and one he left unfinished, finished twice.
+        unlisted = [
+            Titles.SILENT_NIGHT,
+            Titles.MILKMAN_THE,
+            Titles.PIED_PIPER_OF_DUCKBURG_THE,
+            Titles.PIED_PIPER_OF_DUCKBURG,
+        ]
+        stories = [info for info in get_stories() if info.title in unlisted]
+        assert len(stories) == len(unlisted)
+        assert _script_and_art_titles(stories) == {Titles.SILENT_NIGHT, Titles.MILKMAN_THE}
+        section = _attribution_section(stories)
+        rows = {row.label: row.value for row in section.rows}
+        assert (rows["Script and art"], rows["Script only"]) == ("2", "2")
+        assert section.footnote == (
+            "Attribution as stated in Michael Barrier's bibliography, with 0 roles corrected"
+            " and 4 added for stories it does not list."
         )
 
     def test_a_correction_counts_over_barriers_mark(self) -> None:
@@ -201,7 +220,7 @@ class TestAttributionSection:
         assert (rows["Script and art"], rows["Art only"]) == ("0", "1")
 
     def test_a_bucket_no_story_falls_in_counts_zero(self) -> None:
-        """Built from one story Barks wholly made, so four of the five buckets are empty."""
+        """Built from one story Barks wholly made, so three of the four buckets are empty."""
         stories = [info for info in get_stories() if info.title is Titles.VACATION_TIME]
         rows = {row.label: row.value for row in _attribution_section(stories).rows}
         assert rows == {
@@ -209,8 +228,11 @@ class TestAttributionSection:
             "Art only": "0",
             "Script only": "0",
             "Art, script rewritten": "0",
-            "Not in the bibliography": "0",
         }
+        assert _attribution_section(stories).footnote == (
+            "Attribution as stated in Michael Barrier's bibliography, with 0 roles corrected"
+            " and 0 added for stories it does not list."
+        )
 
     def test_is_barks_title_would_have_given_a_different_answer(self) -> None:
         # Guards the trap the module docstring warns about: is_barks_title means
@@ -270,16 +292,14 @@ class TestLongestScriptAndArtStory:
         assert TITLE_TO_BIB_ENTRY[Titles.VACATION_TIME].effective_qualifier is None
 
     def test_no_longer_script_and_art_story_was_passed_over(self, stats: CorpusStats) -> None:
-        from barks_fantagraphics.barks_bibliography import TITLE_TO_BIB_ENTRY  # noqa: PLC0415
+        from barks_fantagraphics.barks_bibliography import get_barks_role  # noqa: PLC0415
         from barks_fantagraphics.barks_payments import BARKS_PAYMENTS  # noqa: PLC0415
         from barks_reader.core.corpus_stats import get_stories  # noqa: PLC0415
 
         longest = max(
             BARKS_PAYMENTS[info.title].num_pages
             for info in get_stories()
-            if info.title in BARKS_PAYMENTS
-            and (entry := TITLE_TO_BIB_ENTRY.get(info.title)) is not None
-            and entry.effective_qualifier is None
+            if info.title in BARKS_PAYMENTS and get_barks_role(info.title) is None
         )
         assert _value(stats, "Length", "Longest (script and art)").endswith(f"{longest} pages")
 

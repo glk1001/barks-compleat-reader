@@ -32,6 +32,7 @@ from overrides import (
     NO_DATE_GIVEN,
     OVERRIDES,
     ROLE_CORRECTIONS,
+    UNLISTED_ROLES,
 )
 
 HERE = Path(__file__).parent
@@ -1514,6 +1515,39 @@ class BibSeries:
     w("    if entry.title is not None")
     w("}")
     w("")
+    w("# Barks's role in the stories the bibliography does not list, and the evidence for")
+    w("# it (UNLISTED_ROLES in experiments/bibliography/overrides.py). None is a story")
+    w("# wholly his, as an unmarked entry is.")
+    w("UNLISTED_ROLES: dict[Titles, tuple[Qualifier | None, str]] = {")
+    for title, (qualifier, note) in UNLISTED_ROLES.items():
+        role = "None" if qualifier is None else f"Qualifier.{qualifier.name}"
+        w(f"    Titles.{title.name}: ({role}, {note!r}),")
+    w("}")
+    w("")
+    w("")
+    w(
+        '''def get_barks_role(title: Titles) -> Qualifier | None:
+    """Return the part of a title that was Barks's, where it was not the whole of it.
+
+    The role is the bibliography's (``BibEntry.effective_qualifier``) for a title it
+    lists, and the one in ``UNLISTED_ROLES`` for a story it does not.
+
+    Args:
+        title: The title.
+
+    Returns:
+        The qualifier of Barks's part, or None where he wrote and drew it all.
+
+    Raises:
+        KeyError: The title is in neither: no role is known for it.
+
+    """
+    entry = TITLE_TO_BIB_ENTRY.get(title)
+    if entry is not None:
+        return entry.effective_qualifier
+    return UNLISTED_ROLES[title][0]'''
+    )
+    w("")
 
     OUT_MODULE.write_text("\n".join(lines) + "\n", encoding="utf-8")
     subprocess.run(["uv", "run", "ruff", "format", str(OUT_MODULE)], check=False)
@@ -1532,6 +1566,7 @@ def apply_entry_overrides(series_list: list[BibSeries]) -> None:
 
     ``NO_DATE_GIVEN`` sets ``date_unavailable``; ``ROLE_CORRECTIONS`` sets
     ``corrected_qualifier`` and ``correction_note`` beside Barrier's ``qualifier``.
+    ``UNLISTED_ROLES`` is only checked here: it is for stories with no entry.
     """
     by_title = {
         title: e
@@ -1554,6 +1589,10 @@ def apply_entry_overrides(series_list: list[BibSeries]) -> None:
             raise ValueError(msg)
         entry.corrected_qualifier = corrected
         entry.correction_note = note
+    for title in UNLISTED_ROLES:
+        if title in by_title:
+            msg = f"UNLISTED_ROLES: {title.name} has an entry: correct it in ROLE_CORRECTIONS"
+            raise ValueError(msg)
 
 
 # --------------------------------------------------------------------------- #

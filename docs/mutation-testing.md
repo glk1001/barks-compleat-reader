@@ -782,7 +782,7 @@ Everything else this pass found was a trap or an equivalent.
 
 | Mutant | Count | Why it is not worth killing |
 |---|---:|---|
-| `corpus_stats._attribution_section`'s `counts.get(qualifier, 0)` defaults (`None`, `1`, dropped) | 12 | Every one of the five buckets is non-empty in the bibliography, so no default is ever read. |
+| `corpus_stats._attribution_section`'s `counts.get(qualifier, 0)` defaults (`None`, `1`, dropped) | 12 | Every one of the four buckets is non-empty in the bibliography, so no default is ever read. |
 | `corpus_stats._length_section`'s tie-break key `ENUM_TO_STR_TITLE[item[1]]` | 1 | `ENUM_TO_STR_TITLE` is a list, so a page count indexes it too; the key only differs on a tie for longest, and there is none. |
 | `corpus_stats._paid_records`'s `payment > 1` | 1 | No record pays exactly one dollar. |
 | `corpus_stats._adjusted_payment_total` / `_payment_section`: `latest_year = None`, the target year or the db path dropped from `get_adjusted_usd` | 3 | The calculator's defaults are the latest year and the shipped table, which on a machine with the LFS table give the same figures. |
