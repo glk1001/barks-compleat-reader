@@ -118,7 +118,7 @@ class TestPagesPerYear:
         assert pages_per_year().total < every_record
 
     def test_pages_are_counted_in_the_year_the_story_was_submitted(self) -> None:
-        # The ledger's accepted date put seven stories' pages in the year after, or
+        # The ledger's accepted date puts six stories' pages in the year after, or
         # before, the one Stories per Year counts them in.
         submitted: dict[int, int] = {}
         accepted: dict[int, int] = {}
@@ -140,8 +140,8 @@ class TestPagesPerYear:
         assert pages_per_year().labels == stories_per_year().labels
 
     def test_the_two_busiest_years(self) -> None:
-        # By the accepted date these were 355 and 360: "Island in the Sky" (18 pages,
-        # submitted in 1959) was in 1960, and two ten-pagers of January 1960 in 1959.
+        # By the accepted date these are 373 and 342, and 1959 the busier: the ledger
+        # has two ten-pagers submitted in January 1960 as accepted in December 1959.
         series = pages_per_year()
         by_year = dict(zip(series.labels, series.values, strict=True))
         assert (by_year[1959], by_year[1960]) == (353, 362)

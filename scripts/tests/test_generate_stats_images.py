@@ -108,6 +108,29 @@ class TestPlotters:
         assert gen.SCRIPT_YEARS[0] > max(event.year for event in gen.EVENTS)
         assert gen.SCRIPT_YEARS[1] == _SPAN[1]
 
+    def test_a_chart_has_the_notes_of_every_chart_and_its_own(self) -> None:
+        assert gen.events_for("payment_rate") == gen.EVENTS
+        assert [(event.year, event.note) for event in gen.events_for("stories_per_year")] == [
+            (1947, "Scrooge arrives"),
+            (1950, "Ten-pagers paused"),
+            (1966, "Barks retires"),
+        ]
+        assert [(event.year, event.note) for event in gen.events_for("pages_per_year")] == [
+            (1946, "Paper shortage eases"),
+            (1947, "Scrooge arrives"),
+            (1966, "Barks retires"),
+        ]
+
+    def test_a_charts_own_note_is_on_a_year_it_has(self) -> None:
+        # A note on a year its chart has no value for is not drawn at all.
+        by_name = {series.name: series for series in all_series()}
+        assert gen.CHART_EVENTS.keys() <= by_name.keys()
+        for name, events in gen.CHART_EVENTS.items():
+            assert name in gen.PLOTTERS
+            for event in events:
+                assert event.year in by_name[name].labels, (name, event)
+                assert event.year < gen.SCRIPT_YEARS[0], (name, event)
+
     def test_a_series_with_one_lone_year_is_drawn(self, tmp_path: Path) -> None:
         # A run of one year has no line to draw: it is a dot.
         lone = Series("payment_rate", (1942, 1943, 1950), (10.0, 20.0, 15.0))
@@ -295,3 +318,30 @@ class TestAxisFigures:
         self, format_figure: Callable[[float, int], str], amount: float, figure: str
     ) -> None:
         assert format_figure(amount, 0) == figure
+
+
+class TestNoteBottoms:
+    def test_notes_apart_stand_on_their_floors(self) -> None:
+        bottoms = gen.note_bottoms([(1945, 1949), (1964, 1968)], [30, 12], [6, 6], 1)
+        assert bottoms == [30, 12]
+
+    def test_the_earlier_of_two_that_share_some_width_stands_over_the_later(self) -> None:
+        bottoms = gen.note_bottoms([(1945, 1949), (1948, 1952)], [31, 33], [6, 6], 1)
+        assert bottoms == [40, 33]
+
+    def test_a_note_already_clear_of_the_one_under_it_is_left(self) -> None:
+        bottoms = gen.note_bottoms([(1945, 1949), (1948, 1952)], [50, 33], [6, 6], 1)
+        assert bottoms == [50, 33]
+
+    def test_notes_that_only_touch_share_no_width(self) -> None:
+        bottoms = gen.note_bottoms([(1945, 1949), (1949, 1953)], [31, 33], [6, 6], 1)
+        assert bottoms == [31, 33]
+
+    def test_three_in_a_row_make_stairs(self) -> None:
+        sides = [(1944, 1948), (1947, 1951), (1950, 1954)]
+        bottoms = gen.note_bottoms(sides, [10, 10, 10], [5, 6, 7], 2)
+        # The first shares no width with the third, but stands over the second.
+        assert bottoms == [27, 19, 10]
+
+    def test_no_notes(self) -> None:
+        assert gen.note_bottoms([], [], [], 1) == []

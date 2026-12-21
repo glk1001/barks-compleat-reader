@@ -190,6 +190,7 @@ ROW_NAME_GAP_PT = 10.0
 ROW_VALUE_GAP_PT = 8.0
 ROW_VALUE_ROOM = 1.10  # the rows' plot over its longest bar: room for the value at its tip
 NOTE_GAP_YEARS = 0.3  # the least between a note and the shaded years, or the plot's side
+NOTE_OVER_NOTE_PT = 7.0  # between a note and the one it stands over
 BAND_INSET_PT = 2.0  # the least between the shaded years' sides and their note
 _EVEN_WRAP_STEPS: Final = 20  # the widths an even wrap tries, as twentieths of the widest
 
@@ -207,6 +208,14 @@ class Event:
 # appearance" tag); every story after 1966 was a script for another artist to draw,
 # and all but one from 1969 on were for the Junior Woodchucks' own comic.
 EVENTS: Final = (Event(1947, "Scrooge arrives"), Event(1966, "Barks retires"))
+# A note for one chart alone, by its series' name: what explains a step in that
+# chart's columns. In 1946 the wartime paper ration ended and the pages rose by two
+# thirds; in 1950 Barks left the monthly ten-pagers for a while, so the stories were
+# few and long.
+CHART_EVENTS: Final[dict[str, tuple[Event, ...]]] = {
+    "stories_per_year": (Event(1950, "Ten-pagers paused"),),
+    "pages_per_year": (Event(1946, "Paper shortage eases"),),
+}
 SCRIPT_YEARS: Final = (1969, 1973)
 SCRIPT_YEARS_NOTE: Final = "mostly Junior Woodchucks scripts"
 
@@ -399,6 +408,49 @@ def note_middle(year: float, half_width: float, left_limit: float, right_limit: 
     return min(max(year, left_limit + half_width), right_limit - half_width)
 
 
+def events_for(chart: str) -> tuple[Event, ...]:
+    """Return a per-year chart's notes: those of every chart and its own, by year.
+
+    Args:
+        chart: The chart's series name, such as "pages_per_year".
+
+    Returns:
+        The events to note on that chart, the earliest first.
+
+    """
+    return tuple(sorted((*EVENTS, *CHART_EVENTS.get(chart, ())), key=lambda event: event.year))
+
+
+def note_bottoms(
+    sides: Sequence[tuple[float, float]],
+    floors: Sequence[float],
+    heights: Sequence[float],
+    gap: float,
+) -> list[float]:
+    """Stand each note on its floor, or over the later notes it would run into.
+
+    The notes are in the order of their years. Where two share some width the
+    earlier is the upper one: a later note is kept to the right of the earlier
+    one's leader (see _mark_events), so the leader comes down beside it.
+
+    Args:
+        sides: Each note's left and right side.
+        floors: The lowest each note's foot may be: clear of the marks under it.
+        heights: Each note's height, in the floors' units.
+        gap: The least between a note and the one it stands over.
+
+    Returns:
+        Each note's foot.
+
+    """
+    bottoms = list(floors)
+    for upper in range(len(bottoms) - 1, -1, -1):
+        for lower in range(upper + 1, len(bottoms)):
+            if sides[upper][0] < sides[lower][1] and sides[lower][0] < sides[upper][1]:
+                bottoms[upper] = max(bottoms[upper], bottoms[lower] + heights[lower] + gap)
+    return bottoms
+
+
 # -- Helpers: drawing ----------------------------------------------------------
 
 
@@ -438,17 +490,23 @@ def _text(
     )
 
 
-def _width_of(fig: plt.Figure, size: float) -> Callable[[str], float]:
-    """Return a measure of a line of text at this size, in the sheet's pixels."""
+def _size_of(fig: plt.Figure, size: float) -> Callable[[str], tuple[float, float]]:
+    """Return a measure of a text at this size: its width and height in the sheet's pixels."""
     renderer = fig.canvas.get_renderer()  # ty:ignore[missing-attribute]
 
-    def width_of(text: str) -> float:
-        probe = fig.text(0, 0, text, fontsize=size, fontfamily=TEXT_FONT)
-        width = probe.get_window_extent(renderer).width
+    def size_of(text: str) -> tuple[float, float]:
+        probe = fig.text(0, 0, text, fontsize=size, fontfamily=TEXT_FONT, linespacing=LINE_SPACING)
+        extent = probe.get_window_extent(renderer)
         probe.remove()
-        return width
+        return extent.width, extent.height
 
-    return width_of
+    return size_of
+
+
+def _width_of(fig: plt.Figure, size: float) -> Callable[[str], float]:
+    """Return a measure of a line of text at this size, in the sheet's pixels."""
+    size_of = _size_of(fig, size)
+    return lambda text: size_of(text)[0]
 
 
 def _figure(shape: Shape, title: str, subtitle: str, bottom: float) -> tuple[plt.Figure, plt.Axes]:
@@ -532,27 +590,41 @@ def _mark_events(fig: plt.Figure, ax: plt.Axes, series: Series, shape: Shape) ->
 
     A note is as wide as it is, measured: it sits clear of every mark under its own
     width, a leader down to its year, and is moved aside sooner than run into the
-    shaded years or off the plot. The shaded years' note is broken to their width.
+    shaded years or off the plot. Where two notes would share some width, the later
+    one starts to the right of the earlier one's leader and the earlier one stands
+    over it. The shaded years' note is broken to their width.
     """
     top = ax.get_ylim()[1]
     left = ax.get_xlim()[0]
     values = dict(zip(series.labels, series.values, strict=True))
+    size_of = _size_of(fig, shape.note_size)
     width_of = _width_of(fig, shape.note_size)
-    years_per_pixel = _points(ax, 72 / fig.dpi)[0]
+    years_per_pixel, units_per_pixel = _points(ax, 72 / fig.dpi)
     first, last = SCRIPT_YEARS
     band = (first - 0.5, last + 0.5)
 
-    for event in EVENTS:
-        if event.year not in values:
-            continue
-        note = f"{event.year}\n{event.note}"
-        half_width = width_of(note) * years_per_pixel / 2
-        middle = note_middle(
-            event.year, half_width, left + NOTE_GAP_YEARS, band[0] - NOTE_GAP_YEARS
-        )
+    events = [event for event in events_for(series.name) if event.year in values]
+    notes = [f"{event.year}\n{event.note}" for event in events]
+    sizes = [size_of(note) for note in notes]
+    sides: list[tuple[float, float]] = []
+    floors: list[float] = []
+    after = left + NOTE_GAP_YEARS  # the plot's side, then the leader of the note before
+    for event, (width, _height) in zip(events, sizes, strict=True):
+        half_width = width * years_per_pixel / 2
+        middle = note_middle(event.year, half_width, after, band[0] - NOTE_GAP_YEARS)
+        after = event.year + NOTE_GAP_YEARS
+        sides.append((middle - half_width, middle + half_width))
         reach = half_width + COLUMN_WIDTH / 2
         under = [value for year, value in values.items() if abs(int(year) - middle) <= reach]
-        note_y = max([*under, values[event.year]]) + 0.045 * top
+        floors.append(max([*under, values[event.year]]) + 0.045 * top)
+    bottoms = note_bottoms(
+        [(low - NOTE_GAP_YEARS / 2, high + NOTE_GAP_YEARS / 2) for low, high in sides],
+        floors,
+        [height * units_per_pixel for _width, height in sizes],
+        _points(ax, NOTE_OVER_NOTE_PT)[1],
+    )
+
+    for event, note, (low, high), note_y in zip(events, notes, sides, bottoms, strict=True):
         ax.plot(
             [event.year, event.year],
             [values[event.year] + 0.02 * top, note_y - 0.012 * top],
@@ -560,7 +632,7 @@ def _mark_events(fig: plt.Figure, ax: plt.Axes, series: Series, shape: Shape) ->
             linewidth=1,
             zorder=2,
         )
-        _text(ax, middle, note_y, note, shape.note_size)
+        _text(ax, (low + high) / 2, note_y, note, shape.note_size)
 
     ax.axvspan(*band, color=GOLD, alpha=0.07, linewidth=0, zorder=1)
     room = (band[1] - band[0]) / years_per_pixel - 2 * BAND_INSET_PT * fig.dpi / 72
