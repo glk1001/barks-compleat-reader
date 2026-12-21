@@ -629,10 +629,10 @@ def plot_stories_per_year(
 def plot_pages_per_year(
     series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
 ) -> None:
-    """Columns: the stories' pages each year, from the payment ledger."""
+    """Columns: the pages of the stories Barks submitted each year."""
     peak_year, peak = peak_of(series)
     subtitle = (
-        f"{series.total:,} pages, by the year each story was accepted;"
+        f"{series.total:,} pages, by the year Barks submitted each story;"
         f" {peak} of them in {peak_year}"
     )
     _columns_per_year(series, output_dir, span, shape, "Pages per Year", subtitle)

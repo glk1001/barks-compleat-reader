@@ -117,6 +117,36 @@ class TestPagesPerYear:
         every_record = sum(p.num_pages for p in BARKS_PAYMENTS.values())
         assert pages_per_year().total < every_record
 
+    def test_pages_are_counted_in_the_year_the_story_was_submitted(self) -> None:
+        # The ledger's accepted date put seven stories' pages in the year after, or
+        # before, the one Stories per Year counts them in.
+        submitted: dict[int, int] = {}
+        accepted: dict[int, int] = {}
+        for info in get_stories():
+            record = BARKS_PAYMENTS[info.title]
+            submitted[info.submitted_year] = (
+                submitted.get(info.submitted_year, 0) + record.num_pages
+            )
+            accepted[record.accepted_year] = (
+                accepted.get(record.accepted_year, 0) + record.num_pages
+            )
+        assert submitted != accepted, "no story was accepted in another year: this tests nothing"
+
+        series = pages_per_year()
+
+        assert dict(zip(series.labels, series.values, strict=True)) == submitted
+
+    def test_the_years_are_those_of_stories_per_year(self) -> None:
+        assert pages_per_year().labels == stories_per_year().labels
+
+    def test_the_two_busiest_years(self) -> None:
+        # By the accepted date these were 355 and 360: "Island in the Sky" (18 pages,
+        # submitted in 1959) was in 1960, and two ten-pagers of January 1960 in 1959.
+        series = pages_per_year()
+        by_year = dict(zip(series.labels, series.values, strict=True))
+        assert (by_year[1959], by_year[1960]) == (353, 362)
+        assert max(series.values) == by_year[1960]
+
 
 class TestPaymentCharts:
     def test_payments_sum_to_the_by_the_numbers_total(self) -> None:

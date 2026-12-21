@@ -153,15 +153,18 @@ def stories_per_year() -> Series:
 
 
 def pages_per_year() -> Series:
-    """Sum the stories' pages each year, by the ledger's accepted date.
+    """Sum the stories' pages each year, by their submitted date.
 
-    Page counts come from the payment ledger, so a story without a record is
-    omitted rather than counted as zero (today every story has one).
+    The year is the one stories_per_year counts the story in, so the two charts of
+    what Barks drew are of the same years; the ledger's accepted date, a month or
+    so later, is left to the two charts of what he was paid. Page counts come from
+    the payment ledger, so a story without a record is omitted rather than counted
+    as zero (today every story has one).
     """
     return _per_year(
         "pages_per_year",
         (
-            (BARKS_PAYMENTS[info.title].accepted_year, BARKS_PAYMENTS[info.title].num_pages)
+            (info.submitted_year, BARKS_PAYMENTS[info.title].num_pages)
             for info in get_stories()
             if info.title in BARKS_PAYMENTS
         ),
