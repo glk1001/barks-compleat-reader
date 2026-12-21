@@ -39,12 +39,14 @@ from barks_reader.core.statistics_series import (
     CHART_ITEMS,
     MOST_FREQUENT_FILE,
     MOST_FREQUENT_ITEM,
+    PAGE_CHART_FILES,
     TOP_N,
     WORDCLOUD_GLOB,
     Series,
     all_series,
     dump_series,
     load_series,
+    page_chart_file,
     pages_per_year,
     payment_rate,
     payments_per_year,
@@ -332,6 +334,18 @@ class TestTheScreenAndTheGeneratorAgree:
 
     def test_chart_files(self) -> None:
         assert [filename for _label, filename in CHART_ITEMS] == list(CHART_FILES.values())
+
+    def test_every_chart_has_a_page_shaped_file_of_its_own(self) -> None:
+        assert page_chart_file("stories_per_year.png") == "stories_per_year-page.png"
+        assert PAGE_CHART_FILES.keys() == CHART_FILES.keys()
+        assert PAGE_CHART_FILES["payment_rate"] == "payment_rate-page.png"
+        every = [*CHART_FILES.values(), *PAGE_CHART_FILES.values()]
+        assert len(set(every)) == 2 * len(CHART_FILES)
+
+    def test_a_page_shaped_file_is_no_word_cloud(self, tmp_path: Path) -> None:
+        for filename in PAGE_CHART_FILES.values():
+            (tmp_path / filename).touch()
+        assert wordcloud_items(tmp_path) == []
 
     def test_most_frequent_and_wordcloud_files(self, tmp_path: Path) -> None:
         # The generator once wrote word_statistics.png while the menu showed

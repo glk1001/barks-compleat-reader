@@ -1557,6 +1557,7 @@ class TestTheBooksLayout:
             main_screen._bottom_title_view_screen,
             main_screen._fun_image_view_screen,
             main_screen._search_screen,
+            main_screen._statistics_screen,
         ):
             assert screen.layout_mode == "spread"
         main_screen._window_helper.refit_fullscreen.assert_called_once()

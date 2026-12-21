@@ -14,6 +14,7 @@ from barks_reader.core.statistics_series import (
     CHART_FILES,
     CHART_GROUND,
     MOST_FREQUENT_FILE,
+    PAGE_CHART_FILES,
     Series,
     all_series,
     load_series,
@@ -33,10 +34,20 @@ class TestMain:
         gen.main(tmp_path, None)
 
         pngs = sorted(p.name for p in tmp_path.glob("*.png"))
-        assert pngs == sorted(CHART_FILES.values())
+        assert pngs == sorted([*CHART_FILES.values(), *PAGE_CHART_FILES.values()])
         for name in pngs:
             with Image.open(tmp_path / name) as image:
                 assert image.size[0] > 1000  # noqa: PLR2004
+
+    def test_each_chart_is_drawn_wide_and_in_the_shape_of_a_page(self, tmp_path: Path) -> None:
+        gen.main(tmp_path, None)
+
+        for name in CHART_FILES:
+            with Image.open(tmp_path / CHART_FILES[name]) as wide:
+                assert wide.size[0] > wide.size[1], name
+            with Image.open(tmp_path / PAGE_CHART_FILES[name]) as page:
+                # A comic page's shape, near enough to fill the spread's right-hand page.
+                assert 1.4 < page.size[1] / page.size[0] < 1.6, name  # noqa: PLR2004
         assert load_series((tmp_path / CHART_DATA_FILE).read_text(encoding="utf-8")) == all_series()
 
     def test_every_chart_is_drawn_on_the_ground_the_screen_paints(self, tmp_path: Path) -> None:
@@ -45,7 +56,7 @@ class TestMain:
         gen.main(tmp_path, None)
 
         ground = tuple(round(channel * 255) for channel in CHART_GROUND[:3])
-        for name in CHART_FILES.values():
+        for name in [*CHART_FILES.values(), *PAGE_CHART_FILES.values()]:
             with Image.open(tmp_path / name) as image:
                 rgb = image.convert("RGB")
                 width, height = rgb.size
@@ -100,8 +111,85 @@ class TestPlotters:
     def test_a_series_with_one_lone_year_is_drawn(self, tmp_path: Path) -> None:
         # A run of one year has no line to draw: it is a dot.
         lone = Series("payment_rate", (1942, 1943, 1950), (10.0, 20.0, 15.0))
-        gen.plot_payment_rate(lone, tmp_path, (1942, 1950))
+        gen.plot_payment_rate(lone, tmp_path, (1942, 1950), gen.WIDE)
         assert (tmp_path / CHART_FILES["payment_rate"]).is_file()
+
+    def test_the_shapes_write_to_their_own_files(self) -> None:
+        assert gen.SHAPES == (gen.WIDE, gen.PAGE)
+        assert gen.WIDE.files is CHART_FILES
+        assert gen.PAGE.files is PAGE_CHART_FILES
+        assert gen.WIDE.width > gen.WIDE.height
+        assert gen.PAGE.height > gen.PAGE.width
+        assert (gen.WIDE.names_over_rows, gen.PAGE.names_over_rows) == (False, True)
+
+    def test_the_plot_is_between_the_margins(self) -> None:
+        assert gen.WIDE.plot_width == pytest.approx(0.90)
+        assert gen.PAGE.plot_width == pytest.approx(0.855)
+
+
+def _one_a_letter(text: str) -> float:
+    """Measure a line as its letters, each a unit wide."""
+    return float(len(text))
+
+
+class TestWrapToWidth:
+    @pytest.mark.parametrize(
+        ("text", "width", "wrapped"),
+        [
+            ("", 5, ""),
+            ("one", 5, "one"),
+            ("one two", 7, "one two"),
+            ("one two", 6, "one\ntwo"),
+            ("one two three four", 9, "one two\nthree\nfour"),
+            ("one two three four", 10, "one two\nthree four"),
+            ("a mountain b", 4, "a\nmountain\nb"),
+            ("one  two", 7, "one two"),
+        ],
+    )
+    def test_lines_break_between_words(self, text: str, width: float, wrapped: str) -> None:
+        assert gen.wrap_to_width(text, _one_a_letter, width) == wrapped
+
+    def test_the_breaks_a_text_has_are_kept(self) -> None:
+        wrapped = gen.wrap_to_width("1969 to 1973\nmostly these scripts", _one_a_letter, 12)
+        assert wrapped == "1969 to 1973\nmostly these\nscripts"
+
+    def test_a_line_that_fits_exactly_is_not_broken(self) -> None:
+        assert gen.wrap_to_width("abc def", _one_a_letter, 7) == "abc def"
+        assert gen.wrap_to_width("abc def", _one_a_letter, 6.99) == "abc\ndef"
+
+
+class TestWrapEvenly:
+    def test_a_line_that_fits_stays_one_line(self) -> None:
+        assert gen.wrap_evenly("one two three", _one_a_letter, 20) == "one two three"
+
+    def test_the_last_line_is_not_left_a_word(self) -> None:
+        # Filled a line at a time this was "the titles of each series among" over "them".
+        text = "the titles of each series among them"
+        assert gen.wrap_to_width(text, _one_a_letter, 31) == (
+            "the titles of each series among\nthem"
+        )
+        assert gen.wrap_evenly(text, _one_a_letter, 31) == "the titles of each\nseries among them"
+
+    def test_it_takes_no_more_lines_than_filling_them_would(self) -> None:
+        text = "aa bb cc dd ee ff gg hh"
+        filled = gen.wrap_to_width(text, _one_a_letter, 11)
+        even = gen.wrap_evenly(text, _one_a_letter, 11)
+        assert even.count("\n") == filled.count("\n") == 1
+        assert max(map(len, even.split("\n"))) <= 11  # noqa: PLR2004
+
+
+class TestNoteMiddle:
+    def test_a_note_with_room_is_over_its_year(self) -> None:
+        assert gen.note_middle(1947, 2.0, 1941.5, 1968.2) == 1947  # noqa: PLR2004
+
+    def test_a_note_is_moved_clear_of_the_shaded_years(self) -> None:
+        assert gen.note_middle(1966, 3.0, 1941.5, 1968.2) == pytest.approx(1965.2)
+
+    def test_a_note_is_moved_clear_of_the_plots_left_side(self) -> None:
+        assert gen.note_middle(1943, 3.0, 1941.5, 1968.2) == pytest.approx(1944.5)
+
+    def test_the_right_limit_wins(self) -> None:
+        assert gen.note_middle(1950, 6.0, 1945.0, 1955.0) == pytest.approx(1949.0)
 
 
 class TestConsecutiveRuns:

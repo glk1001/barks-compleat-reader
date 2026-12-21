@@ -10,10 +10,12 @@ Optional:
     --indexes-dir <path>   Path to the Barks Reader indexes directory, required
                            only for the most-frequent-words table.
 
-The script writes eight PNG files to the output directory:
+The script writes fifteen PNG files to the output directory:
     stories_per_year.png, pages_per_year.png, payments_per_year.png,
     payment_rate.png, stories_per_series.png, top_characters.png,
-    top_locations.png, most_frequent.png (the Word Statistics menu's table)
+    top_locations.png, each of those seven again in the shape of a page
+    (stories_per_year-page.png and so on), and most_frequent.png (the Word
+    Statistics menu's table)
 
 and ``chart-data.json`` beside them: the numbers each chart was drawn from. The
 numbers come from ``barks_reader.core.statistics_series``, where the unit tests
@@ -26,6 +28,13 @@ each theme has, on the neutral ground the screen paints around them
 peak, and the per-year ones carry the few events of ``EVENTS``. The four per-year
 charts share one span of years, so a year stays put from one tab to the next and a
 year with no figure shows as a gap. The word table is drawn as it was.
+
+Each chart is drawn in two shapes (``WIDE`` and ``PAGE``): wide for the panel under
+the tree, and page-shaped for the right-hand page of the two-page spread, where a
+wide chart filled two fifths of the page and its type was small. A ``Shape`` holds
+what differs: the size, where the parts sit, the type sizes, and whether a row's
+name is beside its bar or over it. Notes and the line under the title are fitted to
+the width they have, by measuring them, so one drawing routine serves both.
 """
 
 from __future__ import annotations
@@ -34,7 +43,7 @@ from __future__ import annotations
 # cspell:ignore addfont LINETO CLOSEPOLY fontfamily linespacing fontproperties labelsize
 # cspell:ignore labelfontfamily xlim ylim nbins axvspan capstyle joinstyle
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import zip_longest
 from pathlib import Path  # noqa: TC003  (typer resolves annotations at runtime)
 from typing import TYPE_CHECKING, Annotated, Final
@@ -61,6 +70,7 @@ from barks_reader.core.statistics_series import (
     CHART_FILES,
     CHART_GROUND,
     MOST_FREQUENT_FILE,
+    PAGE_CHART_FILES,
     Series,
     all_series,
     dump_series,
@@ -70,9 +80,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
 # -- Constants ---------------------------------------------------------------
-FIG_WIDTH = 14.0
-FIG_HEIGHT = 9.0
-CHART_DPI = 150  # 2100 x 1350: the screen scales it down, and a television does not blur it
+CHART_DPI = 150  # the screen scales a chart down, and a television does not blur it
 DPI = 100  # the word table's
 
 # The charts' few colours. Text is cream or muted, never the gold of the marks.
@@ -88,30 +96,102 @@ for _font_file in ("OpenSans-Regular.ttf", "OpenSans-SemiBold.ttf"):
     font_manager.fontManager.addfont(str(FONT_DIR / _font_file))
 TEXT_FONT: Final = "Open Sans"
 SEMIBOLD: Final = 600
-TITLE_FONT_SIZE = 40
-SUBTITLE_FONT_SIZE = 17
-AXIS_FONT_SIZE = 15
-NOTE_FONT_SIZE = 14
-VALUE_FONT_SIZE = 17
-ROW_LABEL_FONT_SIZE = 19
-ROW_VALUE_FONT_SIZE = 18
+LINE_SPACING = 1.25
 
-# The page, in fractions of the figure: a margin, the title, the line under it, the plot.
-MARGIN_LEFT = 0.06
-MARGIN_RIGHT = 0.04
-TITLE_Y = 0.925
-SUBTITLE_Y = 0.855
-PLOT_TOP = 0.79
-YEAR_PLOT_BOTTOM = 0.09
-ROW_PLOT_BOTTOM = 0.05
+
+@dataclass(frozen=True, slots=True)
+class Shape:
+    """The sheet a chart is drawn on: its size, where its parts sit, its type sizes.
+
+    Lengths are inches; places are fractions of the sheet, from its bottom left; type
+    is in points. A page-shaped sheet is narrower, so on screen its type is larger at
+    the same size in points, and it is set a little smaller.
+    """
+
+    name: str
+    files: dict[str, str] = field(repr=False)  # series name -> the PNG of this shape
+    width: float
+    height: float
+    margin_left: float
+    margin_right: float
+    title_y: float  # the title's middle
+    subtitle_top: float
+    plot_top: float
+    year_plot_bottom: float
+    row_plot_bottom: float
+    title_size: float
+    subtitle_size: float
+    axis_size: float
+    note_size: float
+    value_size: float
+    row_name_size: float
+    row_value_size: float
+    names_over_rows: bool  # a row's name over its bar, not beside it: the bars get the width
+
+    @property
+    def plot_width(self) -> float:
+        """Return the width between the margins, as a fraction of the sheet."""
+        return 1 - self.margin_left - self.margin_right
+
+
+WIDE: Final = Shape(
+    name="wide",
+    files=CHART_FILES,
+    width=14.0,
+    height=9.0,
+    margin_left=0.06,
+    margin_right=0.04,
+    title_y=0.925,
+    subtitle_top=0.875,
+    plot_top=0.79,
+    year_plot_bottom=0.09,
+    row_plot_bottom=0.05,
+    title_size=40,
+    subtitle_size=17,
+    axis_size=15,
+    note_size=14,
+    value_size=17,
+    row_name_size=19,
+    row_value_size=18,
+    names_over_rows=False,
+)
+# A comic page's shape, near enough: the spread's right-hand page under the tab row.
+PAGE: Final = Shape(
+    name="page",
+    files=PAGE_CHART_FILES,
+    width=9.0,
+    height=13.6,
+    margin_left=0.095,
+    margin_right=0.05,
+    title_y=0.96,
+    subtitle_top=0.927,
+    plot_top=0.85,
+    year_plot_bottom=0.055,
+    row_plot_bottom=0.035,
+    title_size=33,
+    subtitle_size=16,
+    axis_size=14,
+    note_size=13,
+    value_size=16,
+    row_name_size=19,
+    row_value_size=18,
+    names_over_rows=True,
+)
+SHAPES: Final = (WIDE, PAGE)
 
 COLUMN_WIDTH = 0.72  # of a year
-ROW_HEIGHT = 0.56  # of a row
+ROW_HEIGHT = 0.56  # of a row, its name beside it
+ROW_UNDER_NAME = (-0.02, 0.38)  # a bar's sides about its row, its name over it
+ROW_NAME_OVER = -0.10  # where that name stands, on its foot
 ROUND_END_PT = 4.0  # the radius of a bar's far end, in points
 YEAR_TICK_STEP = 5
 HEADROOM = 1.22  # the plot's height over its tallest mark: room for the notes above
-ROW_LABEL_GAP_PT = 10.0
+ROW_NAME_GAP_PT = 10.0
 ROW_VALUE_GAP_PT = 8.0
+ROW_VALUE_ROOM = 1.10  # the rows' plot over its longest bar: room for the value at its tip
+NOTE_GAP_YEARS = 0.3  # the least between a note and the shaded years, or the plot's side
+BAND_INSET_PT = 2.0  # the least between the shaded years' sides and their note
+_EVEN_WRAP_STEPS: Final = 20  # the widths an even wrap tries, as twentieths of the widest
 
 
 @dataclass(frozen=True, slots=True)
@@ -128,8 +208,7 @@ class Event:
 # and all but one from 1969 on were for the Junior Woodchucks' own comic.
 EVENTS: Final = (Event(1947, "Scrooge arrives"), Event(1966, "Barks retires"))
 SCRIPT_YEARS: Final = (1969, 1973)
-SCRIPT_YEARS_NOTE: Final = "mostly Junior\nWoodchucks scripts"
-EVENT_CLEARANCE_YEARS = 2  # a note is about this many years wide each side of its own
+SCRIPT_YEARS_NOTE: Final = "mostly Junior Woodchucks scripts"
 
 # --- Word Stats Pixel Configuration ---
 # Adjusted widths: Make Count slightly wider for the gray background to look good
@@ -249,6 +328,77 @@ def peak_of(series: Series) -> tuple[int | str, int | float]:
     return series.labels[series.values.index(value)], value
 
 
+def wrap_evenly(text: str, width_of: Callable[[str], float], max_width: float) -> str:
+    """Break a text into the fewest lines that fit max_width, of about one length.
+
+    Filling each line in turn left the last with a word or two: "... one-pagers
+    among" over "them". The lines here are the same number, broken at the narrowest
+    width that needs no more of them.
+
+    Args:
+        text: The text, of one line or several.
+        width_of: Measures a line of the text.
+        max_width: The most a line may measure, in the same units.
+
+    Returns:
+        The text, with line breaks if it was too wide for one line.
+
+    """
+    wrapped = wrap_to_width(text, width_of, max_width)
+    lines = wrapped.count("\n")
+    for step in range(_EVEN_WRAP_STEPS - 1, 0, -1):
+        narrower = wrap_to_width(text, width_of, max_width * step / _EVEN_WRAP_STEPS)
+        if narrower.count("\n") > lines:
+            break
+        wrapped = narrower
+    return wrapped
+
+
+def wrap_to_width(text: str, width_of: Callable[[str], float], max_width: float) -> str:
+    """Break a text's lines between words so that none is wider than max_width.
+
+    The breaks the text already has are kept. A single word wider than max_width
+    has a line to itself: it is not cut.
+
+    Args:
+        text: The text, of one line or several.
+        width_of: Measures a line of the text.
+        max_width: The most a line may measure, in the same units.
+
+    Returns:
+        The text with a line break wherever a line would have been too wide.
+
+    """
+    lines: list[str] = []
+    for given in text.split("\n"):
+        line = ""
+        for word in given.split():
+            longer = f"{line} {word}" if line else word
+            if line and width_of(longer) > max_width:
+                lines.append(line)
+                line = word
+            else:
+                line = longer
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def note_middle(year: float, half_width: float, left_limit: float, right_limit: float) -> float:
+    """Place a note over its year, moved aside as far as it must be to stay in bounds.
+
+    Args:
+        year: The year the note is about, where it would be centered.
+        half_width: Half the note's width, in years.
+        left_limit: The least its left side may be.
+        right_limit: The most its right side may be.
+
+    Returns:
+        The year to center the note on. The right limit wins where both cannot be kept.
+
+    """
+    return min(max(year, left_limit + half_width), right_limit - half_width)
+
+
 # -- Helpers: drawing ----------------------------------------------------------
 
 
@@ -271,7 +421,7 @@ def _text(
     weight: int | str = "normal",
     transform: object = None,
 ) -> None:
-    """Write a note or a value on the plot, in cream."""
+    """Write a note, a name or a value on the plot, in cream."""
     ax.text(
         x,
         y,
@@ -282,41 +432,56 @@ def _text(
         color=CREAM,
         ha=ha,
         va=va,
-        linespacing=1.25,
+        linespacing=LINE_SPACING,
         transform=transform or ax.transData,
         zorder=5,
     )
 
 
-def _figure(title: str, subtitle: str, bottom: float) -> tuple[plt.Figure, plt.Axes]:
-    """Make the page every chart shares: the ground, the title, the line under it, the plot."""
-    fig = plt.figure(figsize=(FIG_WIDTH, FIG_HEIGHT), dpi=CHART_DPI, facecolor=GROUND)
+def _width_of(fig: plt.Figure, size: float) -> Callable[[str], float]:
+    """Return a measure of a line of text at this size, in the sheet's pixels."""
+    renderer = fig.canvas.get_renderer()  # ty:ignore[missing-attribute]
+
+    def width_of(text: str) -> float:
+        probe = fig.text(0, 0, text, fontsize=size, fontfamily=TEXT_FONT)
+        width = probe.get_window_extent(renderer).width
+        probe.remove()
+        return width
+
+    return width_of
+
+
+def _figure(shape: Shape, title: str, subtitle: str, bottom: float) -> tuple[plt.Figure, plt.Axes]:
+    """Make the sheet every chart shares: the ground, the title, the line under it, the plot."""
+    fig = plt.figure(figsize=(shape.width, shape.height), dpi=CHART_DPI, facecolor=GROUND)
     ax = fig.add_axes(
-        (MARGIN_LEFT, bottom, 1 - MARGIN_LEFT - MARGIN_RIGHT, PLOT_TOP - bottom),
+        (shape.margin_left, bottom, shape.plot_width, shape.plot_top - bottom),
         facecolor=GROUND,
     )
+    width_of = _width_of(fig, shape.subtitle_size)
     fig.text(
-        MARGIN_LEFT,
-        TITLE_Y,
+        shape.margin_left,
+        shape.title_y,
         title,
         fontproperties=font_manager.FontProperties(fname=str(CARL_BARKS_FONT_FILE)),
-        fontsize=TITLE_FONT_SIZE,
+        fontsize=shape.title_size,
         color=GOLD,
         va="center",
     )
     fig.text(
-        MARGIN_LEFT,
-        SUBTITLE_Y,
-        subtitle,
-        fontsize=SUBTITLE_FONT_SIZE,
+        shape.margin_left,
+        shape.subtitle_top,
+        wrap_evenly(subtitle, width_of, shape.plot_width * fig.bbox.width),
+        fontsize=shape.subtitle_size,
         fontfamily=TEXT_FONT,
         color=CREAM,
-        va="center",
+        va="top",
+        linespacing=LINE_SPACING,
     )
     for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
     ax.spines["bottom"].set_color(MUTED)
-    ax.tick_params(colors=MUTED, labelsize=AXIS_FONT_SIZE, length=0, labelfontfamily=TEXT_FONT)
+    ax.tick_params(colors=MUTED, labelsize=shape.axis_size, length=0, labelfontfamily=TEXT_FONT)
     return fig, ax
 
 
@@ -334,7 +499,7 @@ def _bar(ax: plt.Axes, outline: np.ndarray, color: str) -> None:
 
 
 # The figures up the side of a per-year chart. A year's pay is in thousands, so the
-# widest figure is "$200K" and stays inside the page's margin.
+# widest figure is "$200K" and stays inside the sheet's margin.
 COUNTS: Final = ticker.StrMethodFormatter("{x:,.0f}")
 DOLLARS: Final = ticker.StrMethodFormatter("${x:,.0f}")
 THOUSANDS_OF_DOLLARS: Final = ticker.FuncFormatter(
@@ -343,10 +508,15 @@ THOUSANDS_OF_DOLLARS: Final = ticker.FuncFormatter(
 
 
 def _year_figure(
-    title: str, subtitle: str, span: tuple[int, int], top: float, y_format: ticker.Formatter
+    shape: Shape,
+    title: str,
+    subtitle: str,
+    span: tuple[int, int],
+    top: float,
+    y_format: ticker.Formatter,
 ) -> tuple[plt.Figure, plt.Axes]:
-    """Make a per-year chart's page: the shared span of years and a light grid."""
-    fig, ax = _figure(title, subtitle, YEAR_PLOT_BOTTOM)
+    """Make a per-year chart's sheet: the shared span of years and a light grid."""
+    fig, ax = _figure(shape, title, subtitle, shape.year_plot_bottom)
     ax.set_xlim(span[0] - 0.8, span[1] + 0.8)
     ax.set_ylim(0, top * HEADROOM)
     ax.set_xticks([y for y in range(span[0], span[1] + 1) if y % YEAR_TICK_STEP == 0])
@@ -357,24 +527,32 @@ def _year_figure(
     return fig, ax
 
 
-def _mark_events(ax: plt.Axes, series: Series) -> None:
+def _mark_events(fig: plt.Figure, ax: plt.Axes, series: Series, shape: Shape) -> None:
     """Note the events over their years and shade the years of scripts.
 
-    A note sits clear of every mark within its own width, a leader down to its year.
+    A note is as wide as it is, measured: it sits clear of every mark under its own
+    width, a leader down to its year, and is moved aside sooner than run into the
+    shaded years or off the plot. The shaded years' note is broken to their width.
     """
     top = ax.get_ylim()[1]
+    left = ax.get_xlim()[0]
     values = dict(zip(series.labels, series.values, strict=True))
+    width_of = _width_of(fig, shape.note_size)
+    years_per_pixel = _points(ax, 72 / fig.dpi)[0]
+    first, last = SCRIPT_YEARS
+    band = (first - 0.5, last + 0.5)
+
     for event in EVENTS:
         if event.year not in values:
             continue
-        near = [
-            values[year]
-            for year in range(
-                event.year - EVENT_CLEARANCE_YEARS, event.year + EVENT_CLEARANCE_YEARS + 1
-            )
-            if year in values
-        ]
-        note_y = max(near) + 0.045 * top
+        note = f"{event.year}\n{event.note}"
+        half_width = width_of(note) * years_per_pixel / 2
+        middle = note_middle(
+            event.year, half_width, left + NOTE_GAP_YEARS, band[0] - NOTE_GAP_YEARS
+        )
+        reach = half_width + COLUMN_WIDTH / 2
+        under = [value for year, value in values.items() if abs(int(year) - middle) <= reach]
+        note_y = max([*under, values[event.year]]) + 0.045 * top
         ax.plot(
             [event.year, event.year],
             [values[event.year] + 0.02 * top, note_y - 0.012 * top],
@@ -382,16 +560,16 @@ def _mark_events(ax: plt.Axes, series: Series) -> None:
             linewidth=1,
             zorder=2,
         )
-        _text(ax, event.year, note_y, f"{event.year}\n{event.note}", NOTE_FONT_SIZE)
+        _text(ax, middle, note_y, note, shape.note_size)
 
-    first, last = SCRIPT_YEARS
-    ax.axvspan(first - 0.5, last + 0.5, color=GOLD, alpha=0.07, linewidth=0, zorder=1)
+    ax.axvspan(*band, color=GOLD, alpha=0.07, linewidth=0, zorder=1)
+    room = (band[1] - band[0]) / years_per_pixel - 2 * BAND_INSET_PT * fig.dpi / 72
     _text(
         ax,
         (first + last) / 2,
-        0.97,
-        f"{first} to {last}\n{SCRIPT_YEARS_NOTE}",
-        NOTE_FONT_SIZE,
+        0.975,
+        wrap_to_width(f"{first} to {last}\n{SCRIPT_YEARS_NOTE}", width_of, room),
+        shape.note_size,
         va="top",
         transform=ax.get_xaxis_transform(),
     )
@@ -401,6 +579,7 @@ def _columns_per_year(
     series: Series,
     output_dir: Path,
     span: tuple[int, int],
+    shape: Shape,
     title: str,
     subtitle: str,
     *,
@@ -409,7 +588,7 @@ def _columns_per_year(
 ) -> None:
     """Draw a column a year, the tallest in the accent colour with its value over it."""
     peak_year, peak = peak_of(series)
-    fig, ax = _year_figure(title, subtitle, span, peak, y_format)
+    fig, ax = _year_figure(shape, title, subtitle, span, peak, y_format)
     radius_x, radius_y = _points(ax, ROUND_END_PT)
     for year, value in zip(series.labels, series.values, strict=True):
         outline = round_ended_bar(
@@ -421,11 +600,11 @@ def _columns_per_year(
         int(peak_year),
         peak + _points(ax, 6)[1],
         peak_format.format(peak),
-        VALUE_FONT_SIZE,
+        shape.value_size,
         weight=SEMIBOLD,
     )
-    _mark_events(ax, series)
-    _save(fig, output_dir, CHART_FILES[series.name])
+    _mark_events(fig, ax, series, shape)
+    _save(fig, output_dir, shape.files[series.name])
 
 
 def _missing_amounts(series: Series, span: tuple[int, int]) -> str:
@@ -433,29 +612,35 @@ def _missing_amounts(series: Series, span: tuple[int, int]) -> str:
     return f" No amount is recorded for {year_list(missing)}." if missing else ""
 
 
-# -- Chart plotters: each draws one Series into its PNG --------------------
+# -- Chart plotters: each draws one Series into its PNG, in one shape ---------
 
 
-def plot_stories_per_year(series: Series, output_dir: Path, span: tuple[int, int]) -> None:
+def plot_stories_per_year(
+    series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
+) -> None:
     """Columns: the stories Barks submitted each year."""
     peak_year, peak = peak_of(series)
     subtitle = (
         f"{series.total:,} stories, by the year Barks submitted each; {peak} of them in {peak_year}"
     )
-    _columns_per_year(series, output_dir, span, "Stories per Year", subtitle)
+    _columns_per_year(series, output_dir, span, shape, "Stories per Year", subtitle)
 
 
-def plot_pages_per_year(series: Series, output_dir: Path, span: tuple[int, int]) -> None:
+def plot_pages_per_year(
+    series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
+) -> None:
     """Columns: the stories' pages each year, from the payment ledger."""
     peak_year, peak = peak_of(series)
     subtitle = (
         f"{series.total:,} pages, by the year each story was accepted;"
         f" {peak} of them in {peak_year}"
     )
-    _columns_per_year(series, output_dir, span, "Pages per Year", subtitle)
+    _columns_per_year(series, output_dir, span, shape, "Pages per Year", subtitle)
 
 
-def plot_payments_per_year(series: Series, output_dir: Path, span: tuple[int, int]) -> None:
+def plot_payments_per_year(
+    series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
+) -> None:
     """Columns: what Barks was paid each year, in the latest CPI year's dollars."""
     subtitle = (
         f"${series.total:,.0f} in all, in {get_latest_year()} dollars."
@@ -465,6 +650,7 @@ def plot_payments_per_year(series: Series, output_dir: Path, span: tuple[int, in
         series,
         output_dir,
         span,
+        shape,
         "Paid per Year",
         subtitle,
         y_format=THOUSANDS_OF_DOLLARS,
@@ -472,11 +658,13 @@ def plot_payments_per_year(series: Series, output_dir: Path, span: tuple[int, in
     )
 
 
-def plot_payment_rate(series: Series, output_dir: Path, span: tuple[int, int]) -> None:
+def plot_payment_rate(
+    series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
+) -> None:
     """Line: the pay per page each year, broken where a year has no amount."""
     peak_year, peak = peak_of(series)
     subtitle = f"In {get_latest_year()} dollars.{_missing_amounts(series, span)}"
-    fig, ax = _year_figure("Pay per Page", subtitle, span, peak, DOLLARS)
+    fig, ax = _year_figure(shape, "Pay per Page", subtitle, span, peak, DOLLARS)
     years = [int(year) for year in series.labels]
     for run in consecutive_runs(years):
         xs = [years[i] for i in run]
@@ -495,74 +683,85 @@ def plot_payment_rate(series: Series, output_dir: Path, span: tuple[int, int]) -
     gap = _points(ax, 9)[1]
     for year, value in ((int(peak_year), peak), (years[-1], series.values[-1])):
         ax.plot([year], [value], "o", ms=9, color=GOLD, mec=GROUND, mew=2, zorder=4)
-        _text(ax, year, value + gap, f"${value:,.0f}", VALUE_FONT_SIZE, weight=SEMIBOLD)
-    _mark_events(ax, series)
-    _save(fig, output_dir, CHART_FILES[series.name])
+        _text(ax, year, value + gap, f"${value:,.0f}", shape.value_size, weight=SEMIBOLD)
+    _mark_events(fig, ax, series, shape)
+    _save(fig, output_dir, shape.files[series.name])
 
 
-def _rows(series: Series, output_dir: Path, title: str, subtitle: str) -> None:
-    """Draw a row for each label, largest first: its name, its bar, its value at the tip."""
-    fig, ax = _figure(title, subtitle, ROW_PLOT_BOTTOM)
-    count = len(series.labels)
-    ax.set_ylim(count - 0.5, -0.5)
-    ax.set_xlim(0, max(series.values) * 1.08)
+def _rows(series: Series, output_dir: Path, shape: Shape, title: str, subtitle: str) -> None:
+    """Draw a row for each label, largest first: its name, its bar, its value at the tip.
+
+    On a wide sheet a name is beside its bar, and the bars start where the longest
+    name ends. On a page that would leave the bars two thirds of a narrow sheet, so
+    there a name stands over its bar and the bars have the sheet's width.
+    """
+    fig, ax = _figure(shape, title, subtitle, shape.row_plot_bottom)
+    names = [str(label) for label in series.labels]
+    ax.set_ylim(len(names) - 0.5, -0.5)
+    ax.set_xlim(0, max(series.values) * ROW_VALUE_ROOM)
     ax.set_xticks([])
     ax.spines["bottom"].set_visible(False)
-    ax.set_yticks(range(count))
-    ax.set_yticklabels(
-        [str(label) for label in series.labels],
-        fontsize=ROW_LABEL_FONT_SIZE,
-        fontfamily=TEXT_FONT,
-        color=CREAM,
-    )
-    ax.tick_params(axis="y", pad=ROW_LABEL_GAP_PT)
 
-    # The names are as wide as they are: the bars start where the longest ends.
-    fig.canvas.draw()
-    widest = max(label.get_window_extent().width for label in ax.get_yticklabels())
-    gap = ROW_LABEL_GAP_PT * fig.dpi / 72
-    left = MARGIN_LEFT + (widest + gap) / fig.bbox.width
-    ax.set_position((left, ROW_PLOT_BOTTOM, 1 - MARGIN_RIGHT - left, PLOT_TOP - ROW_PLOT_BOTTOM))
+    if shape.names_over_rows:
+        ax.set_yticks([])
+        sides = ROW_UNDER_NAME
+        for row, name in enumerate(names):
+            _text(ax, 0, row + ROW_NAME_OVER, name, shape.row_name_size, ha="left")
+    else:
+        sides = (-ROW_HEIGHT / 2, ROW_HEIGHT / 2)
+        ax.set_yticks(range(len(names)))
+        ax.set_yticklabels(names, fontsize=shape.row_name_size, fontfamily=TEXT_FONT, color=CREAM)
+        ax.tick_params(axis="y", pad=ROW_NAME_GAP_PT)
+        fig.canvas.draw()
+        widest = max(label.get_window_extent().width for label in ax.get_yticklabels())
+        gap = ROW_NAME_GAP_PT * fig.dpi / 72
+        left = shape.margin_left + (widest + gap) / fig.bbox.width
+        bottom = shape.row_plot_bottom
+        ax.set_position((left, bottom, 1 - shape.margin_right - left, shape.plot_top - bottom))
 
     radius_x, radius_y = _points(ax, ROUND_END_PT)
     value_gap = _points(ax, ROW_VALUE_GAP_PT)[0]
     for row, value in enumerate(series.values):
-        outline = round_ended_bar(
-            row - ROW_HEIGHT / 2, row + ROW_HEIGHT / 2, value, radius_y, radius_x
-        )
+        outline = round_ended_bar(row + sides[0], row + sides[1], value, radius_y, radius_x)
         _bar(ax, outline[:, ::-1], GOLD)
         _text(
             ax,
             value + value_gap,
-            row,
+            row + (sides[0] + sides[1]) / 2,
             f"{value:,}",
-            ROW_VALUE_FONT_SIZE,
+            shape.row_value_size,
             ha="left",
             va="center",
             weight=SEMIBOLD,
         )
-    _save(fig, output_dir, CHART_FILES[series.name])
+    _save(fig, output_dir, shape.files[series.name])
 
 
-def plot_stories_per_series(series: Series, output_dir: Path, _span: tuple[int, int]) -> None:
+def plot_stories_per_series(
+    series: Series, output_dir: Path, _span: tuple[int, int], shape: Shape
+) -> None:
     """Rows: the titles in each Fantagraphics series."""
     subtitle = "The titles in each Fantagraphics series, covers and one-pagers among them"
-    _rows(series, output_dir, "Titles per Series", subtitle)
+    _rows(series, output_dir, shape, "Titles per Series", subtitle)
 
 
-def plot_top_characters(series: Series, output_dir: Path, _span: tuple[int, int]) -> None:
+def plot_top_characters(
+    series: Series, output_dir: Path, _span: tuple[int, int], shape: Shape
+) -> None:
     """Rows: the characters tagged in the most stories."""
     subtitle = "The stories each appears in, leaving out Donald, Scrooge and the nephews"
-    _rows(series, output_dir, "The Supporting Cast", subtitle)
+    _rows(series, output_dir, shape, "The Supporting Cast", subtitle)
 
 
-def plot_top_locations(series: Series, output_dir: Path, _span: tuple[int, int]) -> None:
+def plot_top_locations(
+    series: Series, output_dir: Path, _span: tuple[int, int], shape: Shape
+) -> None:
     """Rows: the places the most stories are set in, each with those within it."""
     subtitle = "The stories set in each place, counting those set in the places within it"
-    _rows(series, output_dir, "Where the Stories Go", subtitle)
+    _rows(series, output_dir, shape, "Where the Stories Go", subtitle)
 
 
-PLOTTERS: dict[str, Callable[[Series, Path, tuple[int, int]], None]] = {
+PLOTTERS: dict[str, Callable[[Series, Path, tuple[int, int], Shape], None]] = {
     "stories_per_year": plot_stories_per_year,
     "pages_per_year": plot_pages_per_year,
     "payments_per_year": plot_payments_per_year,
@@ -770,8 +969,9 @@ def main(
 
     series = all_series()
     span = year_span(series)
-    for chart in series:
-        PLOTTERS[chart.name](chart, output_dir, span)
+    for shape in SHAPES:
+        for chart in series:
+            PLOTTERS[chart.name](chart, output_dir, span, shape)
     sidecar = output_dir / CHART_DATA_FILE
     sidecar.write_text(dump_series(series) + "\n", encoding="utf-8")
     print(f"  Wrote {sidecar}")

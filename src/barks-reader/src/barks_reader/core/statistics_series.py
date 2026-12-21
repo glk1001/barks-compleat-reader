@@ -53,6 +53,31 @@ CHART_FILES: Final[dict[str, str]] = {
     "top_locations": "top_locations.png",
 }
 
+# Each chart is drawn twice: wide, for the panel under the tree, and in the shape of a
+# page, for the right-hand page of the two-page spread, where a wide chart filled two
+# fifths of the page. The page-shaped one is the same file name with this before ".png".
+PAGE_CHART_SUFFIX: Final = "-page"
+
+
+def page_chart_file(filename: str) -> str:
+    """Name the page-shaped drawing of a chart.
+
+    Args:
+        filename: A chart's file name, such as ``stories_per_year.png``.
+
+    Returns:
+        The page-shaped chart's file name: ``stories_per_year-page.png``.
+
+    """
+    stem, dot, extension = filename.rpartition(".")
+    return f"{stem}{PAGE_CHART_SUFFIX}{dot}{extension}"
+
+
+# Series name -> the page-shaped PNG the Statistics screen shows for it on the spread.
+PAGE_CHART_FILES: Final[dict[str, str]] = {
+    name: page_chart_file(filename) for name, filename in CHART_FILES.items()
+}
+
 # The screen's other images, under its Word Statistics menu: the most-frequent-words
 # table the generator draws from the search index, and the era word clouds from
 # ``scripts/generate_tfidf_wordcloud.py``.

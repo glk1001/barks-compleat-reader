@@ -905,6 +905,10 @@ overshoot can't hit it).
   against that sidecar, so a data edit without a rerun is reported as a stale
   chart. The charts are one set for every theme, drawn on `CHART_GROUND`, which
   the screen paints round the chart on show (the word images keep their white).
+  Each chart is drawn twice, wide and in the shape of a page
+  (`stories_per_year-page.png`): the main screen passes its `layout_mode` on, and on
+  the two-page spread, where the screen is the right-hand page, the page-shaped one
+  is shown (the wide one where an older data pack has no other).
   The Word Statistics menu's table is the same script's `most_frequent.png`
   (from the search index); the era word clouds come from
   `scripts/generate_tfidf_wordcloud.py`.

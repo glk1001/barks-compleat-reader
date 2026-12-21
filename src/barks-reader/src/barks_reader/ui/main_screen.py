@@ -427,6 +427,7 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         self._bottom_title_view_screen.layout_mode = mode.value
         self._fun_image_view_screen.layout_mode = mode.value
         self._search_screen.layout_mode = mode.value
+        self._statistics_screen.layout_mode = mode.value
         # Windowed, the window's own refit resizes the book; fullscreen, the box is ours.
         self._window_helper.refit_fullscreen()
 

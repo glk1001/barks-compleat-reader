@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
 
 import pytest
+from barks_reader.core import log_markers
 from barks_reader.core.keys import KEY_DOWN, KEY_ESCAPE
 from barks_reader.ui import reader_keyboard_nav as reader_keyboard_nav_module
 from barks_reader.ui import statistics_screen as statistics_screen_module
@@ -272,6 +273,109 @@ class TestStatisticsScreen:
             # 3. Verify that dismissing the Kivy dropdown exits the navigation mode
             screen._on_dropdown_dismissed(None)
             assert screen._dropdown_nav_mode is False
+
+
+class TestTheChartsShape:
+    """On the two-page spread a chart is shown in its page-shaped drawing."""
+
+    @staticmethod
+    def _with_page_charts(statistics_dir: Path) -> Path:
+        (statistics_dir / "stories_per_year-page.png").touch()
+        (statistics_dir / "pages_per_year-page.png").touch()
+        return statistics_dir
+
+    def test_on_a_single_page_the_wide_chart_is_shown(
+        self, screen: StatisticsScreen, statistics_dir: Path
+    ) -> None:
+        self._with_page_charts(statistics_dir)
+
+        screen.show_stat(statistics_dir / "pages_per_year.png")
+
+        assert screen.ids.stat_image.source == str(statistics_dir / "pages_per_year.png")
+
+    def test_on_the_spread_the_page_shaped_chart_is_shown(
+        self, screen: StatisticsScreen, statistics_dir: Path, loguru_sink: list[str]
+    ) -> None:
+        self._with_page_charts(statistics_dir)
+        screen.layout_mode = "spread"
+
+        screen.show_stat(statistics_dir / "pages_per_year.png")
+
+        page_shaped = statistics_dir / "pages_per_year-page.png"
+        assert screen.ids.stat_image.source == str(page_shaped)
+        # The log names the file shown: the GUI tests read the chart's shape from it.
+        assert log_markers.STATISTICS_LOADING_IMAGE.format(path=page_shaped) in "".join(loguru_sink)
+        assert tuple(screen.image_ground) == statistics_screen_module.CHART_GROUND
+
+    def test_with_no_page_shaped_chart_the_wide_one_is_shown_on_the_spread(
+        self, screen: StatisticsScreen, statistics_dir: Path
+    ) -> None:
+        # An older data pack has the wide charts only.
+        screen.layout_mode = "spread"
+
+        screen.show_stat(statistics_dir / "pages_per_year.png")
+
+        assert screen.ids.stat_image.source == str(statistics_dir / "pages_per_year.png")
+
+    def test_a_word_image_has_one_shape(
+        self, screen: StatisticsScreen, statistics_dir: Path
+    ) -> None:
+        (statistics_dir / "word_stat-page.png").touch()
+        screen.layout_mode = "spread"
+
+        screen.show_stat(statistics_dir / "word_stat.png")
+
+        assert screen.ids.stat_image.source == str(statistics_dir / "word_stat.png")
+
+    @staticmethod
+    def _lay_out(screen: StatisticsScreen, mode: str) -> None:
+        """Set the layout as the main screen does; the fixture's screen binds no handler."""
+        screen.layout_mode = mode
+        screen.on_layout_mode(screen, mode)
+
+    def test_a_change_of_layout_changes_the_chart_on_show(
+        self, screen: StatisticsScreen, statistics_dir: Path
+    ) -> None:
+        self._with_page_charts(statistics_dir)
+        screen.is_visible = True
+        screen.show_stat(statistics_dir / "pages_per_year.png")
+
+        self._lay_out(screen, "spread")
+        assert screen.ids.stat_image.source == str(statistics_dir / "pages_per_year-page.png")
+
+        self._lay_out(screen, "single")
+        assert screen.ids.stat_image.source == str(statistics_dir / "pages_per_year.png")
+
+    def test_a_change_of_layout_loads_nothing_when_the_file_is_the_same(
+        self, screen: StatisticsScreen, statistics_dir: Path
+    ) -> None:
+        screen.is_visible = True
+        screen.show_stat(statistics_dir / "word_stat.png")
+
+        with patch.object(screen, "show_stat") as show_stat:
+            self._lay_out(screen, "spread")
+
+        show_stat.assert_not_called()
+
+    def test_a_hidden_screen_loads_nothing_on_a_change_of_layout(
+        self, screen: StatisticsScreen, statistics_dir: Path
+    ) -> None:
+        self._with_page_charts(statistics_dir)
+        screen.show_stat(statistics_dir / "pages_per_year.png")
+        assert not screen.is_visible
+
+        with patch.object(screen, "show_stat") as show_stat:
+            self._lay_out(screen, "spread")
+
+        show_stat.assert_not_called()
+
+    def test_a_screen_that_has_shown_nothing_loads_nothing(self, screen: StatisticsScreen) -> None:
+        screen.is_visible = True
+
+        with patch.object(screen, "show_stat") as show_stat:
+            self._lay_out(screen, "spread")
+
+        show_stat.assert_not_called()
 
 
 class TestWordListOpenedByMouse:

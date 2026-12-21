@@ -20,6 +20,11 @@ from barks_reader.core.display_unit import build_document_units
 from barks_reader.core.document_chapters import list_document_pages
 from barks_reader.core.log_markers import pattern
 from barks_reader.core.main_layout import MainLayoutMode
+from barks_reader.core.statistics_series import (
+    CHART_ITEMS,
+    PAGE_CHART_SUFFIX,
+    page_chart_file,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -64,6 +69,27 @@ def test_statistics_tabs_and_the_word_dropdown(boot: AppBoot) -> None:
     assert loaded[0] != loaded[1]
     assert loaded[2] == loaded[0], "Left went back to the first tab's image"
     assert "wordcloud" in loaded[3].name
+    # A chart is drawn twice; which is shown goes by the layout the app booted in.
+    on_the_spread = last_field(d, markers.MAIN_LAYOUT_MODE, "mode") == MainLayoutMode.SPREAD.value
+    for chart in loaded[:3]:
+        assert chart.stem.endswith(PAGE_CHART_SUFFIX) == on_the_spread, chart
+
+
+def test_on_the_spread_a_chart_is_its_page_shaped_drawing(boot: AppBoot) -> None:
+    """On the two-page spread the right-hand page shows a chart drawn in a page's shape."""
+    d = boot(nodes.STATISTICS, ini={"main_screen_layout": "Two-page spread"})
+    d.key_then_wait(markers.STATISTICS_ENTERED_NAV, "Right")
+    d.move_focus("Right")  # second tab
+    d.key_then_wait(LOADING_IMAGE, "Return")
+    d.key_then_wait(markers.STATISTICS_EXITED_NAV, "Escape")
+
+    # The first tab's chart at boot, loaded once and in the page's shape, then the second's.
+    loaded = [Path(p) for p in fields_of(d, markers.STATISTICS_LOADING_IMAGE, "path")]
+    assert [p.name for p in loaded] == [
+        page_chart_file(CHART_ITEMS[0][1]),
+        page_chart_file(CHART_ITEMS[1][1]),
+    ]
+    assert all(p.is_file() for p in loaded), loaded
 
 
 STAT_LOADS = 4  # boot shows the first tab, then the second, the first again, a word cloud

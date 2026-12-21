@@ -45,6 +45,7 @@ from barks_reader.core.statistics_series import (
     CHART_DATA_FILE,
     CHART_FILES,
     MOST_FREQUENT_FILE,
+    PAGE_CHART_FILES,
     Series,
     all_series,
     dump_series,
@@ -1162,7 +1163,7 @@ class TestStatisticsDir:
 
     @staticmethod
     def _complete(path: Path) -> Path:
-        for filename in [*CHART_FILES.values(), MOST_FREQUENT_FILE]:
+        for filename in [*CHART_FILES.values(), *PAGE_CHART_FILES.values(), MOST_FREQUENT_FILE]:
             (path / filename).write_bytes(b"png")
         (path / "tfidf_wordcloud_1943-46.png").write_bytes(b"png")
         (path / CHART_DATA_FILE).write_text(dump_series(all_series()), encoding="utf-8")
@@ -1184,6 +1185,14 @@ class TestStatisticsDir:
         (tmp_path / "pages_per_year.png").unlink()
         phase = self._run(tmp_path)
         assert [e for e in phase.errors if "missing" in e and "pages_per_year.png" in e]
+
+    def test_a_missing_page_shaped_chart_is_named(self, tmp_path: Path) -> None:
+        self._complete(tmp_path)
+        (tmp_path / "pages_per_year-page.png").unlink()
+        phase = self._run(tmp_path)
+        assert len(phase.errors) == 1
+        assert "missing" in phase.errors[0]
+        assert "pages_per_year-page.png" in phase.errors[0]
 
     def test_no_word_cloud_is_an_error(self, tmp_path: Path) -> None:
         self._complete(tmp_path)

@@ -15,6 +15,7 @@ from kivy.metrics import dp
 from kivy.properties import (  # ty: ignore[import-not-found]
     BooleanProperty,
     ListProperty,
+    StringProperty,
 )
 from kivy.uix.button import Button
 from kivy.uix.floatlayout import FloatLayout
@@ -24,11 +25,13 @@ from loguru import logger
 from barks_reader.core import log_markers
 from barks_reader.core.focus_cursors import wrapped
 from barks_reader.core.keys import KEY_ENTER, KEY_LEFT, KEY_NUMPAD_ENTER, KEY_RIGHT, is_escape_key
+from barks_reader.core.main_layout import MainLayoutMode
 from barks_reader.core.statistics_series import (
     CHART_FILES,
     CHART_GROUND,
     CHART_ITEMS,
     MOST_FREQUENT_ITEM,
+    page_chart_file,
     wordcloud_items,
 )
 
@@ -68,6 +71,10 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
     # The colour painted round the image on show, which is the image's own ground: an
     # image keeps its shape in a window of another, and the bands beside it must not show.
     image_ground = ListProperty(CHART_GROUND)
+    # The main screen's layout ("single" or "spread"), which the main screen sets. On
+    # the spread this screen is the right-hand page, and a chart is shown in its
+    # page-shaped drawing: a wide one filled two fifths of the page.
+    layout_mode = StringProperty(MainLayoutMode.SINGLE.value)
 
     def __init__(self, statistics_dir: Path, **kwargs: object) -> None:
         super().__init__(**kwargs)
@@ -76,6 +83,10 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
         self._word_stat_button: StatMenuButton | None = None
         # The tab whose chart is on show: the one tab marked down, whatever was pressed.
         self._shown_tab: StatMenuButton | None = None
+        # The image asked for, and the file shown for it: on the spread a chart's
+        # page-shaped drawing, not the wide one asked for.
+        self._shown_stat: Path | None = None
+        self._loaded_stat: Path | None = None
         self._word_stat_dropdown = None
         self._word_stat_opened = False
         self._nav_active: bool = False
@@ -151,13 +162,19 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
     def show_stat(self, png_path: Path) -> None:
         """Load and display the given PNG in the image widget below the bar.
 
+        On the two-page spread a chart is shown in its page-shaped drawing.
+
         Args:
-            png_path: Absolute path to the statistics PNG image to display.
+            png_path: Absolute path to the statistics PNG image to display: for a
+                chart, its wide drawing.
 
         """
         stat_image = self.ids.stat_image
         is_chart = png_path.name in CHART_FILES.values()
         self.image_ground = CHART_GROUND if is_chart else WORD_IMAGE_GROUND
+        self._shown_stat = png_path
+        png_path = self._in_the_layouts_shape(png_path)
+        self._loaded_stat = png_path
         if png_path.is_file():
             logger.debug(log_markers.STATISTICS_LOADING_IMAGE.format(path=png_path))
             # The charts are made once, before the app runs: a reload on top of
@@ -166,6 +183,27 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
         else:
             logger.warning(f'Statistics: image not found: "{png_path}".')
             stat_image.source = ""
+
+    def _in_the_layouts_shape(self, png_path: Path) -> Path:
+        """Return a chart's page-shaped drawing on the spread, and any other image as it is.
+
+        A data pack made before the charts were drawn twice has only the wide ones:
+        there the wide one is shown on the spread too.
+        """
+        on_the_spread = self.layout_mode == MainLayoutMode.SPREAD.value
+        if on_the_spread and png_path.name in CHART_FILES.values():
+            page_shaped = png_path.with_name(page_chart_file(png_path.name))
+            if page_shaped.is_file():
+                return page_shaped
+        return png_path
+
+    def on_layout_mode(self, _instance: Self, _mode: str) -> None:
+        """Show the image on show in the new layout's shape, if that is another file."""
+        shown = self._shown_stat
+        if not self.is_visible or shown is None:
+            return  # a hidden screen shows its first chart afresh when it is next seen
+        if self._in_the_layouts_shape(shown) != self._loaded_stat:
+            self.show_stat(shown)
 
     # --- DropdownNavMixin hooks ---
 

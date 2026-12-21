@@ -76,6 +76,7 @@ from barks_reader.core.statistics_series import (
     CHART_DATA_FILE,
     CHART_FILES,
     MOST_FREQUENT_FILE,
+    PAGE_CHART_FILES,
     WORDCLOUD_GLOB,
     all_series,
     load_series,
@@ -292,15 +293,15 @@ def _check_dir_has_pages(phase: PhaseResult, label: str, path: Path) -> bool:
 def _check_statistics_dir(phase: PhaseResult, path: Path) -> None:
     """Check the Statistics screen's images are all there and its charts are current.
 
-    Every chart PNG the screen lists, the most-frequent-words table and at least
-    one era word cloud must exist. Then the charts' numbers are recomputed
+    Every chart PNG the screen lists, wide and page-shaped, the most-frequent-words
+    table and at least one era word cloud must exist. Then the charts' numbers are recomputed
     from the corpus and compared with the ``chart-data.json`` sidecar that
     ``scripts/generate_stats_images.py`` wrote beside the PNGs: a ledger or tag edit
     made since the last run shows up here as a stale chart.
     """
     if not _check_dir(phase, "statistics_dir", path):
         return
-    for filename in [*CHART_FILES.values(), MOST_FREQUENT_FILE]:
+    for filename in [*CHART_FILES.values(), *PAGE_CHART_FILES.values(), MOST_FREQUENT_FILE]:
         phase.items_checked += 1
         if not (path / filename).is_file():
             phase.add(f"statistics_dir: missing {path / filename}")
