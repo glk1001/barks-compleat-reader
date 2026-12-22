@@ -897,9 +897,10 @@ overshoot can't hit it).
   encrypted-zip decrypt), and `BarksTableRewriter` applies the parenthesized-title
   convention. "Goto Title" closes the wiki and calls `MainScreen.goto_title_from_wiki`.
 - **Statistics** (`ui/statistics_screen.py`) — pure display: a tab bar over
-  pre-rendered PNG charts and word clouds: a tab for each corpus chart, then two
-  tabs that each open a list, **Speech** and **Word Clouds** (a list has a row for
-  each of its images that is in the folder, and a list of no rows has no tab). No
+  pre-rendered PNG charts and word clouds: a tab for each corpus chart, then three
+  tabs that each open a list, **Circulation**, **Speech** and **Word Clouds** (a
+  list has a row for each of its images that is in the folder, and a list of no
+  rows has no tab). A tab is as wide as its longest word asks (`tab_weight`). No
   live querying. The charts are drawn by `scripts/generate_stats_images.py` from
   the series in `core/statistics_series.py` (Kivy-free, built on the same story
   list and paid-records filter as By the Numbers), which the script also writes
@@ -929,6 +930,13 @@ overshoot can't hit it).
   `scripts/word_cloud_weights.py` works out what is in a cloud: for a voice or an
   era, the words said more there than elsewhere (a weighted log-odds ratio), and
   not the words said most, which are the same in every cloud.
+  The two Circulation charts are worked out from nothing: `core/circulation_statistics.py`
+  is a small table of the copies printed and sold of *Walt Disney's Comics and
+  Stories*, *Uncle Scrooge* and the *Donald Duck* one-shots, 1942 to 1966, copied
+  by hand from the wiki pages that gather the figures and their sources. A figure
+  is of copies printed (`PRINTED`) or of copies sold (`SOLD`), and the two are
+  never one line. Their series go in the same sidecar, and the validator checks
+  them against it like the corpus charts'.
 
 ### 7.5 Reading History
 
@@ -1062,7 +1070,7 @@ bar, Left/Right along it, Return to press, the menu-mode entered by
 `_enter_menu_mode`) and `DropdownNavMixin` (Up/Down in a dropdown, Escape to
 dismiss, logged through `DROPDOWN_DISMISSED`). Five of the six top-level
 screens mix `ActionBarNavMixin` in (the Statistics sub-screen mixes in only
-`DropdownNavMixin`, for its Speech and Word Clouds lists); the
+`DropdownNavMixin`, for its Circulation, Speech and Word Clouds lists); the
 wiki reader uses okf-reader's own `okf_reader.ui.keynav`. The main screen's own
 policy is `MainScreenNavigation` (`ui/main_screen_nav.py`): which region has
 focus (`_FocusRegion.TREE` or `BOTTOM`), how Right enters the bottom pane and

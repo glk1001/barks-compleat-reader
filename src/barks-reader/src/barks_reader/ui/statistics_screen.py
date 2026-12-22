@@ -23,6 +23,7 @@ from kivy.uix.togglebutton import ToggleButton
 from loguru import logger
 
 from barks_reader.core import log_markers
+from barks_reader.core.circulation_statistics import CIRCULATION_ITEMS
 from barks_reader.core.focus_cursors import wrapped
 from barks_reader.core.keys import KEY_ENTER, KEY_LEFT, KEY_NUMPAD_ENTER, KEY_RIGHT, is_escape_key
 from barks_reader.core.main_layout import MainLayoutMode
@@ -40,20 +41,47 @@ from .reader_keyboard_nav import (
 
 STATISTICS_SCREEN_KV_FILE = Path(__file__).with_suffix(".kv")
 
-# The two tabs that open a list of images in place of showing one: the charts of who
-# says what, and the word clouds.
+# The tabs that open a list of images in place of showing one: the charts of how many
+# copies were printed and sold, the charts of who says what, and the word clouds.
+CIRCULATION_MENU = "Circulation"
 SPEECH_MENU = "Speech"
 WORD_CLOUDS_MENU = "Word Clouds"
 # A list's width in dp: room for its longest row, "Who Does the Thinking".
 LIST_WIDTH_DP = 200
 
 
+# What a tab's share of the row allows on each side of its longest word, in letters.
+_TAB_MARGIN_LETTERS = 2
+
+
+def tab_weight(label: str) -> int:
+    """Return a tab's share of the tab row's width: room for its longest word.
+
+    A label breaks at its spaces, so the widest thing a tab must hold is one word.
+    With the tabs all one width, a tenth tab left "Characters" and "Circulation" a
+    letter too wide on the spread's page, and each was cut in two.
+
+    Args:
+        label: The tab's label.
+
+    Returns:
+        The letters of the label's longest word, and a margin; the margin alone for
+        a tab with no label.
+
+    """
+    return max((len(word) for word in label.split()), default=0) + _TAB_MARGIN_LETTERS
+
+
 class StatMenuButton(ToggleButton):
-    """A tab button for the Statistics action bar: a press on the active tab leaves it down."""
+    """A tab button for the Statistics action bar: a press on the active tab leaves it down.
+
+    A tab is as wide as its longest word asks, as a share of the row (``tab_weight``).
+    """
 
     def __init__(self, **kwargs: object) -> None:
         kwargs.setdefault("allow_no_selection", False)
         super().__init__(**kwargs)
+        self.size_hint_x = tab_weight(self.text)
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,10 +98,10 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
     A top action bar of StatMenuButton tabs lets the user choose which chart to
     display. The selected chart is shown as a Kivy Image below the bar.
     The first item is auto-selected whenever the screen becomes visible.
-    The last two tabs each open a list in place of showing an image: the speech
-    charts, and the word clouds. A list has a row for each of its images that is in
-    the statistics folder, so a data pack made before an image was has no row for it,
-    and no tab for a list of no rows.
+    The last three tabs each open a list in place of showing an image: the
+    circulation charts, the speech charts, and the word clouds. A list has a row for
+    each of its images that is in the statistics folder, so a data pack made before
+    an image was has no row for it, and no tab for a list of no rows.
     """
 
     is_visible = BooleanProperty(defaultvalue=False)
@@ -110,7 +138,11 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
             menu_layout.add_widget(btn)
             self._stat_buttons.append(btn)
 
-        for title, items in ((SPEECH_MENU, SPEECH_ITEMS), (WORD_CLOUDS_MENU, CLOUD_ITEMS)):
+        for title, items in (
+            (CIRCULATION_MENU, CIRCULATION_ITEMS),
+            (SPEECH_MENU, SPEECH_ITEMS),
+            (WORD_CLOUDS_MENU, CLOUD_ITEMS),
+        ):
             rows = items_in(self._statistics_dir, items)
             if rows:  # a data pack from before these images has no tab for them
                 self._add_list_tab(title, rows)

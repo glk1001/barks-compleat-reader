@@ -17,6 +17,8 @@ The script writes to the output directory:
     the eight speech charts (talk_by_year.png, words_by_speaker.png,
     thought_by_year.png, thought_by_speaker.png, dialogue_and_thought_by_year.png,
     words_per_page.png, words_per_balloon.png, talkiest_stories.png);
+    the two circulation charts (copies_an_issue.png,
+    copies_after_the_price_rise.png);
     a word cloud for each voice, one for the sound effects and one for each era the
     index has a story of (cloud_donald.png, cloud_sound_effects.png,
     cloud_1942-46.png and so on);
@@ -50,10 +52,12 @@ from __future__ import annotations
 # The plotting library's own names.
 # cspell:ignore addfont LINETO CLOSEPOLY fontfamily linespacing fontproperties labelsize
 # cspell:ignore labelfontfamily xlim ylim nbins axvspan capstyle joinstyle imshow
-# cspell:ignore figimage rint labelcolor
+# cspell:ignore figimage rint labelcolor axvline xycoords xytext textcoords
 import random
+from calendar import month_name
 from dataclasses import dataclass, field
 from functools import partial
+from itertools import pairwise
 from pathlib import Path  # noqa: TC003  (typer resolves annotations at runtime)
 from typing import TYPE_CHECKING, Annotated, Final
 
@@ -74,6 +78,22 @@ from wordcloud import WordCloud
 
 mpl.use("Agg")  # headless backend - no display required
 
+from barks_reader.core.circulation_statistics import (
+    CIRCULATION_CHART_FILES,
+    CIRCULATION_CHARTS,
+    CIRCULATION_SPANS,
+    DONALD_DUCK_PRINTED,
+    PAGE_CIRCULATION_CHART_FILES,
+    PRICE_RISE,
+    SOURCES,
+    UNCLE_SCROOGE_PRINTED,
+    UNCLE_SCROOGE_SOLD,
+    WDCS_PRINTED,
+    WDCS_SOLD,
+    Figure,
+    Line,
+    circulation_series,
+)
 from barks_reader.core.reader_palette import MASTHEAD
 from barks_reader.core.speech_statistics import (
     ALL_THREE,
@@ -137,6 +157,7 @@ BLUE: Final = "#6C9BD9"  # a sailor-suit blue, lifted likewise
 # apart from their blue and red for colour-blind readers (the same validator), and
 # like the gold is lighter than its band allows. No chart has it beside the gold.
 GREEN: Final = "#8BC34A"
+PALE_RED: Final = "#F2B5AA"  # a tint of the red, for a second measure of the red's title
 AXIS: Final = "#C4C8CE"  # the figures along a chart's axes: light grey, and semibold
 MUTED: Final = "#A39A86"  # the axis line and the leader lines
 GRID: Final = "#2B4068"
@@ -187,7 +208,7 @@ class Shape:
 
 WIDE: Final = Shape(
     name="wide",
-    files={**CHART_FILES, **SPEECH_CHART_FILES},
+    files={**CHART_FILES, **SPEECH_CHART_FILES, **CIRCULATION_CHART_FILES},
     width=14.0,
     height=9.0,
     margin_left=0.06,
@@ -210,7 +231,7 @@ WIDE: Final = Shape(
 # A comic page's shape, near enough: the spread's right-hand page under the tab row.
 PAGE: Final = Shape(
     name="page",
-    files={**PAGE_CHART_FILES, **PAGE_SPEECH_CHART_FILES},
+    files={**PAGE_CHART_FILES, **PAGE_SPEECH_CHART_FILES, **PAGE_CIRCULATION_CHART_FILES},
     width=9.0,
     height=13.6,
     margin_left=0.095,
@@ -247,8 +268,11 @@ PART_GAP_PT = 1.5  # the ground showing between a column's parts
 LEGEND_GAP_EM = 0.75  # between the line under the title and the legend, in its type's size
 LEGEND_SWATCH_EM = 0.78  # a legend swatch's side
 LEGEND_ENTRY_GAP_EM = 1.7  # between one legend entry and the next
+LEGEND_ROW_EM = 1.5  # from one row of a legend to the row under it
 PLOT_UNDER_LEGEND = 0.014  # of the sheet: the least between the legend and the plot
 END_VALUE_GAP_PT = 9.0  # between a line's last point and its value
+CREDIT_FOOT = 0.012  # of the sheet: where a chart's line of sources stands
+PRICE_RISE_NOTE: Final = "December 1960\nten cents to fifteen"
 BAND_INSET_PT = 2.0  # the least between the shaded years' sides and their note
 _EVEN_WRAP_STEPS: Final = 20  # the widths an even wrap tries, as twentieths of the widest
 
@@ -300,8 +324,25 @@ VOICE_COLORS: Final[dict[str, str]] = {
 # A year's words by their kind, in a column: the gold for the dialogue, which is
 # nearly all of it, and the blue for the thought stacked on it.
 KIND_COLORS: Final[dict[str, str]] = {DIALOGUE_WORDS: GOLD, THOUGHT_WORDS: BLUE}
+# A line of the circulation charts: the gold for the copies printed of Walt Disney's
+# Comics, which is most of what there is, and the green for the copies sold of it;
+# Donald's blue for the Donald Duck one-shots and Scrooge's red for his own title.
+# The copies printed of Uncle Scrooge are a tint of his red, a broken line, and named
+# where the line ends: one title's other measure, and no third title.
+COPIES_COLORS: Final[dict[str, str]] = {
+    WDCS_PRINTED.name: GOLD,
+    WDCS_SOLD.name: GREEN,
+    DONALD_DUCK_PRINTED.name: BLUE,
+    UNCLE_SCROOGE_SOLD.name: ACCENT,
+    UNCLE_SCROOGE_PRINTED.name: PALE_RED,
+}
 # Every name a legend can show, with its swatch's colour.
-SWATCH_COLORS: Final[dict[str, str]] = {**ROLE_COLORS, **VOICE_COLORS, **KIND_COLORS}
+SWATCH_COLORS: Final[dict[str, str]] = {
+    **ROLE_COLORS,
+    **VOICE_COLORS,
+    **KIND_COLORS,
+    **COPIES_COLORS,
+}
 
 # A cloud's words are coloured by chance from these: mostly the gold and the cream.
 CLOUD_PALETTE: Final = (GOLD, GOLD, TEXT, TEXT, BLUE, ACCENT)
@@ -787,8 +828,15 @@ def _legend(fig: plt.Figure, shape: Shape, names: Sequence[str], under: float) -
     width_of = _width_of(fig, shape.axis_size)
     swatch = LEGEND_SWATCH_EM * em
     middle = under - LEGEND_GAP_EM * em - em / 2
-    x = shape.margin_left * fig.bbox.width
+    left = shape.margin_left * fig.bbox.width
+    right = (1 - shape.margin_right) * fig.bbox.width
+    x = left
     for name in names:
+        # A name that would pass the plot's side starts a row of its own: three long
+        # ones are wider than a page-shaped sheet.
+        if x > left and x + swatch + 0.45 * em + width_of(name) > right:
+            x = left
+            middle -= LEGEND_ROW_EM * em
         fig.add_artist(
             Rectangle(
                 (x / fig.bbox.width, (middle - swatch / 2) / fig.bbox.height),
@@ -1419,6 +1467,409 @@ def speech_plotters(
     return plotters
 
 
+# -- The circulation charts ----------------------------------------------------
+
+# Two points of a line are joined where there is no long gap between them, and by a
+# broken stretch where a year or two has no figure. Across a longer gap (the six
+# years after 1953) nothing is drawn: a line there would be a decline nobody counted.
+SOLID_WITHIN_YEARS: Final = 1.5
+BROKEN_WITHIN_YEARS: Final = 4.0
+# The lines drawn as their points alone, and those drawn broken from end to end.
+DOTS_ALONE: Final = frozenset({DONALD_DUCK_PRINTED.name})
+BROKEN_LINES: Final = frozenset({UNCLE_SCROOGE_PRINTED.name})
+_A_MILLION: Final = 1_000_000
+_YEAR_TICKS_EVERY_YEAR_UP_TO: Final = 10  # a span of more years has a tick every fifth
+
+
+def joins(
+    whens: Sequence[float], solid_within: float, broken_within: float
+) -> list[tuple[int, bool]]:
+    """Say which of a line's points are joined to the next, and how.
+
+    Args:
+        whens: Where each point is along the years, in order.
+        solid_within: The most years between two points joined by a solid stretch.
+        broken_within: The most between two joined at all; over the first, by a
+            broken stretch.
+
+    Returns:
+        The index of each point that is joined to the one after it, and whether
+        the stretch is solid.
+
+    """
+    joined = []
+    for index, (here, there) in enumerate(pairwise(whens)):
+        if there - here <= solid_within:
+            joined.append((index, True))
+        elif there - here <= broken_within:
+            joined.append((index, False))
+    return joined
+
+
+def copies_in_short(copies: float) -> str:
+    """Write a count of copies as the figures up a chart's side: "500K", "1.5M".
+
+    Args:
+        copies: The count.
+
+    Returns:
+        The count in thousands, or in millions from a million up; "0" for none.
+
+    """
+    if not copies:
+        return "0"
+    if copies >= _A_MILLION:
+        return f"{copies / _A_MILLION:g}M"
+    return f"{copies / 1000:g}K"
+
+
+COPIES: Final = ticker.FuncFormatter(lambda copies, _position: copies_in_short(copies))
+
+
+def spread_apart(heights: Sequence[float], least: float) -> list[float]:
+    """Move apart the heights that are nearer one another than a line of figures is tall.
+
+    Two lines that end close together had their last counts written one on the
+    other. Heights too near are set `least` apart about their middle, and so are
+    any that this crowds in turn; the rest stay where they are, and all keep
+    their order.
+
+    Args:
+        heights: Where each count would be written, in the plot's units.
+        least: The least between two of them.
+
+    Returns:
+        Where to write each, in the order given.
+
+    """
+    order = sorted(range(len(heights)), key=lambda index: heights[index])
+    groups: list[list[float]] = []  # heights written as one stack, the lowest group first
+
+    def ends(group: list[float]) -> tuple[float, float]:
+        middle, reach = sum(group) / len(group), (len(group) - 1) * least / 2
+        return middle - reach, middle + reach
+
+    for index in order:
+        groups.append([heights[index]])
+        while len(groups) > 1 and ends(groups[-1])[0] - ends(groups[-2])[1] < least:
+            groups[-2].extend(groups.pop())
+    placed = [ends(group)[0] + step * least for group in groups for step in range(len(group))]
+    spread = [0.0] * len(heights)
+    for rank, index in enumerate(order):
+        spread[index] = placed[rank]
+    return spread
+
+
+def credit_line(lines: Sequence[Line]) -> str:
+    """Name where a chart's figures are from, in the order of SOURCES.
+
+    Args:
+        lines: The lines of the chart.
+
+    Returns:
+        "Sources: ..." naming each source a figure of the lines has, once.
+
+    """
+    used = {figure.source for line in lines for figure in line.figures}
+    return "Sources: " + "; ".join(source for source in SOURCES if source in used) + "."
+
+
+@dataclass(frozen=True, slots=True)
+class CopiesNote:
+    """A few words by a point of a circulation chart.
+
+    The note is placed from the point by an offset in points, so it sits the same
+    on a sheet of either shape.
+    """
+
+    when: float
+    copies: float
+    text: str
+    dx: float = 0.0
+    dy: float = 0.0
+    ha: str = "center"
+    va: str = "bottom"
+    muted: bool = False
+    bold: bool = False
+
+
+def _draw_copies_line(ax: plt.Axes, line: Line) -> None:
+    """Draw a line's points, and the stretches between those near enough to join.
+
+    A point is a dot; one the source gives as a round figure is a ring.
+    """
+    color = COPIES_COLORS[line.name]
+    broken_line = line.name in BROKEN_LINES
+    whens = [figure.when for figure in line.figures]
+    copies = [figure.copies for figure in line.figures]
+    if line.name not in DOTS_ALONE:
+        for index, solid in joins(whens, SOLID_WITHIN_YEARS, BROKEN_WITHIN_YEARS):
+            whole = solid and not broken_line
+            ax.plot(
+                whens[index : index + 2],
+                copies[index : index + 2],
+                color=color,
+                linewidth=2.5 if whole else 1.8,
+                linestyle="solid" if whole else (0, (2, 2.5)),
+                solid_capstyle="round",
+                dash_capstyle="round",
+                zorder=3,
+            )
+    for figure in line.figures:
+        ax.plot(
+            [figure.when],
+            [figure.copies],
+            "o",
+            ms=7 if broken_line else 9,
+            mfc=GROUND if figure.about else color,
+            mec=color if figure.about else GROUND,
+            mew=2,
+            zorder=4,
+        )
+
+
+def _copies_chart(
+    lines: Sequence[Line],
+    span: tuple[int, int],
+    output_dir: Path,
+    filename: str,
+    shape: Shape,
+    *,
+    title: str,
+    subtitle: str,
+    legend: Sequence[str],
+    notes: Sequence[CopiesNote] = (),
+    ends: Sequence[str] = (),
+    room_at_start: float = 0.3,
+    room_at_end: float = 0.3,
+) -> None:
+    """Draw a circulation chart: each line's points along the years, the price rise, the notes.
+
+    A year is the width between two of the grid's years, with its name under its
+    middle: an issue is at its month, and a year's figure at the year's middle.
+
+    Args:
+        lines: The lines to draw, each of COPIES_COLORS.
+        span: The first and last year the chart shows.
+        output_dir: The folder to write to.
+        filename: The PNG's name.
+        shape: The sheet's shape.
+        title: The chart's title.
+        subtitle: The line under it.
+        legend: The names of the lines the legend lists.
+        notes: The words to write by some of the points.
+        ends: The names of the lines whose last point has its count written by it.
+        room_at_start: The years of plot to leave before the first year, for a note
+            beside a first point.
+        room_at_end: The years to leave after the last year, for the last counts.
+
+    """
+    fig, ax = _figure(shape, title, subtitle, shape.year_plot_bottom, legend)
+    # The credit goes under the years, and the plot's foot is raised to make room.
+    width_of = _width_of(fig, shape.note_size)
+    size_of = _size_of(fig, shape.note_size)
+    credit = wrap_to_width(credit_line(lines), width_of, shape.plot_width * fig.bbox.width)
+    credit_height = size_of(credit)[1] / fig.bbox.height
+    fig.text(
+        shape.margin_left,
+        CREDIT_FOOT,
+        credit,
+        fontsize=shape.note_size,
+        fontfamily=TEXT_FONT,
+        color=MUTED,
+        va="bottom",
+        linespacing=LINE_SPACING,
+    )
+    left, bottom, width, height = ax.get_position().bounds
+    ax.set_position((left, bottom + credit_height, width, height - credit_height))
+
+    first, last = span
+    top = max(figure.copies for line in lines for figure in line.figures)
+    ax.set_xlim(first - room_at_start, last + 1 + room_at_end)
+    ax.set_ylim(0, top * HEADROOM)
+    step = 1 if last - first < _YEAR_TICKS_EVERY_YEAR_UP_TO else YEAR_TICK_STEP
+    years = [year for year in range(first, last + 1) if year % step == 0]
+    ax.set_xticks([year + 0.5 for year in years])
+    ax.set_xticklabels([str(year) for year in years])
+    ax.yaxis.set_major_locator(ticker.MaxNLocator(nbins=7, steps=[1, 2, 2.5, 5, 10]))
+    ax.yaxis.set_major_formatter(COPIES)
+    ax.yaxis.grid(visible=True, color=GRID, linewidth=1)
+    ax.set_axisbelow(True)
+
+    price_rise = Figure(*PRICE_RISE, 0, "").when
+    ax.axvline(price_rise, color=MUTED, linewidth=1, linestyle=(0, (1, 3)), zorder=2)
+    ax.annotate(
+        PRICE_RISE_NOTE,
+        (price_rise, 0.985),
+        xycoords=ax.get_xaxis_transform(),
+        xytext=(7, 0),
+        textcoords="offset points",
+        fontsize=shape.note_size,
+        fontfamily=TEXT_FONT,
+        color=TEXT,
+        ha="left",
+        va="top",
+        linespacing=LINE_SPACING,
+        zorder=5,
+    )
+    for line in lines:
+        _draw_copies_line(ax, line)
+    for note in notes:
+        ax.annotate(
+            note.text,
+            (note.when, note.copies),
+            xytext=(note.dx, note.dy),
+            textcoords="offset points",
+            fontsize=shape.note_size,
+            fontfamily=TEXT_FONT,
+            fontweight=SEMIBOLD if note.bold else "normal",
+            color=MUTED if note.muted else TEXT,
+            ha=note.ha,
+            va=note.va,
+            linespacing=LINE_SPACING,
+            zorder=5,
+        )
+    last_figures = [line.figures[-1] for line in lines if line.name in ends]
+    heights = spread_apart(
+        [figure.copies for figure in last_figures], _points(ax, shape.value_size * 1.35)[1]
+    )
+    for figure, height in zip(last_figures, heights, strict=True):
+        _text(
+            ax,
+            figure.when + _points(ax, END_VALUE_GAP_PT)[0],
+            height,
+            f"{figure.copies:,}",
+            shape.value_size,
+            ha="left",
+            va="center",
+            weight=SEMIBOLD,
+        )
+    semibold_axis_figures(ax)
+    _save(fig, output_dir, filename)
+
+
+def dated_count(figure: Figure) -> str:
+    """Write an issue's date over its count, for a note: "September 1953" and "3,038,000".
+
+    Args:
+        figure: A figure; one of a year and of no issue is dated by its year.
+
+    Returns:
+        The two lines.
+
+    """
+    date = f"{month_name[figure.month]} {figure.year}" if figure.month else f"{figure.year}"
+    return f"{date}\n{figure.copies:,}"
+
+
+def plot_copies_an_issue(
+    series: Series, output_dir: Path, _span: tuple[int, int], shape: Shape
+) -> None:
+    """Points: the copies printed of Walt Disney's Comics, then sold, and the one-shots'."""
+    lines = CIRCULATION_CHARTS[series.name]
+    peak = max(WDCS_PRINTED.figures, key=lambda figure: figure.copies)
+    fall = next(figure for figure in WDCS_PRINTED.figures if figure.year == PRICE_RISE[0])
+    sold = WDCS_SOLD.figures[-1]
+    first, *_others, after_the_war, in_1951 = DONALD_DUCK_PRINTED.figures
+    subtitle = (
+        "The copies printed of single issues of Walt Disney's Comics and Stories, and from"
+        " 1960 the average sold of an issue. A ring is a round figure; a broken stretch"
+        " crosses years that have none"
+    )
+    notes = (
+        CopiesNote(peak.when, peak.copies, dated_count(peak), dy=9),
+        CopiesNote(fall.when, fall.copies, dated_count(fall), dx=-10, ha="right", va="center"),
+        CopiesNote(
+            sold.when,
+            sold.copies,
+            f"{sold.copies:,}",
+            dx=6,
+            dy=-10,
+            ha="right",
+            va="top",
+            bold=True,
+        ),
+        # In the six years with nothing to draw, over where a line would have run.
+        CopiesNote(1957.0, peak.copies * 0.85, "1954 to 1959\nno figures", va="center", muted=True),
+        CopiesNote(
+            first.when,
+            first.copies,
+            "Donald Duck one-shots\nabout a million each",
+            dx=-5,
+            dy=-11,
+            ha="left",
+            va="top",
+        ),
+        CopiesNote(
+            after_the_war.when,
+            after_the_war.copies,
+            "over 1.2 million",
+            dx=10,
+            dy=-4,
+            ha="left",
+            va="top",
+        ),
+        CopiesNote(
+            in_1951.when,
+            in_1951.copies,
+            "Donald Duck, 1951\nwell over 2 million",
+            dx=10,
+            ha="left",
+            va="center",
+        ),
+    )
+    _copies_chart(
+        lines,
+        CIRCULATION_SPANS[series.name],
+        output_dir,
+        shape.files[series.name],
+        shape,
+        title="Copies an Issue",
+        subtitle=subtitle,
+        legend=[line.name for line in lines],
+        notes=notes,
+    )
+
+
+def plot_copies_after_the_price_rise(
+    series: Series, output_dir: Path, _span: tuple[int, int], shape: Shape
+) -> None:
+    """Lines: the copies sold of the two titles from 1960, and Uncle Scrooge's printed."""
+    lines = CIRCULATION_CHARTS[series.name]
+    scrooge, wdcs = UNCLE_SCROOGE_SOLD.figures[0], WDCS_SOLD.figures[0]
+    most_printed = max(UNCLE_SCROOGE_PRINTED.figures, key=lambda figure: figure.copies)
+    subtitle = (
+        "The average copies sold of an issue, by the year of the publisher's statement. A"
+        " broken stretch crosses the years with no figure"
+    )
+    notes = (
+        CopiesNote(scrooge.when, scrooge.copies, f"{scrooge.copies:,}", dy=9),
+        CopiesNote(wdcs.when, wdcs.copies, f"{wdcs.copies:,}", dx=-9, dy=-5, ha="right", va="top"),
+        CopiesNote(most_printed.when, most_printed.copies, "Uncle Scrooge, copies printed", dy=9),
+    )
+    _copies_chart(
+        lines,
+        CIRCULATION_SPANS[series.name],
+        output_dir,
+        shape.files[series.name],
+        shape,
+        title="After the Price Rise",
+        subtitle=subtitle,
+        legend=[UNCLE_SCROOGE_SOLD.name, WDCS_SOLD.name],
+        notes=notes,
+        ends=[line.name for line in lines],
+        room_at_start=0.85,
+        room_at_end=0.75,
+    )
+
+
+CIRCULATION_PLOTTERS: dict[str, Callable[[Series, Path, tuple[int, int], Shape], None]] = {
+    "copies_an_issue": plot_copies_an_issue,
+    "copies_after_the_price_rise": plot_copies_after_the_price_rise,
+}
+assert CIRCULATION_PLOTTERS.keys() == CIRCULATION_CHART_FILES.keys()
+
+
 # -- The word clouds ------------------------------------------------------------
 
 
@@ -1561,18 +2012,20 @@ def main(
     series = all_series()
     span = year_span(series)
     speech = speech_series(bubbles)
+    circulation = circulation_series()
     plotters = {
         **PLOTTERS,
         **speech_plotters(spoken_words_in_all(bubbles), thought_words_in_all(bubbles)),
+        **CIRCULATION_PLOTTERS,
     }
     clouds = clouds_of(bubbles)
     for shape in SHAPES:
-        for chart in [*series, *speech]:
+        for chart in [*series, *speech, *circulation]:
             plotters[chart.name](chart, output_dir, span, shape)
         for cloud in clouds:
             plot_cloud(cloud, output_dir, shape)
     sidecar = output_dir / CHART_DATA_FILE
-    sidecar.write_text(dump_series([*series, *speech]) + "\n", encoding="utf-8")
+    sidecar.write_text(dump_series([*series, *speech, *circulation]) + "\n", encoding="utf-8")
     print(f"  Wrote {sidecar}")
 
     print("Done.")

@@ -467,7 +467,12 @@ def test_a_menu_opened_by_tap_closes_on_escape(boot: AppBoot) -> None:
 
 
 @pytest.mark.parametrize(
-    ("tab", "first_row"), [("Speech", "Who Talks, by Year"), ("Word Clouds", "Donald")]
+    ("tab", "first_row"),
+    [
+        ("Circulation", "Copies an Issue"),
+        ("Speech", "Who Talks, by Year"),
+        ("Word Clouds", "Donald"),
+    ],
 )
 def test_a_statistics_list_opened_by_tap_is_taken_by_the_keys(
     boot: AppBoot, tab: str, first_row: str

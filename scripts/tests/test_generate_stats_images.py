@@ -13,6 +13,23 @@ import pytest
 from barks_fantagraphics.fanta_comics_info import ALL_FANTA_COMIC_BOOK_INFO, SERIES_GG
 from barks_fantagraphics.speech_types import DIALOGUE, NARRATION, SOUND_EFFECT, THOUGHT
 from barks_fantagraphics.testing.whoosh_index import bubble_doc, build_test_index
+from barks_reader.core.circulation_statistics import (
+    BARRIER,
+    CIRCULATION_CHART_FILES,
+    CIRCULATION_CHARTS,
+    DONALD_DUCK_PRINTED,
+    PAGE_CIRCULATION_CHART_FILES,
+    PRINTED,
+    SHERMAN,
+    STATEMENTS,
+    UNCLE_SCROOGE_PRINTED,
+    UNCLE_SCROOGE_SOLD,
+    WDCS_PRINTED,
+    WDCS_SOLD,
+    Figure,
+    Line,
+    circulation_series,
+)
 from barks_reader.core.speech_statistics import (
     ALL_THREE,
     CLOUD_GLOB,
@@ -65,6 +82,8 @@ _EVERY_CHART = [
     *PAGE_CHART_FILES.values(),
     *SPEECH_CHART_FILES.values(),
     *PAGE_SPEECH_CHART_FILES.values(),
+    *CIRCULATION_CHART_FILES.values(),
+    *PAGE_CIRCULATION_CHART_FILES.values(),
 ]
 _EVERY_CLOUD = [
     name for key in _CLOUD_KEYS for name in (cloud_file(key), page_chart_file(cloud_file(key)))
@@ -129,7 +148,11 @@ class TestMain:
         assert sorted(p.name for p in made.iterdir() if p.suffix != ".png") == [CHART_DATA_FILE]
 
     def test_each_image_is_drawn_wide_and_in_the_shape_of_a_page(self, made: Path) -> None:
-        wide_files = [*CHART_FILES.values(), *SPEECH_CHART_FILES.values()]
+        wide_files = [
+            *CHART_FILES.values(),
+            *SPEECH_CHART_FILES.values(),
+            *CIRCULATION_CHART_FILES.values(),
+        ]
         wide_files += [cloud_file(key) for key in _CLOUD_KEYS]
         for name in wide_files:
             with Image.open(made / name) as wide:
@@ -138,11 +161,17 @@ class TestMain:
                 # A comic page's shape, near enough to fill the spread's right-hand page.
                 assert 1.4 < page.size[1] / page.size[0] < 1.6, name  # noqa: PLR2004
 
-    def test_the_sidecar_has_the_corpus_charts_then_the_speech_charts(self, made: Path) -> None:
+    def test_the_sidecar_has_the_corpus_the_speech_then_the_circulation_charts(
+        self, made: Path
+    ) -> None:
         written = load_series((made / CHART_DATA_FILE).read_text(encoding="utf-8"))
 
-        assert written == [*all_series(), *speech_series(_bubbles())]
-        assert [series.name for series in written] == [*CHART_FILES, *SPEECH_CHART_FILES]
+        assert written == [*all_series(), *speech_series(_bubbles()), *circulation_series()]
+        assert [series.name for series in written] == [
+            *CHART_FILES,
+            *SPEECH_CHART_FILES,
+            *CIRCULATION_CHART_FILES,
+        ]
 
     def test_every_image_is_drawn_on_the_ground_the_screen_paints(self, made: Path) -> None:
         # The screen fills the window round an image with CHART_GROUND: one drawn on
@@ -197,6 +226,7 @@ class TestPlotters:
     def test_one_plotter_per_chart(self) -> None:
         assert gen.PLOTTERS.keys() == CHART_FILES.keys()
         assert gen.speech_plotters(1, 1).keys() == SPEECH_CHART_FILES.keys()
+        assert gen.CIRCULATION_PLOTTERS.keys() == CIRCULATION_CHART_FILES.keys()
 
     def test_the_per_year_charts_share_the_years_of_every_series(self) -> None:
         # The pay series stop at 1971; the stories go on to 1973.
@@ -254,8 +284,12 @@ class TestPlotters:
 
     def test_the_shapes_write_to_their_own_files(self) -> None:
         assert gen.SHAPES == (gen.WIDE, gen.PAGE)
-        assert gen.WIDE.files == {**CHART_FILES, **SPEECH_CHART_FILES}
-        assert gen.PAGE.files == {**PAGE_CHART_FILES, **PAGE_SPEECH_CHART_FILES}
+        assert gen.WIDE.files == {**CHART_FILES, **SPEECH_CHART_FILES, **CIRCULATION_CHART_FILES}
+        assert gen.PAGE.files == {
+            **PAGE_CHART_FILES,
+            **PAGE_SPEECH_CHART_FILES,
+            **PAGE_CIRCULATION_CHART_FILES,
+        }
         assert gen.WIDE.width > gen.WIDE.height
         assert gen.PAGE.height > gen.PAGE.width
         assert (gen.WIDE.names_over_rows, gen.PAGE.names_over_rows) == (False, True)
@@ -547,7 +581,12 @@ class TestAxisFiguresWeight:
         self, made: Path, shape: gen.Shape
     ) -> None:
         assert gen.AXIS not in (gen.TEXT, gen.MUTED, gen.GOLD, gen.BLUE, gen.ACCENT)
-        for name in ("stories_per_year", "thought_by_year", "dialogue_and_thought_by_year"):
+        for name in (
+            "stories_per_year",
+            "thought_by_year",
+            "dialogue_and_thought_by_year",
+            *CIRCULATION_CHART_FILES,
+        ):
             assert _has_colour(made / shape.files[name], gen.AXIS), name
         # A chart of rows has no axis, and so no figures in that colour.
         assert not _has_colour(made / shape.files["top_characters"], gen.AXIS)
@@ -627,10 +666,11 @@ class TestTheVoicesColours:
         assert gen.GREEN not in (gen.GOLD, gen.BLUE, gen.ACCENT, gen.TEXT)
 
     def test_a_legend_has_a_colour_for_every_role_line_and_kind_of_words(self) -> None:
-        assert gen.SWATCH_COLORS.keys() == {*ROLES, *gen.VOICE_COLORS, *gen.KIND_COLORS}
+        groups = (ROLES, gen.VOICE_COLORS, gen.KIND_COLORS, gen.COPIES_COLORS)
+        assert gen.SWATCH_COLORS.keys() == {name for group in groups for name in group}
         assert gen.KIND_COLORS == {DIALOGUE_WORDS: gen.GOLD, THOUGHT_WORDS: gen.BLUE}
         # No name is a swatch of two colours.
-        assert len(gen.SWATCH_COLORS) == len(ROLES) + len(gen.VOICE_COLORS) + len(gen.KIND_COLORS)
+        assert len(gen.SWATCH_COLORS) == sum(len(group) for group in groups)
 
     def test_the_year_by_year_chart_is_drawn_in_every_lines_colour(self, made: Path) -> None:
         for files in (SPEECH_CHART_FILES, PAGE_SPEECH_CHART_FILES):
@@ -697,6 +737,169 @@ class TestTheVoicesColours:
 
         assert any(_has_colour(drawn, colour) for colour in set(gen.CLOUD_PALETTE))
         assert set(gen.CLOUD_PALETTE) == {gen.GOLD, gen.TEXT, gen.BLUE, gen.ACCENT}
+
+
+class TestJoins:
+    def test_points_a_year_apart_are_joined_by_a_solid_stretch(self) -> None:
+        assert gen.joins([1963.5, 1964.5, 1965.5], 1.5, 4.0) == [(0, True), (1, True)]
+
+    def test_points_a_few_years_apart_are_joined_by_a_broken_one(self) -> None:
+        # No statement gave a figure for 1961 or 1962.
+        assert gen.joins([1960.5, 1963.5, 1964.5], 1.5, 4.0) == [(0, False), (1, True)]
+
+    def test_points_many_years_apart_are_not_joined(self) -> None:
+        # The six years after the peak of 1953, with no figure at all.
+        assert gen.joins([1952.7, 1953.7, 1960.75, 1961.75], 1.5, 4.0) == [(0, True), (2, True)]
+
+    def test_a_gap_of_just_the_most_is_still_joined(self) -> None:
+        assert gen.joins([1950.0, 1951.5, 1955.5], 1.5, 4.0) == [(0, True), (1, False)]
+
+    def test_one_point_or_none_has_nothing_to_join(self) -> None:
+        assert gen.joins([1950.0], 1.5, 4.0) == []
+        assert gen.joins([], 1.5, 4.0) == []
+
+    def test_the_printed_figures_break_only_after_the_peak(self) -> None:
+        whens = [figure.when for figure in WDCS_PRINTED.figures]
+        joined = gen.joins(whens, gen.SOLID_WITHIN_YEARS, gen.BROKEN_WITHIN_YEARS)
+
+        peak = max(range(len(whens)), key=lambda i: WDCS_PRINTED.figures[i].copies)
+        assert [index for index, _solid in joined] == [
+            index for index in range(len(whens) - 1) if index != peak
+        ]
+
+
+class TestCopiesInShort:
+    @pytest.mark.parametrize(
+        ("copies", "written"),
+        [
+            (0, "0"),
+            (250_000, "250K"),
+            (800_000, "800K"),
+            (1_000_000, "1M"),
+            (1_250_000, "1.25M"),
+            (3_000_000, "3M"),
+        ],
+    )
+    def test_thousands_under_a_million_and_millions_from_there(
+        self, copies: int, written: str
+    ) -> None:
+        assert gen.copies_in_short(copies) == written
+        assert gen.COPIES(copies, 0) == written
+
+
+class TestSpreadApart:
+    def test_heights_far_enough_apart_stay_where_they_are(self) -> None:
+        assert gen.spread_apart([10.0, 50.0, 30.0], 5.0) == [10.0, 50.0, 30.0]
+
+    def test_two_too_near_are_moved_apart_about_their_middle(self) -> None:
+        assert gen.spread_apart([30.0, 26.0], 10.0) == [33.0, 23.0]
+
+    def test_a_move_that_crowds_the_next_one_moves_that_too(self) -> None:
+        spread = gen.spread_apart([10.0, 11.0, 12.0], 4.0)
+
+        assert spread == [7.0, 11.0, 15.0]
+
+    def test_a_stack_that_reaches_a_height_beyond_it_takes_that_in_too(self) -> None:
+        # The pair's upper one would be written at 14, within 6 of the 17.
+        assert gen.spread_apart([10.0, 12.0, 17.0], 6.0) == [7.0, 13.0, 19.0]
+
+    def test_a_height_just_clear_of_a_stack_stays_where_it_is(self) -> None:
+        assert gen.spread_apart([10.0, 12.0, 20.0], 6.0) == [8.0, 14.0, 20.0]
+
+    def test_one_height_or_none_is_left_alone(self) -> None:
+        assert gen.spread_apart([7.0], 3.0) == [7.0]
+        assert gen.spread_apart([], 3.0) == []
+
+
+class TestTheCirculationCharts:
+    def test_each_line_has_a_colour_and_no_two_of_one_chart_share_one(self) -> None:
+        for lines in CIRCULATION_CHARTS.values():
+            colours = [gen.COPIES_COLORS[line.name] for line in lines]
+            assert len(set(colours)) == len(lines)
+        # One title is one colour on both charts.
+        assert gen.COPIES_COLORS[WDCS_SOLD.name] == gen.GREEN
+        assert gen.COPIES_COLORS[UNCLE_SCROOGE_SOLD.name] == gen.ACCENT
+        assert gen.COPIES_COLORS[DONALD_DUCK_PRINTED.name] == gen.BLUE
+
+    def test_a_line_drawn_by_its_points_alone_or_broken_is_one_of_the_lines(self) -> None:
+        assert gen.COPIES_COLORS.keys() >= gen.DOTS_ALONE | gen.BROKEN_LINES
+        assert not gen.DOTS_ALONE & gen.BROKEN_LINES
+
+    @pytest.mark.parametrize("shape", gen.SHAPES, ids=lambda shape: shape.name)
+    def test_each_chart_is_drawn_in_its_lines_colours(self, made: Path, shape: gen.Shape) -> None:
+        rise = made / shape.files["copies_an_issue"]
+        fall = made / shape.files["copies_after_the_price_rise"]
+
+        for colour in (gen.GOLD, gen.GREEN, gen.BLUE):
+            assert _has_colour(rise, colour), colour
+        assert not _has_colour(rise, gen.ACCENT)
+        for colour in (gen.GREEN, gen.ACCENT, gen.PALE_RED):
+            assert _has_colour(fall, colour), colour
+        assert not _has_colour(fall, gen.BLUE)
+
+    def test_the_credit_names_each_source_of_the_lines_once(self) -> None:
+        assert gen.credit_line(CIRCULATION_CHARTS["copies_an_issue"]) == (
+            f"Sources: {BARRIER}; {SHERMAN}; {STATEMENTS}."
+        )
+        assert gen.credit_line([UNCLE_SCROOGE_SOLD, UNCLE_SCROOGE_PRINTED]) == (
+            f"Sources: {STATEMENTS}."
+        )
+
+    def test_a_note_dates_an_issue_by_its_month_and_a_year_by_itself(self) -> None:
+        assert gen.dated_count(Figure(1953, 9, 3_038_000, SHERMAN)) == "September 1953\n3,038,000"
+        assert gen.dated_count(Figure(1960, None, 1_004_901, STATEMENTS)) == "1960\n1,004,901"
+
+    def test_a_chart_of_other_figures_is_drawn(self, tmp_path: Path) -> None:
+        # A ring, a broken stretch, a gap too long to join and a line of one point.
+        printed = Line(
+            WDCS_PRINTED.name,
+            PRINTED,
+            (
+                Figure(1960, 3, 900_000, BARRIER, about=True),
+                Figure(1962, 6, 700_000, BARRIER),
+                Figure(1966, 9, 100_000, BARRIER),
+            ),
+        )
+        sold = Line(WDCS_SOLD.name, PRINTED, (Figure(1963, None, 450_000, STATEMENTS),))
+
+        gen._copies_chart(  # noqa: SLF001
+            [printed, sold],
+            (1960, 1966),
+            tmp_path,
+            "other.png",
+            gen.WIDE,
+            title="Other Figures",
+            subtitle="Three figures and one",
+            legend=[printed.name, sold.name],
+            notes=[gen.CopiesNote(1962.5, 700_000, "a note", muted=True, bold=True)],
+            ends=[printed.name, sold.name],
+        )
+
+        drawn = tmp_path / "other.png"
+        assert _has_colour(drawn, gen.GOLD)
+        assert _has_colour(drawn, gen.GREEN)
+
+    def test_a_legend_too_wide_for_a_page_goes_onto_a_second_row(self) -> None:
+        names = [line.name for line in CIRCULATION_CHARTS["copies_an_issue"]]
+        feet = {}
+        for shape in gen.SHAPES:
+            fig = gen.plt.figure(figsize=(shape.width, shape.height), dpi=gen.CHART_DPI)
+            top = fig.bbox.height * shape.plot_top
+            feet[shape.name] = (
+                gen._legend(fig, shape, names[:1], top),  # noqa: SLF001
+                gen._legend(fig, shape, names, top),  # noqa: SLF001
+            )
+            gen.plt.close(fig)
+
+        one_row, three_names = feet[gen.WIDE.name]
+        assert three_names == one_row
+        one_row, three_names = feet[gen.PAGE.name]
+        assert three_names < one_row
+
+    def test_uncle_scrooges_printed_line_is_named_on_the_chart_and_not_in_the_legend(self) -> None:
+        # Its swatch would be a tint of the red beside the red.
+        assert UNCLE_SCROOGE_PRINTED.name in gen.BROKEN_LINES
+        assert gen.COPIES_COLORS[UNCLE_SCROOGE_PRINTED.name] == gen.PALE_RED
 
 
 class TestClearOfTheAxis:

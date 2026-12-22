@@ -12,11 +12,13 @@ from barks_reader.core.keys import KEY_DOWN, KEY_ESCAPE
 from barks_reader.ui import reader_keyboard_nav as reader_keyboard_nav_module
 from barks_reader.ui import statistics_screen as statistics_screen_module
 from barks_reader.ui.statistics_screen import (
+    CIRCULATION_MENU,
     SPEECH_MENU,
     WORD_CLOUDS_MENU,
     ListTab,
     StatisticsScreen,
     StatMenuButton,
+    tab_weight,
 )
 from kivy.uix.floatlayout import FloatLayout
 
@@ -373,6 +375,44 @@ class TestListsOfNoRows:
         assert [tab.button.text for tab in screen._list_tabs] == [WORD_CLOUDS_MENU]
         assert screen._stat_buttons[-1].text == WORD_CLOUDS_MENU
 
+    def test_a_folder_with_every_kind_has_circulation_then_speech_then_word_clouds(
+        self, statistics_dir: Path
+    ) -> None:
+        (statistics_dir / "copies_after_the_price_rise.png").touch()
+        with _without_the_kv_file() as row_cls:
+            screen = StatisticsScreen(statistics_dir=statistics_dir)
+
+        assert [tab.button.text for tab in screen._list_tabs] == [
+            CIRCULATION_MENU,
+            SPEECH_MENU,
+            WORD_CLOUDS_MENU,
+        ]
+        assert [tab.text for tab in screen._stat_buttons[NUM_CHART_TABS:]] == [
+            CIRCULATION_MENU,
+            SPEECH_MENU,
+            WORD_CLOUDS_MENU,
+        ]
+        # The one circulation chart in the folder is the list's one row.
+        rows = [call.kwargs["text"] for call in row_cls.call_args_list]
+        assert rows[0] == "After the Price Rise"
+        assert "Copies an Issue" not in rows
+
+    def test_a_circulation_row_shows_its_chart_and_marks_its_tab(
+        self, statistics_dir: Path
+    ) -> None:
+        (statistics_dir / "copies_an_issue.png").touch()
+        with _without_the_kv_file():
+            screen = StatisticsScreen(statistics_dir=statistics_dir)
+        circulation = screen._list_tabs[0]
+
+        with patch.object(screen, "show_stat") as show_stat:
+            screen._on_list_item_selected(circulation, "copies_an_issue.png")
+
+        show_stat.assert_called_once_with(statistics_dir / "copies_an_issue.png")
+        assert [tab.text for tab in screen._stat_buttons if tab.state == "down"] == [
+            CIRCULATION_MENU
+        ]
+
 
 class TestTheChartsShape:
     """On the two-page spread a chart is shown in its page-shaped drawing."""
@@ -531,6 +571,28 @@ def real_tabs_screen(statistics_dir: Path) -> Generator[StatisticsScreen]:
     """
     with _without_the_kv_file():
         yield StatisticsScreen(statistics_dir=statistics_dir)
+
+
+class TestATabsShareOfTheRow:
+    """A tab is as wide as its longest word asks: with ten tabs of one width a word was cut."""
+
+    @pytest.mark.parametrize(
+        ("label", "letters"),
+        [("Speech", 6), ("Top Characters", 10), ("Payment Rate ($/page)", 8), ("Circulation", 11)],
+    )
+    def test_a_tabs_weight_is_its_longest_word_and_a_margin(self, label: str, letters: int) -> None:
+        assert tab_weight(label) == letters + 2
+
+    def test_a_tab_with_no_label_has_the_margin_alone(self) -> None:
+        assert tab_weight("") == 2
+
+    def test_each_tab_has_its_weight_of_the_rows_width(
+        self, real_tabs_screen: StatisticsScreen
+    ) -> None:
+        for tab in real_tabs_screen._stat_buttons:
+            assert tab.size_hint_x == tab_weight(tab.text), tab.text
+        widest = max(real_tabs_screen._stat_buttons, key=lambda tab: tab.size_hint_x)
+        assert widest.text == "Top Characters"
 
 
 def _marked(screen: StatisticsScreen) -> list[str]:

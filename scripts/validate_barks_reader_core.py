@@ -57,6 +57,11 @@ from barks_fantagraphics.whoosh_search_engine import (
     entity_names_absent_from_text,
     get_index_one_pagers,
 )
+from barks_reader.core.circulation_statistics import (
+    CIRCULATION_CHART_FILES,
+    PAGE_CIRCULATION_CHART_FILES,
+    circulation_series,
+)
 from barks_reader.core.comic_book_page_info import ComicLayout, ComicLayoutBuilder
 from barks_reader.core.fantagraphics_volumes import (
     DuplicateArchiveFilesError,
@@ -309,8 +314,9 @@ def _check_statistics_dir(phase: PhaseResult, path: Path) -> None:
     clouds must be ones it lists, each in both shapes. Then the corpus charts' numbers
     are recomputed and compared with the ``chart-data.json`` sidecar that
     ``scripts/generate_stats_images.py`` wrote beside the PNGs: a ledger or tag edit
-    made since the last run shows up here as a stale chart. The speech charts are made
-    from the search index, and are checked with it (``_check_speech_charts``).
+    made since the last run shows up here as a stale chart, and so does an edit to
+    the circulation charts' table of figures. The speech charts are made from the
+    search index, and are checked with it (``_check_speech_charts``).
     """
     if not _check_dir(phase, "statistics_dir", path):
         return
@@ -319,6 +325,8 @@ def _check_statistics_dir(phase: PhaseResult, path: Path) -> None:
         *PAGE_CHART_FILES.values(),
         *SPEECH_CHART_FILES.values(),
         *PAGE_SPEECH_CHART_FILES.values(),
+        *CIRCULATION_CHART_FILES.values(),
+        *PAGE_CIRCULATION_CHART_FILES.values(),
     ]:
         phase.items_checked += 1
         if not (path / filename).is_file():
@@ -331,11 +339,12 @@ def _check_statistics_dir(phase: PhaseResult, path: Path) -> None:
         phase.add(f"statistics_dir: missing {sidecar} (run {GENERATE_STATISTICS})")
         return
     written = {series.name: series for series in load_series(sidecar.read_text(encoding="utf-8"))}
-    for current in all_series():
+    files = {**CHART_FILES, **CIRCULATION_CHART_FILES}
+    for current in [*all_series(), *circulation_series()]:
         phase.items_checked += 1
         if written.get(current.name) != current:
             phase.add(
-                f"statistics_dir: {CHART_FILES[current.name]} is stale: {current.name} in"
+                f"statistics_dir: {files[current.name]} is stale: {current.name} in"
                 f" {sidecar.name} differs from the corpus (rerun {GENERATE_STATISTICS})"
             )
 

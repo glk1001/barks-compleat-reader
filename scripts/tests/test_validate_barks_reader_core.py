@@ -33,6 +33,11 @@ from barks_fantagraphics.fanta_comics_info import ALL_FANTA_COMIC_BOOK_INFO
 from barks_fantagraphics.page_classes import CleanPage, SrceAndDestPages
 from barks_fantagraphics.speech_markup import strip_markup
 from barks_fantagraphics.testing.whoosh_index import build_test_index
+from barks_reader.core.circulation_statistics import (
+    CIRCULATION_CHART_FILES,
+    PAGE_CIRCULATION_CHART_FILES,
+    circulation_series,
+)
 from barks_reader.core.comic_book_page_info import PageInfo
 from barks_reader.core.reader_settings import (
     BARKS_READER_SECTION,
@@ -1273,13 +1278,24 @@ class TestStatisticsDir:
             *PAGE_CHART_FILES.values(),
             *SPEECH_CHART_FILES.values(),
             *PAGE_SPEECH_CHART_FILES.values(),
+            *CIRCULATION_CHART_FILES.values(),
+            *PAGE_CIRCULATION_CHART_FILES.values(),
         ]:
             (path / filename).write_bytes(b"png")
         for cloud in cls._CLOUDS:
             (path / cloud).write_bytes(b"png")
             (path / cloud.replace(".png", "-page.png")).write_bytes(b"png")
-        (path / CHART_DATA_FILE).write_text(dump_series(all_series()), encoding="utf-8")
+        cls._write_sidecar(path, cls._every_series())
         return path
+
+    @staticmethod
+    def _every_series() -> list[Series]:
+        """Return the series this phase checks: the corpus charts' and the circulation charts'."""
+        return [*all_series(), *circulation_series()]
+
+    @staticmethod
+    def _write_sidecar(path: Path, series: list[Series]) -> None:
+        (path / CHART_DATA_FILE).write_text(dump_series(series), encoding="utf-8")
 
     @staticmethod
     def _run(path: Path) -> core.PhaseResult:
@@ -1371,19 +1387,51 @@ class TestStatisticsDir:
             Series(s.name, s.labels, (*s.values[:-1], s.values[-1] + 1))
             if s.name == "stories_per_year"
             else s
-            for s in all_series()
+            for s in self._every_series()
         ]
-        (tmp_path / CHART_DATA_FILE).write_text(dump_series(stale), encoding="utf-8")
+        self._write_sidecar(tmp_path, stale)
         phase = self._run(tmp_path)
         assert len(phase.errors) == 1
         assert "stories_per_year.png is stale" in phase.errors[0]
 
     def test_a_sidecar_missing_a_chart_is_stale(self, tmp_path: Path) -> None:
         self._complete(tmp_path)
-        fewer = [s for s in all_series() if s.name != "top_locations"]
-        (tmp_path / CHART_DATA_FILE).write_text(dump_series(fewer), encoding="utf-8")
+        fewer = [s for s in self._every_series() if s.name != "top_locations"]
+        self._write_sidecar(tmp_path, fewer)
         phase = self._run(tmp_path)
         assert [e for e in phase.errors if "top_locations.png is stale" in e]
+
+    def test_a_missing_circulation_chart_is_named(self, tmp_path: Path) -> None:
+        self._complete(tmp_path)
+        (tmp_path / "copies_an_issue-page.png").unlink()
+        phase = self._run(tmp_path)
+        assert len(phase.errors) == 1
+        assert "missing" in phase.errors[0]
+        assert "copies_an_issue-page.png" in phase.errors[0]
+
+    def test_a_circulation_chart_drawn_before_a_figure_changed_is_stale(
+        self, tmp_path: Path
+    ) -> None:
+        # The table of figures is edited by hand: a chart drawn from the old ones says so.
+        self._complete(tmp_path)
+        drawn = [
+            Series(s.name, s.labels, (*s.values[:-1], s.values[-1] + 1), s.parts)
+            if s.name == "copies_an_issue"
+            else s
+            for s in self._every_series()
+        ]
+        self._write_sidecar(tmp_path, drawn)
+        phase = self._run(tmp_path)
+        assert len(phase.errors) == 1
+        assert "copies_an_issue.png is stale" in phase.errors[0]
+
+    def test_a_sidecar_from_before_the_circulation_charts_is_stale(self, tmp_path: Path) -> None:
+        self._complete(tmp_path)
+        self._write_sidecar(tmp_path, all_series())
+        phase = self._run(tmp_path)
+        assert sorted(error.split(":")[1].split()[0] for error in phase.errors) == sorted(
+            CIRCULATION_CHART_FILES.values()
+        )
 
     def test_a_missing_folder_is_one_error(self, tmp_path: Path) -> None:
         phase = self._run(tmp_path / "gone")

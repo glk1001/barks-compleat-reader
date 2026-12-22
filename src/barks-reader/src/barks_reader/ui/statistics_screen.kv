@@ -8,7 +8,7 @@
     background_color: reader_palette.theme().accent_selection if self.state == 'down' else (0.2, 0.2, 0.2, 1)
     color: (1, 1, 1, 1)
     bold: True
-    size_hint: 1, 1
+    size_hint_y: 1
     # A little less than the tab's width, so a label a hair too wide for the tab
     # ("Word Clouds" in a narrow window) breaks at its space and is not cut at the sides.
     text_size: self.width - dp(6), None
