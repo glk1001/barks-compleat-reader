@@ -41,10 +41,15 @@ from barks_reader.core.reader_settings import (
     WIKI_BUNDLE_DIR,
     WIKI_BUNDLE_SUBDIR,
 )
+from barks_reader.core.speech_statistics import (
+    PAGE_SPEECH_CHART_FILES,
+    SPEECH_CHART_FILES,
+    bubbles_from_stored_fields,
+    speech_series,
+)
 from barks_reader.core.statistics_series import (
     CHART_DATA_FILE,
     CHART_FILES,
-    MOST_FREQUENT_FILE,
     PAGE_CHART_FILES,
     Series,
     all_series,
@@ -844,9 +849,20 @@ _DUK_DUK = "QWAK QWAKS ARE A VOODOO CULT OF THE [b]DUK DUK[/b] TRIBE"
 
 
 def _bubble(
-    title: str, page: str, group: str, text: str, speaker: str = "", **entities: str
+    title: str,
+    page: str,
+    group: str,
+    text: str,
+    speaker: str = "",
+    *,
+    kind: str = "dialogue",
+    **entities: str,
 ) -> dict[str, str]:
-    """Return a stored bubble, its entities given by type: ``person="Duk Duk,Qwak Qwaks"``."""
+    """Return a stored bubble, its entities given by type: ``person="Duk Duk,Qwak Qwaks"``.
+
+    ``kind`` is its lettering's type: "dialogue", "sound_effect", or "" for an index
+    built before the type was stored.
+    """
     doc = {
         "title": title,
         "fanta_vol": "7",
@@ -855,6 +871,7 @@ def _bubble(
         "content_id": group,
         "panel_num": "1",
         "speaker": speaker,
+        "type": kind,
         "unstemmed": strip_markup(text).lower(),
         "content_raw": text,
     }
@@ -897,7 +914,19 @@ def _index(
     (folder / "speakers.json").write_text(json.dumps(speakers), encoding="utf-8")
     sys_paths = MagicMock()
     sys_paths.get_barks_reader_indexes_dir.return_value = folder
+    # Not there until a test draws the charts: see _with_speech_charts.
+    sys_paths.get_statistics_dir.return_value = tmp_path / "Statistics"
     return sys_paths
+
+
+def _with_speech_charts(sys_paths: MagicMock, docs: list[dict[str, str]]) -> Path:
+    """Write the charts' sidecar as the generator would from ``docs``; return its path."""
+    statistics_dir = sys_paths.get_statistics_dir.return_value
+    statistics_dir.mkdir()
+    sidecar = statistics_dir / CHART_DATA_FILE
+    series = [*all_series(), *speech_series(bubbles_from_stored_fields(docs))]
+    sidecar.write_text(dump_series(series), encoding="utf-8")
+    return sidecar
 
 
 def _run_index_phase(
@@ -1122,6 +1151,80 @@ class TestPhase13SearchIndex:
         # Whole-index data: a subset of titles cannot judge it.
         assert _run_index_phase(sys_paths, titles_filter=[ANDES]).errors == []
 
+    _SPEECH_DOCS = (
+        _bubble(ANDES, "041", "0", _DUK_DUK, "Donald"),
+        _bubble(ANDES, "041", "1", "SQUARE EGGS!", "Huey"),
+        _bubble(ANDES, "042", "2", "CRASH!", kind="sound_effect"),
+    )
+
+    def test_speech_charts_drawn_from_this_index_are_current(self, tmp_path: Path) -> None:
+        docs = list(self._SPEECH_DOCS)
+        sys_paths = _index(tmp_path, docs)
+        _with_speech_charts(sys_paths, docs)
+
+        assert _run_index_phase(sys_paths).errors == []
+
+    def test_speech_charts_drawn_from_another_index_are_stale(self, tmp_path: Path) -> None:
+        docs = list(self._SPEECH_DOCS)
+        sys_paths = _index(tmp_path, docs)
+        # Drawn before Huey's balloon was indexed: the nephews had no words.
+        _with_speech_charts(sys_paths, [docs[0], docs[2]])
+
+        phase = _run_index_phase(sys_paths)
+
+        assert set(_kinds(phase)) == {"kind=stale_speech_chart"}
+        stale = [msg.split("file=")[1].split(":")[0] for msg in phase.errors]
+        assert {"talk_by_year.png", "words_by_speaker.png"} <= set(stale)
+        # A chart the balloon changes nothing of is not called stale: no story here
+        # is long enough to be ranked, with the balloon or without.
+        assert "talkiest_stories.png" not in stale
+        assert all("rerun scripts/generate_stats_images.py" in msg for msg in phase.errors)
+
+    def test_a_sidecar_from_before_the_speech_charts_is_stale(self, tmp_path: Path) -> None:
+        docs = list(self._SPEECH_DOCS)
+        sys_paths = _index(tmp_path, docs)
+        sidecar = _with_speech_charts(sys_paths, docs)
+        sidecar.write_text(dump_series(all_series()), encoding="utf-8")
+
+        assert len(_kinds(_run_index_phase(sys_paths))) == len(SPEECH_CHART_FILES)
+
+    def test_an_index_built_before_the_types_cannot_be_counted(self, tmp_path: Path) -> None:
+        docs = [_bubble(ANDES, "041", "0", "SQUARE EGGS!", "Donald", kind="")]
+        sys_paths = _index(tmp_path, docs)
+        _with_speech_charts(sys_paths, list(self._SPEECH_DOCS))
+
+        phase = _run_index_phase(sys_paths)
+
+        assert _kinds(phase) == ["kind=speech_charts_unchecked"]
+        assert "have no known type" in phase.errors[0]
+        assert "Rebuild the index." in phase.errors[0]
+
+    def test_speech_under_a_title_that_is_no_story_cannot_be_counted(self, tmp_path: Path) -> None:
+        docs = [_bubble(ANDES, "041", "0", "EGGS!"), _bubble("Not a Story", "001", "0", "HI!")]
+        sys_paths = _index(tmp_path, docs)
+        _with_speech_charts(sys_paths, docs[:1])
+
+        phase = _run_index_phase(sys_paths)
+
+        assert _kinds(phase) == ["kind=index_title_not_a_story", "kind=speech_charts_unchecked"]
+        assert 'speech under "Not a Story", which is not a story' in phase.errors[1]
+
+    def test_with_no_sidecar_the_speech_charts_are_left_to_the_statistics_check(
+        self, tmp_path: Path
+    ) -> None:
+        # Phase 2 says the sidecar is missing; an untyped index is then not said twice.
+        docs = [_bubble(ANDES, "041", "0", "SQUARE EGGS!", "Donald", kind="")]
+
+        assert _run_index_phase(_index(tmp_path, docs)).errors == []
+
+    def test_a_title_filter_leaves_the_speech_charts_alone(self, tmp_path: Path) -> None:
+        # Whole-index data: a subset of titles cannot judge it.
+        docs = list(self._SPEECH_DOCS)
+        sys_paths = _index(tmp_path, docs)
+        _with_speech_charts(sys_paths, docs[:1])
+
+        assert _run_index_phase(sys_paths, titles_filter=[ANDES]).errors == []
+
     def test_a_title_filter_judges_only_its_titles_bubbles(self, tmp_path: Path) -> None:
         docs = [
             _bubble(ANDES, "041", "0", "EGGS!"),
@@ -1159,13 +1262,22 @@ class TestGetIndexStoryTitles:
 
 
 class TestStatisticsDir:
-    """Phase 2's Statistics check: every image present, every chart current."""
+    """Phase 2's Statistics check: every image present, every corpus chart current."""
 
-    @staticmethod
-    def _complete(path: Path) -> Path:
-        for filename in [*CHART_FILES.values(), *PAGE_CHART_FILES.values(), MOST_FREQUENT_FILE]:
+    _CLOUDS = ("cloud_donald.png", "cloud_sound_effects.png", "cloud_1951-55.png")
+
+    @classmethod
+    def _complete(cls, path: Path) -> Path:
+        for filename in [
+            *CHART_FILES.values(),
+            *PAGE_CHART_FILES.values(),
+            *SPEECH_CHART_FILES.values(),
+            *PAGE_SPEECH_CHART_FILES.values(),
+        ]:
             (path / filename).write_bytes(b"png")
-        (path / "tfidf_wordcloud_1943-46.png").write_bytes(b"png")
+        for cloud in cls._CLOUDS:
+            (path / cloud).write_bytes(b"png")
+            (path / cloud.replace(".png", "-page.png")).write_bytes(b"png")
         (path / CHART_DATA_FILE).write_text(dump_series(all_series()), encoding="utf-8")
         return path
 
@@ -1194,11 +1306,57 @@ class TestStatisticsDir:
         assert "missing" in phase.errors[0]
         assert "pages_per_year-page.png" in phase.errors[0]
 
+    @pytest.mark.parametrize("filename", ["talk_by_year.png", "talkiest_stories-page.png"])
+    def test_a_missing_speech_chart_is_named(self, tmp_path: Path, filename: str) -> None:
+        self._complete(tmp_path)
+        (tmp_path / filename).unlink()
+        phase = self._run(tmp_path)
+        assert phase.errors == [f"statistics_dir: missing {tmp_path / filename}"]
+
     def test_no_word_cloud_is_an_error(self, tmp_path: Path) -> None:
         self._complete(tmp_path)
-        (tmp_path / "tfidf_wordcloud_1943-46.png").unlink()
+        for cloud in tmp_path.glob("cloud_*.png"):
+            cloud.unlink()
         phase = self._run(tmp_path)
-        assert [e for e in phase.errors if "tfidf_wordcloud_*.png" in e]
+        assert len(phase.errors) == 1
+        assert "no cloud_*.png" in phase.errors[0]
+
+    def test_not_every_cloud_there_can_be_is_asked_for(self, tmp_path: Path) -> None:
+        # An era the index has no story of has no cloud: one cloud is a folder of clouds.
+        self._complete(tmp_path)
+        for cloud in self._CLOUDS[1:]:
+            (tmp_path / cloud).unlink()
+            (tmp_path / cloud.replace(".png", "-page.png")).unlink()
+        assert self._run(tmp_path).errors == []
+
+    def test_a_cloud_drawn_wide_alone_is_missing_its_page_shaped_drawing(
+        self, tmp_path: Path
+    ) -> None:
+        self._complete(tmp_path)
+        (tmp_path / "cloud_donald-page.png").unlink()
+        phase = self._run(tmp_path)
+        assert phase.errors == [f"statistics_dir: missing {tmp_path / 'cloud_donald-page.png'}"]
+
+    def test_a_page_shaped_cloud_alone_is_the_drawing_of_no_cloud(self, tmp_path: Path) -> None:
+        self._complete(tmp_path)
+        (tmp_path / "cloud_donald.png").unlink()
+        phase = self._run(tmp_path)
+        assert len(phase.errors) == 1
+        assert (
+            "cloud_donald-page.png is the page-shaped drawing of no word cloud" in (phase.errors[0])
+        )
+
+    def test_a_cloud_the_screen_has_no_row_for_is_named(self, tmp_path: Path) -> None:
+        # The screen lists the clouds by name: one of another name is never shown.
+        self._complete(tmp_path)
+        (tmp_path / "cloud_1943-46.png").write_bytes(b"png")
+        (tmp_path / "cloud_1943-46-page.png").write_bytes(b"png")
+        phase = self._run(tmp_path)
+        assert len(phase.errors) == 1
+        assert (
+            "cloud_1943-46.png is a word cloud the Statistics screen does not list"
+            in (phase.errors[0])
+        )
 
     def test_a_missing_sidecar_says_to_run_the_generator(self, tmp_path: Path) -> None:
         self._complete(tmp_path)

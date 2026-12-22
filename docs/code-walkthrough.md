@@ -897,15 +897,17 @@ overshoot can't hit it).
   encrypted-zip decrypt), and `BarksTableRewriter` applies the parenthesized-title
   convention. "Goto Title" closes the wiki and calls `MainScreen.goto_title_from_wiki`.
 - **Statistics** (`ui/statistics_screen.py`) — pure display: a tab bar over
-  pre-rendered PNG charts plus a word-cloud dropdown discovered by globbing. No
+  pre-rendered PNG charts and word clouds: a tab for each corpus chart, then two
+  tabs that each open a list, **Speech** and **Word Clouds** (a list has a row for
+  each of its images that is in the folder, and a list of no rows has no tab). No
   live querying. The charts are drawn by `scripts/generate_stats_images.py` from
   the series in `core/statistics_series.py` (Kivy-free, built on the same story
   list and paid-records filter as By the Numbers), which the script also writes
   beside the PNGs as `chart-data.json`; the corpus validator recomputes the series
   against that sidecar, so a data edit without a rerun is reported as a stale
-  chart. The charts are one set for every theme, drawn on `CHART_GROUND`, which
-  the screen paints round the chart on show (the word images keep their white).
-  Each chart is drawn twice, wide and in the shape of a page
+  chart. The images are one set for every theme, drawn on `CHART_GROUND`, which
+  the screen paints round the image on show.
+  Each image is drawn twice, wide and in the shape of a page
   (`stories_per_year-page.png`): the main screen passes its `layout_mode` on, and on
   the two-page spread, where the screen is the right-hand page, the page-shaped one
   is shown (the wide one where an older data pack has no other).
@@ -913,9 +915,18 @@ overshoot can't hit it).
   and art, art only, script only), each series carrying a `Part` for each role, from
   `get_barks_role` in `barks_bibliography.py`: Barrier's mark, a correction to it, or
   `UNLISTED_ROLES` for the stories he does not list.
-  The Word Statistics menu's table is the same script's `most_frequent.png`
-  (from the search index); the era word clouds come from
-  `scripts/generate_tfidf_wordcloud.py`.
+  The Speech charts and the word clouds are made by the same script from the
+  search index's speech groups (its `--indexes-dir`), each with the `type` the OCR
+  gave it (`barks_fantagraphics/speech_types.py`): the talk is the dialogue,
+  thought and narration, and the sound effects are counted apart. An index built
+  before the type was stored is refused. `core/speech_statistics.py` holds the
+  five speech series (who talks year by year, who does the talking, words per
+  page, words per balloon, the talkiest stories), which go in the same sidecar and
+  are recomputed by the validator's Search Index phase, and names the clouds: one
+  for each `Voice`, one for the sound effects and one for each `Era`.
+  `scripts/word_cloud_weights.py` works out what is in a cloud: for a voice or an
+  era, the words said more there than elsewhere (a weighted log-odds ratio), and
+  not the words said most, which are the same in every cloud.
 
 ### 7.5 Reading History
 
@@ -1049,7 +1060,7 @@ bar, Left/Right along it, Return to press, the menu-mode entered by
 `_enter_menu_mode`) and `DropdownNavMixin` (Up/Down in a dropdown, Escape to
 dismiss, logged through `DROPDOWN_DISMISSED`). Five of the six top-level
 screens mix `ActionBarNavMixin` in (the Statistics sub-screen mixes in only
-`DropdownNavMixin`, for its word-statistics dropdown); the
+`DropdownNavMixin`, for its Speech and Word Clouds lists); the
 wiki reader uses okf-reader's own `okf_reader.ui.keynav`. The main screen's own
 policy is `MainScreenNavigation` (`ui/main_screen_nav.py`): which region has
 focus (`_FocusRegion.TREE` or `BOTTOM`), how Right enters the bottom pane and

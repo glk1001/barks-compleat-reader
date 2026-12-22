@@ -20,6 +20,7 @@ from barks_reader.core.display_unit import build_document_units
 from barks_reader.core.document_chapters import list_document_pages
 from barks_reader.core.log_markers import pattern
 from barks_reader.core.main_layout import MainLayoutMode
+from barks_reader.core.speech_statistics import CLOUD_ITEMS, SPEECH_ITEMS
 from barks_reader.core.statistics_series import (
     CHART_ITEMS,
     PAGE_CHART_SUFFIX,
@@ -37,11 +38,11 @@ if TYPE_CHECKING:
 LOADING_IMAGE = pattern(markers.STATISTICS_LOADING_IMAGE)
 
 
-def test_statistics_tabs_and_the_word_dropdown(boot: AppBoot) -> None:
-    """Right/Left move along the tabs and Return loads one; the last tab is a dropdown.
+def test_statistics_tabs_and_the_two_lists(boot: AppBoot) -> None:
+    """Right/Left move along the tabs and Return loads one; the last two tabs are lists.
 
-    The tab row is the fixed statistics followed by "Word Statistics", whose Return
-    opens a dropdown of word clouds instead of loading an image directly.
+    The tab row is the fixed statistics followed by "Speech" and "Word Clouds", whose
+    Return opens a list of charts or of clouds instead of loading an image directly.
     """
     d = boot(nodes.STATISTICS)
     d.key_then_wait(markers.STATISTICS_ENTERED_NAV, "Right")
@@ -49,9 +50,33 @@ def test_statistics_tabs_and_the_word_dropdown(boot: AppBoot) -> None:
     d.key_then_wait(LOADING_IMAGE, "Return")
     d.move_focus("Left")  # back to the first
     d.key_then_wait(LOADING_IMAGE, "Return")
-    d.move_focus("Left")  # wraps to the last tab, Word Statistics
+    d.move_focus("Left")  # wraps to the last tab, Word Clouds
     d.key_then_wait(markers.STATISTICS_ENTERED_DROPDOWN, "Return")
-    d.move_focus("Down")
+    d.move_focus("Down")  # its second row
+    _pick_the_focused_row(d)
+    d.move_focus("Left")  # the keys are back on the tabs: on to Speech
+    d.key_then_wait(markers.STATISTICS_ENTERED_DROPDOWN, "Return")
+    _pick_the_focused_row(d)  # its first row
+    d.key_then_wait(markers.STATISTICS_EXITED_NAV, "Escape")
+
+    # Each load named a real file; the two tabs showed different images, and each
+    # list's pick was the row the ring was on, of that list.
+    loaded = [Path(p) for p in fields_of(d, markers.STATISTICS_LOADING_IMAGE, "path")]
+    assert len(loaded) == STAT_LOADS
+    assert all(p.is_file() for p in loaded), loaded
+    assert loaded[0] != loaded[1]
+    assert loaded[2] == loaded[0], "Left went back to the first tab's image"
+    # An image is drawn twice; which is shown goes by the layout the app booted in.
+    on_the_spread = last_field(d, markers.MAIN_LAYOUT_MODE, "mode") == MainLayoutMode.SPREAD.value
+    for image in loaded:
+        assert image.stem.endswith(PAGE_CHART_SUFFIX) == on_the_spread, image
+    in_shape = page_chart_file if on_the_spread else str
+    assert loaded[3].name == in_shape(CLOUD_ITEMS[1][1])
+    assert loaded[4].name == in_shape(SPEECH_ITEMS[0][1])
+
+
+def _pick_the_focused_row(d: Driver) -> None:
+    """Press Return on a list's focused row, and wait for its image and the list to close."""
     # The dropdown still eats keys until it has dismissed itself, so wait for that too.
     with (
         d.expect(markers.STATISTICS_EXITED_DROPDOWN),
@@ -59,20 +84,6 @@ def test_statistics_tabs_and_the_word_dropdown(boot: AppBoot) -> None:
         d.expect(d.DROPDOWN_DISMISSED),
     ):
         d.key("Return")
-    d.key_then_wait(markers.STATISTICS_EXITED_NAV, "Escape")
-
-    # Each load named a real file; the two tabs showed different images and
-    # the dropdown pick a word cloud.
-    loaded = [Path(p) for p in fields_of(d, markers.STATISTICS_LOADING_IMAGE, "path")]
-    assert len(loaded) == STAT_LOADS
-    assert all(p.is_file() for p in loaded), loaded
-    assert loaded[0] != loaded[1]
-    assert loaded[2] == loaded[0], "Left went back to the first tab's image"
-    assert "wordcloud" in loaded[3].name
-    # A chart is drawn twice; which is shown goes by the layout the app booted in.
-    on_the_spread = last_field(d, markers.MAIN_LAYOUT_MODE, "mode") == MainLayoutMode.SPREAD.value
-    for chart in loaded[:3]:
-        assert chart.stem.endswith(PAGE_CHART_SUFFIX) == on_the_spread, chart
 
 
 def test_on_the_spread_a_chart_is_its_page_shaped_drawing(boot: AppBoot) -> None:
@@ -92,7 +103,8 @@ def test_on_the_spread_a_chart_is_its_page_shaped_drawing(boot: AppBoot) -> None
     assert all(p.is_file() for p in loaded), loaded
 
 
-STAT_LOADS = 4  # boot shows the first tab, then the second, the first again, a word cloud
+# Boot shows the first tab, then the second, the first again, a word cloud, a speech chart.
+STAT_LOADS = 5
 PAGES_FOR_A_TURN = 2
 ARTICLE_OPENING_PAGE = 0  # an article has no cue: it opens at its front page
 

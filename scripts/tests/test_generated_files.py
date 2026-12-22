@@ -420,10 +420,13 @@ class TestTheSetsThereAre:
             tmp_path / "reader",
             {
                 "Indexes/a.seg": b"a",
-                "Statistics/most_frequent.png": b"1",
-                "Statistics/tfidf_wordcloud_1943-46.png": b"2",
-                "Statistics/tfidf_ranked_words_1943-46.txt": b"3",
-                "Statistics/stories_per_year.png": b"a chart, checked elsewhere",
+                "Statistics/talk_by_year.png": b"1",
+                "Statistics/talk_by_year-page.png": b"2",
+                "Statistics/cloud_donald.png": b"3",
+                "Statistics/cloud_donald-page.png": b"4",
+                "Statistics/stories_per_year.png": b"a corpus chart, checked elsewhere",
+                "Statistics/chart-data.json": b"the charts' numbers, checked elsewhere",
+                "Statistics/most_frequent.png": b"an image the screen no longer shows",
             },
         )
         words = next(s for s in GENERATED_SETS if s.name == generated_files.WORD_STATISTICS)
@@ -432,9 +435,10 @@ class TestTheSetsThereAre:
 
         assert found["sources"] == {INDEX_SOURCE: folder_hash(root / "Indexes")}
         assert set(found["outputs"]) == {
-            "most_frequent.png",
-            "tfidf_wordcloud_1943-46.png",
-            "tfidf_ranked_words_1943-46.txt",
+            "talk_by_year.png",
+            "talk_by_year-page.png",
+            "cloud_donald.png",
+            "cloud_donald-page.png",
         }
 
     def test_an_index_that_is_not_there_is_a_missing_source(self, tmp_path: Path) -> None:

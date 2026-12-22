@@ -14,12 +14,15 @@ or charted. This module is Kivy-free and imports no plotting library.
 
 The per-year series are split by Barks's part in each story (``ROLES``), from the
 bibliography's ``get_barks_role``: a column is drawn as its parts, one on another.
+
+The screen's two other menus are in ``speech_statistics``: the charts of who says
+what, which are series like these but worked out from the search index, and the
+word clouds.
 """
 
 from __future__ import annotations
 
 import json
-import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
@@ -37,12 +40,11 @@ from comic_utils.cpi_calculator import get_adjusted_usd
 from .corpus_stats import PART_TAGS, get_paid_records, get_stories
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Iterable, Mapping, Sequence
     from pathlib import Path
 
     from barks_fantagraphics.barks_tags_enums import Tags
     from barks_fantagraphics.barks_titles import Titles
-    from barks_fantagraphics.comic_book_info import ComicBookInfo
 
 # The sidecar the generator writes beside the PNGs, holding every series below.
 CHART_DATA_FILE: Final = "chart-data.json"
@@ -58,17 +60,18 @@ CHART_FILES: Final[dict[str, str]] = {
     "top_locations": "top_locations.png",
 }
 
-# Each chart is drawn twice: wide, for the panel under the tree, and in the shape of a
-# page, for the right-hand page of the two-page spread, where a wide chart filled two
-# fifths of the page. The page-shaped one is the same file name with this before ".png".
+# Each chart and each word cloud is drawn twice: wide, for the panel under the tree,
+# and in the shape of a page, for the right-hand page of the two-page spread, where a
+# wide chart filled two fifths of the page. The page-shaped one is the same file name
+# with this before ".png".
 PAGE_CHART_SUFFIX: Final = "-page"
 
 
 def page_chart_file(filename: str) -> str:
-    """Name the page-shaped drawing of a chart.
+    """Name the page-shaped drawing of a chart or a word cloud.
 
     Args:
-        filename: A chart's file name, such as ``stories_per_year.png``.
+        filename: The wide drawing's file name, such as ``stories_per_year.png``.
 
     Returns:
         The page-shaped chart's file name: ``stories_per_year-page.png``.
@@ -83,13 +86,6 @@ PAGE_CHART_FILES: Final[dict[str, str]] = {
     name: page_chart_file(filename) for name, filename in CHART_FILES.items()
 }
 
-# The screen's other images, under its Word Statistics menu: the most-frequent-words
-# table the generator draws from the search index, and the era word clouds from
-# ``scripts/generate_tfidf_wordcloud.py``.
-MOST_FREQUENT_FILE: Final = "most_frequent.png"
-WORDCLOUD_GLOB: Final = "tfidf_wordcloud_*.png"
-_WORDCLOUD_PERIOD: Final = re.compile(r"^tfidf_wordcloud_(.+)\.png$")
-
 # The Statistics screen's menu: each chart's label and file, in menu order.
 CHART_ITEMS: Final[list[tuple[str, str]]] = [
     ("Stories per Year", CHART_FILES["stories_per_year"]),
@@ -100,37 +96,32 @@ CHART_ITEMS: Final[list[tuple[str, str]]] = [
     ("Top Characters", CHART_FILES["top_characters"]),
     ("Top Locations", CHART_FILES["top_locations"]),
 ]
-# The Word Statistics menu's first item; the word clouds found follow it.
-MOST_FREQUENT_ITEM: Final = ("Most Frequent", MOST_FREQUENT_FILE)
 
 
-def wordcloud_items(statistics_dir: Path) -> list[tuple[str, str]]:
-    """Return the era word clouds in `statistics_dir`, each labelled by its era.
+def items_in(statistics_dir: Path, items: Sequence[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Return the menu items whose image is in `statistics_dir`, in their order.
 
-    ``tfidf_wordcloud_1943-46.png`` is listed as ``"Word Cloud 1943-46"``; a file the
-    glob matches but with no era in its name is left out.
+    A list of the screen has a row for an image only where there is one to show: an
+    era the index has no story of has no word cloud, and a data pack made before an
+    image was drawn has none of it.
 
     Args:
         statistics_dir: The folder the charts are in.
+        items: ``(label, filename)`` pairs, the file each a wide drawing.
 
     Returns:
-        ``(label, filename)`` pairs, in file-name order.
+        The pairs whose file is there.
 
     """
-    results: list[tuple[str, str]] = []
-    for path in sorted(statistics_dir.glob(WORDCLOUD_GLOB)):
-        m = _WORDCLOUD_PERIOD.match(path.name)
-        if m:
-            results.append((f"Word Cloud {m.group(1)}", path.name))
-    return results
+    return [(label, filename) for label, filename in items if (statistics_dir / filename).is_file()]
 
 
 # The most bars a ranked chart shows; it shows fewer where a tie straddles the cut.
 TOP_N: Final = 10
 _CENTS: Final = 2
 
-# The ground the charts are drawn on, which the screen paints around them: a neutral
-# near-black, so the one set of charts sits in every theme.
+# The ground the charts and the word clouds are drawn on, which the screen paints
+# around them: a neutral near-black, so the one set of them sits in every theme.
 CHART_GROUND: Final[tuple[float, float, float, float]] = (0.08, 0.08, 0.08, 1.0)
 
 
@@ -295,7 +286,7 @@ def stories_per_series() -> Series:
         if series == SERIES_EXTRAS:
             continue
         counts[series] = counts.get(series, 0) + 1
-    return _ranked("stories_per_series", counts, len(counts))
+    return ranked("stories_per_series", counts, len(counts))
 
 
 def top_characters(top_n: int = TOP_N) -> Series:
@@ -305,7 +296,7 @@ def top_characters(top_n: int = TOP_N) -> Series:
     the supporting cast.
     """
     characters = get_all_tags_in_tag_category(TagCategories.CHARACTERS)
-    return _ranked("top_characters", _tag_counts(characters), top_n)
+    return ranked("top_characters", _tag_counts(characters), top_n)
 
 
 def top_locations(top_n: int = TOP_N) -> Series:
@@ -316,7 +307,7 @@ def top_locations(top_n: int = TOP_N) -> Series:
     Grand Canyon, the American Southwest, the American West and the USA), and thirteen
     of the twenty bars were inside another. Here it is one of the USA's, once.
     """
-    return _ranked("top_locations", _tag_counts(_places_within_no_other()), top_n)
+    return ranked("top_locations", _tag_counts(_places_within_no_other()), top_n)
 
 
 def all_series() -> list[Series]:
@@ -330,15 +321,6 @@ def all_series() -> list[Series]:
         top_characters(),
         top_locations(),
     ]
-
-
-def stories_submitted_in(start_year: int, end_year: int) -> list[ComicBookInfo]:
-    """Return the stories submitted in the years from start_year to end_year inclusive.
-
-    The word-cloud eras are cut from this, so they cover every story and not only
-    the ones Barks titled himself.
-    """
-    return [info for info in get_stories() if start_year <= info.submitted_year <= end_year]
 
 
 def dump_series(series: list[Series]) -> str:
@@ -400,7 +382,7 @@ def _per_year_by_role(name: str, items: Iterable[tuple[int, str, int | float]]) 
     )
 
 
-def _ranked(name: str, counts: dict[str, int], top_n: int) -> Series:
+def ranked(name: str, counts: Mapping[str, int | float], top_n: int) -> Series:
     """Give the largest counts first, at most top_n of them, with no tie cut in two.
 
     Equal counts are ordered by name, so the series is stable run to run. Where the
@@ -408,6 +390,15 @@ def _ranked(name: str, counts: dict[str, int], top_n: int) -> Series:
     cut at ten, the tenth place tied with three more, and which of the four had a
     bar was a matter of spelling. A tie at the top that alone overflows top_n is
     kept whole, there being nothing above it to show.
+
+    Args:
+        name: The series' name.
+        counts: Each label's count, or its rate.
+        top_n: The most labels to keep.
+
+    Returns:
+        The series, its labels the kept names and its values their counts.
+
     """
     ranked = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
     kept = ranked[:top_n]

@@ -73,11 +73,10 @@ dev = [
     "ruff==0.17.6",
     "pytest-benchmark>=5.2.3",
     "pytest-cov>=7.0.0",
-    # Two scripts import numpy, and matplotlib, scikit-learn and wordcloud need it. No
+    # Two scripts import numpy, and matplotlib and wordcloud need it. No
     # shipped code does, so it is not a runtime dependency.
     "numpy==2.5.5",
     "matplotlib>=3.10",
-    "scikit-learn>=1.6",
     "wordcloud>=1.9",
     # Pinned: 0.0.62 introduced a flaky salsa panic ("assertion failed:
     # provisional_status.is_provisional()") that aborted up to 39 files on roughly

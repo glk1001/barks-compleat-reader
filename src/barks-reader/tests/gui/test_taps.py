@@ -466,21 +466,26 @@ def test_a_menu_opened_by_tap_closes_on_escape(boot: AppBoot) -> None:
     d.key_then_wait(markers.MENU_ENTERED, "Escape")  # the keys are the tree's again
 
 
-def test_a_word_statistics_list_opened_by_tap_is_taken_by_the_keys(boot: AppBoot) -> None:
+@pytest.mark.parametrize(
+    ("tab", "first_row"), [("Speech", "Who Talks, by Year"), ("Word Clouds", "Donald")]
+)
+def test_a_statistics_list_opened_by_tap_is_taken_by_the_keys(
+    boot: AppBoot, tab: str, first_row: str
+) -> None:
     """The first key lands the ring on the list's first row; Escape there closes it."""
     d = _boot(boot, nodes.STATISTICS)
-    taps.tap(d, kind="StatMenuButton", text="Word Statistics")
+    taps.tap(d, kind="StatMenuButton", text=tab)
     d.settle()
     with d.expect(markers.STATISTICS_ENTERED_DROPDOWN), d.expect(markers.OPEN_LIST_ADOPTED):
-        d.key_then_wait(f'{d.FOCUS_MOVED} Button "Most Frequent"', "Down")
+        d.key_then_wait(f'{d.FOCUS_MOVED} Button "{first_row}"', "Down")
     with d.expect(markers.STATISTICS_EXITED_DROPDOWN):
         d.key_then_wait(d.DROPDOWN_DISMISSED, "Escape")
     d.key_then_wait(f"{d.FOCUS_MOVED} StatMenuButton", "Left")  # the keys stay on the tabs
 
 
-def test_a_word_statistics_list_opened_by_tap_closes_on_escape(boot: AppBoot) -> None:
+def test_a_statistics_list_opened_by_tap_closes_on_escape(boot: AppBoot) -> None:
     d = _boot(boot, nodes.STATISTICS)
-    taps.tap(d, kind="StatMenuButton", text="Word Statistics")
+    taps.tap(d, kind="StatMenuButton", text="Word Clouds")
     d.settle()
     d.key_then_wait(d.DROPDOWN_DISMISSED, "Escape")
     d.key_then_wait(markers.MENU_ENTERED, "Escape")  # the keys are the tree's again

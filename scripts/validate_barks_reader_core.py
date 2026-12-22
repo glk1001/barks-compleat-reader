@@ -72,14 +72,23 @@ from barks_reader.core.fantagraphics_volumes import (
 from barks_reader.core.image_pipeline import load_pil as reader_load_pil
 from barks_reader.core.page_info_adapters import FantagraphicsPanelSegmentsAdapter
 from barks_reader.core.reader_utils import is_blank_page, is_title_page
+from barks_reader.core.speech_statistics import (
+    CLOUD_GLOB,
+    CLOUD_ITEMS,
+    PAGE_SPEECH_CHART_FILES,
+    SPEECH_CHART_FILES,
+    NoGroupTypesError,
+    bubbles_from_stored_fields,
+    speech_series,
+)
 from barks_reader.core.statistics_series import (
     CHART_DATA_FILE,
     CHART_FILES,
-    MOST_FREQUENT_FILE,
     PAGE_CHART_FILES,
-    WORDCLOUD_GLOB,
+    PAGE_CHART_SUFFIX,
     all_series,
     load_series,
+    page_chart_file,
 )
 from barks_reader.core.system_file_paths import SystemFilePaths
 from barks_reader.core.wiki_integration import (
@@ -290,29 +299,36 @@ def _check_dir_has_pages(phase: PhaseResult, label: str, path: Path) -> bool:
     return True
 
 
-def _check_statistics_dir(phase: PhaseResult, path: Path) -> None:
-    """Check the Statistics screen's images are all there and its charts are current.
+GENERATE_STATISTICS = "scripts/generate_stats_images.py"
 
-    Every chart PNG the screen lists, wide and page-shaped, the most-frequent-words
-    table and at least one era word cloud must exist. Then the charts' numbers are recomputed
-    from the corpus and compared with the ``chart-data.json`` sidecar that
+
+def _check_statistics_dir(phase: PhaseResult, path: Path) -> None:
+    """Check the Statistics screen's images are all there and its corpus charts are current.
+
+    Every chart PNG the screen lists, wide and page-shaped, must exist, and the word
+    clouds must be ones it lists, each in both shapes. Then the corpus charts' numbers
+    are recomputed and compared with the ``chart-data.json`` sidecar that
     ``scripts/generate_stats_images.py`` wrote beside the PNGs: a ledger or tag edit
-    made since the last run shows up here as a stale chart.
+    made since the last run shows up here as a stale chart. The speech charts are made
+    from the search index, and are checked with it (``_check_speech_charts``).
     """
     if not _check_dir(phase, "statistics_dir", path):
         return
-    for filename in [*CHART_FILES.values(), *PAGE_CHART_FILES.values(), MOST_FREQUENT_FILE]:
+    for filename in [
+        *CHART_FILES.values(),
+        *PAGE_CHART_FILES.values(),
+        *SPEECH_CHART_FILES.values(),
+        *PAGE_SPEECH_CHART_FILES.values(),
+    ]:
         phase.items_checked += 1
         if not (path / filename).is_file():
             phase.add(f"statistics_dir: missing {path / filename}")
-    phase.items_checked += 1
-    if not any(path.glob(WORDCLOUD_GLOB)):
-        phase.add(f"statistics_dir: no {WORDCLOUD_GLOB} in {path}")
+    _check_word_clouds(phase, path)
 
     sidecar = path / CHART_DATA_FILE
     phase.items_checked += 1
     if not sidecar.is_file():
-        phase.add(f"statistics_dir: missing {sidecar} (run scripts/generate_stats_images.py)")
+        phase.add(f"statistics_dir: missing {sidecar} (run {GENERATE_STATISTICS})")
         return
     written = {series.name: series for series in load_series(sidecar.read_text(encoding="utf-8"))}
     for current in all_series():
@@ -320,8 +336,34 @@ def _check_statistics_dir(phase: PhaseResult, path: Path) -> None:
         if written.get(current.name) != current:
             phase.add(
                 f"statistics_dir: {CHART_FILES[current.name]} is stale: {current.name} in"
-                f" {sidecar.name} differs from the corpus (rerun scripts/generate_stats_images.py)"
+                f" {sidecar.name} differs from the corpus (rerun {GENERATE_STATISTICS})"
             )
+
+
+def _check_word_clouds(phase: PhaseResult, path: Path) -> None:
+    """Check the word clouds are ones the screen lists, each drawn wide and page-shaped.
+
+    Which clouds there are goes by the index (an era it has no story of has none),
+    so no one cloud is asked for: only that there is one, that the Word Clouds list
+    has a row for each, and that none is of one shape alone.
+    """
+    listed = {filename for _label, filename in CLOUD_ITEMS}
+    clouds = {cloud.name for cloud in path.glob(CLOUD_GLOB) if cloud.is_file()}
+    page_shaped = {name for name in clouds if Path(name).stem.endswith(PAGE_CHART_SUFFIX)}
+    wide = clouds - page_shaped
+
+    phase.items_checked += 1
+    if not wide:
+        phase.add(f"statistics_dir: no {CLOUD_GLOB} in {path} (run {GENERATE_STATISTICS})")
+    for name in sorted(wide):
+        phase.items_checked += 1
+        if name not in listed:
+            phase.add(f"statistics_dir: {name} is a word cloud the Statistics screen does not list")
+        if page_chart_file(name) not in page_shaped:
+            phase.add(f"statistics_dir: missing {path / page_chart_file(name)}")
+    for name in sorted(page_shaped - {page_chart_file(name) for name in wide}):
+        phase.items_checked += 1
+        phase.add(f"statistics_dir: {name} is the page-shaped drawing of no word cloud")
 
 
 # The folders that hold nothing but files the app names, by their label among the
@@ -2726,6 +2768,7 @@ def phase13_search_index(
 
     if titles_filter is None:
         _check_index_sidecars(phase, engine, contents)
+        _check_speech_charts(phase, engine, sys_paths.get_statistics_dir())
 
     phase.summary_extra = (
         f"({len(volumes)} volumes, {len(indexed_titles)} titles,"
@@ -2857,6 +2900,38 @@ def _read_index_bubbles(engine: SearchEngine, only_titles: set[str] | None) -> _
                 (fields["fanta_page"], fields["content_id"], entity_type, name)
             )
     return contents
+
+
+def _check_speech_charts(phase: PhaseResult, engine: SearchEngine, statistics_dir: Path) -> None:
+    """Check the speech charts' numbers are what the index's bubbles give today.
+
+    The Statistics screen's speech charts are drawn from the index, and their numbers
+    written to the charts' sidecar: an index rebuilt since they were drawn shows up
+    here as a stale chart. An index built before each bubble's type was stored cannot
+    be counted at all, and says so.
+
+    Args:
+        phase: The Search Index phase.
+        engine: The index.
+        statistics_dir: The folder the charts and their sidecar are in.
+
+    """
+    sidecar = statistics_dir / CHART_DATA_FILE
+    if not sidecar.is_file():
+        return  # the System File Paths phase has said so
+    try:
+        current_series = speech_series(bubbles_from_stored_fields(engine.iter_all_stored_fields()))
+    except (NoGroupTypesError, KeyError) as exc:
+        phase.add(f"kind=speech_charts_unchecked {exc.args[0]}")
+        return
+    written = {series.name: series for series in load_series(sidecar.read_text(encoding="utf-8"))}
+    for current in current_series:
+        if written.get(current.name) != current:
+            phase.add(
+                f"kind=stale_speech_chart file={SPEECH_CHART_FILES[current.name]}:"
+                f" {current.name} in {sidecar.name} differs from the index"
+                f" (rerun {GENERATE_STATISTICS})"
+            )
 
 
 def _check_index_sidecars(

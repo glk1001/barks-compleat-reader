@@ -1,25 +1,44 @@
-"""The statistics generator draws every chart and writes the sidecar it was drawn from."""
+"""The statistics generator draws every chart and cloud, and writes the charts' sidecar."""
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import generate_stats_images as gen
 import numpy as np
 import pytest
+from barks_fantagraphics.speech_types import DIALOGUE, NARRATION, SOUND_EFFECT, THOUGHT
+from barks_fantagraphics.testing.whoosh_index import bubble_doc, build_test_index
+from barks_reader.core.speech_statistics import (
+    ALL_THREE,
+    CLOUD_GLOB,
+    DONALD,
+    NEPHEWS,
+    PAGE_SPEECH_CHART_FILES,
+    SCROOGE,
+    SOUND_EFFECTS_KEY,
+    SPEECH_CHART_FILES,
+    THE_THREE,
+    Bubble,
+    NoGroupTypesError,
+    bubbles_from_stored_fields,
+    cloud_file,
+    speech_series,
+    talk_by_year,
+)
 from barks_reader.core.statistics_series import (
     CHART_DATA_FILE,
     CHART_FILES,
     CHART_GROUND,
-    MOST_FREQUENT_FILE,
     PAGE_CHART_FILES,
     ROLES,
     SCRIPT_AND_ART,
+    Part,
     Series,
     all_series,
     load_series,
+    page_chart_file,
     payment_rate,
     stories_per_year,
 )
@@ -29,41 +48,113 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 _SPAN = (1942, 1973)
+ANDES = "Lost in the Andes!"  # submitted in 1948
+POOR_OLD_MAN = "Only a Poor Old Man"  # 1951
+# What the small index below has the words to make a cloud of.
+_CLOUD_KEYS = ("donald", "nephews", "scrooge", SOUND_EFFECTS_KEY, "1947-50", "1951-55")
+_EVERY_CHART = [
+    *CHART_FILES.values(),
+    *PAGE_CHART_FILES.values(),
+    *SPEECH_CHART_FILES.values(),
+    *PAGE_SPEECH_CHART_FILES.values(),
+]
+_EVERY_CLOUD = [
+    name for key in _CLOUD_KEYS for name in (cloud_file(key), page_chart_file(cloud_file(key)))
+]
+
+
+def _group(
+    title: str, volume: str, page: int, group: int, speaker: str, text: str, kind: str = DIALOGUE
+) -> dict[str, str]:
+    return bubble_doc(
+        title,
+        text.lower(),
+        fanta_vol=volume,
+        fanta_page=f"{page:03d}",
+        content_id=str(group),
+        speaker=speaker,
+        content_raw=text,
+        type=kind,
+    )
+
+
+def _speech_docs(kind: str = DIALOGUE) -> list[dict[str, str]]:
+    """Return a small index's groups: two stories, the three voices, a noise and a caption."""
+    docs = []
+    for page in range(41, 50):  # nine pages of a story of 1948
+        docs.append(_group(ANDES, "7", page, 0, "Donald", "GOSH! SQUARE EGGS!", kind))
+        docs.append(_group(ANDES, "7", page, 1, "Huey", "UNCA [b]DONALD![/b]", kind))
+    docs.append(_group(ANDES, "7", 41, 2, "", "CRASH! BANG!", SOUND_EFFECT))
+    docs.append(_group(ANDES, "7", 41, 3, "narrator", "PLAIN AWFUL, PERU", NARRATION))
+    docs.extend(
+        _group(POOR_OLD_MAN, "12", page, 0, "Scrooge", "MY MONEY BIN!", THOUGHT)
+        for page in range(10, 18)  # eight of a story of 1951
+    )
+    return docs
+
+
+def _bubbles() -> list[Bubble]:
+    return bubbles_from_stored_fields(_speech_docs())
+
+
+@pytest.fixture(scope="module")
+def indexes(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Build a small index whose every group has its type."""
+    return build_test_index(tmp_path_factory.mktemp("Indexes"), _speech_docs())
+
+
+@pytest.fixture(scope="module")
+def made(tmp_path_factory: pytest.TempPathFactory, indexes: Path) -> Path:
+    """Run the generator once into a folder, for the tests that only look at what it made."""
+    folder = tmp_path_factory.mktemp("Statistics")
+    gen.main(folder, indexes)
+    return folder
 
 
 class TestMain:
-    def test_writes_every_chart_and_the_sidecar(self, tmp_path: Path) -> None:
-        gen.main(tmp_path, None)
-
-        pngs = sorted(p.name for p in tmp_path.glob("*.png"))
-        assert pngs == sorted([*CHART_FILES.values(), *PAGE_CHART_FILES.values()])
+    def test_writes_every_chart_every_cloud_and_the_sidecar(self, made: Path) -> None:
+        pngs = sorted(p.name for p in made.glob("*.png"))
+        assert pngs == sorted([*_EVERY_CHART, *_EVERY_CLOUD])
         for name in pngs:
-            with Image.open(tmp_path / name) as image:
+            with Image.open(made / name) as image:
                 assert image.size[0] > 1000  # noqa: PLR2004
+        assert sorted(p.name for p in made.iterdir() if p.suffix != ".png") == [CHART_DATA_FILE]
 
-    def test_each_chart_is_drawn_wide_and_in_the_shape_of_a_page(self, tmp_path: Path) -> None:
-        gen.main(tmp_path, None)
-
-        for name in CHART_FILES:
-            with Image.open(tmp_path / CHART_FILES[name]) as wide:
+    def test_each_image_is_drawn_wide_and_in_the_shape_of_a_page(self, made: Path) -> None:
+        wide_files = [*CHART_FILES.values(), *SPEECH_CHART_FILES.values()]
+        wide_files += [cloud_file(key) for key in _CLOUD_KEYS]
+        for name in wide_files:
+            with Image.open(made / name) as wide:
                 assert wide.size[0] > wide.size[1], name
-            with Image.open(tmp_path / PAGE_CHART_FILES[name]) as page:
+            with Image.open(made / page_chart_file(name)) as page:
                 # A comic page's shape, near enough to fill the spread's right-hand page.
                 assert 1.4 < page.size[1] / page.size[0] < 1.6, name  # noqa: PLR2004
-        assert load_series((tmp_path / CHART_DATA_FILE).read_text(encoding="utf-8")) == all_series()
 
-    def test_every_chart_is_drawn_on_the_ground_the_screen_paints(self, tmp_path: Path) -> None:
-        # The screen fills the window round a chart with CHART_GROUND: a chart drawn
-        # on any other colour would show as a panel with bands beside it.
-        gen.main(tmp_path, None)
+    def test_the_sidecar_has_the_corpus_charts_then_the_speech_charts(self, made: Path) -> None:
+        written = load_series((made / CHART_DATA_FILE).read_text(encoding="utf-8"))
 
+        assert written == [*all_series(), *speech_series(_bubbles())]
+        assert [series.name for series in written] == [*CHART_FILES, *SPEECH_CHART_FILES]
+
+    def test_every_image_is_drawn_on_the_ground_the_screen_paints(self, made: Path) -> None:
+        # The screen fills the window round an image with CHART_GROUND: one drawn on
+        # any other colour would show as a panel with bands beside it. The clouds
+        # were once on white.
         ground = tuple(round(channel * 255) for channel in CHART_GROUND[:3])
-        for name in [*CHART_FILES.values(), *PAGE_CHART_FILES.values()]:
-            with Image.open(tmp_path / name) as image:
+        for name in [*_EVERY_CHART, *_EVERY_CLOUD]:
+            with Image.open(made / name) as image:
                 rgb = image.convert("RGB")
                 width, height = rgb.size
                 corners = [(0, 0), (width - 1, 0), (0, height - 1), (width - 1, height - 1)]
                 assert [rgb.getpixel(corner) for corner in corners] == [ground] * 4, name
+
+    def test_a_cloud_with_no_words_is_not_drawn(self, made: Path) -> None:
+        # Gyro says nothing in the small index, and it has no story of the sixties.
+        drawn = {path.name for path in made.glob(CLOUD_GLOB)}
+
+        assert drawn == set(_EVERY_CLOUD)
+        assert cloud_file("gyro") not in drawn
+        assert cloud_file("1960-63") not in drawn
 
     def test_a_quoted_tilde_is_the_home_folder(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -71,30 +162,33 @@ class TestMain:
         monkeypatch.setenv("HOME", str(tmp_path))
         monkeypatch.setenv("USERPROFILE", str(tmp_path))
         monkeypatch.chdir(tmp_path)
+        (tmp_path / "Indexes").mkdir()
+        build_test_index(tmp_path / "Indexes", _speech_docs())
 
-        gen.main(Path("~/Statistics"), None)
+        gen.main(Path("~/Statistics"), Path("~/Indexes"))
 
         assert (tmp_path / "Statistics" / CHART_DATA_FILE).is_file()
         assert not (tmp_path / "~").exists()
 
-    def test_the_word_table_needs_the_index(self, tmp_path: Path) -> None:
-        gen.gen_word_statistics(tmp_path, tmp_path / "no-such-indexes")
-        assert not (tmp_path / MOST_FREQUENT_FILE).exists()
-
-    def test_the_word_table_from_a_small_term_list(self, tmp_path: Path) -> None:
+    def test_an_index_built_before_the_types_is_refused_and_nothing_is_written(
+        self, tmp_path: Path
+    ) -> None:
+        # A folder of half the charts would look like a made one.
         indexes = tmp_path / "Indexes"
         indexes.mkdir()
-        terms = [[f"word{i}", 100 - i] for i in range(12)]
-        (indexes / "most-common-unstemmed-terms.json").write_text(
-            json.dumps(terms), encoding="utf-8"
-        )
-        gen.gen_word_statistics(tmp_path, indexes)
-        assert (tmp_path / MOST_FREQUENT_FILE).is_file()
+        build_test_index(indexes, _speech_docs(kind=""))
+        output = tmp_path / "Statistics"
+
+        with pytest.raises(NoGroupTypesError, match="Rebuild the index"):
+            gen.main(output, indexes)
+
+        assert not output.exists()
 
 
 class TestPlotters:
     def test_one_plotter_per_chart(self) -> None:
         assert gen.PLOTTERS.keys() == CHART_FILES.keys()
+        assert gen.speech_plotters(1).keys() == SPEECH_CHART_FILES.keys()
 
     def test_the_per_year_charts_share_the_years_of_every_series(self) -> None:
         # The pay series stop at 1971; the stories go on to 1973.
@@ -141,8 +235,8 @@ class TestPlotters:
 
     def test_the_shapes_write_to_their_own_files(self) -> None:
         assert gen.SHAPES == (gen.WIDE, gen.PAGE)
-        assert gen.WIDE.files is CHART_FILES
-        assert gen.PAGE.files is PAGE_CHART_FILES
+        assert gen.WIDE.files == {**CHART_FILES, **SPEECH_CHART_FILES}
+        assert gen.PAGE.files == {**PAGE_CHART_FILES, **PAGE_SPEECH_CHART_FILES}
         assert gen.WIDE.width > gen.WIDE.height
         assert gen.PAGE.height > gen.PAGE.width
         assert (gen.WIDE.names_over_rows, gen.PAGE.names_over_rows) == (False, True)
@@ -357,17 +451,15 @@ class TestTheRolesColours:
         assert len(set(gen.ROLE_COLORS.values())) == len(ROLES)
         assert gen.ROLE_COLORS[SCRIPT_AND_ART] == gen.GOLD
 
-    def test_a_per_year_chart_is_drawn_in_every_roles_colour(self, tmp_path: Path) -> None:
-        gen.main(tmp_path, None)
-
+    def test_a_per_year_chart_is_drawn_in_every_roles_colour(self, made: Path) -> None:
         for files in (CHART_FILES, PAGE_CHART_FILES):
             for name in ("stories_per_year", "pages_per_year", "payments_per_year", "payment_rate"):
                 for role in ROLES:
-                    assert _has_colour(tmp_path / files[name], gen.ROLE_COLORS[role]), (name, role)
+                    assert _has_colour(made / files[name], gen.ROLE_COLORS[role]), (name, role)
             # A ranked chart is of no role: it is all in the gold.
-            assert _has_colour(tmp_path / files["top_characters"], gen.GOLD)
-            assert not _has_colour(tmp_path / files["top_characters"], gen.BLUE)
-            assert not _has_colour(tmp_path / files["top_characters"], gen.ACCENT)
+            assert _has_colour(made / files["top_characters"], gen.GOLD)
+            assert not _has_colour(made / files["top_characters"], gen.BLUE)
+            assert not _has_colour(made / files["top_characters"], gen.ACCENT)
 
     def test_a_series_with_no_parts_is_drawn_whole_in_the_gold(self, tmp_path: Path) -> None:
         whole = Series("stories_per_year", (1942, 1943, 1944), (3, 14, 13))
@@ -375,6 +467,180 @@ class TestTheRolesColours:
         drawn = tmp_path / CHART_FILES["stories_per_year"]
         assert _has_colour(drawn, gen.GOLD)
         assert not _has_colour(drawn, gen.BLUE)
+
+
+class TestTheVoicesColours:
+    def test_each_line_has_a_colour_of_its_own(self) -> None:
+        lines = [*(voice.name for voice in THE_THREE), ALL_THREE]
+
+        assert list(gen.VOICE_COLORS) == lines
+        assert len(set(gen.VOICE_COLORS.values())) == len(lines)
+        # Scrooge in his coat's red, Donald in his sailor suit's blue.
+        assert gen.VOICE_COLORS[SCROOGE.name] == gen.ACCENT
+        assert gen.VOICE_COLORS[DONALD.name] == gen.BLUE
+
+    def test_a_legend_has_a_colour_for_every_role_and_every_line(self) -> None:
+        assert gen.SWATCH_COLORS.keys() == {*ROLES, *gen.VOICE_COLORS}
+
+    def test_the_year_by_year_chart_is_drawn_in_every_lines_colour(self, made: Path) -> None:
+        for files in (SPEECH_CHART_FILES, PAGE_SPEECH_CHART_FILES):
+            for name, colour in gen.VOICE_COLORS.items():
+                assert _has_colour(made / files["talk_by_year"], colour), name
+
+    def test_a_ranked_speech_chart_is_all_in_the_gold(self, made: Path) -> None:
+        for name in ("words_by_speaker", "words_per_balloon", "talkiest_stories"):
+            drawn = made / SPEECH_CHART_FILES[name]
+            assert _has_colour(drawn, gen.GOLD), name
+            assert not _has_colour(drawn, gen.BLUE), name
+
+    def test_a_cloud_is_drawn_in_the_charts_colours(self, made: Path) -> None:
+        drawn = made / cloud_file("1947-50")
+
+        assert any(_has_colour(drawn, colour) for colour in set(gen.CLOUD_PALETTE))
+        assert set(gen.CLOUD_PALETTE) == {gen.GOLD, gen.CREAM, gen.BLUE, gen.ACCENT}
+
+
+class TestBestYears:
+    SERIES = Series(
+        "talk_by_year",
+        (1944, 1947, 1963),
+        (80.0, 70.0, 60.0),
+        (
+            Part(DONALD.name, (51.0, 40.0, 51.0)),
+            Part(NEPHEWS.name, (None, None, None)),
+            Part(SCROOGE.name, (None, 4.4, 34.4)),
+        ),
+    )
+
+    def test_the_first_of_a_voices_equal_best_years(self) -> None:
+        assert gen.best_year(self.SERIES.parts[0], self.SERIES.labels) == (1944, 51.0)
+
+    def test_a_year_before_a_voices_first_word_is_not_its_best(self) -> None:
+        assert gen.best_year(self.SERIES.parts[2], self.SERIES.labels) == (1963, 34.4)
+
+    def test_a_voice_with_no_words_has_no_best_year(self) -> None:
+        assert gen.best_year(self.SERIES.parts[1], self.SERIES.labels) is None
+        assert gen.best_year(Part("x", (0.0, None, 0.0)), self.SERIES.labels) is None
+
+    def test_the_best_years_in_words(self) -> None:
+        words = gen.best_years_in_words(self.SERIES, (DONALD.name, SCROOGE.name))
+
+        assert words == "Donald has 51% of them in 1944, Uncle Scrooge 34% in 1963"
+
+    def test_a_voice_with_no_words_is_left_out_of_them(self) -> None:
+        assert gen.best_years_in_words(self.SERIES, (NEPHEWS.name, SCROOGE.name)) == (
+            "Uncle Scrooge has 34% of them in 1963"
+        )
+        assert gen.best_years_in_words(self.SERIES, (NEPHEWS.name,)) == ""
+
+    def test_a_year_by_year_chart_of_one_voice_alone_is_drawn(self, tmp_path: Path) -> None:
+        # An index Scrooge and the nephews say nothing in: no line for them, and no end.
+        series = talk_by_year([Bubble(ANDES, ("7", "041"), "Donald", DIALOGUE, "SQUARE EGGS!")])
+
+        gen.plot_talk_by_year(series, tmp_path, (1942, 1973), gen.WIDE)
+
+        assert (tmp_path / SPEECH_CHART_FILES["talk_by_year"]).is_file()
+
+
+class TestTitleFit:
+    def test_a_title_that_fits_is_left_as_it_is(self) -> None:
+        assert gen.title_fit(800.0, 1000.0) == 1.0
+        assert gen.title_fit(1000.0, 1000.0) == 1.0
+
+    def test_a_title_too_wide_is_made_smaller_to_its_room(self) -> None:
+        assert gen.title_fit(1250.0, 1000.0) == pytest.approx(0.8)
+
+    def test_a_title_of_no_width_is_left_as_it_is(self) -> None:
+        assert gen.title_fit(0.0, 1000.0) == 1.0
+
+    def test_the_longest_title_is_within_the_sheet_in_the_shape_of_a_page(
+        self, tmp_path: Path
+    ) -> None:
+        # "Gladstone Gander's Words" ran off the side of the page-shaped sheet.
+        cloud = gen.Cloud("gladstone", "Gladstone Gander's Words", "", {"luck": 2.0, "lucky": 1.0})
+
+        gen.plot_cloud(cloud, tmp_path, gen.PAGE)
+
+        ground = tuple(round(channel * 255) for channel in CHART_GROUND[:3])
+        with Image.open(tmp_path / "cloud_gladstone-page.png") as image:
+            rgb = np.asarray(image.convert("RGB"))
+        right_margin = rgb[:, -round(rgb.shape[1] * 0.04) :].reshape(-1, 3)
+        assert (right_margin == ground).all()
+
+
+class TestClouds:
+    def test_the_clouds_there_are_words_for_in_menu_order(self) -> None:
+        clouds = gen.clouds_of(_bubbles())
+
+        assert [cloud.key for cloud in clouds] == list(_CLOUD_KEYS)
+        assert all(cloud.weights for cloud in clouds)
+
+    def test_a_voices_cloud_is_titled_as_its_own(self) -> None:
+        by_key = {cloud.key: cloud for cloud in gen.clouds_of(_bubbles())}
+
+        assert by_key["donald"].title == "Donald's Words"
+        assert by_key["nephews"].title == "The Nephews' Words"
+        assert by_key["donald"].subtitle == gen.VOICE_CLOUD_SUBTITLE
+        assert set(by_key["scrooge"].weights) == {"money", "bin"}
+
+    def test_an_eras_cloud_is_titled_with_its_years(self) -> None:
+        by_key = {cloud.key: cloud for cloud in gen.clouds_of(_bubbles())}
+
+        assert by_key["1951-55"].title == "The Words of 1951\u201355"
+        assert by_key["1951-55"].subtitle == gen.ERA_CLOUD_SUBTITLE
+        assert set(by_key["1951-55"].weights) == {"money", "bin"}
+
+    def test_the_sounds_cloud_says_how_many_there_are_and_which_is_most(self) -> None:
+        bubbles = [
+            *_bubbles(),
+            Bubble(ANDES, ("7", "042"), "", SOUND_EFFECT, "CRASH!"),
+            Bubble(ANDES, ("7", "043"), "", SOUND_EFFECT, "CRASH! CRASH!"),
+        ]
+
+        sounds = next(c for c in gen.clouds_of(bubbles) if c.key == SOUND_EFFECTS_KEY)
+
+        assert sounds.title == "The Sounds of Duckburg"
+        assert sounds.subtitle == (
+            "3 sound effects, of 2 different words; CRASH is lettered in 3 of them"
+        )
+        # A sound in three effects is not drawn three times the size of one in one.
+        assert sounds.weights == {
+            "CRASH": pytest.approx(3**gen.SOUND_DAMPING),
+            "BANG": pytest.approx(1.0),
+        }
+
+    def test_an_index_of_no_noises_has_no_sounds_cloud(self) -> None:
+        quiet = [bubble for bubble in _bubbles() if bubble.type != SOUND_EFFECT]
+
+        assert SOUND_EFFECTS_KEY not in [cloud.key for cloud in gen.clouds_of(quiet)]
+
+    def test_no_bubbles_is_no_clouds(self) -> None:
+        assert gen.clouds_of([]) == []
+
+    def test_the_same_weights_draw_the_same_cloud(self, tmp_path: Path) -> None:
+        # The clouds' bytes are fingerprinted in the data manifest and in
+        # scripts/generated-files.json: a cloud that differed run to run would
+        # be a changed file every time the statistics were made.
+        cloud = gen.Cloud("scrooge", "Uncle Scrooge's Words", "", {"money": 3.0, "bin": 1.5})
+        first, second = tmp_path / "first", tmp_path / "second"
+
+        for folder in (first, second):
+            folder.mkdir()
+            gen.plot_cloud(cloud, folder, gen.WIDE)
+
+        drawn = "cloud_scrooge.png"
+        assert (first / drawn).read_bytes() == (second / drawn).read_bytes()
+
+    def test_a_cloud_is_drawn_to_its_own_file_in_each_shape(self, tmp_path: Path) -> None:
+        cloud = gen.Cloud("1951-55", "The Words of 1951-55", "", {"money": 3.0, "bin": 1.5})
+
+        for shape in gen.SHAPES:
+            gen.plot_cloud(cloud, tmp_path, shape)
+
+        assert sorted(path.name for path in tmp_path.iterdir()) == [
+            "cloud_1951-55-page.png",
+            "cloud_1951-55.png",
+        ]
 
 
 class TestNoteBottoms:

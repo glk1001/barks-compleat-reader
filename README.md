@@ -209,7 +209,7 @@ just reader
   touchscreen laptop's user does. They tap the page margins, the fullscreen top margin,
   tree nodes, the fun view's margins and, on the two-page spread, its middle to zoom a
   panel and back, a document's halves to turn its pages, menu buttons and popups (About,
-  Quit, the speaker and word-statistics lists), the main and speech-bubble index items,
+  Quit, the speaker and statistics lists), the main and speech-bubble index items,
   the search box, tag groups and the search chips. A test never taps a pixel it worked out itself. It asks the app where its
   tappable widgets are and taps the one it names, so a layout or theme change moves the
   tap with the widget. By default a tap is a click, which is what a touch reaches the app

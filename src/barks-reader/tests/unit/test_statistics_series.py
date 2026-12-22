@@ -39,18 +39,16 @@ from barks_reader.core.statistics_series import (
     ART_ONLY,
     CHART_FILES,
     CHART_ITEMS,
-    MOST_FREQUENT_FILE,
-    MOST_FREQUENT_ITEM,
     PAGE_CHART_FILES,
     ROLES,
     SCRIPT_AND_ART,
     SCRIPT_ONLY,
     TOP_N,
-    WORDCLOUD_GLOB,
     Part,
     Series,
     all_series,
     dump_series,
+    items_in,
     load_series,
     page_chart_file,
     pages_per_year,
@@ -59,10 +57,8 @@ from barks_reader.core.statistics_series import (
     role_of,
     stories_per_series,
     stories_per_year,
-    stories_submitted_in,
     top_characters,
     top_locations,
-    wordcloud_items,
 )
 
 if TYPE_CHECKING:
@@ -73,7 +69,6 @@ FIRST_YEAR = 1942
 LAST_YEAR = 1973  # The last script Barks submitted (1973); 1982's entries are collections.
 _NUM_STORIES = 683
 _NUM_PAGES = 6591
-_WORDCLOUD_ERAS = ((1943, 1946), (1947, 1950), (1951, 1955), (1956, 1959))
 
 
 def _is_descending(series: Series) -> bool:
@@ -368,9 +363,7 @@ class TestRankedCharts:
         assert counts[Tags.USA.value] > len(BARKS_TAGGED_TITLES[Tags.AMERICAN_WEST])
 
     def test_equal_counts_rank_by_name(self) -> None:
-        ranked = barks_reader.core.statistics_series._ranked(  # noqa: SLF001
-            "ranked", {"b": 1, "c": 2, "a": 1}, 3
-        )
+        ranked = barks_reader.core.statistics_series.ranked("ranked", {"b": 1, "c": 2, "a": 1}, 3)
         assert ranked == Series("ranked", ("c", "a", "b"), (2, 1, 1))
 
 
@@ -379,7 +372,7 @@ class TestTheCutOfARankedChart:
 
     @staticmethod
     def _ranked(counts: dict[str, int], top_n: int) -> Series:
-        return barks_reader.core.statistics_series._ranked("ranked", counts, top_n)  # noqa: SLF001
+        return barks_reader.core.statistics_series.ranked("ranked", counts, top_n)
 
     def test_a_cut_between_different_counts_keeps_top_n(self) -> None:
         ranked = self._ranked({"a": 5, "b": 4, "c": 3, "d": 2}, 2)
@@ -409,19 +402,6 @@ class TestTheCutOfARankedChart:
 
     def test_no_counts_is_no_bars(self) -> None:
         assert self._ranked({}, 3) == Series("ranked", (), ())
-
-
-class TestWordcloudEras:
-    def test_the_eras_cover_the_golden_years_once_each(self) -> None:
-        first, last = _WORDCLOUD_ERAS[0][0], _WORDCLOUD_ERAS[-1][1]
-        in_eras = [stories_submitted_in(a, b) for a, b in _WORDCLOUD_ERAS]
-        assert sum(map(len, in_eras)) == len(stories_submitted_in(first, last))
-        titles = [info.title for era in in_eras for info in era]
-        assert len(titles) == len(set(titles))
-
-    def test_1951_55_holds_every_story_not_twenty(self) -> None:
-        # The eras once came from is_barks_title and this one had 20 stories.
-        assert len(stories_submitted_in(1951, 1955)) == 155  # noqa: PLR2004
 
 
 class TestSidecar:
@@ -463,40 +443,31 @@ class TestSidecar:
         assert changed != series
 
 
-class TestWordcloudItems:
-    def test_discovers_and_sorts_wordclouds(self, tmp_path: Path) -> None:
-        """Test that wordcloud files are discovered with correct labels."""
-        (tmp_path / "tfidf_wordcloud_1943-46.png").touch()
-        (tmp_path / "tfidf_wordcloud_1947-50.png").touch()
-        (tmp_path / "tfidf_wordcloud_1951-54.png").touch()
-        # Non-matching file should be ignored
-        (tmp_path / "other_image.png").touch()
+class TestItemsIn:
+    """A list of the screen has a row for an image only where the image is."""
 
-        result = wordcloud_items(tmp_path)
+    ITEMS = (("First", "first.png"), ("Second", "second.png"), ("Third", "third.png"))
 
-        assert result == [
-            ("Word Cloud 1943-46", "tfidf_wordcloud_1943-46.png"),
-            ("Word Cloud 1947-50", "tfidf_wordcloud_1947-50.png"),
-            ("Word Cloud 1951-54", "tfidf_wordcloud_1951-54.png"),
-        ]
+    def test_the_items_with_a_file_are_kept_in_their_order(self, tmp_path: Path) -> None:
+        (tmp_path / "third.png").touch()
+        (tmp_path / "first.png").touch()
+        (tmp_path / "other_image.png").touch()  # no item's: not listed
 
-    def test_empty_directory(self, tmp_path: Path) -> None:
-        """Test that an empty directory returns no wordclouds."""
-        assert wordcloud_items(tmp_path) == []
+        assert items_in(tmp_path, self.ITEMS) == [("First", "first.png"), ("Third", "third.png")]
 
-    def test_a_wordcloud_with_no_period_in_its_name_is_left_out(self, tmp_path: Path) -> None:
-        """The glob matches an empty period, but there is nothing to label it with."""
-        (tmp_path / "tfidf_wordcloud_.png").touch()
-        (tmp_path / "tfidf_wordcloud_1943-46.png").touch()
+    def test_an_empty_folder_has_no_items(self, tmp_path: Path) -> None:
+        assert items_in(tmp_path, self.ITEMS) == []
 
-        assert wordcloud_items(tmp_path) == [("Word Cloud 1943-46", "tfidf_wordcloud_1943-46.png")]
+    def test_a_folder_named_as_an_image_is_no_image(self, tmp_path: Path) -> None:
+        (tmp_path / "first.png").mkdir()
 
-    def test_no_matching_files(self, tmp_path: Path) -> None:
-        """Test that non-matching files are excluded."""
-        (tmp_path / "stories_per_year.png").touch()
-        (tmp_path / "most_frequent.png").touch()
+        assert items_in(tmp_path, self.ITEMS) == []
 
-        assert wordcloud_items(tmp_path) == []
+    def test_an_items_page_shaped_drawing_alone_does_not_list_it(self, tmp_path: Path) -> None:
+        # The row names the wide drawing, which is what the screen is asked to show.
+        (tmp_path / page_chart_file("first.png")).touch()
+
+        assert items_in(tmp_path, self.ITEMS) == []
 
 
 class TestTheScreenAndTheGeneratorAgree:
@@ -511,16 +482,3 @@ class TestTheScreenAndTheGeneratorAgree:
         assert PAGE_CHART_FILES["payment_rate"] == "payment_rate-page.png"
         every = [*CHART_FILES.values(), *PAGE_CHART_FILES.values()]
         assert len(set(every)) == 2 * len(CHART_FILES)
-
-    def test_a_page_shaped_file_is_no_word_cloud(self, tmp_path: Path) -> None:
-        for filename in PAGE_CHART_FILES.values():
-            (tmp_path / filename).touch()
-        assert wordcloud_items(tmp_path) == []
-
-    def test_most_frequent_and_wordcloud_files(self, tmp_path: Path) -> None:
-        # The generator once wrote word_statistics.png while the menu showed
-        # most_frequent.png, and the table on screen fell a year behind the index.
-        assert MOST_FREQUENT_ITEM[1] == MOST_FREQUENT_FILE
-        (tmp_path / "tfidf_wordcloud_1943-46.png").touch()
-        assert [p.name for p in tmp_path.glob(WORDCLOUD_GLOB)] == ["tfidf_wordcloud_1943-46.png"]
-        assert wordcloud_items(tmp_path)

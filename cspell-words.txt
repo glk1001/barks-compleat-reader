@@ -130,6 +130,7 @@ libjpeg
 libx
 libyaml
 licence
+linestyle
 linkify
 listdrives
 lita

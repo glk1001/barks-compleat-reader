@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING, Self, cast
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
     from kivy.uix.widget import Widget
 
@@ -14,7 +15,6 @@ from kivy.clock import Clock
 from kivy.metrics import dp
 from kivy.properties import (  # ty: ignore[import-not-found]
     BooleanProperty,
-    ListProperty,
     StringProperty,
 )
 from kivy.uix.button import Button
@@ -26,14 +26,8 @@ from barks_reader.core import log_markers
 from barks_reader.core.focus_cursors import wrapped
 from barks_reader.core.keys import KEY_ENTER, KEY_LEFT, KEY_NUMPAD_ENTER, KEY_RIGHT, is_escape_key
 from barks_reader.core.main_layout import MainLayoutMode
-from barks_reader.core.statistics_series import (
-    CHART_FILES,
-    CHART_GROUND,
-    CHART_ITEMS,
-    MOST_FREQUENT_ITEM,
-    page_chart_file,
-    wordcloud_items,
-)
+from barks_reader.core.speech_statistics import CLOUD_ITEMS, SPEECH_ITEMS
+from barks_reader.core.statistics_series import CHART_ITEMS, items_in, page_chart_file
 
 from .reader_keyboard_nav import (
     DROPDOWN_DISMISSED_LOG,
@@ -46,8 +40,12 @@ from .reader_keyboard_nav import (
 
 STATISTICS_SCREEN_KV_FILE = Path(__file__).with_suffix(".kv")
 
-# The word table and the word clouds are drawn on white.
-WORD_IMAGE_GROUND = (1.0, 1.0, 1.0, 1.0)
+# The two tabs that open a list of images in place of showing one: the charts of who
+# says what, and the word clouds.
+SPEECH_MENU = "Speech"
+WORD_CLOUDS_MENU = "Word Clouds"
+# A list's width in dp: room for its longest row, "Who Does the Talking".
+LIST_WIDTH_DP = 200
 
 
 class StatMenuButton(ToggleButton):
@@ -58,21 +56,29 @@ class StatMenuButton(ToggleButton):
         super().__init__(**kwargs)
 
 
+@dataclass(frozen=True, slots=True)
+class ListTab:
+    """A tab that opens a list of images, and the list it opens."""
+
+    button: StatMenuButton
+    dropdown: ReaderDropDown
+
+
 class StatisticsScreen(FloatLayout, DropdownNavMixin):
-    """Screen that shows pre-rendered statistics PNG charts.
+    """Screen that shows pre-rendered statistics PNG charts and word clouds.
 
     A top action bar of StatMenuButton tabs lets the user choose which chart to
     display. The selected chart is shown as a Kivy Image below the bar.
     The first item is auto-selected whenever the screen becomes visible.
-    The last button opens a dropdown for word-statistics sub-items.
+    The last two tabs each open a list in place of showing an image: the speech
+    charts, and the word clouds. A list has a row for each of its images that is in
+    the statistics folder, so a data pack made before an image was has no row for it,
+    and no tab for a list of no rows.
     """
 
     is_visible = BooleanProperty(defaultvalue=False)
-    # The colour painted round the image on show, which is the image's own ground: an
-    # image keeps its shape in a window of another, and the bands beside it must not show.
-    image_ground = ListProperty(CHART_GROUND)
     # The main screen's layout ("single" or "spread"), which the main screen sets. On
-    # the spread this screen is the right-hand page, and a chart is shown in its
+    # the spread this screen is the right-hand page, and an image is shown in its
     # page-shaped drawing: a wide one filled two fifths of the page.
     layout_mode = StringProperty(MainLayoutMode.SINGLE.value)
 
@@ -80,15 +86,16 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
         super().__init__(**kwargs)
         self._statistics_dir = statistics_dir
         self._stat_buttons: list[StatMenuButton] = []
-        self._word_stat_button: StatMenuButton | None = None
+        self._list_tabs: list[ListTab] = []
+        # The list tab last pressed: the list the keys' dropdown navigation is of.
+        self._pressed_list_tab: ListTab | None = None
+        self._list_opened = False
         # The tab whose chart is on show: the one tab marked down, whatever was pressed.
         self._shown_tab: StatMenuButton | None = None
-        # The image asked for, and the file shown for it: on the spread a chart's
+        # The image asked for, and the file shown for it: on the spread its
         # page-shaped drawing, not the wide one asked for.
         self._shown_stat: Path | None = None
         self._loaded_stat: Path | None = None
-        self._word_stat_dropdown = None
-        self._word_stat_opened = False
         self._nav_active: bool = False
         self._nav_on_exit_request: Callable | None = None
         self._nav_focused_idx: int = 0
@@ -103,26 +110,33 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
             menu_layout.add_widget(btn)
             self._stat_buttons.append(btn)
 
-        word_stat_btn = StatMenuButton(text="Word Statistics", group="stats")
-        word_stat_btn.bind(on_press=self._on_word_stat_button_pressed)
-        menu_layout.add_widget(word_stat_btn)
-        self._stat_buttons.append(word_stat_btn)
-        self._word_stat_button = word_stat_btn
+        for title, items in ((SPEECH_MENU, SPEECH_ITEMS), (WORD_CLOUDS_MENU, CLOUD_ITEMS)):
+            rows = items_in(self._statistics_dir, items)
+            if rows:  # a data pack from before these images has no tab for them
+                self._add_list_tab(title, rows)
 
-        self._word_stat_dropdown = ReaderDropDown(auto_width=False, width=dp(160))
-        items = [MOST_FREQUENT_ITEM, *wordcloud_items(self._statistics_dir)]
+    def _add_list_tab(self, title: str, items: Sequence[tuple[str, str]]) -> None:
+        """Add a tab that opens a list of images, a row for each of `items`."""
+        button = StatMenuButton(text=title, group="stats")
+        dropdown = ReaderDropDown(auto_width=False, width=dp(LIST_WIDTH_DP))
+        tab = ListTab(button, dropdown)
+        button.bind(on_press=lambda _b, t=tab: self._on_list_tab_pressed(t))
+        self.ids.stat_menu_layout.add_widget(button)
+        self._stat_buttons.append(button)
+        self._list_tabs.append(tab)
+
         for label, filename in items:
-            btn = Button(
+            row = Button(
                 text=label,
                 size_hint_y=None,
                 height=dp(40),
                 background_color=(0.12, 0.12, 0.12, 1),
                 color=(1, 1, 1, 1),
             )
-            btn.bind(on_release=lambda _b, f=filename: self._word_stat_dropdown.select(f))
-            self._word_stat_dropdown.add_widget(btn)
-        self._word_stat_dropdown.bind(on_select=self._on_word_stat_selected)
-        self._word_stat_dropdown.bind(on_dismiss=self._on_dropdown_dismissed)
+            row.bind(on_release=lambda _b, f=filename: dropdown.select(f))
+            dropdown.add_widget(row)
+        dropdown.bind(on_select=lambda _d, f, t=tab: self._on_list_item_selected(t, f))
+        dropdown.bind(on_dismiss=self._on_dropdown_dismissed)
 
     def _mark_shown_tab(self, tab: StatMenuButton | None) -> None:
         """Mark `tab` as the one whose chart is on show, and every other tab as not.
@@ -138,14 +152,15 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
         self._mark_shown_tab(tab)
         self.show_stat(self._statistics_dir / filename)
 
-    def _on_word_stat_button_pressed(self, button: StatMenuButton) -> None:
+    def _on_list_tab_pressed(self, tab: ListTab) -> None:
         # The press marked this tab and released the one on show, with nothing yet
-        # chosen from the list: the mark goes back until a word statistic is picked.
+        # chosen from the list: the mark goes back until a row of the list is picked.
         self._mark_shown_tab(self._shown_tab)
-        self._word_stat_opened = open_dropdown(self._word_stat_dropdown, button)
+        self._pressed_list_tab = tab
+        self._list_opened = open_dropdown(tab.dropdown, tab.button)
 
-    def _on_word_stat_selected(self, _dropdown: object, filename: str) -> None:
-        self._mark_shown_tab(self._word_stat_button)
+    def _on_list_item_selected(self, tab: ListTab, filename: str) -> None:
+        self._mark_shown_tab(tab.button)
         self.show_stat(self._statistics_dir / filename)
 
     def on_is_visible(self, _instance: Self, value: bool) -> None:
@@ -162,16 +177,14 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
     def show_stat(self, png_path: Path) -> None:
         """Load and display the given PNG in the image widget below the bar.
 
-        On the two-page spread a chart is shown in its page-shaped drawing.
+        On the two-page spread an image is shown in its page-shaped drawing.
 
         Args:
-            png_path: Absolute path to the statistics PNG image to display: for a
-                chart, its wide drawing.
+            png_path: Absolute path to the statistics PNG image to display: its wide
+                drawing.
 
         """
         stat_image = self.ids.stat_image
-        is_chart = png_path.name in CHART_FILES.values()
-        self.image_ground = CHART_GROUND if is_chart else WORD_IMAGE_GROUND
         self._shown_stat = png_path
         png_path = self._in_the_layouts_shape(png_path)
         self._loaded_stat = png_path
@@ -185,13 +198,12 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
             stat_image.source = ""
 
     def _in_the_layouts_shape(self, png_path: Path) -> Path:
-        """Return a chart's page-shaped drawing on the spread, and any other image as it is.
+        """Return an image's page-shaped drawing on the spread, and its wide one off it.
 
         A data pack made before the charts were drawn twice has only the wide ones:
         there the wide one is shown on the spread too.
         """
-        on_the_spread = self.layout_mode == MainLayoutMode.SPREAD.value
-        if on_the_spread and png_path.name in CHART_FILES.values():
+        if self.layout_mode == MainLayoutMode.SPREAD.value:
             page_shaped = png_path.with_name(page_chart_file(png_path.name))
             if page_shaped.is_file():
                 return page_shaped
@@ -210,13 +222,21 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
     _dropdown_wraps: bool = False  # a list: it stops at its ends
 
     def _get_dropdown_buttons(self) -> list[Button]:
-        """Return dropdown buttons in visual top-to-bottom order."""
+        """Return the pressed list's buttons in visual top-to-bottom order."""
+        if self._pressed_list_tab is None:
+            return []
         # Kivy stores children in reverse order; reverse to get visual top-to-bottom.
-        buttons = list(reversed(self._word_stat_dropdown.container.children))
+        buttons = list(reversed(self._pressed_list_tab.dropdown.container.children))
         return [b for b in buttons if hasattr(b, "trigger_action")]
 
     def _dismiss_dropdown(self) -> None:
-        self._word_stat_dropdown.dismiss()
+        self.close_open_list()
+
+    def _scroll_to_dropdown_button(self, btn: object) -> None:
+        # A window too short for the whole list cuts it short, and it scrolls: the
+        # ring must not walk out of sight.
+        if self._pressed_list_tab is not None:
+            self._pressed_list_tab.dropdown.scroll_into_view(cast("Widget", btn))
 
     def _enter_dropdown_nav(self, initial_idx: int = 0) -> None:
         super()._enter_dropdown_nav(initial_idx)
@@ -240,10 +260,7 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
         clear_focus_in_list(self._stat_buttons, MENU_FOCUS_HIGHLIGHT_GROUP)
         if self._dropdown_nav_mode:
             self._exit_dropdown_nav()
-        # Only a list on screen: Kivy's dismiss dispatches on_dismiss for one that is
-        # not, and "Dropdown dismissed." was logged for a list never opened.
-        if self._word_stat_dropdown and self._word_stat_dropdown.parent is not None:
-            self._word_stat_dropdown.dismiss()
+        self.close_open_list()
         self._nav_active = False
         logger.debug(log_markers.STATISTICS_EXITED_NAV)
 
@@ -255,18 +272,26 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
             return self._handle_dropdown_key(key)
         return self._handle_tab_key(key)
 
+    def _open_list_tab(self) -> ListTab | None:
+        """Return the list tab whose list is on screen, if one is."""
+        return next((tab for tab in self._list_tabs if tab.dropdown.parent is not None), None)
+
     def has_list_open_without_the_keys(self) -> bool:
-        """Return whether the word statistics list is open on screen and not the keys'."""
-        dropdown = self._word_stat_dropdown
-        return dropdown is not None and dropdown.parent is not None and not self._dropdown_nav_mode
+        """Return whether a list of the tab row is open on screen and not the keys'."""
+        return self._open_list_tab() is not None and not self._dropdown_nav_mode
 
     def close_open_list(self) -> None:
-        """Close the word statistics list."""
-        assert self._word_stat_dropdown is not None
-        self._word_stat_dropdown.dismiss()
+        """Close the list that is open, if one is.
+
+        Only a list on screen: Kivy's dismiss dispatches on_dismiss for one that is
+        not, and "Dropdown dismissed." was logged for a list never opened.
+        """
+        tab = self._open_list_tab()
+        if tab is not None:
+            tab.dropdown.dismiss()
 
     def take_keys_onto_open_list(self, on_exit_request: Callable) -> None:
-        """Take the keys onto the open word statistics list, the ring on its first row.
+        """Take the keys onto the open list, the ring on its first row.
 
         The tab row's ring sits on the list's own tab under it, where the keys land
         when the list closes.
@@ -275,8 +300,10 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
             on_exit_request: Called when the keys ask to leave the screen.
 
         """
-        assert self._word_stat_button is not None
-        self._take_keys_at_tab(self._stat_buttons.index(self._word_stat_button), on_exit_request)
+        tab = self._open_list_tab()
+        assert tab is not None
+        self._pressed_list_tab = tab
+        self._take_keys_at_tab(self._stat_buttons.index(tab.button), on_exit_request)
         self._enter_dropdown_nav()
 
     def _take_keys_at_tab(self, tab_idx: int, on_exit_request: Callable) -> None:
@@ -306,7 +333,7 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
 
     def _activate_focused_tab(self) -> None:
         btn = self._stat_buttons[self._nav_focused_idx]
-        self._word_stat_opened = False
-        btn.trigger_action()
-        if btn is self._word_stat_button and self._word_stat_opened:
+        self._list_opened = False
+        btn.trigger_action()  # a list tab's press opens its list, and says so
+        if self._list_opened:
             Clock.schedule_once(lambda _dt: self._enter_dropdown_nav(), 0)

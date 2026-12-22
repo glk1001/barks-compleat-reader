@@ -1,35 +1,41 @@
 #!/usr/bin/env python
 # ruff: noqa: T201
 
-"""Generate statistics PNG images for the Barks Reader Statistics screen.
+"""Generate the PNG images of the Barks Reader's Statistics screen.
 
 Usage:
-    uv run scripts/generate_stats_images.py --output-dir <path>
+    uv run scripts/generate_stats_images.py --output-dir <path> --indexes-dir <path>
 
-Optional:
-    --indexes-dir <path>   Path to the Barks Reader indexes directory, required
-                           only for the most-frequent-words table.
+``--indexes-dir`` is the Barks Reader's Indexes folder: the speech charts and the word
+clouds are made from the speech groups of the search index in it, which must store
+each group's type (an index built before 2026-12-22 does not, and is refused).
 
-The script writes fifteen PNG files to the output directory:
-    stories_per_year.png, pages_per_year.png, payments_per_year.png,
-    payment_rate.png, stories_per_series.png, top_characters.png,
-    top_locations.png, each of those seven again in the shape of a page
-    (stories_per_year-page.png and so on), and most_frequent.png (the Word
-    Statistics menu's table)
+The script writes to the output directory:
+    the seven corpus charts (stories_per_year.png, pages_per_year.png,
+    payments_per_year.png, payment_rate.png, stories_per_series.png,
+    top_characters.png, top_locations.png);
+    the five speech charts (talk_by_year.png, words_by_speaker.png,
+    words_per_page.png, words_per_balloon.png, talkiest_stories.png);
+    a word cloud for each voice, one for the sound effects and one for each era the
+    index has a story of (cloud_donald.png, cloud_sound_effects.png,
+    cloud_1942-46.png and so on);
+    and each of those again in the shape of a page (stories_per_year-page.png)
 
 and ``chart-data.json`` beside them: the numbers each chart was drawn from. The
-numbers come from ``barks_reader.core.statistics_series``, where the unit tests
-check them; the corpus validator recomputes them against the JSON, so a data edit
-without a rerun of this script is reported as a stale chart. This file only draws.
+numbers come from ``barks_reader.core.statistics_series`` and
+``barks_reader.core.speech_statistics``, where the unit tests check them; the corpus
+validator recomputes them against the JSON, so a data edit or an index rebuild
+without a rerun of this script is reported as a stale chart. A cloud's weights are
+from ``word_cloud_weights.py``, beside this file. This file only draws.
 
-The seven charts are one set for every theme: coin gold and newsprint cream, which
-each theme has, on the neutral ground the screen paints around them
-(``CHART_GROUND``). Each says what it shows in a line under its title, marks its
-peak, and the per-year ones carry the few events of ``EVENTS``. The four per-year
+The charts and the clouds are one set for every theme: coin gold and newsprint cream,
+which each theme has, on the neutral ground the screen paints around them
+(``CHART_GROUND``). Each says what it shows in a line under its title, a chart marks
+its peak, and the per-year ones carry the few events of ``EVENTS``. The per-year
 charts share one span of years, so a year stays put from one tab to the next and a
-year with no figure shows as a gap. The word table is drawn as it was.
+year with no figure shows as a gap. A cloud is lettered in the hand-lettered face.
 
-Each chart is drawn in two shapes (``WIDE`` and ``PAGE``): wide for the panel under
+Each chart and cloud is drawn in two shapes (``WIDE`` and ``PAGE``): wide for the panel under
 the tree, and page-shaped for the right-hand page of the two-page spread, where a
 wide chart filled two fifths of the page and its type was small. A ``Shape`` holds
 what differs: the size, where the parts sit, the type sizes, and whether a row's
@@ -41,10 +47,10 @@ from __future__ import annotations
 
 # The plotting library's own names.
 # cspell:ignore addfont LINETO CLOSEPOLY fontfamily linespacing fontproperties labelsize
-# cspell:ignore labelfontfamily xlim ylim nbins axvspan capstyle joinstyle
-import json
+# cspell:ignore labelfontfamily xlim ylim nbins axvspan capstyle joinstyle imshow
+import random
 from dataclasses import dataclass, field
-from itertools import zip_longest
+from functools import partial
 from pathlib import Path  # noqa: TC003  (typer resolves annotations at runtime)
 from typing import TYPE_CHECKING, Annotated, Final
 
@@ -55,22 +61,40 @@ import matplotlib.pyplot as plt
 import numpy as np
 import typer
 from barks_fantagraphics.comics_consts import CARL_BARKS_FONT_FILE, FONT_DIR
+from barks_fantagraphics.whoosh_search_engine import SearchEngine
 from comic_utils.cpi_calculator import get_latest_year
 from matplotlib import font_manager, ticker
 from matplotlib.colors import to_hex
 from matplotlib.patches import PathPatch, Rectangle
 from matplotlib.path import Path as MplPath
-from matplotlib.transforms import Bbox
+from wordcloud import WordCloud
 
 mpl.use("Agg")  # headless backend - no display required
 
 from barks_reader.core.reader_palette import MASTHEAD
+from barks_reader.core.speech_statistics import (
+    ALL_THREE,
+    DONALD,
+    ERAS,
+    MIN_STORY_PAGES,
+    NEPHEWS,
+    PAGE_SPEECH_CHART_FILES,
+    SCROOGE,
+    SOUND_EFFECTS_KEY,
+    SPEECH_CHART_FILES,
+    VOICES,
+    Bubble,
+    bubbles_from_stored_fields,
+    cloud_file,
+    sound_effects,
+    speech_series,
+    spoken_words_in_all,
+)
 from barks_reader.core.statistics_series import (
     ART_ONLY,
     CHART_DATA_FILE,
     CHART_FILES,
     CHART_GROUND,
-    MOST_FREQUENT_FILE,
     PAGE_CHART_FILES,
     ROLES,
     SCRIPT_AND_ART,
@@ -79,14 +103,15 @@ from barks_reader.core.statistics_series import (
     Series,
     all_series,
     dump_series,
+    page_chart_file,
 )
+from word_cloud_weights import MAX_CLOUD_WORDS, era_cloud, sound_effect_counts, voice_cloud
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable, Mapping, Sequence
 
 # -- Constants ---------------------------------------------------------------
 CHART_DPI = 150  # the screen scales a chart down, and a television does not blur it
-DPI = 100  # the word table's
 
 # The charts' few colours. Text is cream or muted, never the gold of the marks.
 GROUND: Final = to_hex(CHART_GROUND[:3])
@@ -142,7 +167,7 @@ class Shape:
 
 WIDE: Final = Shape(
     name="wide",
-    files=CHART_FILES,
+    files={**CHART_FILES, **SPEECH_CHART_FILES},
     width=14.0,
     height=9.0,
     margin_left=0.06,
@@ -164,7 +189,7 @@ WIDE: Final = Shape(
 # A comic page's shape, near enough: the spread's right-hand page under the tab row.
 PAGE: Final = Shape(
     name="page",
-    files=PAGE_CHART_FILES,
+    files={**PAGE_CHART_FILES, **PAGE_SPEECH_CHART_FILES},
     width=9.0,
     height=13.6,
     margin_left=0.095,
@@ -239,19 +264,27 @@ SCRIPT_YEARS_NOTE: Final = "mostly for the Junior Woodchucks"  # scripts: the co
 ROLE_COLORS: Final[dict[str, str]] = {SCRIPT_AND_ART: GOLD, ART_ONLY: BLUE, SCRIPT_ONLY: ACCENT}
 assert tuple(ROLE_COLORS) == ROLES
 
-# --- Word Stats Pixel Configuration ---
-# Adjusted widths: Make Count slightly wider for the gray background to look good
-WORD_STATS_WORD_COL_PX = 100
-WORD_STATS_COUNT_COL_PX = 80
-WORD_STATS_ROW_HEIGHT_PX = 30
-WORD_STATS_HEADER_HEIGHT_PX = 40
-WORD_STATS_TITLE_HEIGHT_PX = 30  # Estimated height of the title (used for axes positioning)
-WORD_STATS_TITLE_FONT_SIZE = 12
-WORD_STATS_TITLE_TABLE_GAP_PX = 0  # Gap between title bottom and top of table
-WORD_STATS_TOP_MARGIN_PX = 0  # Whitespace above the title in the saved image
-WORD_STATS_MARGIN_PX = 20  # Whitespace left, right, and below the table in the saved image
+# A voice's colour on the year-by-year chart of the talk: Donald's sailor-suit blue,
+# the red of Scrooge's coat, the gold for the nephews, and the cream of the text for
+# the three together, whose line is drawn broken as well.
+VOICE_COLORS: Final[dict[str, str]] = {
+    DONALD.name: BLUE,
+    NEPHEWS.name: GOLD,
+    SCROOGE.name: ACCENT,
+    ALL_THREE: CREAM,
+}
+# Every name a legend can show, with its swatch's colour.
+SWATCH_COLORS: Final[dict[str, str]] = {**ROLE_COLORS, **VOICE_COLORS}
 
-WORD_STATS_TOP_N_ITEMS = 80
+# A cloud's words are coloured by chance from these: mostly the gold and the cream.
+CLOUD_PALETTE: Final = (GOLD, GOLD, CREAM, CREAM, BLUE, ACCENT)
+CLOUD_SEED: Final = 7  # the same cloud from the same weights, run to run
+CLOUD_WORD_MARGIN_PX: Final = 6
+CLOUD_HORIZONTAL: Final = 0.92  # of the words: a few stand on end, to fill the gaps
+CLOUD_RELATIVE_SCALING: Final = 0.45  # how far a word's size follows its weight, not its rank
+# A sound word's size goes by its count to this power: ZOW is lettered in 160 effects
+# and most words in one, and by the counts themselves a dozen words were the cloud.
+SOUND_DAMPING: Final = 0.6
 
 
 # -- Helpers: pure, so the unit tests reach them -------------------------------
@@ -412,6 +445,20 @@ def wrap_to_width(text: str, width_of: Callable[[str], float], max_width: float)
     return "\n".join(lines)
 
 
+def title_fit(width: float, room: float) -> float:
+    """Return what a title's type is multiplied by to fit its room: 1 if it fits as it is.
+
+    Args:
+        width: The title's width as set.
+        room: The width it has, in the same units.
+
+    Returns:
+        The factor, never more than 1: a title is made smaller, and never larger.
+
+    """
+    return min(1.0, room / width) if width > 0 else 1.0
+
+
 def note_middle(year: float, half_width: float, left_limit: float, right_limit: float) -> float:
     """Place a note over its year, moved aside as far as it must be to stay in bounds.
 
@@ -554,13 +601,19 @@ def _width_of(fig: plt.Figure, size: float) -> Callable[[str], float]:
     return lambda text: size_of(text)[0]
 
 
+def plot_width_px(fig: plt.Figure, shape: Shape) -> float:
+    """Return the width between a sheet's margins, in its pixels."""
+    return shape.plot_width * fig.bbox.width
+
+
 def _figure(
     shape: Shape, title: str, subtitle: str, bottom: float, legend: Sequence[str] = ()
 ) -> tuple[plt.Figure, plt.Axes]:
     """Make the sheet every chart shares: the ground, the title, the line under it, the plot.
 
-    A legend, where there is one, is a row of the roles under that line, each with a
-    swatch of its colour; the plot starts lower if it must to clear it.
+    A legend, where there is one, is a row of names under that line (the roles, or
+    the voices), each with a swatch of its colour; the plot starts lower if it must
+    to clear it.
     """
     fig = plt.figure(figsize=(shape.width, shape.height), dpi=CHART_DPI, facecolor=GROUND)
     ax = fig.add_axes(
@@ -568,7 +621,7 @@ def _figure(
         facecolor=GROUND,
     )
     width_of = _width_of(fig, shape.subtitle_size)
-    fig.text(
+    over_plot = fig.text(
         shape.margin_left,
         shape.title_y,
         title,
@@ -577,10 +630,14 @@ def _figure(
         color=GOLD,
         va="center",
     )
+    # A title wider than the plot is set smaller, to its width: on a page-shaped
+    # sheet "Gladstone Gander's Words" ran off the side.
+    title_width = over_plot.get_window_extent(fig.canvas.get_renderer()).width  # ty:ignore[missing-attribute]
+    over_plot.set_fontsize(shape.title_size * title_fit(title_width, plot_width_px(fig, shape)))
     under_title = fig.text(
         shape.margin_left,
         shape.subtitle_top,
-        wrap_evenly(subtitle, width_of, shape.plot_width * fig.bbox.width),
+        wrap_evenly(subtitle, width_of, plot_width_px(fig, shape)),
         fontsize=shape.subtitle_size,
         fontfamily=TEXT_FONT,
         color=CREAM,
@@ -599,15 +656,15 @@ def _figure(
     return fig, ax
 
 
-def _legend(fig: plt.Figure, shape: Shape, roles: Sequence[str], under: float) -> float:
-    """Draw a row of the roles, each after a swatch of its colour, and return its foot.
+def _legend(fig: plt.Figure, shape: Shape, names: Sequence[str], under: float) -> float:
+    """Draw a row of names, each after a swatch of its colour, and return its foot.
 
     The names are in cream like every other word: the swatch carries the colour.
 
     Args:
         fig: The sheet.
         shape: Its shape, for the margin and the type's size.
-        roles: The roles to name, in order.
+        names: The names to show, in order: each one of SWATCH_COLORS.
         under: The foot of what the row goes under, in the sheet's pixels.
 
     Returns:
@@ -619,13 +676,13 @@ def _legend(fig: plt.Figure, shape: Shape, roles: Sequence[str], under: float) -
     swatch = LEGEND_SWATCH_EM * em
     middle = under - LEGEND_GAP_EM * em - em / 2
     x = shape.margin_left * fig.bbox.width
-    for role in roles:
+    for name in names:
         fig.add_artist(
             Rectangle(
                 (x / fig.bbox.width, (middle - swatch / 2) / fig.bbox.height),
                 swatch / fig.bbox.width,
                 swatch / fig.bbox.height,
-                fc=ROLE_COLORS[role],
+                fc=SWATCH_COLORS[name],
                 ec="none",
                 transform=fig.transFigure,
             )
@@ -634,13 +691,13 @@ def _legend(fig: plt.Figure, shape: Shape, roles: Sequence[str], under: float) -
         fig.text(
             x / fig.bbox.width,
             middle / fig.bbox.height,
-            role,
+            name,
             fontsize=shape.axis_size,
             fontfamily=TEXT_FONT,
             color=CREAM,
             va="center_baseline",
         )
-        x += width_of(role) + LEGEND_ENTRY_GAP_EM * em
+        x += width_of(name) + LEGEND_ENTRY_GAP_EM * em
     return middle - em / 2
 
 
@@ -661,6 +718,7 @@ def _bar(ax: plt.Axes, outline: np.ndarray, color: str) -> None:
 # widest figure is "$200K" and stays inside the sheet's margin.
 COUNTS: Final = ticker.StrMethodFormatter("{x:,.0f}")
 DOLLARS: Final = ticker.StrMethodFormatter("${x:,.0f}")
+PERCENT: Final = ticker.StrMethodFormatter("{x:.0f}%")
 THOUSANDS_OF_DOLLARS: Final = ticker.FuncFormatter(
     lambda amount, _position: f"${amount / 1000:,.0f}K" if amount else "$0"
 )
@@ -798,6 +856,21 @@ def _columns_per_year(
     _save(fig, output_dir, shape.files[series.name])
 
 
+def _end_of_line(
+    fig: plt.Figure, ax: plt.Axes, shape: Shape, year: int, value: float, text: str, color: str
+) -> None:
+    """Mark a line's last point and write its value: beside it, or over it at the plot's side."""
+    ax.plot([year], [value], "o", ms=9, color=color, mec=GROUND, mew=2, zorder=4)
+    years_per_pixel = _points(ax, 72 / fig.dpi)[0]
+    gap_x, gap_y = _points(ax, END_VALUE_GAP_PT)
+    if year + gap_x + _width_of(fig, shape.value_size)(text) * years_per_pixel <= ax.get_xlim()[1]:
+        _text(
+            ax, year + gap_x, value, text, shape.value_size, ha="left", va="center", weight=SEMIBOLD
+        )
+    else:
+        _text(ax, year, value + gap_y, text, shape.value_size, weight=SEMIBOLD)
+
+
 def _missing_amounts(series: Series, span: tuple[int, int]) -> str:
     missing = years_without(series, span)
     return f" No amount is recorded for {year_list(missing)}." if missing else ""
@@ -872,9 +945,7 @@ def plot_payment_rate(
     fig, ax = _year_figure(
         shape, "Pay per Page", subtitle, span, max(ceiling.values), DOLLARS, legend
     )
-    width_of = _width_of(fig, shape.value_size)
-    years_per_pixel = _points(ax, 72 / fig.dpi)[0]
-    gap_x, gap_y = _points(ax, END_VALUE_GAP_PT)
+    gap_y = _points(ax, END_VALUE_GAP_PT)[1]
     for part in parts:
         color = ROLE_COLORS[part.name]
         known = [(year, value) for year, value in zip(years, part.values, strict=True) if value]
@@ -893,15 +964,7 @@ def plot_payment_rate(
                 zorder=3,
             )
         last_year, last = known[-1]
-        ax.plot([last_year], [last], "o", ms=9, color=color, mec=GROUND, mew=2, zorder=4)
-        value = f"${last:,.0f}"
-        if last_year + gap_x + width_of(value) * years_per_pixel <= ax.get_xlim()[1]:
-            beside = last_year + gap_x
-            _text(
-                ax, beside, last, value, shape.value_size, ha="left", va="center", weight=SEMIBOLD
-            )
-        else:
-            _text(ax, last_year, last + gap_y, value, shape.value_size, weight=SEMIBOLD)
+        _end_of_line(fig, ax, shape, last_year, last, f"${last:,.0f}", color)
         if part is parts[0]:
             peak_year, peak = max(known, key=lambda point: point[1])
             if peak_year != last_year:
@@ -998,6 +1061,257 @@ PLOTTERS: dict[str, Callable[[Series, Path, tuple[int, int], Shape], None]] = {
 assert PLOTTERS.keys() == CHART_FILES.keys()
 
 
+# -- The speech charts: each draws one Series of speech_statistics ------------
+
+
+def best_year(part: Part, years: Sequence[int | str]) -> tuple[int | str, float] | None:
+    """Return the year a part's value is largest in, and the value; the first if several.
+
+    Args:
+        part: One voice's values, a year each; None where it has none.
+        years: The years, as the part's series labels them.
+
+    Returns:
+        The year and the value, or None for a voice with no words in any year.
+
+    """
+    known = [(year, value) for year, value in zip(years, part.values, strict=True) if value]
+    return max(known, key=lambda point: point[1]) if known else None
+
+
+def best_years_in_words(series: Series, voices: Sequence[str]) -> str:
+    """Say each voice's best year, for the line under the year-by-year chart's title.
+
+    Args:
+        series: The talk_by_year series.
+        voices: The names of the voices to say it of, in order.
+
+    Returns:
+        "Donald has 51% of them in 1944, Uncle Scrooge 34% in 1963": the first
+        voice with the verb, and a voice with no words left out. "" if none has any.
+
+    """
+    best = {part.name: best_year(part, series.labels) for part in series.parts}
+    said = [(name, top) for name in voices if (top := best.get(name)) is not None]
+    if not said:
+        return ""
+    (first, (first_year, first_share)), others = said[0], said[1:]
+    return ", ".join(
+        [
+            f"{first} has {first_share:.0f}% of them in {first_year}",
+            *(f"{name} {share:.0f}% in {year}" for name, (year, share) in others),
+        ]
+    )
+
+
+def plot_talk_by_year(
+    series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
+) -> None:
+    """Lines: the three main voices' shares of each year's words, and the three's together.
+
+    A voice's line starts at its first word and ends in its last value. The three
+    together are a broken line in the text's cream: a sum, and no fourth voice.
+    """
+    years = [int(year) for year in series.labels]
+    lines = [*series.parts, Part(ALL_THREE, series.values)]
+    best_years = best_years_in_words(series, (DONALD.name, SCROOGE.name))
+    subtitle = "Each one's share of the words of the year's stories" + (
+        f"; {best_years}" if best_years else ""
+    )
+    fig, ax = _year_figure(
+        shape,
+        "Who Talks, by Year",
+        subtitle,
+        span,
+        max(series.values),
+        PERCENT,
+        [line.name for line in lines],
+    )
+    for line in lines:
+        color = VOICE_COLORS[line.name]
+        together = line.name == ALL_THREE
+        known = [
+            (year, value)
+            for year, value in zip(years, line.values, strict=True)
+            if value is not None
+        ]
+        for run in consecutive_runs([year for year, _value in known]):
+            ax.plot(
+                [known[i][0] for i in run],
+                [known[i][1] for i in run],
+                color=color,
+                linewidth=1.8 if together else 2.5,
+                linestyle=(0, (2, 2.5)) if together else "solid",
+                solid_capstyle="round",
+                solid_joinstyle="round",
+                dash_capstyle="round",
+                marker="o" if len(run) == 1 else None,
+                ms=6,
+                zorder=2 if together else 3,
+            )
+        if known:  # a voice with no word in the index has no line, and no end to mark
+            last_year, last = known[-1]
+            _end_of_line(fig, ax, shape, last_year, last, f"{last:.0f}%", color)
+    _mark_events(fig, ax, series, shape)
+    _save(fig, output_dir, shape.files[series.name])
+
+
+def plot_words_by_speaker(
+    series: Series, output_dir: Path, _span: tuple[int, int], shape: Shape, *, words_in_all: int
+) -> None:
+    """Rows: the words each voice says, of all the words of talk in the index."""
+    leader, most = peak_of(series)
+    subtitle = (
+        f"The words each says, of the {words_in_all:,} in the balloons and captions;"
+        f" {leader} says {100 * most / words_in_all:.0f} of every hundred"
+    )
+    _rows(series, output_dir, shape, "Who Does the Talking", subtitle)
+
+
+def plot_words_per_page(
+    series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
+) -> None:
+    """Columns: the words of talk on an average page of each year's stories."""
+    peak_year, peak = peak_of(series)
+    subtitle = (
+        "The words in the balloons and captions of an average page, by the year Barks"
+        f" submitted the story; {peak} of them in {peak_year}"
+    )
+    _columns_per_year(series, output_dir, span, shape, "Words per Page", subtitle)
+
+
+def plot_words_per_balloon(
+    series: Series, output_dir: Path, _span: tuple[int, int], shape: Shape
+) -> None:
+    """Rows: the words in each voice's average balloon."""
+    subtitle = "The words in each one's average balloon, or caption, for the ten who say the most"
+    _rows(series, output_dir, shape, "Words to the Balloon", subtitle)
+
+
+def plot_talkiest_stories(
+    series: Series, output_dir: Path, _span: tuple[int, int], shape: Shape
+) -> None:
+    """Rows: the stories with the most words of talk to the page."""
+    subtitle = (
+        "The words in the balloons and captions of an average page, in the stories of"
+        f" {MIN_STORY_PAGES} pages or more"
+    )
+    _rows(series, output_dir, shape, "The Talkiest Stories", subtitle)
+
+
+def speech_plotters(
+    words_in_all: int,
+) -> dict[str, Callable[[Series, Path, tuple[int, int], Shape], None]]:
+    """Return the speech charts' plotters by their series' names.
+
+    Args:
+        words_in_all: Every word of talk in the index, which one chart's line under
+            its title gives the counts as part of.
+
+    Returns:
+        A plotter for each of SPEECH_CHART_FILES.
+
+    """
+    plotters = {
+        "talk_by_year": plot_talk_by_year,
+        "words_by_speaker": partial(plot_words_by_speaker, words_in_all=words_in_all),
+        "words_per_page": plot_words_per_page,
+        "words_per_balloon": plot_words_per_balloon,
+        "talkiest_stories": plot_talkiest_stories,
+    }
+    assert plotters.keys() == SPEECH_CHART_FILES.keys()
+    return plotters
+
+
+# -- The word clouds ------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class Cloud:
+    """A word cloud to draw: its file's key, what it says of itself, its words and weights."""
+
+    key: str
+    title: str
+    subtitle: str
+    weights: Mapping[str, float]
+
+
+VOICE_CLOUD_SUBTITLE: Final = (
+    "What this voice says more than the others do: the bigger a word, the more it is its own"
+)
+ERA_CLOUD_SUBTITLE: Final = (
+    "What is said more in these years than in the others: the bigger a word, the more it is theirs"
+)
+
+
+def clouds_of(bubbles: Sequence[Bubble]) -> list[Cloud]:
+    """Work out every word cloud there is something to draw of, in menu order.
+
+    Args:
+        bubbles: The index's speech groups.
+
+    Returns:
+        A cloud for each voice, one for the sound effects and one for each era,
+        leaving out any with no words: an era the index has no story of.
+
+    """
+    clouds = [
+        Cloud(
+            voice.key,
+            f"{voice.possessive} Words",
+            VOICE_CLOUD_SUBTITLE,
+            voice_cloud(bubbles, voice),
+        )
+        for voice in VOICES
+    ]
+
+    sounds = sound_effect_counts(bubbles)
+    if sounds:
+        loudest, in_effects = sounds.most_common(1)[0]
+        clouds.append(
+            Cloud(
+                SOUND_EFFECTS_KEY,
+                "The Sounds of Duckburg",
+                f"{len(sound_effects(bubbles)):,} sound effects, of {len(sounds):,} different"
+                f" words; {loudest} is lettered in {in_effects} of them",
+                {word: count**SOUND_DAMPING for word, count in sounds.items()},
+            )
+        )
+
+    clouds.extend(
+        Cloud(era.key, f"The Words of {era.label}", ERA_CLOUD_SUBTITLE, era_cloud(bubbles, era))
+        for era in ERAS
+    )
+    return [cloud for cloud in clouds if cloud.weights]
+
+
+def plot_cloud(cloud: Cloud, output_dir: Path, shape: Shape) -> None:
+    """Draw a word cloud under its title, in the charts' colours and the hand-lettered face.
+
+    The cloud is laid out at the size of the plot in pixels, so it is shown as it
+    was laid out and not scaled. The same weights give the same cloud each run.
+    """
+    fig, ax = _figure(shape, cloud.title, cloud.subtitle, shape.row_plot_bottom)
+    plot = ax.get_window_extent()
+    colors = random.Random(CLOUD_SEED)
+    laid_out = WordCloud(
+        width=round(plot.width),
+        height=round(plot.height),
+        max_words=MAX_CLOUD_WORDS,
+        background_color=GROUND,
+        font_path=str(CARL_BARKS_FONT_FILE),
+        prefer_horizontal=CLOUD_HORIZONTAL,
+        relative_scaling=CLOUD_RELATIVE_SCALING,
+        margin=CLOUD_WORD_MARGIN_PX,
+        random_state=CLOUD_SEED,
+        color_func=lambda *_args, **_kwargs: colors.choice(CLOUD_PALETTE),
+    ).generate_from_frequencies({word.upper(): weight for word, weight in cloud.weights.items()})
+    ax.imshow(laid_out.to_array(), interpolation="nearest", aspect="auto")
+    ax.axis("off")
+    filename = cloud_file(cloud.key)
+    _save(fig, output_dir, filename if shape is WIDE else page_chart_file(filename))
+
+
 def year_span(series: Sequence[Series]) -> tuple[int, int]:
     """Return the first and last year any per-year series has a value for.
 
@@ -1012,160 +1326,6 @@ def year_span(series: Sequence[Series]) -> tuple[int, int]:
     return min(years), max(years)
 
 
-def gen_word_statistics(output_dir: Path, indexes_dir: Path | None) -> None:  # noqa: PLR0915
-    """Table image: top words from the search engine term list.
-
-    Args:
-        output_dir: Directory to write the output PNG.
-        indexes_dir: Path to the Barks Reader Indexes directory that contains
-                     ``most-common-terms.json``. If None this chart is skipped.
-
-    """
-    # --- LOAD DATA ---
-    if indexes_dir is None:
-        return
-    most_common_terms_file = indexes_dir / "most-common-unstemmed-terms.json"
-    if not most_common_terms_file.is_file():
-        return
-    terms: list[tuple[str, int]] = json.loads(most_common_terms_file.read_text())
-
-    top = terms[:WORD_STATS_TOP_N_ITEMS]
-    if not top:
-        return
-
-    # --- 3. PREPARE COLUMNS ---
-    n = len(top)
-    chunk_size = (n + 3) // 4
-
-    s1 = top[0:chunk_size]
-    s2 = top[chunk_size : chunk_size * 2]
-    s3 = top[chunk_size * 2 : chunk_size * 3]
-    s4 = top[chunk_size * 3 :]
-
-    table_data = []
-    for c1, c2, c3, c4 in zip_longest(s1, s2, s3, s4, fillvalue=("", "")):
-        table_data.append([c1[0], c1[1], c2[0], c2[1], c3[0], c3[1], c4[0], c4[1]])
-
-    col_labels = ["Word", "Count", "Word", "Count", "Word", "Count", "Word", "Count"]
-
-    # --- 4. CALCULATE EXACT DIMENSIONS ---
-    total_width_px = (WORD_STATS_WORD_COL_PX + WORD_STATS_COUNT_COL_PX) * 4
-
-    # Figure height only needs to be large enough to hold the content; the actual
-    # saved image dimensions are determined by measuring rendered bboxes (section 9).
-    total_height_px = (
-        WORD_STATS_TITLE_HEIGHT_PX
-        + WORD_STATS_TITLE_TABLE_GAP_PX
-        + WORD_STATS_HEADER_HEIGHT_PX
-        + (len(table_data) * WORD_STATS_ROW_HEIGHT_PX)
-    )
-
-    fig_width_inch = total_width_px / DPI
-    fig_height_inch = total_height_px / DPI
-
-    rel_w_word = WORD_STATS_WORD_COL_PX / total_width_px
-    rel_w_count = WORD_STATS_COUNT_COL_PX / total_width_px
-    column_widths = [rel_w_word, rel_w_count] * 4
-
-    # --- SETUP PLOT ---
-    fig, ax = plt.subplots(figsize=(fig_width_inch, fig_height_inch), dpi=DPI)
-    ax.axis("off")
-    fig.set_facecolor("white")
-
-    # --- POSITIONING ---
-
-    # Title sits at the figure top; WORD_STATS_TOP_MARGIN_PX is applied only when computing the
-    # saved-image bbox (section 9) and does not affect the table position.
-    title_y_pos = 1.0
-
-    # Axes starts below the title text + gap; WORD_STATS_TOP_MARGIN_PX is intentionally excluded
-    # so that TITLE_TABLE_GAP_PX is the sole control for that spacing.
-    header_start_px = WORD_STATS_TITLE_HEIGHT_PX + WORD_STATS_TITLE_TABLE_GAP_PX
-    axes_top_pos = 1.0 - (header_start_px / total_height_px)
-
-    # Manually constrain the Axes to the bottom section
-    plt.subplots_adjust(left=0, right=1, bottom=0, top=axes_top_pos)
-
-    # --- CONTENT ---
-
-    # Title (Anchor to top); save reference for bbox measurement below.
-    title_text = fig.text(
-        x=0.5,
-        y=title_y_pos,
-        s="Most Frequently Used Barksian Words",
-        fontsize=WORD_STATS_TITLE_FONT_SIZE,
-        fontweight="bold",
-        ha="center",
-        va="top",  # Text grows downwards from the y-point
-    )
-
-    # Table (Anchor to the top of the Axes area we defined)
-    # noinspection PyArgumentList
-    tbl = ax.table(
-        cellText=table_data,
-        colLabels=col_labels,
-        loc="upper center",
-        cellLoc="left",
-        colWidths=column_widths,
-    )
-
-    # --- 8. STYLING ---
-    tbl.auto_set_font_size(value=False)
-    tbl.set_fontsize(8)
-    tbl.scale(1, 1.2)
-
-    # Style Header
-    for col_idx in range(8):
-        cell = tbl[0, col_idx]
-        cell.set_facecolor("#4477AA")
-        cell.set_text_props(color="white", fontweight="bold")
-        cell.set_edgecolor("white")
-        cell.set_linewidth(1)
-
-    # Style Rows
-    for row_idx in range(1, len(table_data) + 1):
-        for col_idx in range(8):
-            cell = tbl[row_idx, col_idx]
-            if col_idx % 2 != 0:
-                cell.set_facecolor("#EAEAEA")
-                cell.set_text_props(ha="center")
-            else:
-                cell.set_facecolor("white")
-                cell.set_text_props(ha="left", fontweight="bold")
-            cell.set_edgecolor("#cccccc")
-
-    # --- SAVE ---
-    # bbox_inches='tight' does not reliably detect ax.table() extents (the axes extent
-    # is used instead of the table cells). Measure the actual rendered positions directly.
-    fig.canvas.draw()
-    renderer = fig.canvas.get_renderer()  # ty:ignore[missing-attribute]
-
-    tbl_px = tbl.get_window_extent(renderer=renderer)
-    title_px = title_text.get_window_extent(renderer=renderer)
-
-    # Union bounding box of title + table in display pixels (origin = figure bottom-left).
-    # Apply margins independently: WORD_STATS_TOP_MARGIN_PX above the title, WORD_STATS_MARGIN_PX on
-    # the other three sides.  TITLE_TABLE_GAP_PX controls the gap between them (via
-    # axes positioning in section 6) and is not involved here.
-    x0 = min(tbl_px.x0, title_px.x0)
-    y0 = min(tbl_px.y0, title_px.y0)
-    x1 = max(tbl_px.x1, title_px.x1)
-    y1 = max(tbl_px.y1, title_px.y1)
-
-    m = WORD_STATS_MARGIN_PX
-    bbox_inch = Bbox(
-        [
-            [(x0 - m) / DPI, (y0 - m) / DPI],
-            [(x1 + m) / DPI, (y1 + WORD_STATS_TOP_MARGIN_PX) / DPI],
-        ]
-    )
-
-    path = output_dir / MOST_FREQUENT_FILE
-    fig.savefig(path, dpi=DPI, bbox_inches=bbox_inch, facecolor="white")
-    plt.close(fig)
-    print(f"  Wrote {path}")
-
-
 # -- CLI entry point ---------------------------------------------------------
 
 
@@ -1175,33 +1335,39 @@ def main(
         typer.Option(help="Directory to write the PNG files (will be created if absent)."),
     ],
     indexes_dir: Annotated[
-        Path | None,
+        Path,
         typer.Option(
             help=(
-                "Path to the Barks Reader Indexes directory containing"
-                " cleaned-unstemmed-terms.json. Required only for the Word Statistics chart."
+                "The Barks Reader's Indexes directory: the speech charts and the word"
+                " clouds are made from the search index in it."
             )
         ),
-    ] = None,
+    ],
 ) -> None:
-    """Generate pre-rendered statistics PNG images for the Barks Reader."""
+    """Generate the pre-rendered charts and word clouds of the Barks Reader's Statistics screen."""
     # A quoted "~/..." reaches us unexpanded; without this it becomes a folder named "~" here.
     output_dir = output_dir.expanduser()
-    indexes_dir = indexes_dir.expanduser() if indexes_dir is not None else None
+    indexes_dir = indexes_dir.expanduser()
+    # Read before anything is written: an index with no group types is refused, and
+    # a folder of half the charts would look like a made one.
+    bubbles = bubbles_from_stored_fields(SearchEngine(indexes_dir).iter_all_stored_fields())
     output_dir.mkdir(parents=True, exist_ok=True)
 
     print(f"Generating statistics PNGs in: {output_dir}")
 
     series = all_series()
     span = year_span(series)
+    speech = speech_series(bubbles)
+    plotters = {**PLOTTERS, **speech_plotters(spoken_words_in_all(bubbles))}
+    clouds = clouds_of(bubbles)
     for shape in SHAPES:
-        for chart in series:
-            PLOTTERS[chart.name](chart, output_dir, span, shape)
+        for chart in [*series, *speech]:
+            plotters[chart.name](chart, output_dir, span, shape)
+        for cloud in clouds:
+            plot_cloud(cloud, output_dir, shape)
     sidecar = output_dir / CHART_DATA_FILE
-    sidecar.write_text(dump_series(series) + "\n", encoding="utf-8")
+    sidecar.write_text(dump_series([*series, *speech]) + "\n", encoding="utf-8")
     print(f"  Wrote {sidecar}")
-
-    gen_word_statistics(output_dir, indexes_dir)
 
     print("Done.")
 

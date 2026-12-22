@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -12,14 +12,23 @@ from barks_reader.core.keys import KEY_DOWN, KEY_ESCAPE
 from barks_reader.ui import reader_keyboard_nav as reader_keyboard_nav_module
 from barks_reader.ui import statistics_screen as statistics_screen_module
 from barks_reader.ui.statistics_screen import (
+    SPEECH_MENU,
+    WORD_CLOUDS_MENU,
+    ListTab,
     StatisticsScreen,
     StatMenuButton,
 )
 from kivy.uix.floatlayout import FloatLayout
 
 if TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import Callable, Generator
     from pathlib import Path
+
+
+NUM_CHART_TABS = 7
+NUM_TABS = NUM_CHART_TABS + 2  # and the two that open a list: Speech and Word Clouds
+SPEECH_CHARTS = ("talk_by_year.png", "words_per_page.png")
+CLOUD = "cloud_donald.png"
 
 
 @pytest.fixture
@@ -27,19 +36,26 @@ def statistics_dir(tmp_path: Path) -> Path:
     """Create a temporary directory for statistics files."""
     stats_dir = tmp_path / "statistics"
     stats_dir.mkdir()
-    (stats_dir / "stories_per_year.png").touch()
-    (stats_dir / "pages_per_year.png").touch()
-    (stats_dir / "word_stat.png").touch()
+    for filename in ("stories_per_year.png", "pages_per_year.png", *SPEECH_CHARTS, CLOUD):
+        (stats_dir / filename).touch()
     return stats_dir
+
+
+def _a_list(**_kwargs: object) -> MagicMock:
+    """Stand in for a ReaderDropDown: a list of two rows, not on screen."""
+    dropdown = MagicMock(name="dropdown")
+    dropdown.parent = None
+    dropdown.container.children = [MagicMock(), MagicMock()]
+    return dropdown
 
 
 @contextmanager
 def _without_the_kv_file() -> Generator[MagicMock]:
-    """Patch what a StatisticsScreen takes from its kv file; yield the dropdown class."""
+    """Patch what a StatisticsScreen takes from its kv file; yield the lists' row class."""
     with (
         patch.object(FloatLayout, "__init__", autospec=True) as mock_layout_init,
-        patch.object(statistics_screen_module, "ReaderDropDown") as mock_dropdown_cls,
-        patch.object(statistics_screen_module, "Button"),
+        patch.object(statistics_screen_module, "ReaderDropDown", side_effect=_a_list),
+        patch.object(statistics_screen_module, "Button") as mock_row_cls,
     ):
 
         def side_effect(instance: StatisticsScreen, **_kwargs: object) -> None:
@@ -47,23 +63,49 @@ def _without_the_kv_file() -> Generator[MagicMock]:
             instance._dropdown_nav_mode = False  # DropdownNavMixin needs this
 
         mock_layout_init.side_effect = side_effect
-        yield mock_dropdown_cls
+        yield mock_row_cls
 
 
 @pytest.fixture
 def screen(statistics_dir: Path) -> Generator[StatisticsScreen]:
     """Fixture for the StatisticsScreen with mocked Kivy dependencies."""
     with (
-        _without_the_kv_file() as mock_dropdown_cls,
+        _without_the_kv_file(),
         patch.object(statistics_screen_module, "StatMenuButton", spec=True) as mock_stat_button_cls,
         patch.object(statistics_screen_module, "dp", side_effect=lambda x: x),
     ):
-        mock_dropdown_cls.return_value.container.children = [MagicMock(), MagicMock()]
-
         # This will be used by _build_menu inside __init__
-        mock_stat_button_cls.side_effect = [MagicMock(spec=StatMenuButton) for _ in range(8)]
+        mock_stat_button_cls.side_effect = [MagicMock(spec=StatMenuButton) for _ in range(NUM_TABS)]
 
         yield StatisticsScreen(statistics_dir=statistics_dir)
+
+
+def _speech(screen: StatisticsScreen) -> ListTab:
+    return screen._list_tabs[0]
+
+
+def _clouds(screen: StatisticsScreen) -> ListTab:
+    return screen._list_tabs[1]
+
+
+def _list(tab: ListTab) -> MagicMock:
+    """Return a tab's list as the mock it is in these tests."""
+    return cast("MagicMock", tab.dropdown)
+
+
+def _button(tab: ListTab) -> MagicMock:
+    """Return a tab's button as the mock it is on the `screen` fixture's screen."""
+    return cast("MagicMock", tab.button)
+
+
+def _bound(widget: object, event: str) -> Callable[..., None]:
+    """Return the handler a mocked `widget` was bound to `event` with."""
+    binds = cast("MagicMock", widget).bind.call_args_list
+    return next(call.kwargs[event] for call in binds if event in call.kwargs)
+
+
+def _open_on_screen(tab: ListTab) -> None:
+    _list(tab).parent = MagicMock(name="window")
 
 
 class TestStatisticsScreen:
@@ -72,15 +114,57 @@ class TestStatisticsScreen:
         assert screen._statistics_dir == statistics_dir
 
         menu_layout = screen.ids.stat_menu_layout
-        assert menu_layout.add_widget.call_count == 8
+        assert menu_layout.add_widget.call_count == NUM_TABS
+        assert len(screen._stat_buttons) == NUM_TABS
 
-        word_button = screen._word_stat_button
-        assert word_button is not None
-        word_button.bind.assert_called_with(on_press=screen._on_word_stat_button_pressed)
+        speech, clouds = screen._list_tabs
+        assert [speech.button, clouds.button] == screen._stat_buttons[NUM_CHART_TABS:]
+        assert speech.dropdown is not clouds.dropdown
+        for tab in (speech, clouds):
+            _list(tab).bind.assert_any_call(on_dismiss=screen._on_dropdown_dismissed)
 
-        dropdown = screen._word_stat_dropdown
-        dropdown.bind.assert_any_call(on_select=screen._on_word_stat_selected)
-        dropdown.bind.assert_any_call(on_dismiss=screen._on_dropdown_dismissed)
+    def test_a_list_has_a_row_for_each_of_its_images_in_the_folder(
+        self, screen: StatisticsScreen
+    ) -> None:
+        # Five speech charts and sixteen clouds there can be: the folder has two and one.
+        assert _list(_speech(screen)).add_widget.call_count == len(SPEECH_CHARTS)
+        assert _list(_clouds(screen)).add_widget.call_count == 1
+        rows = [call.kwargs["text"] for call in statistics_screen_module.Button.call_args_list]
+        assert rows == ["Who Talks, by Year", "Words per Page", "Donald"]
+
+    def test_a_pressed_row_selects_its_own_file_in_its_own_list(
+        self, screen: StatisticsScreen
+    ) -> None:
+        # Every row is the one mock here, so its three handlers are in list order.
+        handlers = [
+            call.kwargs["on_release"]
+            for call in statistics_screen_module.Button.return_value.bind.call_args_list
+        ]
+        for handler in handlers:
+            handler(MagicMock(name="row"))
+
+        selected = [call.args[0] for call in _list(_speech(screen)).select.call_args_list]
+        assert selected == list(SPEECH_CHARTS)
+        _list(_clouds(screen)).select.assert_called_once_with(CLOUD)
+
+    def test_a_list_tab_pressed_opens_its_own_list(self, screen: StatisticsScreen) -> None:
+        for tab, other in ((_speech(screen), _clouds(screen)), (_clouds(screen), _speech(screen))):
+            _bound(tab.button, "on_press")(tab.button)
+
+            _list(tab).open_if_shown.assert_called_once_with(tab.button)
+            assert screen._pressed_list_tab is tab
+            _list(other).open_if_shown.reset_mock()
+
+    def test_a_row_chosen_shows_its_image_and_marks_its_lists_tab(
+        self, screen: StatisticsScreen, statistics_dir: Path
+    ) -> None:
+        clouds = _clouds(screen)
+        with patch.object(screen, "show_stat") as mock_show_stat:
+            _bound(clouds.dropdown, "on_select")(clouds.dropdown, CLOUD)
+
+        assert clouds.button.state == "down"
+        assert _speech(screen).button.state == "normal"
+        mock_show_stat.assert_called_once_with(statistics_dir / CLOUD)
 
     def test_on_is_visible_true_activates_screen(self, screen: StatisticsScreen) -> None:
         """Test that the screen is activated when it becomes visible."""
@@ -118,58 +202,27 @@ class TestStatisticsScreen:
         assert screen.ids.stat_image.source == ""
         screen.ids.stat_image.reload.assert_not_called()
 
-    def test_a_chart_is_shown_on_the_charts_ground(
-        self, screen: StatisticsScreen, statistics_dir: Path
-    ) -> None:
-        # A chart keeps its shape in a wider window: the bands beside it are its ground.
-        screen.show_stat(statistics_dir / "word_stat.png")
-        screen.show_stat(statistics_dir / "pages_per_year.png")
-
-        assert tuple(screen.image_ground) == statistics_screen_module.CHART_GROUND
-
-    def test_a_word_image_is_shown_on_white(
-        self, screen: StatisticsScreen, statistics_dir: Path
-    ) -> None:
-        assert tuple(screen.image_ground) == statistics_screen_module.CHART_GROUND
-
-        screen.show_stat(statistics_dir / "word_stat.png")
-
-        assert tuple(screen.image_ground) == statistics_screen_module.WORD_IMAGE_GROUND
-        assert statistics_screen_module.WORD_IMAGE_GROUND != statistics_screen_module.CHART_GROUND
-
-    def test_word_stat_button_opens_dropdown(self, screen: StatisticsScreen) -> None:
-        """Test that pressing the word statistics button opens the dropdown."""
-        word_button = screen._word_stat_button
-        dropdown = screen._word_stat_dropdown
-
-        screen._on_word_stat_button_pressed(word_button)
-        dropdown.open_if_shown.assert_called_with(word_button)
-
     def test_no_dropdown_nav_when_the_dropdown_does_not_open(
         self, screen: StatisticsScreen
     ) -> None:
         """Off screen (mid-fade) the dropdown stays shut, so keys stay on the tabs."""
-        word_button = screen._word_stat_button
-        assert word_button is not None
-        screen._word_stat_dropdown.open_if_shown.return_value = False
-        word_button.trigger_action.side_effect = lambda: screen._on_word_stat_button_pressed(
-            word_button
-        )
-        screen._nav_focused_idx = screen._stat_buttons.index(word_button)
+        speech = _speech(screen)
+        _list(speech).open_if_shown.return_value = False
+        _button(speech).trigger_action.side_effect = lambda: screen._on_list_tab_pressed(speech)
+        screen._nav_focused_idx = screen._stat_buttons.index(speech.button)
         with patch.object(statistics_screen_module, "Clock") as clock:
             screen._activate_focused_tab()
         clock.schedule_once.assert_not_called()
 
-    def test_word_stat_selected(self, screen: StatisticsScreen, statistics_dir: Path) -> None:
-        """Test selecting an item from the word statistics dropdown."""
-        word_button = screen._word_stat_button
-        assert word_button is not None
-
-        with patch.object(screen, "show_stat") as mock_show_stat:
-            screen._on_word_stat_selected(None, "word_stat.png")
-
-            assert word_button.state == "down"
-            mock_show_stat.assert_called_with(statistics_dir / "word_stat.png")
+    def test_a_chart_tab_after_a_list_tab_does_not_take_the_keys_into_a_list(
+        self, screen: StatisticsScreen
+    ) -> None:
+        # What the list tab's press said of its list must not outlast that press.
+        screen._on_list_tab_pressed(_speech(screen))
+        screen._nav_focused_idx = 0
+        with patch.object(statistics_screen_module, "Clock") as clock:
+            screen._activate_focused_tab()
+        clock.schedule_once.assert_not_called()
 
     def test_enter_and_exit_nav_focus(self, screen: StatisticsScreen) -> None:
         """Test entering and exiting keyboard navigation mode."""
@@ -219,25 +272,22 @@ class TestStatisticsScreen:
         screen.handle_key(statistics_screen_module.KEY_ENTER)
         focused_button.trigger_action.assert_called_once()
 
-    def test_handle_tab_key_enter_on_word_stats(self, screen: StatisticsScreen) -> None:
-        """Test activating the word stats tab, which should open the dropdown."""
+    @pytest.mark.parametrize("which", [0, 1])
+    def test_handle_tab_key_enter_on_a_list_tab(self, screen: StatisticsScreen, which: int) -> None:
+        """Test activating a list tab, which should open its list and take the keys to it."""
         with patch.object(statistics_screen_module, "update_focus_in_list"):
             screen.enter_nav_focus(MagicMock())
 
-        screen._nav_focused_idx = len(screen._stat_buttons) - 1
-        word_button = screen._word_stat_button
-
-        assert word_button is not None
+        tab = screen._list_tabs[which]
+        screen._nav_focused_idx = screen._stat_buttons.index(tab.button)
         # As a real button's does, trigger_action presses it (opening the dropdown).
-        word_button.trigger_action.side_effect = lambda: screen._on_word_stat_button_pressed(
-            word_button
-        )
+        _button(tab).trigger_action.side_effect = lambda: screen._on_list_tab_pressed(tab)
         with (
             patch.object(statistics_screen_module.Clock, "schedule_once") as mock_schedule,
             patch.object(screen, "_enter_dropdown_nav") as mock_enter_dropdown,
         ):
             screen.handle_key(statistics_screen_module.KEY_ENTER)
-            word_button.trigger_action.assert_called_once()
+            _button(tab).trigger_action.assert_called_once()
 
             mock_schedule.assert_called_once()
             lambda_func = mock_schedule.call_args[0][0]
@@ -255,6 +305,7 @@ class TestStatisticsScreen:
 
     def test_dropdown_nav(self, screen: StatisticsScreen) -> None:
         """Test entering, navigating, and exiting dropdown navigation mode."""
+        screen._on_list_tab_pressed(_clouds(screen))
         # We must patch the graphics functions in the mixin's module to prevent segfaults!
         with (
             patch.object(reader_keyboard_nav_module, attribute="update_focus_in_list"),
@@ -273,6 +324,54 @@ class TestStatisticsScreen:
             # 3. Verify that dismissing the Kivy dropdown exits the navigation mode
             screen._on_dropdown_dismissed(None)
             assert screen._dropdown_nav_mode is False
+
+    def test_the_keys_walk_the_rows_of_the_list_that_was_pressed(
+        self, screen: StatisticsScreen
+    ) -> None:
+        for tab in screen._list_tabs:
+            screen._on_list_tab_pressed(tab)
+            # Kivy holds a list's rows last first.
+            assert screen._get_dropdown_buttons() == _list(tab).container.children[::-1]
+
+    def test_before_any_list_is_pressed_there_are_no_rows_to_walk(
+        self, screen: StatisticsScreen
+    ) -> None:
+        assert screen._get_dropdown_buttons() == []
+        screen._scroll_to_dropdown_button(MagicMock())  # and nothing to scroll
+        for tab in screen._list_tabs:
+            _list(tab).scroll_into_view.assert_not_called()
+
+    def test_the_ring_is_scrolled_into_view_in_its_own_list(self, screen: StatisticsScreen) -> None:
+        # Sixteen clouds are more rows than a short window shows.
+        clouds = _clouds(screen)
+        screen._on_list_tab_pressed(clouds)
+        row = MagicMock(name="row")
+
+        screen._scroll_to_dropdown_button(row)
+
+        _list(clouds).scroll_into_view.assert_called_once_with(row)
+        _list(_speech(screen)).scroll_into_view.assert_not_called()
+
+
+class TestListsOfNoRows:
+    """A statistics folder from before the speech charts and the clouds has no tab for them."""
+
+    def test_a_folder_of_the_charts_alone_has_the_chart_tabs_alone(self, tmp_path: Path) -> None:
+        with _without_the_kv_file():
+            screen = StatisticsScreen(statistics_dir=tmp_path)
+
+        assert len(screen._stat_buttons) == NUM_CHART_TABS
+        assert screen._list_tabs == []
+        assert screen.has_list_open_without_the_keys() is False
+        screen.close_open_list()  # nothing to close, and no error
+
+    def test_a_folder_with_clouds_alone_has_the_word_clouds_tab_alone(self, tmp_path: Path) -> None:
+        (tmp_path / CLOUD).touch()
+        with _without_the_kv_file():
+            screen = StatisticsScreen(statistics_dir=tmp_path)
+
+        assert [tab.button.text for tab in screen._list_tabs] == [WORD_CLOUDS_MENU]
+        assert screen._stat_buttons[-1].text == WORD_CLOUDS_MENU
 
 
 class TestTheChartsShape:
@@ -305,7 +404,6 @@ class TestTheChartsShape:
         assert screen.ids.stat_image.source == str(page_shaped)
         # The log names the file shown: the GUI tests read the chart's shape from it.
         assert log_markers.STATISTICS_LOADING_IMAGE.format(path=page_shaped) in "".join(loguru_sink)
-        assert tuple(screen.image_ground) == statistics_screen_module.CHART_GROUND
 
     def test_with_no_page_shaped_chart_the_wide_one_is_shown_on_the_spread(
         self, screen: StatisticsScreen, statistics_dir: Path
@@ -317,15 +415,16 @@ class TestTheChartsShape:
 
         assert screen.ids.stat_image.source == str(statistics_dir / "pages_per_year.png")
 
-    def test_a_word_image_has_one_shape(
+    def test_a_word_cloud_is_drawn_page_shaped_too(
         self, screen: StatisticsScreen, statistics_dir: Path
     ) -> None:
-        (statistics_dir / "word_stat-page.png").touch()
+        # The clouds were once of one shape, and filled two fifths of the page.
+        (statistics_dir / "cloud_donald-page.png").touch()
         screen.layout_mode = "spread"
 
-        screen.show_stat(statistics_dir / "word_stat.png")
+        screen.show_stat(statistics_dir / CLOUD)
 
-        assert screen.ids.stat_image.source == str(statistics_dir / "word_stat.png")
+        assert screen.ids.stat_image.source == str(statistics_dir / "cloud_donald-page.png")
 
     @staticmethod
     def _lay_out(screen: StatisticsScreen, mode: str) -> None:
@@ -350,7 +449,7 @@ class TestTheChartsShape:
         self, screen: StatisticsScreen, statistics_dir: Path
     ) -> None:
         screen.is_visible = True
-        screen.show_stat(statistics_dir / "word_stat.png")
+        screen.show_stat(statistics_dir / CLOUD)  # the folder has no page-shaped one of it
 
         with patch.object(screen, "show_stat") as show_stat:
             self._lay_out(screen, "spread")
@@ -378,26 +477,36 @@ class TestTheChartsShape:
         show_stat.assert_not_called()
 
 
-class TestWordListOpenedByMouse:
-    """The keys take over the word statistics list the mouse opened."""
+class TestListOpenedByMouse:
+    """The keys take over a list the mouse opened."""
 
     def test_an_open_list_not_the_keys_says_so(self, screen: StatisticsScreen) -> None:
-        screen._word_stat_dropdown.parent = MagicMock(name="window")
-        screen._dropdown_nav_mode = False
-        assert screen.has_list_open_without_the_keys() is True
-        screen._dropdown_nav_mode = True
         assert screen.has_list_open_without_the_keys() is False
-        screen._dropdown_nav_mode = False
-        screen._word_stat_dropdown.parent = None
-        assert screen.has_list_open_without_the_keys() is False
+        for tab in screen._list_tabs:
+            _open_on_screen(tab)
+            screen._dropdown_nav_mode = False
+            assert screen.has_list_open_without_the_keys() is True
+            screen._dropdown_nav_mode = True
+            assert screen.has_list_open_without_the_keys() is False
+            screen._dropdown_nav_mode = False
+            _list(tab).parent = None
+            assert screen.has_list_open_without_the_keys() is False
 
-    def test_closing_it_dismisses_the_list(self, screen: StatisticsScreen) -> None:
+    def test_closing_it_dismisses_the_list_that_is_open(self, screen: StatisticsScreen) -> None:
+        _open_on_screen(_clouds(screen))
+
         screen.close_open_list()
-        screen._word_stat_dropdown.dismiss.assert_called_once_with()
+
+        _list(_clouds(screen)).dismiss.assert_called_once_with()
+        _list(_speech(screen)).dismiss.assert_not_called()
 
     def test_the_keys_land_on_its_first_row_with_the_ring_on_its_tab(
         self, screen: StatisticsScreen, loguru_sink: list[str]
     ) -> None:
+        # The keys opened Speech before; the mouse has since opened Word Clouds.
+        screen._on_list_tab_pressed(_speech(screen))
+        clouds = _clouds(screen)
+        _open_on_screen(clouds)
         on_exit = MagicMock()
         with (
             patch.object(statistics_screen_module, "update_focus_in_list") as focus_tab,
@@ -406,7 +515,8 @@ class TestWordListOpenedByMouse:
             screen.take_keys_onto_open_list(on_exit)
         assert screen._nav_active is True
         assert screen._nav_on_exit_request is on_exit
-        assert screen._stat_buttons[screen._nav_focused_idx] is screen._word_stat_button
+        assert screen._stat_buttons[screen._nav_focused_idx] is clouds.button
+        assert screen._get_dropdown_buttons() == _list(clouds).container.children[::-1]
         focus_tab.assert_called_once()
         enter_list.assert_called_once_with()
         assert "StatisticsScreen: entered nav focus." in loguru_sink
@@ -434,6 +544,10 @@ class TestTheOneMarkedTab:
         self, real_tabs_screen: StatisticsScreen
     ) -> None:
         assert all(type(tab) is StatMenuButton for tab in real_tabs_screen._stat_buttons)
+        assert [tab.text for tab in real_tabs_screen._stat_buttons[NUM_CHART_TABS:]] == [
+            SPEECH_MENU,
+            WORD_CLOUDS_MENU,
+        ]
         assert {tab.group for tab in real_tabs_screen._stat_buttons} == {"stats"}
         assert _marked(real_tabs_screen) == []
 
@@ -452,45 +566,56 @@ class TestTheOneMarkedTab:
 
         assert _marked(screen) == [first.text]
 
+    @pytest.mark.parametrize("which", [0, 1])
     def test_a_list_closed_with_nothing_chosen_leaves_the_shown_tab_marked(
-        self, real_tabs_screen: StatisticsScreen
+        self, real_tabs_screen: StatisticsScreen, which: int
     ) -> None:
         screen = real_tabs_screen
-        second, word_tab = screen._stat_buttons[1], screen._word_stat_button
-        assert word_tab is not None
+        second, list_tab = screen._stat_buttons[1], screen._list_tabs[which]
         second.trigger_action(duration=0)
 
-        word_tab.trigger_action(duration=0)  # opens the list; nothing is chosen from it
+        list_tab.button.trigger_action(duration=0)  # opens the list; nothing is chosen
 
         assert _marked(screen) == [second.text]
-        screen._word_stat_dropdown.open_if_shown.assert_called_once_with(word_tab)
+        _list(list_tab).open_if_shown.assert_called_once_with(list_tab.button)
 
-    def test_choosing_from_the_list_marks_the_word_statistics_tab(
-        self, real_tabs_screen: StatisticsScreen
+    @pytest.mark.parametrize("which", [0, 1])
+    def test_choosing_from_a_list_marks_that_lists_tab(
+        self, real_tabs_screen: StatisticsScreen, which: int
     ) -> None:
         screen = real_tabs_screen
-        second, word_tab = screen._stat_buttons[1], screen._word_stat_button
-        assert word_tab is not None
+        second, list_tab = screen._stat_buttons[1], screen._list_tabs[which]
         second.trigger_action(duration=0)
-        word_tab.trigger_action(duration=0)
+        list_tab.button.trigger_action(duration=0)
 
-        screen._on_word_stat_selected(None, "word_stat.png")
+        screen._on_list_item_selected(list_tab, CLOUD)
 
-        assert _marked(screen) == [word_tab.text]
+        assert _marked(screen) == [list_tab.button.text]
 
-    def test_opening_the_list_again_keeps_the_word_statistics_tab_marked(
+    def test_opening_the_list_again_keeps_its_tab_marked(
         self, real_tabs_screen: StatisticsScreen
     ) -> None:
         screen = real_tabs_screen
-        word_tab = screen._word_stat_button
-        assert word_tab is not None
-        word_tab.trigger_action(duration=0)
-        screen._on_word_stat_selected(None, "word_stat.png")
+        speech = _speech(screen)
+        speech.button.trigger_action(duration=0)
+        screen._on_list_item_selected(speech, SPEECH_CHARTS[0])
 
-        word_tab.trigger_action(duration=0)
+        speech.button.trigger_action(duration=0)
 
-        assert _marked(screen) == [word_tab.text]
-        assert screen._word_stat_dropdown.open_if_shown.call_count == 2
+        assert _marked(screen) == [SPEECH_MENU]
+        assert _list(speech).open_if_shown.call_count == 2
+
+    def test_opening_the_other_list_keeps_the_shown_lists_tab_marked(
+        self, real_tabs_screen: StatisticsScreen
+    ) -> None:
+        screen = real_tabs_screen
+        speech, clouds = screen._list_tabs
+        speech.button.trigger_action(duration=0)
+        screen._on_list_item_selected(speech, SPEECH_CHARTS[0])
+
+        clouds.button.trigger_action(duration=0)  # opens Word Clouds; nothing is chosen
+
+        assert _marked(screen) == [SPEECH_MENU]
 
     def test_a_pressed_tab_shows_its_own_chart(
         self, real_tabs_screen: StatisticsScreen, statistics_dir: Path
@@ -544,23 +669,20 @@ class TestStatisticsScreenEdges:
             screen._on_screen_activated()
         mock_show_stat.assert_not_called()
 
-    def test_a_word_stat_is_shown_even_without_its_tab(
-        self, screen: StatisticsScreen, statistics_dir: Path
-    ) -> None:
-        screen._word_stat_button = None
-        with patch.object(screen, "show_stat") as mock_show_stat:
-            screen._on_word_stat_selected(None, "word_stat.png")
-        mock_show_stat.assert_called_once_with(statistics_dir / "word_stat.png")
-
-    def test_dismissing_the_dropdown_dismisses_the_word_stat_dropdown(
+    def test_dismissing_the_dropdown_dismisses_the_list_on_screen(
         self, screen: StatisticsScreen
     ) -> None:
+        _open_on_screen(_speech(screen))
+
         screen._dismiss_dropdown()
-        screen._word_stat_dropdown.dismiss.assert_called_once_with()
+
+        _list(_speech(screen)).dismiss.assert_called_once_with()
+        _list(_clouds(screen)).dismiss.assert_not_called()
 
     def test_leaving_from_the_dropdown_leaves_its_navigation_too(
         self, screen: StatisticsScreen
     ) -> None:
+        _open_on_screen(_clouds(screen))
         screen._dropdown_nav_mode = True
         with (
             patch.object(statistics_screen_module, "clear_focus_in_list"),
@@ -568,23 +690,23 @@ class TestStatisticsScreenEdges:
         ):
             screen.exit_nav_focus()
         exit_dropdown_nav.assert_called_once_with()
-        screen._word_stat_dropdown.dismiss.assert_called_once_with()
+        _list(_clouds(screen)).dismiss.assert_called_once_with()
 
-    def test_leaving_with_the_list_shut_dismisses_nothing(self, screen: StatisticsScreen) -> None:
+    def test_leaving_with_the_lists_shut_dismisses_nothing(self, screen: StatisticsScreen) -> None:
         """Kivy's dismiss tells of a dismissal even of a list not open.
 
         Each leaving of the tabs then logged "Dropdown dismissed." for a list never
         opened: a line the GUI tests wait on.
         """
-        screen._word_stat_dropdown.parent = None  # not on screen
         with patch.object(statistics_screen_module, "clear_focus_in_list"):
             screen.exit_nav_focus()
-        screen._word_stat_dropdown.dismiss.assert_not_called()
+        for tab in screen._list_tabs:
+            _list(tab).dismiss.assert_not_called()
         assert screen._nav_active is False
 
-    def test_leaving_with_no_dropdown_built_still_leaves(self, screen: StatisticsScreen) -> None:
+    def test_leaving_with_no_list_built_still_leaves(self, screen: StatisticsScreen) -> None:
         screen._nav_active = True
-        screen._word_stat_dropdown = None
+        screen._list_tabs = []
         with patch.object(statistics_screen_module, "clear_focus_in_list"):
             screen.exit_nav_focus()
         assert screen._nav_active is False

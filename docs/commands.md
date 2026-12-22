@@ -112,7 +112,7 @@ uv run scripts/generate_article_pages.py rich-tommaso --install
 ```
 
 **Check the generated files are current** (the how-to's pages, the introduction's page,
-the censorship fixes' pages, the app's icons, the Statistics screen's word table and clouds,
+the censorship fixes' pages, the app's icons, the Statistics screen's speech charts and word clouds,
 each generated article's pages and the atlas's outlines, each held to the hashes of its sources
 and of its files in `scripts/generated-files.json`; `validate` runs the same check;
 `--list`; after regenerating a set, `--record NAME` or `--record all`, then commit the record;

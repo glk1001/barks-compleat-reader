@@ -66,7 +66,11 @@ from article_pages import (
     article_pages_dir,
 )
 from barks_fantagraphics.censorship_fixes import CENSORSHIP_FIXES_CSV
-from barks_reader.core.statistics_series import MOST_FREQUENT_FILE, WORDCLOUD_GLOB
+from barks_reader.core.speech_statistics import (
+    CLOUD_GLOB,
+    PAGE_SPEECH_CHART_FILES,
+    SPEECH_CHART_FILES,
+)
 from dotenv import load_dotenv
 from generate_atlas_outlines import OUTLINES_FILE
 from page_backgrounds import (
@@ -106,8 +110,6 @@ INDEX_SOURCE = "the search index"
 MISSING = "missing"
 # In place of a hash: this machine has nowhere to look for the source.
 UNCHECKED = "not on this machine"
-# Written beside each word cloud by scripts/generate_tfidf_wordcloud.py.
-RANKED_WORDS_GLOB = "tfidf_ranked_words_*.txt"
 
 _SHOWN = 5
 _CHUNK = 1 << 20
@@ -284,11 +286,12 @@ def _pages(folder: Path) -> list[Path]:
 
 
 def _word_statistics_files(folder: Path) -> list[Path]:
+    """Return the Statistics images made from the search index: speech charts and clouds."""
+    charts = [*SPEECH_CHART_FILES.values(), *PAGE_SPEECH_CHART_FILES.values()]
     return sorted(
         [
-            *folder.glob(MOST_FREQUENT_FILE),
-            *folder.glob(WORDCLOUD_GLOB),
-            *folder.glob(RANKED_WORDS_GLOB),
+            *(folder / chart for chart in charts if (folder / chart).is_file()),
+            *folder.glob(CLOUD_GLOB),
         ]
     )
 
@@ -347,7 +350,7 @@ GENERATED_SETS: tuple[GeneratedSet, ...] = (
         WORD_STATISTICS,
         _index_source,
         lambda dirs: _word_statistics_files(dirs.statistics),
-        "scripts/generate_stats_images.py --indexes-dir, and scripts/generate_tfidf_wordcloud.py",
+        "scripts/generate_stats_images.py --output-dir <the statistics folder> --indexes-dir",
     ),
     GeneratedSet(
         ICONS,
