@@ -205,10 +205,11 @@ just reader
   The tests may press only the remote's six keys (Escape, Enter and the arrows); a check
   in the lint gates, `scripts/check_gui_keys.py`, reads them and fails on any other key
   unless the call carries `# desktop key: <why>`.
-- **Tap tests** (26, in `test_taps.py`, part of the GUI suite): drive the reader as a
+- **Tap tests** (34, in `test_taps.py`, part of the GUI suite): drive the reader as a
   touchscreen laptop's user does. They tap the page margins, the fullscreen top margin,
   tree nodes, the fun view's margins and, on the two-page spread, its middle to zoom a
-  panel and back, a document's halves to turn its pages, menu buttons and popups (About,
+  panel and back, a document's halves to turn its pages, a Statistics image's halves to
+  step through the charts, menu buttons and popups (About,
   Quit, the speaker and statistics lists), the main and speech-bubble index items,
   the search box, tag groups and the search chips. A test never taps a pixel it worked out itself. It asks the app where its
   tappable widgets are and taps the one it names, so a layout or theme change moves the

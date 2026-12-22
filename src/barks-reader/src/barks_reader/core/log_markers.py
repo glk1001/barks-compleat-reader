@@ -577,6 +577,11 @@ WORD_BUBBLE_PRESS: Final = 'Word search bubble press: "{title}" page {page}.'
 
 # ------------------------------------------------------------ statistics --
 STATISTICS_LOADING_IMAGE: Final = 'Statistics: loading image "{path}".'
+# A step from the image on show to the one after or before it, by an arrow key or
+# a tap on the image; {way} is STATISTICS_STEP_ON or STATISTICS_STEP_BACK.
+STATISTICS_STEPPED: Final = 'Statistics: stepped {way} to "{name}".'
+STATISTICS_STEP_ON: Final = "on"
+STATISTICS_STEP_BACK: Final = "back"
 STATISTICS_ENTERED_NAV: Final = "StatisticsScreen: entered nav focus."
 STATISTICS_EXITED_NAV: Final = "StatisticsScreen: exited nav focus."
 STATISTICS_ENTERED_DROPDOWN: Final = "StatisticsScreen: entered dropdown nav."

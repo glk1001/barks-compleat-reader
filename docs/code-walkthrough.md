@@ -900,7 +900,12 @@ overshoot can't hit it).
   pre-rendered PNG charts and word clouds: a tab for each corpus chart, then three
   tabs that each open a list, **Circulation**, **Speech** and **Word Clouds** (a
   list has a row for each of its images that is in the folder, and a list of no
-  rows has no tab). A tab is as wide as its longest word asks (`tab_weight`). No
+  rows has no tab). Left and Right on the tabs, and a tap on the right or the
+  left half of the image, show the next image or the one before
+  (`StatisticsScreen.step_stat`): through each tab's chart and then each list's
+  rows, in the menu's order and round at its ends, the ring on the tab of the
+  image on show. Return on a list's tab opens the list, its ring on the row on
+  show. A tab is as wide as its longest word asks (`tab_weight`). No
   live querying. The charts are drawn by `scripts/generate_stats_images.py` from
   the series in `core/statistics_series.py` (Kivy-free, built on the same story
   list and paid-records filter as By the Numbers), which the script also writes

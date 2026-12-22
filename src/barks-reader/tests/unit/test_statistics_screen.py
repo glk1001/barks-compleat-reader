@@ -1,4 +1,5 @@
 # ruff: noqa: SLF001, PLR2004
+# cspell:ignore scrollup scrolldown
 
 from __future__ import annotations
 
@@ -8,11 +9,14 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from barks_reader.core import log_markers
-from barks_reader.core.keys import KEY_DOWN, KEY_ESCAPE
+from barks_reader.core.keys import KEY_DOWN, KEY_ENTER, KEY_ESCAPE, KEY_LEFT, KEY_RIGHT
+from barks_reader.core.statistics_series import CHART_ITEMS
 from barks_reader.ui import reader_keyboard_nav as reader_keyboard_nav_module
 from barks_reader.ui import statistics_screen as statistics_screen_module
 from barks_reader.ui.statistics_screen import (
     CIRCULATION_MENU,
+    NEXT_IMAGE_REGION,
+    PREVIOUS_IMAGE_REGION,
     SPEECH_MENU,
     WORD_CLOUDS_MENU,
     ListTab,
@@ -31,6 +35,8 @@ NUM_CHART_TABS = 7
 NUM_TABS = NUM_CHART_TABS + 2  # and the two that open a list: Speech and Word Clouds
 SPEECH_CHARTS = ("talk_by_year.png", "words_per_page.png")
 CLOUD = "cloud_donald.png"
+# Every image of the fixture's menu, in its order: the tabs' charts, then each list's rows.
+EVERY_IMAGE = [*(filename for _label, filename in CHART_ITEMS), *SPEECH_CHARTS, CLOUD]
 
 
 @pytest.fixture
@@ -238,31 +244,11 @@ class TestStatisticsScreen:
             assert screen._nav_active is True
             assert screen._nav_focused_idx == 0
             mock_update.assert_called_once()
+            assert screen._nav_on_exit_request is on_exit
 
             screen.exit_nav_focus()
             assert screen._nav_active is False
             mock_clear.assert_called_once()
-
-    def test_handle_tab_key_right_left(self, screen: StatisticsScreen) -> None:
-        """Test moving focus left and right between tabs."""
-        with patch.object(statistics_screen_module, "update_focus_in_list") as mock_update:
-            # Enter nav focus while the drawing function is mocked
-            screen.enter_nav_focus(MagicMock())
-
-            # Reset the mock so we don't count the initial focus call
-            mock_update.reset_mock()
-
-            screen.handle_key(statistics_screen_module.KEY_RIGHT)
-            assert screen._nav_focused_idx == 1
-            mock_update.assert_called_with(
-                screen._stat_buttons, 1, statistics_screen_module.MENU_FOCUS_HIGHLIGHT_GROUP
-            )
-
-            screen.handle_key(statistics_screen_module.KEY_LEFT)
-            assert screen._nav_focused_idx == 0
-            mock_update.assert_called_with(
-                screen._stat_buttons, 0, statistics_screen_module.MENU_FOCUS_HIGHLIGHT_GROUP
-            )
 
     def test_handle_tab_key_enter(self, screen: StatisticsScreen) -> None:
         """Test activating a tab with the Enter key."""
@@ -294,7 +280,8 @@ class TestStatisticsScreen:
             mock_schedule.assert_called_once()
             lambda_func = mock_schedule.call_args[0][0]
             lambda_func(0)
-            mock_enter_dropdown.assert_called_once()
+            # No row of the list is on show: the ring starts on its first.
+            mock_enter_dropdown.assert_called_once_with(0)
 
     def test_handle_tab_key_escape(self, screen: StatisticsScreen) -> None:
         """Test that Escape key calls the on_exit_request callback."""
@@ -560,6 +547,319 @@ class TestListOpenedByMouse:
         focus_tab.assert_called_once()
         enter_list.assert_called_once_with()
         assert "StatisticsScreen: entered nav focus." in loguru_sink
+
+
+def _shown(screen: StatisticsScreen) -> str | None:
+    return screen._shown_stat.name if screen._shown_stat is not None else None
+
+
+def _focused_tab(screen: StatisticsScreen) -> object:
+    return screen._stat_buttons[screen._nav_focused_idx]
+
+
+@pytest.fixture
+def keyed_screen(screen: StatisticsScreen) -> Generator[StatisticsScreen]:
+    """Yield the screen on its first chart with the keys on its tabs, the ring not drawn."""
+    with (
+        patch.object(statistics_screen_module, "update_focus_in_list"),
+        patch.object(statistics_screen_module, "clear_focus_in_list"),
+    ):
+        screen.on_is_visible(screen, value=True)
+        screen.enter_nav_focus(MagicMock())
+        yield screen
+
+
+class TestSteppingThroughTheImages:
+    """Left and Right show the image before and after, through the tabs and the lists' rows."""
+
+    def test_the_order_is_each_tabs_chart_then_each_lists_rows(
+        self, screen: StatisticsScreen
+    ) -> None:
+        assert [filename for _tab, filename in screen._sequence] == EVERY_IMAGE
+        tabs = [tab for tab, _filename in screen._sequence]
+        assert tabs[:NUM_CHART_TABS] == screen._stat_buttons[:NUM_CHART_TABS]
+        assert tabs[NUM_CHART_TABS:] == [_speech(screen).button] * 2 + [_clouds(screen).button]
+        assert _speech(screen).files == SPEECH_CHARTS
+        assert _clouds(screen).files == (CLOUD,)
+
+    def test_right_shows_the_next_chart_with_the_ring_on_its_tab(
+        self, keyed_screen: StatisticsScreen, statistics_dir: Path, loguru_sink: list[str]
+    ) -> None:
+        screen = keyed_screen
+        with patch.object(statistics_screen_module, "update_focus_in_list") as ring:
+            assert screen.handle_key(KEY_RIGHT) is True
+
+        assert screen._shown_stat == statistics_dir / EVERY_IMAGE[1]
+        assert screen._nav_focused_idx == 1
+        assert screen._stat_buttons[1].state == "down"
+        ring.assert_called_once_with(
+            screen._stat_buttons, 1, statistics_screen_module.MENU_FOCUS_HIGHLIGHT_GROUP
+        )
+        assert f'Statistics: stepped on to "{EVERY_IMAGE[1]}".' in loguru_sink
+
+    def test_left_goes_back_to_the_chart_before(self, keyed_screen: StatisticsScreen) -> None:
+        screen = keyed_screen
+        screen.handle_key(KEY_RIGHT)
+        screen.handle_key(KEY_RIGHT)
+
+        assert screen.handle_key(KEY_LEFT) is True
+
+        assert _shown(screen) == EVERY_IMAGE[1]
+        assert screen._nav_focused_idx == 1
+
+    def test_left_from_the_first_goes_round_to_the_last_lists_last_row(
+        self, keyed_screen: StatisticsScreen, loguru_sink: list[str]
+    ) -> None:
+        screen = keyed_screen
+
+        screen.handle_key(KEY_LEFT)
+
+        assert _shown(screen) == CLOUD
+        assert _focused_tab(screen) is _clouds(screen).button
+        assert _button(_clouds(screen)).state == "down"
+        assert f'Statistics: stepped back to "{CLOUD}".' in loguru_sink
+
+    def test_right_from_the_last_goes_round_to_the_first(
+        self, keyed_screen: StatisticsScreen
+    ) -> None:
+        screen = keyed_screen
+        screen.handle_key(KEY_LEFT)
+
+        screen.handle_key(KEY_RIGHT)
+
+        assert _shown(screen) == EVERY_IMAGE[0]
+        assert screen._nav_focused_idx == 0
+
+    def test_the_ring_stays_on_a_lists_tab_through_its_rows(
+        self, keyed_screen: StatisticsScreen
+    ) -> None:
+        screen = keyed_screen
+        shown = []
+        for _step in EVERY_IMAGE[1:]:
+            screen.handle_key(KEY_RIGHT)
+            shown.append((_shown(screen), _focused_tab(screen)))
+
+        speech, clouds = _speech(screen).button, _clouds(screen).button
+        assert shown[NUM_CHART_TABS - 1 :] == [
+            (SPEECH_CHARTS[0], speech),
+            (SPEECH_CHARTS[1], speech),
+            (CLOUD, clouds),
+        ]
+        assert [name for name, _tab in shown] == EVERY_IMAGE[1:]
+
+    def test_a_step_closes_a_list_that_is_open(self, keyed_screen: StatisticsScreen) -> None:
+        screen = keyed_screen
+        _open_on_screen(_clouds(screen))
+
+        screen.step_stat(1)
+
+        _list(_clouds(screen)).dismiss.assert_called_once_with()
+        _list(_speech(screen)).dismiss.assert_not_called()
+
+    def test_a_step_without_the_keys_draws_no_ring(
+        self, screen: StatisticsScreen, statistics_dir: Path
+    ) -> None:
+        screen.on_is_visible(screen, value=True)
+        with patch.object(statistics_screen_module, "update_focus_in_list") as ring:
+            screen.step_stat(1)
+
+        assert screen._shown_stat == statistics_dir / EVERY_IMAGE[1]
+        assert screen._stat_buttons[1].state == "down"
+        ring.assert_not_called()
+        assert screen._nav_focused_idx == 0
+
+    @pytest.mark.parametrize("delta", [1, -1])
+    def test_with_nothing_on_show_a_step_shows_the_first(
+        self, screen: StatisticsScreen, delta: int
+    ) -> None:
+        screen.step_stat(delta)
+
+        assert _shown(screen) == EVERY_IMAGE[0]
+
+    def test_with_an_image_of_no_tab_on_show_a_step_shows_the_first(
+        self, screen: StatisticsScreen, statistics_dir: Path
+    ) -> None:
+        screen.show_stat(statistics_dir / "of_no_tab.png")
+
+        screen.step_stat(1)
+
+        assert _shown(screen) == EVERY_IMAGE[0]
+
+    def test_with_no_tabs_a_step_shows_nothing(
+        self, screen: StatisticsScreen, loguru_sink: list[str]
+    ) -> None:
+        screen._sequence.clear()
+
+        screen.step_stat(1)
+
+        assert screen._shown_stat is None
+        assert not [line for line in loguru_sink if "stepped" in line]
+
+    def test_the_keys_start_on_the_tab_of_the_image_on_show(self, screen: StatisticsScreen) -> None:
+        screen.on_is_visible(screen, value=True)
+        clouds = _clouds(screen)
+        screen._on_list_item_selected(clouds, CLOUD)  # a tap chose a cloud
+
+        with patch.object(statistics_screen_module, "update_focus_in_list") as ring:
+            screen.enter_nav_focus(MagicMock())
+
+        assert _focused_tab(screen) is clouds.button
+        ring.assert_called_once_with(
+            screen._stat_buttons,
+            NUM_TABS - 1,
+            statistics_screen_module.MENU_FOCUS_HIGHLIGHT_GROUP,
+        )
+
+    def test_return_on_a_list_tab_opens_the_list_at_the_row_on_show(
+        self, keyed_screen: StatisticsScreen
+    ) -> None:
+        screen = keyed_screen
+        speech = _speech(screen)
+        for _step in range(NUM_CHART_TABS + 1):
+            screen.handle_key(KEY_RIGHT)
+        assert _shown(screen) == SPEECH_CHARTS[1]
+        _button(speech).trigger_action.side_effect = lambda: screen._on_list_tab_pressed(speech)
+
+        with (
+            patch.object(statistics_screen_module.Clock, "schedule_once") as schedule,
+            patch.object(screen, "_enter_dropdown_nav") as enter_list,
+        ):
+            screen.handle_key(KEY_ENTER)
+            schedule.call_args[0][0](0)
+
+        enter_list.assert_called_once_with(1)
+
+    def test_the_row_on_show_is_a_lists_own(self, screen: StatisticsScreen) -> None:
+        screen._on_list_item_selected(_speech(screen), SPEECH_CHARTS[1])
+
+        assert screen._row_on_show(_speech(screen)) == 1
+        assert screen._row_on_show(_clouds(screen)) == 0
+        assert screen._row_on_show(None) == 0
+
+
+def test_a_list_the_mouse_closes_leaves_no_list_navigation(
+    screen: StatisticsScreen, loguru_sink: list[str]
+) -> None:
+    """A list the keys were never on is dismissed, and that is all that is said."""
+    screen._on_dropdown_dismissed(None)
+
+    assert reader_keyboard_nav_module.DROPDOWN_DISMISSED_LOG in loguru_sink
+    assert log_markers.STATISTICS_EXITED_DROPDOWN not in loguru_sink
+
+
+class TestATapOnTheImage:
+    """A tap on the image's right half shows the next image, on its left the one before."""
+
+    @staticmethod
+    def _image(screen: StatisticsScreen, *, hit: bool = True) -> MagicMock:
+        """Place the image at (100, 0), 800 wide and 600 high: its middle is at x = 500."""
+        image = screen.ids.stat_image
+        image.collide_point.return_value = hit
+        image.x, image.y, image.width, image.height = 100, 0, 800, 600
+        return image
+
+    @pytest.mark.parametrize(("x", "delta"), [(700, 1), (500, 1), (499, -1), (10, -1)])
+    def test_the_half_tapped_says_which_way(
+        self, screen: StatisticsScreen, x: int, delta: int
+    ) -> None:
+        image = self._image(screen)
+        screen.is_visible = True
+        with (
+            patch.object(screen, "step_stat") as step,
+            patch.object(FloatLayout, "on_touch_down") as to_the_children,
+        ):
+            assert screen.on_touch_down(MagicMock(button="left", x=x, y=300)) is True
+
+        image.collide_point.assert_called_once_with(x, 300)
+        step.assert_called_once_with(delta)
+        to_the_children.assert_not_called()
+
+    def test_a_finger_on_a_touchscreen_is_a_tap(self, screen: StatisticsScreen) -> None:
+        self._image(screen)
+        screen.is_visible = True
+        with patch.object(screen, "step_stat") as step:
+            assert screen.on_touch_down(MagicMock(button=None, x=700, y=300)) is True
+
+        step.assert_called_once_with(1)
+
+    @pytest.mark.parametrize("taken", [True, False])
+    def test_a_tap_off_the_image_is_the_tab_rows(
+        self, screen: StatisticsScreen, *, taken: bool
+    ) -> None:
+        self._image(screen, hit=False)
+        screen.is_visible = True
+        touch = MagicMock(button="left", x=700, y=990)
+        with (
+            patch.object(screen, "step_stat") as step,
+            patch.object(FloatLayout, "on_touch_down", return_value=taken) as to_the_children,
+        ):
+            assert screen.on_touch_down(touch) is taken
+
+        step.assert_not_called()
+        to_the_children.assert_called_once_with(touch)
+
+    @pytest.mark.parametrize("button", ["scrollup", "scrolldown", "right", "middle"])
+    def test_a_wheel_tick_or_another_button_steps_nothing(
+        self, screen: StatisticsScreen, button: str
+    ) -> None:
+        self._image(screen)
+        screen.is_visible = True
+        with (
+            patch.object(screen, "step_stat") as step,
+            patch.object(FloatLayout, "on_touch_down", return_value=False),
+        ):
+            assert screen.on_touch_down(MagicMock(button=button, x=700, y=300)) is False
+
+        step.assert_not_called()
+
+    def test_a_gui_test_is_told_the_two_halves(self, screen: StatisticsScreen) -> None:
+        self._image(screen)
+        screen.is_visible = True
+        with patch.object(screen, "to_window", side_effect=lambda x, y: (x + 7, y + 3)):
+            regions = screen.tap_target_regions()
+
+        # Window pixels; the halves meet where a tap changes its way.
+        assert regions == {
+            PREVIOUS_IMAGE_REGION: (107, 3, 400, 600),
+            NEXT_IMAGE_REGION: (507, 3, 400, 600),
+        }
+
+    def test_a_hidden_screen_has_no_halves_to_tap(self, screen: StatisticsScreen) -> None:
+        self._image(screen)
+        screen.is_visible = False
+
+        assert screen.tap_target_regions() == {}
+
+    def test_a_hidden_screen_takes_no_tap(self, screen: StatisticsScreen) -> None:
+        # Hidden, the screen keeps its place under the one on show.
+        self._image(screen)
+        screen.is_visible = False
+        with (
+            patch.object(screen, "step_stat") as step,
+            patch.object(FloatLayout, "on_touch_down", return_value=False),
+        ):
+            assert screen.on_touch_down(MagicMock(button="left", x=700, y=300)) is False
+
+        step.assert_not_called()
+
+    def test_a_tap_steps_from_the_image_on_show(
+        self, screen: StatisticsScreen, loguru_sink: list[str]
+    ) -> None:
+        self._image(screen)
+        screen.is_visible = True
+        screen.on_is_visible(screen, value=True)  # shows the first chart
+        assert _shown(screen) == EVERY_IMAGE[0]
+
+        screen.on_touch_down(MagicMock(button="left", x=700, y=300))
+        screen.on_touch_down(MagicMock(button="left", x=700, y=300))
+        screen.on_touch_down(MagicMock(button="left", x=10, y=300))
+
+        assert _shown(screen) == EVERY_IMAGE[1]
+        assert [line for line in loguru_sink if "stepped" in line] == [
+            f'Statistics: stepped on to "{EVERY_IMAGE[1]}".',
+            f'Statistics: stepped on to "{EVERY_IMAGE[2]}".',
+            f'Statistics: stepped back to "{EVERY_IMAGE[1]}".',
+        ]
 
 
 @pytest.fixture

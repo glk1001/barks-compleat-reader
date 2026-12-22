@@ -2,11 +2,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Self, cast
+from typing import TYPE_CHECKING, Self, cast, override
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
+    from kivy.input import MotionEvent
     from kivy.uix.widget import Widget
 
 
@@ -38,6 +39,8 @@ from .reader_keyboard_nav import (
     open_dropdown,
     update_focus_in_list,
 )
+from .tap_targets import Rect, window_rect
+from .ui_helpers import is_tap
 
 STATISTICS_SCREEN_KV_FILE = Path(__file__).with_suffix(".kv")
 
@@ -49,6 +52,10 @@ WORD_CLOUDS_MENU = "Word Clouds"
 # A list's width in dp: room for its longest row, "Who Does the Thinking".
 LIST_WIDTH_DP = 200
 
+
+# The halves of the image a tap steps from, as a GUI test names them.
+PREVIOUS_IMAGE_REGION = "previous image"
+NEXT_IMAGE_REGION = "next image"
 
 # What a tab's share of the row allows on each side of its longest word, in letters.
 _TAB_MARGIN_LETTERS = 2
@@ -86,10 +93,11 @@ class StatMenuButton(ToggleButton):
 
 @dataclass(frozen=True, slots=True)
 class ListTab:
-    """A tab that opens a list of images, and the list it opens."""
+    """A tab that opens a list of images, the list it opens, and its rows' files in order."""
 
     button: StatMenuButton
     dropdown: ReaderDropDown
+    files: tuple[str, ...]
 
 
 class StatisticsScreen(FloatLayout, DropdownNavMixin):
@@ -102,6 +110,13 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
     circulation charts, the speech charts, and the word clouds. A list has a row for
     each of its images that is in the statistics folder, so a data pack made before
     an image was has no row for it, and no tab for a list of no rows.
+
+    Left and Right, and a tap on the right or the left half of the image, show the
+    next image or the one before, through every tab's chart and every list's rows in
+    the order of the menu, and round at the ends (``step_stat``): the 27 images
+    behind the lists were three keys apart. The ring follows, on the tab of the
+    image on show. Return on a list's tab still opens the list, to go straight to a
+    row.
     """
 
     is_visible = BooleanProperty(defaultvalue=False)
@@ -115,6 +130,8 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
         self._statistics_dir = statistics_dir
         self._stat_buttons: list[StatMenuButton] = []
         self._list_tabs: list[ListTab] = []
+        # Every image the menu can show, in its order, each with the tab marked for it.
+        self._sequence: list[tuple[StatMenuButton, str]] = []
         # The list tab last pressed: the list the keys' dropdown navigation is of.
         self._pressed_list_tab: ListTab | None = None
         self._list_opened = False
@@ -137,6 +154,7 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
             btn.bind(on_press=lambda b, f=filename: self._show_tab_stat(b, f))
             menu_layout.add_widget(btn)
             self._stat_buttons.append(btn)
+            self._sequence.append((btn, filename))
 
         for title, items in (
             (CIRCULATION_MENU, CIRCULATION_ITEMS),
@@ -151,7 +169,8 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
         """Add a tab that opens a list of images, a row for each of `items`."""
         button = StatMenuButton(text=title, group="stats")
         dropdown = ReaderDropDown(auto_width=False, width=dp(LIST_WIDTH_DP))
-        tab = ListTab(button, dropdown)
+        tab = ListTab(button, dropdown, tuple(filename for _label, filename in items))
+        self._sequence.extend((button, filename) for filename in tab.files)
         button.bind(on_press=lambda _b, t=tab: self._on_list_tab_pressed(t))
         self.ids.stat_menu_layout.add_widget(button)
         self._stat_buttons.append(button)
@@ -194,6 +213,70 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
     def _on_list_item_selected(self, tab: ListTab, filename: str) -> None:
         self._mark_shown_tab(tab.button)
         self.show_stat(self._statistics_dir / filename)
+
+    def step_stat(self, delta: int) -> None:
+        """Show the image after the one on show, or the one before it, in the menu's order.
+
+        The order is every tab's chart and every list's rows, as the menu has them,
+        and it goes round at its ends. The tab of the new image is marked, and has
+        the ring if the keys are on the tabs. An open list is closed.
+
+        Args:
+            delta: 1 for the next image, -1 for the one before.
+
+        """
+        if not self._sequence:
+            return
+        shown = self._shown_stat.name if self._shown_stat is not None else None
+        files = [filename for _tab, filename in self._sequence]
+        index = wrapped(files.index(shown), delta, len(files)) if shown in files else 0
+        tab, filename = self._sequence[index]
+        self.close_open_list()
+        way = log_markers.STATISTICS_STEP_ON if delta > 0 else log_markers.STATISTICS_STEP_BACK
+        logger.debug(log_markers.STATISTICS_STEPPED.format(way=way, name=filename))
+        self._show_tab_stat(tab, filename)
+        if self._nav_active:
+            self._nav_focused_idx = self._stat_buttons.index(tab)
+            update_focus_in_list(
+                self._stat_buttons, self._nav_focused_idx, MENU_FOCUS_HIGHLIGHT_GROUP
+            )
+
+    @override
+    def on_touch_down(self, touch: MotionEvent) -> bool:
+        """Step the images for a tap on the one on show: its right half on, its left back.
+
+        A wheel tick's position says nothing of which way to step, and a hidden
+        screen takes no tap. A tap on the tab row is the tabs' own.
+        """
+        image = self.ids.stat_image
+        if self.is_visible and is_tap(touch) and image.collide_point(touch.x, touch.y):
+            self.step_stat(1 if touch.x >= self._middle_of_the_image() else -1)
+            return True
+        return bool(super().on_touch_down(touch))
+
+    def _middle_of_the_image(self) -> float:
+        """Return the x a tap steps on from, and back short of: the one figure for both.
+
+        The image's own box, which is the screen's width: the bands beside a page
+        shaped drawing in a wide window step too.
+        """
+        image = self.ids.stat_image
+        return image.x + image.width / 2
+
+    def tap_target_regions(self) -> dict[str, Rect]:
+        """Return the halves of the image a tap steps from, for a GUI test to tap."""
+        if not self.is_visible:
+            return {}
+        image = self.ids.stat_image
+        middle = self._middle_of_the_image()
+        halves = {
+            PREVIOUS_IMAGE_REGION: (image.x, middle - image.x),
+            NEXT_IMAGE_REGION: (middle, image.x + image.width - middle),
+        }
+        return {
+            name: window_rect(self, x, image.y, width, image.height)
+            for name, (x, width) in halves.items()
+        }
 
     def on_is_visible(self, _instance: Self, value: bool) -> None:
         """Auto-select the first stat item when the screen becomes visible."""
@@ -284,8 +367,14 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
     # --- Keyboard navigation ---
 
     def enter_nav_focus(self, on_exit_request: Callable) -> None:
-        """Enter keyboard navigation mode, focusing the first tab button."""
-        self._take_keys_at_tab(0, on_exit_request)
+        """Enter keyboard navigation mode, the ring on the tab of the image on show.
+
+        Left and Right step from that image, so the ring starts where they do: on
+        the first tab it sat away from a cloud a tap had chosen.
+        """
+        shown = self._shown_tab
+        tab_idx = self._stat_buttons.index(shown) if shown in self._stat_buttons else 0
+        self._take_keys_at_tab(tab_idx, on_exit_request)
 
     def exit_nav_focus(self) -> None:
         """Exit keyboard navigation mode and clean up all highlights."""
@@ -347,9 +436,9 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
 
     def _handle_tab_key(self, key: int) -> bool:
         if key == KEY_RIGHT:
-            self._move_tab_focus(1)
+            self.step_stat(1)
         elif key == KEY_LEFT:
-            self._move_tab_focus(-1)
+            self.step_stat(-1)
         elif key in (KEY_ENTER, KEY_NUMPAD_ENTER):
             self._activate_focused_tab()
         elif is_escape_key(key):
@@ -359,13 +448,21 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
             return False
         return True
 
-    def _move_tab_focus(self, delta: int) -> None:
-        self._nav_focused_idx = wrapped(self._nav_focused_idx, delta, len(self._stat_buttons))
-        update_focus_in_list(self._stat_buttons, self._nav_focused_idx, MENU_FOCUS_HIGHLIGHT_GROUP)
-
     def _activate_focused_tab(self) -> None:
         btn = self._stat_buttons[self._nav_focused_idx]
         self._list_opened = False
         btn.trigger_action()  # a list tab's press opens its list, and says so
         if self._list_opened:
-            Clock.schedule_once(lambda _dt: self._enter_dropdown_nav(), 0)
+            row = self._row_on_show(self._pressed_list_tab)
+            Clock.schedule_once(lambda _dt: self._enter_dropdown_nav(row), 0)
+
+    def _row_on_show(self, tab: ListTab | None) -> int:
+        """Return the row of a list whose image is on show; its first if none is.
+
+        The keys open a list with the ring there, so Up and Down go on from the
+        image they stepped to.
+        """
+        shown = self._shown_stat.name if self._shown_stat is not None else None
+        if tab is None or shown not in tab.files:
+            return 0
+        return tab.files.index(shown)

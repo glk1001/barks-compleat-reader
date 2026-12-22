@@ -16,6 +16,7 @@ from barks_gui import expected, nodes
 from barks_gui.logs import fields_of, last_field
 from barks_gui.steps import DOCUMENT_ENTERED, MAIN_FROM_DOCUMENT, open_document
 from barks_reader.core import log_markers as markers
+from barks_reader.core.circulation_statistics import CIRCULATION_ITEMS
 from barks_reader.core.display_unit import build_document_units
 from barks_reader.core.document_chapters import list_document_pages
 from barks_reader.core.log_markers import pattern
@@ -24,6 +25,7 @@ from barks_reader.core.speech_statistics import CLOUD_ITEMS, SPEECH_ITEMS
 from barks_reader.core.statistics_series import (
     CHART_ITEMS,
     PAGE_CHART_SUFFIX,
+    items_in,
     page_chart_file,
 )
 
@@ -38,41 +40,96 @@ if TYPE_CHECKING:
 LOADING_IMAGE = pattern(markers.STATISTICS_LOADING_IMAGE)
 
 
-def test_statistics_tabs_and_the_two_lists(boot: AppBoot) -> None:
-    """Right/Left move along the tabs and Return loads one; the last two tabs are lists.
+def _every_image(folder: Path) -> tuple[list[str], list[str], list[str], list[str]]:
+    """Return the charts, then each list's rows, that the menu has for `folder`: wide files."""
+    lists = (CIRCULATION_ITEMS, SPEECH_ITEMS, CLOUD_ITEMS)
+    charts = [filename for _label, filename in CHART_ITEMS]
+    circulation, speech, clouds = (
+        [filename for _label, filename in items_in(folder, items)] for items in lists
+    )
+    return charts, circulation, speech, clouds
 
-    The tab row is the fixed statistics followed by "Speech" and "Word Clouds", whose
-    Return opens a list of charts or of clouds instead of loading an image directly.
+
+def _step_on(d: Driver) -> None:
+    """Press Right on the tabs, and wait for the step on and for its image."""
+    with d.expect(pattern(markers.STATISTICS_STEPPED, way=markers.STATISTICS_STEP_ON)):
+        d.key_then_wait(LOADING_IMAGE, "Right")
+
+
+def _step_back(d: Driver) -> None:
+    """Press Left on the tabs, and wait for the step back and for its image."""
+    with d.expect(pattern(markers.STATISTICS_STEPPED, way=markers.STATISTICS_STEP_BACK)):
+        d.key_then_wait(LOADING_IMAGE, "Left")
+
+
+def test_right_and_left_step_through_every_image_and_return_opens_a_list(boot: AppBoot) -> None:
+    """Right and Left show the image after and before; Return on a list's tab opens it.
+
+    The order is the tabs' charts and then each list's rows (Circulation, Speech,
+    Word Clouds), round at its ends. A list the keys open has its ring on the row
+    on show.
     """
     d = boot(nodes.STATISTICS)
     d.key_then_wait(markers.STATISTICS_ENTERED_NAV, "Right")
-    d.move_focus("Right")  # second tab
-    d.key_then_wait(LOADING_IMAGE, "Return")
-    d.move_focus("Left")  # back to the first
-    d.key_then_wait(LOADING_IMAGE, "Return")
-    d.move_focus("Left")  # wraps to the last tab, Word Clouds
+    folder = Path(fields_of(d, markers.STATISTICS_LOADING_IMAGE, "path")[0]).parent
+    charts, circulation, speech, clouds = _every_image(folder)
+    assert len(speech) > 1, "the Speech list needs a second row to move the ring to"
+    assert len(clouds) > 1, "the Word Clouds list needs a row above its last"
+
+    _step_on(d)  # the second chart
+    _step_back(d)  # back to the first
+    _step_back(d)  # round to the last cloud, the ring on Word Clouds
     d.key_then_wait(markers.STATISTICS_ENTERED_DROPDOWN, "Return")
-    d.move_focus("Down")  # its second row
+    d.move_focus("Up")  # from the row on show, the last, to the one above
     _pick_the_focused_row(d)
-    d.move_focus("Left")  # the keys are back on the tabs: on to Speech
+    _step_on(d)  # the keys are back on the tabs: the last cloud again
+    _step_on(d)  # round to the first chart
+    for _image in (*charts[1:], *circulation, speech[0]):
+        _step_on(d)  # on through the charts and Circulation's rows to Speech's first
     d.key_then_wait(markers.STATISTICS_ENTERED_DROPDOWN, "Return")
-    _pick_the_focused_row(d)  # its first row
+    d.move_focus("Down")  # from the row on show, the first, to the second
+    _pick_the_focused_row(d)
     d.key_then_wait(markers.STATISTICS_EXITED_NAV, "Escape")
 
-    # Each load named a real file; the two tabs showed different images, and each
-    # list's pick was the row the ring was on, of that list.
+    # Each load named a real file, in the order of the menu.
     loaded = [Path(p) for p in fields_of(d, markers.STATISTICS_LOADING_IMAGE, "path")]
-    assert len(loaded) == STAT_LOADS
     assert all(p.is_file() for p in loaded), loaded
-    assert loaded[0] != loaded[1]
-    assert loaded[2] == loaded[0], "Left went back to the first tab's image"
     # An image is drawn twice; which is shown goes by the layout the app booted in.
     on_the_spread = last_field(d, markers.MAIN_LAYOUT_MODE, "mode") == MainLayoutMode.SPREAD.value
     for image in loaded:
         assert image.stem.endswith(PAGE_CHART_SUFFIX) == on_the_spread, image
     in_shape = page_chart_file if on_the_spread else str
-    assert loaded[3].name == in_shape(CLOUD_ITEMS[1][1])
-    assert loaded[4].name == in_shape(SPEECH_ITEMS[0][1])
+    assert [image.name for image in loaded] == [
+        in_shape(filename)
+        for filename in (
+            charts[0],  # at boot
+            charts[1],
+            charts[0],
+            clouds[-1],
+            clouds[-2],  # picked from the list
+            clouds[-1],
+            *charts,
+            *circulation,
+            speech[0],
+            speech[1],  # picked from the list
+        )
+    ]
+    # Every step said which image it went to, and which way.
+    stepped = list(
+        zip(
+            fields_of(d, markers.STATISTICS_STEPPED, "way"),
+            fields_of(d, markers.STATISTICS_STEPPED, "name"),
+            strict=True,
+        )
+    )
+    on, back = markers.STATISTICS_STEP_ON, markers.STATISTICS_STEP_BACK
+    assert stepped == [
+        (on, charts[1]),
+        (back, charts[0]),
+        (back, clouds[-1]),
+        (on, clouds[-1]),
+        *((on, filename) for filename in (*charts, *circulation, speech[0])),
+    ]
 
 
 def _pick_the_focused_row(d: Driver) -> None:
@@ -90,8 +147,7 @@ def test_on_the_spread_a_chart_is_its_page_shaped_drawing(boot: AppBoot) -> None
     """On the two-page spread the right-hand page shows a chart drawn in a page's shape."""
     d = boot(nodes.STATISTICS, ini={"main_screen_layout": "Two-page spread"})
     d.key_then_wait(markers.STATISTICS_ENTERED_NAV, "Right")
-    d.move_focus("Right")  # second tab
-    d.key_then_wait(LOADING_IMAGE, "Return")
+    _step_on(d)  # the second tab's chart
     d.key_then_wait(markers.STATISTICS_EXITED_NAV, "Escape")
 
     # The first tab's chart at boot, loaded once and in the page's shape, then the second's.
@@ -103,8 +159,6 @@ def test_on_the_spread_a_chart_is_its_page_shaped_drawing(boot: AppBoot) -> None
     assert all(p.is_file() for p in loaded), loaded
 
 
-# Boot shows the first tab, then the second, the first again, a word cloud, a speech chart.
-STAT_LOADS = 5
 PAGES_FOR_A_TURN = 2
 ARTICLE_OPENING_PAGE = 0  # an article has no cue: it opens at its front page
 

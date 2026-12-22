@@ -30,7 +30,9 @@ from barks_gui.steps import (
 from barks_reader.core import log_markers as markers
 from barks_reader.core.index_text import indexable_title
 from barks_reader.core.log_markers import pattern
-from barks_reader.core.main_layout import MainLayoutMode
+from barks_reader.core.main_layout import SINGLE_PAGE, TWO_PAGE_SPREAD, MainLayoutMode
+from barks_reader.core.speech_statistics import CLOUD_ITEMS
+from barks_reader.core.statistics_series import CHART_ITEMS
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -485,7 +487,33 @@ def test_a_statistics_list_opened_by_tap_is_taken_by_the_keys(
         d.key_then_wait(f'{d.FOCUS_MOVED} Button "{first_row}"', "Down")
     with d.expect(markers.STATISTICS_EXITED_DROPDOWN):
         d.key_then_wait(d.DROPDOWN_DISMISSED, "Escape")
-    d.key_then_wait(f"{d.FOCUS_MOVED} StatMenuButton", "Left")  # the keys stay on the tabs
+    # The keys stay on the tabs, where Left steps back from the image on show.
+    d.key_then_wait(pattern(markers.STATISTICS_STEPPED, way=markers.STATISTICS_STEP_BACK), "Left")
+
+
+@pytest.mark.parametrize("layout", [SINGLE_PAGE, TWO_PAGE_SPREAD])
+def test_a_tap_on_a_statistics_image_steps_on_and_back(boot: AppBoot, layout: str) -> None:
+    """A tap on the image's right half shows the next image; on its left, the one before.
+
+    From the first chart a tap on the left goes round to the last word cloud, and the
+    keys then start on that cloud's tab.
+    """
+    d = _boot(boot, nodes.STATISTICS, ini={"main_screen_layout": layout})
+    loading = pattern(markers.STATISTICS_LOADING_IMAGE)
+    on = pattern(markers.STATISTICS_STEPPED, way=markers.STATISTICS_STEP_ON)
+    back = pattern(markers.STATISTICS_STEPPED, way=markers.STATISTICS_STEP_BACK)
+    for way, half in ((on, "next image"), (back, "previous image"), (back, "previous image")):
+        with d.expect(way), d.expect(loading):
+            taps.tap(d, kind="StatisticsScreen", text=half)
+        d.settle()
+
+    charts = [filename for _label, filename in CHART_ITEMS]
+    stepped = fields_of(d, markers.STATISTICS_STEPPED, "name")
+    assert stepped[:2] == [charts[1], charts[0]]
+    assert stepped[2] in {filename for _label, filename in CLOUD_ITEMS}
+    # A tap is no key: the keys were the tree's, and come to the tab of the cloud on show.
+    with d.expect(f'{d.FOCUS_MOVED} StatMenuButton "Word Clouds"'):
+        d.key_then_wait(markers.STATISTICS_ENTERED_NAV, "Right")
 
 
 def test_a_statistics_list_opened_by_tap_closes_on_escape(boot: AppBoot) -> None:
