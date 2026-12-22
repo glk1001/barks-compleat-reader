@@ -951,6 +951,23 @@ def _columns_per_year(
     _save(fig, output_dir, shape.files[series.name])
 
 
+def clear_of_the_axis(value: float, half_height: float) -> float:
+    """Return the height to write a line's last value at, beside its last point.
+
+    The figures are centred on the point, and those of a line that ends on the axis
+    (Donald says nothing in 1973) hung below it, across the year under them.
+
+    Args:
+        value: The line's last value.
+        half_height: Half the height of the figures, in the plot's units.
+
+    Returns:
+        The value, or the least height that keeps the figures over the axis.
+
+    """
+    return max(value, half_height)
+
+
 def _end_of_line(
     fig: plt.Figure, ax: plt.Axes, shape: Shape, year: int, value: float, text: str, color: str
 ) -> None:
@@ -959,8 +976,16 @@ def _end_of_line(
     years_per_pixel = _points(ax, 72 / fig.dpi)[0]
     gap_x, gap_y = _points(ax, END_VALUE_GAP_PT)
     if year + gap_x + _width_of(fig, shape.value_size)(text) * years_per_pixel <= ax.get_xlim()[1]:
+        beside = clear_of_the_axis(value, _points(ax, shape.value_size / 2)[1])
         _text(
-            ax, year + gap_x, value, text, shape.value_size, ha="left", va="center", weight=SEMIBOLD
+            ax,
+            year + gap_x,
+            beside,
+            text,
+            shape.value_size,
+            ha="left",
+            va="center",
+            weight=SEMIBOLD,
         )
     else:
         _text(ax, year, value + gap_y, text, shape.value_size, weight=SEMIBOLD)

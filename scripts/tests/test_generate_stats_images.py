@@ -621,6 +621,15 @@ class TestTheVoicesColours:
         assert set(gen.CLOUD_PALETTE) == {gen.GOLD, gen.TEXT, gen.BLUE, gen.ACCENT}
 
 
+class TestClearOfTheAxis:
+    def test_a_value_well_over_the_axis_is_written_at_its_own_height(self) -> None:
+        assert gen.clear_of_the_axis(35.0, 2.0) == 35.0  # noqa: PLR2004
+
+    def test_a_value_on_the_axis_is_written_just_over_it(self) -> None:
+        assert gen.clear_of_the_axis(0.0, 2.0) == 2.0  # noqa: PLR2004
+        assert gen.clear_of_the_axis(1.5, 2.0) == 2.0  # noqa: PLR2004
+
+
 class TestBestYears:
     SERIES = Series(
         "talk_by_year",
