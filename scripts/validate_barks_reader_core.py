@@ -50,7 +50,7 @@ from barks_fantagraphics.page_classes import CleanPage
 from barks_fantagraphics.pages import get_srce_and_dest_pages_in_order
 from barks_fantagraphics.speech_groupers import join_line_breaks
 from barks_fantagraphics.speech_markup import strip_markup
-from barks_fantagraphics.splash_pages import get_panel_area_fractions, get_splash_pages
+from barks_fantagraphics.splash_pages import get_panel_fractions, get_splash_pages
 from barks_fantagraphics.whoosh_search_engine import (
     ENTITY_TYPES,
     SearchEngine,
@@ -2544,7 +2544,7 @@ def find_title_splash_pages(
     """
     segments_dir = _get_panel_segments_dir(db, panel_segments_root, comic)
     pages = {
-        page.display_page_num: get_panel_area_fractions(
+        page.display_page_num: get_panel_fractions(
             json.loads(
                 _get_panel_segments_file(
                     segments_dir, Path(page.srce_page.page_filename).stem
