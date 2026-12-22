@@ -5,6 +5,8 @@ from __future__ import annotations
 from itertools import pairwise
 
 import pytest
+from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE
+from barks_fantagraphics.comic_book_info import get_located_one_pagers
 from barks_fantagraphics.speech_types import (
     BACKGROUND,
     DIALOGUE,
@@ -14,6 +16,8 @@ from barks_fantagraphics.speech_types import (
     THOUGHT,
     TITLE,
 )
+from barks_reader.core import speech_statistics
+from barks_reader.core.corpus_stats import get_stories
 from barks_reader.core.speech_statistics import (
     ALL_THREE,
     CLOUD_GLOB,
@@ -56,6 +60,7 @@ from barks_reader.core.speech_statistics import (
     words_per_balloon,
     words_per_page,
     year_of,
+    years_left_out,
 )
 from barks_reader.core.statistics_series import (
     CHART_FILES,
@@ -638,6 +643,69 @@ class TestTalkiestStories:
         assert talkiest_stories(bubbles, top_n=1).labels == (POOR_OLD_MAN,)
 
 
+def _every_story_but(*left: str) -> list[Bubble]:
+    """Return a bubble of every story there is, but for some."""
+    titles = [ENUM_TO_STR_TITLE[info.title] for info in get_stories()]
+    assert set(left) <= set(titles)
+    return [said(title, "Donald", 2) for title in titles if title not in left]
+
+
+class TestYearsLeftOut:
+    def test_an_index_of_every_story_leaves_out_none(self) -> None:
+        assert years_left_out(_every_story_but()) == ()
+
+    def test_an_index_of_nothing_leaves_out_every_year(self) -> None:
+        assert years_left_out([]) == tuple(sorted({info.submitted_year for info in get_stories()}))
+
+    def test_a_year_missing_a_long_story_is_left_out(self) -> None:
+        # 64 of the year's pages: well over a tenth.
+        assert years_left_out(_every_story_but(PIRATE_GOLD)) == (YEAR_1942,)
+
+    def test_a_year_missing_a_short_story_is_kept(self) -> None:
+        assert years_left_out(_every_story_but("Attic Antics")) == ()  # 8 pages of 220
+
+    def test_the_line_is_a_share_of_the_years_pages(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setattr(speech_statistics, "MAX_SHARE_OF_PAGES_MISSING", 8 / 220)
+        assert years_left_out(_every_story_but("Attic Antics")) == ()  # as many, and not more
+
+        monkeypatch.setattr(speech_statistics, "MAX_SHARE_OF_PAGES_MISSING", 7.9 / 220)
+        assert years_left_out(_every_story_but("Attic Antics")) == (YEAR_1951,)
+
+    def test_a_one_pager_with_a_known_page_is_not_missed(self) -> None:
+        # Its words are under the story that has its page, where one has.
+        one_pagers = {ENUM_TO_STR_TITLE[title] for title in get_located_one_pagers()}
+
+        assert years_left_out(_every_story_but(*one_pagers)) == ()
+
+    def test_only_the_by_year_series_leave_the_year_out(self) -> None:
+        bubbles = [
+            *(b for b in _every_story_but(PIRATE_GOLD)),
+            *(
+                said(title, "Daisy", MIN_THOUGHT_WORDS, kind=THOUGHT)
+                for title in ("The Victory Garden", ANDES)
+            ),
+        ]
+        assert year_of(bubbles[-2]) == YEAR_1942
+        by_name = {series.name: series for series in speech_series(bubbles)}
+
+        by_year = [
+            name
+            for name in SPEECH_CHART_FILES
+            if by_name[name].labels and isinstance(by_name[name].labels[0], int)
+        ]
+        assert by_year == [
+            "talk_by_year",
+            "thought_by_year",
+            "dialogue_and_thought_by_year",
+            "words_per_page",
+        ]
+        for name in by_year:
+            assert YEAR_1942 not in by_name[name].labels, name
+            assert YEAR_1948 in by_name[name].labels, name
+        # The rankings are of every bubble, the left out year's among them.
+        assert by_name["thought_by_speaker"].values == (2 * MIN_THOUGHT_WORDS,)
+
+
 class TestTheSeriesAndTheirFiles:
     def test_every_speech_chart_has_a_series_and_a_file_in_menu_order(self) -> None:
         names = [series.name for series in speech_series([said(ANDES, "Donald", 1)])]
@@ -669,7 +737,11 @@ class TestTheSeriesAndTheirFiles:
         ]
         assert len(every) == len(set(every))
 
-    def test_the_series_go_through_the_sidecar_unchanged(self) -> None:
+    def test_the_series_go_through_the_sidecar_unchanged(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # Three stories are no whole year: every year is let in, to have parts to write.
+        monkeypatch.setattr(speech_statistics, "MAX_SHARE_OF_PAGES_MISSING", 1.0)
         bubbles = [
             said(PIRATE_GOLD, "Donald", 7),
             said(ANDES, "Scrooge", 3),

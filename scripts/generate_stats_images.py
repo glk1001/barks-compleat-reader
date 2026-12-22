@@ -117,6 +117,7 @@ from barks_reader.core.speech_statistics import (
     speech_series,
     spoken_words_in_all,
     thought_words_in_all,
+    years_left_out,
 )
 from barks_reader.core.statistics_series import (
     ART_ONLY,
@@ -395,6 +396,43 @@ def year_list(years: Sequence[int]) -> str:
     if len(names) <= 1:
         return "".join(names)
     return f"{', '.join(names[:-1])} or {names[-1]}"
+
+
+def year_runs(years: Sequence[int]) -> str:
+    """Write years as runs in a sentence: "1951, 1962 to 1968 and 1970 to 1973".
+
+    Args:
+        years: The years to name, ascending.
+
+    Returns:
+        Each year that stands alone, and the first and last of each unbroken run,
+        the last after "and"; nothing for no years.
+
+    """
+    runs = [(years[run[0]], years[run[-1]]) for run in consecutive_runs(years)]
+    names = [str(first) if first == last else f"{first} to {last}" for first, last in runs]
+    return " and ".join(filter(None, [", ".join(names[:-1]), *names[-1:]]))
+
+
+def with_years_left_out(subtitle: str, left_out: Sequence[int]) -> str:
+    """Add to the line under a title the years its chart leaves out, and why.
+
+    A gap in a chart of words reads as years Barks wrote nothing.
+
+    Args:
+        subtitle: The line, with no full stop.
+        left_out: The years the index has too few of the stories of, ascending.
+
+    Returns:
+        The line, with a sentence for the years if there are any.
+
+    """
+    if not left_out:
+        return subtitle
+    return (
+        f"{subtitle}. Left out, as their stories are not all in the search index yet:"
+        f" {year_runs(left_out)}"
+    )
 
 
 def years_without(series: Series, span: tuple[int, int]) -> list[int]:
@@ -982,9 +1020,10 @@ def _columns_per_year(
 
     A column's parts stand one on another, each in its name's colour (Barks's role,
     or the kind of words), the top one with the column's round end. A series with
-    no parts is drawn whole, in the gold.
+    no parts is drawn whole, in the gold. One of no years (a small index has none
+    whole) is an empty plot.
     """
-    peak_year, peak = peak_of(series)
+    peak = max(series.values, default=1)  # of no years, the plot is empty
     parts = series.parts or (Part(SCRIPT_AND_ART, series.values),)
     legend = [part.name for part in series.parts]
     fig, ax = _year_figure(shape, title, subtitle, span, peak, y_format, legend)
@@ -1005,14 +1044,15 @@ def _columns_per_year(
                 ax.add_patch(
                     Rectangle((low, foot), high - low, top - foot, fc=color, ec="none", zorder=3)
                 )
-    _text(
-        ax,
-        int(peak_year),
-        peak + _points(ax, 6)[1],
-        peak_format.format(peak),
-        shape.value_size,
-        weight=SEMIBOLD,
-    )
+    if series.labels:
+        _text(
+            ax,
+            int(peak_of(series)[0]),
+            peak + _points(ax, 6)[1],
+            peak_format.format(peak),
+            shape.value_size,
+            weight=SEMIBOLD,
+        )
     _mark_events(fig, ax, series, shape)
     semibold_axis_figures(ax)
     _save(fig, output_dir, shape.files[series.name])
@@ -1350,18 +1390,29 @@ def _shares_per_year(
 
 
 def plot_talk_by_year(
-    series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
+    series: Series,
+    output_dir: Path,
+    span: tuple[int, int],
+    shape: Shape,
+    *,
+    left_out: Sequence[int],
 ) -> None:
     """Lines: the three main voices' shares of each year's words, and the three's together."""
     best_years = best_years_in_words(series, (DONALD.name, SCROOGE.name))
     subtitle = "Each one's share of the words of the year's stories" + (
         f"; {best_years}" if best_years else ""
     )
+    subtitle = with_years_left_out(subtitle, left_out)
     _shares_per_year(series, output_dir, span, shape, "Who Talks, by Year", subtitle)
 
 
 def plot_thought_by_year(
-    series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
+    series: Series,
+    output_dir: Path,
+    span: tuple[int, int],
+    shape: Shape,
+    *,
+    left_out: Sequence[int],
 ) -> None:
     """Lines: the three main thinkers' shares of each year's words of thought."""
     best_years = best_years_in_words(series, (SCROOGE.name, GYRO.name))
@@ -1369,6 +1420,7 @@ def plot_thought_by_year(
         "Each one's share of the words in the year's thought bubbles, in the years with"
         f" {MIN_THOUGHT_WORDS} of them or more" + (f"; {best_years}" if best_years else "")
     )
+    subtitle = with_years_left_out(subtitle, left_out)
     _shares_per_year(series, output_dir, span, shape, "Who Thinks, by Year", subtitle)
 
 
@@ -1397,7 +1449,12 @@ def plot_thought_by_speaker(
 
 
 def plot_dialogue_and_thought_by_year(
-    series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
+    series: Series,
+    output_dir: Path,
+    span: tuple[int, int],
+    shape: Shape,
+    *,
+    left_out: Sequence[int],
 ) -> None:
     """Columns: each year's words of dialogue, and its words of thought on them."""
     dialogue, thought = (round(sum(v or 0 for v in part.values)) for part in series.parts)
@@ -1405,18 +1462,27 @@ def plot_dialogue_and_thought_by_year(
         f"{dialogue:,} words in the speech balloons and {thought:,} in the thought bubbles,"
         " by the year Barks submitted each story"
     )
+    subtitle = with_years_left_out(subtitle, left_out)
     _columns_per_year(series, output_dir, span, shape, "Dialogue and Thought, by Year", subtitle)
 
 
 def plot_words_per_page(
-    series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
+    series: Series,
+    output_dir: Path,
+    span: tuple[int, int],
+    shape: Shape,
+    *,
+    left_out: Sequence[int],
 ) -> None:
     """Columns: the words of talk on an average page of each year's stories."""
-    peak_year, peak = peak_of(series)
     subtitle = (
         "The words in the balloons and captions of an average page, by the year Barks"
-        f" submitted the story; {peak} of them in {peak_year}"
+        " submitted the story"
     )
+    if series.labels:
+        peak_year, peak = peak_of(series)
+        subtitle += f"; {peak} of them in {peak_year}"
+    subtitle = with_years_left_out(subtitle, left_out)
     _columns_per_year(series, output_dir, span, shape, "Words per Page", subtitle)
 
 
@@ -1440,7 +1506,7 @@ def plot_talkiest_stories(
 
 
 def speech_plotters(
-    words_in_all: int, thought_in_all: int
+    words_in_all: int, thought_in_all: int, left_out: Sequence[int]
 ) -> dict[str, Callable[[Series, Path, tuple[int, int], Shape], None]]:
     """Return the speech charts' plotters by their series' names.
 
@@ -1448,18 +1514,22 @@ def speech_plotters(
         words_in_all: Every word of talk in the index, which one chart's line under
             its title gives the counts as part of.
         thought_in_all: Every word of thought in it, likewise.
+        left_out: The years the by-year charts leave out, which each says under its
+            title.
 
     Returns:
         A plotter for each of SPEECH_CHART_FILES.
 
     """
     plotters = {
-        "talk_by_year": plot_talk_by_year,
+        "talk_by_year": partial(plot_talk_by_year, left_out=left_out),
         "words_by_speaker": partial(plot_words_by_speaker, words_in_all=words_in_all),
-        "thought_by_year": plot_thought_by_year,
+        "thought_by_year": partial(plot_thought_by_year, left_out=left_out),
         "thought_by_speaker": partial(plot_thought_by_speaker, thought_in_all=thought_in_all),
-        "dialogue_and_thought_by_year": plot_dialogue_and_thought_by_year,
-        "words_per_page": plot_words_per_page,
+        "dialogue_and_thought_by_year": partial(
+            plot_dialogue_and_thought_by_year, left_out=left_out
+        ),
+        "words_per_page": partial(plot_words_per_page, left_out=left_out),
         "words_per_balloon": plot_words_per_balloon,
         "talkiest_stories": plot_talkiest_stories,
     }
@@ -2015,7 +2085,9 @@ def main(
     circulation = circulation_series()
     plotters = {
         **PLOTTERS,
-        **speech_plotters(spoken_words_in_all(bubbles), thought_words_in_all(bubbles)),
+        **speech_plotters(
+            spoken_words_in_all(bubbles), thought_words_in_all(bubbles), years_left_out(bubbles)
+        ),
         **CIRCULATION_PLOTTERS,
     }
     clouds = clouds_of(bubbles)

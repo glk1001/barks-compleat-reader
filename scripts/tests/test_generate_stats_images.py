@@ -15,6 +15,7 @@ import pytest
 from barks_fantagraphics.fanta_comics_info import ALL_FANTA_COMIC_BOOK_INFO, SERIES_GG
 from barks_fantagraphics.speech_types import DIALOGUE, NARRATION, SOUND_EFFECT, THOUGHT
 from barks_fantagraphics.testing.whoosh_index import bubble_doc, build_test_index
+from barks_reader.core import speech_statistics
 from barks_reader.core.circulation_statistics import (
     BARRIER,
     CIRCULATION_CHART_FILES,
@@ -133,6 +134,7 @@ class _Plot:
 
     box: tuple[float, float, float, float]  # left, foot, right and top, in parts of the sheet
     lines: list[tuple[str, list[tuple[float, float]]]]  # each line's colour and its points
+    under_title: str  # the line under the title, as it is broken
 
 
 _PLOTS: dict[Path, _Plot] = {}
@@ -163,6 +165,7 @@ def _plots_on_record() -> Iterator[None]:
                 )
                 for line in ax.get_lines()
             ],
+            fig.texts[1].get_text(),
         )
         save(fig, output_dir, filename)
 
@@ -170,6 +173,14 @@ def _plots_on_record() -> Iterator[None]:
         patched.setattr(gen, "_save", save_and_record)
         yield
     _PLOTS.clear()
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _every_year_is_charted() -> Iterator[None]:
+    """Let in the years of the small index, none of which has all its stories."""
+    with pytest.MonkeyPatch.context() as patched:
+        patched.setattr(speech_statistics, "MAX_SHARE_OF_PAGES_MISSING", 1.0)
+        yield
 
 
 @pytest.fixture(scope="module")
@@ -273,7 +284,7 @@ class TestMain:
 class TestPlotters:
     def test_one_plotter_per_chart(self) -> None:
         assert gen.PLOTTERS.keys() == CHART_FILES.keys()
-        assert gen.speech_plotters(1, 1).keys() == SPEECH_CHART_FILES.keys()
+        assert gen.speech_plotters(1, 1, ()).keys() == SPEECH_CHART_FILES.keys()
         assert gen.CIRCULATION_PLOTTERS.keys() == CIRCULATION_CHART_FILES.keys()
 
     def test_the_per_year_charts_share_the_years_of_every_series(self) -> None:
@@ -461,6 +472,60 @@ class TestYearsInWords:
             " No amount is recorded for 1967, 1968, 1972 or 1973."
         )
         assert gen._missing_amounts(stories_per_year(), _SPAN) == ""  # noqa: SLF001
+
+    @pytest.mark.parametrize(
+        ("years", "words"),
+        [
+            ([], ""),
+            ([1963], "1963"),
+            ([1951, 1963], "1951 and 1963"),
+            ([1962, 1963], "1962 to 1963"),
+            (
+                [1951, *range(1962, 1969), *range(1970, 1974)],
+                "1951, 1962 to 1968 and 1970 to 1973",
+            ),
+        ],
+    )
+    def test_year_runs(self, years: list[int], words: str) -> None:
+        assert gen.year_runs(years) == words
+
+
+class TestTheYearsLeftOut:
+    def test_the_line_under_a_title_names_them(self) -> None:
+        assert gen.with_years_left_out("Some words", ()) == "Some words"
+        assert gen.with_years_left_out("Some words", (1962, 1963, 1965)) == (
+            "Some words. Left out, as their stories are not all in the search index yet:"
+            " 1962 to 1963 and 1965"
+        )
+
+    def test_every_by_year_speech_chart_names_them_and_no_other_does(self, tmp_path: Path) -> None:
+        series = {chart.name: chart for chart in speech_series(_bubbles())}
+        naming = []
+        for name, plot in gen.speech_plotters(100, 100, (1963, 1964)).items():
+            plot(series[name], tmp_path, _SPAN, gen.WIDE)
+            words = " ".join(_PLOTS[tmp_path / gen.WIDE.files[name]].under_title.split())
+            if words.endswith("not all in the search index yet: 1963 to 1964"):
+                naming.append(name)
+
+        assert naming == [
+            "talk_by_year",
+            "thought_by_year",
+            "dialogue_and_thought_by_year",
+            "words_per_page",
+        ]
+
+    def test_an_index_with_no_whole_year_has_its_by_year_charts_drawn_empty(
+        self, tmp_path: Path, indexes: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(speech_statistics, "MAX_SHARE_OF_PAGES_MISSING", 0.1)
+
+        gen.main(tmp_path, indexes)
+
+        for name in ("talk_by_year", "dialogue_and_thought_by_year", "words_per_page"):
+            drawn = _PLOTS[tmp_path / gen.WIDE.files[name]]
+            assert drawn.lines == [], name
+            assert "Left out" in drawn.under_title, name
+        assert not _plot_has_colour(tmp_path / gen.WIDE.files["words_per_page"], gen.GOLD)
 
 
 class TestPeak:
@@ -783,7 +848,7 @@ class TestTheVoicesColours:
         tmp_path: Path,
         shape: gen.Shape,
         name: str,
-        plot: Callable[[Series, Path, tuple[int, int], gen.Shape], None],
+        plot: Callable[..., None],
         voices: Sequence[Voice],
     ) -> None:
         first, second, third = (voice.name for voice in voices)
@@ -798,7 +863,7 @@ class TestTheVoicesColours:
             ),
         )
 
-        plot(series, tmp_path, _SPAN, shape)
+        plot(series, tmp_path, _SPAN, shape, left_out=())
 
         drawn = tmp_path / shape.files[name]
         for line in (*series.parts, Part(ALL_THREE, series.values)):
@@ -814,7 +879,7 @@ class TestTheVoicesColours:
             assert _PLOTS[drawn].lines == []
             assert _has_colour(drawn, gen.AXIS)
 
-        gen.plot_thought_by_year(thought_by_year([]), tmp_path, _SPAN, gen.WIDE)
+        gen.plot_thought_by_year(thought_by_year([]), tmp_path, _SPAN, gen.WIDE, left_out=())
         assert (tmp_path / SPEECH_CHART_FILES["thought_by_year"]).is_file()
 
     def test_the_dialogue_and_thought_columns_are_in_the_two_kinds_colours(
@@ -1055,7 +1120,7 @@ class TestBestYears:
         # An index Scrooge and the nephews say nothing in: no line for them, and no end.
         series = talk_by_year([Bubble(ANDES, ("7", "041"), "Donald", DIALOGUE, "SQUARE EGGS!")])
 
-        gen.plot_talk_by_year(series, tmp_path, (1942, 1973), gen.WIDE)
+        gen.plot_talk_by_year(series, tmp_path, (1942, 1973), gen.WIDE, left_out=())
 
         assert (tmp_path / SPEECH_CHART_FILES["talk_by_year"]).is_file()
 

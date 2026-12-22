@@ -33,6 +33,7 @@ from barks_fantagraphics.fanta_comics_info import ALL_FANTA_COMIC_BOOK_INFO
 from barks_fantagraphics.page_classes import CleanPage, SrceAndDestPages
 from barks_fantagraphics.speech_markup import strip_markup
 from barks_fantagraphics.testing.whoosh_index import build_test_index
+from barks_reader.core import speech_statistics
 from barks_reader.core.circulation_statistics import (
     CIRCULATION_CHART_FILES,
     PAGE_CIRCULATION_CHART_FILES,
@@ -1169,7 +1170,11 @@ class TestPhase13SearchIndex:
 
         assert _run_index_phase(sys_paths).errors == []
 
-    def test_speech_charts_drawn_from_another_index_are_stale(self, tmp_path: Path) -> None:
+    def test_speech_charts_drawn_from_another_index_are_stale(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # One story is no whole year, and the by-year charts would have none.
+        monkeypatch.setattr(speech_statistics, "MAX_SHARE_OF_PAGES_MISSING", 1.0)
         docs = list(self._SPEECH_DOCS)
         sys_paths = _index(tmp_path, docs)
         # Drawn before Huey's balloon was indexed: the nephews had no words.

@@ -19,7 +19,7 @@ Nothing here reads the index. ``bubbles_from_stored_fields`` takes the stored fi
 whoever opened it hands over, so this module is Kivy-free and imports no search
 engine.
 
-Three things are decided here once, for every chart:
+Four things are decided here once, for every chart:
 
 * **What counts as talk.** The words of dialogue, thought and narration
   (``SPOKEN_TYPES``). A sound effect, a sign in the scene and a story's logo are
@@ -31,6 +31,9 @@ Three things are decided here once, for every chart:
   The payment ledger's page counts leave out a one-pager a story carries, whose
   words are indexed under that story, so a count of words is divided by the pages
   those words are on.
+* **Which years have words enough.** The index may not hold every volume, and a year
+  with half its stories in it looked like a year Barks wrote half as much. A by-year
+  chart leaves out each of ``years_left_out``, and says so under its title.
 """
 
 from __future__ import annotations
@@ -39,7 +42,9 @@ from dataclasses import dataclass
 from functools import cache
 from typing import TYPE_CHECKING, Final
 
+from barks_fantagraphics.barks_payments import BARKS_PAYMENTS
 from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE
+from barks_fantagraphics.comic_book_info import is_one_pager_located
 from barks_fantagraphics.speech_groupers import join_line_breaks
 from barks_fantagraphics.speech_markup import strip_markup
 from barks_fantagraphics.speech_speakers import (
@@ -253,6 +258,41 @@ def thoughts(bubbles: Iterable[Bubble]) -> list[Bubble]:
 def sound_effects(bubbles: Iterable[Bubble]) -> list[Bubble]:
     """Return the bubbles that are a noise no voice makes."""
     return [bubble for bubble in bubbles if bubble.type == SOUND_EFFECT]
+
+
+# A year is on no by-year chart with more of its stories' pages than this not in the
+# index. One short story of 1951 is in none of the volumes indexed, and is 4% of it.
+MAX_SHARE_OF_PAGES_MISSING: Final = 0.1
+
+
+def years_left_out(bubbles: Iterable[Bubble]) -> tuple[int, ...]:
+    """Return the years too few of whose stories are in the index to be charted.
+
+    A story is in the index if it has a bubble there. A one-pager with a known page
+    is not looked for: its words may be under the story that has the page. Pages are
+    the payment ledger's, as the chart of the pages of each year counts them.
+
+    Args:
+        bubbles: Every speech group of the index.
+
+    Returns:
+        The years of the stories, ascending, with more than
+        MAX_SHARE_OF_PAGES_MISSING of their pages in stories the index does not have.
+
+    """
+    indexed = {bubble.title for bubble in bubbles}
+    pages: dict[int, int] = {}
+    missing: dict[int, int] = {}
+    for title, info in _stories_by_title().items():
+        if info.title not in BARKS_PAYMENTS:
+            continue
+        year, num_pages = info.submitted_year, BARKS_PAYMENTS[info.title].num_pages
+        pages[year] = pages.get(year, 0) + num_pages
+        if title not in indexed and not is_one_pager_located(info.title):
+            missing[year] = missing.get(year, 0) + num_pages
+    return tuple(
+        year for year in sorted(missing) if missing[year] > MAX_SHARE_OF_PAGES_MISSING * pages[year]
+    )
 
 
 # -- The series ----------------------------------------------------------------
@@ -475,14 +515,20 @@ SPEECH_ITEMS: Final[list[tuple[str, str]]] = [
 
 
 def speech_series(bubbles: Sequence[Bubble]) -> list[Series]:
-    """Compute every speech chart's series, in the order the screen lists the charts."""
+    """Compute every speech chart's series, in the order the screen lists the charts.
+
+    The by-year ones are of the years that are not ``years_left_out``; the rankings
+    are of every bubble.
+    """
+    left_out = frozenset(years_left_out(bubbles))
+    of_whole_years = [bubble for bubble in bubbles if year_of(bubble) not in left_out]
     return [
-        talk_by_year(bubbles),
+        talk_by_year(of_whole_years),
         words_by_speaker(bubbles),
-        thought_by_year(bubbles),
+        thought_by_year(of_whole_years),
         thought_by_speaker(bubbles),
-        dialogue_and_thought_by_year(bubbles),
-        words_per_page(bubbles),
+        dialogue_and_thought_by_year(of_whole_years),
+        words_per_page(of_whole_years),
         words_per_balloon(bubbles),
         talkiest_stories(bubbles),
     ]

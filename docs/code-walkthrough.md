@@ -931,7 +931,10 @@ overshoot can't hit it).
   of the thought bubbles alone, a year's dialogue and thought, words per page,
   words per balloon, the talkiest stories), which go in the same sidecar and
   are recomputed by the validator's Search Index phase, and names the clouds: one
-  for each `Voice`, one for the sound effects and one for each `Era`.
+  for each `Voice`, one for the sound effects and one for each `Era`. A by-year
+  chart leaves out a year with more than a tenth of its stories' pages not in the
+  index (`years_left_out`), and says which under its title: a year with half its
+  stories indexed looked like a year of half the work.
   `scripts/word_cloud_weights.py` works out what is in a cloud: for a voice or an
   era, the words said more there than elsewhere (a weighted log-odds ratio), and
   not the words said most, which are the same in every cloud.
