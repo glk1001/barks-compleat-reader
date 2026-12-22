@@ -420,7 +420,7 @@ class TestCastSection:
             ("Places", "89"),
             ("Themes", "79"),
             ("Things", "43"),
-            ("Most-tagged character", "Gyro Gearloose, 86 stories"),
+            ("Most-tagged character", "Gyro Gearloose, 87 stories"),
         ],
     )
     def test_row(self, stats: CorpusStats, label: str, expected: str) -> None:
