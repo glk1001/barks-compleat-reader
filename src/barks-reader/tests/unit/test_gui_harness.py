@@ -1893,6 +1893,38 @@ class TestLooksBlankOnABlankPage:
         stats = shots.render_stats(capture, (40, 30, 0, 0))
         assert shots.looks_blank(stats, blank_page=True)
 
+    @pytest.mark.parametrize("margin", [2, 62], ids=["window", "wide full screen"])
+    def test_a_blank_page_with_its_bar_hidden_is_drawn(self, tmp_path: Path, margin: int) -> None:
+        """The page and its black margins alone (a Linux soak, 2026-12-23)."""
+        stats = self._page_and_margins(tmp_path, shots.BLANK_PAGE_COLOUR, margin)
+        assert stats.distinct_colours == 2  # noqa: PLR2004 - the page and the margins
+        assert shots.looks_blank(stats), "without the blank page, this reads as not drawn"
+        assert not shots.looks_blank(stats, blank_page=True)
+
+    @pytest.mark.parametrize("colour", [(0, 0, 0), (255, 255, 255), (128, 128, 128)])
+    def test_a_window_without_the_pages_colour_is_blank(
+        self, tmp_path: Path, colour: tuple[int, int, int]
+    ) -> None:
+        stats = self._page_and_margins(tmp_path, colour, 2)
+        assert shots.looks_blank(stats, blank_page=True)
+
+    def test_a_sliver_of_the_pages_colour_is_not_a_page(self, tmp_path: Path) -> None:
+        stats = self._page_and_margins(tmp_path, shots.BLANK_PAGE_COLOUR, 92)
+        assert 0 < stats.blank_page_fraction < shots.BLANK_PAGE_MIN_FRACTION
+        assert shots.looks_blank(stats, blank_page=True)
+
+    @staticmethod
+    def _page_and_margins(
+        tmp_path: Path, colour: tuple[int, int, int], margin: int
+    ) -> shots.RenderStats:
+        """Judge a window of one plain page between two black margins, 200 pixels wide."""
+        size = (200, 100)
+        image = Image.new("RGB", size)
+        image.paste(colour, (margin, 0, size[0] - margin, size[1]))
+        path = tmp_path / "page.png"
+        image.save(path)
+        return shots.render_stats(path, (*size, 0, 0))
+
 
 class TestFinalFrame:
     """The final frame is the app's own, drawn again off screen; the screen's if it cannot."""

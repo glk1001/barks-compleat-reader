@@ -1162,7 +1162,8 @@ class AppBoot:
     ) -> None:
         """Fail if `capture` looks not drawn: the window's part of it, or all of it.
 
-        With `blank_page` (the reader showing one), only too few colours fail it.
+        With `blank_page` (the reader showing one), it fails only with too few colours and
+        the page not there to see.
         """
         # Imported here: shots pulls in Pillow, which nothing else in the harness needs.
         from barks_gui.shots import image_size, looks_blank, render_stats  # noqa: PLC0415
