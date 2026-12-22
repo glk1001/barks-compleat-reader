@@ -135,6 +135,7 @@ class _Plot:
     box: tuple[float, float, float, float]  # left, foot, right and top, in parts of the sheet
     lines: list[tuple[str, list[tuple[float, float]]]]  # each line's colour and its points
     under_title: str  # the line under the title, as it is broken
+    figures: list[tuple[str, float, float]]  # what is written on it, and where, in pixels
 
 
 _PLOTS: dict[Path, _Plot] = {}
@@ -166,6 +167,11 @@ def _plots_on_record() -> Iterator[None]:
                 for line in ax.get_lines()
             ],
             fig.texts[1].get_text(),
+            [
+                (text.get_text(), float(x), float(y))
+                for text in ax.texts
+                for x, y in [text.get_transform().transform(text.get_position())]
+            ],
         )
         save(fig, output_dir, filename)
 
@@ -958,6 +964,11 @@ class TestCopiesInShort:
 
 
 class TestSpreadApart:
+    def test_none_is_under_the_floor_and_those_over_it_move_up(self) -> None:
+        assert gen.spread_apart([0.0], 4.0, floor=2.0) == [2.0]
+        assert gen.spread_apart([35.0], 4.0, floor=2.0) == [35.0]
+        assert gen.spread_apart([0.0, 0.0, 5.0, 40.0], 4.0, floor=2.0) == [2.0, 6.0, 10.0, 40.0]
+
     def test_heights_far_enough_apart_stay_where_they_are(self) -> None:
         assert gen.spread_apart([10.0, 50.0, 30.0], 5.0) == [10.0, 50.0, 30.0]
 
@@ -1074,13 +1085,48 @@ class TestTheCirculationCharts:
         assert gen.COPIES_COLORS[UNCLE_SCROOGE_PRINTED.name] == gen.PALE_RED
 
 
-class TestClearOfTheAxis:
-    def test_a_value_well_over_the_axis_is_written_at_its_own_height(self) -> None:
-        assert gen.clear_of_the_axis(35.0, 2.0) == 35.0  # noqa: PLR2004
+class TestTheEndsOfLines:
+    @staticmethod
+    def _drawn(
+        tmp_path: Path, shape: gen.Shape, last_year: int, lasts: tuple[float, float, float]
+    ) -> dict[str, list[tuple[float, float]]]:
+        """Draw who talks to its last year; return where each percentage is written."""
+        years = (last_year - 1, last_year)
+        parts = tuple(
+            Part(voice.name, (30.0, last)) for voice, last in zip(THE_THREE, lasts, strict=True)
+        )
+        series = Series("talk_by_year", years, (90.0, 85.0), parts)
+        gen.plot_talk_by_year(series, tmp_path, _SPAN, shape, left_out=())
+        written: dict[str, list[tuple[float, float]]] = {}
+        for text, x, y in _PLOTS[tmp_path / shape.files["talk_by_year"]].figures:
+            written.setdefault(text, []).append((x, y))
+        return written
 
-    def test_a_value_on_the_axis_is_written_just_over_it(self) -> None:
-        assert gen.clear_of_the_axis(0.0, 2.0) == 2.0  # noqa: PLR2004
-        assert gen.clear_of_the_axis(1.5, 2.0) == 2.0  # noqa: PLR2004
+    @pytest.mark.parametrize("last_year", [1961, 1973], ids=["beside", "over"])
+    @pytest.mark.parametrize("shape", gen.SHAPES, ids=lambda shape: shape.name)
+    def test_two_lines_that_end_together_have_their_values_apart(
+        self, tmp_path: Path, shape: gen.Shape, last_year: int
+    ) -> None:
+        written = self._drawn(tmp_path, shape, last_year, (16.0, 48.0, 16.0))
+
+        (first, second), (alone,) = written["16%"], written["48%"]
+        line_height = shape.value_size * gen.CHART_DPI / 72
+        assert abs(first[1] - second[1]) >= line_height
+        assert first[0] == second[0]  # one over the other, in line with the third
+        assert alone[0] == first[0]
+
+    @pytest.mark.parametrize("shape", gen.SHAPES, ids=lambda shape: shape.name)
+    def test_lines_that_end_on_the_axis_have_their_values_over_it_and_apart(
+        self, tmp_path: Path, shape: gen.Shape
+    ) -> None:
+        low, high = sorted(
+            y for _x, y in self._drawn(tmp_path, shape, 1961, (0.0, 48.0, 0.0))["0%"]
+        )
+
+        half_a_line = shape.value_size * gen.CHART_DPI / 72 / 2
+        axis = _PLOTS[tmp_path / shape.files["talk_by_year"]].box[1]
+        assert low >= axis * shape.height * gen.CHART_DPI + half_a_line - 1
+        assert high - low >= 2 * half_a_line
 
 
 class TestBestYears:

@@ -53,6 +53,7 @@ from __future__ import annotations
 # cspell:ignore addfont LINETO CLOSEPOLY fontfamily linespacing fontproperties labelsize
 # cspell:ignore labelfontfamily xlim ylim nbins axvspan capstyle joinstyle imshow
 # cspell:ignore figimage rint labelcolor axvline xycoords xytext textcoords
+import math
 import random
 from calendar import month_name
 from dataclasses import dataclass, field
@@ -272,6 +273,7 @@ LEGEND_ENTRY_GAP_EM = 1.7  # between one legend entry and the next
 LEGEND_ROW_EM = 1.5  # from one row of a legend to the row under it
 PLOT_UNDER_LEGEND = 0.014  # of the sheet: the least between the legend and the plot
 END_VALUE_GAP_PT = 9.0  # between a line's last point and its value
+END_VALUE_LEADING = 1.35  # from one such value to the next over it, in its type's size
 CREDIT_FOOT = 0.012  # of the sheet: where a chart's line of sources stands
 PRICE_RISE_NOTE: Final = "December 1960\nten cents to fifteen"
 BAND_INSET_PT = 2.0  # the least between the shaded years' sides and their note
@@ -1058,44 +1060,96 @@ def _columns_per_year(
     _save(fig, output_dir, shape.files[series.name])
 
 
-def clear_of_the_axis(value: float, half_height: float) -> float:
-    """Return the height to write a line's last value at, beside its last point.
+def spread_apart(heights: Sequence[float], least: float, floor: float = -math.inf) -> list[float]:
+    """Move apart the heights that are nearer one another than a line of figures is tall.
 
-    The figures are centred on the point, and those of a line that ends on the axis
-    (Donald says nothing in 1973) hung below it, across the year under them.
+    Two lines that end close together had their last counts written one on the
+    other. Heights too near are set `least` apart about their middle, and so are
+    any that this crowds in turn; the rest stay where they are, and all keep
+    their order. None is under the floor: the figures of a line that ends on the
+    axis (Donald says nothing in 1969) hung below it, across the year under them.
 
     Args:
-        value: The line's last value.
-        half_height: Half the height of the figures, in the plot's units.
+        heights: Where each count would be written, in the plot's units.
+        least: The least between two of them.
+        floor: The least height to write one at.
 
     Returns:
-        The value, or the least height that keeps the figures over the axis.
+        Where to write each, in the order given.
 
     """
-    return max(value, half_height)
+    order = sorted(range(len(heights)), key=lambda index: heights[index])
+    groups: list[list[float]] = []  # heights written as one stack, the lowest group first
+
+    def ends(group: list[float]) -> tuple[float, float]:
+        middle, tall = sum(group) / len(group), (len(group) - 1) * least
+        foot = max(floor, middle - tall / 2)
+        return foot, foot + tall
+
+    for index in order:
+        groups.append([heights[index]])
+        while len(groups) > 1 and ends(groups[-1])[0] - ends(groups[-2])[1] < least:
+            groups[-2].extend(groups.pop())
+    placed = [ends(group)[0] + step * least for group in groups for step in range(len(group))]
+    spread = [0.0] * len(heights)
+    for rank, index in enumerate(order):
+        spread[index] = placed[rank]
+    return spread
 
 
-def _end_of_line(
-    fig: plt.Figure, ax: plt.Axes, shape: Shape, year: int, value: float, text: str, color: str
-) -> None:
-    """Mark a line's last point and write its value: beside it, or over it at the plot's side."""
-    ax.plot([year], [value], "o", ms=9, color=color, mec=GROUND, mew=2, zorder=4)
-    years_per_pixel = _points(ax, 72 / fig.dpi)[0]
-    gap_x, gap_y = _points(ax, END_VALUE_GAP_PT)
-    if year + gap_x + _width_of(fig, shape.value_size)(text) * years_per_pixel <= ax.get_xlim()[1]:
-        beside = clear_of_the_axis(value, _points(ax, shape.value_size / 2)[1])
+@dataclass(frozen=True, slots=True)
+class LineEnd:
+    """A line's last point: where it is, its value in figures, and the line's colour."""
+
+    when: float
+    value: float
+    figures: str
+    color: str
+
+
+def _write_beside(ax: plt.Axes, shape: Shape, ends: Sequence[LineEnd]) -> None:
+    """Write the lines' last values to the right of their points, none on another."""
+    heights = spread_apart(
+        [end.value for end in ends],
+        _points(ax, shape.value_size * END_VALUE_LEADING)[1],
+        floor=_points(ax, shape.value_size / 2)[1],
+    )
+    for end, height in zip(ends, heights, strict=True):
         _text(
             ax,
-            year + gap_x,
-            beside,
-            text,
+            end.when + _points(ax, END_VALUE_GAP_PT)[0],
+            height,
+            end.figures,
             shape.value_size,
             ha="left",
             va="center",
             weight=SEMIBOLD,
         )
-    else:
-        _text(ax, year, value + gap_y, text, shape.value_size, weight=SEMIBOLD)
+
+
+def _ends_of_lines(fig: plt.Figure, ax: plt.Axes, shape: Shape, ends: Sequence[LineEnd]) -> None:
+    """Mark each line's last point and write its value: beside it, or over it at the plot's side.
+
+    The values of the lines that end in one year are kept from being written one on
+    another; they are all beside their points, or all over them.
+    """
+    for end in ends:
+        ax.plot([end.when], [end.value], "o", ms=9, color=end.color, mec=GROUND, mew=2, zorder=4)
+    years_per_pixel = _points(ax, 72 / fig.dpi)[0]
+    gap_x, gap_y = _points(ax, END_VALUE_GAP_PT)
+    width_of = _width_of(fig, shape.value_size)
+    for when in sorted({end.when for end in ends}):
+        together = [end for end in ends if end.when == when]
+        widest = max(width_of(end.figures) for end in together) * years_per_pixel
+        if when + gap_x + widest <= ax.get_xlim()[1]:
+            _write_beside(ax, shape, together)
+            continue
+        heights = spread_apart(
+            [end.value + gap_y for end in together],
+            _points(ax, shape.value_size * END_VALUE_LEADING)[1],
+        )
+        for end, height in zip(together, heights, strict=True):
+            _text(ax, when, height, end.figures, shape.value_size, weight=SEMIBOLD)
 
 
 def _missing_amounts(series: Series, span: tuple[int, int]) -> str:
@@ -1173,6 +1227,7 @@ def plot_payment_rate(
         shape, "Pay per Page", subtitle, span, max(ceiling.values), DOLLARS, legend
     )
     gap_y = _points(ax, END_VALUE_GAP_PT)[1]
+    ends = []
     for part in parts:
         color = ROLE_COLORS[part.name]
         known = [(year, value) for year, value in zip(years, part.values, strict=True) if value]
@@ -1191,7 +1246,7 @@ def plot_payment_rate(
                 zorder=3,
             )
         last_year, last = known[-1]
-        _end_of_line(fig, ax, shape, last_year, last, f"${last:,.0f}", color)
+        ends.append(LineEnd(last_year, last, f"${last:,.0f}", color))
         if part is parts[0]:
             peak_year, peak = max(known, key=lambda point: point[1])
             if peak_year != last_year:
@@ -1199,6 +1254,7 @@ def plot_payment_rate(
                 _text(
                     ax, peak_year, peak + gap_y, f"${peak:,.0f}", shape.value_size, weight=SEMIBOLD
                 )
+    _ends_of_lines(fig, ax, shape, ends)
     _mark_events(fig, ax, ceiling, shape)
     semibold_axis_figures(ax)
     _save(fig, output_dir, shape.files[series.name])
@@ -1359,6 +1415,7 @@ def _shares_per_year(
     fig, ax = _year_figure(
         shape, title, subtitle, span, top, PERCENT, [line.name for line in lines]
     )
+    ends = []
     for line in lines:
         color = VOICE_COLORS[line.name]
         together = line.name == ALL_THREE
@@ -1383,7 +1440,8 @@ def _shares_per_year(
             )
         if known:  # a voice with no word in the index has no line, and no end to mark
             last_year, last = known[-1]
-            _end_of_line(fig, ax, shape, last_year, last, f"{last:.0f}%", color)
+            ends.append(LineEnd(last_year, last, f"{last:.0f}%", color))
+    _ends_of_lines(fig, ax, shape, ends)
     _mark_events(fig, ax, series, shape)
     semibold_axis_figures(ax)
     _save(fig, output_dir, shape.files[series.name])
@@ -1596,40 +1654,6 @@ def copies_in_short(copies: float) -> str:
 COPIES: Final = ticker.FuncFormatter(lambda copies, _position: copies_in_short(copies))
 
 
-def spread_apart(heights: Sequence[float], least: float) -> list[float]:
-    """Move apart the heights that are nearer one another than a line of figures is tall.
-
-    Two lines that end close together had their last counts written one on the
-    other. Heights too near are set `least` apart about their middle, and so are
-    any that this crowds in turn; the rest stay where they are, and all keep
-    their order.
-
-    Args:
-        heights: Where each count would be written, in the plot's units.
-        least: The least between two of them.
-
-    Returns:
-        Where to write each, in the order given.
-
-    """
-    order = sorted(range(len(heights)), key=lambda index: heights[index])
-    groups: list[list[float]] = []  # heights written as one stack, the lowest group first
-
-    def ends(group: list[float]) -> tuple[float, float]:
-        middle, reach = sum(group) / len(group), (len(group) - 1) * least / 2
-        return middle - reach, middle + reach
-
-    for index in order:
-        groups.append([heights[index]])
-        while len(groups) > 1 and ends(groups[-1])[0] - ends(groups[-2])[1] < least:
-            groups[-2].extend(groups.pop())
-    placed = [ends(group)[0] + step * least for group in groups for step in range(len(group))]
-    spread = [0.0] * len(heights)
-    for rank, index in enumerate(order):
-        spread[index] = placed[rank]
-    return spread
-
-
 def credit_line(lines: Sequence[Line]) -> str:
     """Name where a chart's figures are from, in the order of SOURCES.
 
@@ -1799,21 +1823,15 @@ def _copies_chart(
             linespacing=LINE_SPACING,
             zorder=5,
         )
-    last_figures = [line.figures[-1] for line in lines if line.name in ends]
-    heights = spread_apart(
-        [figure.copies for figure in last_figures], _points(ax, shape.value_size * 1.35)[1]
+    last_figures = [(line, line.figures[-1]) for line in lines if line.name in ends]
+    _write_beside(
+        ax,
+        shape,
+        [
+            LineEnd(last.when, last.copies, f"{last.copies:,}", COPIES_COLORS[line.name])
+            for line, last in last_figures
+        ],
     )
-    for figure, height in zip(last_figures, heights, strict=True):
-        _text(
-            ax,
-            figure.when + _points(ax, END_VALUE_GAP_PT)[0],
-            height,
-            f"{figure.copies:,}",
-            shape.value_size,
-            ha="left",
-            va="center",
-            weight=SEMIBOLD,
-        )
     semibold_axis_figures(ax)
     _save(fig, output_dir, filename)
 
