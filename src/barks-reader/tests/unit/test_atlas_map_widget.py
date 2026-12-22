@@ -17,7 +17,15 @@ from unittest.mock import MagicMock, call, patch
 
 import pytest
 from barks_reader.core.atlas import REGIONS, Pin, build_pins, pins_in
-from barks_reader.core.atlas_map import ATLAS_MAPS, AtlasMap, Mark, MarkKind, map_view, within
+from barks_reader.core.atlas_map import (
+    ATLAS_MAPS,
+    AtlasMap,
+    Mark,
+    MarkKind,
+    map_view,
+    sea_tile,
+    within,
+)
 from barks_reader.core.atlas_outlines import load_outlines
 from barks_reader.core.atlas_read import NOTHING_READ
 from barks_reader.core.read_state import ReadStates
@@ -35,8 +43,8 @@ SOUTH_AMERICA = ATLAS_MAPS[2]
 EUROPE = ATLAS_MAPS[3]
 BOX = (780.0, 590.0)
 MARGIN = 10.0
-# How much of the map's own picture is drawn: the rest is what is behind it.
-MAP_OPACITY = 0.8
+# How much of the sea's own colour is drawn: the rest is what is behind it.
+SEA_OPACITY = 0.65
 
 _INSTRUCTIONS = (
     "ClearBuffers",
@@ -247,11 +255,12 @@ class TestWhereTheMapGoes:
         _show(widget, WORLD, outlines, pins)
         first = drawn.Rectangle.call_args_list[0].kwargs
         assert first["texture"] is drawn.Fbo.return_value.texture
-        # The texture is cleared to nothing, not to a colour, before the map is drawn in it.
-        drawn.ClearColor.assert_called_once_with(0.0, 0.0, 0.0, 0.0)
+        # The texture is cleared to nothing, before the map is drawn in it.
+        drawn.ClearColor.assert_called_once()
+        assert drawn.ClearColor.call_args.args[3] == 0.0
 
     @pytest.mark.parametrize("each", [WORLD, EUROPE], ids=lambda each: each.name)
-    def test_a_little_of_what_is_behind_shows_through_the_map_and_none_through_its_marks(
+    def test_what_is_behind_shows_through_the_sea_and_through_nothing_else(
         self,
         widget: AtlasMapWidget,
         drawn: SimpleNamespace,
@@ -261,20 +270,32 @@ class TestWhereTheMapGoes:
     ) -> None:
         order = MagicMock()
         order.attach_mock(drawn.Color, "Color")
-        order.attach_mock(drawn.Rectangle, "Rectangle")
+        order.attach_mock(drawn.Mesh, "Mesh")
         _show(widget, each, outlines, pins)
         calls = order.mock_calls
-        picture = next(
+        sea = next(
             at
             for at, made in enumerate(calls)
-            if made[0] == "Rectangle"
-            and made.kwargs.get("texture") is drawn.Fbo.return_value.texture
+            if made[0] == "Mesh" and made.kwargs["mode"] == "triangle_fan"
         )
-        assert calls[picture - 1] == call.Color(1.0, 1.0, 1.0, MAP_OPACITY)
-        # Every pin, dot and label after it is drawn in a colour that lets nothing through.
-        after = [made.args for made in calls[picture + 1 :] if made[0] == "Color"]
+        assert calls[sea - 1] == call.Color(1.0, 1.0, 1.0, SEA_OPACITY)
+        # The land, the lines, the map's picture as a whole and every mark after the sea
+        # are drawn in a colour that lets nothing through.
+        after = [made.args for made in calls[sea + 1 :] if made[0] == "Color"]
         assert after
         assert {colour[3] for colour in after} == {1.0}
+
+    def test_the_sea_is_blended_into_its_own_colour(
+        self,
+        widget: AtlasMapWidget,
+        drawn: SimpleNamespace,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+    ) -> None:
+        """Over a texture cleared to black, a sea that lets things through would be dark."""
+        _show(widget, WORLD, outlines, pins)
+        tile = sea_tile(32, widget_module._SEA_RGB, widget_module._SEA_DOT_RGB)
+        assert drawn.ClearColor.call_args.args[:3] == tuple(value / 255 for value in tile[:3])
 
     def test_what_is_drawn_moves_with_the_box(
         self,

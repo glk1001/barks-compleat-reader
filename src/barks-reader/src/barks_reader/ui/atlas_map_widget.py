@@ -21,7 +21,7 @@ the map of the world says the same of its place. With no reading history every p
 is red.
 
 The map is drawn on nothing of its own: whatever is behind its box shows about it, in
-the corners the world's oval leaves, and a little through the map itself.
+the corners the world's oval leaves, and through the sea. The land is solid.
 
 A box the map is to fill has the map in the middle of it (`fills_its_box`): the top
 half of a single page, and on the two-page spread the left of the pair, for a region
@@ -106,7 +106,9 @@ def _colour(red: int, green: int, blue: int) -> _Colour:
 
 _SEA_RGB = (0x8C, 0xCF, 0xE6)
 _SEA_DOT_RGB = (0x6F, 0xBB, 0xD8)
-_CLEAR = (0.0, 0.0, 0.0, 0.0)
+# Nothing, but the sea's colour: the sea is blended into what the texture is cleared to,
+# and over black it would come out darker than it is.
+_CLEAR_SEA = (*_colour(*_SEA_RGB)[:3], 0.0)
 _LAND = _colour(0xF7, 0xD7, 0x74)
 _INK = _colour(0x14, 0x14, 0x14)
 _PIN = _colour(0xD9, 0x28, 0x1E)
@@ -117,10 +119,10 @@ _READ_PIN = _INK
 _READ_PIN_SHINE = _colour(0x8C, 0x8C, 0x8C)
 _LABEL = _colour(0xFF, 0xFB, 0xE6)
 _WHITE = (1.0, 1.0, 1.0, 1.0)
-# The map's picture lets a little of what is behind it through: the sea, the land and
-# the lines. The pins and the labels over it do not.
-_MAP_OPACITY = 0.8
-_MAP_TINT = (1.0, 1.0, 1.0, _MAP_OPACITY)
+# The sea lets some of what is behind the map through. The land, the lines, the pins and
+# the labels do not.
+_SEA_OPACITY = 0.65
+_SEA_TINT = (1.0, 1.0, 1.0, _SEA_OPACITY)
 
 # The texture is drawn at this many times the map's size, and shown at the map's.
 _TEXTURE_SCALE = 2
@@ -439,7 +441,7 @@ class AtlasMapWidget(Widget):
             self._origin = Translate(round(self.x), round(self.y))
             PushMatrix()
             Translate(laid.left, laid.bottom)
-            Color(*_MAP_TINT)
+            Color(*_WHITE)
             Rectangle(texture=laid.picture.texture, pos=(0, 0), size=(width, height))
             for at, mark in enumerate(laid.marks):
                 if at != focused:
@@ -479,9 +481,9 @@ class AtlasMapWidget(Widget):
         with picture:
             # Clear, not paper: what is behind the map shows where its shape leaves
             # the texture's corners, as the world's oval does.
-            ClearColor(*_CLEAR)
+            ClearColor(*_CLEAR_SEA)
             ClearBuffers()
-            Color(*_WHITE)
+            Color(*_SEA_TINT)
             sea = sea_mesh(large, tile_width, 2 * tile_width)
             Mesh(
                 vertices=sea.vertices, indices=sea.indices, mode="triangle_fan", texture=self._tile

@@ -743,6 +743,9 @@ The map's picture is drawn at four fifths of its strength (`_MAP_OPACITY` in
 `ui/atlas_map_widget.py`), so a little of the wallpaper shows through the sea and the
 land. The pins and the labels are drawn at full strength. 85% and 75% were tried first.
 
+*Changed 2026-12-22: only the sea lets the wallpaper through now. See "The wallpaper
+through the sea alone" below.*
+
 ## Larger maps of the regions (2026-12-14)
 
 On the two-page spread every region's map had the left page, a tall one: South America
@@ -799,6 +802,24 @@ The finish.
 - **Credit.** Natural Earth is named in the how-to's section and beside the licence in the
   README.
 - **The backlog.** The atlas is ticked.
+
+## The wallpaper through the sea alone (2026-12-22)
+
+With the whole map at four fifths of its strength, the wallpaper was too faint to be seen
+as a panel and strong enough to look like stains on the sea and shading on the land. A
+solid map was considered and turned down: on one page a region's map all but fills its
+half, and the app has Barks from wall to wall.
+
+Now the land, the coasts and the borders are solid, and the sea alone lets the wallpaper
+through, more of it than before: the sea is drawn at 65% (`_SEA_OPACITY` in
+`ui/atlas_map_widget.py`). The panel can be made out in the water, and the coasts and pins
+stand clear of it. A region that is mostly land, as Asia is, shows less of the panel than
+it did (accepted by the user, after trying it). The land is a brighter yellow, with no
+dimmed picture mixed into it.
+
+**How.** The sea is given its strength as it is drawn into the map's texture, and the
+texture is then shown at full strength. The texture is cleared to the sea's own colour at
+no strength: cleared to black, the sea would blend with that and come out darker.
 
 ## Open points
 
