@@ -120,9 +120,11 @@ def items_in(statistics_dir: Path, items: Sequence[tuple[str, str]]) -> list[tup
 TOP_N: Final = 10
 _CENTS: Final = 2
 
-# The ground the charts and the word clouds are drawn on, which the screen paints
-# around them: a neutral near-black, so the one set of them sits in every theme.
-CHART_GROUND: Final[tuple[float, float, float, float]] = (0.08, 0.08, 0.08, 1.0)
+# The colour at the sides of every chart and word cloud, which the screen paints
+# around them: a midnight blue, dark enough that the one set of them sits in
+# every theme. A sheet lightens toward its middle, and its sides
+# are this colour exactly, so the bands beside an image join it without a seam.
+CHART_GROUND: Final[tuple[float, float, float, float]] = (0x0C / 255, 0x16 / 255, 0x28 / 255, 1.0)
 
 
 # Barks's part in a story, as the per-year charts split it, in the order the parts are

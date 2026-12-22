@@ -1,5 +1,7 @@
 """The statistics generator draws every chart and cloud, and writes the charts' sidecar."""
 
+# cspell:ignore flatnonzero
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -245,6 +247,11 @@ class TestPlotters:
         assert gen.WIDE.plot_width == pytest.approx(0.90)
         assert gen.PAGE.plot_width == pytest.approx(0.855)
 
+    @pytest.mark.parametrize("shape", gen.SHAPES, ids=lambda shape: shape.name)
+    def test_a_cloud_has_a_narrower_margin_than_a_charts_left_one(self, shape: gen.Shape) -> None:
+        # A cloud has no figures beside it, and the sheet's width is its to fill.
+        assert shape.margin_right <= shape.cloud_margin < shape.margin_left
+
 
 def _one_a_letter(text: str) -> float:
     """Measure a line as its letters, each a unit wide."""
@@ -437,6 +444,120 @@ class TestStackedSpans:
         assert gen.stacked_spans([5, 0.4], 0.2) == [(0, 5), (5.2, 5.4)]
 
 
+def _side_gaps(path: Path, shape: gen.Shape) -> tuple[int, int]:
+    """Return the bare sheet left and right of what is drawn under the title, in pixels."""
+    with Image.open(path) as image:
+        rgb = np.asarray(image.convert("RGB")).astype(int)
+    height, width = rgb.shape[:2]
+    drawn = np.abs(rgb - gen.sheet_ground(width, height).astype(int)).sum(axis=2) > 40  # noqa: PLR2004
+    columns = np.flatnonzero(drawn[round(height * (1 - shape.plot_top)) :].any(axis=0))
+    return int(columns[0]), int(width - 1 - columns[-1])
+
+
+class TestCentring:
+    @pytest.mark.parametrize("shape", gen.SHAPES, ids=lambda shape: shape.name)
+    @pytest.mark.parametrize("name", ["stories_per_series", "top_characters", "words_by_speaker"])
+    def test_a_chart_of_rows_is_in_the_middle_of_its_sheet(
+        self, made: Path, shape: gen.Shape, name: str
+    ) -> None:
+        # The names start at the left margin and the widest row's figures end as far
+        # from the right side: on a page they once ran nearly to the sheet's side.
+        left, right = _side_gaps(made / shape.files[name], shape)
+
+        assert abs(left - right) <= 8  # noqa: PLR2004
+        assert left == pytest.approx(shape.margin_left * shape.width * gen.CHART_DPI, abs=8)
+
+    @pytest.mark.parametrize("shape", gen.SHAPES, ids=lambda shape: shape.name)
+    def test_a_clouds_plot_is_in_the_middle_of_its_sheet(
+        self, tmp_path: Path, shape: gen.Shape
+    ) -> None:
+        # Between the two margins it sat to the right: the left one is the wider.
+        words = {f"word{n}": 1.0 + n for n in range(60)}
+        gen.plot_cloud(gen.Cloud("donald", "Donald's Words", "", words), tmp_path, shape)
+        file = "cloud_donald.png" if shape is gen.WIDE else "cloud_donald-page.png"
+
+        left, right = _side_gaps(tmp_path / file, shape)
+
+        margin = shape.cloud_margin * shape.width * gen.CHART_DPI
+        assert margin - 1 <= left <= margin + 40
+        assert margin - 1 <= right <= margin + 40
+
+
+class TestRowScale:
+    def test_the_widest_row_ends_at_the_plots_side(self) -> None:
+        scale = gen.row_scale([100.0], [50.0], plot_width=500.0, gap=10.0)
+
+        bar = 100.0 / scale * 500.0
+        assert bar + 10.0 + 50.0 == pytest.approx(500.0)
+
+    def test_a_short_bar_with_long_figures_can_be_the_widest_row(self) -> None:
+        # The scale is set by whichever row reaches furthest, not by the longest bar.
+        by_the_longest_bar = gen.row_scale([100.0], [20.0], plot_width=500.0, gap=10.0)
+
+        scale = gen.row_scale([100.0, 90.0], [20.0, 200.0], plot_width=500.0, gap=10.0)
+
+        assert scale > by_the_longest_bar
+        assert 90.0 / scale * 500.0 + 10.0 + 200.0 == pytest.approx(500.0)
+
+    def test_every_row_is_within_the_plot(self) -> None:
+        values, widths = [178832.0, 150526.0, 5011.0], [95.0, 95.0, 70.0]
+
+        scale = gen.row_scale(values, widths, plot_width=1094.0, gap=12.5)
+
+        for value, width in zip(values, widths, strict=True):
+            assert value / scale * 1094.0 + 12.5 + width <= 1094.0 + 1e-6
+
+
+class TestAxisFiguresWeight:
+    def test_the_figures_along_both_axes_are_semibold(self) -> None:
+        fig = gen.plt.figure()
+        ax = fig.add_axes((0.1, 0.1, 0.8, 0.8))
+        ax.set_xticks([1945, 1950])
+        ax.set_yticks([0, 15, 30])
+
+        gen.semibold_axis_figures(ax)
+
+        weights = {
+            label.get_fontweight() for label in (*ax.get_xticklabels(), *ax.get_yticklabels())
+        }
+        gen.plt.close(fig)
+        assert weights == {gen.SEMIBOLD}
+
+    @pytest.mark.parametrize("shape", gen.SHAPES, ids=lambda shape: shape.name)
+    def test_a_per_year_chart_has_figures_in_the_axis_colour(
+        self, made: Path, shape: gen.Shape
+    ) -> None:
+        assert gen.AXIS not in (gen.TEXT, gen.MUTED, gen.GOLD, gen.BLUE, gen.ACCENT)
+        assert _has_colour(made / shape.files["stories_per_year"], gen.AXIS)
+        # A chart of rows has no axis, and so no figures in that colour.
+        assert not _has_colour(made / shape.files["top_characters"], gen.AXIS)
+
+
+class TestSheetGround:
+    def test_every_side_is_the_ground_the_screen_paints(self) -> None:
+        # The bands the screen paints beside an image join it with no seam.
+        sheet = gen.sheet_ground(40, 30)
+        ground = tuple(round(channel * 255) for channel in CHART_GROUND[:3])
+
+        assert sheet.shape == (30, 40, 3)
+        assert sheet.dtype == np.uint8
+        for side in (sheet[0], sheet[-1], sheet[:, 0], sheet[:, -1]):
+            assert (side == ground).all()
+
+    def test_the_middle_is_the_glow(self) -> None:
+        sheet = gen.sheet_ground(41, 31)
+
+        assert gen.to_hex(sheet[15, 20] / 255).upper() == gen.GLOW
+
+    def test_it_lightens_steadily_from_a_side_to_the_middle(self) -> None:
+        row = gen.sheet_ground(41, 31)[15].astype(int).sum(axis=1)
+
+        toward_the_middle = row[:21]
+        assert (np.diff(toward_the_middle) >= 0).all()
+        assert toward_the_middle[-1] > toward_the_middle[0]
+        assert (row == row[::-1]).all()  # and the same from the other side
+
+
 def _has_colour(path: Path, colour: str) -> bool:
     """Say whether an image has a fair patch of exactly this colour."""
     wanted = tuple(int(colour[i : i + 2], 16) for i in (1, 3, 5))
@@ -497,7 +618,7 @@ class TestTheVoicesColours:
         drawn = made / cloud_file("1947-50")
 
         assert any(_has_colour(drawn, colour) for colour in set(gen.CLOUD_PALETTE))
-        assert set(gen.CLOUD_PALETTE) == {gen.GOLD, gen.CREAM, gen.BLUE, gen.ACCENT}
+        assert set(gen.CLOUD_PALETTE) == {gen.GOLD, gen.TEXT, gen.BLUE, gen.ACCENT}
 
 
 class TestBestYears:
@@ -561,11 +682,12 @@ class TestTitleFit:
 
         gen.plot_cloud(cloud, tmp_path, gen.PAGE)
 
-        ground = tuple(round(channel * 255) for channel in CHART_GROUND[:3])
         with Image.open(tmp_path / "cloud_gladstone-page.png") as image:
             rgb = np.asarray(image.convert("RGB"))
-        right_margin = rgb[:, -round(rgb.shape[1] * 0.04) :].reshape(-1, 3)
-        assert (right_margin == ground).all()
+        height, width = rgb.shape[:2]
+        margin = round(width * 0.04)
+        bare = gen.sheet_ground(width, height)
+        assert (rgb[:, -margin:] == bare[:, -margin:]).all()
 
 
 class TestClouds:
@@ -584,6 +706,21 @@ class TestClouds:
             (tmp_path / folder / "cloud_donald.png").read_bytes() for folder in ("one", "other")
         ]
         assert drawn[0] == drawn[1]
+
+    def test_a_cloud_shows_the_sheets_ground_between_its_words(self, tmp_path: Path) -> None:
+        # The cloud is laid out on nothing, not on a block of the ground's colour:
+        # in the lighter middle of the sheet the block would show.
+        gen.plot_cloud(gen.Cloud("donald", "Donald's Words", "", {"kids": 2.0}), tmp_path, gen.WIDE)
+
+        with Image.open(tmp_path / "cloud_donald.png") as image:
+            rgb = np.asarray(image.convert("RGB"))
+        bare = gen.sheet_ground(rgb.shape[1], rgb.shape[0])
+        lighter = (bare != bare[0, 0]).any(axis=2)  # where the sheet is not its sides' colour
+        as_the_sides = (rgb == bare[0, 0]).all(axis=2) & lighter
+        as_the_sheet = (rgb == bare).all(axis=2) & lighter
+        # A word's soft edge may pass through the sides' colour: a few pixels, not a block.
+        assert as_the_sides.sum() < 50  # noqa: PLR2004
+        assert as_the_sheet.sum() > lighter.sum() / 2
 
     def test_the_clouds_there_are_words_for_in_menu_order(self) -> None:
         clouds = gen.clouds_of(_bubbles())

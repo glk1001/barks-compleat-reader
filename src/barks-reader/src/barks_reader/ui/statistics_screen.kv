@@ -54,3 +54,13 @@
         size_hint: 1, None
         height: root.height - dp(40)
         pos_hint: {'x': 0, 'y': 0}
+        # A mipmapped texture is darker in its last pixel at a side (what lies past the
+        # image in the texture bleeds into the smaller levels): a line down the side
+        # of a chart, plain on a light ground and faint on a dark one. A sheet's sides
+        # are the ground's colour, so its very edge is painted over in it.
+        canvas.after:
+            Color:
+                rgba: statistics_series.CHART_GROUND
+            Line:
+                rectangle: self.center_x - self.norm_image_size[0] / 2, self.center_y - self.norm_image_size[1] / 2, self.norm_image_size[0], self.norm_image_size[1]
+                width: dp(1.5)

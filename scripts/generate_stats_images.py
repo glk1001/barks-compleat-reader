@@ -29,8 +29,9 @@ without a rerun of this script is reported as a stale chart. A cloud's weights a
 from ``word_cloud_weights.py``, beside this file. This file only draws.
 
 The charts and the clouds are one set for every theme: coin gold and newsprint cream,
-which each theme has, on the neutral ground the screen paints around them
-(``CHART_GROUND``). Each says what it shows in a line under its title, a chart marks
+which each theme has, on a midnight blue. The blue is ``CHART_GROUND`` at a sheet's
+sides, where the screen paints on round it, and lighter toward its middle
+(``sheet_ground``). Each says what it shows in a line under its title, a chart marks
 its peak, and the per-year ones carry the few events of ``EVENTS``. The per-year
 charts share one span of years, so a year stays put from one tab to the next and a
 year with no figure shows as a gap. A cloud is lettered in the hand-lettered face.
@@ -48,6 +49,7 @@ from __future__ import annotations
 # The plotting library's own names.
 # cspell:ignore addfont LINETO CLOSEPOLY fontfamily linespacing fontproperties labelsize
 # cspell:ignore labelfontfamily xlim ylim nbins axvspan capstyle joinstyle imshow
+# cspell:ignore figimage rint labelcolor
 import random
 from dataclasses import dataclass, field
 from functools import partial
@@ -64,7 +66,7 @@ from barks_fantagraphics.comics_consts import CARL_BARKS_FONT_FILE, FONT_DIR
 from barks_fantagraphics.whoosh_search_engine import SearchEngine
 from comic_utils.cpi_calculator import get_latest_year
 from matplotlib import font_manager, ticker
-from matplotlib.colors import to_hex
+from matplotlib.colors import to_hex, to_rgb
 from matplotlib.patches import PathPatch, Rectangle
 from matplotlib.path import Path as MplPath
 from wordcloud import WordCloud
@@ -113,14 +115,21 @@ if TYPE_CHECKING:
 # -- Constants ---------------------------------------------------------------
 CHART_DPI = 150  # the screen scales a chart down, and a television does not blur it
 
-# The charts' few colours. Text is cream or muted, never the gold of the marks.
-GROUND: Final = to_hex(CHART_GROUND[:3])
+# The charts' few colours. Words are in the cream, the axis grey or the muted one,
+# never a mark's colour. The three marks hold apart for colour-blind readers and
+# stand off the ground by 3 to 1 or more, at the sheet's sides and in its middle
+# (checked with a palette validator); the gold is lighter than its band allows, and
+# is kept: it is the app's own, and the part it marks is the main one. The cream is
+# 10 to 1 or more on the ground and the axis figures 8.
+GROUND: Final = to_hex(CHART_GROUND[:3])  # the sheet's sides: midnight blue
+GLOW: Final = "#1C2F52"  # its middle, a little lighter
 GOLD: Final = to_hex(MASTHEAD.focus_ring[:3])  # coin gold: every theme's focus ring
-CREAM: Final = to_hex(MASTHEAD.text_secondary[:3])  # newsprint cream
+TEXT: Final = to_hex(MASTHEAD.text_secondary[:3])  # newsprint cream
 ACCENT: Final = "#D9523F"  # Scrooge-coat red, lifted to read on the dark ground
 BLUE: Final = "#6C9BD9"  # a sailor-suit blue, lifted likewise
-MUTED: Final = "#A39A86"  # axis figures and leader lines
-GRID: Final = "#2C2C2C"
+AXIS: Final = "#C4C8CE"  # the figures along a chart's axes: light grey, and semibold
+MUTED: Final = "#A39A86"  # the axis line and the leader lines
+GRID: Final = "#2B4068"
 
 # The app's own faces: the hand-lettered one for a chart's title, Open Sans for the rest.
 for _font_file in ("OpenSans-Regular.ttf", "OpenSans-SemiBold.ttf"):
@@ -145,6 +154,7 @@ class Shape:
     height: float
     margin_left: float
     margin_right: float
+    cloud_margin: float  # a cloud's margin on both sides: it has the sheet's width, nearly
     title_y: float  # the title's middle
     subtitle_top: float
     plot_top: float
@@ -172,6 +182,7 @@ WIDE: Final = Shape(
     height=9.0,
     margin_left=0.06,
     margin_right=0.04,
+    cloud_margin=0.045,
     title_y=0.925,
     subtitle_top=0.875,
     plot_top=0.79,
@@ -194,6 +205,7 @@ PAGE: Final = Shape(
     height=13.6,
     margin_left=0.095,
     margin_right=0.05,
+    cloud_margin=0.07,
     title_y=0.96,
     subtitle_top=0.927,
     plot_top=0.85,
@@ -219,7 +231,6 @@ YEAR_TICK_STEP = 5
 HEADROOM = 1.22  # the plot's height over its tallest mark: room for the notes above
 ROW_NAME_GAP_PT = 10.0
 ROW_VALUE_GAP_PT = 8.0
-ROW_VALUE_ROOM = 1.10  # the rows' plot over its longest bar: room for the value at its tip
 NOTE_GAP_YEARS = 0.3  # the least between a note and the shaded years, or the plot's side
 NOTE_OVER_NOTE_PT = 7.0  # between a note and the one it stands over
 PART_GAP_PT = 1.5  # the ground showing between a column's parts
@@ -258,9 +269,7 @@ SCRIPT_YEARS_NOTE: Final = "mostly for the Junior Woodchucks"  # scripts: the co
 
 # Barks's part in a story, by its colour in a column or a line: the gold of the marks
 # for what he wrote and drew, which is nearly all of it, and a colour apart for each
-# half he did alone. The three hold apart for colour-blind readers (checked with a
-# palette validator on this ground); the gold is lighter than its band allows, and
-# is kept: it is the app's own, and the part it marks is the main one.
+# half he did alone.
 ROLE_COLORS: Final[dict[str, str]] = {SCRIPT_AND_ART: GOLD, ART_ONLY: BLUE, SCRIPT_ONLY: ACCENT}
 assert tuple(ROLE_COLORS) == ROLES
 
@@ -271,13 +280,13 @@ VOICE_COLORS: Final[dict[str, str]] = {
     DONALD.name: BLUE,
     NEPHEWS.name: GOLD,
     SCROOGE.name: ACCENT,
-    ALL_THREE: CREAM,
+    ALL_THREE: TEXT,
 }
 # Every name a legend can show, with its swatch's colour.
 SWATCH_COLORS: Final[dict[str, str]] = {**ROLE_COLORS, **VOICE_COLORS}
 
 # A cloud's words are coloured by chance from these: mostly the gold and the cream.
-CLOUD_PALETTE: Final = (GOLD, GOLD, CREAM, CREAM, BLUE, ACCENT)
+CLOUD_PALETTE: Final = (GOLD, GOLD, TEXT, TEXT, BLUE, ACCENT)
 CLOUD_SEED: Final = 7  # the same cloud from the same weights, run to run
 CLOUD_WORD_MARGIN_PX: Final = 6
 CLOUD_HORIZONTAL: Final = 0.92  # of the words: a few stand on end, to fill the gaps
@@ -546,6 +555,30 @@ def note_bottoms(
 # -- Helpers: drawing ----------------------------------------------------------
 
 
+def sheet_ground(width: int, height: int) -> np.ndarray:
+    """Return a sheet's ground a pixel at a time: ``GROUND`` at its sides, ``GLOW`` in its middle.
+
+    The sides are the ground's colour exactly, so the bands the screen paints beside
+    an image join it without a seam. The change is smooth and has no grain added: a
+    grained ground made each image several times the size.
+
+    Args:
+        width: The sheet's width in pixels.
+        height: Its height in pixels.
+
+    Returns:
+        The colours, as rows of red, green and blue bytes.
+
+    """
+    across = 1 - np.linspace(-1, 1, width) ** 2
+    down = 1 - np.linspace(-1, 1, height) ** 2
+    nearness = np.outer(down, across)  # 1 in the middle, 0 along every side
+    eased = nearness**2 * (3 - 2 * nearness)
+    side = np.array(to_rgb(GROUND))
+    middle = np.array(to_rgb(GLOW))
+    return np.rint((side + (middle - side) * eased[..., None]) * 255).astype(np.uint8)
+
+
 def _save(fig: plt.Figure, output_dir: Path, filename: str) -> None:
     path = output_dir / filename
     fig.savefig(path, dpi=CHART_DPI, facecolor=GROUND)
@@ -573,7 +606,7 @@ def _text(
         fontsize=size,
         fontfamily=TEXT_FONT,
         fontweight=weight,
-        color=CREAM,
+        color=TEXT,
         ha=ha,
         va=va,
         linespacing=LINE_SPACING,
@@ -582,12 +615,22 @@ def _text(
     )
 
 
-def _size_of(fig: plt.Figure, size: float) -> Callable[[str], tuple[float, float]]:
+def _size_of(
+    fig: plt.Figure, size: float, weight: int | str = "normal"
+) -> Callable[[str], tuple[float, float]]:
     """Return a measure of a text at this size: its width and height in the sheet's pixels."""
     renderer = fig.canvas.get_renderer()  # ty:ignore[missing-attribute]
 
     def size_of(text: str) -> tuple[float, float]:
-        probe = fig.text(0, 0, text, fontsize=size, fontfamily=TEXT_FONT, linespacing=LINE_SPACING)
+        probe = fig.text(
+            0,
+            0,
+            text,
+            fontsize=size,
+            fontfamily=TEXT_FONT,
+            fontweight=weight,
+            linespacing=LINE_SPACING,
+        )
         extent = probe.get_window_extent(renderer)
         probe.remove()
         return extent.width, extent.height
@@ -595,34 +638,45 @@ def _size_of(fig: plt.Figure, size: float) -> Callable[[str], tuple[float, float
     return size_of
 
 
-def _width_of(fig: plt.Figure, size: float) -> Callable[[str], float]:
+def _width_of(fig: plt.Figure, size: float, weight: int | str = "normal") -> Callable[[str], float]:
     """Return a measure of a line of text at this size, in the sheet's pixels."""
-    size_of = _size_of(fig, size)
+    size_of = _size_of(fig, size, weight)
     return lambda text: size_of(text)[0]
 
 
-def plot_width_px(fig: plt.Figure, shape: Shape) -> float:
-    """Return the width between a sheet's margins, in its pixels."""
-    return shape.plot_width * fig.bbox.width
-
-
 def _figure(
-    shape: Shape, title: str, subtitle: str, bottom: float, legend: Sequence[str] = ()
+    shape: Shape,
+    title: str,
+    subtitle: str,
+    bottom: float,
+    legend: Sequence[str] = (),
+    *,
+    margin: float | None = None,
 ) -> tuple[plt.Figure, plt.Axes]:
     """Make the sheet every chart shares: the ground, the title, the line under it, the plot.
 
     A legend, where there is one, is a row of names under that line (the roles, or
     the voices), each with a swatch of its colour; the plot starts lower if it must
     to clear it.
+
+    The left margin is the wider one, for the figures up a per-year chart's side. A
+    cloud or a chart of rows has nothing there, and between the two margins it sat
+    to the right of the sheet's middle: it gives the one margin it has on both
+    sides, and its title starts at that margin.
     """
+    left = shape.margin_left if margin is None else margin
+    plot_width = shape.plot_width if margin is None else 1 - 2 * margin
     fig = plt.figure(figsize=(shape.width, shape.height), dpi=CHART_DPI, facecolor=GROUND)
+    width, height = (round(side) for side in fig.bbox.size)
+    # Placed a pixel to a pixel and not as an image in axes, which would resample it.
+    fig.figimage(sheet_ground(width, height), zorder=-1)
     ax = fig.add_axes(
-        (shape.margin_left, bottom, shape.plot_width, shape.plot_top - bottom),
-        facecolor=GROUND,
+        (left, bottom, plot_width, shape.plot_top - bottom),
+        facecolor="none",  # the sheet's ground shows through the plot
     )
     width_of = _width_of(fig, shape.subtitle_size)
     over_plot = fig.text(
-        shape.margin_left,
+        left,
         shape.title_y,
         title,
         fontproperties=font_manager.FontProperties(fname=str(CARL_BARKS_FONT_FILE)),
@@ -633,14 +687,14 @@ def _figure(
     # A title wider than the plot is set smaller, to its width: on a page-shaped
     # sheet "Gladstone Gander's Words" ran off the side.
     title_width = over_plot.get_window_extent(fig.canvas.get_renderer()).width  # ty:ignore[missing-attribute]
-    over_plot.set_fontsize(shape.title_size * title_fit(title_width, plot_width_px(fig, shape)))
+    over_plot.set_fontsize(shape.title_size * title_fit(title_width, plot_width * fig.bbox.width))
     under_title = fig.text(
-        shape.margin_left,
+        left,
         shape.subtitle_top,
-        wrap_evenly(subtitle, width_of, plot_width_px(fig, shape)),
+        wrap_evenly(subtitle, width_of, plot_width * fig.bbox.width),
         fontsize=shape.subtitle_size,
         fontfamily=TEXT_FONT,
-        color=CREAM,
+        color=TEXT,
         va="top",
         linespacing=LINE_SPACING,
     )
@@ -648,12 +702,52 @@ def _figure(
         renderer = fig.canvas.get_renderer()  # ty:ignore[missing-attribute]
         legend_foot = _legend(fig, shape, legend, under_title.get_window_extent(renderer).y0)
         plot_top = min(shape.plot_top, legend_foot / fig.bbox.height - PLOT_UNDER_LEGEND)
-        ax.set_position((shape.margin_left, bottom, shape.plot_width, plot_top - bottom))
+        ax.set_position((left, bottom, plot_width, plot_top - bottom))
     for side in ("top", "right", "left"):
         ax.spines[side].set_visible(False)
     ax.spines["bottom"].set_color(MUTED)
-    ax.tick_params(colors=MUTED, labelsize=shape.axis_size, length=0, labelfontfamily=TEXT_FONT)
+    ax.tick_params(labelcolor=AXIS, labelsize=shape.axis_size, length=0, labelfontfamily=TEXT_FONT)
     return fig, ax
+
+
+def semibold_axis_figures(ax: plt.Axes) -> None:
+    """Set the figures along a plot's axes in semibold, once the plot is drawn.
+
+    They were in the regular weight and a muted grey, and hard to read from the
+    sofa. A tick's label takes a size, a colour and a face from the axes, and not a
+    weight, so each is given its own; a tick made after this call has none.
+
+    Args:
+        ax: The plot.
+
+    """
+    for figure in (*ax.get_xticklabels(), *ax.get_yticklabels()):
+        figure.set_fontweight(SEMIBOLD)
+
+
+def row_scale(
+    values: Sequence[float], figure_widths: Sequence[float], plot_width: float, gap: float
+) -> float:
+    """Return the value at the right side of a plot of rows, so the widest row ends there.
+
+    A row is its bar, a gap, and its value in figures at the bar's tip. The scale was
+    a tenth over the longest bar, and the figures ran as far past the plot as they
+    were long: nearly to the sheet's side on a page.
+
+    Args:
+        values: Each row's value, which its bar's length is in proportion to.
+        figure_widths: The width of each value as it is written, in pixels.
+        plot_width: The plot's width in pixels.
+        gap: The pixels between a bar's tip and its value.
+
+    Returns:
+        The value a bar the plot's whole width would have.
+
+    """
+    return max(
+        value * plot_width / (plot_width - gap - width)
+        for value, width in zip(values, figure_widths, strict=True)
+    )
 
 
 def _legend(fig: plt.Figure, shape: Shape, names: Sequence[str], under: float) -> float:
@@ -694,7 +788,7 @@ def _legend(fig: plt.Figure, shape: Shape, names: Sequence[str], under: float) -
             name,
             fontsize=shape.axis_size,
             fontfamily=TEXT_FONT,
-            color=CREAM,
+            color=TEXT,
             va="center_baseline",
         )
         x += width_of(name) + LEGEND_ENTRY_GAP_EM * em
@@ -853,6 +947,7 @@ def _columns_per_year(
         weight=SEMIBOLD,
     )
     _mark_events(fig, ax, series, shape)
+    semibold_axis_figures(ax)
     _save(fig, output_dir, shape.files[series.name])
 
 
@@ -973,6 +1068,7 @@ def plot_payment_rate(
                     ax, peak_year, peak + gap_y, f"${peak:,.0f}", shape.value_size, weight=SEMIBOLD
                 )
     _mark_events(fig, ax, ceiling, shape)
+    semibold_axis_figures(ax)
     _save(fig, output_dir, shape.files[series.name])
 
 
@@ -983,10 +1079,10 @@ def _rows(series: Series, output_dir: Path, shape: Shape, title: str, subtitle: 
     name ends. On a page that would leave the bars two thirds of a narrow sheet, so
     there a name stands over its bar and the bars have the sheet's width.
     """
-    fig, ax = _figure(shape, title, subtitle, shape.row_plot_bottom)
+    fig, ax = _figure(shape, title, subtitle, shape.row_plot_bottom, margin=shape.margin_left)
     names = [str(label) for label in series.labels]
+    values = [f"{value:,}" for value in series.values]
     ax.set_ylim(len(names) - 0.5, -0.5)
-    ax.set_xlim(0, max(series.values) * ROW_VALUE_ROOM)
     ax.set_xticks([])
     ax.spines["bottom"].set_visible(False)
 
@@ -998,14 +1094,20 @@ def _rows(series: Series, output_dir: Path, shape: Shape, title: str, subtitle: 
     else:
         sides = (-ROW_HEIGHT / 2, ROW_HEIGHT / 2)
         ax.set_yticks(range(len(names)))
-        ax.set_yticklabels(names, fontsize=shape.row_name_size, fontfamily=TEXT_FONT, color=CREAM)
+        ax.set_yticklabels(names, fontsize=shape.row_name_size, fontfamily=TEXT_FONT, color=TEXT)
         ax.tick_params(axis="y", pad=ROW_NAME_GAP_PT)
         fig.canvas.draw()
         widest = max(label.get_window_extent().width for label in ax.get_yticklabels())
         gap = ROW_NAME_GAP_PT * fig.dpi / 72
         left = shape.margin_left + (widest + gap) / fig.bbox.width
         bottom = shape.row_plot_bottom
-        ax.set_position((left, bottom, 1 - shape.margin_right - left, shape.plot_top - bottom))
+        ax.set_position((left, bottom, 1 - shape.margin_left - left, shape.plot_top - bottom))
+
+    # The widest row, its value's figures and all, ends at the plot's right side.
+    width_of = _width_of(fig, shape.row_value_size, SEMIBOLD)
+    gap_px = ROW_VALUE_GAP_PT * fig.dpi / 72
+    plot_px = ax.get_window_extent().width
+    ax.set_xlim(0, row_scale(series.values, [width_of(v) for v in values], plot_px, gap_px))
 
     radius_x, radius_y = _points(ax, ROUND_END_PT)
     value_gap = _points(ax, ROW_VALUE_GAP_PT)[0]
@@ -1016,7 +1118,7 @@ def _rows(series: Series, output_dir: Path, shape: Shape, title: str, subtitle: 
             ax,
             value + value_gap,
             row + (sides[0] + sides[1]) / 2,
-            f"{value:,}",
+            values[row],
             shape.row_value_size,
             ha="left",
             va="center",
@@ -1153,6 +1255,7 @@ def plot_talk_by_year(
             last_year, last = known[-1]
             _end_of_line(fig, ax, shape, last_year, last, f"{last:.0f}%", color)
     _mark_events(fig, ax, series, shape)
+    semibold_axis_figures(ax)
     _save(fig, output_dir, shape.files[series.name])
 
 
@@ -1291,14 +1394,17 @@ def plot_cloud(cloud: Cloud, output_dir: Path, shape: Shape) -> None:
     The cloud is laid out at the size of the plot in pixels, so it is shown as it
     was laid out and not scaled. The same weights give the same cloud each run.
     """
-    fig, ax = _figure(shape, cloud.title, cloud.subtitle, shape.row_plot_bottom)
+    fig, ax = _figure(
+        shape, cloud.title, cloud.subtitle, shape.row_plot_bottom, margin=shape.cloud_margin
+    )
     plot = ax.get_window_extent()
     colors = random.Random(CLOUD_SEED)
     laid_out = WordCloud(
         width=round(plot.width),
         height=round(plot.height),
         max_words=MAX_CLOUD_WORDS,
-        background_color=GROUND,
+        mode="RGBA",
+        background_color=None,  # see-through, so the sheet's ground shows between the words
         font_path=str(CARL_BARKS_FONT_FILE),
         prefer_horizontal=CLOUD_HORIZONTAL,
         relative_scaling=CLOUD_RELATIVE_SCALING,

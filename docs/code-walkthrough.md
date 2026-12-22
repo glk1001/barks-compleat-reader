@@ -905,8 +905,9 @@ overshoot can't hit it).
   list and paid-records filter as By the Numbers), which the script also writes
   beside the PNGs as `chart-data.json`; the corpus validator recomputes the series
   against that sidecar, so a data edit without a rerun is reported as a stale
-  chart. The images are one set for every theme, drawn on `CHART_GROUND`, which
-  the screen paints round the image on show.
+  chart. The images are one set for every theme, drawn on a midnight blue:
+  `CHART_GROUND` at a sheet's sides, which the screen paints round the image on
+  show, and lighter toward its middle.
   Each image is drawn twice, wide and in the shape of a page
   (`stories_per_year-page.png`): the main screen passes its `layout_mode` on, and on
   the two-page spread, where the screen is the right-hand page, the page-shaped one
