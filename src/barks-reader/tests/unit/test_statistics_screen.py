@@ -10,12 +10,14 @@ from unittest.mock import MagicMock, patch
 import pytest
 from barks_reader.core import log_markers
 from barks_reader.core.keys import KEY_DOWN, KEY_ENTER, KEY_ESCAPE, KEY_LEFT, KEY_RIGHT
-from barks_reader.core.statistics_series import CHART_ITEMS
+from barks_reader.core.statistics_series import CHARACTER_ITEMS, CHART_ITEMS, PAY_ITEMS
 from barks_reader.ui import reader_keyboard_nav as reader_keyboard_nav_module
 from barks_reader.ui import statistics_screen as statistics_screen_module
 from barks_reader.ui.statistics_screen import (
+    CHARACTERS_MENU,
     CIRCULATION_MENU,
     NEXT_IMAGE_REGION,
+    PAY_MENU,
     PREVIOUS_IMAGE_REGION,
     SPEECH_MENU,
     WORD_CLOUDS_MENU,
@@ -31,7 +33,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
-NUM_CHART_TABS = 7
+NUM_CHART_TABS = 4
 NUM_TABS = NUM_CHART_TABS + 2  # and the two that open a list: Speech and Word Clouds
 SPEECH_CHARTS = ("talk_by_year.png", "words_per_page.png")
 CLOUD = "cloud_donald.png"
@@ -383,6 +385,23 @@ class TestListsOfNoRows:
         rows = [call.kwargs["text"] for call in row_cls.call_args_list]
         assert rows[0] == "After the Price Rise"
         assert "Copies an Issue" not in rows
+
+    def test_the_pay_and_the_characters_lists_come_before_the_others(
+        self, statistics_dir: Path
+    ) -> None:
+        for _label, filename in (*PAY_ITEMS, *CHARACTER_ITEMS):
+            (statistics_dir / filename).touch()
+        with _without_the_kv_file() as row_cls:
+            screen = StatisticsScreen(statistics_dir=statistics_dir)
+
+        assert [tab.button.text for tab in screen._list_tabs] == [
+            PAY_MENU,
+            CHARACTERS_MENU,
+            SPEECH_MENU,
+            WORD_CLOUDS_MENU,
+        ]
+        rows = [call.kwargs["text"] for call in row_cls.call_args_list]
+        assert rows[:5] == [label for label, _filename in (*PAY_ITEMS, *CHARACTER_ITEMS)]
 
     def test_a_circulation_row_shows_its_chart_and_marks_its_tab(
         self, statistics_dir: Path
@@ -892,7 +911,7 @@ class TestATabsShareOfTheRow:
         for tab in real_tabs_screen._stat_buttons:
             assert tab.size_hint_x == tab_weight(tab.text), tab.text
         widest = max(real_tabs_screen._stat_buttons, key=lambda tab: tab.size_hint_x)
-        assert widest.text == "Top Characters"
+        assert widest.text == "Top Locations"
 
 
 def _marked(screen: StatisticsScreen) -> list[str]:

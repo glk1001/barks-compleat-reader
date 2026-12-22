@@ -11,9 +11,9 @@ clouds are made from the speech groups of the search index in it, which must sto
 each group's type (an index built before 2026-12-22 does not, and is refused).
 
 The script writes to the output directory:
-    the seven corpus charts (stories_per_year.png, pages_per_year.png,
-    payments_per_year.png, payment_rate.png, stories_per_series.png,
-    top_characters.png, top_locations.png);
+    the nine corpus charts (stories_per_year.png, pages_per_year.png,
+    payments_per_year.png, payment_rate.png, payment_rate_then.png,
+    stories_per_series.png, top_characters.png, cast_by_year.png, top_locations.png);
     the eight speech charts (talk_by_year.png, words_by_speaker.png,
     thought_by_year.png, thought_by_speaker.png, dialogue_and_thought_by_year.png,
     words_per_page.png, words_per_balloon.png, talkiest_stories.png);
@@ -129,6 +129,7 @@ from barks_reader.core.statistics_series import (
     CHART_FILES,
     CHART_GROUND,
     MIN_RATE_PAGES,
+    ONE_PAGE,
     PAGE_CHART_FILES,
     ROLES,
     SCRIPT_AND_ART,
@@ -165,7 +166,8 @@ ACCENT: Final = "#D9523F"  # Scrooge-coat red, lifted to read on the dark ground
 BLUE: Final = "#6C9BD9"  # a sailor-suit blue, lifted likewise
 # A line of its own for Gyro, where he is charted beside Donald and Scrooge: it holds
 # apart from their blue and red for colour-blind readers (the same validator), and
-# like the gold is lighter than its band allows. No chart has it beside the gold.
+# like the gold is lighter than its band allows. It holds apart from the gold too, by
+# less: the one-pagers of a year have it, and the copies sold of Walt Disney's Comics.
 GREEN: Final = "#8BC34A"
 PALE_RED: Final = "#F2B5AA"  # a tint of the red, for a second measure of the red's title
 AXIS: Final = "#C4C8CE"  # the figures along a chart's axes: light grey, and semibold
@@ -271,6 +273,10 @@ ROUND_END_PT = 4.0  # the radius of a bar's far end, in points
 YEAR_TICK_STEP = 5
 HEADROOM = 1.22  # the plot's height over its tallest mark: room for the notes above
 ROW_NAME_GAP_PT = 10.0
+CAST_SQUARE = (0.84, 0.62)  # of a year, and of a row at the most
+CAST_SQUARE_TALL = 1.5  # times its width: on a page the rows are far apart
+PEAK_WORTH_A_FIGURE = 0.02  # of a line's peak: how far under it the line must end
+CAST_NAME_SIZE = 0.85  # of a row's name: the years need the width
 ROW_VALUE_GAP_PT = 8.0
 NOTE_GAP_YEARS = 0.3  # the least between a note and the shaded years, or the plot's side
 NOTE_OVER_NOTE_PT = 7.0  # between a note and the one it stands over
@@ -348,6 +354,16 @@ VOICE_COLORS: Final[dict[str, str]] = {
     GYRO.name: GREEN,
     ALL_THREE: TEXT,
 }
+# The one-page gags of a year, at the top of the column of its stories.
+ONE_PAGE_COLOR: Final = GREEN
+# The stories of a year a character is in, by how many: one hue, the more the brighter.
+# Each step is the least it is for, its name in the legend and its colour.
+CAST_STEPS: Final[tuple[tuple[int, str, str], ...]] = (
+    (1, "1 story", "#5F6162"),
+    (2, "2 or 3", "#92866C"),
+    (4, "4 to 7", "#C5AC75"),
+    (8, "8 or more", GOLD),
+)
 # A year's words by their kind, in a column: the gold for the dialogue, which is
 # nearly all of it, and the blue for the thought stacked on it.
 KIND_COLORS: Final[dict[str, str]] = {DIALOGUE_WORDS: GOLD, THOUGHT_WORDS: BLUE}
@@ -366,6 +382,8 @@ COPIES_COLORS: Final[dict[str, str]] = {
 # Every name a legend can show, with its swatch's colour.
 SWATCH_COLORS: Final[dict[str, str]] = {
     **ROLE_COLORS,
+    ONE_PAGE: ONE_PAGE_COLOR,
+    **{name: color for _least, name, color in CAST_STEPS},
     **VOICE_COLORS,
     **KIND_COLORS,
     **COPIES_COLORS,
@@ -1243,10 +1261,10 @@ def plot_stories_per_year(
     series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
 ) -> None:
     """Columns: the stories Barks submitted each year."""
-    peak_year, peak = peak_of(series)
-    subtitle = (
-        f"{series.total:,} stories, by the year Barks submitted each; {peak} of them in {peak_year}"
-    )
+    one_pagers = sum(sum(v or 0 for v in p.values) for p in series.parts if p.name == ONE_PAGE)
+    subtitle = f"{series.total:,} stories, by the year Barks submitted each"
+    if one_pagers:
+        subtitle += f"; {one_pagers} of them are one-pagers, whatever his part in them"
     _columns_per_year(series, output_dir, span, shape, "Stories per Year", subtitle)
 
 
@@ -1286,10 +1304,36 @@ def plot_payments_per_year(
 def plot_payment_rate(
     series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
 ) -> None:
-    """Lines: the pay per page each year for each of Barks's roles, broken where it has none.
+    """Lines: the pay per page each year, in the latest CPI year's dollars."""
+    in_dollars = f"What his pay was worth, in {get_latest_year()} dollars"
+    _rates_per_year(series, output_dir, span, shape, "Pay per Page", in_dollars)
+
+
+def plot_payment_rate_then(
+    series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
+) -> None:
+    """Lines: the pay per page each year, in the dollars of the day."""
+    in_dollars = "What the publisher paid him, in the dollars of the day"
+    _rates_per_year(
+        series, output_dir, span, shape, "Pay per Page, Then", in_dollars, figures="${:,.2f}"
+    )
+
+
+def _rates_per_year(
+    series: Series,
+    output_dir: Path,
+    span: tuple[int, int],
+    shape: Shape,
+    title: str,
+    in_dollars: str,
+    *,
+    figures: str = "${:,.0f}",
+) -> None:
+    """Draw the pay per page for each of Barks's roles, broken where it has none.
 
     Each role's line ends in its value, and the first role's best year has its value
-    too. A series with no parts is one line, of its own values.
+    too, unless the line ends near enough as high. A series with no parts is one line,
+    of its own values.
     """
     parts = series.parts or (Part(SCRIPT_AND_ART, series.values),)
     years = [int(year) for year in series.labels]
@@ -1305,13 +1349,11 @@ def plot_payment_rate(
         ),
     )
     subtitle = (
-        f"In {get_latest_year()} dollars, for work of {MIN_RATE_PAGES} pages a year or more."
+        f"{in_dollars}, for work of {MIN_RATE_PAGES} pages a year or more."
         f"{_missing_amounts(series, span)}"
     )
     legend = [part.name for part in series.parts]
-    fig, ax = _year_figure(
-        shape, "Pay per Page", subtitle, span, max(ceiling.values), DOLLARS, legend
-    )
+    fig, ax = _year_figure(shape, title, subtitle, span, max(ceiling.values), DOLLARS, legend)
     gap_y = _points(ax, END_VALUE_GAP_PT)[1]
     ends = []
     for part in parts:
@@ -1332,13 +1374,18 @@ def plot_payment_rate(
                 zorder=3,
             )
         last_year, last = known[-1]
-        ends.append(LineEnd(last_year, last, f"${last:,.0f}", color))
+        ends.append(LineEnd(last_year, last, figures.format(last), color))
         if part is parts[0]:
             peak_year, peak = max(known, key=lambda point: point[1])
-            if peak_year != last_year:
+            if peak_year != last_year and peak - last > PEAK_WORTH_A_FIGURE * peak:
                 ax.plot([peak_year], [peak], "o", ms=9, color=color, mec=GROUND, mew=2, zorder=4)
                 _text(
-                    ax, peak_year, peak + gap_y, f"${peak:,.0f}", shape.value_size, weight=SEMIBOLD
+                    ax,
+                    peak_year,
+                    peak + gap_y,
+                    figures.format(peak),
+                    shape.value_size,
+                    weight=SEMIBOLD,
                 )
     _ends_of_lines(fig, ax, shape, ends)
     _mark_events(fig, ax, ceiling, shape)
@@ -1417,6 +1464,84 @@ def plot_top_characters(
     _rows(series, output_dir, shape, "The Supporting Cast", subtitle)
 
 
+def cast_step(count: int) -> str:
+    """Return the colour of a year a character is in this many stories of.
+
+    Args:
+        count: The stories: one or more.
+
+    Returns:
+        The colour of the last of CAST_STEPS the count comes up to.
+
+    """
+    return next(color for least, _name, color in reversed(CAST_STEPS) if count >= least)
+
+
+def plot_cast_by_year(
+    series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
+) -> None:
+    """Draw a row for each character and a square for each year they are in a story of.
+
+    The more stories, the brighter the square; the row ends in how many there are in
+    all. Lines or columns to one scale had Magica's three a year under Gyro's 24.
+    """
+    subtitle = (
+        "The stories each is in, by the year Barks submitted them, in the order the cast"
+        " arrives; each row ends in its total"
+    )
+    legend = [name for _least, name, _color in CAST_STEPS]
+    fig, ax = _figure(shape, "The Cast, by Year", subtitle, shape.year_plot_bottom, legend)
+    names = [part.name for part in series.parts]
+    totals = [sum(int(value or 0) for value in part.values) for part in series.parts]
+    size = shape.row_name_size * CAST_NAME_SIZE
+
+    # The names have their width at the left, and the totals theirs at the right.
+    name_width = max(map(_width_of(fig, size), names))
+    total_width = max(map(_width_of(fig, size, SEMIBOLD), map(str, totals)))
+    gap = ROW_NAME_GAP_PT * fig.dpi / 72
+    box = ax.get_position()
+    sheet = fig.bbox.width
+    left = shape.margin_left + (name_width + gap) / sheet
+    right = 1 - shape.margin_right - (total_width + gap) / sheet
+    ax.set_position((left, box.y0, right - left, box.height))
+
+    ax.set_xlim(span[0] - 0.5, span[1] + 0.5)
+    ax.set_ylim(len(names) - 0.5, -0.5)
+    ax.set_xticks([y for y in range(span[0], span[1] + 1) if y % YEAR_TICK_STEP == 0])
+    ax.set_yticks([])
+    across, down = CAST_SQUARE
+    years_a_point, rows_a_point = _points(ax, 1)
+    down = min(down, across / years_a_point * CAST_SQUARE_TALL * rows_a_point)
+    for row, part in enumerate(series.parts):
+        ax.plot(ax.get_xlim(), [row, row], color=GRID, linewidth=1, zorder=1)
+        for year, count in zip(series.labels, part.values, strict=True):
+            if count:
+                ax.add_patch(
+                    Rectangle(
+                        (int(year) - across / 2, row - down / 2),
+                        across,
+                        down,
+                        fc=cast_step(int(count)),
+                        ec="none",
+                        zorder=3,
+                    )
+                )
+        gap_years = _points(ax, ROW_NAME_GAP_PT)[0]
+        _text(ax, ax.get_xlim()[0] - gap_years, row, part.name, size, ha="right", va="center")
+        _text(
+            ax,
+            ax.get_xlim()[1] + gap_years,
+            row,
+            str(totals[row]),
+            size,
+            ha="left",
+            va="center",
+            weight=SEMIBOLD,
+        )
+    semibold_axis_figures(ax)
+    _save(fig, output_dir, shape.files[series.name])
+
+
 def plot_top_locations(
     series: Series, output_dir: Path, _span: tuple[int, int], shape: Shape
 ) -> None:
@@ -1436,8 +1561,10 @@ PLOTTERS: dict[str, Callable[[Series, Path, tuple[int, int], Shape], None]] = {
     "pages_per_year": plot_pages_per_year,
     "payments_per_year": plot_payments_per_year,
     "payment_rate": plot_payment_rate,
+    "payment_rate_then": plot_payment_rate_then,
     "stories_per_series": plot_stories_per_series,
     "top_characters": plot_top_characters,
+    "cast_by_year": plot_cast_by_year,
     "top_locations": plot_top_locations,
 }
 assert PLOTTERS.keys() == CHART_FILES.keys()

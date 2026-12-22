@@ -60,6 +60,7 @@ from barks_reader.core.statistics_series import (
     CHART_DATA_FILE,
     CHART_FILES,
     CHART_GROUND,
+    ONE_PAGE,
     PAGE_CHART_FILES,
     ROLES,
     SCRIPT_AND_ART,
@@ -340,6 +341,40 @@ class TestPlotters:
         for shape in gen.SHAPES:
             words = _PLOTS[made / shape.files["top_locations"]].under_title.split()
             assert " ".join(words).endswith(". Greece and Indo-China have 4 too"), shape.name
+
+    @pytest.mark.parametrize(
+        ("count", "name"),
+        [
+            (1, "1 story"),
+            (2, "2 or 3"),
+            (3, "2 or 3"),
+            (4, "4 to 7"),
+            (7, "4 to 7"),
+            (24, "8 or more"),
+        ],
+    )
+    def test_a_characters_year_has_the_colour_its_stories_come_up_to(
+        self, count: int, name: str
+    ) -> None:
+        assert gen.cast_step(count) == gen.SWATCH_COLORS[name]
+
+    def test_the_cast_chart_names_each_character_beside_its_total(self, made: Path) -> None:
+        top = next(series for series in all_series() if series.name == "top_characters")
+        for shape in gen.SHAPES:
+            drawn = _PLOTS[made / shape.files["cast_by_year"]].figures
+            row_of = {text: round(y) for text, _x, y in drawn if not text.isdigit()}
+            total_on = {round(y): text for text, _x, y in drawn if text.isdigit()}
+            assert {name: total_on[y] for name, y in row_of.items()} == {
+                str(name): str(count) for name, count in zip(top.labels, top.values, strict=True)
+            }
+
+    def test_a_pay_rate_ending_at_its_peak_near_enough_has_one_figure(self, made: Path) -> None:
+        # $45.59 in 1964 was written across the note of 1966, over a line ending at $45.50.
+        for shape in gen.SHAPES:
+            then = [t for t, _x, _y in _PLOTS[made / shape.files["payment_rate_then"]].figures]
+            assert {t for t in then if t.startswith("$")} == {"$45.50", "$34.00", "$11.50"}
+            now = [t for t, _x, _y in _PLOTS[made / shape.files["payment_rate"]].figures]
+            assert len([t for t in now if t.startswith("$")]) == 4  # noqa: PLR2004
 
     def test_a_chart_that_stops_before_the_years_of_scripts_does_not_note_them(
         self, tmp_path: Path
@@ -900,11 +935,13 @@ class TestTheVoicesColours:
         assert gen.GREEN not in (gen.GOLD, gen.BLUE, gen.ACCENT, gen.TEXT)
 
     def test_a_legend_has_a_colour_for_every_role_line_and_kind_of_words(self) -> None:
-        groups = (ROLES, gen.VOICE_COLORS, gen.KIND_COLORS, gen.COPIES_COLORS)
+        steps = [name for _least, name, _color in gen.CAST_STEPS]
+        groups = (ROLES, [ONE_PAGE], steps, gen.VOICE_COLORS, gen.KIND_COLORS, gen.COPIES_COLORS)
         assert gen.SWATCH_COLORS.keys() == {name for group in groups for name in group}
         assert gen.KIND_COLORS == {DIALOGUE_WORDS: gen.GOLD, THOUGHT_WORDS: gen.BLUE}
         # No name is a swatch of two colours.
         assert len(gen.SWATCH_COLORS) == sum(len(group) for group in groups)
+        assert gen.ONE_PAGE_COLOR not in gen.ROLE_COLORS.values()
 
     def test_gyro_has_no_line_on_the_chart_of_who_talks(self, made: Path) -> None:
         for files in (SPEECH_CHART_FILES, PAGE_SPEECH_CHART_FILES):

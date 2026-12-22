@@ -897,8 +897,9 @@ overshoot can't hit it).
   encrypted-zip decrypt), and `BarksTableRewriter` applies the parenthesized-title
   convention. "Goto Title" closes the wiki and calls `MainScreen.goto_title_from_wiki`.
 - **Statistics** (`ui/statistics_screen.py`) — pure display: a tab bar over
-  pre-rendered PNG charts and word clouds: a tab for each corpus chart, then three
-  tabs that each open a list, **Circulation**, **Speech** and **Word Clouds** (a
+  pre-rendered PNG charts and word clouds: a tab for each of four corpus charts, then five
+  tabs that each open a list, **Pay** and **Characters** (the other corpus charts),
+  **Circulation**, **Speech** and **Word Clouds** (a
   list has a row for each of its images that is in the folder, and a list of no
   rows has no tab). Left and Right on the tabs, and a tap on the right or the
   left half of the image, show the next image or the one before
@@ -918,10 +919,12 @@ overshoot can't hit it).
   (`stories_per_year-page.png`): the main screen passes its `layout_mode` on, and on
   the two-page spread, where the screen is the right-hand page, the page-shaped one
   is shown (the wide one where an older data pack has no other).
-  The four per-year charts are split by Barks's part in each story (`ROLES`: script
+  The five per-year charts are split by Barks's part in each story (`ROLES`: script
   and art, art only, script only), each series carrying a `Part` for each role, from
   `get_barks_role` in `barks_bibliography.py`: Barrier's mark, a correction to it, or
-  `UNLISTED_ROLES` for the stories he does not list.
+  `UNLISTED_ROLES` for the stories he does not list. The count of the stories has a
+  part for the one-pagers too (`ONE_PAGE`), and `cast_by_year` one for each of the
+  top characters.
   The Speech charts and the word clouds are made by the same script from the
   search index's speech groups (its `--indexes-dir`), each with the `type` the OCR
   gave it (`barks_fantagraphics/speech_types.py`): the talk is the dialogue,

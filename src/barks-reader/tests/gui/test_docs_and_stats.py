@@ -23,8 +23,10 @@ from barks_reader.core.log_markers import pattern
 from barks_reader.core.main_layout import MainLayoutMode
 from barks_reader.core.speech_statistics import CLOUD_ITEMS, SPEECH_ITEMS
 from barks_reader.core.statistics_series import (
+    CHARACTER_ITEMS,
     CHART_ITEMS,
     PAGE_CHART_SUFFIX,
+    PAY_ITEMS,
     items_in,
     page_chart_file,
 )
@@ -41,13 +43,17 @@ LOADING_IMAGE = pattern(markers.STATISTICS_LOADING_IMAGE)
 
 
 def _every_image(folder: Path) -> tuple[list[str], list[str], list[str], list[str]]:
-    """Return the charts, then each list's rows, that the menu has for `folder`: wide files."""
-    lists = (CIRCULATION_ITEMS, SPEECH_ITEMS, CLOUD_ITEMS)
+    """Return the images the menu has for `folder`, in its order: wide files.
+
+    Those before the Speech list are in two: the tabs' own charts, and the rows of the
+    Pay, the Characters and the Circulation lists.
+    """
+    lists = ((*PAY_ITEMS, *CHARACTER_ITEMS, *CIRCULATION_ITEMS), SPEECH_ITEMS, CLOUD_ITEMS)
     charts = [filename for _label, filename in CHART_ITEMS]
-    circulation, speech, clouds = (
+    early_lists, speech, clouds = (
         [filename for _label, filename in items_in(folder, items)] for items in lists
     )
-    return charts, circulation, speech, clouds
+    return charts, early_lists, speech, clouds
 
 
 def _step_on(d: Driver) -> None:
@@ -65,14 +71,14 @@ def _step_back(d: Driver) -> None:
 def test_right_and_left_step_through_every_image_and_return_opens_a_list(boot: AppBoot) -> None:
     """Right and Left show the image after and before; Return on a list's tab opens it.
 
-    The order is the tabs' charts and then each list's rows (Circulation, Speech,
-    Word Clouds), round at its ends. A list the keys open has its ring on the row
-    on show.
+    The order is the tabs' charts and then each list's rows (Pay, Characters,
+    Circulation, Speech, Word Clouds), round at its ends. A list the
+    keys open has its ring on the row on show.
     """
     d = boot(nodes.STATISTICS)
     d.key_then_wait(markers.STATISTICS_ENTERED_NAV, "Right")
     folder = Path(fields_of(d, markers.STATISTICS_LOADING_IMAGE, "path")[0]).parent
-    charts, circulation, speech, clouds = _every_image(folder)
+    charts, early_lists, speech, clouds = _every_image(folder)
     assert len(speech) > 1, "the Speech list needs a second row to move the ring to"
     assert len(clouds) > 1, "the Word Clouds list needs a row above its last"
 
@@ -84,8 +90,8 @@ def test_right_and_left_step_through_every_image_and_return_opens_a_list(boot: A
     _pick_the_focused_row(d)
     _step_on(d)  # the keys are back on the tabs: the last cloud again
     _step_on(d)  # round to the first chart
-    for _image in (*charts[1:], *circulation, speech[0]):
-        _step_on(d)  # on through the charts and Circulation's rows to Speech's first
+    for _image in (*charts[1:], *early_lists, speech[0]):
+        _step_on(d)  # on through the charts and the first lists' rows to Speech's first
     d.key_then_wait(markers.STATISTICS_ENTERED_DROPDOWN, "Return")
     d.move_focus("Down")  # from the row on show, the first, to the second
     _pick_the_focused_row(d)
@@ -109,7 +115,7 @@ def test_right_and_left_step_through_every_image_and_return_opens_a_list(boot: A
             clouds[-2],  # picked from the list
             clouds[-1],
             *charts,
-            *circulation,
+            *early_lists,
             speech[0],
             speech[1],  # picked from the list
         )
@@ -128,7 +134,7 @@ def test_right_and_left_step_through_every_image_and_return_opens_a_list(boot: A
         (back, charts[0]),
         (back, clouds[-1]),
         (on, clouds[-1]),
-        *((on, filename) for filename in (*charts, *circulation, speech[0])),
+        *((on, filename) for filename in (*charts, *early_lists, speech[0])),
     ]
 
 

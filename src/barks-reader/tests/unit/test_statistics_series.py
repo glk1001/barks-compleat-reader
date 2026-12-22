@@ -37,10 +37,13 @@ from barks_reader.core.corpus_stats import (
 )
 from barks_reader.core.statistics_series import (
     ART_ONLY,
+    CHARACTER_ITEMS,
     CHART_FILES,
     CHART_ITEMS,
     MIN_RATE_PAGES,
+    ONE_PAGE,
     PAGE_CHART_FILES,
+    PAY_ITEMS,
     ROLES,
     SCRIPT_AND_ART,
     SCRIPT_ONLY,
@@ -48,6 +51,7 @@ from barks_reader.core.statistics_series import (
     Part,
     Series,
     all_series,
+    cast_by_year,
     dump_series,
     items_in,
     load_series,
@@ -57,6 +61,7 @@ from barks_reader.core.statistics_series import (
     page_chart_file,
     pages_per_year,
     payment_rate,
+    payment_rate_then,
     payments_per_year,
     role_of,
     stories_per_series,
@@ -216,7 +221,7 @@ class TestBarksRole:
             assert role_of(record.title) in ROLES
 
     @pytest.mark.parametrize(
-        "make_series", [stories_per_year, pages_per_year, payments_per_year, payment_rate]
+        "make_series", [pages_per_year, payments_per_year, payment_rate, payment_rate_then]
     )
     def test_a_per_year_series_has_a_part_for_each_role(
         self, make_series: Callable[[], Series]
@@ -245,10 +250,11 @@ class TestBarksRole:
             assert parts == pytest.approx(value, abs=0.02)
 
     def test_stories_by_role(self) -> None:
-        # By the Numbers has 563 script and art and 11 with the script rewritten.
+        # By the Numbers has 563 script and art and 11 with the script rewritten; 122 of
+        # those are one-pagers, and 39 of the 79 of art only.
         series = stories_per_year()
         totals = {part.name: sum(value or 0 for value in part.values) for part in series.parts}
-        assert totals == {SCRIPT_AND_ART: 574, ART_ONLY: 79, SCRIPT_ONLY: 30}
+        assert totals == {SCRIPT_AND_ART: 452, ART_ONLY: 40, SCRIPT_ONLY: 30, ONE_PAGE: 161}
         assert sum(totals.values()) == _NUM_STORIES
 
     def test_pages_by_role(self) -> None:
@@ -259,8 +265,9 @@ class TestBarksRole:
 
     def test_the_busiest_year_was_near_half_art_only(self) -> None:
         stories = stories_per_year()
-        assert _part(stories, SCRIPT_AND_ART)[1959] == 28  # noqa: PLR2004
-        assert _part(stories, ART_ONLY)[1959] == 23  # noqa: PLR2004
+        assert _part(stories, SCRIPT_AND_ART)[1959] == 22  # noqa: PLR2004
+        assert _part(stories, ART_ONLY)[1959] == 18  # noqa: PLR2004
+        assert _part(stories, ONE_PAGE)[1959] == 11  # noqa: PLR2004
         assert _part(stories, SCRIPT_ONLY)[1959] == 2  # noqa: PLR2004  the unfinished story
 
     def test_after_1966_every_story_is_a_script(self) -> None:
@@ -305,6 +312,50 @@ class TestBarksRole:
         assert whole is not None
         assert script is not None
         assert 0.2 < script / whole < 0.35  # noqa: PLR2004
+
+
+class TestThePayInTheDollarsOfTheDay:
+    def test_the_rate_is_the_ledgers_dollars_over_its_pages(self) -> None:
+        then = payment_rate_then()
+        records = [r for r in get_paid_records() if r.accepted_year == 1961]  # noqa: PLR2004
+        rate = sum(r.payment for r in records) / sum(r.num_pages for r in records)
+        assert then.values[then.labels.index(1961)] == pytest.approx(rate, abs=0.01)
+
+    def test_a_page_rose_from_under_thirteen_dollars_to_forty_five(self) -> None:
+        whole = _part(payment_rate_then(), SCRIPT_AND_ART)
+        assert whole[1942] == pytest.approx(12.6, abs=0.05)
+        assert whole[1966] == pytest.approx(45.5, abs=0.05)
+
+    def test_it_has_the_years_and_the_gaps_of_the_rate_in_todays_dollars(self) -> None:
+        now, then = payment_rate(), payment_rate_then()
+        assert then.labels == now.labels
+        for part_now, part_then in zip(now.parts, then.parts, strict=True):
+            assert part_now.name == part_then.name
+            assert [v is None for v in part_now.values] == [v is None for v in part_then.values]
+
+
+class TestTheCastByYear:
+    def test_it_is_of_the_top_characters_and_their_stories(self) -> None:
+        cast, top = cast_by_year(), top_characters()
+        assert cast.labels == stories_per_year().labels
+        totals = {part.name: sum(value or 0 for value in part.values) for part in cast.parts}
+        assert totals == dict(zip(top.labels, top.values, strict=True))
+
+    def test_the_characters_are_in_the_order_they_arrive(self) -> None:
+        cast = cast_by_year()
+        first = [
+            next(year for year, count in zip(cast.labels, part.values, strict=True) if count)
+            for part in cast.parts
+        ]
+        assert first == sorted(first, key=int)
+        assert (cast.parts[-1].name, first[-1]) == ("Magica De Spell", 1961)
+
+    def test_a_years_value_counts_a_story_once_however_many_are_in_it(self) -> None:
+        cast = cast_by_year()
+        stories = dict(zip(cast.labels, stories_per_year().values, strict=True))
+        for index, year in enumerate(cast.labels):
+            counts = [part.values[index] or 0 for part in cast.parts]
+            assert max(counts) <= cast.values[index] <= min(sum(counts), stories[year])
 
 
 class TestRankedCharts:
@@ -500,7 +551,8 @@ class TestTheScreenAndTheGeneratorAgree:
     """The screen's menu and the generator's chart list are the same set of files."""
 
     def test_chart_files(self) -> None:
-        assert [filename for _label, filename in CHART_ITEMS] == list(CHART_FILES.values())
+        items = [*CHART_ITEMS, *PAY_ITEMS, *CHARACTER_ITEMS]
+        assert sorted(filename for _label, filename in items) == sorted(CHART_FILES.values())
 
     def test_every_chart_has_a_page_shaped_file_of_its_own(self) -> None:
         assert page_chart_file("stories_per_year.png") == "stories_per_year-page.png"

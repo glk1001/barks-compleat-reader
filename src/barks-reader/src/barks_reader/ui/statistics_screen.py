@@ -29,7 +29,13 @@ from barks_reader.core.focus_cursors import wrapped
 from barks_reader.core.keys import KEY_ENTER, KEY_LEFT, KEY_NUMPAD_ENTER, KEY_RIGHT, is_escape_key
 from barks_reader.core.main_layout import MainLayoutMode
 from barks_reader.core.speech_statistics import CLOUD_ITEMS, SPEECH_ITEMS
-from barks_reader.core.statistics_series import CHART_ITEMS, items_in, page_chart_file
+from barks_reader.core.statistics_series import (
+    CHARACTER_ITEMS,
+    CHART_ITEMS,
+    PAY_ITEMS,
+    items_in,
+    page_chart_file,
+)
 
 from .reader_keyboard_nav import (
     DROPDOWN_DISMISSED_LOG,
@@ -44,8 +50,11 @@ from .ui_helpers import is_tap
 
 STATISTICS_SCREEN_KV_FILE = Path(__file__).with_suffix(".kv")
 
-# The tabs that open a list of images in place of showing one: the charts of how many
-# copies were printed and sold, the charts of who says what, and the word clouds.
+# The tabs that open a list of images in place of showing one: the charts of what
+# Barks was paid, those of the characters, those of how many copies were printed and
+# sold, those of who says what, and the word clouds.
+PAY_MENU = "Pay"
+CHARACTERS_MENU = "Characters"
 CIRCULATION_MENU = "Circulation"
 SPEECH_MENU = "Speech"
 WORD_CLOUDS_MENU = "Word Clouds"
@@ -106,14 +115,15 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
     A top action bar of StatMenuButton tabs lets the user choose which chart to
     display. The selected chart is shown as a Kivy Image below the bar.
     The first item is auto-selected whenever the screen becomes visible.
-    The last three tabs each open a list in place of showing an image: the
-    circulation charts, the speech charts, and the word clouds. A list has a row for
-    each of its images that is in the statistics folder, so a data pack made before
-    an image was has no row for it, and no tab for a list of no rows.
+    The last five tabs each open a list in place of showing an image: the charts of
+    the pay, of the characters, of the circulation and of the speech, and the word
+    clouds. A list has a row for each of its images that is in the statistics folder,
+    so a data pack made before an image was has no row for it, and no tab for a list
+    of no rows.
 
     Left and Right, and a tap on the right or the left half of the image, show the
     next image or the one before, through every tab's chart and every list's rows in
-    the order of the menu, and round at the ends (``step_stat``): the 27 images
+    the order of the menu, and round at the ends (``step_stat``): the 30-odd images
     behind the lists were three keys apart. The ring follows, on the tab of the
     image on show. Return on a list's tab still opens the list, to go straight to a
     row.
@@ -157,6 +167,8 @@ class StatisticsScreen(FloatLayout, DropdownNavMixin):
             self._sequence.append((btn, filename))
 
         for title, items in (
+            (PAY_MENU, PAY_ITEMS),
+            (CHARACTERS_MENU, CHARACTER_ITEMS),
             (CIRCULATION_MENU, CIRCULATION_ITEMS),
             (SPEECH_MENU, SPEECH_ITEMS),
             (WORD_CLOUDS_MENU, CLOUD_ITEMS),
