@@ -19,7 +19,7 @@ corpus's use of the word, and the result divided by its standard error. The padd
 is what keeps a rare word from winning on two uses to none, and the division what
 keeps a common one from winning on a small lean over many uses.
 """
-# cspell:ignore Colaresi Fightin
+# cspell:ignore Colaresi Fightin orita señorita
 
 from __future__ import annotations
 
@@ -47,9 +47,10 @@ _MIN_WORD_LETTERS: Final = 3
 _MIN_SOUND_LETTERS: Final = 2
 
 # A word, with the apostrophes and hyphens inside it: "o'clock", "second-richest".
-# One at either end is not part of it: "unca'" is "unca", and "'em" is "em".
-_WORD: Final = re.compile(r"[a-z]+(?:['\-][a-z]+)*")
-_SOUND: Final = re.compile(r"[A-Z]+(?:['\-][A-Z]+)*")
+# One at either end is not part of it: "unca'" is "unca", and "'em" is "em". A letter
+# is one of any alphabet: with a to z alone, the "señorita" of a story was an "orita".
+_LETTERS: Final = r"[^\W\d_]+"
+_WORD: Final = re.compile(rf"{_LETTERS}(?:['\-]{_LETTERS})*")
 # What a contraction or a possessive adds to a word: "he'll" is counted as "he", and
 # "donald's" with "donald". ("n't" is not taken off: "can't" less it is no word, so
 # the negatives are in the stop words whole.)
@@ -195,7 +196,7 @@ def sound_effect_counts(bubbles: Sequence[Bubble]) -> Counter[str]:
         # changed from run to run, the words' order in the count with it, and the
         # cloud drawn from the count was laid out anew each time.
         lettered = dict.fromkeys(
-            word for word in _SOUND.findall(bubble.text.upper()) if len(word) >= _MIN_SOUND_LETTERS
+            word for word in _WORD.findall(bubble.text.upper()) if len(word) >= _MIN_SOUND_LETTERS
         )
         counts.update(list(lettered))
     return counts

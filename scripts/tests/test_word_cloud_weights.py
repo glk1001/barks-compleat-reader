@@ -1,5 +1,7 @@
 """The word clouds' weights: which words are a voice's or an era's own, and the sounds."""
 
+# cspell:ignore señorita
+
 from __future__ import annotations
 
 from collections import Counter
@@ -62,7 +64,15 @@ class TestWordsOf:
         ]
 
     def test_digits_and_punctuation_are_no_words(self) -> None:
-        assert weights.words_of("$1,000,000.16 ... !!! 313") == []
+        assert weights.words_of("$1,000,000.16 ... !!! 313 ___") == []
+
+    def test_a_letter_with_an_accent_is_a_letter(self) -> None:
+        assert weights.words_of("SÍ, SEÑORITA! TOUCHÉ, SEÑOR'S CAFÉ") == [
+            "señorita",
+            "touché",
+            "señor",
+            "café",
+        ]
 
     def test_no_text_is_no_words(self) -> None:
         assert weights.words_of("") == []
@@ -210,6 +220,11 @@ class TestSoundEffectCounts:
         assert weights.sound_effect_counts(bubbles) == Counter(
             {"OW": 1, "KA-POW": 1, "RAT-A-TAT": 1}
         )
+
+    def test_a_sound_with_an_accent_is_one_sound(self) -> None:
+        bubbles = [said(ANDES, "", "OLÉ! POW!", SOUND_EFFECT)]
+
+        assert weights.sound_effect_counts(bubbles) == Counter({"OLÉ": 1, "POW": 1})
 
     def test_the_words_are_counted_in_the_order_lettered(self) -> None:
         # Gathered as a set they came in an order that changed from run to run, and
