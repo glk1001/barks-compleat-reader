@@ -33,7 +33,9 @@ Four things are decided here once, for every chart:
   those words are on.
 * **Which years have words enough.** The index may not hold every volume, and a year
   with half its stories in it looked like a year Barks wrote half as much. A by-year
-  chart leaves out each of ``years_left_out``, and says so under its title.
+  chart leaves out each of ``years_left_out``, and says so under its title; and it
+  ends where the whole years do (``charted_years``). A ranking counts every bubble
+  there is, and says how many stories it is without (``stories_not_indexed``).
 """
 
 from __future__ import annotations
@@ -265,12 +267,32 @@ def sound_effects(bubbles: Iterable[Bubble]) -> list[Bubble]:
 MAX_SHARE_OF_PAGES_MISSING: Final = 0.1
 
 
+def stories_not_indexed(bubbles: Iterable[Bubble]) -> list[ComicBookInfo]:
+    """Return the stories the index has nothing of, in chronological order.
+
+    A story is in the index if it has a bubble there. A one-pager with a known page
+    is not looked for: its words may be under the story that has the page.
+
+    Args:
+        bubbles: Every speech group of the index.
+
+    Returns:
+        The missing stories' records.
+
+    """
+    indexed = {bubble.title for bubble in bubbles}
+    return [
+        info
+        for title, info in _stories_by_title().items()
+        if title not in indexed and not is_one_pager_located(info.title)
+    ]
+
+
 def years_left_out(bubbles: Iterable[Bubble]) -> tuple[int, ...]:
     """Return the years too few of whose stories are in the index to be charted.
 
-    A story is in the index if it has a bubble there. A one-pager with a known page
-    is not looked for: its words may be under the story that has the page. Pages are
-    the payment ledger's, as the chart of the pages of each year counts them.
+    Which stories those are is ``stories_not_indexed``. Pages are the payment
+    ledger's, as the chart of the pages of each year counts them.
 
     Args:
         bubbles: Every speech group of the index.
@@ -280,19 +302,48 @@ def years_left_out(bubbles: Iterable[Bubble]) -> tuple[int, ...]:
         MAX_SHARE_OF_PAGES_MISSING of their pages in stories the index does not have.
 
     """
-    indexed = {bubble.title for bubble in bubbles}
+    not_indexed = {info.title for info in stories_not_indexed(bubbles)}
     pages: dict[int, int] = {}
     missing: dict[int, int] = {}
-    for title, info in _stories_by_title().items():
+    for info in _stories_by_title().values():
         if info.title not in BARKS_PAYMENTS:
             continue
         year, num_pages = info.submitted_year, BARKS_PAYMENTS[info.title].num_pages
         pages[year] = pages.get(year, 0) + num_pages
-        if title not in indexed and not is_one_pager_located(info.title):
+        if info.title in not_indexed:
             missing[year] = missing.get(year, 0) + num_pages
     return tuple(
         year for year in sorted(missing) if missing[year] > MAX_SHARE_OF_PAGES_MISSING * pages[year]
     )
+
+
+def charted_years(left_out: Iterable[int]) -> tuple[int, ...]:
+    """Return the years a by-year chart shows: the whole ones, to where they stop.
+
+    A last run of whole years shorter than the gap before it is not charted either:
+    1969, whose two stories were indexed when none of the seven years before was
+    whole, was a lone dot across a third of the plot. As the later volumes are
+    indexed the gap closes, and the years come back.
+
+    Args:
+        left_out: The years too few of whose stories are in the index
+            (``years_left_out``).
+
+    Returns:
+        The years to chart, ascending.
+
+    """
+    left = set(left_out)
+    whole = sorted({info.submitted_year for info in get_stories()} - left)
+    runs: list[list[int]] = []
+    for year in whole:
+        if runs and year == runs[-1][-1] + 1:
+            runs[-1].append(year)
+        else:
+            runs.append([year])
+    while len(runs) > 1 and len(runs[-1]) < runs[-1][0] - runs[-2][-1] - 1:
+        runs.pop()
+    return tuple(year for run in runs for year in run)
 
 
 # -- The series ----------------------------------------------------------------
@@ -517,11 +568,10 @@ SPEECH_ITEMS: Final[list[tuple[str, str]]] = [
 def speech_series(bubbles: Sequence[Bubble]) -> list[Series]:
     """Compute every speech chart's series, in the order the screen lists the charts.
 
-    The by-year ones are of the years that are not ``years_left_out``; the rankings
-    are of every bubble.
+    The by-year ones are of the ``charted_years``; the rankings are of every bubble.
     """
-    left_out = frozenset(years_left_out(bubbles))
-    of_whole_years = [bubble for bubble in bubbles if year_of(bubble) not in left_out]
+    charted = frozenset(charted_years(years_left_out(bubbles)))
+    of_whole_years = [bubble for bubble in bubbles if year_of(bubble) in charted]
     return [
         talk_by_year(of_whole_years),
         words_by_speaker(bubbles),

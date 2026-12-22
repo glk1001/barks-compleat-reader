@@ -33,7 +33,7 @@ from barks_fantagraphics.barks_tags import (
     BARKS_TAGGED_TITLES,
     get_all_tags_in_tag_category,
 )
-from barks_fantagraphics.barks_tags_enums import TagCategories, TagGroups
+from barks_fantagraphics.barks_tags_enums import TagCategories, TagGroups, Tags
 from barks_fantagraphics.fanta_comics_info import ALL_FANTA_COMIC_BOOK_INFO, SERIES_EXTRAS
 from comic_utils.cpi_calculator import get_adjusted_usd
 
@@ -43,7 +43,6 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
     from pathlib import Path
 
-    from barks_fantagraphics.barks_tags_enums import Tags
     from barks_fantagraphics.barks_titles import Titles
 
 # The sidecar the generator writes beside the PNGs, holding every series below.
@@ -116,8 +115,15 @@ def items_in(statistics_dir: Path, items: Sequence[tuple[str, str]]) -> list[tup
     return [(label, filename) for label, filename in items if (statistics_dir / filename).is_file()]
 
 
-# The most bars a ranked chart shows; it shows fewer where a tie straddles the cut.
+# The most bars a ranked chart shows; it shows fewer where a tie straddles the cut,
+# but for the places, whose chart names the rest of the tie.
 TOP_N: Final = 10
+# A role paid for fewer pages than this in a year has no rate that year: two pages of
+# art in 1953 made a spike over every other rate on the chart.
+MIN_RATE_PAGES: Final = 10
+# A year with more than this share of its stories' pages paid an unknown amount is
+# charted, and named as being part of the year's pay.
+MAX_SHARE_OF_PAY_UNKNOWN: Final = 0.1
 _CENTS: Final = 2
 
 # The colour at the sides of every chart and word cloud, which the screen paints
@@ -244,7 +250,8 @@ def payment_rate() -> Series:
     """Give the pay per page each year, in the latest CPI year's dollars.
 
     A part's rate is that role's pay over that role's pages, and None in a year the
-    role was paid for none: the rates are not parts of the year's rate, as sums are.
+    role was paid for fewer than MIN_RATE_PAGES: the rates are not parts of the year's
+    rate, as sums are.
     """
     pages = _per_year_by_role(
         "pages",
@@ -266,12 +273,45 @@ def payment_rate() -> Series:
             Part(
                 paid_part.name,
                 tuple(
-                    round(amount / num_pages, _CENTS) if amount and num_pages else None
+                    round((amount or 0) / num_pages, _CENTS)
+                    if num_pages and num_pages >= MIN_RATE_PAGES
+                    else None
                     for amount, num_pages in zip(paid_part.values, pages_part.values, strict=True)
                 ),
             )
             for paid_part, pages_part in zip(paid.parts, pages.parts, strict=True)
         ),
+    )
+
+
+def num_stories_with_pay() -> int:
+    """Count the stories the ledger has an amount and a date for."""
+    paid = {record.title for record in get_paid_records()}
+    return sum(info.title in paid for info in get_stories())
+
+
+def years_partly_paid() -> tuple[int, ...]:
+    """Return the charted years the ledger lacks a good part of the pay for.
+
+    Returns:
+        The years of payments_per_year, ascending, with more than
+        MAX_SHARE_OF_PAY_UNKNOWN of the pages submitted in them of no known amount.
+
+    """
+    paid = {record.title for record in get_paid_records()}
+    pages: dict[int, int] = {}
+    unknown: dict[int, int] = {}
+    for info in get_stories():
+        if info.title not in BARKS_PAYMENTS:
+            continue
+        year, num_pages = info.submitted_year, BARKS_PAYMENTS[info.title].num_pages
+        pages[year] = pages.get(year, 0) + num_pages
+        if info.title not in paid:
+            unknown[year] = unknown.get(year, 0) + num_pages
+    return tuple(
+        int(year)
+        for year in payments_per_year().labels
+        if unknown.get(int(year), 0) > MAX_SHARE_OF_PAY_UNKNOWN * pages.get(int(year), 0)
     )
 
 
@@ -308,8 +348,33 @@ def top_locations(top_n: int = TOP_N) -> Series:
     within it, so with every place ranked a Grand Canyon story filled four bars (the
     Grand Canyon, the American Southwest, the American West and the USA), and thirteen
     of the twenty bars were inside another. Here it is one of the USA's, once.
+
+    Duckburg is not ranked: only the stories that make something of the town are
+    tagged with it, and its bar said that 16 of them all were set there.
+
+    The chart always has its top_n bars. So few stories go to any one place that a tie
+    is wide, and left out whole it cost two bars; the places of the tie that have no
+    bar are ``locations_tied_with_the_last``, and the chart names them.
     """
-    return ranked("top_locations", _tag_counts(_places_within_no_other()), top_n)
+    counts = _tag_counts(_places_away())
+    every = ranked("top_locations", counts, len(counts))
+    return Series(every.name, every.labels[:top_n], every.values[:top_n])
+
+
+def locations_tied_with_the_last(top_n: int = TOP_N) -> tuple[str, ...]:
+    """Return the places with as many stories as top_locations' last, and no bar there."""
+    counts = _tag_counts(_places_away())
+    shown = top_locations(top_n)
+    return tuple(
+        name
+        for name in sorted(counts)
+        if counts[name] == shown.values[-1] and name not in shown.labels
+    )
+
+
+def num_stories_away() -> int:
+    """Count the stories set in some place outside Duckburg: those top_locations ranks."""
+    return len({title for place in _places_away() for title in BARKS_TAGGED_TITLES.get(place, ())})
 
 
 def all_series() -> list[Series]:
@@ -414,6 +479,11 @@ def ranked(name: str, counts: Mapping[str, int | float], top_n: int) -> Series:
 def _places_within_no_other() -> set[Tags]:
     """Return the places whose parent is a group of places (a continent's), not a place."""
     return {place for place, parent in BARKS_PLACE_PARENTS.items() if isinstance(parent, TagGroups)}
+
+
+def _places_away() -> set[Tags]:
+    """Return the places within no other, but for Duckburg: home, and nowhere to go."""
+    return _places_within_no_other() - {Tags.DUCKBURG}
 
 
 def _tag_counts(tags: set[Tags]) -> dict[str, int]:

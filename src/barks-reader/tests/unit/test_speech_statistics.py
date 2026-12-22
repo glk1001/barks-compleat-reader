@@ -42,12 +42,14 @@ from barks_reader.core.speech_statistics import (
     Era,
     NoGroupTypesError,
     bubbles_from_stored_fields,
+    charted_years,
     cloud_file,
     dialogue_and_thought_by_year,
     sound_effects,
     speech_series,
     spoken,
     spoken_words_in_all,
+    stories_not_indexed,
     story_of,
     talk_by_year,
     talkiest_stories,
@@ -676,6 +678,32 @@ class TestYearsLeftOut:
         one_pagers = {ENUM_TO_STR_TITLE[title] for title in get_located_one_pagers()}
 
         assert years_left_out(_every_story_but(*one_pagers)) == ()
+
+    def test_the_stories_not_indexed_leave_out_a_one_pager_with_a_known_page(self) -> None:
+        one_pagers = {ENUM_TO_STR_TITLE[title] for title in get_located_one_pagers()}
+
+        missing = stories_not_indexed(_every_story_but(PIRATE_GOLD, "Attic Antics", *one_pagers))
+
+        assert [ENUM_TO_STR_TITLE[info.title] for info in missing] == [PIRATE_GOLD, "Attic Antics"]
+
+    @pytest.mark.parametrize(
+        ("left_out", "last", "count"),
+        [
+            ((), 1973, 32),
+            # 1969 alone, seven years on, is not charted; nor 1969 and 1970.
+            ((*range(1962, 1969), *range(1970, 1974)), 1961, 20),
+            ((*range(1962, 1969), *range(1971, 1974)), 1961, 20),
+            ((1965,), 1973, 31),  # a gap of one, and eight years after it
+            ((1951, *range(1970, 1974)), 1969, 27),
+            (tuple(range(1942, 1974)), None, 0),
+        ],
+    )
+    def test_the_charted_years(self, left_out: tuple[int, ...], last: int, count: int) -> None:
+        years = charted_years(left_out)
+
+        assert max(years, default=None) == last
+        assert len(years) == count
+        assert not set(years) & set(left_out)
 
     def test_only_the_by_year_series_leave_the_year_out(self) -> None:
         bubbles = [

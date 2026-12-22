@@ -934,7 +934,8 @@ overshoot can't hit it).
   for each `Voice`, one for the sound effects and one for each `Era`. A by-year
   chart leaves out a year with more than a tenth of its stories' pages not in the
   index (`years_left_out`), and says which under its title: a year with half its
-  stories indexed looked like a year of half the work.
+  stories indexed looked like a year of half the work. It stops where the whole years
+  do (`charted_years`), and a ranking says how many stories it is without.
   `scripts/word_cloud_weights.py` works out what is in a cloud: for a voice or an
   era, the words said more there than elsewhere (a weighted log-odds ratio), and
   not the words said most, which are the same in every cloud.

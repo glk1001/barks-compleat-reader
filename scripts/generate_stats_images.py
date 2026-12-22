@@ -95,6 +95,7 @@ from barks_reader.core.circulation_statistics import (
     Line,
     circulation_series,
 )
+from barks_reader.core.corpus_stats import get_stories
 from barks_reader.core.reader_palette import MASTHEAD
 from barks_reader.core.speech_statistics import (
     ALL_THREE,
@@ -113,10 +114,12 @@ from barks_reader.core.speech_statistics import (
     VOICES,
     Bubble,
     bubbles_from_stored_fields,
+    charted_years,
     cloud_file,
     sound_effects,
     speech_series,
     spoken_words_in_all,
+    stories_not_indexed,
     thought_words_in_all,
     years_left_out,
 )
@@ -125,6 +128,7 @@ from barks_reader.core.statistics_series import (
     CHART_DATA_FILE,
     CHART_FILES,
     CHART_GROUND,
+    MIN_RATE_PAGES,
     PAGE_CHART_FILES,
     ROLES,
     SCRIPT_AND_ART,
@@ -133,7 +137,11 @@ from barks_reader.core.statistics_series import (
     Series,
     all_series,
     dump_series,
+    locations_tied_with_the_last,
+    num_stories_away,
+    num_stories_with_pay,
     page_chart_file,
+    years_partly_paid,
 )
 from word_cloud_weights import MAX_CLOUD_WORDS, era_cloud, sound_effect_counts, voice_cloud
 
@@ -277,15 +285,22 @@ END_VALUE_LEADING = 1.35  # from one such value to the next over it, in its type
 CREDIT_FOOT = 0.012  # of the sheet: where a chart's line of sources stands
 PRICE_RISE_NOTE: Final = "December 1960\nten cents to fifteen"
 BAND_INSET_PT = 2.0  # the least between the shaded years' sides and their note
+STRAY_SHARE: Final = 0.05  # of the stories not indexed: the earliest, if so few, are strays
 _EVEN_WRAP_STEPS: Final = 20  # the widths an even wrap tries, as twentieths of the widest
 
 
 @dataclass(frozen=True, slots=True)
 class Event:
-    """A year worth a note on the per-year charts, and the note."""
+    """A year worth a note on the per-year charts, the note, and the date it is headed with."""
 
     year: int
     note: str
+    when: str = ""  # where the note is of more years than the one it stands over
+
+    @property
+    def text(self) -> str:
+        """Return the note as it is written: its date, and what happened."""
+        return f"{self.when or self.year}\n{self.note}"
 
 
 # The notes are the charts' only prose, so they are few: what a reader needs to make
@@ -296,10 +311,19 @@ EVENTS: Final = (Event(1947, "Scrooge arrives"), Event(1966, "Barks retires"))
 # A note for one chart alone, by its series' name: what explains a step in that
 # chart's columns. In 1946 the wartime paper ration ended and the pages rose by two
 # thirds; in 1950 Barks left the monthly ten-pagers for a while, so the stories were
-# few and long.
+# few and long. In 1959 and 1960 he drew 44 stories from other writers' scripts, most
+# of them for the one-shots; the note stands beside the chart's peak, not over it.
+_OTHERS_SCRIPTS: Final = "Drawing others' scripts"
+_OTHERS_SCRIPTS_YEARS: Final = "1959 and 1960"
 CHART_EVENTS: Final[dict[str, tuple[Event, ...]]] = {
-    "stories_per_year": (Event(1950, "Ten-pagers paused"),),
-    "pages_per_year": (Event(1946, "Paper shortage eases"),),
+    "stories_per_year": (
+        Event(1950, "Ten-pagers paused"),
+        Event(1960, _OTHERS_SCRIPTS, _OTHERS_SCRIPTS_YEARS),
+    ),
+    "pages_per_year": (
+        Event(1946, "Paper shortage eases"),
+        Event(1959, _OTHERS_SCRIPTS, _OTHERS_SCRIPTS_YEARS),
+    ),
     # The first two of Gyro's 45 four-page stories were submitted in 1955: alone in
     # his workshop he has nobody to talk to, and thinks.
     "thought_by_year": (Event(1955, "Gyro's own stories begin"),),
@@ -416,13 +440,15 @@ def year_runs(years: Sequence[int]) -> str:
     return " and ".join(filter(None, [", ".join(names[:-1]), *names[-1:]]))
 
 
-def with_years_left_out(subtitle: str, left_out: Sequence[int]) -> str:
+def with_years_left_out(subtitle: str, series: Series, left_out: Sequence[int]) -> str:
     """Add to the line under a title the years its chart leaves out, and why.
 
-    A gap in a chart of words reads as years Barks wrote nothing.
+    A gap in a chart of words reads as years Barks wrote nothing, and a chart that
+    stops as the year he did.
 
     Args:
         subtitle: The line, with no full stop.
+        series: The chart's series, by year.
         left_out: The years the index has too few of the stories of, ascending.
 
     Returns:
@@ -431,10 +457,38 @@ def with_years_left_out(subtitle: str, left_out: Sequence[int]) -> str:
     """
     if not left_out:
         return subtitle
+    if series.labels and int(series.labels[-1]) < left_out[0]:
+        return (
+            f"{subtitle}. It stops at {series.labels[-1]}, as the later stories are not"
+            " all in the search index yet"
+        )
     return (
         f"{subtitle}. Left out, as their stories are not all in the search index yet:"
         f" {year_runs(left_out)}"
     )
+
+
+def with_stories_not_counted(subtitle: str, years: Sequence[int]) -> str:
+    """Add to the line under a title how many stories its counts are without, and why.
+
+    Args:
+        subtitle: The line, with no full stop.
+        years: The year of each story that is not in the index, ascending.
+
+    Returns:
+        The line, with a sentence for the stories if there are any.
+
+    """
+    if not years:
+        return subtitle
+    stories = "1 story" if len(years) == 1 else f"{len(years)} stories"
+    # The year nearly all are from: the first of all may be of one story, long before.
+    from_year = years[int(len(years) * STRAY_SHARE)]
+    if from_year != years[0]:
+        which = f", nearly all from {from_year} on,"
+    else:
+        which = f" of {years[0]}" + ("" if years[0] == years[-1] else f" to {years[-1]}")
+    return f"{subtitle}. Not counted: {stories}{which} not in the search index yet"
 
 
 def years_without(series: Series, span: tuple[int, int]) -> list[int]:
@@ -945,37 +999,45 @@ def _year_figure(
     return fig, ax
 
 
-def _mark_events(fig: plt.Figure, ax: plt.Axes, series: Series, shape: Shape) -> None:
-    """Note the events over their years and shade the years of scripts.
+def _mark_events(
+    fig: plt.Figure, ax: plt.Axes, series: Series, shape: Shape, *, over_peak: float = 0
+) -> None:
+    """Note the events over their years, and shade the years of scripts if the chart has them.
 
     A note is as wide as it is, measured: it sits clear of every mark under its own
     width, a leader down to its year, and is moved aside sooner than run into the
     shaded years or off the plot. Where two notes would share some width, the later
     one starts to the right of the earlier one's leader and the earlier one stands
-    over it. The shaded years' note is broken to their width.
+    over it. The shaded years' note is broken to their width. Where the peak has its
+    figure over it, over_peak is how far up that comes, and a note is clear of it too.
     """
     top = ax.get_ylim()[1]
     left = ax.get_xlim()[0]
     values = dict(zip(series.labels, series.values, strict=True))
+    marks = dict(values)
+    if over_peak and marks:
+        marks[peak_of(series)[0]] += over_peak
     size_of = _size_of(fig, shape.note_size)
     width_of = _width_of(fig, shape.note_size)
     years_per_pixel, units_per_pixel = _points(ax, 72 / fig.dpi)
     first, last = SCRIPT_YEARS
     band = (first - 0.5, last + 0.5)
+    has_band = ax.get_xlim()[1] > last
+    right = (band[0] if has_band else ax.get_xlim()[1]) - NOTE_GAP_YEARS
 
     events = [event for event in events_for(series.name) if event.year in values]
-    notes = [f"{event.year}\n{event.note}" for event in events]
+    notes = [event.text for event in events]
     sizes = [size_of(note) for note in notes]
     sides: list[tuple[float, float]] = []
     floors: list[float] = []
     after = left + NOTE_GAP_YEARS  # the plot's side, then the leader of the note before
     for event, (width, _height) in zip(events, sizes, strict=True):
         half_width = width * years_per_pixel / 2
-        middle = note_middle(event.year, half_width, after, band[0] - NOTE_GAP_YEARS)
+        middle = note_middle(event.year, half_width, after, right)
         after = event.year + NOTE_GAP_YEARS
         sides.append((middle - half_width, middle + half_width))
         reach = half_width + COLUMN_WIDTH / 2
-        under = [value for year, value in values.items() if abs(int(year) - middle) <= reach]
+        under = [mark for year, mark in marks.items() if abs(int(year) - middle) <= reach]
         floors.append(max([*under, values[event.year]]) + 0.045 * top)
     bottoms = note_bottoms(
         [(low - NOTE_GAP_YEARS / 2, high + NOTE_GAP_YEARS / 2) for low, high in sides],
@@ -994,6 +1056,8 @@ def _mark_events(fig: plt.Figure, ax: plt.Axes, series: Series, shape: Shape) ->
         )
         _text(ax, (low + high) / 2, note_y, note, shape.note_size)
 
+    if not has_band:
+        return
     ax.axvspan(*band, color=GOLD, alpha=0.07, linewidth=0, zorder=1)
     room = (band[1] - band[0]) / years_per_pixel - 2 * BAND_INSET_PT * fig.dpi / 72
     _text(
@@ -1055,7 +1119,7 @@ def _columns_per_year(
             shape.value_size,
             weight=SEMIBOLD,
         )
-    _mark_events(fig, ax, series, shape)
+    _mark_events(fig, ax, series, shape, over_peak=_points(ax, 6 + shape.value_size / 2)[1])
     semibold_axis_figures(ax)
     _save(fig, output_dir, shape.files[series.name])
 
@@ -1127,6 +1191,18 @@ def _write_beside(ax: plt.Axes, shape: Shape, ends: Sequence[LineEnd]) -> None:
         )
 
 
+def _make_room_beside(fig: plt.Figure, ax: plt.Axes, shape: Shape, ends: Sequence[LineEnd]) -> None:
+    """Widen the years so that what is written beside the lines' last points fits the plot."""
+    if not ends:
+        return
+    width_of = _width_of(fig, shape.value_size, SEMIBOLD)
+    plot_px = ax.get_window_extent().width
+    beside = max(width_of(end.figures) for end in ends) + 2 * END_VALUE_GAP_PT * fig.dpi / 72
+    first, last = ax.get_xlim()
+    latest = max(end.when for end in ends)
+    ax.set_xlim(first, max(last, first + (latest - first) * plot_px / (plot_px - beside)))
+
+
 def _ends_of_lines(fig: plt.Figure, ax: plt.Axes, shape: Shape, ends: Sequence[LineEnd]) -> None:
     """Mark each line's last point and write its value: beside it, or over it at the plot's side.
 
@@ -1152,9 +1228,12 @@ def _ends_of_lines(fig: plt.Figure, ax: plt.Axes, shape: Shape, ends: Sequence[L
             _text(ax, when, height, end.figures, shape.value_size, weight=SEMIBOLD)
 
 
-def _missing_amounts(series: Series, span: tuple[int, int]) -> str:
+def _missing_amounts(series: Series, span: tuple[int, int], partly: Sequence[int] = ()) -> str:
     missing = years_without(series, span)
-    return f" No amount is recorded for {year_list(missing)}." if missing else ""
+    if not missing:
+        return ""
+    only_part = f", and only part of {' and '.join(map(str, partly))}" if partly else ""
+    return f" No amount is recorded for {year_list(missing)}{only_part}."
 
 
 # -- Chart plotters: each draws one Series into its PNG, in one shape ---------
@@ -1188,8 +1267,9 @@ def plot_payments_per_year(
 ) -> None:
     """Columns: what Barks was paid each year, in the latest CPI year's dollars."""
     subtitle = (
-        f"${series.total:,.0f} in all, in {get_latest_year()} dollars."
-        f"{_missing_amounts(series, span)}"
+        f"${series.total:,.0f} in all, in {get_latest_year()} dollars, for the"
+        f" {num_stories_with_pay()} of {len(get_stories())} stories with an amount on record."
+        f"{_missing_amounts(series, span, years_partly_paid())}"
     )
     _columns_per_year(
         series,
@@ -1217,11 +1297,17 @@ def plot_payment_rate(
         series.name,
         series.labels,
         tuple(
-            max(value for part in parts if (value := part.values[i]) is not None)
+            max(
+                (value for part in parts if (value := part.values[i]) is not None),
+                default=series.values[i],
+            )
             for i in range(len(years))
         ),
     )
-    subtitle = f"In {get_latest_year()} dollars.{_missing_amounts(series, span)}"
+    subtitle = (
+        f"In {get_latest_year()} dollars, for work of {MIN_RATE_PAGES} pages a year or more."
+        f"{_missing_amounts(series, span)}"
+    )
     legend = [part.name for part in series.parts]
     fig, ax = _year_figure(
         shape, "Pay per Page", subtitle, span, max(ceiling.values), DOLLARS, legend
@@ -1334,8 +1420,14 @@ def plot_top_characters(
 def plot_top_locations(
     series: Series, output_dir: Path, _span: tuple[int, int], shape: Shape
 ) -> None:
-    """Rows: the places the most stories are set in, each with those within it."""
-    subtitle = "The stories set in each place, counting those set in the places within it"
+    """Rows: the places away from Duckburg the most stories are set in, each with those in it."""
+    subtitle = (
+        f"Of the {num_stories_away()} stories tagged with a place outside Duckburg; a place"
+        " counts those set in the places within it"
+    )
+    if tied := locations_tied_with_the_last():
+        verb = "has" if len(tied) == 1 else "have"
+        subtitle += f". {' and '.join(tied)} {verb} {series.values[-1]} too"
     _rows(series, output_dir, shape, "Where the Stories Go", subtitle)
 
 
@@ -1404,10 +1496,10 @@ def _shares_per_year(
 ) -> None:
     """Lines: some voices' shares of each year's words, and their share together.
 
-    A voice's line starts at its first word and ends in its last value. The voices
-    together are a broken line in the text's cream: a sum, and no voice more. A
-    series of no years (a small index has none with thought enough) is an empty
-    plot of the whole hundred.
+    A voice's line starts at its first word and ends in its name and last value, with
+    room made for them to the right of the last year. The voices together are a broken
+    line in the text's cream: a sum, and no voice more. A series of no years (a small
+    index has none with thought enough) is an empty plot of the whole hundred.
     """
     years = [int(year) for year in series.labels]
     lines = [*series.parts, Part(ALL_THREE, series.values)]
@@ -1440,7 +1532,8 @@ def _shares_per_year(
             )
         if known:  # a voice with no word in the index has no line, and no end to mark
             last_year, last = known[-1]
-            ends.append(LineEnd(last_year, last, f"{last:.0f}%", color))
+            ends.append(LineEnd(last_year, last, f"{line.name} {last:.0f}%", color))
+    _make_room_beside(fig, ax, shape, ends)
     _ends_of_lines(fig, ax, shape, ends)
     _mark_events(fig, ax, series, shape)
     semibold_axis_figures(ax)
@@ -1460,7 +1553,7 @@ def plot_talk_by_year(
     subtitle = "Each one's share of the words of the year's stories" + (
         f"; {best_years}" if best_years else ""
     )
-    subtitle = with_years_left_out(subtitle, left_out)
+    subtitle = with_years_left_out(subtitle, series, left_out)
     _shares_per_year(series, output_dir, span, shape, "Who Talks, by Year", subtitle)
 
 
@@ -1478,12 +1571,18 @@ def plot_thought_by_year(
         "Each one's share of the words in the year's thought bubbles, in the years with"
         f" {MIN_THOUGHT_WORDS} of them or more" + (f"; {best_years}" if best_years else "")
     )
-    subtitle = with_years_left_out(subtitle, left_out)
+    subtitle = with_years_left_out(subtitle, series, left_out)
     _shares_per_year(series, output_dir, span, shape, "Who Thinks, by Year", subtitle)
 
 
 def plot_words_by_speaker(
-    series: Series, output_dir: Path, _span: tuple[int, int], shape: Shape, *, words_in_all: int
+    series: Series,
+    output_dir: Path,
+    _span: tuple[int, int],
+    shape: Shape,
+    *,
+    words_in_all: int,
+    not_indexed: Sequence[int] = (),
 ) -> None:
     """Rows: the words each voice says, of all the words of talk in the index."""
     leader, most = peak_of(series)
@@ -1491,11 +1590,18 @@ def plot_words_by_speaker(
         f"The words each says, of the {words_in_all:,} in the balloons and captions;"
         f" {leader} says {100 * most / words_in_all:.0f} of every hundred"
     )
+    subtitle = with_stories_not_counted(subtitle, not_indexed)
     _rows(series, output_dir, shape, "Who Does the Talking", subtitle)
 
 
 def plot_thought_by_speaker(
-    series: Series, output_dir: Path, _span: tuple[int, int], shape: Shape, *, thought_in_all: int
+    series: Series,
+    output_dir: Path,
+    _span: tuple[int, int],
+    shape: Shape,
+    *,
+    thought_in_all: int,
+    not_indexed: Sequence[int] = (),
 ) -> None:
     """Rows: the words each voice thinks, of all the words of thought in the index."""
     leader, most = peak_of(series)
@@ -1503,6 +1609,7 @@ def plot_thought_by_speaker(
         f"The words each thinks, of the {thought_in_all:,} in the thought bubbles;"
         f" {leader} thinks {100 * most / thought_in_all:.0f} of every hundred"
     )
+    subtitle = with_stories_not_counted(subtitle, not_indexed)
     _rows(series, output_dir, shape, "Who Does the Thinking", subtitle)
 
 
@@ -1520,7 +1627,7 @@ def plot_dialogue_and_thought_by_year(
         f"{dialogue:,} words in the speech balloons and {thought:,} in the thought bubbles,"
         " by the year Barks submitted each story"
     )
-    subtitle = with_years_left_out(subtitle, left_out)
+    subtitle = with_years_left_out(subtitle, series, left_out)
     _columns_per_year(series, output_dir, span, shape, "Dialogue and Thought, by Year", subtitle)
 
 
@@ -1540,31 +1647,46 @@ def plot_words_per_page(
     if series.labels:
         peak_year, peak = peak_of(series)
         subtitle += f"; {peak} of them in {peak_year}"
-    subtitle = with_years_left_out(subtitle, left_out)
+    subtitle = with_years_left_out(subtitle, series, left_out)
     _columns_per_year(series, output_dir, span, shape, "Words per Page", subtitle)
 
 
 def plot_words_per_balloon(
-    series: Series, output_dir: Path, _span: tuple[int, int], shape: Shape
+    series: Series,
+    output_dir: Path,
+    _span: tuple[int, int],
+    shape: Shape,
+    *,
+    not_indexed: Sequence[int] = (),
 ) -> None:
     """Rows: the words in each voice's average balloon."""
     subtitle = "The words in each one's average balloon, or caption, for the ten who say the most"
+    subtitle = with_stories_not_counted(subtitle, not_indexed)
     _rows(series, output_dir, shape, "Words to the Balloon", subtitle)
 
 
 def plot_talkiest_stories(
-    series: Series, output_dir: Path, _span: tuple[int, int], shape: Shape
+    series: Series,
+    output_dir: Path,
+    _span: tuple[int, int],
+    shape: Shape,
+    *,
+    not_indexed: Sequence[int] = (),
 ) -> None:
     """Rows: the stories with the most words of talk to the page."""
     subtitle = (
         "The words in the balloons and captions of an average page, in the stories of"
         f" {MIN_STORY_PAGES} pages or more"
     )
+    subtitle = with_stories_not_counted(subtitle, not_indexed)
     _rows(series, output_dir, shape, "The Talkiest Stories", subtitle)
 
 
 def speech_plotters(
-    words_in_all: int, thought_in_all: int, left_out: Sequence[int]
+    words_in_all: int,
+    thought_in_all: int,
+    left_out: Sequence[int],
+    not_indexed: Sequence[int] = (),
 ) -> dict[str, Callable[[Series, Path, tuple[int, int], Shape], None]]:
     """Return the speech charts' plotters by their series' names.
 
@@ -1574,6 +1696,8 @@ def speech_plotters(
         thought_in_all: Every word of thought in it, likewise.
         left_out: The years the by-year charts leave out, which each says under its
             title.
+        not_indexed: The year of each story the index does not have, which each
+            ranking says under its title.
 
     Returns:
         A plotter for each of SPEECH_CHART_FILES.
@@ -1581,15 +1705,19 @@ def speech_plotters(
     """
     plotters = {
         "talk_by_year": partial(plot_talk_by_year, left_out=left_out),
-        "words_by_speaker": partial(plot_words_by_speaker, words_in_all=words_in_all),
+        "words_by_speaker": partial(
+            plot_words_by_speaker, words_in_all=words_in_all, not_indexed=not_indexed
+        ),
         "thought_by_year": partial(plot_thought_by_year, left_out=left_out),
-        "thought_by_speaker": partial(plot_thought_by_speaker, thought_in_all=thought_in_all),
+        "thought_by_speaker": partial(
+            plot_thought_by_speaker, thought_in_all=thought_in_all, not_indexed=not_indexed
+        ),
         "dialogue_and_thought_by_year": partial(
             plot_dialogue_and_thought_by_year, left_out=left_out
         ),
         "words_per_page": partial(plot_words_per_page, left_out=left_out),
-        "words_per_balloon": plot_words_per_balloon,
-        "talkiest_stories": plot_talkiest_stories,
+        "words_per_balloon": partial(plot_words_per_balloon, not_indexed=not_indexed),
+        "talkiest_stories": partial(plot_talkiest_stories, not_indexed=not_indexed),
     }
     assert plotters.keys() == SPEECH_CHART_FILES.keys()
     return plotters
@@ -1990,6 +2118,7 @@ def clouds_of(bubbles: Sequence[Bubble]) -> list[Cloud]:
         leaving out any with no words: an era the index has no story of.
 
     """
+    not_indexed = [info.submitted_year for info in stories_not_indexed(bubbles)]
     clouds = [
         Cloud(
             voice.key,
@@ -2007,14 +2136,24 @@ def clouds_of(bubbles: Sequence[Bubble]) -> list[Cloud]:
             Cloud(
                 SOUND_EFFECTS_KEY,
                 "The Sounds of Duckburg",
-                f"{len(sound_effects(bubbles)):,} sound effects, of {len(sounds):,} different"
-                f" words; {loudest} is lettered in {in_effects} of them",
+                with_stories_not_counted(
+                    f"{len(sound_effects(bubbles)):,} sound effects, of {len(sounds):,} different"
+                    f" words; {loudest} is lettered in {in_effects} of them",
+                    not_indexed,
+                ),
                 {word: count**SOUND_DAMPING for word, count in sounds.items()},
             )
         )
 
     clouds.extend(
-        Cloud(era.key, f"The Words of {era.label}", ERA_CLOUD_SUBTITLE, era_cloud(bubbles, era))
+        Cloud(
+            era.key,
+            f"The Words of {era.label}",
+            with_stories_not_counted(
+                ERA_CLOUD_SUBTITLE, [year for year in not_indexed if era.holds(year)]
+            ),
+            era_cloud(bubbles, era),
+        )
         for era in ERAS
     )
     return [cloud for cloud in clouds if cloud.weights]
@@ -2101,17 +2240,25 @@ def main(
     span = year_span(series)
     speech = speech_series(bubbles)
     circulation = circulation_series()
+    left_out = years_left_out(bubbles)
+    # The by-year speech charts are of the years the index has whole, and no wider.
+    speech_span = (span[0], max(charted_years(left_out), default=span[1]))
     plotters = {
         **PLOTTERS,
         **speech_plotters(
-            spoken_words_in_all(bubbles), thought_words_in_all(bubbles), years_left_out(bubbles)
+            spoken_words_in_all(bubbles),
+            thought_words_in_all(bubbles),
+            left_out,
+            [info.submitted_year for info in stories_not_indexed(bubbles)],
         ),
         **CIRCULATION_PLOTTERS,
     }
     clouds = clouds_of(bubbles)
     for shape in SHAPES:
-        for chart in [*series, *speech, *circulation]:
+        for chart in [*series, *circulation]:
             plotters[chart.name](chart, output_dir, span, shape)
+        for chart in speech:
+            plotters[chart.name](chart, output_dir, speech_span, shape)
         for cloud in clouds:
             plot_cloud(cloud, output_dir, shape)
     sidecar = output_dir / CHART_DATA_FILE

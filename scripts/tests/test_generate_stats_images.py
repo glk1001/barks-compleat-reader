@@ -312,13 +312,42 @@ class TestPlotters:
         assert [(event.year, event.note) for event in gen.events_for("stories_per_year")] == [
             (1947, "Scrooge arrives"),
             (1950, "Ten-pagers paused"),
+            (1960, "Drawing others' scripts"),
             (1966, "Barks retires"),
         ]
         assert [(event.year, event.note) for event in gen.events_for("pages_per_year")] == [
             (1946, "Paper shortage eases"),
             (1947, "Scrooge arrives"),
+            (1959, "Drawing others' scripts"),
             (1966, "Barks retires"),
         ]
+
+    def test_a_note_is_headed_with_its_year_or_the_years_it_is_of(self) -> None:
+        assert gen.Event(1947, "Scrooge arrives").text == "1947\nScrooge arrives"
+        assert gen.Event(1960, "Drawing", "1959 and 1960").text == "1959 and 1960\nDrawing"
+
+    @pytest.mark.parametrize("name", ["stories_per_year", "pages_per_year"])
+    def test_a_note_is_clear_of_the_peaks_figure(self, made: Path, name: str) -> None:
+        # The note of 1959 and 1960 stands beside the peak, and its foot was on the "53".
+        series = next(series for series in all_series() if series.name == name)
+        for shape in gen.SHAPES:
+            at = {text: y for text, _x, y in _PLOTS[made / shape.files[name]].figures}
+            note = next(y for text, y in at.items() if text.endswith("others' scripts"))
+            peak = at[f"{max(series.values):,}"]
+            assert note - peak >= shape.value_size * gen.CHART_DPI / 72, shape.name
+
+    def test_the_locations_chart_names_the_places_tied_with_its_last(self, made: Path) -> None:
+        for shape in gen.SHAPES:
+            words = _PLOTS[made / shape.files["top_locations"]].under_title.split()
+            assert " ".join(words).endswith(". Greece and Indo-China have 4 too"), shape.name
+
+    def test_a_chart_that_stops_before_the_years_of_scripts_does_not_note_them(
+        self, tmp_path: Path
+    ) -> None:
+        short = Series("stories_per_year", (1942, 1943, 1944), (3, 14, 13))
+        gen.plot_stories_per_year(short, tmp_path, (1942, 1944), gen.WIDE)
+        written = _PLOTS[tmp_path / CHART_FILES["stories_per_year"]].figures
+        assert [text for text, _x, _y in written] == ["14"]
 
     def test_a_charts_own_note_is_on_a_year_it_has(self) -> None:
         # A note on a year its chart has no value for is not drawn at all.
@@ -477,6 +506,9 @@ class TestYearsInWords:
         assert gen._missing_amounts(payment_rate(), _SPAN) == (  # noqa: SLF001
             " No amount is recorded for 1967, 1968, 1972 or 1973."
         )
+        assert gen._missing_amounts(payment_rate(), _SPAN, (1970, 1971)) == (  # noqa: SLF001
+            " No amount is recorded for 1967, 1968, 1972 or 1973, and only part of 1970 and 1971."
+        )
         assert gen._missing_amounts(stories_per_year(), _SPAN) == ""  # noqa: SLF001
 
     @pytest.mark.parametrize(
@@ -498,19 +530,57 @@ class TestYearsInWords:
 
 class TestTheYearsLeftOut:
     def test_the_line_under_a_title_names_them(self) -> None:
-        assert gen.with_years_left_out("Some words", ()) == "Some words"
-        assert gen.with_years_left_out("Some words", (1962, 1963, 1965)) == (
+        series = Series("s", (1961, 1964, 1966), (1, 2, 3))
+        assert gen.with_years_left_out("Some words", series, ()) == "Some words"
+        assert gen.with_years_left_out("Some words", series, (1962, 1963, 1965)) == (
             "Some words. Left out, as their stories are not all in the search index yet:"
             " 1962 to 1963 and 1965"
         )
 
+    def test_a_chart_that_stops_before_them_all_says_so(self) -> None:
+        series = Series("s", (1960, 1961), (1, 2))
+        assert gen.with_years_left_out("Some words", series, (1962, 1963, 1965)) == (
+            "Some words. It stops at 1961, as the later stories are not all in the search index yet"
+        )
+
+    @pytest.mark.parametrize(
+        ("years", "words"),
+        [
+            ([1951], "1 story of 1951"),
+            ([1962, 1962, 1963], "3 stories of 1962 to 1963"),
+            ([1951, *[1962] * 40], "41 stories, nearly all from 1962 on,"),
+            ([1951, *[1962] * 9], "10 stories of 1951 to 1962"),  # one in ten is no stray
+        ],
+    )
+    def test_the_stories_not_counted(self, years: list[int], words: str) -> None:
+        assert gen.with_stories_not_counted("Some words", []) == "Some words"
+        assert gen.with_stories_not_counted("Some words", years) == (
+            f"Some words. Not counted: {words} not in the search index yet"
+        )
+
+    def test_every_ranking_of_the_speech_says_what_is_not_counted(self, tmp_path: Path) -> None:
+        series = {chart.name: chart for chart in speech_series(_bubbles())}
+        saying = []
+        for name, plot in gen.speech_plotters(100, 100, (), [1963, 1964]).items():
+            plot(series[name], tmp_path, _SPAN, gen.WIDE)
+            words = " ".join(_PLOTS[tmp_path / gen.WIDE.files[name]].under_title.split())
+            if words.endswith("Not counted: 2 stories of 1963 to 1964 not in the search index yet"):
+                saying.append(name)
+
+        assert saying == [
+            "words_by_speaker",
+            "thought_by_speaker",
+            "words_per_balloon",
+            "talkiest_stories",
+        ]
+
     def test_every_by_year_speech_chart_names_them_and_no_other_does(self, tmp_path: Path) -> None:
         series = {chart.name: chart for chart in speech_series(_bubbles())}
         naming = []
-        for name, plot in gen.speech_plotters(100, 100, (1963, 1964)).items():
+        for name, plot in gen.speech_plotters(100, 100, (1943, 1944)).items():
             plot(series[name], tmp_path, _SPAN, gen.WIDE)
             words = " ".join(_PLOTS[tmp_path / gen.WIDE.files[name]].under_title.split())
-            if words.endswith("not all in the search index yet: 1963 to 1964"):
+            if words.endswith("not all in the search index yet: 1943 to 1944"):
                 naming.append(name)
 
         assert naming == [
@@ -1099,7 +1169,7 @@ class TestTheEndsOfLines:
         gen.plot_talk_by_year(series, tmp_path, _SPAN, shape, left_out=())
         written: dict[str, list[tuple[float, float]]] = {}
         for text, x, y in _PLOTS[tmp_path / shape.files["talk_by_year"]].figures:
-            written.setdefault(text, []).append((x, y))
+            written.setdefault(text.rsplit(" ", 1)[-1], []).append((x, y))
         return written
 
     @pytest.mark.parametrize("last_year", [1961, 1973], ids=["beside", "over"])
@@ -1114,6 +1184,20 @@ class TestTheEndsOfLines:
         assert abs(first[1] - second[1]) >= line_height
         assert first[0] == second[0]  # one over the other, in line with the third
         assert alone[0] == first[0]
+
+    @pytest.mark.parametrize("shape", gen.SHAPES, ids=lambda shape: shape.name)
+    def test_a_line_ends_in_its_name_and_there_is_room_for_it(
+        self, tmp_path: Path, shape: gen.Shape
+    ) -> None:
+        self._drawn(tmp_path, shape, 1973, (16.0, 48.0, 30.0))
+
+        plot = _PLOTS[tmp_path / shape.files["talk_by_year"]]
+        at = {text: x for text, x, _y in plot.figures}
+        assert {"Donald 16%", "The nephews 48%", "Uncle Scrooge 30%", "All three 85%"} <= at.keys()
+        # Sixteen letters, each near half as wide as it is tall, end within the plot.
+        width = 0.5 * len("Uncle Scrooge 30%") * shape.value_size * gen.CHART_DPI / 72
+        right = plot.box[2] * shape.width * gen.CHART_DPI
+        assert at["Uncle Scrooge 30%"] + width <= right
 
     @pytest.mark.parametrize("shape", gen.SHAPES, ids=lambda shape: shape.name)
     def test_lines_that_end_on_the_axis_have_their_values_over_it_and_apart(
@@ -1248,7 +1332,7 @@ class TestClouds:
         by_key = {cloud.key: cloud for cloud in gen.clouds_of(_bubbles())}
 
         assert by_key["1951-55"].title == "The Words of 1951\u201355"
-        assert by_key["1951-55"].subtitle == gen.ERA_CLOUD_SUBTITLE
+        assert by_key["1951-55"].subtitle.startswith(f"{gen.ERA_CLOUD_SUBTITLE}. Not counted: ")
         assert set(by_key["1951-55"].weights) == {"money", "bin"}
 
     def test_the_sounds_cloud_says_how_many_there_are_and_which_is_most(self) -> None:
@@ -1261,8 +1345,8 @@ class TestClouds:
         sounds = next(c for c in gen.clouds_of(bubbles) if c.key == SOUND_EFFECTS_KEY)
 
         assert sounds.title == "The Sounds of Duckburg"
-        assert sounds.subtitle == (
-            "3 sound effects, of 2 different words; CRASH is lettered in 3 of them"
+        assert sounds.subtitle.startswith(
+            "3 sound effects, of 2 different words; CRASH is lettered in 3 of them. Not counted: "
         )
         # A sound in three effects is not drawn three times the size of one in one.
         assert sounds.weights == {

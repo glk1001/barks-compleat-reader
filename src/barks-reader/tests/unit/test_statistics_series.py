@@ -39,6 +39,7 @@ from barks_reader.core.statistics_series import (
     ART_ONLY,
     CHART_FILES,
     CHART_ITEMS,
+    MIN_RATE_PAGES,
     PAGE_CHART_FILES,
     ROLES,
     SCRIPT_AND_ART,
@@ -50,6 +51,9 @@ from barks_reader.core.statistics_series import (
     dump_series,
     items_in,
     load_series,
+    locations_tied_with_the_last,
+    num_stories_away,
+    num_stories_with_pay,
     page_chart_file,
     pages_per_year,
     payment_rate,
@@ -59,6 +63,7 @@ from barks_reader.core.statistics_series import (
     stories_per_year,
     top_characters,
     top_locations,
+    years_partly_paid,
 )
 
 if TYPE_CHECKING:
@@ -169,6 +174,11 @@ class TestPaymentCharts:
             )
         for year, amount, per_page in zip(paid.labels, paid.values, rate.values, strict=True):
             assert per_page == pytest.approx(amount / pages_by_year[int(year)], abs=0.01)
+
+    def test_the_stories_with_an_amount_and_the_years_with_part_of_one(self) -> None:
+        # 43 of the 81 pages of 1971 have no amount, and its column said nothing of it.
+        assert num_stories_with_pay() == 563  # noqa: PLR2004
+        assert years_partly_paid() == (1970, 1971)
 
     def test_money_is_rounded_to_cents(self) -> None:
         for series in (payments_per_year(), payment_rate()):
@@ -282,8 +292,11 @@ class TestBarksRole:
             if role_of(record.title) == ART_ONLY:
                 pages[record.accepted_year] = pages.get(record.accepted_year, 0) + record.num_pages
         art_only = _part(rate, ART_ONLY)
-        assert {year for year, value in art_only.items() if value is not None} == set(pages)
-        for year, num_pages in pages.items():
+        # Two pages of 1953 made a spike over every other rate.
+        assert pages[1953] < MIN_RATE_PAGES
+        enough = {year: count for year, count in pages.items() if count >= MIN_RATE_PAGES}
+        assert {year for year, value in art_only.items() if value is not None} == set(enough)
+        for year, num_pages in enough.items():
             assert art_only[year] == pytest.approx((paid[year] or 0) / num_pages, abs=0.01)
 
     def test_a_script_was_paid_about_a_fifth_of_a_whole_story(self) -> None:
@@ -312,24 +325,26 @@ class TestRankedCharts:
         assert series.values[series.labels.index(SERIES_COVERS)] == names.count(SERIES_COVERS) > 0
 
     # Called in the test, not at collection, so mutmut sees the test run them.
-    @pytest.mark.parametrize(
-        ("make_series", "bars"), [(top_characters, TOP_N), (top_locations, TOP_N - 1)]
-    )
-    def test_top_n_descending(self, make_series: Callable[[], Series], bars: int) -> None:
-        # Ten characters; nine places, the tenth being one of four with four stories.
+    @pytest.mark.parametrize("make_series", [top_characters, top_locations])
+    def test_top_n_descending(self, make_series: Callable[[], Series]) -> None:
         series = make_series()
-        assert len(series.labels) == bars
+        assert len(series.labels) == TOP_N
         assert _is_descending(series)
-        assert len(set(series.labels)) == bars
+        assert len(set(series.labels)) == TOP_N
         assert max(series.values) <= _NUM_STORIES
 
-    @pytest.mark.parametrize("make_series", [top_characters, top_locations])
-    def test_no_tie_is_cut_in_two(self, make_series: Callable[..., Series]) -> None:
-        shown = make_series()
-        every = make_series(top_n=_NUM_STORIES)
-        left_out = every.values[len(shown.values) :]
+    def test_no_tie_of_characters_is_cut_in_two(self) -> None:
+        shown = top_characters()
+        left_out = top_characters(top_n=_NUM_STORIES).values[len(shown.values) :]
         assert left_out
         assert shown.values[-1] > left_out[0]
+
+    def test_the_locations_that_a_tie_leaves_without_a_bar_are_named(self) -> None:
+        # Four places have four stories each, and two of them are the ninth and tenth.
+        shown = top_locations()
+        assert shown.labels[-2:] == ("Andes", "Australia")
+        assert locations_tied_with_the_last() == ("Greece", "Indo-China")
+        assert locations_tied_with_the_last(1) == ()
 
     def test_a_part_tag_is_not_a_character(self) -> None:
         # "Gyro not in GG series" holds part of Gyro's stories; it is not a third
@@ -358,9 +373,20 @@ class TestRankedCharts:
                 for place in places
             }
             expected.update(place.value for place in outermost)
+        # Few of the stories set in Duckburg are tagged with it, and it is not ranked.
+        assert expected.pop(Tags.DUCKBURG.value) > 0
         assert counts == dict(expected)
         # No story is tagged the USA itself: its whole bar is from the places within it.
         assert counts[Tags.USA.value] > len(BARKS_TAGGED_TITLES[Tags.AMERICAN_WEST])
+
+    def test_the_stories_away_are_those_with_a_place_outside_duckburg(self) -> None:
+        # Old Demon Tooth is in Duckburg, so a story set there is not away.
+        away = [
+            title
+            for title, places in get_story_places().items()
+            if any(Tags.DUCKBURG not in (p, *get_place_ancestors(p)) for p in places)
+        ]
+        assert num_stories_away() == len(away) == 115  # noqa: PLR2004
 
     def test_equal_counts_rank_by_name(self) -> None:
         ranked = barks_reader.core.statistics_series.ranked("ranked", {"b": 1, "c": 2, "a": 1}, 3)
