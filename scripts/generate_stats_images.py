@@ -1305,7 +1305,11 @@ def plot_cloud(cloud: Cloud, output_dir: Path, shape: Shape) -> None:
         margin=CLOUD_WORD_MARGIN_PX,
         random_state=CLOUD_SEED,
         color_func=lambda *_args, **_kwargs: colors.choice(CLOUD_PALETTE),
-    ).generate_from_frequencies({word.upper(): weight for word, weight in cloud.weights.items()})
+    ).generate_from_frequencies(
+        # Words of one weight are laid out in the order given: by the alphabet, and
+        # not as the weights happened to be gathered.
+        {word.upper(): weight for word, weight in sorted(cloud.weights.items())}
+    )
     ax.imshow(laid_out.to_array(), interpolation="nearest", aspect="auto")
     ax.axis("off")
     filename = cloud_file(cloud.key)

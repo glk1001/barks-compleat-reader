@@ -211,5 +211,13 @@ class TestSoundEffectCounts:
             {"OW": 1, "KA-POW": 1, "RAT-A-TAT": 1}
         )
 
+    def test_the_words_are_counted_in_the_order_lettered(self) -> None:
+        # Gathered as a set they came in an order that changed from run to run, and
+        # the cloud of them, which lays equal words out in the order given, with it.
+        lettered = ["ZIP", "BANG", "CLANK", "THUD", "WHAM", "POP", "FIZZ", "SNAP", "BOOM", "TICK"]
+        bubbles = [said(ANDES, "", " ".join([*lettered, "ZIP"]), SOUND_EFFECT)]
+
+        assert list(weights.sound_effect_counts(bubbles)) == lettered
+
     def test_talk_is_no_sound_effect(self) -> None:
         assert weights.sound_effect_counts([said(ANDES, "Donald", "CRASH! WHAT WAS THAT?")]) == {}

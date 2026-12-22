@@ -569,6 +569,22 @@ class TestTitleFit:
 
 
 class TestClouds:
+    def test_a_cloud_is_the_same_however_its_weights_were_gathered(self, tmp_path: Path) -> None:
+        # Words of one weight are laid out in the order given; the sound words were
+        # counted in an order that changed from run to run, and so was their cloud.
+        words = [f"word{n}" for n in range(40)]
+        one_way = dict.fromkeys(words, 1.0)
+        another = dict.fromkeys(reversed(words), 1.0)
+
+        for folder, gathered in (("one", one_way), ("other", another)):
+            (tmp_path / folder).mkdir()
+            gen.plot_cloud(gen.Cloud("donald", "Words", "", gathered), tmp_path / folder, gen.WIDE)
+
+        drawn = [
+            (tmp_path / folder / "cloud_donald.png").read_bytes() for folder in ("one", "other")
+        ]
+        assert drawn[0] == drawn[1]
+
     def test_the_clouds_there_are_words_for_in_menu_order(self) -> None:
         clouds = gen.clouds_of(_bubbles())
 

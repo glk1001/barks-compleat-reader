@@ -191,11 +191,11 @@ def sound_effect_counts(bubbles: Sequence[Bubble]) -> Counter[str]:
     """
     counts: Counter[str] = Counter()
     for bubble in sound_effects(bubbles):
-        counts.update(
-            {
-                word
-                for word in _SOUND.findall(bubble.text.upper())
-                if len(word) >= _MIN_SOUND_LETTERS
-            }
+        # Each word once, in the order lettered. As a set they came in an order that
+        # changed from run to run, the words' order in the count with it, and the
+        # cloud drawn from the count was laid out anew each time.
+        lettered = dict.fromkeys(
+            word for word in _SOUND.findall(bubble.text.upper()) if len(word) >= _MIN_SOUND_LETTERS
         )
+        counts.update(list(lettered))
     return counts
