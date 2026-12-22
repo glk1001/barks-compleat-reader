@@ -14,7 +14,8 @@ The script writes to the output directory:
     the seven corpus charts (stories_per_year.png, pages_per_year.png,
     payments_per_year.png, payment_rate.png, stories_per_series.png,
     top_characters.png, top_locations.png);
-    the five speech charts (talk_by_year.png, words_by_speaker.png,
+    the eight speech charts (talk_by_year.png, words_by_speaker.png,
+    thought_by_year.png, thought_by_speaker.png, dialogue_and_thought_by_year.png,
     words_per_page.png, words_per_balloon.png, talkiest_stories.png);
     a word cloud for each voice, one for the sound effects and one for each era the
     index has a story of (cloud_donald.png, cloud_sound_effects.png,
@@ -76,14 +77,18 @@ mpl.use("Agg")  # headless backend - no display required
 from barks_reader.core.reader_palette import MASTHEAD
 from barks_reader.core.speech_statistics import (
     ALL_THREE,
+    DIALOGUE_WORDS,
     DONALD,
     ERAS,
+    GYRO,
     MIN_STORY_PAGES,
+    MIN_THOUGHT_WORDS,
     NEPHEWS,
     PAGE_SPEECH_CHART_FILES,
     SCROOGE,
     SOUND_EFFECTS_KEY,
     SPEECH_CHART_FILES,
+    THOUGHT_WORDS,
     VOICES,
     Bubble,
     bubbles_from_stored_fields,
@@ -91,6 +96,7 @@ from barks_reader.core.speech_statistics import (
     sound_effects,
     speech_series,
     spoken_words_in_all,
+    thought_words_in_all,
 )
 from barks_reader.core.statistics_series import (
     ART_ONLY,
@@ -127,6 +133,10 @@ GOLD: Final = to_hex(MASTHEAD.focus_ring[:3])  # coin gold: every theme's focus 
 TEXT: Final = to_hex(MASTHEAD.text_secondary[:3])  # newsprint cream
 ACCENT: Final = "#D9523F"  # Scrooge-coat red, lifted to read on the dark ground
 BLUE: Final = "#6C9BD9"  # a sailor-suit blue, lifted likewise
+# A line of its own for Gyro, where he is charted beside Donald and Scrooge: it holds
+# apart from their blue and red for colour-blind readers (the same validator), and
+# like the gold is lighter than its band allows. No chart has it beside the gold.
+GREEN: Final = "#8BC34A"
 AXIS: Final = "#C4C8CE"  # the figures along a chart's axes: light grey, and semibold
 MUTED: Final = "#A39A86"  # the axis line and the leader lines
 GRID: Final = "#2B4068"
@@ -263,6 +273,9 @@ EVENTS: Final = (Event(1947, "Scrooge arrives"), Event(1966, "Barks retires"))
 CHART_EVENTS: Final[dict[str, tuple[Event, ...]]] = {
     "stories_per_year": (Event(1950, "Ten-pagers paused"),),
     "pages_per_year": (Event(1946, "Paper shortage eases"),),
+    # The first two of Gyro's 45 four-page stories were submitted in 1955: alone in
+    # his workshop he has nobody to talk to, and thinks.
+    "thought_by_year": (Event(1955, "Gyro's own stories begin"),),
 }
 SCRIPT_YEARS: Final = (1969, 1973)
 SCRIPT_YEARS_NOTE: Final = "mostly for the Junior Woodchucks"  # scripts: the colour says so
@@ -273,17 +286,22 @@ SCRIPT_YEARS_NOTE: Final = "mostly for the Junior Woodchucks"  # scripts: the co
 ROLE_COLORS: Final[dict[str, str]] = {SCRIPT_AND_ART: GOLD, ART_ONLY: BLUE, SCRIPT_ONLY: ACCENT}
 assert tuple(ROLE_COLORS) == ROLES
 
-# A voice's colour on the year-by-year chart of the talk: Donald's sailor-suit blue,
-# the red of Scrooge's coat, the gold for the nephews, and the cream of the text for
-# the three together, whose line is drawn broken as well.
+# A voice's colour on a year-by-year chart of the talk or the thought: Donald's
+# sailor-suit blue, the red of Scrooge's coat, the gold for the nephews, the green
+# for Gyro, and the cream of the text for a chart's three together, whose line is
+# drawn broken as well.
 VOICE_COLORS: Final[dict[str, str]] = {
     DONALD.name: BLUE,
     NEPHEWS.name: GOLD,
     SCROOGE.name: ACCENT,
+    GYRO.name: GREEN,
     ALL_THREE: TEXT,
 }
+# A year's words by their kind, in a column: the gold for the dialogue, which is
+# nearly all of it, and the blue for the thought stacked on it.
+KIND_COLORS: Final[dict[str, str]] = {DIALOGUE_WORDS: GOLD, THOUGHT_WORDS: BLUE}
 # Every name a legend can show, with its swatch's colour.
-SWATCH_COLORS: Final[dict[str, str]] = {**ROLE_COLORS, **VOICE_COLORS}
+SWATCH_COLORS: Final[dict[str, str]] = {**ROLE_COLORS, **VOICE_COLORS, **KIND_COLORS}
 
 # A cloud's words are coloured by chance from these: mostly the gold and the cream.
 CLOUD_PALETTE: Final = (GOLD, GOLD, TEXT, TEXT, BLUE, ACCENT)
@@ -912,10 +930,11 @@ def _columns_per_year(
     y_format: ticker.Formatter = COUNTS,
     peak_format: str = "{:,.0f}",
 ) -> None:
-    """Draw a column a year, in its parts by Barks's role, the tallest with its value over it.
+    """Draw a column a year, in its parts, the tallest with its value over it.
 
-    A column's parts stand one on another in the roles' colours, the top one with the
-    column's round end. A series with no parts is drawn whole, in the gold.
+    A column's parts stand one on another, each in its name's colour (Barks's role,
+    or the kind of words), the top one with the column's round end. A series with
+    no parts is drawn whole, in the gold.
     """
     peak_year, peak = peak_of(series)
     parts = series.parts or (Part(SCRIPT_AND_ART, series.values),)
@@ -929,7 +948,7 @@ def _columns_per_year(
         drawn = [i for i, (foot, top) in enumerate(spans) if top > foot]
         for i in drawn:
             foot, top = spans[i]
-            color = ROLE_COLORS[parts[i].name]
+            color = SWATCH_COLORS[parts[i].name]
             if i == drawn[-1]:
                 outline = round_ended_bar(low, high, top - foot, radius_x, radius_y)
                 outline[:, 1] += foot
@@ -1231,28 +1250,26 @@ def best_years_in_words(series: Series, voices: Sequence[str]) -> str:
     )
 
 
-def plot_talk_by_year(
-    series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
+def _shares_per_year(
+    series: Series,
+    output_dir: Path,
+    span: tuple[int, int],
+    shape: Shape,
+    title: str,
+    subtitle: str,
 ) -> None:
-    """Lines: the three main voices' shares of each year's words, and the three's together.
+    """Lines: some voices' shares of each year's words, and their share together.
 
-    A voice's line starts at its first word and ends in its last value. The three
-    together are a broken line in the text's cream: a sum, and no fourth voice.
+    A voice's line starts at its first word and ends in its last value. The voices
+    together are a broken line in the text's cream: a sum, and no voice more. A
+    series of no years (a small index has none with thought enough) is an empty
+    plot of the whole hundred.
     """
     years = [int(year) for year in series.labels]
     lines = [*series.parts, Part(ALL_THREE, series.values)]
-    best_years = best_years_in_words(series, (DONALD.name, SCROOGE.name))
-    subtitle = "Each one's share of the words of the year's stories" + (
-        f"; {best_years}" if best_years else ""
-    )
+    top = max(series.values, default=100.0)
     fig, ax = _year_figure(
-        shape,
-        "Who Talks, by Year",
-        subtitle,
-        span,
-        max(series.values),
-        PERCENT,
-        [line.name for line in lines],
+        shape, title, subtitle, span, top, PERCENT, [line.name for line in lines]
     )
     for line in lines:
         color = VOICE_COLORS[line.name]
@@ -1284,6 +1301,29 @@ def plot_talk_by_year(
     _save(fig, output_dir, shape.files[series.name])
 
 
+def plot_talk_by_year(
+    series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
+) -> None:
+    """Lines: the three main voices' shares of each year's words, and the three's together."""
+    best_years = best_years_in_words(series, (DONALD.name, SCROOGE.name))
+    subtitle = "Each one's share of the words of the year's stories" + (
+        f"; {best_years}" if best_years else ""
+    )
+    _shares_per_year(series, output_dir, span, shape, "Who Talks, by Year", subtitle)
+
+
+def plot_thought_by_year(
+    series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
+) -> None:
+    """Lines: the three main thinkers' shares of each year's words of thought."""
+    best_years = best_years_in_words(series, (SCROOGE.name, GYRO.name))
+    subtitle = (
+        "Each one's share of the words in the year's thought bubbles, in the years with"
+        f" {MIN_THOUGHT_WORDS} of them or more" + (f"; {best_years}" if best_years else "")
+    )
+    _shares_per_year(series, output_dir, span, shape, "Who Thinks, by Year", subtitle)
+
+
 def plot_words_by_speaker(
     series: Series, output_dir: Path, _span: tuple[int, int], shape: Shape, *, words_in_all: int
 ) -> None:
@@ -1294,6 +1334,30 @@ def plot_words_by_speaker(
         f" {leader} says {100 * most / words_in_all:.0f} of every hundred"
     )
     _rows(series, output_dir, shape, "Who Does the Talking", subtitle)
+
+
+def plot_thought_by_speaker(
+    series: Series, output_dir: Path, _span: tuple[int, int], shape: Shape, *, thought_in_all: int
+) -> None:
+    """Rows: the words each voice thinks, of all the words of thought in the index."""
+    leader, most = peak_of(series)
+    subtitle = (
+        f"The words each thinks, of the {thought_in_all:,} in the thought bubbles;"
+        f" {leader} thinks {100 * most / thought_in_all:.0f} of every hundred"
+    )
+    _rows(series, output_dir, shape, "Who Does the Thinking", subtitle)
+
+
+def plot_dialogue_and_thought_by_year(
+    series: Series, output_dir: Path, span: tuple[int, int], shape: Shape
+) -> None:
+    """Columns: each year's words of dialogue, and its words of thought on them."""
+    dialogue, thought = (round(sum(v or 0 for v in part.values)) for part in series.parts)
+    subtitle = (
+        f"{dialogue:,} words in the speech balloons and {thought:,} in the thought bubbles,"
+        " by the year Barks submitted each story"
+    )
+    _columns_per_year(series, output_dir, span, shape, "Dialogue and Thought, by Year", subtitle)
 
 
 def plot_words_per_page(
@@ -1328,13 +1392,14 @@ def plot_talkiest_stories(
 
 
 def speech_plotters(
-    words_in_all: int,
+    words_in_all: int, thought_in_all: int
 ) -> dict[str, Callable[[Series, Path, tuple[int, int], Shape], None]]:
     """Return the speech charts' plotters by their series' names.
 
     Args:
         words_in_all: Every word of talk in the index, which one chart's line under
             its title gives the counts as part of.
+        thought_in_all: Every word of thought in it, likewise.
 
     Returns:
         A plotter for each of SPEECH_CHART_FILES.
@@ -1343,6 +1408,9 @@ def speech_plotters(
     plotters = {
         "talk_by_year": plot_talk_by_year,
         "words_by_speaker": partial(plot_words_by_speaker, words_in_all=words_in_all),
+        "thought_by_year": plot_thought_by_year,
+        "thought_by_speaker": partial(plot_thought_by_speaker, thought_in_all=thought_in_all),
+        "dialogue_and_thought_by_year": plot_dialogue_and_thought_by_year,
         "words_per_page": plot_words_per_page,
         "words_per_balloon": plot_words_per_balloon,
         "talkiest_stories": plot_talkiest_stories,
@@ -1493,7 +1561,10 @@ def main(
     series = all_series()
     span = year_span(series)
     speech = speech_series(bubbles)
-    plotters = {**PLOTTERS, **speech_plotters(spoken_words_in_all(bubbles))}
+    plotters = {
+        **PLOTTERS,
+        **speech_plotters(spoken_words_in_all(bubbles), thought_words_in_all(bubbles)),
+    }
     clouds = clouds_of(bubbles)
     for shape in SHAPES:
         for chart in [*series, *speech]:

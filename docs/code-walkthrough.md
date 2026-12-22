@@ -921,8 +921,9 @@ overshoot can't hit it).
   gave it (`barks_fantagraphics/speech_types.py`): the talk is the dialogue,
   thought and narration, and the sound effects are counted apart. An index built
   before the type was stored is refused. `core/speech_statistics.py` holds the
-  five speech series (who talks year by year, who does the talking, words per
-  page, words per balloon, the talkiest stories), which go in the same sidecar and
+  eight speech series (who talks year by year, who does the talking, the same two
+  of the thought bubbles alone, a year's dialogue and thought, words per page,
+  words per balloon, the talkiest stories), which go in the same sidecar and
   are recomputed by the validator's Search Index phase, and names the clouds: one
   for each `Voice`, one for the sound effects and one for each `Era`.
   `scripts/word_cloud_weights.py` works out what is in a cloud: for a voice or an

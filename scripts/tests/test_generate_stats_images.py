@@ -10,24 +10,30 @@ from typing import TYPE_CHECKING
 import generate_stats_images as gen
 import numpy as np
 import pytest
+from barks_fantagraphics.fanta_comics_info import ALL_FANTA_COMIC_BOOK_INFO, SERIES_GG
 from barks_fantagraphics.speech_types import DIALOGUE, NARRATION, SOUND_EFFECT, THOUGHT
 from barks_fantagraphics.testing.whoosh_index import bubble_doc, build_test_index
 from barks_reader.core.speech_statistics import (
     ALL_THREE,
     CLOUD_GLOB,
+    DIALOGUE_WORDS,
     DONALD,
+    GYRO,
     NEPHEWS,
     PAGE_SPEECH_CHART_FILES,
     SCROOGE,
     SOUND_EFFECTS_KEY,
     SPEECH_CHART_FILES,
+    THE_THINKERS,
     THE_THREE,
+    THOUGHT_WORDS,
     Bubble,
     NoGroupTypesError,
     bubbles_from_stored_fields,
     cloud_file,
     speech_series,
     talk_by_year,
+    thought_by_year,
 )
 from barks_reader.core.statistics_series import (
     CHART_DATA_FILE,
@@ -190,7 +196,7 @@ class TestMain:
 class TestPlotters:
     def test_one_plotter_per_chart(self) -> None:
         assert gen.PLOTTERS.keys() == CHART_FILES.keys()
-        assert gen.speech_plotters(1).keys() == SPEECH_CHART_FILES.keys()
+        assert gen.speech_plotters(1, 1).keys() == SPEECH_CHART_FILES.keys()
 
     def test_the_per_year_charts_share_the_years_of_every_series(self) -> None:
         # The pay series stop at 1971; the stories go on to 1973.
@@ -222,12 +228,23 @@ class TestPlotters:
     def test_a_charts_own_note_is_on_a_year_it_has(self) -> None:
         # A note on a year its chart has no value for is not drawn at all.
         by_name = {series.name: series for series in all_series()}
-        assert gen.CHART_EVENTS.keys() <= by_name.keys()
+        assert gen.CHART_EVENTS.keys() <= by_name.keys() | SPEECH_CHART_FILES.keys()
         for name, events in gen.CHART_EVENTS.items():
-            assert name in gen.PLOTTERS
             for event in events:
-                assert event.year in by_name[name].labels, (name, event)
                 assert event.year < gen.SCRIPT_YEARS[0], (name, event)
+                if name in by_name:  # a speech chart's years are the index's, not known here
+                    assert event.year in by_name[name].labels, (name, event)
+
+    def test_gyros_own_stories_begin_in_the_year_the_thinking_chart_notes(self) -> None:
+        submitted = [
+            info.comic_book_info.submitted_year
+            for info in ALL_FANTA_COMIC_BOOK_INFO.values()
+            if info.series_name == SERIES_GG
+        ]
+        (event,) = gen.CHART_EVENTS["thought_by_year"]
+
+        assert (event.year, event.note) == (min(submitted), "Gyro's own stories begin")
+        assert [e.year for e in gen.events_for("thought_by_year")] == [1947, event.year, 1966]
 
     def test_a_series_with_one_lone_year_is_drawn(self, tmp_path: Path) -> None:
         # A run of one year has no line to draw: it is a dot.
@@ -456,7 +473,9 @@ def _side_gaps(path: Path, shape: gen.Shape) -> tuple[int, int]:
 
 class TestCentring:
     @pytest.mark.parametrize("shape", gen.SHAPES, ids=lambda shape: shape.name)
-    @pytest.mark.parametrize("name", ["stories_per_series", "top_characters", "words_by_speaker"])
+    @pytest.mark.parametrize(
+        "name", ["stories_per_series", "top_characters", "words_by_speaker", "thought_by_speaker"]
+    )
     def test_a_chart_of_rows_is_in_the_middle_of_its_sheet(
         self, made: Path, shape: gen.Shape, name: str
     ) -> None:
@@ -528,7 +547,8 @@ class TestAxisFiguresWeight:
         self, made: Path, shape: gen.Shape
     ) -> None:
         assert gen.AXIS not in (gen.TEXT, gen.MUTED, gen.GOLD, gen.BLUE, gen.ACCENT)
-        assert _has_colour(made / shape.files["stories_per_year"], gen.AXIS)
+        for name in ("stories_per_year", "thought_by_year", "dialogue_and_thought_by_year"):
+            assert _has_colour(made / shape.files[name], gen.AXIS), name
         # A chart of rows has no axis, and so no figures in that colour.
         assert not _has_colour(made / shape.files["top_characters"], gen.AXIS)
 
@@ -592,7 +612,7 @@ class TestTheRolesColours:
 
 class TestTheVoicesColours:
     def test_each_line_has_a_colour_of_its_own(self) -> None:
-        lines = [*(voice.name for voice in THE_THREE), ALL_THREE]
+        lines = [*(voice.name for voice in THE_THREE), GYRO.name, ALL_THREE]
 
         assert list(gen.VOICE_COLORS) == lines
         assert len(set(gen.VOICE_COLORS.values())) == len(lines)
@@ -600,16 +620,74 @@ class TestTheVoicesColours:
         assert gen.VOICE_COLORS[SCROOGE.name] == gen.ACCENT
         assert gen.VOICE_COLORS[DONALD.name] == gen.BLUE
 
-    def test_a_legend_has_a_colour_for_every_role_and_every_line(self) -> None:
-        assert gen.SWATCH_COLORS.keys() == {*ROLES, *gen.VOICE_COLORS}
+    def test_every_thinker_has_a_line_and_one_voice_is_one_colour_on_both_charts(self) -> None:
+        assert {voice.name for voice in THE_THINKERS} <= gen.VOICE_COLORS.keys()
+        # Gyro's green is his alone: the gold stays the nephews'.
+        assert gen.VOICE_COLORS[GYRO.name] == gen.GREEN
+        assert gen.GREEN not in (gen.GOLD, gen.BLUE, gen.ACCENT, gen.TEXT)
+
+    def test_a_legend_has_a_colour_for_every_role_line_and_kind_of_words(self) -> None:
+        assert gen.SWATCH_COLORS.keys() == {*ROLES, *gen.VOICE_COLORS, *gen.KIND_COLORS}
+        assert gen.KIND_COLORS == {DIALOGUE_WORDS: gen.GOLD, THOUGHT_WORDS: gen.BLUE}
+        # No name is a swatch of two colours.
+        assert len(gen.SWATCH_COLORS) == len(ROLES) + len(gen.VOICE_COLORS) + len(gen.KIND_COLORS)
 
     def test_the_year_by_year_chart_is_drawn_in_every_lines_colour(self, made: Path) -> None:
         for files in (SPEECH_CHART_FILES, PAGE_SPEECH_CHART_FILES):
-            for name, colour in gen.VOICE_COLORS.items():
-                assert _has_colour(made / files["talk_by_year"], colour), name
+            for name in (*(voice.name for voice in THE_THREE), ALL_THREE):
+                assert _has_colour(made / files["talk_by_year"], gen.VOICE_COLORS[name]), name
+            # Gyro has a line on the chart of who thinks, and none here.
+            assert not _has_colour(made / files["talk_by_year"], gen.GREEN)
+
+    @pytest.mark.parametrize("shape", gen.SHAPES, ids=lambda shape: shape.name)
+    def test_the_thinking_chart_is_drawn_in_every_thinkers_colour(
+        self, tmp_path: Path, shape: gen.Shape
+    ) -> None:
+        series = Series(
+            "thought_by_year",
+            (1950, 1951, 1955, 1956),
+            (90.0, 85.0, 80.0, 95.0),
+            (
+                Part(DONALD.name, (60.0, 50.0, 40.0, 30.0)),
+                Part(SCROOGE.name, (30.0, 35.0, 20.0, 25.0)),
+                Part(GYRO.name, (None, None, 20.0, 40.0)),
+            ),
+        )
+
+        gen.plot_thought_by_year(series, tmp_path, _SPAN, shape)
+
+        drawn = tmp_path / shape.files["thought_by_year"]
+        for name in (*(voice.name for voice in THE_THINKERS), ALL_THREE):
+            assert _has_colour(drawn, gen.VOICE_COLORS[name]), name
+
+    def test_a_thinking_chart_of_no_years_is_drawn_empty(self, made: Path, tmp_path: Path) -> None:
+        # The small index has no year with thought enough: a sheet with its title,
+        # its legend and no line.
+        assert thought_by_year(_bubbles()).labels == ()
+        for files in (SPEECH_CHART_FILES, PAGE_SPEECH_CHART_FILES):
+            drawn = made / files["thought_by_year"]
+            assert _has_colour(drawn, gen.GREEN)  # the legend's swatch
+            assert _has_colour(drawn, gen.AXIS)
+
+        gen.plot_thought_by_year(thought_by_year([]), tmp_path, _SPAN, gen.WIDE)
+        assert (tmp_path / SPEECH_CHART_FILES["thought_by_year"]).is_file()
+
+    def test_the_dialogue_and_thought_columns_are_in_the_two_kinds_colours(
+        self, made: Path
+    ) -> None:
+        for files in (SPEECH_CHART_FILES, PAGE_SPEECH_CHART_FILES):
+            drawn = made / files["dialogue_and_thought_by_year"]
+            for kind, colour in gen.KIND_COLORS.items():
+                assert _has_colour(drawn, colour), kind
+            assert not _has_colour(drawn, gen.ACCENT)
 
     def test_a_ranked_speech_chart_is_all_in_the_gold(self, made: Path) -> None:
-        for name in ("words_by_speaker", "words_per_balloon", "talkiest_stories"):
+        for name in (
+            "words_by_speaker",
+            "thought_by_speaker",
+            "words_per_balloon",
+            "talkiest_stories",
+        ):
             drawn = made / SPEECH_CHART_FILES[name]
             assert _has_colour(drawn, gen.GOLD), name
             assert not _has_colour(drawn, gen.BLUE), name

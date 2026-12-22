@@ -18,22 +18,28 @@ from barks_reader.core.speech_statistics import (
     ALL_THREE,
     CLOUD_GLOB,
     CLOUD_ITEMS,
+    DIALOGUE_WORDS,
     DONALD,
     ERAS,
+    GYRO,
     MIN_STORY_PAGES,
+    MIN_THOUGHT_WORDS,
     NEPHEWS,
     PAGE_SPEECH_CHART_FILES,
     SCROOGE,
     SOUND_EFFECTS_KEY,
     SPEECH_CHART_FILES,
     SPEECH_ITEMS,
+    THE_THINKERS,
     THE_THREE,
+    THOUGHT_WORDS,
     VOICES,
     Bubble,
     Era,
     NoGroupTypesError,
     bubbles_from_stored_fields,
     cloud_file,
+    dialogue_and_thought_by_year,
     sound_effects,
     speech_series,
     spoken,
@@ -41,6 +47,10 @@ from barks_reader.core.speech_statistics import (
     story_of,
     talk_by_year,
     talkiest_stories,
+    thought_by_speaker,
+    thought_by_year,
+    thought_words_in_all,
+    thoughts,
     voice_name,
     words_by_speaker,
     words_per_balloon,
@@ -149,6 +159,23 @@ class TestWhoseWordsAreCounted:
         bubbles = [said(ANDES, "Donald", 1, kind=kind) for kind in GROUP_TYPE_OPTIONS]
 
         assert [bubble.type for bubble in sound_effects(bubbles)] == [SOUND_EFFECT]
+
+    def test_a_thought_is_a_thought_and_nothing_else_is(self) -> None:
+        bubbles = [said(ANDES, "Donald", 1, kind=kind) for kind in GROUP_TYPE_OPTIONS]
+
+        assert [bubble.type for bubble in thoughts(bubbles)] == [THOUGHT]
+
+    def test_the_words_of_thought_in_all(self) -> None:
+        bubbles = [
+            said(ANDES, "Donald", 3, kind=THOUGHT),
+            said(ANDES, "", 4, kind=THOUGHT),
+            said(ANDES, "Donald", 5),
+            said(ANDES, "narrator", 6, kind=NARRATION),
+        ]
+
+        # A thought the index names nobody for is still a thought.
+        assert thought_words_in_all(bubbles) == 3 + 4
+        assert thought_words_in_all([]) == 0
 
     def test_the_words_in_all_are_the_words_of_talk(self) -> None:
         bubbles = [
@@ -291,6 +318,176 @@ class TestTalkByYear:
         assert all(part.values == () for part in series.parts)
 
 
+def thought(title: str, speaker: str, num_words: int) -> Bubble:
+    """Return a thought bubble of ``num_words`` words."""
+    return said(title, speaker, num_words, kind=THOUGHT)
+
+
+class TestThoughtByYear:
+    def test_each_thinkers_share_of_its_years_words_of_thought(self) -> None:
+        bubbles = [
+            thought(ANDES, "Donald", 500),
+            thought(ANDES, "Scrooge", 200),
+            thought(ANDES, "Gyro", 100),
+            thought(ANDES, "Gladstone", 200),
+        ]
+
+        assert thought_by_year(bubbles) == Series(
+            "thought_by_year",
+            (YEAR_1948,),
+            (80.0,),
+            (
+                Part(DONALD.name, (50.0,)),
+                Part(SCROOGE.name, (20.0,)),
+                Part(GYRO.name, (10.0,)),
+            ),
+        )
+
+    def test_the_thinkers_are_donald_scrooge_and_gyro(self) -> None:
+        # The nephews say a quarter of the words, and think next to none of them.
+        assert THE_THINKERS == (DONALD, SCROOGE, GYRO)
+        assert NEPHEWS not in THE_THINKERS
+
+    def test_only_thought_is_counted(self) -> None:
+        bubbles = [
+            thought(ANDES, "Donald", MIN_THOUGHT_WORDS),
+            said(ANDES, "Scrooge", 9 * MIN_THOUGHT_WORDS),
+            said(ANDES, "narrator", MIN_THOUGHT_WORDS, kind=NARRATION),
+            said(ANDES, "Donald", MIN_THOUGHT_WORDS, kind=SOUND_EFFECT),
+        ]
+
+        series = thought_by_year(bubbles)
+
+        assert series.values == (100.0,)
+        assert series.parts[0] == Part(DONALD.name, (100.0,))
+
+    def test_a_year_of_few_words_of_thought_is_left_out(self) -> None:
+        bubbles = [
+            thought(PIRATE_GOLD, "Donald", MIN_THOUGHT_WORDS - 1),
+            thought(ANDES, "Donald", MIN_THOUGHT_WORDS),
+        ]
+
+        assert thought_by_year(bubbles).labels == (YEAR_1948,)
+
+    def test_a_years_words_are_every_thinkers_and_not_the_threes_alone(self) -> None:
+        # Words enough between them all, though not of the three.
+        bubbles = [thought(ANDES, "Donald", 1), thought(ANDES, "Daisy", MIN_THOUGHT_WORDS - 1)]
+
+        series = thought_by_year(bubbles)
+
+        assert series.labels == (YEAR_1948,)
+        assert series.values == (0.5,)
+
+    def test_a_thinker_has_no_share_before_a_first_thought_and_none_after_is_zero(self) -> None:
+        bubbles = [
+            thought(PIRATE_GOLD, "Donald", 400),
+            thought(ANDES, "Gyro", 100),
+            thought(ANDES, "Donald", 300),
+            thought(POOR_OLD_MAN, "Donald", 200),
+        ]
+
+        gyro = thought_by_year(bubbles).parts[2]
+
+        assert gyro == Part(GYRO.name, (None, 25.0, 0.0))
+
+    def test_a_first_thought_in_a_year_left_out_still_starts_the_line(self) -> None:
+        # Gyro's first few words of thought are in a year too thin to chart: his line
+        # starts in the first charted year after, at nought.
+        bubbles = [
+            thought(PIRATE_GOLD, "Gyro", 1),
+            thought(ANDES, "Donald", MIN_THOUGHT_WORDS),
+        ]
+
+        series = thought_by_year(bubbles)
+
+        assert series.labels == (YEAR_1948,)
+        assert series.parts[2] == Part(GYRO.name, (0.0,))
+
+    def test_no_thought_is_no_years(self) -> None:
+        series = thought_by_year([said(ANDES, "Donald", MIN_THOUGHT_WORDS)])
+
+        assert (series.labels, series.values) == ((), ())
+        assert [part.name for part in series.parts] == [voice.name for voice in THE_THINKERS]
+        assert all(part.values == () for part in series.parts)
+
+
+class TestThoughtBySpeaker:
+    def test_the_voices_ranked_by_the_words_they_think(self) -> None:
+        bubbles = [
+            thought(ANDES, "Gyro", 5),
+            thought(ANDES, "Huey", 2),
+            thought(POOR_OLD_MAN, "Louie", 4),
+            thought(ANDES, "Donald", 3),
+            said(ANDES, "Donald", 90),
+            said(ANDES, "narrator", 90, kind=NARRATION),
+        ]
+
+        assert thought_by_speaker(bubbles) == Series(
+            "thought_by_speaker", (NEPHEWS.name, "Gyro Gearloose", "Donald"), (6, 5, 3)
+        )
+
+    def test_a_thought_with_no_thinker_is_no_voices(self) -> None:
+        bubbles = [thought(ANDES, "unknown", 9), thought(ANDES, "", 9), thought(ANDES, "Daisy", 1)]
+
+        assert thought_by_speaker(bubbles).labels == ("Daisy Duck",)
+
+    def test_at_most_top_n_voices(self) -> None:
+        bubbles = [thought(ANDES, name, words) for name, words in (("Gyro", 3), ("Daisy", 2))]
+        bubbles.append(thought(ANDES, "Donald", 1))
+
+        assert thought_by_speaker(bubbles, top_n=2).labels == ("Gyro Gearloose", "Daisy Duck")
+
+    def test_no_thought_is_no_rows(self) -> None:
+        assert thought_by_speaker([said(ANDES, "Donald", 3)]).labels == ()
+
+
+class TestDialogueAndThoughtByYear:
+    def test_each_years_words_of_dialogue_and_of_thought(self) -> None:
+        bubbles = [
+            said(POOR_OLD_MAN, "Scrooge", 7),
+            thought(POOR_OLD_MAN, "Scrooge", 2),
+            said(ANDES, "Donald", 5),
+            said(ANDES, "", 4),
+            thought(ANDES, "unknown", 3),
+        ]
+
+        assert dialogue_and_thought_by_year(bubbles) == Series(
+            "dialogue_and_thought_by_year",
+            (YEAR_1948, YEAR_1951),
+            (12, 9),
+            (Part(DIALOGUE_WORDS, (9, 7)), Part(THOUGHT_WORDS, (3, 2))),
+        )
+
+    def test_a_caption_and_the_lettering_are_neither(self) -> None:
+        bubbles = [
+            said(ANDES, "Donald", 1),
+            said(ANDES, "narrator", 9, kind=NARRATION),
+            said(ANDES, "Donald", 9, kind=SOUND_EFFECT),
+            said(ANDES, "", 9, kind=BACKGROUND),
+            said(ANDES, "", 9, kind=TITLE),
+        ]
+
+        assert dialogue_and_thought_by_year(bubbles).values == (1,)
+
+    def test_a_year_of_one_kind_alone_has_a_nought_of_the_other(self) -> None:
+        bubbles = [said(PIRATE_GOLD, "Donald", 4), thought(ANDES, "Donald", 3)]
+
+        series = dialogue_and_thought_by_year(bubbles)
+
+        assert series.labels == (YEAR_1942, YEAR_1948)
+        assert [part.values for part in series.parts] == [(4, 0), (0, 3)]
+        assert series.values == (4, 3)
+
+    def test_a_year_of_captions_alone_is_no_year(self) -> None:
+        bubbles = [said(PIRATE_GOLD, "narrator", 4, kind=NARRATION), said(ANDES, "Donald", 1)]
+
+        assert dialogue_and_thought_by_year(bubbles).labels == (YEAR_1948,)
+
+    def test_the_two_kinds_have_names_of_their_own(self) -> None:
+        assert DIALOGUE_WORDS != THOUGHT_WORDS
+        assert not {DIALOGUE_WORDS, THOUGHT_WORDS} & {voice.name for voice in VOICES}
+
+
 class TestWordsBySpeaker:
     def test_the_voices_ranked_by_their_words(self) -> None:
         bubbles = [
@@ -427,6 +624,15 @@ class TestTheSeriesAndTheirFiles:
 
         assert names == list(SPEECH_CHART_FILES)
         assert [filename for _label, filename in SPEECH_ITEMS] == list(SPEECH_CHART_FILES.values())
+
+    def test_the_thinking_charts_follow_the_talking_ones_in_the_menu(self) -> None:
+        assert [label for label, _filename in SPEECH_ITEMS][:5] == [
+            "Who Talks, by Year",
+            "Who Does the Talking",
+            "Who Thinks, by Year",
+            "Who Does the Thinking",
+            "Dialogue and Thought",
+        ]
 
     def test_every_speech_chart_has_a_page_shaped_file_of_its_own(self) -> None:
         assert PAGE_SPEECH_CHART_FILES.keys() == SPEECH_CHART_FILES.keys()

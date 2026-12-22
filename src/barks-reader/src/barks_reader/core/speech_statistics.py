@@ -3,14 +3,15 @@
 The search index holds every speech group of the stories (a balloon, a caption, a
 sound effect, a sign) with who says it and what kind of lettering it is. The charts
 here are counts of the words in them: each one's share of the talk, year by year
-and in all, the words to a page and to a balloon, and the stories with the most.
+and in all, the same of the thought bubbles alone, a year's dialogue and thought side
+by side, the words to a page and to a balloon, and the stories with the most.
 
 Like ``statistics_series``, this module only works the numbers out. A chart is a
 pre-rendered PNG that ``scripts/generate_stats_images.py`` draws from one ``Series``
 here, and writes beside the PNGs in the ``chart-data.json`` sidecar; the corpus
 validator recomputes the series from the shipped index against that sidecar, so an
 index rebuilt without a rerun is reported as a stale chart. The word clouds'
-weights are worked out where the clouds are drawn (``scripts/generate_word_clouds.py``),
+weights are worked out beside where the clouds are drawn (``scripts/word_cloud_weights.py``),
 from the ``Voice`` and ``Era`` each is a cloud of here: this module names the clouds,
 since the screen lists them.
 
@@ -48,7 +49,13 @@ from barks_fantagraphics.speech_speakers import (
     UNKNOWN_SPEAKER,
     speaker_display_name,
 )
-from barks_fantagraphics.speech_types import GROUP_TYPES, SOUND_EFFECT, SPOKEN_TYPES
+from barks_fantagraphics.speech_types import (
+    DIALOGUE,
+    GROUP_TYPES,
+    SOUND_EFFECT,
+    SPOKEN_TYPES,
+    THOUGHT,
+)
 
 from .corpus_stats import get_stories
 from .statistics_series import TOP_N, Part, Series, page_chart_file, ranked
@@ -167,6 +174,10 @@ MAGICA: Final = Voice(
 VOICES: Final = (DONALD, NEPHEWS, SCROOGE, GYRO, GLADSTONE, DAISY, BEAGLE_BOYS, GRANDMA, MAGICA)
 # The three the year-by-year chart follows: between them, most of every year's talk.
 THE_THREE: Final = (DONALD, NEPHEWS, SCROOGE)
+# The three whose thoughts are lettered most. The nephews, who say a quarter of the
+# words, think one in a hundred of theirs: they talk to one another. Gyro, alone in
+# his workshop, thinks four in ten of his.
+THE_THINKERS: Final = (DONALD, SCROOGE, GYRO)
 ALL_THREE: Final = "All three"
 
 _VOICE_OF_SPEAKER: Final[dict[str, Voice]] = {
@@ -234,6 +245,11 @@ def spoken(bubbles: Iterable[Bubble]) -> list[Bubble]:
     return [bubble for bubble in bubbles if bubble.type in SPOKEN_TYPES]
 
 
+def thoughts(bubbles: Iterable[Bubble]) -> list[Bubble]:
+    """Return the bubbles that are somebody's thought."""
+    return [bubble for bubble in bubbles if bubble.type == THOUGHT]
+
+
 def sound_effects(bubbles: Iterable[Bubble]) -> list[Bubble]:
     """Return the bubbles that are a noise no voice makes."""
     return [bubble for bubble in bubbles if bubble.type == SOUND_EFFECT]
@@ -247,31 +263,41 @@ MIN_STORY_PAGES: Final = 8
 _ONE_DECIMAL: Final = 1
 
 
-def talk_by_year(bubbles: Sequence[Bubble]) -> Series:
-    """Give the three main voices' share of each year's words, as percentages.
+# A year with fewer words of thought has no place on the year-by-year chart of who
+# thinks: in 1942 there are 55 in all, and one bubble would be a tenth of the year.
+MIN_THOUGHT_WORDS: Final = 200
+# The two parts of a year's column on the chart of dialogue and thought.
+DIALOGUE_WORDS: Final = "Dialogue"
+THOUGHT_WORDS: Final = "Thought"
 
-    A year is the year the story was submitted. A part is one voice's share; it is
-    None in the years before that voice's first word (Scrooge has no share to draw
-    before he arrives) and zero in a later year he says nothing. The series' own
-    values are the three's share together, worked out from the words and not from
-    the rounded parts.
+
+def _shares_by_year(
+    name: str, bubbles: Sequence[Bubble], voices: Sequence[Voice], min_words: int = 1
+) -> Series:
+    """Give some voices' shares of each year's words in these bubbles, as percentages.
+
+    A year is the year the story was submitted; one with fewer than min_words in the
+    bubbles is left out. A part is one voice's share; it is None in the years before
+    that voice's first word (Scrooge has no share to draw before he arrives) and
+    zero in a later year he says nothing. The series' own values are the voices'
+    share together, worked out from the words and not from the rounded parts.
     """
     words: dict[int, int] = {}
-    by_voice: dict[str, dict[int, int]] = {voice.name: {} for voice in THE_THREE}
-    for bubble in spoken(bubbles):
+    by_voice: dict[str, dict[int, int]] = {voice.name: {} for voice in voices}
+    for bubble in bubbles:
         year = year_of(bubble)
         words[year] = words.get(year, 0) + bubble.num_words
         voice = _VOICE_OF_SPEAKER.get(bubble.speaker)
-        if voice is not None and voice in THE_THREE:
+        if voice is not None and voice in voices:
             of_voice = by_voice[voice.name]
             of_voice[year] = of_voice.get(year, 0) + bubble.num_words
-    years = sorted(words)
+    years = sorted(year for year, count in words.items() if count >= min_words)
 
     def share(count: int, year: int) -> float:
         return round(100 * count / words[year], _ONE_DECIMAL)
 
     parts = []
-    for voice in THE_THREE:
+    for voice in voices:
         of_voice = by_voice[voice.name]
         first = min(of_voice, default=None)
         parts.append(
@@ -284,9 +310,63 @@ def talk_by_year(bubbles: Sequence[Bubble]) -> Series:
             )
         )
     together = tuple(
-        share(sum(by_voice[voice.name].get(year, 0) for voice in THE_THREE), year) for year in years
+        share(sum(by_voice[voice.name].get(year, 0) for voice in voices), year) for year in years
     )
-    return Series("talk_by_year", tuple(years), together, tuple(parts))
+    return Series(name, tuple(years), together, tuple(parts))
+
+
+def talk_by_year(bubbles: Sequence[Bubble]) -> Series:
+    """Give the three main voices' share of each year's words, as percentages."""
+    return _shares_by_year("talk_by_year", spoken(bubbles), THE_THREE)
+
+
+def thought_by_year(bubbles: Sequence[Bubble]) -> Series:
+    """Give the three main thinkers' share of each year's words of thought, as percentages.
+
+    Only the years with MIN_THOUGHT_WORDS of thought or more: before 1947 a thought
+    bubble is rare, and a share of a few dozen words says nothing.
+    """
+    return _shares_by_year(
+        "thought_by_year", thoughts(bubbles), THE_THINKERS, min_words=MIN_THOUGHT_WORDS
+    )
+
+
+def thought_by_speaker(bubbles: Sequence[Bubble], top_n: int = TOP_N) -> Series:
+    """Rank the voices by the words each thinks."""
+    words: dict[str, int] = {}
+    for bubble in thoughts(bubbles):
+        name = voice_name(bubble.speaker)
+        if name:
+            words[name] = words.get(name, 0) + bubble.num_words
+    return ranked("thought_by_speaker", words, top_n)
+
+
+def thought_words_in_all(bubbles: Sequence[Bubble]) -> int:
+    """Return every word of thought in the index: what thought_by_speaker's counts are part of."""
+    return sum(bubble.num_words for bubble in thoughts(bubbles))
+
+
+def dialogue_and_thought_by_year(bubbles: Sequence[Bubble]) -> Series:
+    """Sum each year's words of dialogue and of thought, by the year the story was submitted.
+
+    The two are the series' parts, dialogue first, and its values are the two
+    together. A narrator's captions are neither, and are left out.
+    """
+    words: dict[str, dict[int, int]] = {DIALOGUE: {}, THOUGHT: {}}
+    for bubble in bubbles:
+        of_type = words.get(bubble.type)
+        if of_type is not None:
+            year = year_of(bubble)
+            of_type[year] = of_type.get(year, 0) + bubble.num_words
+    years = sorted(words[DIALOGUE].keys() | words[THOUGHT].keys())
+    dialogue = tuple(words[DIALOGUE].get(year, 0) for year in years)
+    thought = tuple(words[THOUGHT].get(year, 0) for year in years)
+    return Series(
+        "dialogue_and_thought_by_year",
+        tuple(years),
+        tuple(said + in_thought for said, in_thought in zip(dialogue, thought, strict=True)),
+        (Part(DIALOGUE_WORDS, dialogue), Part(THOUGHT_WORDS, thought)),
+    )
 
 
 def _words_and_balloons(bubbles: Sequence[Bubble]) -> tuple[dict[str, int], dict[str, int]]:
@@ -369,6 +449,9 @@ def talkiest_stories(bubbles: Sequence[Bubble], top_n: int = TOP_N) -> Series:
 SPEECH_CHART_FILES: Final[dict[str, str]] = {
     "talk_by_year": "talk_by_year.png",
     "words_by_speaker": "words_by_speaker.png",
+    "thought_by_year": "thought_by_year.png",
+    "thought_by_speaker": "thought_by_speaker.png",
+    "dialogue_and_thought_by_year": "dialogue_and_thought_by_year.png",
     "words_per_page": "words_per_page.png",
     "words_per_balloon": "words_per_balloon.png",
     "talkiest_stories": "talkiest_stories.png",
@@ -382,6 +465,9 @@ PAGE_SPEECH_CHART_FILES: Final[dict[str, str]] = {
 SPEECH_ITEMS: Final[list[tuple[str, str]]] = [
     ("Who Talks, by Year", SPEECH_CHART_FILES["talk_by_year"]),
     ("Who Does the Talking", SPEECH_CHART_FILES["words_by_speaker"]),
+    ("Who Thinks, by Year", SPEECH_CHART_FILES["thought_by_year"]),
+    ("Who Does the Thinking", SPEECH_CHART_FILES["thought_by_speaker"]),
+    ("Dialogue and Thought", SPEECH_CHART_FILES["dialogue_and_thought_by_year"]),
     ("Words per Page", SPEECH_CHART_FILES["words_per_page"]),
     ("Words to the Balloon", SPEECH_CHART_FILES["words_per_balloon"]),
     ("Talkiest Stories", SPEECH_CHART_FILES["talkiest_stories"]),
@@ -393,6 +479,9 @@ def speech_series(bubbles: Sequence[Bubble]) -> list[Series]:
     return [
         talk_by_year(bubbles),
         words_by_speaker(bubbles),
+        thought_by_year(bubbles),
+        thought_by_speaker(bubbles),
+        dialogue_and_thought_by_year(bubbles),
         words_per_page(bubbles),
         words_per_balloon(bubbles),
         talkiest_stories(bubbles),

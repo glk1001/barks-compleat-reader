@@ -126,7 +126,7 @@ class TestStatisticsScreen:
     def test_a_list_has_a_row_for_each_of_its_images_in_the_folder(
         self, screen: StatisticsScreen
     ) -> None:
-        # Five speech charts and sixteen clouds there can be: the folder has two and one.
+        # A list is of the images the folder has, and not of all there can be: two and one.
         assert _list(_speech(screen)).add_widget.call_count == len(SPEECH_CHARTS)
         assert _list(_clouds(screen)).add_widget.call_count == 1
         rows = [call.kwargs["text"] for call in statistics_screen_module.Button.call_args_list]

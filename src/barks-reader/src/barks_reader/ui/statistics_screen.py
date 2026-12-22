@@ -44,7 +44,7 @@ STATISTICS_SCREEN_KV_FILE = Path(__file__).with_suffix(".kv")
 # says what, and the word clouds.
 SPEECH_MENU = "Speech"
 WORD_CLOUDS_MENU = "Word Clouds"
-# A list's width in dp: room for its longest row, "Who Does the Talking".
+# A list's width in dp: room for its longest row, "Who Does the Thinking".
 LIST_WIDTH_DP = 200
 
 
