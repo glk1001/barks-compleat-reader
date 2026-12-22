@@ -28,6 +28,7 @@ from generate_atlas_outlines import (
     contours,
     describe,
     fetch_sources,
+    lake_width,
     larger_lakes,
     lines_of,
     main,
@@ -37,6 +38,7 @@ from generate_atlas_outlines import (
     runs_area,
     shared_runs,
     signed_area,
+    wider_lakes,
 )
 from script_test_helpers import write_tree
 
@@ -162,6 +164,19 @@ class TestAreas:
         clockwise = [LAKE[::-1]]
 
         assert larger_lakes([clockwise], 4.0) == [clockwise]
+
+    def test_a_lake_is_as_wide_as_its_area_over_half_its_shores(self) -> None:
+        channel = [[(0.0, 0.0), (99.0, 0.0), (99.0, 1.0), (0.0, 1.0), (0.0, 0.0)]]
+
+        assert lake_width([_square(0, 0, 2)]) == pytest.approx(1.0)
+        assert lake_width(channel) == pytest.approx(0.99)
+        # An island takes from the water and adds a shore.
+        assert lake_width([_square(0, 0, 4), _square(1, 1, 2)]) == pytest.approx(1.0)
+
+    def test_a_lake_is_kept_from_the_least_width_up(self) -> None:
+        narrow, exact, wide = [_square(0, 0, 1)], [_square(0, 0, 2)], [_square(0, 0, 3)]
+
+        assert wider_lakes([narrow, exact, wide], 1.0) == [exact, wide]
 
 
 def _turns(land: list[list[Ring]], lakes: list[list[Ring]]) -> list[float]:
@@ -361,6 +376,15 @@ class TestBuilding:
         assert runs_area(list(found.land)) == pytest.approx(100)
         assert len(found.coasts) == 1
 
+    def test_a_lake_narrower_than_the_sets_least_is_left_as_land(self, tmp_path: Path) -> None:
+        folder = _sources(tmp_path, lakes=([LAKE],))
+
+        with patch.object(generate_atlas_outlines, "cut_into_triangles", _fan):
+            found = build_set(Detail("50m", 0.0, 1.1), folder)
+
+        assert runs_area(list(found.land)) == pytest.approx(100)
+        assert len(found.coasts) == 1
+
     def test_triangles_that_do_not_cover_the_land_stop_the_build(self, tmp_path: Path) -> None:
         folder = _sources(tmp_path, lakes=([LAKE],))
 
@@ -375,6 +399,8 @@ class TestBuilding:
         assert (WORLD.scale, REGIONS.scale) == ("110m", "50m")
         assert WORLD.least_lake == 0
         assert REGIONS.least_lake == pytest.approx(0.5)
+        assert WORLD.least_lake_width == 0
+        assert REGIONS.least_lake_width == pytest.approx(0.2)
 
     def test_both_sets_are_built_each_from_its_own_sources(self, sources: Path) -> None:
         wider = _polygons([_square(0, 0, 20)])

@@ -821,6 +821,24 @@ dimmed picture mixed into it.
 texture is then shown at full strength. The texture is cleared to the sea's own colour at
 no strength: cleared to black, the sea would blend with that and come out darker.
 
+## Small things, after a review (2026-12-22)
+
+- **North America opens on Alaska**, not on Duckburg (chosen by the user). A region still
+  opens on its pin with the most stories, but never on Duckburg while it has another pin:
+  "14 stories" there read as if no more were set at home, and they are only the ones tagged
+  with it.
+- **Narrow lakes are gone from the regions' maps.** The ink of their two shores met, and
+  the black blob looked like a read pin. The script keeps a lake only if it is wide enough
+  as well as large enough (`lake_width` and `least_lake_width` in
+  `scripts/generate_atlas_outlines.py`). Most of those dropped are reservoirs, several of
+  them later than the stories.
+- **North America's map ends at 6.5 north**, not at 5. Emeraldville and British Guiana sat
+  on its bottom edge, the second with no room for its label. Both are on South America's.
+- **A story's own name for the place** goes under its title where the stories are beside
+  the map (`captions_below` in `ui/atlas_place_panel.py`): on the title's line it was cut
+  short. It is left out where it is the story's title, as with *Forbidden Valley*.
+- **The how-to** says that the arrows go along a row or a column first.
+
 ## Open points
 
 - **Places with no natural spot.** Latin America has seven stories, most in invented

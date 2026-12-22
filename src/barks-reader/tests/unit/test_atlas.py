@@ -229,9 +229,12 @@ class TestThePinsThereAre:
 
 
 def _expected_box(name: str) -> tuple[float, float, float, float]:
-    """Return a region's box as accepted in the positions review: west, south, east, north."""
+    """Return a region's box: west, south, east, north.
+
+    As accepted in the positions review, but for North America's foot, raised from 5.
+    """
     return {
-        "North America": (-170, 5, -50, 75),
+        "North America": (-170, 6.5, -50, 75),
         "South America": (-92, -57, -32, 15),
         "Europe": (-12, 34, 45, 68),
         "Africa": (-20, -37, 55, 38),

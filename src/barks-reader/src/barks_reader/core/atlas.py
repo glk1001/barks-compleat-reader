@@ -104,12 +104,14 @@ def _region(name: str, box: MapBox, marked_at: tuple[float, float] | None = None
     return Region(name, box, latitude, longitude)
 
 
-# The boxes are the ones accepted in docs/plans/atlas-positions.md. The last runs across
+# The boxes are the ones accepted in docs/plans/atlas-positions.md, but that North America
+# ends at 6.5 north and not at 5: Emeraldville and British Guiana, both on South America's
+# map, were cut in half by its foot. The last runs across
 # the antimeridian, from Sumatra to the Americas: its seam is in the Atlantic, where no
 # land between its latitudes is cut. The middle of that box is in the open Pacific, at the
 # very edge of the map of the world, so it is marked on Australia instead.
 REGIONS: tuple[Region, ...] = (
-    _region("North America", MapBox(-170, 5, -50, 75)),
+    _region("North America", MapBox(-170, 6.5, -50, 75)),
     _region("South America", MapBox(-92, -57, -32, 15)),
     _region("Europe", MapBox(-12, 34, 45, 68)),
     _region("Africa", MapBox(-20, -37, 55, 38)),

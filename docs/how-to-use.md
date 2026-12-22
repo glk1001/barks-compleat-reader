@@ -422,7 +422,8 @@ The **search box** above the contents tree (<kbd>Up</kbd> off the tree's top rea
 their titles, headings and text, title matches first; a page found by its text shows the words
 round the match. Put words in double quotes to find them as a phrase: `"glen brown"`.
 
-In the **Atlas**, the arrow keys move the focus to the nearest region or pin that way, and the
+In the **Atlas**, the arrow keys move the focus to a region or pin that way. On a region's map
+they go along the row or column first, even past a nearer pin a little to the side. The
 opposite arrow always goes back the way you came. <kbd>Enter</kbd> goes into a region, then into a pin's
 list of stories, where <kbd>Up</kbd> <kbd>Down</kbd> move along the list and <kbd>Enter</kbd> opens a story. <kbd>Esc</kbd> steps
 back out one level at a time, and from the map of the world lifts focus to the bar, where

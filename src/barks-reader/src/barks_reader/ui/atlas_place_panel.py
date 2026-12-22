@@ -4,8 +4,9 @@ A heading (the place's name, or the region's), a line of counts, and under them 
 pin's stories as rows, or a region's places as a run of names. A row is a button: a
 press on it chooses its story, and the keyboard's focus is shown on it by the app's
 ring. At its right end is the tree's own read mark: a disc for a story finished, half
-a disc for one part read. What to show is worked out by ``core.atlas_place``; this
-only lays it out.
+a disc for one part read. The story's own name for the place is on the title's line, or
+under it where the panel is narrow (`captions_below`). What to show is
+worked out by ``core.atlas_place``; this only lays it out.
 
 Built here and not in a kv rule, as the history screen's rows are: the rows are made
 and thrown away as the focus moves from pin to pin.
@@ -18,7 +19,10 @@ from typing import TYPE_CHECKING
 from barks_kivy_ui.scrolling import ReaderScrollView
 from kivy.graphics import Color, Rectangle
 from kivy.metrics import dp
-from kivy.properties import StringProperty  # ty: ignore[import-not-found]
+from kivy.properties import (  # ty: ignore[import-not-found]
+    BooleanProperty,
+    StringProperty,
+)
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.gridlayout import GridLayout
@@ -42,6 +46,8 @@ _PLACES_FONT_SIZE = 15  # dp
 _NAME_HEIGHT = 34  # dp
 _COUNTS_HEIGHT = 22  # dp
 _ROW_HEIGHT = 34  # dp
+_TALL_ROW_HEIGHT = 52  # dp: a row with its caption under its title
+_TALL_ROW_PADDING = 4  # dp
 _YEAR_WIDTH = 56  # dp
 _READ_MARK_WIDTH = 20  # dp
 _CELL_PADDING = 10  # dp
@@ -66,17 +72,21 @@ class AtlasStoryRow(ButtonBehavior, BoxLayout):
     Args:
         line: The story as the row shows it.
         row_index: Its place in the list, for the stripe behind it.
+        caption_below: Whether the story's own name for the place goes under its title,
+            and not beside it. A row with none is the same either way.
 
     """
 
     # The story's title: what the log's focus line and a GUI test's tap name the row by.
     text = StringProperty()
 
-    def __init__(self, line: StoryLine, row_index: int) -> None:
+    def __init__(self, line: StoryLine, row_index: int, *, caption_below: bool = False) -> None:
+        is_tall = caption_below and line.caption is not None
+        height = dp(_TALL_ROW_HEIGHT if is_tall else _ROW_HEIGHT)
         super().__init__(
             orientation="horizontal",
             size_hint_y=None,
-            height=dp(_ROW_HEIGHT),
+            height=height,
             padding=(dp(_CELL_PADDING), 0),
             spacing=dp(_CELL_PADDING),
         )
@@ -89,12 +99,20 @@ class AtlasStoryRow(ButtonBehavior, BoxLayout):
         self.bind(pos=self._lay_the_stripe, size=self._lay_the_stripe)
 
         title = _cell(line.text, _ROW_FONT_SIZE, palette.text_title, bold=True)
-        self.add_widget(title)
         if line.caption:
             caption = _cell(f"“{line.caption}”", _ROW_DETAIL_FONT_SIZE, palette.text_secondary)
             caption.italic = True
-            caption.size_hint_x = _CAPTION_SHARE
-            self.add_widget(caption)
+            if is_tall:
+                both = BoxLayout(orientation="vertical", padding=(0, dp(_TALL_ROW_PADDING)))
+                both.add_widget(title)
+                both.add_widget(caption)
+                self.add_widget(both)
+            else:
+                caption.size_hint_x = _CAPTION_SHARE
+                self.add_widget(title)
+                self.add_widget(caption)
+        else:
+            self.add_widget(title)
         year = _cell(str(line.year), _ROW_DETAIL_FONT_SIZE, palette.text_secondary)
         year.halign = "right"
         year.size_hint_x = None
@@ -106,7 +124,7 @@ class AtlasStoryRow(ButtonBehavior, BoxLayout):
             state=line.read.value,
             size_hint=(None, None),
             width=dp(_READ_MARK_WIDTH),
-            height=dp(_ROW_HEIGHT),
+            height=height,
         )
         self.add_widget(self.read_mark)
 
@@ -138,11 +156,18 @@ def _fit_text_to_cell(cell: Label, _size: tuple[float, float]) -> None:
 class AtlasPlacePanel(BoxLayout):
     """The place that has the focus: its name, its counts, and its stories or places."""
 
+    # Whether a story's own name for the place goes under its title and not beside it:
+    # for a panel too narrow for both on a line.
+    captions_below = BooleanProperty(defaultvalue=False)
+
     def __init__(self, **kwargs: object) -> None:
         super().__init__(orientation="vertical", padding=(dp(14), dp(8)), spacing=dp(2), **kwargs)
         palette = theme()
         self._shown: PlaceShown | None = None
         self._rows: list[AtlasStoryRow] = []
+        self._on_story: Callable[[int], None] | None = None
+        # The row the keyboard's ring is on, to put it back when the rows are made again.
+        self._ringed: int | None = None
 
         self._name = _cell("", _NAME_FONT_SIZE, palette.text_display, bold=True)
         self._name.size_hint_y = None
@@ -159,6 +184,7 @@ class AtlasPlacePanel(BoxLayout):
         self._scroll.add_widget(self._list)
         for part in (self._name, self._counts, self._scroll):
             self.add_widget(part)
+        self.bind(captions_below=self._make_the_rows_again)
 
     @property
     def rows(self) -> list[AtlasStoryRow]:
@@ -179,13 +205,12 @@ class AtlasPlacePanel(BoxLayout):
         if shown == self._shown:
             return
         self._shown = shown
+        self._on_story = on_story
         self._name.text = shown.name
         self._counts.text = shown.counts
-        clear_focus_in_list(self._rows, _STORY_FOCUS_GROUP)
-        self._list.clear_widgets()
-        self._rows = []
+        self._clear_the_rows()
         for index, line in enumerate(shown.stories):
-            row = AtlasStoryRow(line, index)
+            row = AtlasStoryRow(line, index, caption_below=self.captions_below)
             row.bind(on_release=lambda _row, index=index: on_story(index))
             self._rows.append(row)
             self._list.add_widget(row)
@@ -196,11 +221,25 @@ class AtlasPlacePanel(BoxLayout):
     def clear(self) -> None:
         """Show nothing."""
         self._shown = None
+        self._on_story = None
         self._name.text = ""
         self._counts.text = ""
+        self._clear_the_rows()
+
+    def _clear_the_rows(self) -> None:
         clear_focus_in_list(self._rows, _STORY_FOCUS_GROUP)
+        self._ringed = None
         self._list.clear_widgets()
         self._rows = []
+
+    def _make_the_rows_again(self, *_args: object) -> None:
+        """Lay the place shown out again, with the ring where it was."""
+        shown, on_story, ringed = self._shown, self._on_story, self._ringed
+        if shown is None or on_story is None:
+            return
+        self._shown = None
+        self.show(shown, on_story)
+        self.focus_story(ringed)
 
     def focus_story(self, index: int | None) -> None:
         """Put the keyboard's ring on a story's row and bring the row into view.
@@ -211,7 +250,9 @@ class AtlasPlacePanel(BoxLayout):
         """
         if index is None or not 0 <= index < len(self._rows):
             clear_focus_in_list(self._rows, _STORY_FOCUS_GROUP)
+            self._ringed = None
             return
+        self._ringed = index
         update_focus_in_list(self._rows, index, _STORY_FOCUS_GROUP)
         self._scroll.scroll_into_view(self._rows[index])
 

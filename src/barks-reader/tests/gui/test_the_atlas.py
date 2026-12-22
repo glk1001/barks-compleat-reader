@@ -229,7 +229,8 @@ def test_the_arrows_reach_every_region_and_return_goes_into_each(boot: AppBoot) 
 
     The world names its regions, pins the few places in none of them and marks every
     other place with a dot; a region pins each place its box holds, and starts on the
-    one with the most stories. Escape goes back to the world, on the region just left.
+    one with the most stories, Duckburg apart. Escape goes back to the world, on the
+    region just left.
     """
     apart = pins_in_no_region(PINS)
     d = _open_the_atlas_from_its_node(boot)
@@ -244,7 +245,9 @@ def test_the_arrows_reach_every_region_and_return_goes_into_each(boot: AppBoot) 
         _go_into(d, model, region)
         held = pins_in(region, PINS)
         assert isinstance(model.focus, Pin)
-        assert len(model.focus.stories) == max(len(pin.stories) for pin in held)
+        assert len(model.focus.stories) == max(
+            len(pin.stories) for pin in held if pin != _pin("Duckburg")
+        )
         named = int(last_field(d, markers.ATLAS_MAP_SHOWN, "labels", name=region.name))
         assert len(held) - LABELS_LEFT_OFF_AT_MOST <= named <= len(held), (
             f"{region.name}: {named} of its {len(held)} pins have their label on the map"
@@ -718,7 +721,7 @@ def test_a_long_list_of_stories_scrolls_to_keep_the_ring_in_view(boot: AppBoot) 
     d = _open_the_atlas_from_its_node(boot)
     model = AtlasCursor(PINS)
     _go_into(d, model, NORTH_AMERICA)
-    assert model.focus == duckburg
+    _move_to(d, model, duckburg)
 
     with (
         d.expect(pattern(markers.ATLAS_STORIES_ENTERED, name="Duckburg")),

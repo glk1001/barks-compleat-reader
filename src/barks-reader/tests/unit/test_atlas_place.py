@@ -47,7 +47,8 @@ class TestAPin:
             (pin, story)
             for pin in PINS
             for story in pin.stories
-            if story.caption and story.caption != pin.label
+            if story.caption
+            and story.caption not in (pin.label, BARKS_TITLE_INFO[story.title].get_title_str())
         ]
         assert captioned
         pin, story = captioned[0]
@@ -59,6 +60,10 @@ class TestAPin:
             pin for pin in PINS if any(story.caption == pin.label for story in pin.stories)
         )
         assert all(line.caption is None for line in place_shown(own_spot, PINS).stories)
+
+    def test_a_caption_that_is_its_own_title_is_not_said_twice(self) -> None:
+        lines = {line.text: line.caption for line in place_shown(_pin("Amazon"), PINS).stories}
+        assert lines == {"Forbidden Valley": None, "A Spicy Tale": "the Cura de Coco people"}
 
     def test_a_story_with_no_caption_has_none(self) -> None:
         assert all(line.caption is None for line in place_shown(_pin("Italy"), PINS).stories)

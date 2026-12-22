@@ -18,6 +18,7 @@ from barks_reader.ui import atlas_place_panel as panel_module
 from barks_reader.ui.atlas_place_panel import AtlasPlacePanel, AtlasStoryRow
 from barks_reader.ui.tree_view_nodes import ReadStateDot
 from kivy.metrics import dp
+from kivy.uix.boxlayout import BoxLayout
 from kivy.uix.label import Label
 
 PINS = build_pins()
@@ -29,6 +30,7 @@ def _pin(label: str) -> Pin:
 
 ITALY = place_shown(_pin("Italy"), PINS)
 GREECE = place_shown(_pin("Greece"), PINS)
+AMAZON = place_shown(_pin("Amazon"), PINS)
 EUROPE = place_shown(REGIONS[2], PINS)
 
 
@@ -83,6 +85,41 @@ class TestAPin:
         assert caption.text == f"“{captioned.stories[at].caption}”"
         assert caption.italic
         assert year.text == str(captioned.stories[at].year)
+
+    def test_a_narrow_panel_has_the_caption_under_the_title_in_a_taller_row(
+        self, panel: AtlasPlacePanel
+    ) -> None:
+        panel.captions_below = True
+        panel.show(AMAZON, MagicMock())
+        plain, captioned = panel.rows
+        assert plain.height == dp(34)
+        assert captioned.height == captioned.read_mark.height == dp(52)
+        both = captioned.children[-1]
+        assert isinstance(both, BoxLayout)
+        # Kivy lists a layout's children last first.
+        assert [cell.text for cell in reversed(both.children)] == [
+            "A Spicy Tale",
+            "“the Cura de Coco people”",
+        ]
+
+    def test_a_panel_made_narrow_lays_its_rows_out_again_with_the_ring_where_it_was(
+        self, panel: AtlasPlacePanel
+    ) -> None:
+        on_story = MagicMock()
+        panel.show(AMAZON, on_story)
+        panel.focus_story(1)
+        with patch.object(panel, "focus_story") as ring:
+            panel.captions_below = True
+        ring.assert_called_once_with(1)
+        assert [row.height for row in panel.rows] == [dp(34), dp(52)]
+        panel.rows[1].dispatch("on_release")
+        on_story.assert_called_once_with(1)
+
+    def test_a_panel_made_narrow_with_nothing_shown_shows_nothing(
+        self, panel: AtlasPlacePanel
+    ) -> None:
+        panel.captions_below = True
+        assert panel.rows == []
 
     def test_a_cells_text_is_cut_to_the_cells_width(self, panel: AtlasPlacePanel) -> None:
         panel.show(ITALY, MagicMock())

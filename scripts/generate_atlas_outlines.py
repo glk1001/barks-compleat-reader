@@ -22,7 +22,8 @@ otherwise, so ``--check`` compares what the files hold.
 What is done to them, for each of the two sets:
 
 - A lake is taken out of the land, so the sea shows through it. The finer set keeps
-  only its larger lakes.
+  only its larger lakes, and of those only the ones wide enough to show water between
+  their shores: a narrow one's ink closes over it, and it looks like a read pin.
 - The land is cut into triangles by Kivy's ``Tesselator``. It gives every triangle
   three points of its own; here the points are rounded to hundredths of a degree and
   shared, and a triangle that rounding has flattened is dropped. The triangles' area
@@ -43,6 +44,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import sys
 import urllib.error
@@ -98,15 +100,17 @@ class Detail:
     Attributes:
         scale: The part of the sources' names that says how fine they are.
         least_lake: The smallest lake kept, in square degrees.
+        least_lake_width: The narrowest lake kept, by `lake_width`, in degrees.
 
     """
 
     scale: str
     least_lake: float
+    least_lake_width: float = 0.0
 
 
 WORLD = Detail("110m", 0.0)
-REGIONS = Detail("50m", 0.5)
+REGIONS = Detail("50m", 0.5, 0.2)
 
 # How far the triangles' area may be from the polygons', as a part of it. Rounding to
 # hundredths of a degree moves it by a few parts in a hundred thousand.
@@ -225,6 +229,21 @@ def polygon_area(polygon: Polygon) -> float:
 def larger_lakes(lakes: list[Polygon], least: float) -> list[Polygon]:
     """Return the lakes whose outer ring is at least a given area, in square degrees."""
     return [lake for lake in lakes if abs(signed_area(lake[0])) >= least]
+
+
+def lake_width(lake: Polygon) -> float:
+    """Return about how far a lake's middle is from its shores, in degrees.
+
+    Twice its area over the length of all its shores, its islands' too: what a long
+    straight channel's half width would be. A lake of many arms is as narrow as they are.
+    """
+    shores = sum(math.dist(start, end) for ring in lake for start, end in pairwise(ring))
+    return 2 * polygon_area(lake) / shores
+
+
+def wider_lakes(lakes: list[Polygon], least: float) -> list[Polygon]:
+    """Return the lakes that are at least a given width, by `lake_width`, in degrees."""
+    return [lake for lake in lakes if lake_width(lake) >= least]
 
 
 def contours(land: list[Polygon], lakes: list[Polygon]) -> list[list[float]]:
@@ -407,8 +426,12 @@ def build_set(detail: Detail, sources_dir: Path) -> OutlineSet:
 
     """
     land = polygons_of(_source(sources_dir, f"ne_{detail.scale}_land.geojson"))
-    lakes = larger_lakes(
-        polygons_of(_source(sources_dir, f"ne_{detail.scale}_lakes.geojson")), detail.least_lake
+    lakes = wider_lakes(
+        larger_lakes(
+            polygons_of(_source(sources_dir, f"ne_{detail.scale}_lakes.geojson")),
+            detail.least_lake,
+        ),
+        detail.least_lake_width,
     )
     borders = lines_of(
         _source(sources_dir, f"ne_{detail.scale}_admin_0_boundary_lines_land.geojson")

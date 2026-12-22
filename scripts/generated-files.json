@@ -1,10 +1,10 @@
 {
   "atlas-outlines": {
     "outputs": {
-      "atlas_outlines.dat": "afbe271ab66ec94ca5833207e5addeabfac39ee3969bf922b47975433a720afd"
+      "atlas_outlines.dat": "a7bbd4401944873454343416eee17eb144f7473fd3753b9eb399236a1a3427b1"
     },
     "sources": {
-      "scripts/generate_atlas_outlines.py": "458fc4d0b5cc68ca4d4e7893b388ed9fff6b9f6ddefa2bfbdd602a715b5988eb",
+      "scripts/generate_atlas_outlines.py": "7abdcca595532363afa7a9a2b9aa861d2678e03f2262a0dcfc2981c4eb563b9c",
       "src/barks-reader/src/barks_reader/core/atlas_outlines.py": "e7f628215037967fa82afd80357a1d80e8994d3debe09f092ff6f68377f70881"
     }
   },
@@ -44,8 +44,8 @@
       "page-4.jpg": "5b54971e124e4a952de5e77bd5a4de77fe2b7141d20213f617de64abb086a002",
       "page-5.jpg": "9cf935a113b561623ed2399568bbb3db9500e0e00bde5155531ec64bc8b3f82a",
       "page-6.jpg": "3aff86a977b16171fac13741d15c9a49095a2a16d7370a563f15c46af22fffe7",
-      "page-7.jpg": "0b880f205bd8cc258cd63222dca788fbe583aa5e9181b4af2d41748510b6ac91",
-      "page-8.jpg": "0c230f0f8d03a8b2f5ca85fedb6195fa337cda5368c485872d049d9290531c5f"
+      "page-7.jpg": "de5c9342293b06b93e983ec08f3b0556943c818879ad775dd18c5eb1018fc4b5",
+      "page-8.jpg": "6e499fbc88a65b7c69a3db3db146887587677184d7b9667057bcc3cb1ce10c06"
     },
     "sources": {
       "Fantagraphics-fixes-and-additions/Carl Barks Vol. 7 - Donald Duck - Lost in the Andes (Digital-Empire)/images/242.jpg": "9a18cd7256a17883c7fc1a397febe6841a64cd3f7922ed16b60586d29ef8f7c7",
@@ -59,7 +59,7 @@
       "docs/how-to-press-the-picture.jpg": "73157f88ee02c8b0a1c42eea94a3be525d3309e5e1c0572a59253c5c4f591634",
       "docs/how-to-reader-bar-hidden.jpg": "6e8d60613f9c1c30f875310007ac9c90e7d693ea05b180db48fa9a0f2959a449",
       "docs/how-to-reader-bar-shown.jpg": "0839f51f0bb0e67e52f83a3eed9c1823244d83e47a6594574af2eeada627e65b",
-      "docs/how-to-use.md": "699de00010b9d6370c7e280eb9ecb68e7b27d41567a29d2cdd0ea8577d7cc14b",
+      "docs/how-to-use.md": "7a6d947682a451a273efdee4b92bfd7940798795d5e29c83c19422e60f528ed6",
       "docs/icon-back-arrow.png": "ef7a33735dde17a133fb3f129c71565a5727a7d02ae788293c7518168e594c97",
       "docs/icon-close.png": "de943f966ca046af99b54a174606c7638d3386ab1a2f2d0029fc3854fdc1dafe",
       "docs/icon-collapse.png": "4fb70bcfeef4a065e9b4ecc1dad492d96f4c67848b8941b97eda669a6fd19a31",

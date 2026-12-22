@@ -77,18 +77,25 @@ class TestWhereItStarts:
         assert cursor.story is None
 
     @pytest.mark.parametrize("region", REGIONS, ids=lambda region: region.name)
-    def test_a_region_starts_on_the_pin_with_the_most_stories(self, region: Region) -> None:
+    def test_a_region_starts_on_the_pin_with_the_most_stories_but_never_home(
+        self, region: Region
+    ) -> None:
         cursor = AtlasCursor(PINS)
         cursor.choose(region)
         held = pins_in(region, PINS)
-        most = max(len(pin.stories) for pin in held)
+        most = max(len(pin.stories) for pin in held if pin != _pin("Duckburg"))
         # The first of them, when several have as many.
         assert cursor.focus == next(pin for pin in held if len(pin.stories) == most)
 
-    def test_north_america_starts_on_duckburg_and_europe_on_italy(self) -> None:
-        cursor = AtlasCursor(PINS)
+    def test_a_region_with_nothing_but_duckburg_starts_there(self) -> None:
+        cursor = AtlasCursor((_pin("Duckburg"),))
         cursor.choose(NORTH_AMERICA)
         assert cursor.focus == _pin("Duckburg")
+
+    def test_north_america_starts_on_alaska_and_europe_on_italy(self) -> None:
+        cursor = AtlasCursor(PINS)
+        cursor.choose(NORTH_AMERICA)
+        assert cursor.focus == _pin("Alaska")
         cursor.back()
         cursor.choose(EUROPE)
         assert cursor.focus == ITALY
@@ -277,7 +284,7 @@ class TestTheWayBack:
 
     def test_a_move_made_on_another_map_is_not_gone_back_on_this_one(self) -> None:
         """A pin in two regions' boxes is on both their maps: the way to it on one is not."""
-        emeraldville = _pin("Emeraldville")
+        latin_america = _pin("Latin America")
         south_america = REGIONS[1]
         cursor = AtlasCursor(PINS)
         cursor.choose(NORTH_AMERICA)
@@ -285,19 +292,19 @@ class TestTheWayBack:
             (here, key)
             for here, steps in cursor._moves_on(cursor.atlas_map).items()
             for key, there in steps.items()
-            if there == emeraldville
+            if there == latin_america
         )
         cursor.choose(came_from[0])
         cursor.press(came_from[1])
-        assert cursor.focus == emeraldville
+        assert cursor.focus == latin_america
         cursor.back()
         cursor.choose(south_america)
-        cursor.choose(emeraldville)
+        cursor.choose(latin_america)
         cursor.press(OPPOSITE_ARROW[came_from[1]])
 
         fresh = AtlasCursor(PINS)
         fresh.choose(south_america)
-        fresh.choose(emeraldville)
+        fresh.choose(latin_america)
         fresh.press(OPPOSITE_ARROW[came_from[1]])
         assert cursor.focus == fresh.focus
         assert cursor.focus != came_from[0]
@@ -439,7 +446,7 @@ class TestWhatItRemembers:
         in_europe.choose(GREECE)
         in_europe.back()
         in_europe.choose(NORTH_AMERICA)
-        assert in_europe.focus == _pin("Duckburg")
+        assert in_europe.focus == _pin("Alaska")
         in_europe.back()
         in_europe.choose(EUROPE)
         assert in_europe.focus == GREECE

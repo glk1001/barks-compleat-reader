@@ -38,7 +38,7 @@ class StoryLine:
         text: Its title as the app shows a title.
         year: The year Barks sent it in, which is the order the list is in.
         caption: The story's own name for the place; None when it has none, or when
-            the pin is already named by it.
+            the pin or the story is already named by it.
         pages: The pages of the story marked for the place, first to last; empty
             when none is.
         read: How far the reader has got with it.
@@ -109,11 +109,13 @@ def place_shown(
 
 
 def _story_line(pin: Pin, story: PinStory, read_states: ReadStates) -> StoryLine:
+    info = BARKS_TITLE_INFO[story.title]
+    said_already = (pin.label, info.get_title_str())
     return StoryLine(
         title=story.title,
         text=get_display_title_str(story.title),
-        year=BARKS_TITLE_INFO[story.title].submitted_year,
-        caption=None if story.caption == pin.label else story.caption,
+        year=info.submitted_year,
+        caption=None if story.caption in said_already else story.caption,
         pages=tuple(BARKS_TAGGED_PAGES.get((pin.tag, story.title), ())),
         read=story_read_state(story.title, read_states),
     )

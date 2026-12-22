@@ -29,6 +29,8 @@ from __future__ import annotations
 from enum import Enum, auto
 from typing import TYPE_CHECKING, NamedTuple
 
+from barks_fantagraphics.barks_tags import Tags
+
 from .atlas import (
     ARROW_KEYS,
     OPPOSITE_ARROW,
@@ -239,8 +241,12 @@ class AtlasCursor:
                 if not held:
                     return None
                 # A region starts on the pin with the most stories: the first of
-                # them, when several have as many.
-                self._focus[atlas_map] = max(held, key=lambda pin: len(pin.stories))
+                # them, when several have as many. Never on Duckburg if there is
+                # another: it is home, and its few tagged stories are not all of those
+                # set there.
+                self._focus[atlas_map] = max(
+                    held, key=lambda pin: (pin.tag is not Tags.DUCKBURG, len(pin.stories))
+                )
         return self._focus[atlas_map]
 
     def _go_in(self) -> Outcome:

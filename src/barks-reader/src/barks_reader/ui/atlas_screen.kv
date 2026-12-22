@@ -82,6 +82,8 @@
         # beside it leaves of the pair's width; under a wide map, both pages across.
         AtlasPlacePanel:
             id: atlas_place
+            # Beside a map the rows are too short for a caption on the title's line.
+            captions_below: root.stories_beside
             size_hint: None, None
             width: atlas_page.width - atlas_map.width if root.stories_beside else atlas_map.width
             height: atlas_map.height if root.stories_beside else max(atlas_map.map_foot - atlas_page.y, 0)

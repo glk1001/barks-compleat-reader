@@ -656,7 +656,7 @@ class TestMovingAbout:
         _press(screen, KEY_ENTER)
         assert _maps_shown(screen) == [WORLD.name, "North America"]
         assert 'Atlas: entered the region "North America".' in loguru_sink
-        assert _place_named(screen) == "Duckburg"
+        assert _place_named(screen) == "Alaska"
         assert screen.can_go_back is True
 
     def test_escape_in_a_region_goes_back_to_the_world_with_the_region_in_focus(
