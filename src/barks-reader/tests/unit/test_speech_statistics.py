@@ -113,6 +113,19 @@ class TestBubblesFromStoredFields:
         assert bubble.text == "GO TO DUCKBURG, DUK DUK!"
         assert bubble.num_words == 5  # noqa: PLR2004
 
+    @pytest.mark.parametrize(
+        ("text", "num_words"),
+        [
+            ("WELL \u2014 I ...", 2),
+            ("?", 0),
+            ("", 0),
+            ("$ 100 !", 1),
+            ("THAT'S SECOND-RICHEST, SE\u00d1OR!", 3),
+        ],
+    )
+    def test_punctuation_by_itself_is_no_word(self, text: str, num_words: int) -> None:
+        assert Bubble(ANDES, ("7", "041"), "Donald", DIALOGUE, text).num_words == num_words
+
     def test_a_group_with_no_speaker_has_none(self) -> None:
         fields = self._fields()
         del fields["speaker"]
@@ -533,6 +546,13 @@ class TestWordsPerBalloon:
         assert words_per_balloon(bubbles) == Series(
             "words_per_balloon", ("Gyro Gearloose", "Donald", NEPHEWS.name), (12.0, 7.5, 2.7)
         )
+
+    def test_a_balloon_of_no_words_is_still_a_balloon(self) -> None:
+        wordless = Bubble(ANDES, ("1", "001"), "Donald", DIALOGUE, "?")
+
+        series = words_per_balloon([said(ANDES, "Donald", 6), wordless])
+
+        assert series.values == (3.0,)
 
     def test_a_voice_cut_from_words_by_speaker_is_not_here_either(self) -> None:
         # One long speech from a voice of few words would lead the chart.

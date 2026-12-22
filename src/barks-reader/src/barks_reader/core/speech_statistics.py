@@ -88,8 +88,8 @@ class Bubble:
 
     @property
     def num_words(self) -> int:
-        """Return how many words it has."""
-        return len(self.text.split())
+        """Return how many words it has: a dash, a "..." or a "?" by itself is none."""
+        return sum(any(char.isalnum() for char in token) for token in self.text.split())
 
 
 class NoGroupTypesError(ValueError):
