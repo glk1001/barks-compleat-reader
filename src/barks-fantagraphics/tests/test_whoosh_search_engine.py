@@ -659,12 +659,15 @@ class TestGetCorpusTextTotals:
 # ---------------------------------------------------------------------------
 
 
-def _speech(text: str, panel: int = 1, speaker: str | None = None) -> SimpleNamespace:
+def _speech(
+    text: str, panel: int = 1, speaker: str | None = None, type_: str = "dialogue"
+) -> SimpleNamespace:
     return SimpleNamespace(
         ai_text=strip_markup(text).lower(),
         raw_ai_text=text,
         panel_num=panel,
         speaker=SimpleNamespace(speaker=speaker) if speaker else None,
+        type=type_,
     )
 
 
@@ -681,7 +684,9 @@ PAGES = {
             "041",
             {
                 "0": _speech("[b]SQUARE[/b] eggs in the Andes, Abie!", speaker="Donald Duck"),
-                "1": _speech("Square chickens, square eggs, square eggs!", panel=2),
+                "1": _speech(
+                    "Square chickens, square eggs, square eggs!", panel=2, type_="thought"
+                ),
             },
         ),
         # The other OCR engine's reading of the same page: never indexed.
@@ -759,6 +764,19 @@ class TestSearchEngineCreator:
         stored = [f["content_raw"] for f in engine.iter_all_stored_fields()]
         assert "[b]SQUARE[/b] eggs in the Andes, Abie!" in stored
         assert "b" not in engine.get_cleaned_terms()
+
+    def test_each_groups_type_is_stored_beside_its_speaker(self, tmp_path: Path) -> None:
+        """The Statistics generators tell a sound effect from a sign by it."""
+        engine, _ = self._build(tmp_path)
+        stored = {
+            (f["fanta_page"], f["content_id"]): (f["speaker"], f["type"])
+            for f in engine.iter_all_stored_fields()
+        }
+        assert stored == {
+            ("041", "0"): ("Donald Duck", "dialogue"),
+            ("041", "1"): ("", "thought"),
+            ("007", "0"): ("Huey", "dialogue"),
+        }
 
     def test_the_sidecars_the_reader_reads_are_written(self, tmp_path: Path) -> None:
         engine, _ = self._build(tmp_path)

@@ -343,6 +343,11 @@ def build_index_schema() -> Schema:
         # The raw speaker value, so a filter is an exact term match and how it
         # reads on screen stays the reader's business. Empty when no call.
         speaker=ID(stored=True),
+        # What kind of lettering the group is, as the prelim file has it (one of
+        # `speech_types.GROUP_TYPE_OPTIONS`). No search reads it: the Statistics
+        # generators do, to tell a sound effect from a sign. An index built before
+        # 2026-12-22 has no such field.
+        type=ID(stored=True),
         unstemmed=TEXT(stored=False, lang="en", analyzer=punct_analyzer),
         content_raw=TEXT(stored=True, lang="en"),
         **entity_fields,
@@ -898,6 +903,7 @@ class SearchEngineCreator(SearchEngine):
                             content_id=group_id,
                             panel_num=str(speech_text.panel_num),
                             speaker=speech_text.speaker.speaker if speech_text.speaker else "",
+                            type=speech_text.type,
                             unstemmed=speech_text.ai_text,
                             # Indexed stripped, stored marked up. Whoosh's
                             # `_stored_<field>` convention lets one field do both, so
