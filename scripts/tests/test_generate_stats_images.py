@@ -1,9 +1,11 @@
 """The statistics generator draws every chart and cloud, and writes the charts' sidecar."""
 
-# cspell:ignore flatnonzero
+# cspell:ignore flatnonzero markerfacecolor xydata
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -46,6 +48,7 @@ from barks_reader.core.speech_statistics import (
     THOUGHT_WORDS,
     Bubble,
     NoGroupTypesError,
+    Voice,
     bubbles_from_stored_fields,
     cloud_file,
     speech_series,
@@ -70,7 +73,7 @@ from barks_reader.core.statistics_series import (
 from PIL import Image
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator, Sequence
 
 _SPAN = (1942, 1973)
 ANDES = "Lost in the Andes!"  # submitted in 1948
@@ -122,6 +125,51 @@ def _speech_docs(kind: str = DIALOGUE) -> list[dict[str, str]]:
 
 def _bubbles() -> list[Bubble]:
     return bubbles_from_stored_fields(_speech_docs())
+
+
+@dataclass(frozen=True, slots=True)
+class _Plot:
+    """What a sheet had on it as it was saved: where its plot was, and the lines on the plot."""
+
+    box: tuple[float, float, float, float]  # left, foot, right and top, in parts of the sheet
+    lines: list[tuple[str, list[tuple[float, float]]]]  # each line's colour and its points
+
+
+_PLOTS: dict[Path, _Plot] = {}
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _plots_on_record() -> Iterator[None]:
+    """Keep what each sheet's plot had on it: an image has only its pixels to tell.
+
+    A legend's swatch is the colour of the line it names, so a line that was never
+    drawn cannot be missed in the image as a whole.
+    """
+    save = gen._save  # noqa: SLF001
+
+    def save_and_record(fig: gen.plt.Figure, output_dir: Path, filename: str) -> None:
+        (ax,) = fig.axes
+        _PLOTS[output_dir / filename] = _Plot(
+            ax.get_position().extents,
+            [
+                (
+                    # A lone dot has no stretch to it, and its colour is its face's.
+                    gen.to_hex(
+                        line.get_markerfacecolor()
+                        if line.get_linestyle() == "None"
+                        else line.get_color()
+                    ),
+                    [(float(x), float(y)) for x, y in np.asarray(line.get_xydata())],
+                )
+                for line in ax.get_lines()
+            ],
+        )
+        save(fig, output_dir, filename)
+
+    with pytest.MonkeyPatch.context() as patched:
+        patched.setattr(gen, "_save", save_and_record)
+        yield
+    _PLOTS.clear()
 
 
 @pytest.fixture(scope="module")
@@ -617,12 +665,44 @@ class TestSheetGround:
         assert (row == row[::-1]).all()  # and the same from the other side
 
 
-def _has_colour(path: Path, colour: str) -> bool:
-    """Say whether an image has a fair patch of exactly this colour."""
+def _is_patch(pixels: np.ndarray, colour: str) -> bool:
     wanted = tuple(int(colour[i : i + 2], 16) for i in (1, 3, 5))
+    return int((pixels == wanted).all(axis=-1).sum()) > 200  # noqa: PLR2004
+
+
+def _has_colour(path: Path, colour: str) -> bool:
+    """Say whether an image has a fair patch of exactly this colour, its legend's or not."""
     with Image.open(path) as image:
-        pixels = np.asarray(image.convert("RGB")).reshape(-1, 3)
-    return int((pixels == wanted).all(axis=1).sum()) > 200  # noqa: PLR2004
+        return _is_patch(np.asarray(image.convert("RGB")), colour)
+
+
+def _plot_has_colour(path: Path, colour: str) -> bool:
+    """Say whether an image has a fair patch of exactly this colour on its plot.
+
+    The title, the line under it and the legend are over the plot, and not looked at.
+    """
+    left, foot, right, top = _PLOTS[path].box
+    with Image.open(path) as image:
+        pixels = np.asarray(image.convert("RGB"))
+    height, width = pixels.shape[:2]
+    rows = slice(round(height * (1 - top)), round(height * (1 - foot)))
+    return _is_patch(pixels[rows, round(width * left) : round(width * right)], colour)
+
+
+def _assert_line_drawn(
+    path: Path, colour: str, years: Sequence[int | str], values: Sequence[float | None]
+) -> None:
+    """Check a line of this colour has every value, and joins each year to the next."""
+    known = [
+        (float(year), float(value))
+        for year, value in zip(years, values, strict=True)
+        if value is not None
+    ]
+    assert known, "no value to look for"
+    drawn = [points for of_line, points in _PLOTS[path].lines if of_line == colour.lower()]
+    assert set(known) <= {point for points in drawn for point in points}
+    joined = {pair for points in drawn for pair in pairwise(points)}
+    assert joined == {(a, b) for a, b in pairwise(known) if b[0] == a[0] + 1}
 
 
 class TestTheRolesColours:
@@ -635,9 +715,10 @@ class TestTheRolesColours:
         for files in (CHART_FILES, PAGE_CHART_FILES):
             for name in ("stories_per_year", "pages_per_year", "payments_per_year", "payment_rate"):
                 for role in ROLES:
-                    assert _has_colour(made / files[name], gen.ROLE_COLORS[role]), (name, role)
+                    drawn = made / files[name]
+                    assert _plot_has_colour(drawn, gen.ROLE_COLORS[role]), (name, role)
             # A ranked chart is of no role: it is all in the gold.
-            assert _has_colour(made / files["top_characters"], gen.GOLD)
+            assert _plot_has_colour(made / files["top_characters"], gen.GOLD)
             assert not _has_colour(made / files["top_characters"], gen.BLUE)
             assert not _has_colour(made / files["top_characters"], gen.ACCENT)
 
@@ -645,8 +726,20 @@ class TestTheRolesColours:
         whole = Series("stories_per_year", (1942, 1943, 1944), (3, 14, 13))
         gen.plot_stories_per_year(whole, tmp_path, (1942, 1944), gen.WIDE)
         drawn = tmp_path / CHART_FILES["stories_per_year"]
-        assert _has_colour(drawn, gen.GOLD)
+        assert _plot_has_colour(drawn, gen.GOLD)
         assert not _has_colour(drawn, gen.BLUE)
+
+    def test_the_pay_rate_has_a_line_of_every_roles_values(self, made: Path) -> None:
+        rate = payment_rate()
+        assert [part.name for part in rate.parts] == list(ROLES)
+        for files in (CHART_FILES, PAGE_CHART_FILES):
+            for part in rate.parts:
+                _assert_line_drawn(
+                    made / files["payment_rate"],
+                    gen.ROLE_COLORS[part.name],
+                    rate.labels,
+                    part.values,
+                )
 
 
 class TestTheVoicesColours:
@@ -672,33 +765,44 @@ class TestTheVoicesColours:
         # No name is a swatch of two colours.
         assert len(gen.SWATCH_COLORS) == sum(len(group) for group in groups)
 
-    def test_the_year_by_year_chart_is_drawn_in_every_lines_colour(self, made: Path) -> None:
+    def test_gyro_has_no_line_on_the_chart_of_who_talks(self, made: Path) -> None:
         for files in (SPEECH_CHART_FILES, PAGE_SPEECH_CHART_FILES):
-            for name in (*(voice.name for voice in THE_THREE), ALL_THREE):
-                assert _has_colour(made / files["talk_by_year"], gen.VOICE_COLORS[name]), name
-            # Gyro has a line on the chart of who thinks, and none here.
             assert not _has_colour(made / files["talk_by_year"], gen.GREEN)
 
     @pytest.mark.parametrize("shape", gen.SHAPES, ids=lambda shape: shape.name)
-    def test_the_thinking_chart_is_drawn_in_every_thinkers_colour(
-        self, tmp_path: Path, shape: gen.Shape
+    @pytest.mark.parametrize(
+        ("name", "plot", "voices"),
+        [
+            ("talk_by_year", gen.plot_talk_by_year, THE_THREE),
+            ("thought_by_year", gen.plot_thought_by_year, THE_THINKERS),
+        ],
+        ids=["talk", "thought"],
+    )
+    def test_a_year_by_year_chart_has_every_voices_line_and_the_threes(
+        self,
+        tmp_path: Path,
+        shape: gen.Shape,
+        name: str,
+        plot: Callable[[Series, Path, tuple[int, int], gen.Shape], None],
+        voices: Sequence[Voice],
     ) -> None:
+        first, second, third = (voice.name for voice in voices)
         series = Series(
-            "thought_by_year",
+            name,
             (1950, 1951, 1955, 1956),
             (90.0, 85.0, 80.0, 95.0),
             (
-                Part(DONALD.name, (60.0, 50.0, 40.0, 30.0)),
-                Part(SCROOGE.name, (30.0, 35.0, 20.0, 25.0)),
-                Part(GYRO.name, (None, None, 20.0, 40.0)),
+                Part(first, (60.0, 50.0, 40.0, 30.0)),
+                Part(second, (30.0, 35.0, 20.0, 25.0)),
+                Part(third, (None, None, 20.0, 40.0)),
             ),
         )
 
-        gen.plot_thought_by_year(series, tmp_path, _SPAN, shape)
+        plot(series, tmp_path, _SPAN, shape)
 
-        drawn = tmp_path / shape.files["thought_by_year"]
-        for name in (*(voice.name for voice in THE_THINKERS), ALL_THREE):
-            assert _has_colour(drawn, gen.VOICE_COLORS[name]), name
+        drawn = tmp_path / shape.files[name]
+        for line in (*series.parts, Part(ALL_THREE, series.values)):
+            _assert_line_drawn(drawn, gen.VOICE_COLORS[line.name], series.labels, line.values)
 
     def test_a_thinking_chart_of_no_years_is_drawn_empty(self, made: Path, tmp_path: Path) -> None:
         # The small index has no year with thought enough: a sheet with its title,
@@ -707,6 +811,7 @@ class TestTheVoicesColours:
         for files in (SPEECH_CHART_FILES, PAGE_SPEECH_CHART_FILES):
             drawn = made / files["thought_by_year"]
             assert _has_colour(drawn, gen.GREEN)  # the legend's swatch
+            assert _PLOTS[drawn].lines == []
             assert _has_colour(drawn, gen.AXIS)
 
         gen.plot_thought_by_year(thought_by_year([]), tmp_path, _SPAN, gen.WIDE)
@@ -718,7 +823,7 @@ class TestTheVoicesColours:
         for files in (SPEECH_CHART_FILES, PAGE_SPEECH_CHART_FILES):
             drawn = made / files["dialogue_and_thought_by_year"]
             for kind, colour in gen.KIND_COLORS.items():
-                assert _has_colour(drawn, colour), kind
+                assert _plot_has_colour(drawn, colour), kind
             assert not _has_colour(drawn, gen.ACCENT)
 
     def test_a_ranked_speech_chart_is_all_in_the_gold(self, made: Path) -> None:
@@ -729,13 +834,13 @@ class TestTheVoicesColours:
             "talkiest_stories",
         ):
             drawn = made / SPEECH_CHART_FILES[name]
-            assert _has_colour(drawn, gen.GOLD), name
+            assert _plot_has_colour(drawn, gen.GOLD), name
             assert not _has_colour(drawn, gen.BLUE), name
 
     def test_a_cloud_is_drawn_in_the_charts_colours(self, made: Path) -> None:
         drawn = made / cloud_file("1947-50")
 
-        assert any(_has_colour(drawn, colour) for colour in set(gen.CLOUD_PALETTE))
+        assert any(_plot_has_colour(drawn, colour) for colour in set(gen.CLOUD_PALETTE))
         assert set(gen.CLOUD_PALETTE) == {gen.GOLD, gen.TEXT, gen.BLUE, gen.ACCENT}
 
 
@@ -831,10 +936,10 @@ class TestTheCirculationCharts:
         fall = made / shape.files["copies_after_the_price_rise"]
 
         for colour in (gen.GOLD, gen.GREEN, gen.BLUE):
-            assert _has_colour(rise, colour), colour
+            assert _plot_has_colour(rise, colour), colour
         assert not _has_colour(rise, gen.ACCENT)
         for colour in (gen.GREEN, gen.ACCENT, gen.PALE_RED):
-            assert _has_colour(fall, colour), colour
+            assert _plot_has_colour(fall, colour), colour
         assert not _has_colour(fall, gen.BLUE)
 
     def test_the_credit_names_each_source_of_the_lines_once(self) -> None:
@@ -876,8 +981,10 @@ class TestTheCirculationCharts:
         )
 
         drawn = tmp_path / "other.png"
-        assert _has_colour(drawn, gen.GOLD)
-        assert _has_colour(drawn, gen.GREEN)
+        assert _plot_has_colour(drawn, gen.GOLD)
+        (lone,) = sold.figures  # one dot is no patch: it is looked for by its place
+        green = [points for colour, points in _PLOTS[drawn].lines if colour == gen.GREEN.lower()]
+        assert [(lone.when, float(lone.copies))] in green
 
     def test_a_legend_too_wide_for_a_page_goes_onto_a_second_row(self) -> None:
         names = [line.name for line in CIRCULATION_CHARTS["copies_an_issue"]]
