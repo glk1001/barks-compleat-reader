@@ -31,6 +31,8 @@ from barks_reader.core.speech_statistics import (
     NEPHEWS,
     PAGE_SPEECH_CHART_FILES,
     SCROOGE,
+    SIGNS_KEY,
+    SLANG_ERAS,
     SOUND_EFFECTS_KEY,
     SPEECH_CHART_FILES,
     SPEECH_ITEMS,
@@ -45,6 +47,8 @@ from barks_reader.core.speech_statistics import (
     charted_years,
     cloud_file,
     dialogue_and_thought_by_year,
+    signs,
+    slang_era_key,
     sound_effects,
     speech_series,
     spoken,
@@ -179,6 +183,7 @@ class TestWhoseWordsAreCounted:
         bubbles = [said(ANDES, "Donald", 1, kind=kind) for kind in GROUP_TYPE_OPTIONS]
 
         assert [bubble.type for bubble in sound_effects(bubbles)] == [SOUND_EFFECT]
+        assert [bubble.type for bubble in signs(bubbles)] == [BACKGROUND]
 
     def test_a_thought_is_a_thought_and_nothing_else_is(self) -> None:
         bubbles = [said(ANDES, "Donald", 1, kind=kind) for kind in GROUP_TYPE_OPTIONS]
@@ -805,17 +810,33 @@ class TestTheClouds:
             assert after.start == before.end + 1
         assert all(era.start <= era.end for era in ERAS)
 
+    def test_the_slang_eras_are_every_year_once(self) -> None:
+        before, after = SLANG_ERAS
+
+        assert (before.start, after.end) == (ERAS[0].start, ERAS[-1].end)
+        assert after.start == before.end + 1
+
     def test_a_clouds_file_is_named_for_its_key(self) -> None:
+        assert cloud_file(slang_era_key(SLANG_ERAS[0])) == "cloud_slang_1942-50.png"
         assert cloud_file("scrooge") == "cloud_scrooge.png"
         assert page_chart_file(cloud_file("1951-55")) == "cloud_1951-55-page.png"
 
-    def test_the_menu_lists_the_voices_the_sounds_then_the_eras(self) -> None:
+    def test_the_menu_lists_the_voices_the_sounds_the_signs_the_slang_then_the_eras(self) -> None:
         labels = [label for label, _filename in CLOUD_ITEMS]
 
         assert labels[: len(VOICES)] == [voice.name for voice in VOICES]
         assert labels[len(VOICES)] == "Sound Effects"
-        assert labels[len(VOICES) + 1 :] == [era.label for era in ERAS]
+        assert labels[len(VOICES) + 1] == "The Signs"
+        assert labels[len(VOICES) + 2 : -len(ERAS)] == [
+            "The Slang",
+            "Slang, 1942\u201350",
+            "Slang, 1951\u201373",
+            "The Exclamations",
+            "The Made-Up Words",
+        ]
+        assert labels[-len(ERAS) :] == [era.label for era in ERAS]
         assert CLOUD_ITEMS[len(VOICES)][1] == cloud_file(SOUND_EFFECTS_KEY)
+        assert CLOUD_ITEMS[len(VOICES) + 1][1] == cloud_file(SIGNS_KEY)
 
     def test_every_cloud_has_a_file_of_its_own_that_the_glob_finds(
         self, tmp_path_factory: pytest.TempPathFactory

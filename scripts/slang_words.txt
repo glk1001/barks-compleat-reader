@@ -1,0 +1,543 @@
+# The words of the Statistics screen's slang clouds, picked by hand.
+#
+# An index of 67,000 balloons does not say which of its words are slang, so this list
+# does. scripts/slang_words.py reads it, and says how a form is looked for.
+#
+#   word                  the word as the cloud shows it, looked for as it is
+#   word: form, form      the word shown, and every form counted as it
+#   form!                 a form counted only where it is an exclamation by itself:
+#                         "RATS!" and not the rats in Scrooge's bin
+#
+# A space in a form may be a comma or a hyphen in the balloon ("OH, BOY", "HOT-ROD"); a
+# hyphen is a hyphen, so that "no-good" is not "IT'S NO GOOD".
+# Of two forms that start at one place the longer is taken: "wise guy" is no "guy".
+# No form is in two entries of [slang] and [exclamations], which are looked for together.
+#
+# Left out, with what they mostly are in the stories: "unca" (the nephews' every second
+# balloon), the spellings of speech (gonna, outa, whatcha), "sap" (maple), "coot"
+# (Cornelius), "beanhead" (a rank of the Junior Woodchucks), "eats", "loot", "peanuts".
+#
+# After an edit: scripts/generate_stats_images.py, then
+# scripts/generated_files.py --record word-statistics.
+
+[slang]
+# Who
+guy: guy, guys
+wise guy: wise guy, wise guys
+smart guy: smart guy, smart guys
+tough guy: tough guy, tough guys
+fella: fella, fellas, feller, fellers
+pal: pal, pals
+buddy: buddy, buddies
+bud
+bub
+chum: chum, chums
+podner: podner, podners, pardner, pardners
+old-timer: old timer, old timers
+kiddo
+toots
+hombre: hombre, hombres
+bucko: bucko, buckos
+coot: old coot, you coot, crazy coot, skinny coot, tough coot, old coots
+geezer
+codger
+half-pint
+runt: runt, runts
+squirt: little squirt, little squirts, you squirt, you squirts, you little squirts
+punk: punk, punks
+smartie: smartie, smarties, smarty
+smart aleck: smart aleck, smart alecks, smart-alecky
+show-off: show-off, show-offs
+big shot: big shot, big shots
+big wheel: big wheel, big wheels
+hot stuff
+sucker: sucker, suckers
+chump: chump, chumps
+stooge: stooge, stooges
+yokel: yokel, yokels
+hayseed
+greenhorn: greenhorn, greenhorns
+tenderfoot
+# What they call one another
+dope: dope, dopes
+dopey
+lug: that lug, some lug, you lug, big lug, ignorant lugs, you lugs
+mutt: mutt, mutts
+bum: bum, bums
+hobo: hobo, hoboes, hobos
+goof: goof, goofs
+oaf: oaf, oafs
+nitwit: nitwit, nitwits
+dimwit: dimwit, dimwits
+dumbbell: dumbbell, dumbbells
+numbskull: numbskull, numbskulls, dumbskull
+bonehead: bonehead, boneheads
+birdbrain: birdbrain, birdbrains
+rattlehead: rattlehead, rattleheads, rattlebrain
+lunkhead: lunkhead, lunkheads, lunkheaded
+knothead: knothead, knotheads
+fathead: fathead, fatheads
+dummox
+dodo
+dunce
+boob: boob, boobs
+schnook: schnook, schnooks
+dingbat
+nincompoop
+screwball: screwball, screwballs
+crackpot: crackpot, crackpots
+sissy: sissy, sissies
+softie: softie, softies
+scaredy-cat: scaredy cat, fraidy cat, fraidy cats
+pantywaist: pantywaist, pantywaists
+crybaby
+sourpuss
+windbag: windbag, windbags
+blowhard: blowhard, blowhards
+tightwad: tightwad, tightwads
+skinflint: skinflint, skinflints
+cheapskate: cheapskate, cheapskates
+piker: piker, pikers
+moocher
+deadbeat: deadbeat, deadbeats
+welcher: welcher, welchers
+# The other side of the law
+crook: crook, crooks
+thug: thug, thugs
+chiseler: chiseler, chiselers
+swindler: swindler, swindlers
+varmint: varmint, varmints
+critter: critter, critters
+roughneck: roughneck, roughnecks
+tinhorn: tinhorn, tinhorns
+scallywag: scallywag, scallywags, scalawag, scalawags, scallawag, scallawags, skalawigs
+sidewinder: sidewinder, sidewinders
+polecat: polecat, polecats
+highbinder: highbinder, highbinders
+fink: fink, finks
+cop: cop, cops
+flatfoot: flatfoot, flatfoots
+calaboose
+hideout: hideout, hide-out
+racket: racket, rackets
+swag
+snitch: snitch, snitched, snitching, snitchers
+swipe: swipe, swiped
+gyp: gyp, gypped, gyps
+glom: glom, glommin'
+mooch: mooch, mooching
+hijack: hijack, hijacked, hi-jacked
+bamboozle: bamboozle, bamboozled, bamboozler
+hornswoggle: hornswoggle, hornswoggled, hornswoggling
+flimflam: flimflam, flim-flam, flim-flammer, flimflammer
+double-cross: double-cross, double-crossed
+hoodwink: hoodwink, hoodwinked
+finagle
+wangle: wangle, wangled
+in cahoots
+# Money
+dough
+moola: moola, moolah
+buck: bucks
+simoleons: simoleon, simoleons
+smackers: smacker, smackers, smackeroos
+greenbacks: greenback, greenbacks
+bankroll
+two-bit: two-bit, two-bits
+chicken feed: chicken feed, chickenfeed
+small potatoes
+flat broke
+umpteen: umpteen, umteen, umpty
+jillion: jillion, jillions
+zillion
+oodles
+scads
+slew
+jugful
+caboodle: caboodle, kaboodle
+# What they think of it
+swell
+snazzy
+ritzy: ritzy, ritzee
+peachy
+hep
+hepcat: hepcat, hepcats, hep cat
+hipster
+beaut
+lulu
+humdinger
+whopper: whopper, whoppers
+hunky-dory
+okey-doke: okey-doke, okey-dokey, okey-doky, okeydoke
+cinch
+corny
+half-baked
+screwy
+goofy
+wacky
+batty
+loony
+loco
+nutty
+coo-coo
+bughouse
+no-good
+low-down
+ornery
+pesky
+doggoned: doggoned, doggonedest
+confounded
+darned
+danged: danged, derned, goldurned, consarned
+baloney: baloney, baloneys, baloni
+hokum: hokum, hokums
+hogwash
+malarkey
+hooey
+bunk
+bosh
+piffle
+tommyrot
+bilge
+# What they do
+scram
+scoot: scoot, scooting
+beat it
+get lost
+skidoo
+vamoose
+mosey: mosey, moseyed
+make tracks
+shake a leg
+hit the road: hit the road, hit the trail
+hit the hay
+hot-foot: hotfoot, hot-foot
+skip it
+shut up
+so long: so long!
+snap out of it
+keep your shirt on: keep your shirt on, keep your shirts on
+what gives
+no dice
+no soap
+sez you: sez you, sez who
+nuts to
+natch
+nix
+thataway: thataway, that-a-way
+gripe: gripe, griping, gripes, gripin'
+belly-ache: bellyache, bellyaching, bellyacher, bellyachers
+sass: sass, sassy, sassiness
+gab: gab, gabby
+wisecrack: wisecrack, wisecracks, wisecracker
+gag: gag, gags
+clobber: clobber, clobbered
+wallop: wallop, walloped, walloping
+conk: conk, conked
+slug: slug him, slugged
+kayo: kayo, kayoed
+whomp: whomp, whopped
+haymaker
+buggin': buggin', bugged, bugging
+# How they feel
+the creeps
+jitters: jitters, jittery
+the willies
+jinx: jinx, jinxed
+hoodoo
+in a jam
+tough luck
+sitting duck: sitting duck, sitting ducks
+flabbergasted
+buffaloed
+stuck-up
+hogtied: hogtied, hog-tied
+snafu
+haywire
+kaput: kaput, skaputt
+goofed
+blooey: blooey, flooey
+# Things
+gadget: gadget, gadgets
+gizmo: gizmo, gizmos, gazmos
+dingus
+dohickey
+newfangled: newfangled, new-fangled
+jalopy: jalopy, jalopies
+hot rod: hot rod, hot rods, hotrod, hotrods
+vittles
+grub
+chow
+beanery
+noggin
+gizzard: gizzard, gizzards
+innards: innards, innerds
+schnozz: schnozz, schnozzola
+britches
+hootenanny: hootenanny, hootenannies
+
+[exclamations]
+wak
+awk
+erk
+gak
+ulp
+eek
+yeek
+yipe: yipe, yipes
+yike: yike, yikes
+yow
+yowch: yowch, yeowch, yewouch
+yeow
+ouch: ouch, owch
+oof
+ugh
+oops: oops, oop
+uh-oh: uh-oh, oh-oh
+halp
+wow
+wowie: wowie, wowee
+whee
+yay
+yippee: yippee, yippie
+whoopee: whoopee, whoopie
+hooray: hooray, hurray, hurrah
+wahoo
+yahoo: yahoo!
+attaboy
+oh boy
+oh, brother: oh brother
+aw, shucks: aw shucks
+shucks: shucks!
+gee
+gee whiz: gee whiz, gee whizz, geewhiz
+jumpin' gee whillikins
+golly: golly, gollee
+golly gee
+by golly
+gosh: gosh, gawsh
+jeepers: jeepers, yeepers
+creepin' jeepers
+creeps: creeps!
+heck
+drat
+rats: rats!
+nuts: nuts!
+curses: curses!
+phooey: phooey, fooey, phooie, pooey
+bah
+humph: humph, hmmph, hmph, harrumph, hmf
+tsk
+tut tut
+aha
+oho
+alas
+alack
+woe is me
+oh happy day
+zounds
+gadzooks: gadzooks, adzooks
+begorra
+yoicks
+yoo-hoo: yoo hoo
+ahoy
+avast
+gangway
+whew
+phew
+jiminy: jiminy, jeeminy, yeeminy, yimminy
+jiminy christmas
+tarnation
+thunderation
+doggone it
+well, I'll be doggoned: i'll be doggoned, i'll be dogged
+blazes: blazes!, what the blazes, what in blazes, blue blazes
+smokin' blazes
+blazin' brimstone
+what the dickens: what the dickens, what in the dickens
+by jingo
+by jove
+by thunder
+by cracky
+good night: good night!
+good grief
+good gravy
+good heavens
+great heavens
+heavens to betsy
+land sakes: land sakes, lan' sakes, sakes alive, land o' goshen
+my goodness: my goodness, goodness gracious
+my heavenly days: heavenly days
+my stars
+my stars and little comets
+my breaking heart
+my aching bones
+my socks and shoes: my socks and shoes, my sox and shoes
+my buggin' eye bulbs
+my grandmother's smelling salts
+for pete's sake
+for goodness' sake: for goodness' sake, for goodness sake, for goodness' sakes
+for the luvamike: for the luvamike, for the love of mike
+holy cow
+ye cats
+ye gods
+great scott
+great caesar: great caesar, great caesar's ghost, great caesar's goosepimples
+great snakes
+great guns
+great whiskers
+great flaming cat whiskers
+great vishnu
+great codfish
+great jumping jaybirds: great jumping jaybirds, great jumpin' jaybirds
+great jumping hoptoads
+great groaning guzzards
+great gushin' gold mines: great gushin' gold mines, great gushin' goldmines
+great creeping goosepimples
+great gallopin' gophers
+great flying sputniks
+great hoppin' turkey buzzards
+great scorching infernos
+great stumbling catastrophes
+jumpin' jehoshaphat: jumpin' jehoshaphat, jumping jehoshaphat
+jumpin' juggernauts
+jumpin' jacksnipes
+jumpin' dogfish
+sufferin' sawfish: sufferin' sawfish, suffering sawfish
+sufferin' catfish
+sufferin' cats
+sufferin' cayuses
+sufferin' sapphires: sufferin' sapphires, suffering sapphires
+sufferin' saturn
+sufferin' snakes
+sufferin' sunflowers
+sufferin' hoptoads
+sufferin' horntoads
+sufferin' barber poles
+sufferin' sour tomatoes
+howlin' halibuts
+howlin' polecats
+howlin' horntoads
+howlin' crashwagons
+blitherin' albatross
+creeping duckpimples
+shiver my timbers: shiver my timbers, shiver me timbers
+
+[made-up words]
+# Barks's own, or his Duckburg's: names of people are left out.
+# How much money Scrooge has
+centrifugalillion: centrifugalillion, centrifugilillion, umpteen-centrifugilillion
+fantasticatillion: fantasticatillion, fantasticatillions, umpteen-fantasticatillion
+fantasticatrillionaire
+fabulatillion
+impossibidillion
+multiplujillion
+multuplatillion
+obsquatumatillion: obsquatumatillion, obsquatu-matillionaire
+octodecimadillion
+overplusillion
+quadruplicatillion
+skinflintillionaire
+skydillion
+squillionaire: squillionaire, squillions, squillionth
+ultrafatillion
+umptillion
+umptuplatillion
+umptyleven
+uncomprehendabalillions
+uncountabijillion
+untouchabatillions
+# Where they go
+awfultonians
+bahamalulu
+bazookistan
+brutopia: brutopia, brutopian, brutopians
+castrovian
+cauliflowernia
+chiliburgeria
+farbakishan
+gemstonia
+goldpursia
+hondorica
+hoopadoola
+ironheelia
+muddlevania
+oilcania
+petrolia
+plain awful
+squaresville
+sulphuria
+swingingdore
+tangkor wat
+tralla la
+tropicania
+volcanovia: volcanovia, volcanovian, volcanovians
+# Whom they meet
+colossosaurus
+duckocrat
+duckosaurus
+fermies: fermies, fermy
+gneezles: gneezle, gneezles, gneezledom
+kakimaws: kakimaw, kakimaws
+peeweegahs: peeweegah, peeweegahs, peeweegahland
+terries
+tulebug: tulebug, tulebugs
+whiffenzookers
+# What they find, build, drive and eat
+bike-mobile
+bombastium
+burgerbalm
+camelburgers
+crashwagon: crashwagon, crashwagons
+degravitator
+duckmite
+freedoffagraph
+gab-muffer
+gofromhereoscope
+gyroburger
+joltmobile
+mashiferator
+mcduckmobile
+nosuchium
+pezozies
+puffmobile
+rejiggerator
+ritzmobile
+rubleniks
+sendoffagraphic
+serpentburger
+snobillac
+snobmobile
+submacycle
+think-box: think box, think boxes
+thingumawhizzle
+turtlemobile
+whattisium
+youguessium
+# What they say
+balloonatics
+blarneyfest
+confubulate
+doozlefeathers
+duckburgian: duckburgian, duckburgians
+duckdom
+ducknaper
+duckpimples
+fantasamaclaptrap
+fishcapade: fishcapade, fishcapades
+flamboozled
+flipism: flipism, flippism, flippist, flippists
+fumdeedledum
+gnuisances
+horriferocious
+inventin'est
+luckniks
+monstracious
+mooseum
+outswoggle
+regimentationalism
+scrambo
+slamscraggle
+squigwhistles
+unwoodchucksmanlike
+woodchuckism

@@ -19,9 +19,10 @@ The script writes to the output directory:
     words_per_page.png, words_per_balloon.png, talkiest_stories.png);
     the two circulation charts (copies_an_issue.png,
     copies_after_the_price_rise.png);
-    a word cloud for each voice, one for the sound effects and one for each era the
-    index has a story of (cloud_donald.png, cloud_sound_effects.png,
-    cloud_1942-46.png and so on);
+    a word cloud for each voice, one for the sound effects, one for the signs, one for
+    the slang, two for the slang of some years, one for the exclamations, one for the
+    made-up words and one for each era the index has a story of (cloud_donald.png,
+    cloud_sound_effects.png, cloud_slang.png, cloud_1942-46.png and so on);
     and each of those again in the shape of a page (stories_per_year-page.png)
 
 and ``chart-data.json`` beside them: the numbers each chart was drawn from. The
@@ -56,6 +57,7 @@ from __future__ import annotations
 import math
 import random
 from calendar import month_name
+from collections import Counter
 from dataclasses import dataclass, field
 from functools import partial
 from itertools import pairwise
@@ -102,12 +104,21 @@ from barks_reader.core.speech_statistics import (
     DIALOGUE_WORDS,
     DONALD,
     ERAS,
+    EXCLAMATIONS_KEY,
+    EXCLAMATIONS_LABEL,
     GYRO,
+    MADE_UP_WORDS_KEY,
+    MADE_UP_WORDS_LABEL,
     MIN_STORY_PAGES,
     MIN_THOUGHT_WORDS,
     NEPHEWS,
     PAGE_SPEECH_CHART_FILES,
     SCROOGE,
+    SIGNS_KEY,
+    SIGNS_LABEL,
+    SLANG_ERAS,
+    SLANG_KEY,
+    SLANG_LABEL,
     SOUND_EFFECTS_KEY,
     SPEECH_CHART_FILES,
     THOUGHT_WORDS,
@@ -116,6 +127,8 @@ from barks_reader.core.speech_statistics import (
     bubbles_from_stored_fields,
     charted_years,
     cloud_file,
+    signs,
+    slang_era_key,
     sound_effects,
     speech_series,
     spoken_words_in_all,
@@ -144,7 +157,23 @@ from barks_reader.core.statistics_series import (
     page_chart_file,
     years_partly_paid,
 )
-from word_cloud_weights import MAX_CLOUD_WORDS, era_cloud, sound_effect_counts, voice_cloud
+from slang_words import (
+    EXCLAMATIONS_SECTION,
+    MADE_UP_SECTION,
+    SLANG_SECTION,
+    WordList,
+    read_slang_words,
+)
+from word_cloud_weights import (
+    MAX_CLOUD_WORDS,
+    balloon_counts,
+    era_cloud,
+    sign_counts,
+    slang_era_cloud,
+    sound_effect_counts,
+    story_counts,
+    voice_cloud,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
@@ -396,8 +425,9 @@ CLOUD_WORD_MARGIN_PX: Final = 6
 CLOUD_HORIZONTAL: Final = 0.92  # of the words: a few stand on end, to fill the gaps
 CLOUD_RELATIVE_SCALING: Final = 0.45  # how far a word's size follows its weight, not its rank
 # A sound word's size goes by its count to this power: ZOW is lettered in 160 effects
-# and most words in one, and by the counts themselves a dozen words were the cloud.
-SOUND_DAMPING: Final = 0.6
+# and most words in one, and by the counts themselves a dozen words were the cloud. A
+# sign's word, counted by its stories, goes by the same.
+COUNT_DAMPING: Final = 0.6
 
 
 # -- Helpers: pure, so the unit tests reach them -------------------------------
@@ -2237,6 +2267,71 @@ VOICE_CLOUD_SUBTITLE: Final = (
 ERA_CLOUD_SUBTITLE: Final = (
     "What is said more in these years than in the others: the bigger a word, the more it is theirs"
 )
+SLANG_ERA_CLOUD_SUBTITLE: Final = (
+    "The slang and exclamations said more in these years than in the others: the bigger a word,"
+    " the more it is theirs"
+)
+
+
+def slang_clouds(bubbles: Sequence[Bubble], not_indexed: Sequence[int]) -> list[Cloud]:
+    """Work out the clouds of the slang, the exclamations and the made-up words.
+
+    Args:
+        bubbles: The index's speech groups.
+        not_indexed: The year of each story that is not in the index, ascending.
+
+    Returns:
+        The clouds in menu order, those of no words among them.
+
+    """
+    sections = read_slang_words()
+    # The slang and the exclamations are looked for together, so that the DOGGONED of
+    # "I'LL BE DOGGONED!" is one of them and not both.
+    said = WordList(sections[SLANG_SECTION] | sections[EXCLAMATIONS_SECTION])
+    in_stories = story_counts(bubbles, said)
+    made_up = balloon_counts(bubbles, WordList(sections[MADE_UP_SECTION]))
+
+    def of_section(key: str, label: str, what: str, section: str) -> Cloud:
+        counts = Counter(
+            {word: count for word, count in in_stories.items() if word in sections[section]}
+        )
+        leader = "".join(f": {word.upper()} is in {count}" for word, count in counts.most_common(1))
+        subtitle = f"{what}, by how many stories each is in{leader}"
+        return Cloud(
+            key,
+            label,
+            with_stories_not_counted(subtitle, not_indexed),
+            {word: count**COUNT_DAMPING for word, count in counts.items()},
+        )
+
+    return [
+        of_section(SLANG_KEY, SLANG_LABEL, "The words and phrases of slang", SLANG_SECTION),
+        *(
+            Cloud(
+                slang_era_key(era),
+                f"The Slang of {era.label}",
+                with_stories_not_counted(
+                    SLANG_ERA_CLOUD_SUBTITLE, [year for year in not_indexed if era.holds(year)]
+                ),
+                slang_era_cloud(bubbles, said, era),
+            )
+            for era in SLANG_ERAS
+        ),
+        of_section(
+            EXCLAMATIONS_KEY,
+            EXCLAMATIONS_LABEL,
+            "What they cry out",
+            EXCLAMATIONS_SECTION,
+        ),
+        Cloud(
+            MADE_UP_WORDS_KEY,
+            MADE_UP_WORDS_LABEL,
+            with_stories_not_counted(
+                "Words and places of Duckburg's own, by how many balloons each is in", not_indexed
+            ),
+            {word: count**COUNT_DAMPING for word, count in made_up.items()},
+        ),
+    ]
 
 
 def clouds_of(bubbles: Sequence[Bubble]) -> list[Cloud]:
@@ -2246,8 +2341,9 @@ def clouds_of(bubbles: Sequence[Bubble]) -> list[Cloud]:
         bubbles: The index's speech groups.
 
     Returns:
-        A cloud for each voice, one for the sound effects and one for each era,
-        leaving out any with no words: an era the index has no story of.
+        A cloud for each voice, one for the sound effects, one for the signs, those
+        of the slang and one for each era, leaving out any with no words: an era the
+        index has no story of.
 
     """
     not_indexed = [info.submitted_year for info in stories_not_indexed(bubbles)]
@@ -2273,10 +2369,28 @@ def clouds_of(bubbles: Sequence[Bubble]) -> list[Cloud]:
                     f" words; {loudest} is lettered in {in_effects} of them",
                     not_indexed,
                 ),
-                {word: count**SOUND_DAMPING for word, count in sounds.items()},
+                {word: count**COUNT_DAMPING for word, count in sounds.items()},
             )
         )
 
+    sign_words = sign_counts(bubbles)
+    if sign_words:
+        commonest, in_stories = sign_words.most_common(1)[0]
+        clouds.append(
+            Cloud(
+                SIGNS_KEY,
+                SIGNS_LABEL,
+                with_stories_not_counted(
+                    f"The words on {len(signs(bubbles)):,} signs, labels and headlines, less"
+                    " the characters' names, by how many stories each is in:"
+                    f" {commonest.upper()} is in {in_stories}",
+                    not_indexed,
+                ),
+                {word: count**COUNT_DAMPING for word, count in sign_words.items()},
+            )
+        )
+
+    clouds.extend(slang_clouds(bubbles, not_indexed))
     clouds.extend(
         Cloud(
             era.key,

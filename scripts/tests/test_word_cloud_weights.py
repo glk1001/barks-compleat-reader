@@ -8,8 +8,11 @@ from collections import Counter
 
 import pytest
 import word_cloud_weights as weights
+from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE
 from barks_fantagraphics.speech_types import BACKGROUND, DIALOGUE, NARRATION, SOUND_EFFECT, THOUGHT
+from barks_reader.core.corpus_stats import get_stories
 from barks_reader.core.speech_statistics import DONALD, NEPHEWS, SCROOGE, Bubble, Era
+from slang_words import WordList
 
 ANDES = "Lost in the Andes!"  # submitted in 1948
 POOR_OLD_MAN = "Only a Poor Old Man"  # 1951
@@ -236,3 +239,104 @@ class TestSoundEffectCounts:
 
     def test_talk_is_no_sound_effect(self) -> None:
         assert weights.sound_effect_counts([said(ANDES, "Donald", "CRASH! WHAT WAS THAT?")]) == {}
+
+
+class TestSignCounts:
+    def test_a_word_is_counted_once_for_each_story_it_is_on_a_sign_in(self) -> None:
+        # A sign is lettered in every panel it is seen in.
+        bubbles = [
+            said(ANDES, "", "KEEP OUT", BACKGROUND),
+            said(ANDES, "", "KEEP OUT! KEEP AWAY!", BACKGROUND),
+            said(ANDES, "", "EGGS", BACKGROUND),
+            said(POOR_OLD_MAN, "", "KEEP OUT", BACKGROUND),
+        ]
+
+        assert weights.sign_counts(bubbles) == Counter({"keep": 2, "eggs": 1})
+
+    def test_the_main_characters_names_are_left_out(self) -> None:
+        bubbles = [
+            said(ANDES, "", "DONALD DUCK", BACKGROUND),
+            said(POOR_OLD_MAN, "", "McDUCK'S MONEY BIN", BACKGROUND),
+            said(POOR_OLD_MAN, "", "176-671 BEAGLE BOYS INC.", BACKGROUND),
+        ]
+
+        assert weights.sign_counts(bubbles) == Counter({"money": 1, "bin": 1})
+
+    def test_the_words_are_counted_in_the_order_lettered(self) -> None:
+        lettered = ["bank", "hotel", "taxi", "mail", "tools", "danger", "zoo", "glue", "oats"]
+        bubbles = [said(ANDES, "", " ".join([*lettered, "bank"]).upper(), BACKGROUND)]
+
+        assert list(weights.sign_counts(bubbles)) == lettered
+
+    def test_talk_and_noises_are_no_sign(self) -> None:
+        bubbles = [said(ANDES, "Donald", "EGGS!"), said(ANDES, "", "CRASH!", SOUND_EFFECT)]
+
+        assert weights.sign_counts(bubbles) == {}
+
+
+SAID = WordList({"guy": ["guy", "guys"], "swell": ["swell"], "bah": ["bah"]})
+
+
+class TestSlangCounts:
+    BUBBLES = (
+        said(ANDES, "Donald", "SWELL GUYS! WHAT A GUY!"),
+        said(ANDES, "Huey", "SWELL!", THOUGHT),
+        said(POOR_OLD_MAN, "Scrooge", "A SWELL DAY!"),
+        said(ANDES, "", "GUYS WANTED", BACKGROUND),
+    )
+
+    def test_the_stories_a_word_is_said_in(self) -> None:
+        assert weights.story_counts(self.BUBBLES, SAID) == Counter({"swell": 2, "guy": 1})
+
+    def test_the_balloons_a_word_is_in(self) -> None:
+        assert weights.balloon_counts(self.BUBBLES, SAID) == Counter({"swell": 3, "guy": 1})
+
+
+class TestSlangEraCloud:
+    EARLY = Era(1942, 1950)
+    LATE = Era(1951, 1973)
+
+    @staticmethod
+    def _stories_of(era: Era, num: int) -> list[str]:
+        stories = [
+            ENUM_TO_STR_TITLE[info.title]
+            for info in get_stories()
+            if era.holds(info.submitted_year)
+        ]
+        return stories[:num]
+
+    def _bubbles(self, num_early: int = 5) -> list[Bubble]:
+        return [
+            *(said(title, "Donald", "SWELL, GUYS!") for title in self._stories_of(self.EARLY, 9)),
+            *(said(title, "Donald", "HI, GUYS!") for title in self._stories_of(self.LATE, 9)),
+            *(said(title, "Donald", "BAH!") for title in self._stories_of(self.EARLY, num_early)),
+            *(said(title, "Scrooge", "BAH! BAH!") for title in self._stories_of(self.LATE, 9)),
+        ]
+
+    def test_the_words_said_more_in_an_era_are_its_own(self) -> None:
+        early = weights.slang_era_cloud(self._bubbles(), SAID, self.EARLY)
+
+        assert next(iter(early)) == "swell"
+        assert "bah" not in early
+        assert "bah" in weights.slang_era_cloud(self._bubbles(), SAID, self.LATE)
+
+    def test_a_word_of_too_few_of_its_stories_is_not_the_eras(self) -> None:
+        # Said over and over in one story, it is that story's and not those years'.
+        one_story = [said(ANDES, "Donald", "SWELL!")] * 20
+        rest = [said(title, "Donald", "HI, GUYS!") for title in self._stories_of(self.LATE, 9)]
+
+        assert weights.slang_era_cloud([*one_story, *rest], SAID, self.EARLY) == {}
+
+    def test_more_is_of_all_that_is_said_and_not_of_the_slang(self) -> None:
+        # The same words, and in the later years five times as much said besides.
+        slang = "SWELL, GUYS!"
+        bubbles = [
+            *(said(title, "Donald", slang) for title in self._stories_of(self.EARLY, 9)),
+            *(
+                said(title, "Donald", f"{slang} WE ARE ALL GOING FISHING TODAY, DAISY")
+                for title in self._stories_of(self.LATE, 9)
+            ),
+        ]
+
+        assert set(weights.slang_era_cloud(bubbles, SAID, self.EARLY)) == {"swell", "guy"}
+        assert weights.slang_era_cloud(bubbles, SAID, self.LATE) == {}

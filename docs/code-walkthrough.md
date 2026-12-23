@@ -928,20 +928,24 @@ overshoot can't hit it).
   The Speech charts and the word clouds are made by the same script from the
   search index's speech groups (its `--indexes-dir`), each with the `type` the OCR
   gave it (`barks_fantagraphics/speech_types.py`): the talk is the dialogue,
-  thought and narration, and the sound effects are counted apart. An index built
+  thought and narration, and the sound effects and the signs are counted apart. An index built
   before the type was stored is refused. `core/speech_statistics.py` holds the
   eight speech series (who talks year by year, who does the talking, the same two
   of the thought bubbles alone, a year's dialogue and thought, words per page,
   words per balloon, the talkiest stories), which go in the same sidecar and
   are recomputed by the validator's Search Index phase, and names the clouds: one
-  for each `Voice`, one for the sound effects and one for each `Era`. A by-year
+  for each `Voice`, one for the sound effects, one for the signs, five of slang and one for each `Era`. A by-year
   chart leaves out a year with more than a tenth of its stories' pages not in the
   index (`years_left_out`), and says which under its title: a year with half its
   stories indexed looked like a year of half the work. It stops where the whole years
   do (`charted_years`), and a ranking says how many stories it is without.
   `scripts/word_cloud_weights.py` works out what is in a cloud: for a voice or an
   era, the words said more there than elsewhere (a weighted log-odds ratio), and
-  not the words said most, which are the same in every cloud.
+  not the words said most, which are the same in every cloud. The signs' is of the
+  words in the most stories, without the main characters' names. The slang, the
+  exclamations and the made-up words are picked by hand in `scripts/slang_words.txt`,
+  which `scripts/slang_words.py` reads and looks for in the balloons: an edit to it
+  stales the clouds (`scripts/generated_files.py`), as a new index does.
   The two Circulation charts are worked out from nothing: `core/circulation_statistics.py`
   is a small table of the copies printed and sold of *Walt Disney's Comics and
   Stories*, *Uncle Scrooge* and the *Donald Duck* one-shots, 1942 to 1966, copied

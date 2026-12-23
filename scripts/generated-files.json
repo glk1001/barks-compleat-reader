@@ -200,18 +200,30 @@
       "cloud_daisy.png": "11489c9777e56465fdfc58ea2103cb00a0df1b466e9e148dfcef8ff431d32a70",
       "cloud_donald-page.png": "d4e3af4a0c9084cad494bf207f98485d259ac7a719f21b0022a74cb8e2726306",
       "cloud_donald.png": "64746de728da26e275d2d1275c38e1ecc3f43811f74cb13fe62bbbe68563e342",
+      "cloud_exclamations-page.png": "c1d20a7846f5a3722a217c222989c0b905c7d0553b05180071d91be7536837f1",
+      "cloud_exclamations.png": "554fc18874acc402da9e0093a3e9cd764097eb2697e6fc85957a7b682292ca2c",
       "cloud_gladstone-page.png": "106546d2906e5f3a2f7a0abd8f26c382f4d1d08cf1e28192150ee4f549fe9491",
       "cloud_gladstone.png": "ca273a20fe8338924ce7212dfe39a7155ee3b8d5d1ae61a63532b7485731c3c5",
       "cloud_grandma-page.png": "d6d3c2494c7cffc20a35ed7d3317362364841e6235573a952fc96ad2e1727537",
       "cloud_grandma.png": "fbb842dd63b96419983fefebf7b4c5c4a6f7f0196d864fcbd92cc40db435c2da",
       "cloud_gyro-page.png": "111b989ffe30c4b2b5a0925c5adb1efc16f08fbc70d6b5e7a66a3e5c6c4b2d50",
       "cloud_gyro.png": "d4baff15f56e307d9e96bb98dcd37cb6681885d3c8302390ce2e7d3b105426e2",
+      "cloud_made_up_words-page.png": "8ab45030d194c3581cb65f79788d6e5ebf760811e6b24b05eea12bbf818ad1f1",
+      "cloud_made_up_words.png": "565ea9bdf37b6c54f2d9dd141d822cb6c2b980bec42f1f21ef19ecc396f01d9d",
       "cloud_magica-page.png": "de35dfaf88811a5675eb1dc9158f6d57dab1c139d15e61f0824f48201fbf5c0e",
       "cloud_magica.png": "db08d78dd103d5299d35cad667f593f7c1b8f568bf218bbca4b9c4c23bd91eb4",
       "cloud_nephews-page.png": "e0c594fd5c553b8f638baad0d113c374842d473c971df1950f448111b7875002",
       "cloud_nephews.png": "3a33e34704928d9b65dc8e3cb7fe1f805ef3b30feb867c1c4cfaffc9791587a3",
       "cloud_scrooge-page.png": "71e8482251f005544cc5bb8704879cdad96c9b46db87405c452cc0e634e68c68",
       "cloud_scrooge.png": "27e0cf20ee5b787e1a0e9065dc18a8fd3ce84aa66e3a34381910a9d8bee0ea92",
+      "cloud_signs-page.png": "55cb6f5f1da17a829e9db8ef246bfb84d2da1b6762b5783312e178af4141478c",
+      "cloud_signs.png": "b1da489efafe14ce07fb631a252d2d3d9cd8085474a1365a202dbe4711995370",
+      "cloud_slang-page.png": "1171f75133e41a34f9edca1147ad8a50e2cf5e2f4e2a5b38c7bde1c3e0a148fc",
+      "cloud_slang.png": "b0469a29fbb969dd8e290dc9428570ae1be17804e93c4fa3e987f8be60f8c8be",
+      "cloud_slang_1942-50-page.png": "a60a34ee0e14947edca68d9c5e5657baca4216334d31a7e2c4ba4cce8b43b44e",
+      "cloud_slang_1942-50.png": "7d0b0b31882fd91b698c3e22373a91227f8abee8cc5ce1cd2b26e2c933b78957",
+      "cloud_slang_1951-73-page.png": "8f8dd8282d27978b30a879bc72006d62f8406ac8c46b340a3da81e6ffd90548e",
+      "cloud_slang_1951-73.png": "0a5907fb7ac6e634fe1f76454aee9f011e53e1072764401147be6c6c1ea9f15b",
       "cloud_sound_effects-page.png": "eace20d180646ec3a8f912861594db2ce1a7aff6077b68f251421b323df3f445",
       "cloud_sound_effects.png": "c760cbf761163cd94168638e93a080b745c6e44a20329c89771eb82b470de83d",
       "dialogue_and_thought_by_year-page.png": "2ac148d1c5be361f94bc158dbbb4a13f620e184ccc92f57ebfddc6ac910ec048",
@@ -232,6 +244,7 @@
       "words_per_page.png": "bbc5bbf7d8a12c8d42aa8bf5339dbae5c2c0f9edefa056b76e5f52072a5bec38"
     },
     "sources": {
+      "scripts/slang_words.txt": "8b86a35aa0fd42d069535eb69c3b86cbbce3e0b64f256863d09ecdaf28c9e1c8",
       "the search index": "fd6ae8d56af8d92619344d43536a513e6f374dc500b9509251b22f21d3eba371"
     }
   }

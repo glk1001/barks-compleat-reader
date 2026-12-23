@@ -13,7 +13,7 @@ import generate_stats_images as gen
 import numpy as np
 import pytest
 from barks_fantagraphics.fanta_comics_info import ALL_FANTA_COMIC_BOOK_INFO, SERIES_GG
-from barks_fantagraphics.speech_types import DIALOGUE, NARRATION, SOUND_EFFECT, THOUGHT
+from barks_fantagraphics.speech_types import BACKGROUND, DIALOGUE, NARRATION, SOUND_EFFECT, THOUGHT
 from barks_fantagraphics.testing.whoosh_index import bubble_doc, build_test_index
 from barks_reader.core import speech_statistics
 from barks_reader.core.circulation_statistics import (
@@ -38,10 +38,14 @@ from barks_reader.core.speech_statistics import (
     CLOUD_GLOB,
     DIALOGUE_WORDS,
     DONALD,
+    EXCLAMATIONS_KEY,
     GYRO,
+    MADE_UP_WORDS_KEY,
     NEPHEWS,
     PAGE_SPEECH_CHART_FILES,
     SCROOGE,
+    SIGNS_KEY,
+    SLANG_KEY,
     SOUND_EFFECTS_KEY,
     SPEECH_CHART_FILES,
     THE_THINKERS,
@@ -81,7 +85,17 @@ _SPAN = (1942, 1973)
 ANDES = "Lost in the Andes!"  # submitted in 1948
 POOR_OLD_MAN = "Only a Poor Old Man"  # 1951
 # What the small index below has the words to make a cloud of.
-_CLOUD_KEYS = ("donald", "nephews", "scrooge", SOUND_EFFECTS_KEY, "1947-50", "1951-55")
+_CLOUD_KEYS = (
+    "donald",
+    "nephews",
+    "scrooge",
+    SOUND_EFFECTS_KEY,
+    SIGNS_KEY,
+    EXCLAMATIONS_KEY,  # Donald's "GOSH!": there is no slang
+    MADE_UP_WORDS_KEY,  # the caption's "PLAIN AWFUL"
+    "1947-50",
+    "1951-55",
+)
 _EVERY_CHART = [
     *CHART_FILES.values(),
     *PAGE_CHART_FILES.values(),
@@ -111,13 +125,14 @@ def _group(
 
 
 def _speech_docs(kind: str = DIALOGUE) -> list[dict[str, str]]:
-    """Return a small index's groups: two stories, the three voices, a noise and a caption."""
+    """Return a small index: two stories, the three voices, a noise, a sign and a caption."""
     docs = []
     for page in range(41, 50):  # nine pages of a story of 1948
         docs.append(_group(ANDES, "7", page, 0, "Donald", "GOSH! SQUARE EGGS!", kind))
         docs.append(_group(ANDES, "7", page, 1, "Huey", "UNCA [b]DONALD![/b]", kind))
     docs.append(_group(ANDES, "7", 41, 2, "", "CRASH! BANG!", SOUND_EFFECT))
     docs.append(_group(ANDES, "7", 41, 3, "narrator", "PLAIN AWFUL, PERU", NARRATION))
+    docs.append(_group(ANDES, "7", 42, 2, "", "DUCKBURG MUSEUM", BACKGROUND))
     docs.extend(
         _group(POOR_OLD_MAN, "12", page, 0, "Scrooge", "MY MONEY BIN!", THOUGHT)
         for page in range(10, 18)  # eight of a story of 1951
@@ -1389,7 +1404,7 @@ class TestClouds:
         )
         # A sound in three effects is not drawn three times the size of one in one.
         assert sounds.weights == {
-            "CRASH": pytest.approx(3**gen.SOUND_DAMPING),
+            "CRASH": pytest.approx(3**gen.COUNT_DAMPING),
             "BANG": pytest.approx(1.0),
         }
 
@@ -1397,6 +1412,65 @@ class TestClouds:
         quiet = [bubble for bubble in _bubbles() if bubble.type != SOUND_EFFECT]
 
         assert SOUND_EFFECTS_KEY not in [cloud.key for cloud in gen.clouds_of(quiet)]
+
+    def test_the_signs_cloud_says_how_many_there_are_and_which_word_is_most(self) -> None:
+        bubbles = [
+            *_bubbles(),
+            Bubble(ANDES, ("7", "043"), "", BACKGROUND, "MUSEUM"),
+            Bubble(POOR_OLD_MAN, ("12", "010"), "", BACKGROUND, "SCROOGE McDUCK, DUCKBURG"),
+        ]
+
+        signs = next(c for c in gen.clouds_of(bubbles) if c.key == SIGNS_KEY)
+
+        assert signs.title == "The Signs"
+        assert signs.subtitle.startswith(
+            "The words on 3 signs, labels and headlines, less the characters' names, by how"
+            " many stories each is in: DUCKBURG is in 2. Not counted: "
+        )
+        assert signs.weights == {
+            "duckburg": pytest.approx(2**gen.COUNT_DAMPING),
+            "museum": pytest.approx(1.0),
+        }
+
+    def test_an_index_of_no_signs_has_no_signs_cloud(self) -> None:
+        bare = [bubble for bubble in _bubbles() if bubble.type != BACKGROUND]
+
+        assert SIGNS_KEY not in [cloud.key for cloud in gen.clouds_of(bare)]
+
+    def test_the_slang_clouds_are_of_the_list_and_say_what_they_are(self) -> None:
+        bubbles = [
+            *_bubbles(),
+            Bubble(ANDES, ("7", "043"), "Donald", DIALOGUE, "SWELL! A GNEEZLE!"),
+            Bubble(ANDES, ("7", "044"), "Donald", DIALOGUE, "WAK! GNEEZLES! GNEEZLES!"),
+            Bubble(POOR_OLD_MAN, ("12", "010"), "Scrooge", DIALOGUE, "SWELL! YOU SAP! GIZMOS!"),
+        ]
+
+        by_key = {cloud.key: cloud for cloud in gen.clouds_of(bubbles)}
+
+        slang, made_up = by_key[SLANG_KEY], by_key[MADE_UP_WORDS_KEY]
+        assert slang.title == "The Slang"
+        assert slang.subtitle.startswith(
+            "The words and phrases of slang, by how many stories each is in: SWELL is in 2."
+            " Not counted: "
+        )
+        assert slang.weights == {
+            "swell": pytest.approx(2**gen.COUNT_DAMPING),
+            "gizmo": pytest.approx(1.0),
+        }
+        assert set(by_key[EXCLAMATIONS_KEY].weights) == {"gosh", "wak"}
+        # In two balloons, though it is said three times. The other is the small index's.
+        assert made_up.weights == {
+            "gneezles": pytest.approx(2**gen.COUNT_DAMPING),
+            "plain awful": pytest.approx(1.0),
+        }
+
+    def test_an_eras_slang_is_titled_with_its_years(self) -> None:
+        early, late = gen.slang_clouds(_bubbles(), [1943, 1965, 1966])[1:3]
+
+        assert (early.key, early.title) == ("slang_1942-50", "The Slang of 1942\u201350")
+        assert early.subtitle.startswith(gen.SLANG_ERA_CLOUD_SUBTITLE)
+        assert "Not counted: 1 story of 1943 not in" in early.subtitle
+        assert "2 stories of 1965 to 1966" in late.subtitle
 
     def test_no_bubbles_is_no_clouds(self) -> None:
         assert gen.clouds_of([]) == []

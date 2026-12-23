@@ -15,12 +15,14 @@ from generated_files import (
     ReaderDirs,
     background_sources,
     document_sources,
+    file_hash,
     folder_hash,
     load_record,
     record_sets,
     stale_reasons,
 )
 from script_test_helpers import write_tree
+from slang_words import SLANG_WORDS_FILE
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -433,7 +435,10 @@ class TestTheSetsThereAre:
 
         found = generated_files.current(words, _dirs(root))
 
-        assert found["sources"] == {INDEX_SOURCE: folder_hash(root / "Indexes")}
+        assert found["sources"] == {
+            INDEX_SOURCE: folder_hash(root / "Indexes"),
+            "scripts/slang_words.txt": file_hash(SLANG_WORDS_FILE),
+        }
         assert set(found["outputs"]) == {
             "talk_by_year.png",
             "talk_by_year-page.png",

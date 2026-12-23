@@ -4,7 +4,8 @@
 Some of the Reader's files are made from sources that live elsewhere: the how-to
 pages from ``docs/how-to-use.md``, the introduction page from its markdown and art,
 the censorship fixes' pages from ``censorship-fixes.csv``,
-the Statistics screen's word table and word clouds from the search index, the app's
+the Statistics screen's word table and word clouds from the search index and the list
+of slang in ``slang_words.txt``, the app's
 icons from the SVGs in ``assets/reader-icon-sources``, an appendix article's pages
 from its markdown in ``docs/articles``, the atlas's outlines from Natural Earth's by
 ``generate_atlas_outlines.py``. Edit a
@@ -82,6 +83,7 @@ from page_backgrounds import (
     numbered_backgrounds,
 )
 from render_reader_icons import installed_paths, source_paths
+from slang_words import SLANG_WORDS_FILE
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -327,6 +329,10 @@ def _index_source(dirs: ReaderDirs) -> Hashes:
     return {INDEX_SOURCE: folder_hash(dirs.indexes) if dirs.indexes.is_dir() else MISSING}
 
 
+def _word_statistics_sources(dirs: ReaderDirs) -> Hashes:
+    return _index_source(dirs) | _hashes([SLANG_WORDS_FILE])
+
+
 GENERATED_SETS: tuple[GeneratedSet, ...] = (
     GeneratedSet(
         HOW_TO,
@@ -348,7 +354,7 @@ GENERATED_SETS: tuple[GeneratedSet, ...] = (
     ),
     GeneratedSet(
         WORD_STATISTICS,
-        _index_source,
+        _word_statistics_sources,
         lambda dirs: _word_statistics_files(dirs.statistics),
         "scripts/generate_stats_images.py --output-dir <the statistics folder> --indexes-dir",
     ),

@@ -57,6 +57,7 @@ from barks_fantagraphics.speech_speakers import (
     speaker_display_name,
 )
 from barks_fantagraphics.speech_types import (
+    BACKGROUND,
     DIALOGUE,
     GROUP_TYPES,
     SOUND_EFFECT,
@@ -260,6 +261,11 @@ def thoughts(bubbles: Iterable[Bubble]) -> list[Bubble]:
 def sound_effects(bubbles: Iterable[Bubble]) -> list[Bubble]:
     """Return the bubbles that are a noise no voice makes."""
     return [bubble for bubble in bubbles if bubble.type == SOUND_EFFECT]
+
+
+def signs(bubbles: Iterable[Bubble]) -> list[Bubble]:
+    """Return the bubbles that are lettering in the scene: signs, labels, newspapers."""
+    return [bubble for bubble in bubbles if bubble.type == BACKGROUND]
 
 
 # A year is on no by-year chart with more of its stories' pages than this not in the
@@ -626,14 +632,31 @@ ERAS: Final = (
 
 SOUND_EFFECTS_KEY: Final = "sound_effects"
 _SOUND_EFFECTS_LABEL: Final = "Sound Effects"
+SIGNS_KEY: Final = "signs"
+SIGNS_LABEL: Final = "The Signs"  # in the menu, and the cloud's title
+SLANG_KEY: Final = "slang"
+SLANG_LABEL: Final = "The Slang"
+EXCLAMATIONS_KEY: Final = "exclamations"
+EXCLAMATIONS_LABEL: Final = "The Exclamations"
+MADE_UP_WORDS_KEY: Final = "made_up_words"
+MADE_UP_WORDS_LABEL: Final = "The Made-Up Words"
+# The years the slang is told apart by: it thins out after 1950, and in more runs of
+# years than two there was too little of it in each to say which was whose.
+SLANG_ERAS: Final = (Era(1942, 1950), Era(1951, 1973))
 CLOUD_GLOB: Final = "cloud_*.png"
+
+
+def slang_era_key(era: Era) -> str:
+    """Return the key of the cloud of an era's slang: "slang_1942-50"."""
+    return f"{SLANG_KEY}_{era.key}"
 
 
 def cloud_file(key: str) -> str:
     """Name a word cloud's PNG, wide; its page-shaped drawing is ``page_chart_file`` of it.
 
     Args:
-        key: A voice's key, an era's, or SOUND_EFFECTS_KEY.
+        key: A voice's key, an era's, ``slang_era_key`` of one, or one of the keys
+            above: SOUND_EFFECTS_KEY, SIGNS_KEY and so on.
 
     Returns:
         The file name: ``cloud_scrooge.png``.
@@ -643,10 +666,16 @@ def cloud_file(key: str) -> str:
 
 
 # The Statistics screen's Word Clouds menu: each cloud's label and file, in menu order:
-# the voices, the sound effects, then the eras. The screen lists those there is a file
-# of (``statistics_series.items_in``): an era the index has no story of is not drawn.
+# the voices, the sound effects, the signs, the slang, then the eras. The screen lists
+# those there is a file of (``statistics_series.items_in``): an era the index has no story
+# of is not drawn.
 CLOUD_ITEMS: Final[list[tuple[str, str]]] = [
     *((voice.name, cloud_file(voice.key)) for voice in VOICES),
     (_SOUND_EFFECTS_LABEL, cloud_file(SOUND_EFFECTS_KEY)),
+    (SIGNS_LABEL, cloud_file(SIGNS_KEY)),
+    (SLANG_LABEL, cloud_file(SLANG_KEY)),
+    *((f"Slang, {era.label}", cloud_file(slang_era_key(era))) for era in SLANG_ERAS),
+    (EXCLAMATIONS_LABEL, cloud_file(EXCLAMATIONS_KEY)),
+    (MADE_UP_WORDS_LABEL, cloud_file(MADE_UP_WORDS_KEY)),
     *((era.label, cloud_file(era.key)) for era in ERAS),
 ]
