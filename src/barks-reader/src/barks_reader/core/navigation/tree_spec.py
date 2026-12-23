@@ -78,6 +78,7 @@ from barks_reader.core.reader_consts_and_types import (
     INTRO_HOW_TO_TEXT,
     INTRO_ILLUSTRATED_HISTORY_TEXT,
     INTRO_NODE_TEXT,
+    LEDGER_NODE_TEXT,
     NOTHING_TO_CONTINUE_TEXT,
     NOTHING_UNREAD_TEXT,
     ONE_PAGER_YEAR_RANGES,
@@ -136,6 +137,7 @@ from .destinations import (
     IndexDestination,
     IntroDestination,
     IntroDocDestination,
+    LedgerDestination,
     LocationsIndexDestination,
     MainIndexDestination,
     NamesIndexDestination,
@@ -204,6 +206,7 @@ class PressAction(Enum):
     OPEN_CORPUS_STATS = auto()
     OPEN_DOCUMENT = auto()
     OPEN_ATLAS = auto()
+    OPEN_LEDGER = auto()
     TICK_ONLY_UNREAD = auto()
 
 
@@ -617,6 +620,13 @@ class _SpecBuilder:
                     text=get_bold_markup_text(ATLAS_NODE_TEXT),
                     destination=AtlasDestination(),
                     press_action=PressAction.OPEN_ATLAS,
+                ),
+                # And a fifth, by the money in them, with a screen of its own too.
+                NodeSpec(
+                    kind=NodeKind.STORY_GROUP,
+                    text=get_bold_markup_text(LEDGER_NODE_TEXT),
+                    destination=LedgerDestination(),
+                    press_action=PressAction.OPEN_LEDGER,
                 ),
             ),
         )

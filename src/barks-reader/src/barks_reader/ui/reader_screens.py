@@ -37,6 +37,7 @@ if TYPE_CHECKING:
     from .atlas_screen import AtlasScreen
     from .corpus_stats_screen import CorpusStatsScreen
     from .document_reader import DocumentReaderScreen
+    from .ledger_screen import LedgerScreen
     from .wiki_reader import WikiReaderScreen
 
 MAIN_READER_SCREEN = "main_screen"
@@ -45,6 +46,7 @@ DOCUMENT_READER_SCREEN = "document_reader"
 WIKI_READER_SCREEN = "wiki_reader"
 CORPUS_STATS_SCREEN = "corpus_stats"
 ATLAS_SCREEN = "atlas"
+LEDGER_SCREEN = "ledger"
 
 
 class _ReleasesFrameBuffers(ShaderTransition):
@@ -135,6 +137,9 @@ class ReaderScreen(Screen):
     def on_atlas_closed(self) -> None:
         pass
 
+    def on_ledger_closed(self) -> None:
+        pass
+
 
 @dataclass(frozen=True, slots=True)
 class ReaderScreens:
@@ -144,6 +149,7 @@ class ReaderScreens:
     wiki_reader_screen: WikiReaderScreen
     corpus_stats_screen: CorpusStatsScreen
     atlas_screen: AtlasScreen
+    ledger_screen: LedgerScreen
 
 
 @dataclass(frozen=True, slots=True)
@@ -164,6 +170,9 @@ class ScreenSwitchers:
 
     switch_to_atlas: Callable[[], None]
     close_atlas: Callable[[], None]
+
+    switch_to_ledger: Callable[[], None]
+    close_ledger: Callable[[], None]
 
 
 class ReaderScreenManager:
@@ -204,6 +213,8 @@ class ReaderScreenManager:
             close_corpus_stats=self._close_corpus_stats,
             switch_to_atlas=self._switch_to_atlas,
             close_atlas=self._close_atlas,
+            switch_to_ledger=self._switch_to_ledger,
+            close_ledger=self._close_ledger,
         )
 
     def add_screens(self, reader_screens: ReaderScreens) -> ScreenManager:
@@ -218,6 +229,7 @@ class ReaderScreenManager:
         root.add_widget(self._reader_screens.wiki_reader_screen)
         root.add_widget(self._reader_screens.corpus_stats_screen)
         root.add_widget(self._reader_screens.atlas_screen)
+        root.add_widget(self._reader_screens.ledger_screen)
 
         root.current = MAIN_READER_SCREEN
 
@@ -240,7 +252,7 @@ class ReaderScreenManager:
         Every switch goes through here, before it opens or tells any screen anything
         (a screen opened first was set up as the outgoing screen, then pulled from the
         window by the stop), including those that keep the transition they find (the
-        document reader, By the Numbers, the atlas): Kivy's own stop() at the
+        document reader, By the Numbers, the atlas, the Ledger): Kivy's own stop() at the
         switch fires neither screen's enter/leave, and an overnight soak's walk,
         reopening the document reader within its closing slide, left the log with
         one 'main_screen' left more than entered.
@@ -409,6 +421,26 @@ class ReaderScreenManager:
         self._return_to_main(
             self._reader_screens.main_screen.on_atlas_closed,
             log_markers.FROM_ATLAS,
+        )
+
+    def _switch_to_ledger(self) -> None:
+        logger.debug(log_markers.SWITCHING_TO_LEDGER)
+        assert self._reader_screens
+        self._finish_running_transition("ledger")
+        self._reader_screens.ledger_screen.app_icon_filepath = (
+            self._reader_screens.main_screen.app_icon_filepath
+        )
+        self._reader_screens.ledger_screen.open()
+        self._hand_window_drag_to(self._reader_screens.ledger_screen)
+        self._screen_manager.current = LEDGER_SCREEN
+        logger.info(log_markers.LEDGER_ACTIVE)
+
+    def _close_ledger(self) -> None:
+        logger.debug("Closing the Ledger and switching back to main screen...")
+        assert self._reader_screens
+        self._return_to_main(
+            self._reader_screens.main_screen.on_ledger_closed,
+            log_markers.FROM_LEDGER,
         )
 
     def _switch_to_wiki_reader(

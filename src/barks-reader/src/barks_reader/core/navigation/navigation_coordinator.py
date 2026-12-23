@@ -534,6 +534,11 @@ class NavigationCoordinator:
         self._on_active_changed(False)  # noqa: FBT003
         self._screen_switchers.switch_to_atlas()
 
+    def open_ledger(self) -> None:
+        """Open the Ledger, the sums of money in the stories, as a full-window screen."""
+        self._on_active_changed(False)  # noqa: FBT003
+        self._screen_switchers.switch_to_ledger()
+
     def open_wiki_page_for_title(self, title: Titles) -> bool:
         """Open the Carl Barks Wiki at ``title``'s story page.
 

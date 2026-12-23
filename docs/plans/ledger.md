@@ -185,8 +185,8 @@ Each stage is its own change, green on its own.
 3. **The chapters.** *Done 2026-12-24.*
    `core/ledger.py`: rows, order, sums, opening lines; tests. The sum then and the sum now are
    two texts, since the app's font has no arrow to put between them.
-4. **A screen that opens and closes.** The navigation, an empty page reached from the tree,
-   its log lines, a GUI test that closes it both ways.
+4. **A screen that opens and closes.** *Done 2026-12-24.* The navigation, an
+   empty page reached from the tree, its log lines, a GUI test that closes it both ways.
 5. **The rows, and opening a story.** Chapters, rows, focus, taps, Go Back to the same row.
    Shown to the maintainer in the running app before its tests are finished.
 6. **The two-page spread.**
@@ -206,9 +206,9 @@ plain file, the screen will not save it.
 
 ## Open questions
 
-1. **Where in the tree?** Proposed: *The Stories*, after the Atlas, as another way into the
-   stories.
-2. **The name.** Proposed: *The Ledger*. *Scrooge's Ledger* has more flavor, but Donald's
-   debts and Gladstone's winnings are in it too.
+1. **Where in the tree?** Settled 2026-12-24: *The Stories*, after the Atlas, as another way
+   into the stories.
+2. **The name.** Settled 2026-12-24: readers see *Dollars and Cents*. *The Ledger* said nothing
+   of money and could be taken for what Barks was paid. The code and this plan keep "ledger".
 3. **The chapters.** Settled by stage 1: the seven stand. The thinnest, *Rewards and Prizes*,
    kept 22 of its 24 rows.

@@ -289,6 +289,7 @@ FROM_DOCUMENT_READER: Final = "document reader"
 FROM_BY_THE_NUMBERS: Final = "By the Numbers"
 FROM_WIKI_READER: Final = "wiki reader"
 FROM_ATLAS: Final = "atlas"
+FROM_LEDGER: Final = "ledger"
 SWITCHING_TO_DOCUMENT_READER: Final = 'Switching to document reader for "{title}"...'
 DOCUMENT_READER_ACTIVE: Final = 'Document reader screen is active: "{title}".'
 SWITCHING_TO_BY_THE_NUMBERS: Final = "Switching to the By the Numbers page..."
@@ -296,6 +297,8 @@ BY_THE_NUMBERS_ACTIVE: Final = "By the Numbers screen is active."
 WIKI_READER_ACTIVE: Final = "Wiki reader screen is active."
 SWITCHING_TO_ATLAS: Final = "Switching to the atlas..."
 ATLAS_ACTIVE: Final = "Atlas screen is active."
+SWITCHING_TO_LEDGER: Final = "Switching to the ledger..."
+LEDGER_ACTIVE: Final = "Ledger screen is active."
 
 # --------------------------------------------------- the document reader --
 DOCUMENT_OPENED: Final = 'Document reader opened "{title}" with {pages} pages.'
@@ -369,6 +372,11 @@ ATLAS_STORY_OPENING: Final = 'Atlas: opening "{title}" from "{place}".'
 # The atlas opened where it was left for a story: `name` is the map, `place` what has
 # the focus on it.
 ATLAS_RESUMED: Final = 'Atlas: back on "{name}" at "{place}".'
+
+# ------------------------------------------------------------- the ledger --
+LEDGER_NODE_PRESSED: Final = "Ledger node pressed."
+LEDGER_OPENED: Final = "Ledger: opened."
+LEDGER_CLOSING: Final = "Ledger: closing."
 
 # ---------------------------------------------------------- the title view --
 TITLE_VIEW_ENTERED_NAV: Final = "BottomTitleViewScreen: entered nav focus."

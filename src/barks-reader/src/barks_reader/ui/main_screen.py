@@ -1319,6 +1319,11 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         self._is_active(active=True)
         self._nav.restore_focus_after_reader()
 
+    @override
+    def on_ledger_closed(self) -> None:
+        self._is_active(active=True)
+        self._nav.restore_focus_after_reader()
+
     def goto_title_from_wiki(self, title: Titles) -> None:
         """Select ``title`` in the tree and title view, on behalf of the wiki screen.
 

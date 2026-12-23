@@ -105,6 +105,7 @@ class ReaderTreeBuilder:
             PressAction.OPEN_CORPUS_STATS: tree_view_manager.on_corpus_stats_node_pressed,
             PressAction.OPEN_DOCUMENT: tree_view_manager.on_document_node_pressed,
             PressAction.OPEN_ATLAS: tree_view_manager.on_atlas_node_pressed,
+            PressAction.OPEN_LEDGER: tree_view_manager.on_ledger_node_pressed,
             PressAction.TICK_ONLY_UNREAD: self._on_only_unread_pressed,
         }
         assert set(self._press_handlers) == set(PressAction), (

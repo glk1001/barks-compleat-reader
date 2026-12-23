@@ -92,6 +92,11 @@ class AtlasDestination(Destination):
 
 
 @dataclass(frozen=True, slots=True)
+class LedgerDestination(Destination):
+    """'Dollars and Cents' node under Stories: the sums of money the stories speak of."""
+
+
+@dataclass(frozen=True, slots=True)
 class SearchDestination(Destination):
     """The 'Search' parent node."""
 

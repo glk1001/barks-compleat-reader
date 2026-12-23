@@ -40,6 +40,9 @@ SERIES_NODE_TEXT = "Series"
 CATEGORIES_NODE_TEXT = "Categories"
 # The atlas: its node under The Stories and the title in its screen's bar.
 ATLAS_NODE_TEXT = "Atlas"
+# The Ledger, by the name readers see: its node under The Stories and the title in its
+# screen's bar. Not "The Ledger", which could be taken for what Barks was paid.
+LEDGER_NODE_TEXT = "Dollars and Cents"
 SEARCH_NODE_TEXT = "Search"
 ALL_SEARCH_NODE_TEXT = "All"
 TITLE_SEARCH_NODE_TEXT = "Titles"

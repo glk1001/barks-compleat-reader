@@ -49,6 +49,7 @@ from barks_reader.core.navigation import (
     IndexDestination,
     IntroDestination,
     IntroDocDestination,
+    LedgerDestination,
     LocationsIndexDestination,
     MainIndexDestination,
     NamesIndexDestination,
@@ -102,6 +103,7 @@ def model() -> NavigationModel:
         (ChronologicalDestination(), ViewStates.ON_CHRONO_BY_YEAR_NODE),
         (CategoriesDestination(), ViewStates.ON_CATEGORIES_NODE),
         (AtlasDestination(), ViewStates.ON_ATLAS_NODE),
+        (LedgerDestination(), ViewStates.ON_LEDGER_NODE),
         (SearchDestination(), ViewStates.ON_SEARCH_NODE),
         (AllSearchDestination(), ViewStates.ON_ALL_SEARCH_NODE),
         (TitleSearchDestination(), ViewStates.ON_TITLE_SEARCH_NODE),
@@ -591,6 +593,7 @@ def test_every_bottom_screen_has_a_node_that_enters_it(model: NavigationModel) -
         WikiIndexDestination(),
         CorpusStatsDestination(),
         AtlasDestination(),
+        LedgerDestination(),
         _A_CHAPTER,
     ],
 )
@@ -607,6 +610,7 @@ def test_enter_on_any_other_node_moves_into_no_bottom_screen(
         (CorpusStatsDestination(), ReopenKind.CORPUS_STATS),
         (_A_CHAPTER, ReopenKind.DOCUMENT),
         (AtlasDestination(), ReopenKind.ATLAS),
+        (LedgerDestination(), ReopenKind.LEDGER),
     ],
 )
 def test_go_back_onto_a_full_window_screens_node_opens_it_again(

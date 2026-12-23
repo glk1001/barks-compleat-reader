@@ -87,7 +87,7 @@ organized around them:
 - **The comic reader** (section 6): open a title → load its pages off-thread →
   paint textures. This is a separate top-level screen pushed over the main one.
 - **The screen manager** (section 7): a fixed registry of six top-level screens
-  (main, comic reader, document reader, wiki, *By the Numbers*, the atlas) with named
+  (main, comic reader, document reader, wiki, *By the Numbers*, the atlas, the Ledger) with named
   switch/close callbacks.
 
 ---
@@ -180,7 +180,7 @@ Numbered, in the order it actually happens:
    `_finalize_window_setup()`; return the root `ScreenManager`.
 9. **`_build_screens()`** (`ui/barks_reader_app.py`) instantiates the
    `MainScreen` and all its sub-screens plus the comic/document/wiki reader
-   *By the Numbers* and atlas screens, and registers the six top-level screens with
+   *By the Numbers*, atlas and Ledger screens, and registers the seven top-level screens with
    the `ReaderScreenManager`.
 10. **`build_tree_view()`** (`ui/main_screen.py`) builds a `ReaderTreeBuilder`
     and hands off to `AppInitializer.start` (`ui/app_initializer.py`), which
@@ -768,6 +768,7 @@ switching is an animated push/pop:
 | `WikiReaderScreen` | `ui/wiki_reader.py` | Embedded Carl Barks Wiki (OKF viewer). |
 | `CorpusStatsScreen` | `ui/corpus_stats_screen.py` | The Introduction's full-window *By the Numbers* page (§7.7). |
 | `AtlasScreen` | `ui/atlas_screen.py` | The Stories' full-window atlas: a map of the world and of its regions, with the stories pinned where they go (§7.11). |
+| `LedgerScreen` | `ui/ledger_screen.py` | *Dollars and Cents* under The Stories, the Ledger in the code: the sums of money spoken in the stories. So far its frame alone (`docs/plans/ledger.md`). |
 
 **Sub-screens** are plain layouts stacked inside the `MainScreen` bottom pane,
 grouped by the `ScreenBundle` dataclass (`ui/screen_bundle.py`) and toggled by

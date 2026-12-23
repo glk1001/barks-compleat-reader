@@ -16,6 +16,7 @@ from barks_reader.ui.reader_screens import (
     ATLAS_SCREEN,
     COMIC_BOOK_READER_SCREEN,
     DOCUMENT_READER_SCREEN,
+    LEDGER_SCREEN,
     MAIN_READER_SCREEN,
     WIKI_READER_SCREEN,
     ReaderScreen,
@@ -51,6 +52,7 @@ def mock_reader_screens() -> ReaderScreens:
     wiki_reader_screen = MagicMock()
     corpus_stats_screen = MagicMock()
     atlas_screen = MagicMock()
+    ledger_screen = MagicMock()
 
     return ReaderScreens(
         main_screen=main_screen,
@@ -59,6 +61,7 @@ def mock_reader_screens() -> ReaderScreens:
         wiki_reader_screen=wiki_reader_screen,
         corpus_stats_screen=corpus_stats_screen,
         atlas_screen=atlas_screen,
+        ledger_screen=ledger_screen,
     )
 
 
@@ -81,13 +84,14 @@ class TestReaderScreenManager:
 
         mock_sm = reader_screen_manager._screen_manager
 
-        assert mock_sm.add_widget.call_count == 6  # noqa: PLR2004
+        assert mock_sm.add_widget.call_count == 7  # noqa: PLR2004
         mock_sm.add_widget.assert_any_call(mock_reader_screens.main_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.comic_reader_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.document_reader_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.wiki_reader_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.corpus_stats_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.atlas_screen)
+        mock_sm.add_widget.assert_any_call(mock_reader_screens.ledger_screen)
 
         assert mock_sm.current == MAIN_READER_SCREEN
         assert root == mock_sm
@@ -207,8 +211,9 @@ class TestReaderScreenManager:
             lambda manager: manager._switch_to_document_reader(Path("/doc"), "How To"),
             lambda manager: manager._switch_to_corpus_stats(),
             lambda manager: manager._switch_to_atlas(),
+            lambda manager: manager._switch_to_ledger(),
         ],
-        ids=["document-reader", "corpus-stats", "atlas"],
+        ids=["document-reader", "corpus-stats", "atlas", "ledger"],
     )
     def test_a_switch_keeping_its_transition_still_finishes_a_running_one(
         self,
@@ -246,6 +251,10 @@ class TestReaderScreenManager:
                 lambda screens: screens.atlas_screen.open,
             ),
             (
+                lambda manager: manager._switch_to_ledger(),
+                lambda screens: screens.ledger_screen.open,
+            ),
+            (
                 lambda manager: manager._switch_to_wiki_reader(Path("/wiki"), None),
                 lambda screens: screens.wiki_reader_screen.open_wiki,
             ),
@@ -266,6 +275,10 @@ class TestReaderScreenManager:
                 lambda screens: screens.main_screen.on_atlas_closed,
             ),
             (
+                lambda manager: manager._close_ledger(),
+                lambda screens: screens.main_screen.on_ledger_closed,
+            ),
+            (
                 lambda manager: manager._close_wiki_reader(),
                 lambda screens: screens.main_screen.on_wiki_reader_closed,
             ),
@@ -274,11 +287,13 @@ class TestReaderScreenManager:
             "document-reader",
             "corpus-stats",
             "atlas",
+            "ledger",
             "wiki-reader",
             "close-comic",
             "close-document",
             "close-corpus-stats",
             "close-atlas",
+            "close-ledger",
             "close-wiki",
         ],
     )
@@ -428,15 +443,23 @@ class TestReaderScreenManager:
         mock_reader_screens: ReaderScreens,
         loguru_sink: list[str],
     ) -> None:
-        """Five sites log the same event; a test counting one must tell them apart."""
+        """Six sites log the same event; a test counting one must tell them apart."""
         reader_screen_manager.add_screens(mock_reader_screens)
         reader_screen_manager._close_comic_book_reader()
         reader_screen_manager._close_document_reader()
         reader_screen_manager._close_corpus_stats()
         reader_screen_manager._close_atlas()
+        reader_screen_manager._close_ledger()
         reader_screen_manager._close_wiki_reader()
         joined = "\n".join(loguru_sink)
-        for origin in ("comic reader", "document reader", "By the Numbers", "atlas", "wiki reader"):
+        for origin in (
+            "comic reader",
+            "document reader",
+            "By the Numbers",
+            "atlas",
+            "ledger",
+            "wiki reader",
+        ):
             assert f"Main screen is active (from {origin})." in joined
 
     @pytest.mark.parametrize(
@@ -446,6 +469,7 @@ class TestReaderScreenManager:
             ("document_reader_screen", "_switch_to_document_reader", "_close_document_reader"),
             ("corpus_stats_screen", "_switch_to_corpus_stats", "_close_corpus_stats"),
             ("atlas_screen", "_switch_to_atlas", "_close_atlas"),
+            ("ledger_screen", "_switch_to_ledger", "_close_ledger"),
             ("wiki_reader_screen", "_switch_to_wiki_reader", "_close_wiki_reader"),
         ],
     )
@@ -543,6 +567,45 @@ class TestReaderScreenManager:
         assert switchers.switch_to_atlas == reader_screen_manager._switch_to_atlas
         assert switchers.close_atlas == reader_screen_manager._close_atlas
 
+    def test_switching_to_the_ledger_opens_it_and_announces_it(
+        self,
+        reader_screen_manager: ReaderScreenManager,
+        mock_reader_screens: ReaderScreens,
+        loguru_sink: list[str],
+    ) -> None:
+        reader_screen_manager.add_screens(mock_reader_screens)
+
+        reader_screen_manager._switch_to_ledger()
+
+        ledger_screen = cast("MagicMock", mock_reader_screens.ledger_screen)
+        ledger_screen.open.assert_called_once_with()
+        assert ledger_screen.app_icon_filepath == "icon.png"
+        assert reader_screen_manager._screen_manager.current == LEDGER_SCREEN
+        assert "Switching to the ledger..." in loguru_sink
+        assert "Ledger screen is active." in loguru_sink
+
+    def test_closing_the_ledger_tells_the_main_screen_and_shows_it(
+        self,
+        reader_screen_manager: ReaderScreenManager,
+        mock_reader_screens: ReaderScreens,
+    ) -> None:
+        reader_screen_manager.add_screens(mock_reader_screens)
+        reader_screen_manager._switch_to_ledger()
+
+        reader_screen_manager._close_ledger()
+
+        cast(
+            "MagicMock", mock_reader_screens.main_screen.on_ledger_closed
+        ).assert_called_once_with()
+        assert reader_screen_manager._screen_manager.current == MAIN_READER_SCREEN
+
+    def test_the_screen_switchers_open_and_close_the_ledger(
+        self, reader_screen_manager: ReaderScreenManager
+    ) -> None:
+        switchers = reader_screen_manager.screen_switchers
+        assert switchers.switch_to_ledger == reader_screen_manager._switch_to_ledger
+        assert switchers.close_ledger == reader_screen_manager._close_ledger
+
     def test_close_wiki_reader(
         self,
         reader_screen_manager: ReaderScreenManager,
@@ -578,6 +641,7 @@ class TestReaderScreen:
             "on_wiki_reader_closed",
             "on_corpus_stats_closed",
             "on_atlas_closed",
+            "on_ledger_closed",
         ],
     )
     def test_a_screen_that_overrides_no_close_hook_does_nothing_on_it(self, hook: str) -> None:

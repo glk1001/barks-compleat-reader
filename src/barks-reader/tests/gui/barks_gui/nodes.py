@@ -38,7 +38,7 @@ WORD_SEARCH = ["Words", "Search", "root"]
 INTRODUCTION = ["Introduction", "root"]
 ONE_PAGERS = ["One Pagers", "Series", "The Stories", "root"]
 APPENDIX = ["Appendix", "root"]
-# Full-screen leaves (documents, By the Numbers, the atlas, the wiki) are not boot
+# Full-screen leaves (documents, By the Numbers, the atlas, the Ledger, the wiki) are not boot
 # nodes: a restore opens them straight away, so a test selects them from their parent.
 INTRO_DOCUMENT = "The Compleat Barks Disney Reader"
 HOW_TO_DOCUMENT = "How to Use the Barks Reader"
@@ -46,6 +46,8 @@ CENSORSHIP_DOCUMENT = "Censorship Fixes and Other Changes"
 BY_THE_NUMBERS = "By the Numbers"
 # Under The Stories, after Categories.
 ATLAS = "Atlas"
+# Under The Stories, after the Atlas.
+LEDGER = "Dollars and Cents"
 # Under Introduction, before By the Numbers; there only when Reader Files holds chapters.
 ILLUSTRATED_HISTORY = "A Short Illustrated History"
 WIKI_NODE = "Carl Barks Wiki"

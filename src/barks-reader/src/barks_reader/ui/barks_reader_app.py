@@ -75,6 +75,7 @@ from .fun_image_view_screen import FUN_IMAGE_VIEW_SCREEN_KV_FILE, FunImageViewSc
 from .goto_title_overlay import GotoTitleOverlay  # noqa: F401
 from .history_screen import HISTORY_SCREEN_KV_FILE, HistoryScreen
 from .index_screen import INDEX_SCREEN_KV_FILE
+from .ledger_screen import LedgerScreen, get_ledger_screen
 from .main_index_screen import MainIndexScreen
 from .main_screen import MAIN_SCREEN_KV_FILE, MainScreen  # can take ~4s on VM Window
 from .memory_census import install_memory_census_service
@@ -85,6 +86,7 @@ from .reader_screens import (
     COMIC_BOOK_READER_SCREEN,
     CORPUS_STATS_SCREEN,
     DOCUMENT_READER_SCREEN,
+    LEDGER_SCREEN,
     MAIN_READER_SCREEN,
     WIKI_READER_SCREEN,
     ReaderScreenManager,
@@ -158,6 +160,7 @@ class BarksReaderApp(App):
         self._wiki_reader_screen: WikiReaderScreen | None = None
         self._corpus_stats_screen: CorpusStatsScreen | None = None
         self._atlas_screen: AtlasScreen | None = None
+        self._ledger_screen: LedgerScreen | None = None
         self._window_manager: WindowManager | None = None
         self._on_stop_done = False
 
@@ -485,6 +488,14 @@ class BarksReaderApp(App):
         )
         self._atlas_screen = atlas_screen
 
+        logger.debug("Instantiating the ledger screen...")
+        ledger_screen = get_ledger_screen(
+            LEDGER_SCREEN,
+            self.font_manager,
+            self._screen_switchers.close_ledger,
+        )
+        self._ledger_screen = ledger_screen
+
         reader_screens = ReaderScreens(
             self._main_screen,
             comic_reader_screen,
@@ -492,6 +503,7 @@ class BarksReaderApp(App):
             wiki_reader_screen,
             corpus_stats_screen,
             atlas_screen,
+            ledger_screen,
         )
 
         return self._reader_screen_manager.add_screens(reader_screens)
@@ -510,12 +522,14 @@ class BarksReaderApp(App):
         assert self._wiki_reader_screen is not None
         assert self._corpus_stats_screen is not None
         assert self._atlas_screen is not None
+        assert self._ledger_screen is not None
         self._main_screen.set_layout_mode(mode)
         self._comic_reader_screen.layout_mode = mode.value
         self._document_reader_screen.layout_mode = mode.value
         self._wiki_reader_screen.layout_mode = mode.value
         self._corpus_stats_screen.layout_mode = mode.value
         self._atlas_screen.layout_mode = mode.value
+        self._ledger_screen.layout_mode = mode.value
 
     def _set_custom_title_bar(self) -> None:
         assert self._main_screen is not None
