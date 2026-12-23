@@ -340,7 +340,9 @@ class TestPlotters:
     def test_the_locations_chart_names_the_places_tied_with_its_last(self, made: Path) -> None:
         for shape in gen.SHAPES:
             words = _PLOTS[made / shape.files["top_locations"]].under_title.split()
-            assert " ".join(words).endswith(". Greece and Indo-China have 4 too"), shape.name
+            assert " ".join(words).endswith(". Australia, Greece and Indo-China have 4 too"), (
+                shape.name
+            )
 
     @pytest.mark.parametrize(
         ("count", "name"),

@@ -12,6 +12,7 @@ from .barks_tags_data import (
     BARKS_PLACE_POSITIONS,
     BARKS_PLACE_STORY_POSITIONS,
     BARKS_PLACES_OFF_THE_ATLAS,
+    BARKS_PLACES_OFF_THE_EARTH,
     BARKS_TAG_CATEGORIES,
     BARKS_TAG_GROUPS,
     BARKS_TAGGED_PAGES,
@@ -554,12 +555,16 @@ def _validate_place_positions() -> None:
     for tag in BARKS_PLACES_OFF_THE_ATLAS:
         assert tag in BARKS_PLACE_PARENTS, f"'{tag.value}' is left off the atlas: not a place."
         assert tag not in BARKS_PLACE_POSITIONS, f"'{tag.value}' is both on the atlas and off it."
+    for tag in BARKS_PLACES_OFF_THE_EARTH:
+        assert tag in BARKS_PLACE_PARENTS, f"'{tag.value}' is off the Earth: not a place."
+        assert tag not in BARKS_PLACE_POSITIONS, f"'{tag.value}' is both on the Earth and off it."
 
     for title, tags in get_story_places().items():
         for tag in tags:
             assert (
                 tag in BARKS_PLACE_POSITIONS
                 or tag in BARKS_PLACES_OFF_THE_ATLAS
+                or tag in BARKS_PLACES_OFF_THE_EARTH
                 or (tag, title) in BARKS_PLACE_STORY_POSITIONS
             ), f"'{tag.value}' has no spot on the atlas, and '{title.name}' is set there."
 
@@ -571,6 +576,7 @@ def _validate_place_story_positions() -> None:
         spot = f"The spot of '{title.name}' in '{tag.value}'"
         assert tag in story_places.get(title, ()), f"{spot} is not in a place of its own."
         assert tag not in BARKS_PLACES_OFF_THE_ATLAS, f"{spot} is in a place left off the atlas."
+        assert tag not in BARKS_PLACES_OFF_THE_EARTH, f"{spot} is in a place off the Earth."
         assert (tag, title) in BARKS_PLACE_CAPTIONS, f"{spot} has no caption to label it."
         assert _is_on_the_globe(position), f"{spot} is not on the globe."
 

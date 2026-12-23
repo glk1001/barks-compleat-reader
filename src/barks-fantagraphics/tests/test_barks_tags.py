@@ -791,8 +791,24 @@ class TestPlacePositions:
         assert Tags.USA not in barks_tags.BARKS_PLACE_POSITIONS
 
     def test_a_place_left_off_the_atlas_needs_no_spot(self) -> None:
-        assert Tags.MOON in barks_tags.BARKS_PLACES_OFF_THE_ATLAS
+        assert Tags.BARNACLE_BAY in barks_tags.BARKS_PLACES_OFF_THE_ATLAS
+        assert Tags.BARNACLE_BAY not in barks_tags.BARKS_PLACE_POSITIONS
+
+    def test_a_place_off_the_earth_needs_no_spot_on_it(self) -> None:
+        assert Tags.MOON in barks_tags.BARKS_PLACES_OFF_THE_EARTH
         assert Tags.MOON not in barks_tags.BARKS_PLACE_POSITIONS
+
+    def test_a_place_off_the_earth_that_is_not_a_place_fails(self) -> None:
+        off = barks_tags.BARKS_PLACES_OFF_THE_EARTH | {Tags.FIRE}
+        with patch.object(barks_tags, "BARKS_PLACES_OFF_THE_EARTH", off):
+            with pytest.raises(AssertionError, match="'fire' is off the Earth: not a place"):
+                barks_tags.validate_tag_data()
+
+    def test_a_place_both_on_the_earth_and_off_it_fails(self) -> None:
+        off = barks_tags.BARKS_PLACES_OFF_THE_EARTH | {Tags.SAHARA}
+        with patch.object(barks_tags, "BARKS_PLACES_OFF_THE_EARTH", off):
+            with pytest.raises(AssertionError, match="'Sahara' is both on the Earth and off it"):
+                barks_tags.validate_tag_data()
 
 
 class TestPlaceStoryPositions:
@@ -809,9 +825,19 @@ class TestPlaceStoryPositions:
                 barks_tags.validate_tag_data()
 
     def test_a_spot_in_a_place_left_off_the_atlas_fails(self) -> None:
+        ((title, _),) = [
+            (title, tags) for title, tags in get_story_places().items() if Tags.BARNACLE_BAY in tags
+        ]
+        with patch.dict(
+            barks_tags.BARKS_PLACE_STORY_POSITIONS, {(Tags.BARNACLE_BAY, title): (0.0, 0.0)}
+        ):
+            with pytest.raises(AssertionError, match="is in a place left off the atlas"):
+                barks_tags.validate_tag_data()
+
+    def test_a_spot_on_the_earth_in_a_place_off_it_fails(self) -> None:
         spot = {(Tags.MOON, Titles.FORBIDIUM_MONEY_BIN_THE): (0.0, 0.0)}
         with patch.dict(barks_tags.BARKS_PLACE_STORY_POSITIONS, spot):
-            with pytest.raises(AssertionError, match="is in a place left off the atlas"):
+            with pytest.raises(AssertionError, match="is in a place off the Earth"):
                 barks_tags.validate_tag_data()
 
     def test_a_spot_with_no_caption_to_label_it_fails(self) -> None:

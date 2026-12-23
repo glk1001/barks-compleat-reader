@@ -242,7 +242,8 @@ Every row above went into `src/barks-fantagraphics/src/barks_fantagraphics/barks
 
 - **`BARKS_PLACE_POSITIONS`**: the 79 places, as latitude then longitude.
 - **`BARKS_PLACE_STORY_POSITIONS`**: the 14 stories with a spot of their own.
-- **`BARKS_PLACES_OFF_THE_ATLAS`**: Barnacle Bay, The Moon and Outer Space.
+- **`BARKS_PLACES_OFF_THE_ATLAS`**: Barnacle Bay, The Moon and Outer Space. (Since 2026-12-23
+  the last two are in `BARKS_PLACES_OFF_THE_EARTH`, on the atlas's chart of the sky.)
 - **Tags and captions**: *Two-Way Luck* moved from Latin America to Andes with its caption;
   the *Wishing Stone Island* caption became "Tuku Tiva"; *The Floating Island* and *The
   Status Seeker* gained the captions "a floating island" and "Rippan Taro".

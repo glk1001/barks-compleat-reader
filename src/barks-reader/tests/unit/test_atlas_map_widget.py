@@ -16,18 +16,22 @@ from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock, call, patch
 
 import pytest
+from barks_reader.core import atlas_sky_drawing as sky_drawing
 from barks_reader.core.atlas import REGIONS, Pin, build_pins, pins_in
 from barks_reader.core.atlas_map import (
     ATLAS_MAPS,
     AtlasMap,
     Mark,
     MarkKind,
+    TriangleMesh,
+    corner_moon,
     map_view,
     sea_tile,
     within,
 )
 from barks_reader.core.atlas_outlines import load_outlines
 from barks_reader.core.atlas_read import NOTHING_READ
+from barks_reader.core.atlas_sky_drawing import Fill, Stroke
 from barks_reader.core.read_state import ReadStates
 from barks_reader.ui import atlas_map_widget as widget_module
 from barks_reader.ui.atlas_map_widget import AtlasMapWidget, MapShown
@@ -41,6 +45,7 @@ if TYPE_CHECKING:
 WORLD = ATLAS_MAPS[0]
 SOUTH_AMERICA = ATLAS_MAPS[2]
 EUROPE = ATLAS_MAPS[3]
+SKY = ATLAS_MAPS[-1]
 BOX = (780.0, 590.0)
 MARGIN = 10.0
 # How much of the sea's own colour is drawn: the rest is what is behind it.
@@ -107,8 +112,15 @@ def _show(
     pins: tuple[Pin, ...],
     read: ReadStates = NOTHING_READ,
 ) -> MapShown:
-    which = outlines.world if atlas_map is WORLD else outlines.regions
+    which = outlines.world if atlas_map in (WORLD, SKY) else outlines.regions
     return widget.show(atlas_map, which, pins, None, read)
+
+
+@pytest.fixture
+def no_moon() -> Iterator[None]:
+    """Leave the small moon out of the map of the world, to look at the globe alone."""
+    with patch.object(widget_module, "moon_shapes", return_value=[]):
+        yield
 
 
 def _modes(drawn: SimpleNamespace) -> list[str]:
@@ -131,6 +143,7 @@ class TestThePicture:
         drawn.Fbo.return_value.draw.assert_called_once_with()
         assert (shown.width, shown.height) == (round(view.width), round(view.height))
 
+    @pytest.mark.usefixtures("no_moon")
     def test_the_sea_is_one_fan_of_the_dotted_tile_and_the_land_is_triangles(
         self,
         widget: AtlasMapWidget,
@@ -147,6 +160,7 @@ class TestThePicture:
         land = sum(len(each.kwargs["indices"]) for each in drawn.Mesh.call_args_list[1:])
         assert land == sum(len(run.triangles) for run in outlines.world.land)
 
+    @pytest.mark.usefixtures("no_moon")
     def test_the_sea_goes_down_before_the_land_and_the_land_before_the_ink(
         self,
         widget: AtlasMapWidget,
@@ -213,6 +227,80 @@ class TestThePicture:
         drawn.tile.assert_called_once_with()
 
 
+class TestTheSky:
+    """The chart of the sky, and the small moon on the map of the world."""
+
+    @pytest.fixture
+    def label(self) -> Iterator[MagicMock]:
+        with patch.object(widget_module, "CoreLabel") as label:
+            label.return_value.texture = SimpleNamespace(width=40, height=20, size=(40, 20))
+            yield label
+
+    def test_the_chart_is_shapes_on_a_sky_that_lets_some_of_what_is_behind_through(
+        self,
+        widget: AtlasMapWidget,
+        drawn: SimpleNamespace,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+        label: MagicMock,
+    ) -> None:
+        shapes = [
+            Fill((1, 0, 0, 1), TriangleMesh([0.0] * 12, [0, 1, 2])),
+            Stroke((0, 1, 0, 1), [1, 2, 3, 4], 0.5),
+            Stroke((0, 0, 1, 1), [5, 6, 7, 8], 0.7, closed=True),
+        ]
+        with patch.object(widget_module, "sky_shapes", return_value=shapes) as asked:
+            shown = _show(widget, SKY, outlines, pins)
+        drawn.ClearColor.assert_called_once_with(*sky_drawing.SKY)
+        assert 0.5 < sky_drawing.SKY[3] < 1
+        drawn.Mesh.assert_called_once_with(vertices=[0.0] * 12, indices=[0, 1, 2], mode="triangles")
+        one, other, frame = drawn.Line.call_args_list
+        assert one == call(points=[1, 2, 3, 4], width=0.5, close=False, joint="round")
+        assert other == call(points=[5, 6, 7, 8], width=0.7, close=True, joint="round")
+        # The chart's own frame goes on last, as every map's does.
+        assert (frame.kwargs["close"], len(frame.kwargs["points"])) == (True, 8)
+        # Drawn at twice the size it is shown, for the Earth as the world's map has it.
+        view, given, ink = asked.call_args.args
+        assert (view.width, view.height) == pytest.approx((2 * shown.width, 2 * shown.height))
+        assert given is outlines.world
+        assert ink == pytest.approx(2)
+        drawn.Fbo.return_value.draw.assert_called_once_with()
+        assert shown.pins == shown.labels == 6
+        assert [each.kwargs["text"] for each in label.call_args_list] == ["Earth", "Mars", "Pluto"]
+
+    def test_a_planet_with_no_pin_has_its_name_under_it(
+        self,
+        widget: AtlasMapWidget,
+        drawn: SimpleNamespace,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+        label: MagicMock,
+    ) -> None:
+        name = sky_drawing.Caption("Mars", 500.2, 300.4)
+        with patch.object(widget_module, "captions", return_value=[name]):
+            _show(widget, SKY, outlines, pins)
+        assert label.call_args.kwargs["italic"] is True
+        texture = label.return_value.texture
+        assert drawn.Rectangle.call_args_list[0] == call(
+            texture=texture, pos=(480, 280), size=(40, 20)
+        )
+
+    def test_the_moon_goes_over_the_map_of_the_world_and_over_no_other(
+        self,
+        widget: AtlasMapWidget,
+        drawn: SimpleNamespace,
+        outlines: AtlasOutlines,
+        pins: tuple[Pin, ...],
+    ) -> None:
+        moon = [Stroke((0, 0, 0, 1), [1, 2, 3, 4], 9.0)]
+        with patch.object(widget_module, "moon_shapes", return_value=moon) as asked:
+            _show(widget, EUROPE, outlines, pins)
+            asked.assert_not_called()
+            _show(widget, WORLD, outlines, pins)
+        assert drawn.Line.call_args_list[-1].kwargs["width"] == 9.0
+        asked.assert_called_once()
+
+
 class TestWhereTheMapGoes:
     def test_the_texture_is_shown_at_the_maps_own_size(
         self,
@@ -259,6 +347,7 @@ class TestWhereTheMapGoes:
         drawn.ClearColor.assert_called_once()
         assert drawn.ClearColor.call_args.args[3] == 0.0
 
+    @pytest.mark.usefixtures("no_moon")
     @pytest.mark.parametrize("each", [WORLD, EUROPE], ids=lambda each: each.name)
     def test_what_is_behind_shows_through_the_sea_and_through_nothing_else(
         self,
@@ -345,7 +434,8 @@ class TestTheMarks:
         self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
     ) -> None:
         shown = _show(widget, WORLD, outlines, pins)
-        assert (shown.pins, shown.dots) == (4, len(pins) - 4)
+        off_earth = pins_in(REGIONS[-1], pins)
+        assert (shown.pins, shown.dots) == (4, len(pins) - 4 - len(off_earth))
         # The regions' names are drawn too, and are not counted among the pins' labels.
         assert shown.labels <= 4
 
@@ -377,7 +467,7 @@ class TestTheMarks:
         assert len(texts) == shown.labels
         assert set(texts) <= {pin.label for pin in pins_in(REGIONS[2], pins)}
 
-    def test_the_world_names_all_six_regions(
+    def test_the_world_names_all_its_regions(
         self,
         widget: AtlasMapWidget,
         drawn: SimpleNamespace,
@@ -1064,7 +1154,7 @@ class TestTapTargets:
         laid = widget._laid
         assert laid is not None
         dots = [mark for mark in laid.marks if mark.kind is MarkKind.DOT]
-        for region in REGIONS:
+        for region in REGIONS[:-1]:
             x, y, width, height = regions[within(region)]
             assert width == height == pytest.approx(2 * laid.room.dot_radius)
             middle = (x + width / 2 - 40 - laid.left, y + height / 2 - 300 - laid.bottom)
@@ -1077,6 +1167,20 @@ class TestTapTargets:
                 name_x <= x + width / 2 <= name_x + name_width
                 and name_y <= y + height / 2 <= name_y + name_height
             )
+
+    def test_the_region_off_the_earth_is_tapped_on_its_moon(
+        self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
+    ) -> None:
+        widget.pos = (40, 300)
+        _show(widget, WORLD, outlines, pins)
+        x, y, width, height = widget.tap_target_regions()["within Off Earth"]
+        laid = widget._laid
+        assert laid is not None
+        across, up, radius = corner_moon(laid.view)
+        assert width == height == pytest.approx(2 * radius)
+        assert (x + radius, y + radius) == pytest.approx(
+            (40 + laid.left + across, 300 + laid.bottom + up)
+        )
 
     def test_a_region_whose_name_had_no_room_is_tapped_within_it_only(
         self, widget: AtlasMapWidget, outlines: AtlasOutlines, pins: tuple[Pin, ...]
@@ -1096,11 +1200,13 @@ class TestTapTargets:
         _show(widget, WORLD, outlines, pins)
         with patch.object(widget_module, "mark_at", return_value=0):
             regions = widget.tap_target_regions()
-        assert not any(name.startswith("within ") for name in regions)
+        # But for the one off the Earth, which is tapped on its moon.
+        assert [name for name in regions if name.startswith("within ")] == ["within Off Earth"]
         # And with every dot counted as in no region, the same.
         with patch.object(widget_module, "region_at", return_value=None):
             regions = widget.tap_target_regions()
-        assert not any(name.startswith("within ") for name in regions)
+        # But for the one off the Earth, which is tapped on its moon.
+        assert [name for name in regions if name.startswith("within ")] == ["within Off Earth"]
 
 
 class TestTheSeaTile:

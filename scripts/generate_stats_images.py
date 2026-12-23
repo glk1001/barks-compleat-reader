@@ -455,6 +455,11 @@ def year_runs(years: Sequence[int]) -> str:
     """
     runs = [(years[run[0]], years[run[-1]]) for run in consecutive_runs(years)]
     names = [str(first) if first == last else f"{first} to {last}" for first, last in runs]
+    return _in_a_list(names)
+
+
+def _in_a_list(names: Sequence[str]) -> str:
+    """Write names as a sentence does: "Greece, Italy and Spain"; nothing for none."""
     return " and ".join(filter(None, [", ".join(names[:-1]), *names[-1:]]))
 
 
@@ -1552,7 +1557,7 @@ def plot_top_locations(
     )
     if tied := locations_tied_with_the_last():
         verb = "has" if len(tied) == 1 else "have"
-        subtitle += f". {' and '.join(tied)} {verb} {series.values[-1]} too"
+        subtitle += f". {_in_a_list(tied)} {verb} {series.values[-1]} too"
     _rows(series, output_dir, shape, "Where the Stories Go", subtitle)
 
 

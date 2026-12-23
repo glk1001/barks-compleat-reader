@@ -1667,7 +1667,9 @@ BARKS_TAGGED_TITLES: dict[Tags, list[Titles]] = {
     Tags.OLD_DEMON_TOOTH: [Titles.GOLDEN_CHRISTMAS_TREE_THE, Titles.MONEY_STAIRS_THE],
     Tags.OPA: [Titles.MAD_CHEMIST_THE],
     Tags.OUTER_SPACE: [
+        Titles.GYROS_IMAGINATION_INVENTION,
         Titles.TWENTY_FOUR_CARAT_MOON_THE,
+        Titles.ON_THE_DREAM_PLANET,
         Titles.ISLAND_IN_THE_SKY,
         Titles.MYTHTIC_MYSTERY,
     ],
@@ -2410,7 +2412,9 @@ BARKS_PLACE_CAPTIONS: dict[tuple[Tags, Titles], str] = {
     (Tags.MOUNT_RUSHMORE, Titles.LOSING_FACE): "Mount Mushmore",
     (Tags.NORTH_PACIFIC, Titles.STRANGE_SHIPWRECKS_THE): "Gloomgurgle Straits",
     (Tags.NORTH_PACIFIC, Titles.LOST_BENEATH_THE_SEA): "off the Philippines",
+    (Tags.OUTER_SPACE, Titles.GYROS_IMAGINATION_INVENTION): "Jupiter, as Donald imagines it",
     (Tags.OUTER_SPACE, Titles.TWENTY_FOUR_CARAT_MOON_THE): "the golden moon",
+    (Tags.OUTER_SPACE, Titles.ON_THE_DREAM_PLANET): "the Dream Planet",
     (Tags.OUTER_SPACE, Titles.ISLAND_IN_THE_SKY): "the asteroids",
     (Tags.OUTER_SPACE, Titles.MYTHTIC_MYSTERY): "Valhalla",
     (Tags.SOUTH_SEAS, Titles.RACE_TO_THE_SOUTH_SEAS): "Coca Bola Island",
@@ -2537,10 +2541,12 @@ BARKS_PLACE_STORY_POSITIONS: dict[tuple[Tags, Titles], tuple[float, float]] = {
     (Tags.SOUTH_SEAS, Titles.ISLE_OF_GOLDEN_GEESE): (-27.0, -108.0),
 }
 
-# Places with a story but no spot: off the Earth, or in a region that is not known.
-BARKS_PLACES_OFF_THE_ATLAS: frozenset[Tags] = frozenset(
-    {Tags.BARNACLE_BAY, Tags.MOON, Tags.OUTER_SPACE}
-)
+# Places with a story but no spot, in a region that is not known.
+BARKS_PLACES_OFF_THE_ATLAS: frozenset[Tags] = frozenset({Tags.BARNACLE_BAY})
+
+# Places with no latitude and longitude, being off the Earth. The atlas has a chart of
+# the sky for them, which says where on it each story goes (the Reader's `atlas_sky`).
+BARKS_PLACES_OFF_THE_EARTH: frozenset[Tags] = frozenset({Tags.MOON, Tags.OUTER_SPACE})
 
 # Splash pages the panel boxes find (scripts/find-splash-pages.py) but that are left out of
 # Tags.SPLASH on purpose. A title with no pages is left out whole; with pages, only those

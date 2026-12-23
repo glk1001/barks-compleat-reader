@@ -32,6 +32,7 @@ from barks_gui.logs import last_field, last_size
 from barks_reader.core import log_markers as markers
 from barks_reader.core.atlas import (
     ARROW_KEYS,
+    OFF_EARTH,
     REGIONS,
     Pin,
     build_pins,
@@ -233,8 +234,13 @@ def test_the_arrows_reach_every_region_and_return_goes_into_each(boot: AppBoot) 
     region just left.
     """
     apart = pins_in_no_region(PINS)
+    off_earth = pins_in(OFF_EARTH, PINS)
     d = _open_the_atlas_from_its_node(boot)
-    world = {"name": WORLD_NAME, "pins": len(apart), "dots": len(PINS) - len(apart)}
+    world = {
+        "name": WORLD_NAME,
+        "pins": len(apart),
+        "dots": len(PINS) - len(apart) - len(off_earth),
+    }
     assert d.match_count(pattern(markers.ATLAS_MAP_SHOWN, **world)) == 1
     # The canned history left three stories mid-way. Two are set on the atlas, in
     # three places between them, and none is finished.
@@ -836,7 +842,8 @@ def test_a_tap_anywhere_within_a_region_of_the_world_goes_into_the_region(
 ) -> None:
     """Not on the region's name: on a spot within it that the app names, a place's dot.
 
-    Every region in turn, and the bar's Back out of each to the world again.
+    Off the Earth, that is the moon in the corner of the map. Every region in turn, and
+    the bar's Back out of each to the world again.
     """
     d = _open_the_atlas_from_its_node(boot, ini={"main_screen_layout": layout})
     d.settle()

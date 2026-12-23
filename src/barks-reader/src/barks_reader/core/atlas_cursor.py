@@ -42,7 +42,7 @@ from .atlas import (
     pins_in,
     pins_in_no_region,
 )
-from .atlas_map import ATLAS_MAPS, AtlasMap, map_view
+from .atlas_map import ATLAS_MAPS, AtlasMap, map_view, spot_of
 from .keys import KEY_DOWN, KEY_ENTER, KEY_NUMPAD_ENTER, KEY_UP, is_escape_key
 
 if TYPE_CHECKING:
@@ -300,15 +300,12 @@ class AtlasCursor:
     def _moves_on(self, atlas_map: AtlasMap) -> dict[Focusable, dict[int, Focusable]]:
         if atlas_map not in self._moves:
             view = map_view(atlas_map, _MOVES_MAP_SIDE, _MOVES_MAP_SIDE)
-            # A region's pins stand in rows and columns to the eye. The world's ten
+            # A region's pins stand in rows and columns to the eye. The world's eleven
             # things are too few and too far apart: a row there leaps from South
             # America to Australasia over Africa.
             level = 0.0 if atlas_map.region is None else ROW_SHARE * _MOVES_MAP_SIDE
             self._moves[atlas_map] = arrow_moves(
-                {
-                    thing: view.spot(thing.longitude, thing.latitude)
-                    for thing in things_on(atlas_map, self._pins)
-                },
+                {thing: spot_of(thing, view) for thing in things_on(atlas_map, self._pins)},
                 level,
             )
         return self._moves[atlas_map]

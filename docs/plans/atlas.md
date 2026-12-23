@@ -29,6 +29,9 @@
 >   of it, and the stories the right. See "What stage 9 built" below. Since 2026-12-14 the map of the
 >   world lies across both pages: "The world across the spread" below.
 
+> - [x] The places off the Earth: built 2026-12-23. A small moon in the corner of the world,
+>   "Off Earth", leads to a chart of the night sky. See "Off the Earth" below.
+
 A world map with a pin for each place a story is set in. With the remote, the reader moves
 to a region, then to a pin, sees the stories set there, and opens one.
 
@@ -49,7 +52,8 @@ to a region, then to a pin, sees the stories set there, and opens one.
 - **Duckburg is a pin in Calisota**, on the northern California coast, with Old Demon Tooth
   beside it.
 - **Places off the Earth** are tagged and left off the first atlas. So is Barnacle Bay,
-  whose region is not known.
+  whose region is not known. *(Since 2026-12-23 the Moon and outer space have a chart of
+  their own: "Off the Earth" below. Barnacle Bay is still left off.)*
 - **Two levels for the remote**: the world, then a region.
 
 ## How it works for the reader
@@ -839,6 +843,31 @@ no strength: cleared to black, the sea would blend with that and come out darker
   short. It is left out where it is the story's title, as with *Forbidden Valley*.
 - **The how-to** says that the arrows go along a row or a column first.
 
+## Off the Earth (2026-12-23)
+
+The eight stories set on the Moon and beyond it are on a chart of the sky, a seventh region
+named "Off Earth" (the user's choice of name, and of a night sky over a chart on paper, both
+from pictures).
+
+- **The way in** is a small moon in the top right corner of the world, which the globe's
+  oval leaves empty, with the region's name under it. The arrows reach it from Asia, and a
+  tap on the moon or on its name goes in.
+- **The chart follows Barks's own**: the wall chart in *Island in the Sky* has Earth, Mars,
+  the asteroids and Jupiter in a row; Gus's diagram in *On the Dream Planet* has his green
+  and white planet beyond an orange Pluto; the golden moon of *The Twenty-four Carat Moon*
+  hides behind the Moon; Valhalla of *Mythtic Mystery* is a dark body near the Earth.
+- **Two stories gained the Outer Space tag** for it: *Gyro's Imagination Invention*, with the
+  caption "Jupiter, as Donald imagines it", and *On the Dream Planet*.
+- **Left out**, since what comes from space comes to the Earth: *Micro-Ducks from Outer
+  Space*, *Lost Beneath the Sea* and *Officer of the Day*. *Interplanetary Postman* belongs
+  there, and waits for its volume.
+- **Where things are** is `core/atlas_sky.py`, in the chart's own measure of 100 by 50, and
+  not `BARKS_PLACE_POSITIONS`, which is latitude and longitude: a place in
+  `BARKS_PLACES_OFF_THE_EARTH` may have none. The chart takes the shape of its space; the
+  globes keep theirs. The Earth on it is the world map's own outlines, seen from space.
+- **The asteroids' pin** is high on their belt, level with Valhalla and the dream planet, so
+  that Right goes along the three; lower, the dream planet was reached from Valhalla alone.
+
 ## Open points
 
 - **Places with no natural spot.** Latin America has seven stories, most in invented
@@ -852,6 +881,5 @@ no strength: cleared to black, the sea would blend with that and come out darker
 
 - **Marked pages** for the place tags added on 2026-12-12, so that a story opens where the
   ducks arrive.
-- **An inset for places off the Earth**: the Moon and outer space in a corner of the world.
 - A map of Duckburg, journeys drawn as lines, a year scrubber, and a layer for places only
   spoken of (the Locations index).

@@ -1,7 +1,9 @@
-"""The atlas's map: one of its seven maps, drawn like a map in a comic.
+"""The atlas's map: one of its eight maps, drawn like a map in a comic.
 
 Black ink coasts, flat yellow land, a dotted blue sea, red pins and boxed labels, on
 the cream of the page. The colours are the picture's own and do not follow the theme.
+The eighth is a chart of the night sky, for the stories off the Earth; the map of the
+world has a small moon in its corner that stands for it.
 
 The sea, the land and the lines are drawn once, into a texture twice the size of the
 map, and the texture is what the window shows: Kivy redraws the whole window whenever
@@ -29,8 +31,8 @@ with its stories beside it. Otherwise the map is at the top of its box, and the 
 that has the focus is listed from a margin under it: a wide map across the two-page
 spread, the world's or a wide region's.
 
-Everything drawn is worked out by ``core.atlas_map``; this module only hands its
-numbers to Kivy.
+Everything drawn is worked out by ``core.atlas_map`` and ``core.atlas_sky_drawing``;
+this module only hands their numbers to Kivy.
 """
 
 from __future__ import annotations
@@ -81,6 +83,7 @@ from barks_reader.core.atlas_map import (
     within,
 )
 from barks_reader.core.atlas_read import NOTHING_READ, count_marks
+from barks_reader.core.atlas_sky_drawing import SKY, Fill, captions, moon_shapes, sky_shapes
 from barks_reader.core.read_state import ReadState
 
 from .font_manager import FontManager
@@ -95,6 +98,7 @@ if TYPE_CHECKING:
     from barks_reader.core.atlas_map import Rect
     from barks_reader.core.atlas_outlines import OutlineSet
     from barks_reader.core.atlas_projection import MapView
+    from barks_reader.core.atlas_sky_drawing import Shape
     from barks_reader.core.read_state import ReadStates
 
 type _Colour = tuple[float, float, float, float]
@@ -148,6 +152,9 @@ _MARK_INK = 1.2
 _LABEL_GAP = 3.0
 _LABEL_TYPE = 12.5
 _REGION_TYPE = 14.5
+# The names written on the chart of the sky itself, of what has no pin.
+_CAPTION_TYPE = 12.5
+_CAPTION_GAP = 4.0
 _LABEL_PADDING = (4.0, 1.5)
 _LABEL_INK = 1.0
 _LEAST_TYPE = 9.0
@@ -349,7 +356,8 @@ class AtlasMapWidget(Widget):
 
         A pin is tapped on its own spot, a region on its name. A region of the world
         is tapped within it too (`within` names the spot): on the first dot of its
-        own that no name is drawn over and no pin is within reach of.
+        own that no name is drawn over and no pin is within reach of. The one off the
+        Earth has no dots: for that the spot is its moon.
         """
         laid = self._laid
         if laid is None:
@@ -361,9 +369,19 @@ class AtlasMapWidget(Widget):
             if mark.kind is MarkKind.PIN:
                 radius = laid.room.pin_radius
                 x, y, width, height = (mark.x - radius, mark.y - radius, 2 * radius, 2 * radius)
-            elif mark.kind is MarkKind.REGION and box is not None:
+            elif mark.kind is MarkKind.REGION:
+                if mark.region is not None and mark.region.off_earth:
+                    regions[within(mark.region)] = window_rect(
+                        self,
+                        self.x + laid.left + mark.x - mark.body,
+                        self.y + laid.bottom + mark.y - mark.body,
+                        2 * mark.body,
+                        2 * mark.body,
+                    )
+                if box is None:
+                    continue
                 x, y, width, height = box
-            elif mark.kind is MarkKind.DOT:
+            else:
                 spot, radius = (mark.x, mark.y), laid.room.dot_radius
                 at = (
                     region_at(laid.view, laid.marks, boxes, spot)
@@ -375,8 +393,6 @@ class AtlasMapWidget(Widget):
                     continue
                 name = within(region)
                 x, y, width, height = (mark.x - radius, mark.y - radius, 2 * radius, 2 * radius)
-            else:
-                continue
             regions[name] = window_rect(
                 self, self.x + laid.left + x, self.y + laid.bottom + y, width, height
             )
@@ -478,6 +494,16 @@ class AtlasMapWidget(Widget):
         tile_width = _SEA_TILE_WIDTH * ink
 
         picture = Fbo(size=(math.ceil(large.width), math.ceil(large.height)))
+        if atlas_map.region is not None and atlas_map.region.off_earth:
+            with picture:
+                ClearColor(*SKY)
+                ClearBuffers()
+                _draw_shapes(sky_shapes(large, outlines, ink))
+                _write_captions(large, ink)
+                Color(*_INK)
+                Line(points=large.edge(), close=True, width=_FRAME_INK * ink, joint="round")
+            picture.draw()
+            return picture
         with picture:
             # Clear, not paper: what is behind the map shows where its shape leaves
             # the texture's corners, as the world's oval does.
@@ -502,8 +528,39 @@ class AtlasMapWidget(Widget):
             # The map's own frame: half of it falls outside the texture, so it is drawn
             # at twice the weight it shows.
             Line(points=large.edge(), close=True, width=_FRAME_INK * ink, joint="round")
+            if atlas_map.region is None:
+                _draw_shapes(moon_shapes(large, ink))
         picture.draw()
         return picture
+
+
+def _draw_shapes(shapes: list[Shape]) -> None:
+    """Draw the shapes of the sky, in their order."""
+    for shape in shapes:
+        Color(*shape.colour)
+        if isinstance(shape, Fill):
+            mesh = shape.mesh
+            Mesh(vertices=mesh.vertices, indices=mesh.indices, mode="triangles")
+        else:
+            Line(points=shape.points, width=shape.width, close=shape.closed, joint="round")
+
+
+def _write_captions(view: MapView, ink: float) -> None:
+    """Write the names of the planets that have no pin on the chart of the sky."""
+    # Kivy picks its text provider at import: a checker sees a name that may be None.
+    assert CoreLabel is not None
+    Color(*_WHITE)
+    for caption in captions(view, _CAPTION_GAP * ink):
+        label = CoreLabel(
+            text=caption.text, font_name=_FONT_NAME, font_size=_CAPTION_TYPE * ink, italic=True
+        )
+        label.refresh()
+        texture = label.texture
+        Rectangle(
+            texture=texture,
+            pos=(round(caption.x - texture.width / 2), round(caption.top - texture.height)),
+            size=texture.size,
+        )
 
 
 def _sea_tile_texture() -> Texture:

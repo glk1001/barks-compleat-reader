@@ -1187,8 +1187,8 @@ nothing to zoom. The GUI tests tap these regions by name (`tap_target_regions`:
 ### 7.11 The atlas
 
 **The atlas** (under *The Stories*) is the sixth top-level screen: a map of the
-world and one of each of its six regions, with a pin on every place a story is
-set. Its tree node is built the §4.4 way, an `AtlasDestination` whose
+world and one of each of its six regions, and a chart of the sky for the places off
+the Earth, with a pin on every place a story is set. Its tree node is built the §4.4 way, an `AtlasDestination` whose
 `PressAction` is `OPEN_ATLAS`, answered by `ReaderScreenManager`
 (`_switch_to_atlas` / `_close_atlas`). The build plan, with what each stage
 settled, is `docs/plans/atlas.md`.
@@ -1199,7 +1199,8 @@ without a window:
 - **`atlas.py`** — the data. A `Pin` is a place tag with a position and its
   stories; `build_pins` makes them from the *Places* tags and the positions in
   `barks_tags_data.py`. `REGIONS` are the six regions, each a `MapBox` of the
-  globe; `arrow_moves` says which pin or region an arrow key leads to.
+  globe, and `OFF_EARTH`, a seventh that is no part of it; `arrow_moves` says which
+  pin or region an arrow key leads to.
 - **`atlas_outlines.py`** — the land, coasts and borders, read from
   `atlas_outlines.dat` in the package. `scripts/generate_atlas_outlines.py`
   makes that file from Natural Earth's public-domain outlines (a generated
@@ -1207,10 +1208,14 @@ without a window:
 - **`atlas_projection.py`** — where a position falls on a map (`MapView.spot`)
   and what position is at a spot (`position`, for taps). The world is Equal
   Earth; a region is a plain grid narrowed for its middle latitude, stretched
-  by up to `MOST_STRETCH` to fill its space.
+  by up to `MOST_STRETCH` to fill its space. The chart of the sky fills its space
+  whatever the shape (`chart_view`).
 - **`atlas_map.py`** — what a map marks and where: pins, the world's dots and
   region names (`marks_on`), the labels' placing (`place_labels`), what a tap
   lands on (`mark_at`, `region_at`), and which maps are wide (`is_wide`).
+- **`atlas_sky.py`**, **`atlas_sky_drawing.py`** — the chart of the sky: what is on
+  it and where (`BODIES`, which also say which story is set on which), and how it is
+  drawn, as `Fill` and `Stroke` shapes in the order they go down (`sky_shapes`).
 - **`atlas_cursor.py`** — where the reader is and what each key does from
   there (`AtlasCursor`): the table at the top of the module is the whole
   policy. It reports an `Outcome`; the screen draws it.

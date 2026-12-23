@@ -110,12 +110,15 @@ def place_shown(
 
 def _story_line(pin: Pin, story: PinStory, read_states: ReadStates) -> StoryLine:
     info = BARKS_TITLE_INFO[story.title]
-    said_already = (pin.label, info.get_title_str())
+    said_already = (pin.label.casefold(), info.get_title_str().casefold())
+    caption = story.caption
+    if caption is not None and caption.casefold() in said_already:
+        caption = None
     return StoryLine(
         title=story.title,
         text=get_display_title_str(story.title),
         year=info.submitted_year,
-        caption=None if story.caption in said_already else story.caption,
+        caption=caption,
         pages=tuple(BARKS_TAGGED_PAGES.get((pin.tag, story.title), ())),
         read=story_read_state(story.title, read_states),
     )

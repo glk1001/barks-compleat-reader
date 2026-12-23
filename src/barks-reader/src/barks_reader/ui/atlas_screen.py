@@ -345,7 +345,10 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
         if self._outlines is None or self._cursor is None:
             return
         atlas_map = self._cursor.atlas_map
-        outlines = self._outlines.world if atlas_map.region is None else self._outlines.regions
+        # The Earth is small on the chart of the sky too: the coarse set suits it.
+        region = atlas_map.region
+        coarse = region is None or region.off_earth
+        outlines = self._outlines.world if coarse else self._outlines.regions
         shown = self._map_widget.show(
             atlas_map, outlines, self._pins, self._cursor.focus, self._read
         )

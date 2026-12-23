@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
@@ -12,11 +13,13 @@ from barks_fantagraphics.barks_tags_data import (
     BARKS_PLACE_POSITIONS,
     BARKS_PLACE_STORY_POSITIONS,
     BARKS_PLACES_OFF_THE_ATLAS,
+    BARKS_PLACES_OFF_THE_EARTH,
 )
 from barks_fantagraphics.barks_titles import Titles
 from barks_reader.core import atlas
 from barks_reader.core.atlas import (
     ARROW_KEYS,
+    OFF_EARTH,
     OPPOSITE_ARROW,
     REGIONS,
     ROW_SHARE,
@@ -28,8 +31,10 @@ from barks_reader.core.atlas import (
     pins_in,
     pins_in_no_region,
 )
+from barks_reader.core.atlas_map import ATLAS_MAPS, map_view, spot_of
 from barks_reader.core.atlas_outlines import UNITS_PER_DEGREE, load_outlines
-from barks_reader.core.atlas_projection import MapBox, region_view, world_view
+from barks_reader.core.atlas_projection import MapBox, world_view
+from barks_reader.core.atlas_sky import JUPITER
 from barks_reader.core.keys import KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_UP
 from hypothesis import given
 from hypothesis import strategies as st
@@ -41,7 +46,10 @@ type Spot = tuple[float, float]
 
 # Three stories, in the order the tag data lists them: earliest first.
 FIRST, SECOND, THIRD = Titles.TRALLA_LA, Titles.LOST_IN_THE_ANDES, Titles.NO_SUCH_VARMINT
-WIDE, FINE, OFF = Tags.SOUTH_SEAS, Tags.HAWAII, Tags.MOON
+WIDE, FINE, OFF = Tags.SOUTH_SEAS, Tags.HAWAII, Tags.BARNACLE_BAY
+# The regions that are a part of the globe: all but the last, the chart of the sky.
+ON_EARTH = REGIONS[:-1]
+SOUTH_SEAS = ON_EARTH[-1]
 
 
 @pytest.fixture(scope="module")
@@ -188,6 +196,8 @@ class TestThePinsThereAre:
     def test_a_pin_is_at_its_place_or_at_its_story_s_own_spot(self, pins: tuple[Pin, ...]) -> None:
         for pin in pins:
             spot = (pin.latitude, pin.longitude)
+            if pin.off_earth:
+                continue
             own = {BARKS_PLACE_STORY_POSITIONS.get((pin.tag, story.title)) for story in pin.stories}
             if own == {None}:
                 assert spot == BARKS_PLACE_POSITIONS[pin.tag]
@@ -227,6 +237,31 @@ class TestThePinsThereAre:
     def test_a_place_left_off_the_atlas_has_no_pin(self, pins: tuple[Pin, ...]) -> None:
         assert not {pin.tag for pin in pins} & BARKS_PLACES_OFF_THE_ATLAS
 
+    def test_a_place_off_the_earth_has_a_pin_on_the_sky(self, pins: tuple[Pin, ...]) -> None:
+        sky = {pin.label: pin for pin in pins if pin.off_earth}
+
+        assert {pin.tag for pin in sky.values()} == BARKS_PLACES_OFF_THE_EARTH
+        assert pins_in(OFF_EARTH, pins) == tuple(sky.values())
+        assert {label: [story.title for story in pin.stories] for label, pin in sky.items()} == {
+            "Valhalla": [Titles.MYTHTIC_MYSTERY],
+            "The Golden Moon": [Titles.TWENTY_FOUR_CARAT_MOON_THE],
+            "The Moon": [
+                Titles.MAD_CHEMIST_THE,
+                Titles.ROCKET_RACE_TO_THE_MOON,
+                Titles.FORBIDIUM_MONEY_BIN_THE,
+            ],
+            "The Asteroids": [Titles.ISLAND_IN_THE_SKY],
+            "Jupiter": [Titles.GYROS_IMAGINATION_INVENTION],
+            "The Dream Planet": [Titles.ON_THE_DREAM_PLANET],
+        }
+
+    def test_a_pin_off_the_earth_is_at_its_body_across_and_up_the_chart(
+        self, pins: tuple[Pin, ...]
+    ) -> None:
+        jupiter = next(pin for pin in pins if pin.label == "Jupiter")
+
+        assert (jupiter.longitude, jupiter.latitude) == (JUPITER.across, JUPITER.up)
+
 
 def _expected_box(name: str) -> tuple[float, float, float, float]:
     """Return a region's box: west, south, east, north.
@@ -248,9 +283,11 @@ def _pin_at(latitude: float, longitude: float) -> Pin:
 
 
 class TestTheRegions:
-    def test_there_are_the_six_accepted_in_the_review(self) -> None:
-        assert len(REGIONS) == 6  # noqa: PLR2004
-        for region in REGIONS:
+    def test_there_are_the_six_accepted_in_the_review_and_then_the_sky(self) -> None:
+        assert len(ON_EARTH) == 6  # noqa: PLR2004
+        assert [region.name for region in REGIONS if region.off_earth] == ["Off Earth"]
+        assert REGIONS[-1] == OFF_EARTH
+        for region in ON_EARTH:
             box = region.box
             assert (box.west, box.south, box.east, box.north) == _expected_box(region.name)
 
@@ -268,20 +305,19 @@ class TestTheRegions:
         ]
 
     def test_each_is_marked_on_the_world_at_a_spot_inside_it(self) -> None:
-        for region in REGIONS:
+        for region in ON_EARTH:
             assert region.box.holds(region.longitude, region.latitude), region.name
 
     def test_all_but_the_south_seas_are_marked_at_their_middle(self) -> None:
-        for region in REGIONS[:-1]:
+        for region in ON_EARTH[:-1]:
             box = region.box
             assert region.longitude == pytest.approx((box.west + box.east) / 2)
             assert region.latitude == pytest.approx((box.south + box.north) / 2)
 
     def test_the_south_seas_are_marked_on_australia_not_at_the_edge_of_the_world(self) -> None:
-        south_seas = REGIONS[-1]
         view = world_view(1000, 1000)
         middle = view.spot(185 - 360, -12.5)[0]
-        marked = view.spot(south_seas.longitude, south_seas.latitude)[0]
+        marked = view.spot(SOUTH_SEAS.longitude, SOUTH_SEAS.latitude)[0]
 
         assert middle < 0.02 * view.width
         assert 0.8 * view.width < marked < 0.95 * view.width
@@ -315,13 +351,19 @@ class TestTheRegions:
         assert south_america.holds(panama)
 
     def test_the_south_seas_hold_pins_on_both_sides_of_the_antimeridian(self) -> None:
-        south_seas = REGIONS[-1]
+        assert SOUTH_SEAS.holds(_pin_at(-11.0, 166.0))
+        assert SOUTH_SEAS.holds(_pin_at(-7.1, -161.1))
+        assert SOUTH_SEAS.holds(_pin_at(-27.0, -108.0))
+        assert not SOUTH_SEAS.holds(_pin_at(-27.0, -90.0))
+        assert not SOUTH_SEAS.holds(_pin_at(-27.0, 100.0))
 
-        assert south_seas.holds(_pin_at(-11.0, 166.0))
-        assert south_seas.holds(_pin_at(-7.1, -161.1))
-        assert south_seas.holds(_pin_at(-27.0, -108.0))
-        assert not south_seas.holds(_pin_at(-27.0, -90.0))
-        assert not south_seas.holds(_pin_at(-27.0, 100.0))
+    def test_the_sky_holds_no_place_on_the_earth_and_the_earth_none_in_the_sky(self) -> None:
+        # The same numbers, which fall within Africa's box and within the chart's.
+        here = _pin_at(20.0, 22.0)
+        there = replace(here, off_earth=True)
+
+        assert [region.name for region in REGIONS if region.holds(here)] == ["Africa"]
+        assert [region.name for region in REGIONS if region.holds(there)] == ["Off Earth"]
 
     def test_pins_in_a_region_keep_their_order(self, pins: tuple[Pin, ...]) -> None:
         for region in REGIONS:
@@ -616,12 +658,13 @@ def _views(pins: tuple[Pin, ...]) -> Iterator[tuple[str, dict[Pin | Region, Spot
     """
     world = world_view(1000, 1000)
     on_the_world: dict[Pin | Region, Spot] = {
-        thing: world.spot(thing.longitude, thing.latitude)
-        for thing in (*REGIONS, *pins_in_no_region(pins))
+        thing: spot_of(thing, world) for thing in (*REGIONS, *pins_in_no_region(pins))
     }
     yield "the world", on_the_world, 0.0
-    for region in REGIONS:
-        view = region_view(region.box, 1000, 1000)
+    for each in ATLAS_MAPS[1:]:
+        region = each.region
+        assert region is not None
+        view = map_view(each, 1000, 1000)
         yield (
             region.name,
             {pin: view.spot(pin.longitude, pin.latitude) for pin in pins_in(region, pins)},
@@ -655,14 +698,35 @@ class TestTheArrowsOnTheRealMaps:
         assert after("Africa", KEY_UP) == "Europe"
         assert after("Europe", KEY_RIGHT) == "Asia"
         assert after("Asia", KEY_LEFT) == "Europe"
-        assert after("Asia", KEY_RIGHT) == "Australasia and the South Seas"
+        assert after("Asia", KEY_RIGHT) == "Off Earth"
+        assert after("Off Earth", KEY_LEFT) == "Asia"
+        assert after("Off Earth", KEY_DOWN) == "Australasia and the South Seas"
+        assert after("Indian Ocean", KEY_RIGHT) == "Australasia and the South Seas"
         assert after("North America", KEY_UP) == "Arctic Ocean"
         assert after("Africa", KEY_DOWN) == "Antarctica"
         # With no rows, South America does not leap to Australasia over Africa.
         assert after("South America", KEY_RIGHT) == "Africa"
-        # And nothing leaps to the side: there is nothing above Europe or Asia.
+        # And nothing leaps to the side: there is nothing above Europe.
         assert KEY_UP not in moves[named["Europe"]]
-        assert KEY_UP not in moves[named["Asia"]]
+
+    def test_off_the_earth_the_arrows_go_along_the_top_and_down_to_jupiter(
+        self, pins: tuple[Pin, ...]
+    ) -> None:
+        *_, (name, spots, level) = _views(pins)
+        assert name == "Off Earth"
+        named = {_name(thing): thing for thing in spots}
+        moves = arrow_moves(spots, level)
+
+        def after(start: str, key: int) -> str:
+            return _name(moves[named[start]][key])
+
+        assert after("Valhalla", KEY_RIGHT) == "The Asteroids"
+        assert after("The Asteroids", KEY_RIGHT) == "The Dream Planet"
+        assert after("The Asteroids", KEY_DOWN) == "Jupiter"
+        assert after("The Dream Planet", KEY_DOWN) == "Jupiter"
+        assert after("Jupiter", KEY_LEFT) == "The Moon"
+        assert after("The Moon", KEY_UP) == "The Golden Moon"
+        assert after("The Golden Moon", KEY_UP) == "Valhalla"
 
     def test_in_north_america_the_arrows_go_along_the_rows_the_eye_sees(
         self, pins: tuple[Pin, ...]

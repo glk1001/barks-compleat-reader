@@ -10,6 +10,9 @@ The reader sees the world first, and then a region: one of six boxes of longitud
 latitude. A pin shows in every region whose box holds it, so no table says which
 region a place belongs to. A few pins are in no box and are reached on the world map.
 
+The seventh region is off the Earth: a chart of the sky, for the stories set on the
+Moon and beyond it. What is on it, and where, is in ``core.atlas_sky``.
+
 On a map the focus moves by sight: an arrow takes it to what lies that way. Nothing
 else in the app moves the focus by geometry (`focus_cursors` steps through lists and
 grids), so the rule is here: `arrow_moves`.
@@ -28,9 +31,11 @@ from barks_fantagraphics.barks_tags_data import (
     BARKS_PLACE_POSITIONS,
     BARKS_PLACE_STORY_POSITIONS,
     BARKS_PLACES_OFF_THE_ATLAS,
+    BARKS_PLACES_OFF_THE_EARTH,
 )
 
 from .atlas_projection import MapBox
+from .atlas_sky import BODIES, CHART_BOX
 from .keys import KEY_DOWN, KEY_LEFT, KEY_RIGHT, KEY_UP
 
 if TYPE_CHECKING:
@@ -63,9 +68,11 @@ class Pin:
         tag: The place.
         label: The place's name; for a story with a spot of its own, the story's name
             for that spot.
-        latitude: Degrees north.
-        longitude: Degrees east.
+        latitude: Degrees north; off the Earth, how far up the chart of the sky, in
+            the chart's own measure.
+        longitude: Degrees east; off the Earth, how far across the chart.
         stories: The stories set there, earliest first.
+        off_earth: Whether the place is off the Earth, on the chart of the sky.
 
     """
 
@@ -74,6 +81,7 @@ class Pin:
     latitude: float
     longitude: float
     stories: tuple[PinStory, ...]
+    off_earth: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,9 +90,11 @@ class Region:
 
     Attributes:
         name: What the reader is shown.
-        box: The part of the globe its map shows.
+        box: The part of the globe its map shows; off the Earth, the chart of the sky.
         latitude: Where the region is marked on the map of the world: degrees north.
+            Nothing goes by it off the Earth: that is marked beside the globe.
         longitude: The same: degrees east.
+        off_earth: Whether its map is the chart of the sky.
 
     """
 
@@ -92,10 +102,11 @@ class Region:
     box: MapBox
     latitude: float
     longitude: float
+    off_earth: bool = False
 
     def holds(self, pin: Pin) -> bool:
         """Say whether a pin shows on the region's map."""
-        return self.box.holds(pin.longitude, pin.latitude)
+        return pin.off_earth == self.off_earth and self.box.holds(pin.longitude, pin.latitude)
 
 
 def _region(name: str, box: MapBox, marked_at: tuple[float, float] | None = None) -> Region:
@@ -103,6 +114,8 @@ def _region(name: str, box: MapBox, marked_at: tuple[float, float] | None = None
     latitude, longitude = marked_at or ((box.south + box.north) / 2, (box.west + box.east) / 2)
     return Region(name, box, latitude, longitude)
 
+
+OFF_EARTH = Region("Off Earth", CHART_BOX, 0.0, 0.0, off_earth=True)
 
 # The boxes are the ones accepted in docs/plans/atlas-positions.md, but that North America
 # ends at 6.5 north and not at 5: Emeraldville and British Guiana, both on South America's
@@ -121,11 +134,12 @@ REGIONS: tuple[Region, ...] = (
         MapBox(108, -50, 262, 25, seam=-30),
         marked_at=(-25.0, 135.0),
     ),
+    OFF_EARTH,
 )
 
 
 def build_pins() -> tuple[Pin, ...]:
-    """Return every pin of the atlas, in the order of the table of places.
+    """Return every pin of the atlas: in the order of the table of places, then the sky's.
 
     A place left off the atlas has no pin, and neither has a place whose every story
     has a finer place or a spot of its own.
@@ -133,7 +147,7 @@ def build_pins() -> tuple[Pin, ...]:
     own_places = get_story_places()
     pins: list[Pin] = []
     for tag in BARKS_PLACE_PARENTS:
-        if tag in BARKS_PLACES_OFF_THE_ATLAS:
+        if tag in BARKS_PLACES_OFF_THE_ATLAS or tag in BARKS_PLACES_OFF_THE_EARTH:
             continue
         set_here = [title for title in BARKS_TAGGED_TITLES.get(tag, ()) if tag in own_places[title]]
         at_the_place: list[PinStory] = []
@@ -153,6 +167,22 @@ def build_pins() -> tuple[Pin, ...]:
             Pin(tag, label, *spot, tuple(stories))
             for (spot, label), stories in at_own_spots.items()
         )
+    return (*pins, *_pins_off_earth())
+
+
+def _pins_off_earth() -> tuple[Pin, ...]:
+    """Return the pins of the chart of the sky: one on each body with a story."""
+    pins: list[Pin] = []
+    for body in BODIES:
+        if body.tag is None:
+            continue
+        stories = tuple(
+            PinStory(title, BARKS_PLACE_CAPTIONS.get((body.tag, title)))
+            for title in BARKS_TAGGED_TITLES.get(body.tag, ())
+            if body.title in (None, title)
+        )
+        if stories:
+            pins.append(Pin(body.tag, body.name, body.up, body.across, stories, off_earth=True))
     return tuple(pins)
 
 

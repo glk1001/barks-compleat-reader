@@ -61,6 +61,16 @@ class TestAPin:
         )
         assert all(line.caption is None for line in place_shown(own_spot, PINS).stories)
 
+    def test_a_caption_that_differs_from_the_pin_in_its_capitals_is_not_said_twice(self) -> None:
+        (story,) = _pin("The Golden Moon").stories
+        assert story.caption == "the golden moon"
+        (line,) = place_shown(_pin("The Golden Moon"), PINS).stories
+        assert line.caption is None
+
+    def test_a_caption_that_says_more_than_the_pin_is_kept(self) -> None:
+        (line,) = place_shown(_pin("Jupiter"), PINS).stories
+        assert line.caption == "Jupiter, as Donald imagines it"
+
     def test_a_caption_that_is_its_own_title_is_not_said_twice(self) -> None:
         lines = {line.text: line.caption for line in place_shown(_pin("Amazon"), PINS).stories}
         assert lines == {"Forbidden Valley": None, "A Spicy Tale": "the Cura de Coco people"}

@@ -196,6 +196,18 @@ def region_view(box: MapBox, width: float, height: float) -> MapView:
     return _RegionView(box, _narrowing(box) * min(across, most), min(up, most))
 
 
+def chart_view(box: MapBox, width: float, height: float) -> MapView:
+    """Return the chart of a box that is no part of the globe, over the whole of a space.
+
+    Args:
+        box: The chart's own measure, across and up.
+        width: The chart's width in pixels.
+        height: Its height.
+
+    """
+    return _RegionView(box, width / (box.east - box.west), height / (box.north - box.south))
+
+
 def _narrowing(box: MapBox) -> float:
     """Return how much narrower than at the equator a degree of longitude is in a box."""
     return math.cos(math.radians((box.south + box.north) / 2))

@@ -16,8 +16,9 @@ navigation and a visually engaging interface.
     - **Chronological**: View stories in order based on their original submission date.
     - **Series**: Browse by comic book series (e.g., *Walt Disney's Comics and Stories*, *Donald Duck*, *Uncle Scrooge*).
     - **Categories**: Explore stories grouped by tags, such as characters, themes, or story types.
-    - **Atlas**: A map of the world and of its regions, with a pin on every place the stories go; a pin lists its
-      stories and shows how many of them you have read.
+    - **Atlas**: A map of the world and of its regions, and a chart of the sky for the stories that leave the
+      Earth, with a pin on every place the stories go; a pin lists its stories and shows how many of them you
+      have read.
 - **Search**: Quickly find titles by name, stories by specific tags, or stories by the words in their speech
   bubbles (the *Words* search) using the integrated search boxes.
 - **Rich User Interface**: A dynamic 'TreeView' provides easy navigation, while the main view displays context-aware

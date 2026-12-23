@@ -391,10 +391,10 @@ class TestRankedCharts:
         assert shown.values[-1] > left_out[0]
 
     def test_the_locations_that_a_tie_leaves_without_a_bar_are_named(self) -> None:
-        # Four places have four stories each, and two of them are the ninth and tenth.
+        # Four places have four stories each, and one of them is the tenth.
         shown = top_locations()
-        assert shown.labels[-2:] == ("Andes", "Australia")
-        assert locations_tied_with_the_last() == ("Greece", "Indo-China")
+        assert shown.labels[-2:] == ("Scotland", "Andes")
+        assert locations_tied_with_the_last() == ("Australia", "Greece", "Indo-China")
         assert locations_tied_with_the_last(1) == ()
 
     def test_a_part_tag_is_not_a_character(self) -> None:
@@ -437,7 +437,7 @@ class TestRankedCharts:
             for title, places in get_story_places().items()
             if any(Tags.DUCKBURG not in (p, *get_place_ancestors(p)) for p in places)
         ]
-        assert num_stories_away() == len(away) == 115  # noqa: PLR2004
+        assert num_stories_away() == len(away) == 117  # noqa: PLR2004
 
     def test_equal_counts_rank_by_name(self) -> None:
         ranked = barks_reader.core.statistics_series.ranked("ranked", {"b": 1, "c": 2, "a": 1}, 3)

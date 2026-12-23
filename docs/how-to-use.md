@@ -276,17 +276,21 @@ away again. In windowed mode the bar is always shown. It contains:
 they are set: Duckburg, the Klondike, Tralla La, Plain Awful, Atlantis on its sea bed. It is
 made from the *Places* tags, so it shows where the ducks go, not every place they speak of.
 
-- **The world** names its six regions, and marks with a small dot each place inside them. A
+- **The world** names its regions, and marks with a small dot each place inside them. A
   few places belong to no region (Atlantis, the Arctic Ocean, the Indian Ocean, Antarctica)
   and have a pin on the world itself. Under the map is the region in focus, with the places
   in it.
 - **Press a region's name**, or anywhere within the region, to go to its own map, where each
   place has a pin and a label. Where pins crowd, a label or two is left off; its pin is
   still there.
+- **Press the small moon** in the corner, or its name, *Off Earth*, for the stories that
+  leave the Earth: a chart of the night sky with the Moon, the golden moon hidden behind it,
+  the asteroids, Valhalla and the rest. It is not to scale.
 - **Press a pin** to list its stories, in the order Barks sent them in, each with its year
   and, where the story has a name of its own for the place, that name. On a single page the
   list is under the map. On the two-page spread it is beside the map, or under a wide map
-  (North America, Asia, Australasia and the South Seas), which lies across both pages.
+  (North America, Asia, Australasia and the South Seas, Off Earth), which lies across both
+  pages.
 - **Press a story** to go to its title view, with the page where the ducks reach the place
   offered by the *Goto page* checkbox when one is marked. **Go Back** there returns to the
   atlas, on the place you left.

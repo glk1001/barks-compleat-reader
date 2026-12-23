@@ -22,6 +22,7 @@ from barks_reader.core.atlas_map import (
     LabelRoom,
     Mark,
     MarkKind,
+    corner_moon,
     dashes,
     ink_lines,
     is_wide,
@@ -39,6 +40,7 @@ from barks_reader.core.atlas_map import (
 from barks_reader.core.atlas_outlines import TriangleRun, load_outlines
 from barks_reader.core.atlas_projection import MapView, region_shape
 from barks_reader.core.atlas_read import NOTHING_READ, pin_read_state
+from barks_reader.core.atlas_sky import JUPITER
 from barks_reader.core.read_state import ReadState, ReadStates
 from hypothesis import given
 from hypothesis import strategies as st
@@ -51,7 +53,10 @@ if TYPE_CHECKING:
     from barks_reader.core.atlas_outlines import AtlasOutlines
 
 WORLD = ATLAS_MAPS[0]
-SOUTH_SEAS = ATLAS_MAPS[-1]
+SOUTH_SEAS = ATLAS_MAPS[6]
+SKY = ATLAS_MAPS[-1]
+# The regions' maps that are a part of the globe: all but the last, the chart of the sky.
+ON_EARTH = ATLAS_MAPS[1:-1]
 
 
 class _FlatView(MapView):
@@ -370,7 +375,10 @@ class TestMarks:
         assert [mark.region for mark in regions] == list(REGIONS)
         assert [mark.pin for mark in pinned] == list(pins_in_no_region(pins))
         assert len(pinned) == 4
-        assert len(pinned) + len(dotted) == len(pins)
+        # A place off the Earth is on the chart of the sky alone.
+        assert [mark.pin for mark in dotted] == [
+            pin for pin in pins if not pin.off_earth and pin not in pins_in_no_region(pins)
+        ]
         assert {mark.pin for mark in pinned}.isdisjoint(mark.pin for mark in dotted)
 
     def test_a_region_is_named_where_the_region_says(self, pins: tuple[Pin, ...]) -> None:
@@ -569,7 +577,7 @@ class TestLabels:
 
     def test_a_regions_name_tries_its_own_spot_then_steps_aside_and_up_and_down(self) -> None:
         region = Mark(MarkKind.REGION, 100, 50, region=REGIONS[0])
-        tried = list(atlas_map._about_the_middle(region, SIZE))  # noqa: SLF001
+        tried = list(atlas_map._about_the_middle(region, SIZE, ROOM))  # noqa: SLF001
         # Half its width to the right and to the left, at each of five heights.
         assert tried == [(x, y, *SIZE) for y in (45, 55, 35, 65, 25) for x in (80, 100, 60)]
 
@@ -788,6 +796,110 @@ def _places_about(mark: Mark) -> list[Rect]:
         (mark.x + corner, mark.y - corner - height, width, height),
         (mark.x - corner - width, mark.y - corner - height, width, height),
     ]
+
+
+class TestOffTheEarth:
+    """The chart of the sky, and the moon that stands for it on the map of the world."""
+
+    @pytest.mark.parametrize(
+        ("space", "size"),
+        [
+            ((762, 570), (762, 570)),  # the top half of one page
+            ((1523, 786), (1523, 786)),  # across the two-page spread
+            ((3000, 500), (1050, 500)),  # no longer than its longest
+            ((500, 900), (500, 400)),  # and no squarer than its squarest
+        ],
+    )
+    def test_the_chart_fills_its_space_unless_that_is_very_long_or_very_square(
+        self, space: tuple[float, float], size: tuple[float, float]
+    ) -> None:
+        view = map_view(SKY, *space)
+        assert (view.width, view.height) == pytest.approx(size)
+
+    def test_a_spot_on_the_chart_is_a_share_of_its_width_and_height(self) -> None:
+        view = map_view(SKY, 800, 500)
+        assert view.spot(0, 0) == pytest.approx((0, 0))
+        assert view.spot(100, 50) == pytest.approx((800, 500))
+        assert view.spot(25, 10) == pytest.approx((200, 100))
+
+    def test_a_pin_is_in_the_middle_of_its_planet_and_knows_how_large_it_is(
+        self, pins: tuple[Pin, ...]
+    ) -> None:
+        view = map_view(SKY, 800, 500)
+        marks = {mark.label: mark for mark in marks_on(SKY, pins, view)}
+        assert len(marks) == 6
+        jupiter = marks["Jupiter"]
+        assert (jupiter.x, jupiter.y) == view.spot(JUPITER.across, JUPITER.up)
+        assert jupiter.body == pytest.approx(JUPITER.radius * 500)
+        # The belt has no one body: its pin is on the belt, and no more.
+        assert marks["The Asteroids"].body == 0
+
+    def test_nothing_on_the_earth_is_on_a_body(self, pins: tuple[Pin, ...]) -> None:
+        marks = marks_on(WORLD, pins, map_view(WORLD, 800, 800))
+        assert [mark.label for mark in marks if mark.body] == ["Off Earth"]
+        europe = ATLAS_MAPS[3]
+        assert not any(mark.body for mark in marks_on(europe, pins, map_view(europe, 800, 600)))
+
+    def test_the_worlds_moon_is_in_the_corner_the_globe_leaves(self) -> None:
+        view = map_view(WORLD, 800, 800)
+        x, y, radius = corner_moon(view)
+        assert x + radius < view.width
+        assert y + radius < view.height
+        # Off the globe all round.
+        for step in range(12):
+            turn = step * math.pi / 6
+            assert view.position(x + radius * math.cos(turn), y + radius * math.sin(turn)) is None
+
+    @pytest.mark.parametrize("size", [(762, 570), (1523, 786)])
+    def test_the_moons_name_is_under_it(
+        self, pins: tuple[Pin, ...], size: tuple[float, float]
+    ) -> None:
+        view = map_view(WORLD, *size)
+        marks = marks_on(WORLD, pins, view)
+        room = LabelRoom(view.width, view.height, pin_radius=5, dot_radius=2, gap=3)
+        at = next(at for at, mark in enumerate(marks) if mark.body)
+        moon, name = marks[at], (70.0, 20.0)
+        sizes = [name if mark.region else (0.0, 0.0) for mark in marks]
+        box = place_labels(marks, sizes, room)[at]
+        assert box is not None
+        left, foot, width, height = box
+        assert foot + height == pytest.approx(moon.y - moon.body - 3)
+        # Centred under it, but for what would fall off the map.
+        assert left == pytest.approx(min(moon.x - width / 2, view.width - width))
+
+    def test_a_planets_label_is_clear_of_the_planet(self) -> None:
+        planet = Mark(MarkKind.PIN, 60, 50, body=20)
+        (box,) = place_labels([planet], [SIZE], ROOM)
+        assert box == (60 + 20 + ROOM.gap, 45, *SIZE)
+
+    def test_a_label_keeps_off_a_planet_that_is_not_its_own(self) -> None:
+        pin = Mark(MarkKind.PIN, 60, 50)
+        beside = Mark(MarkKind.PIN, 100, 50, body=30)
+        box, _ = place_labels([pin, beside], [SIZE, (0, 0)], ROOM)
+        assert box is not None
+        assert box[0] + box[2] <= 60  # to the left, and not over the planet
+
+    def test_a_tap_anywhere_on_a_planet_is_on_its_pin(self) -> None:
+        marks = [Mark(MarkKind.PIN, 60, 50, body=30), Mark(MarkKind.PIN, 150, 50)]
+        assert mark_at(marks, [None, None], (60, 79), 5) == 0
+        assert mark_at(marks, [None, None], (60, 81), 5) is None
+
+    def test_a_tap_where_two_overlap_is_on_the_one_whose_middle_is_nearer(self) -> None:
+        moon, golden = Mark(MarkKind.PIN, 60, 50, body=30), Mark(MarkKind.PIN, 90, 50, body=20)
+        assert mark_at([moon, golden], [None, None], (80, 50), 5) == 1
+        assert mark_at([moon, golden], [None, None], (72, 50), 5) == 0
+
+    def test_a_body_nearer_but_too_small_to_hold_the_tap_does_not_hide_one_that_does(self) -> None:
+        large, small = Mark(MarkKind.PIN, 60, 50, body=40), Mark(MarkKind.PIN, 105, 50)
+        assert mark_at([large, small], [None, None], (90, 50), 5) == 0
+
+    def test_a_tap_on_the_worlds_moon_is_on_the_region(self, pins: tuple[Pin, ...]) -> None:
+        view = map_view(WORLD, 800, 800)
+        marks = marks_on(WORLD, pins, view)
+        x, y, radius = corner_moon(view)
+        at = mark_at(marks, [None] * len(marks), (x + 0.9 * radius, y), 1)
+        assert at is not None
+        assert marks[at].thing == REGIONS[-1]
 
 
 class TestWhichRegionATapIsIn:
@@ -1021,6 +1133,7 @@ class TestWhichMapsAreWide:
             ("Africa", False),
             ("Asia", True),
             ("Australasia and the South Seas", True),
+            ("Off Earth", True),
         ],
     )
     def test_a_regions_is_if_it_is_much_wider_than_tall(self, name: str, wide: bool) -> None:
@@ -1035,6 +1148,6 @@ class TestWhichMapsAreWide:
 
     def test_every_region_is_one_or_the_other_by_a_clear_margin(self) -> None:
         """None is so near the line that a small change to its box would move it."""
-        shapes = [region_shape(each.region.box) for each in ATLAS_MAPS if each.region]
-        assert len(shapes) == len(REGIONS)
+        shapes = [region_shape(each.region.box) for each in ON_EARTH if each.region]
+        assert len(shapes) == len(REGIONS) - 1
         assert all(abs(shape - WIDE_MAP_SHAPE) > 0.1 for shape in shapes), shapes

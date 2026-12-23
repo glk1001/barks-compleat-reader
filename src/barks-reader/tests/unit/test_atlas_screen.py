@@ -515,6 +515,16 @@ class TestTheMaps:
             EUROPE_MAP, _OUTLINES.regions, PINS, ITALY, NOTHING_READ
         )
 
+    def test_the_chart_of_the_sky_has_the_earth_from_the_worlds_outlines(
+        self, screen: AtlasScreen
+    ) -> None:
+        _open(screen)
+        screen._on_mark_pressed(REGIONS[-1])
+        atlas_map, outlines, *_ = screen.ids["atlas_map"].show.call_args.args
+        assert atlas_map == ATLAS_MAPS[-1]
+        assert outlines is _OUTLINES.world
+        assert screen.map_lies_across is True
+
     def test_it_opens_on_the_world_again_after_a_close_from_a_region(
         self, screen: AtlasScreen
     ) -> None:

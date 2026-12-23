@@ -1,7 +1,8 @@
 """What one map of the atlas shows, as numbers ready to draw.
 
-The atlas has seven maps: the world, and the six regions of ``core.atlas``. For one of
-them at a size in pixels this module works out everything the screen's map widget
+The atlas has eight maps: the world, and the seven regions of ``core.atlas``, the last
+of them a chart of the sky (``core.atlas_sky_drawing`` draws that). For one of them at a
+size in pixels this module works out everything the screen's map widget
 (``ui/atlas_map_widget.py``) draws, so that the widget only hands numbers to Kivy:
 
 - the sea, as a fan of triangles over the map's own shape;
@@ -28,8 +29,9 @@ from itertools import batched, pairwise
 from typing import TYPE_CHECKING
 
 from .atlas import REGIONS, Pin, Region, pins_in, pins_in_no_region
-from .atlas_projection import MapView, region_shape, region_view, world_view
+from .atlas_projection import MapView, chart_view, region_shape, region_view, world_view
 from .atlas_read import NOTHING_READ, pin_read_state
+from .atlas_sky import LONGEST_CHART, SQUAREST_CHART, body_named, chart_measure
 from .read_state import ReadState
 
 if TYPE_CHECKING:
@@ -90,11 +92,14 @@ def is_wide(atlas_map: AtlasMap) -> bool:
 
     """
     region = atlas_map.region
-    return region is None or region_shape(region.box) >= WIDE_MAP_SHAPE
+    return region is None or region.off_earth or region_shape(region.box) >= WIDE_MAP_SHAPE
 
 
 def map_view(atlas_map: AtlasMap, width: float, height: float) -> MapView:
     """Return a map as large as fits a space and keeps its shape.
+
+    The chart of the sky has no shape to keep: it fills the space, unless that is very
+    square or very long.
 
     Args:
         atlas_map: The map.
@@ -104,6 +109,12 @@ def map_view(atlas_map: AtlasMap, width: float, height: float) -> MapView:
     """
     if atlas_map.region is None:
         return world_view(width, height)
+    if atlas_map.region.off_earth:
+        return chart_view(
+            atlas_map.region.box,
+            min(width, height * LONGEST_CHART),
+            min(height, width / SQUAREST_CHART),
+        )
     return region_view(atlas_map.region.box, width, height)
 
 
@@ -267,12 +278,19 @@ def dashes(
         found
         for line in lines
         for stretch in _stretches_on_the_map(view.spots(line), view)
-        for found in _dashes_of(stretch, dash, gap)
+        for found in dashes_along(stretch, dash, gap)
     ]
 
 
-def _dashes_of(points: list[float], dash: float, gap: float) -> Iterator[list[float]]:
-    """Yield the dashes along one line, the first starting at its start."""
+def dashes_along(points: list[float], dash: float, gap: float) -> Iterator[list[float]]:
+    """Yield the dashes along one line, the first starting at its start.
+
+    Args:
+        points: The line, across then up for each point.
+        dash: The length of a dash in pixels.
+        gap: The length of the space between two.
+
+    """
     inking = True
     left = dash
     current = points[:2]
@@ -324,6 +342,9 @@ class Mark:
         region: The region, for a region's name.
         read: How far the reader has got with the place's stories, for a pin or a
             dot; a region's name is not marked, and is left unread.
+        body: How far what the mark is on reaches from its spot, in pixels, where that
+            is a planet or a moon: its label goes clear of it, and a tap on it is one
+            on the mark. Nothing for a mark on the Earth.
 
     """
 
@@ -333,6 +354,7 @@ class Mark:
     pin: Pin | None = None
     region: Region | None = None
     read: ReadState = ReadState.UNREAD
+    body: float = 0.0
 
     @property
     def label(self) -> str:
@@ -354,6 +376,41 @@ class Mark:
         return self.pin if self.kind is MarkKind.PIN else self.region
 
 
+# Where the map of the world has the region off the Earth: a small moon in the corner at
+# the top right, which the globe's oval leaves empty. In shares of the map's width.
+_CORNER_MOON_FROM_THE_RIGHT = 0.047
+_CORNER_MOON_FROM_THE_TOP = 0.021
+_CORNER_MOON_RADIUS = 0.017
+
+
+def corner_moon(view: MapView) -> tuple[float, float, float]:
+    """Return where the map of the world has its moon: across, up, and the moon's radius.
+
+    Args:
+        view: The map of the world at its size in pixels.
+
+    """
+    return (
+        view.width * (1 - _CORNER_MOON_FROM_THE_RIGHT),
+        view.height - view.width * _CORNER_MOON_FROM_THE_TOP,
+        view.width * _CORNER_MOON_RADIUS,
+    )
+
+
+def spot_of(thing: Region | Pin, view: MapView) -> tuple[float, float]:
+    """Return where a region or a pin is marked on a map, across and up in pixels.
+
+    Args:
+        thing: The region, on the map of the world; or the pin.
+        view: The map at its size in pixels.
+
+    """
+    if isinstance(thing, Region) and thing.off_earth:
+        across, up, _radius = corner_moon(view)
+        return across, up
+    return view.spot(thing.longitude, thing.latitude)
+
+
 def marks_on(
     atlas_map: AtlasMap,
     pins: tuple[Pin, ...],
@@ -363,7 +420,8 @@ def marks_on(
     """Return what is marked on a map.
 
     A region's map has a pin for each place its box holds. The map of the world has the
-    regions' names, a pin for each place in no region, and a dot for every other place.
+    regions' names, a pin for each place in no region, and a dot for every other place
+    on the Earth.
     A pin and a dot each say how far the reader has got with the place's stories.
 
     Args:
@@ -376,8 +434,14 @@ def marks_on(
     """
 
     def place(kind: MarkKind, pin: Pin) -> Mark:
-        spot = view.spot(pin.longitude, pin.latitude)
-        return Mark(kind, *spot, pin=pin, read=pin_read_state(pin, read_states))
+        body = (
+            body_named(pin.label).radius * chart_measure(view.width, view.height)
+            if pin.off_earth
+            else 0.0
+        )
+        return Mark(
+            kind, *spot_of(pin, view), pin=pin, read=pin_read_state(pin, read_states), body=body
+        )
 
     if atlas_map.region is not None:
         return tuple(place(MarkKind.PIN, pin) for pin in pins_in(atlas_map.region, pins))
@@ -385,11 +449,16 @@ def marks_on(
     apart = pins_in_no_region(pins)
     return (
         *(
-            Mark(MarkKind.REGION, *view.spot(region.longitude, region.latitude), region=region)
+            Mark(
+                MarkKind.REGION,
+                *spot_of(region, view),
+                region=region,
+                body=corner_moon(view)[2] if region.off_earth else 0.0,
+            )
             for region in REGIONS
         ),
         *(place(MarkKind.PIN, pin) for pin in apart),
-        *(place(MarkKind.DOT, pin) for pin in pins if pin not in apart),
+        *(place(MarkKind.DOT, pin) for pin in pins if pin not in apart and not pin.off_earth),
     )
 
 
@@ -419,7 +488,8 @@ def place_labels(
     """Find each mark's label a place on the map, or find that it has none.
 
     A region's name is centred on its mark, or as near as leaves the fewest places
-    under it; it is always shown. A pin's label takes the first of the places about
+    under it; it is always shown. That of the region off the Earth is under its moon. A
+    pin's label takes the first of the places about
     its pin (to the right, to the left, above, below, then the corners) that is on
     the map, clear of every label already placed and clear of every other pin and
     dot. The pins with the most stories choose first. A pin left with no clear place
@@ -442,7 +512,10 @@ def place_labels(
     for at, mark in enumerate(marks):
         if mark.kind is MarkKind.REGION:
             placed[at] = min(
-                (_moved_onto_the_map(box, room) for box in _about_the_middle(mark, sizes[at])),
+                (
+                    _moved_onto_the_map(box, room)
+                    for box in _about_the_middle(mark, sizes[at], room)
+                ),
                 key=lambda box: _in_the_way(box, at, placed, spots),
             )
 
@@ -557,9 +630,10 @@ def mark_at(
         reach: How far from a pin's own spot a tap still counts as on it.
 
     Returns:
-        The place among `marks` of the mark tapped: one whose label holds the tap,
-        and failing that the nearest pin within reach. None for a tap on nothing, or
-        on a dot, which takes no tap.
+        The place among `marks` of the mark tapped: one whose label holds the tap, and
+        failing that the nearest pin within reach, or on whose moon or planet the tap
+        is; the moon that stands for the region off the Earth is one. None for a tap on
+        nothing, or on a dot, which takes no tap.
 
     """
     x, y = spot
@@ -569,10 +643,12 @@ def mark_at(
     near = [
         (math.hypot(mark.x - x, mark.y - y), at)
         for at, mark in enumerate(marks)
-        if mark.kind is MarkKind.PIN
+        if mark.kind is MarkKind.PIN or mark.body
     ]
-    away, at = min(near, default=(math.inf, None))
-    return at if away <= reach else None
+    return min(
+        ((away, at) for away, at in near if away <= max(reach, marks[at].body)),
+        default=(math.inf, None),
+    )[1]
 
 
 def within(region: Region) -> str:
@@ -612,7 +688,7 @@ def region_at(
     x, y = spot
     near: list[tuple[float, int]] = []
     for at, region in names:
-        if region.box.holds(*position):
+        if not region.off_earth and region.box.holds(*position):
             box = boxes[at]
             # A name with no room to be drawn is as near as its region's own spot.
             across, up = (
@@ -624,20 +700,26 @@ def region_at(
     return min(near, default=(math.inf, None))[1]
 
 
+# Half the side of the largest square that fits in a disc, as a share of its radius: what
+# lies within the square is certainly on the disc.
+_BOX_IN_A_DISC = math.sqrt(0.5)
+
+
 def _reach(mark: Mark, room: LabelRoom) -> Rect | None:
     """Return the box about what is drawn at a mark's own spot; None for a region's name."""
     if mark.kind is MarkKind.REGION:
         return None
     radius = room.pin_radius if mark.kind is MarkKind.PIN else room.dot_radius
+    radius = max(radius, mark.body * _BOX_IN_A_DISC)
     return (mark.x - radius, mark.y - radius, 2 * radius, 2 * radius)
 
 
 def _about_a_pin(mark: Mark, size: tuple[float, float], room: LabelRoom) -> Iterator[Rect]:
     """Yield the places a pin's label may take, best first."""
     width, height = size
-    beside = room.pin_radius + room.gap
+    beside = max(room.pin_radius, mark.body) + room.gap
     # At a corner the label tucks in closer: its nearest corner is a pin's width away.
-    corner = room.pin_radius
+    corner = max(room.pin_radius, mark.body * _BOX_IN_A_DISC)
     yield (mark.x + beside, mark.y - height / 2, width, height)
     yield (mark.x - beside - width, mark.y - height / 2, width, height)
     yield (mark.x - width / 2, mark.y + beside, width, height)
@@ -648,9 +730,15 @@ def _about_a_pin(mark: Mark, size: tuple[float, float], room: LabelRoom) -> Iter
     yield (mark.x - corner - width, mark.y - corner - height, width, height)
 
 
-def _about_the_middle(mark: Mark, size: tuple[float, float]) -> Iterator[Rect]:
-    """Yield the places a region's name may take: on its mark, then a step each way."""
+def _about_the_middle(mark: Mark, size: tuple[float, float], room: LabelRoom) -> Iterator[Rect]:
+    """Yield the places a region's name may take: on its mark, then a step each way.
+
+    Under its moon, and nowhere else, for the region off the Earth.
+    """
     width, height = size
+    if mark.body:
+        yield (mark.x - width / 2, mark.y - mark.body - room.gap - height, width, height)
+        return
     for up in (0.0, height, -height, 2 * height, -2 * height):
         for across in (0.0, width / 2, -width / 2):
             yield (mark.x - width / 2 + across, mark.y - height / 2 + up, width, height)
