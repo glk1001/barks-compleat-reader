@@ -182,7 +182,9 @@ Each stage is its own change, green on its own.
 2. **The table and its checks.** *Done 2026-12-23: every quote is said where the table says, in
    the index as shipped.* The marked rows become `barks_ledger.py`, with a dry-run diff
    first; unit tests of its shape; the validator's check, run once on the real index.
-3. **The chapters.** `core/ledger.py`: rows, order, sums, opening lines; tests.
+3. **The chapters.** *Done 2026-12-24.*
+   `core/ledger.py`: rows, order, sums, opening lines; tests. The sum then and the sum now are
+   two texts, since the app's font has no arrow to put between them.
 4. **A screen that opens and closes.** The navigation, an empty page reached from the tree,
    its log lines, a GUI test that closes it both ways.
 5. **The rows, and opening a story.** Chapters, rows, focus, taps, Go Back to the same row.
