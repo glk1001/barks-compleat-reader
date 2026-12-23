@@ -70,11 +70,13 @@ The years are when each story was submitted; the pages are the story's own.
 - **The sixteen cents stay**, in three of the statements above. They are also on the end of the
   $788,423,000,017.16 that Donald owes in *Billions to Sneeze At* (1950, page 10), having
   loaned out the money in the barn and collected none of it. That is the nearest thing to a
-  fortune in real numbers, and the one such sum that today's dollars could be put to.
+  fortune in real numbers that today's dollars could be put to.
+- **It is written out once**, by Donald in *The Menehune Mystery* (1953, page 3): a dollar sign, a
+  5, 77 noughts by the index's count, and sixteen cents. The noughts want counting on the page.
 
 ### The wage
 
-**Thirty cents an hour** is the pay in at least seven stories, from *Only a Poor Old Man*
+**Thirty cents an hour** is the pay in at least eight stories, from *Only a Poor Old Man*
 (1951) to *The Twenty-four Carat Moon* (1958). In today's money that is $3.83 falling to
 $3.45: he gave them a pay cut every year. This is the best thing the today's-dollars idea
 turned up, and no single row shows it, so a chapter needs a line of its own to say it.
@@ -91,6 +93,7 @@ The Ledger is in chapters, and a chapter is a list of rows in the order of the y
 | Rewards and Prizes | what is offered, and sometimes paid |
 | Debts, Fines and Bills | what is owed |
 | Big Deals | the millions and billions: bids, sales, treasures |
+| Small Economies | Scrooge saving a nickel: half a cup of coffee, a newspaper from the park |
 
 Each chapter opens with a sentence or two: the pay cut, the pile that stays the same.
 
@@ -171,7 +174,7 @@ rows, into and out of the rows, a story opening, and back where it was left.
 
 Each stage is its own change, green on its own.
 
-1. **The entries.** A review file, `docs/plans/ledger-entries.md`, as the place tags had: <!-- docs-refs: ok -->
+1. **The entries.** *Done 2026-12-23: 317 of 410 kept, in seven chapters.* A review file, `docs/plans/ledger-entries.md`, as the place tags had:
    some 400 candidates picked from the 1,150, by chapter, with the quote, story, page and
    proposed sum, and a column to mark. The finder is a throwaway and is deleted. *Needs the
    maintainer:* the choice of entries is the whole character of this screen. Aim for 150 to
@@ -204,5 +207,5 @@ plain file, the screen will not save it.
    stories.
 2. **The name.** Proposed: *The Ledger*. *Scrooge's Ledger* has more flavor, but Donald's
    debts and Gladstone's winnings are in it too.
-3. **The six chapters.** Are they the right ones? Stage 1 may show one to be thin, or two to
-   be the same.
+3. **The chapters.** Settled by stage 1: the seven stand. The thinnest, *Rewards and Prizes*,
+   kept 22 of its 24 rows.
