@@ -19,6 +19,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 import validate_barks_reader_core as core
+from barks_fantagraphics.barks_ledger import LedgerChapter, LedgerEntry, SumKind
 from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, STR_TITLE_TO_ENUM, Titles
 from barks_fantagraphics.comic_book_info import (
     NON_COMIC_TITLES,
@@ -66,7 +67,7 @@ from PIL import Image
 from script_test_helpers import write_tree
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Iterator, Sequence
 
 ANDES = "Lost in the Andes!"
 VOLUME_DIR = "vol"
@@ -940,7 +941,10 @@ def _run_index_phase(
     stories: list[tuple[str, int]] | None = None,
     titles_filter: list[str] | None = None,
     one_pagers: list[tuple[str, int, str]] | None = None,
+    ledger: Sequence[LedgerEntry] = (),
 ) -> core.PhaseResult:
+    """Run the phase over an index, with only the given stories, one-pagers and Ledger."""
+
     def story_titles(titles_filter: list[str] | None = None) -> list[tuple[str, int]]:
         return [
             (title, volume)
@@ -952,6 +956,7 @@ def _run_index_phase(
     with (
         patch.object(core, "get_index_story_titles", side_effect=story_titles),
         patch.object(core, "get_index_one_pagers", return_value=one_pagers or []),
+        patch.object(core, "BARKS_LEDGER", {LedgerChapter.PRICES: tuple(ledger)}),
     ):
         core.phase13_search_index(collector, sys_paths, titles_filter)
     return _only_phase(collector)
@@ -1162,6 +1167,73 @@ class TestPhase13SearchIndex:
         _bubble(ANDES, "041", "1", "SQUARE EGGS!", "Huey"),
         _bubble(ANDES, "042", "2", "CRASH!", kind="sound_effect"),
     )
+
+    @staticmethod
+    def _ledger_entry(
+        title: str = ANDES, page: str | None = "1", quote: str = "TWENTY-TWO CENTS IN DUCKBURG!"
+    ) -> LedgerEntry:
+        title_enum = STR_TITLE_TO_ENUM[title]
+        return LedgerEntry(title_enum, page, "Donald", quote, "an egg", SumKind.CONVERT, 0.22)
+
+    @pytest.mark.parametrize("page", ["1", None])
+    def test_a_ledger_quote_is_read_through_markup_and_lettering_breaks(
+        self, tmp_path: Path, page: str | None
+    ) -> None:
+        """The quote is a part of the bubble, and a one-pager's entry gives no page."""
+        text = "GEE! [b]TWENTY-\nTWO[/b] CENTS\nIN DUCK\u00ad\nBURG! WOW!"
+        docs = [_bubble(ANDES, "041", "0", text, "Donald")]
+        assert (
+            _run_index_phase(_index(tmp_path, docs), ledger=[self._ledger_entry(page=page)]).errors
+            == []
+        )
+
+    def test_a_ledger_quote_its_page_does_not_say(self, tmp_path: Path) -> None:
+        """A corrected word, and a quote on another page, which is named."""
+        docs = [
+            _bubble(ANDES, "041", "0", "TWENTY-THREE CENTS IN DUCKBURG!", "Donald"),
+            _bubble(ANDES, "042", "0", "SQUARE EGGS!", "Donald") | {"comic_page": "2"},
+        ]
+        entries = [self._ledger_entry(), self._ledger_entry(quote="SQUARE EGGS!")]
+        assert _run_index_phase(_index(tmp_path, docs), ledger=entries).errors == [
+            (
+                f"Title:{ANDES} kind=ledger_quote_not_on_page page=1 other_pages=[]"
+                ' quote="TWENTY-TWO CENTS IN DUCKBURG!"'
+            ),
+            (
+                f"Title:{ANDES} kind=ledger_quote_not_on_page page=1 other_pages=['2']"
+                ' quote="SQUARE EGGS!"'
+            ),
+        ]
+
+    def test_a_ledger_quote_said_by_somebody_else(self, tmp_path: Path) -> None:
+        """One bubble by the right speaker is enough, though another says the same words."""
+        quote = "TWENTY-TWO CENTS IN DUCKBURG!"
+        docs = [_bubble(ANDES, "041", "0", quote, "Scrooge")]
+        assert _run_index_phase(
+            _index(tmp_path / "one", docs), ledger=[self._ledger_entry()]
+        ).errors == [
+            (
+                f"Title:{ANDES} kind=ledger_speaker_differs page=1"
+                f' ledger="Donald" index=[\'Scrooge\'] quote="{quote}"'
+            )
+        ]
+        docs.append(_bubble(ANDES, "041", "1", quote, "Donald"))
+        assert (
+            _run_index_phase(_index(tmp_path / "two", docs), ledger=[self._ledger_entry()]).errors
+            == []
+        )
+
+    def test_a_ledger_story_with_no_bubble_or_not_asked_for_is_not_judged(
+        self, tmp_path: Path
+    ) -> None:
+        docs = [_bubble(ANDES, "041", "0", "SQUARE EGGS!", "Donald")]
+        unindexed = [self._ledger_entry(title=_OTHER)]
+        sys_paths = _index(tmp_path, docs)
+        assert _run_index_phase(sys_paths, ledger=unindexed).errors == []
+        unasked = [self._ledger_entry(quote="ROUND EGGS!")]
+        filtered = _run_index_phase(sys_paths, titles_filter=[_OTHER], ledger=unasked)
+        assert filtered.errors == []
+        assert len(_run_index_phase(sys_paths, ledger=unasked).errors) == 1
 
     def test_speech_charts_drawn_from_this_index_are_current(self, tmp_path: Path) -> None:
         docs = list(self._SPEECH_DOCS)

@@ -149,7 +149,7 @@ bubbles by the issue or the volume.
 (`scripts/validate-barks-reader-files.py`) already reads every bubble of the index. It gains a
 check that each entry's quote is said on that page of that story, by that speaker. An OCR
 correction that changes a quote then shows up overnight. The comparison ignores line breaks,
-soft hyphens and emphasis, and takes a cut quote in its parts. It goes by the words, not by the
+soft hyphens and emphasis, and a quote may be a part of its bubble. It goes by the words, not by the
 index's group ids, which change when a page is grouped again.
 
 **The chapters** (new, `core/ledger.py`): the rows in order, the sums then and now as text,
@@ -179,7 +179,8 @@ Each stage is its own change, green on its own.
    proposed sum, and a column to mark. The finder is a throwaway and is deleted. *Needs the
    maintainer:* the choice of entries is the whole character of this screen. Aim for 150 to
    300 kept.
-2. **The table and its checks.** The marked rows become `barks_ledger.py`, with a dry-run diff
+2. **The table and its checks.** *Done 2026-12-23: every quote is said where the table says, in
+   the index as shipped.* The marked rows become `barks_ledger.py`, with a dry-run diff
    first; unit tests of its shape; the validator's check, run once on the real index.
 3. **The chapters.** `core/ledger.py`: rows, order, sums, opening lines; tests.
 4. **A screen that opens and closes.** The navigation, an empty page reached from the tree,

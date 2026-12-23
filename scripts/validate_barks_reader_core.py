@@ -8,6 +8,7 @@ index into a single report.
 Exits non-zero on any failure.
 """
 
+import itertools
 import json
 import os
 import time
@@ -19,6 +20,7 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePath
 
 import generated_files
+from barks_fantagraphics.barks_ledger import BARKS_LEDGER, LedgerEntry
 from barks_fantagraphics.barks_tags import BARKS_TAGGED_PAGES, BARKS_TAGGED_TITLES, Tags
 from barks_fantagraphics.barks_tags_data import SPLASH_EXCEPTIONS
 from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, STR_TITLE_TO_ENUM, Titles
@@ -2733,8 +2735,9 @@ def phase13_search_index(
     every located one-pager's page in them has one too (under its own title when no
     story has the page, and never under both), that
     every entity a bubble is tagged with is said in that bubble (a sidecar built
-    from an earlier grouping of the page tags the bubbles beside it), and that the term
-    and speaker sidecars the reader's indexes list agree with the bubbles stored.
+    from an earlier grouping of the page tags the bubbles beside it), that every quote
+    of the Ledger is said where the table says it is, and that the term and speaker
+    sidecars the reader's indexes list agree with the bubbles stored.
 
     Args:
         collector: Aggregator for phase results.
@@ -2774,6 +2777,8 @@ def phase13_search_index(
             f"Title:{title_str} kind=index_entity_not_in_bubble bubbles={len(stale)}"
             f' first=page {page} group {group} {entity_type} "{name}"'
         )
+
+    _check_ledger_quotes(phase, engine, titles_filter)
 
     if titles_filter is None:
         _check_index_sidecars(phase, engine, contents)
@@ -2866,6 +2871,11 @@ def _check_index_one_pagers(
             )
 
 
+def _ai_text(fields: dict[str, str]) -> str:
+    """Return a stored bubble's plain text: lettering breaks joined, markup stripped."""
+    return strip_markup(join_line_breaks(fields.get("content_raw") or ""))
+
+
 def _read_index_bubbles(engine: SearchEngine, only_titles: set[str] | None) -> _IndexContents:
     """Walk every stored bubble once, judging its entities and tallying the sidecars' sources.
 
@@ -2901,14 +2911,61 @@ def _read_index_bubbles(engine: SearchEngine, only_titles: set[str] | None) -> _
         if only_titles is not None and title_str not in only_titles:
             continue
         contents.bubbles_checked += 1
-        # The tagger read ai_text: the stored text with its lettering breaks joined
-        # and its markup stripped.
-        text = strip_markup(join_line_breaks(fields.get("content_raw") or ""))
+        # The tagger read ai_text.
+        text = _ai_text(fields)
         for entity_type, name in entity_names_absent_from_text(entities, text):
             contents.stale_by_title.setdefault(title_str, []).append(
                 (fields["fanta_page"], fields["content_id"], entity_type, name)
             )
     return contents
+
+
+def _check_ledger_quotes(
+    phase: PhaseResult, engine: SearchEngine, titles_filter: list[str] | None
+) -> None:
+    """Check every quote of the Ledger is said on its page, by its speaker.
+
+    The table was copied from the index row by row, and the index is built again
+    from corrected bubbles: a correction to a quoted bubble shows up here. It goes by the
+    words, not the group ids, which change when a page is grouped again. A story with no
+    bubble at all is for the checks of the index's titles to report.
+
+    Args:
+        phase: The Search Index phase.
+        engine: The index.
+        titles_filter: Optional subset of titles. ``None`` checks every entry.
+
+    """
+    entries_of: dict[str, list[LedgerEntry]] = {}
+    for entry in itertools.chain.from_iterable(BARKS_LEDGER.values()):
+        title_str = ENUM_TO_STR_TITLE[entry.title]
+        if titles_filter is None or title_str in titles_filter:
+            entries_of.setdefault(title_str, []).append(entry)
+
+    # Per title, the (page of the story, speaker, text) of each of its bubbles.
+    bubbles_of: dict[str, list[tuple[str, str, str]]] = {}
+    for fields in engine.iter_all_stored_fields():
+        if fields["title"] in entries_of:
+            text = " ".join(_ai_text(fields).split())
+            bubbles_of.setdefault(fields["title"], []).append(
+                (fields["comic_page"], fields.get("speaker") or "", text)
+            )
+
+    for title_str, bubbles in bubbles_of.items():
+        for entry in entries_of[title_str]:
+            said = [(page, speaker) for page, speaker, text in bubbles if entry.quote in text]
+            speakers = {speaker for page, speaker in said if entry.page in {None, page}}
+            if entry.speaker in speakers:
+                continue
+            if speakers:
+                kind = "ledger_speaker_differs"
+                found = f'ledger="{entry.speaker}" index={sorted(speakers)}'
+            else:
+                kind = "ledger_quote_not_on_page"
+                found = f"other_pages={sorted({page for page, _speaker in said})}"
+            phase.add(
+                f'Title:{title_str} kind={kind} page={entry.page} {found} quote="{entry.quote}"'
+            )
 
 
 def _check_speech_charts(phase: PhaseResult, engine: SearchEngine, statistics_dir: Path) -> None:
