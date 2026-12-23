@@ -430,7 +430,8 @@ The world as a place:
       fact (the Klondike, the Number One Dime, the first bin) linked to the panel that
       established it.
 - [ ] **The ledger** — every sum of money spoken in a bubble, in today's dollars, and a
-      chart of how Scrooge's stated fortune grows.
+      chart of how Scrooge's stated fortune grows. Planned 2026-12-23 as a curated
+      screen without the chart, since the fortune does not grow: `docs/plans/ledger.md`.
 
 New ways to read:
 
