@@ -1353,7 +1353,8 @@ always pulled in via `from .adapters import …`.
 - **File paths — three collaborators, all Kivy-free `core`:** `ReaderFilePaths`
   (panel-image sources, incl. the encrypted-zip handling), `ReaderFilePathsResolver`
   (a thin `resolve(...)` adapter over it, consumed by `ImageSelector`), and
-  `SystemFilePaths` (app assets: icons, backgrounds, docs, statistics). All three
+  `SystemFilePaths` (app assets: icons, backgrounds, docs, statistics, the wall of
+  sound effects). All three
   are bootstrapped by the Kivy-free `bootstrap_reader_environment`
   (`core/reader_setup.py`), shared by the app and CLI scripts.
 - **Also in the tree**, not walked through above. In `core/`:
@@ -1369,7 +1370,8 @@ always pulled in via `from .adapters import …`.
   `memory_census.py` and `tap_targets.py` (what the app reports to the GUI
   tests about its live widgets), `linux_desktop_entry.py` (the `.desktop` file
   and icon the app writes under XDG data on Linux, from `barks_reader_app.py`),
-  `reader_utils.py`, `reader_tree_view_utils.py` and
+  `reader_utils.py`, `reader_tree_view_utils.py`, `sound_effects.py` (the table and
+  the file of the wall of sound effects, which no screen shows yet) and
   `system_file_paths.py`. In `ui/`: the bottom-pane screens
   `bottom_title_view_screen.py`, `fun_image_view_screen.py`,
   `main_index_screen.py` and `speech_index_screen.py`; the window plumbing

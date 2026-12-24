@@ -75,9 +75,12 @@ uv run scripts/render_reader_icons.py
 **Cut the tiles of the sound effects wall** (`docs/plans/sound-effects-wall.md`; the main PC only:
 it reads the search index, the OCR's boxes and the restored pages; open the `index.html` it writes
 in a browser, press a tile to change or drop it, put the lines the page gives in
-`scripts/sound_effect_choices.txt`, and run it again):
+`scripts/sound_effect_choices.txt`, and run it again). With `--wall-file` it also writes the file
+the app reads, encrypted with `BARKS_ZIPS_KEY`. A new index makes that file stale, and so does a
+new choice; `--record sound-effects` afterwards, below:
 ```bash
 uv run scripts/generate_sound_effect_tiles.py --indexes-dir "~/opt/barks-reader/Reader Files/Indexes" --output-dir build/sound-effects-wall
+uv run scripts/generate_sound_effect_tiles.py --indexes-dir "~/opt/barks-reader/Reader Files/Indexes" --output-dir build/sound-effects-wall --wall-file "~/opt/barks-reader/Reader Files/Sound Effects.zip"
 ```
 
 **Make the atlas's outlines** (the land in triangles, the coasts and the borders, from six
@@ -121,6 +124,7 @@ uv run scripts/generate_article_pages.py rich-tommaso --install
 
 **Check the generated files are current** (the how-to's pages, the introduction's page,
 the censorship fixes' pages, the app's icons, the Statistics screen's speech charts and word clouds,
+the wall of sound effects,
 each generated article's pages and the atlas's outlines, each held to the hashes of its sources
 and of its files in `scripts/generated-files.json`; `validate` runs the same check;
 `--list`; after regenerating a set, `--record NAME` or `--record all`, then commit the record;

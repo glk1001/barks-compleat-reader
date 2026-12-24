@@ -79,7 +79,7 @@ PACK_MANIFEST_PATH = Path(__file__).with_name("data-pack-manifest.json")
 CACHE_PATH = REPO_ROOT / "build" / "data-manifest-cache.json"
 DIFFER_EXIT = 3
 
-# The folders the app reads under Reader Files (core/system_file_paths.py), and its panels zip.
+# The folders and zips the app reads under Reader Files (core/system_file_paths.py).
 WIKI_ENTRY = "Carl Barks Wiki"
 READER_FILES_ENTRIES = (
     "Barks Panels.zip",
@@ -88,6 +88,7 @@ READER_FILES_ENTRIES = (
     "Fantagraphics-panel-segments",
     "Indexes",
     "Reader Icons",
+    "Sound Effects.zip",
     "Statistics",
     "Various",
 )
@@ -274,7 +275,8 @@ def compare(manifest: dict, found: dict[str, Fingerprint | None]) -> list[str]:
         want = expected.get(name)
         have = found.get(name)
         if name not in expected:
-            lines.append(f"{name}: here, but not in the manifest")
+            if have is not None:
+                lines.append(f"{name}: here, but not in the manifest")
         elif have is None and want is not None and name not in OPTIONAL_ENTRIES:
             lines.append(f"{name}: MISSING here (expected {_describe(want)})")
         elif have is not None and want is None:

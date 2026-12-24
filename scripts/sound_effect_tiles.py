@@ -104,6 +104,7 @@ class Lettering:
 
     Args:
         title: The story, as the index names it.
+        story_page: The page of the story it is on, as the index numbers it.
         place: Where in the volumes it is.
         group_id: The speech group's id on the page: with the page, one effect's own name.
         words: Its words: see ``wall_words``.
@@ -115,6 +116,7 @@ class Lettering:
     """
 
     title: str
+    story_page: str
     place: Place
     group_id: str
     words: tuple[str, ...]

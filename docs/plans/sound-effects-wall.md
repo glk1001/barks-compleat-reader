@@ -4,10 +4,10 @@
 
 > Status: **stage 1 done 2026-12-25**, the day after it was proposed. The layout was agreed
 > from a mock-up. The maintainer has looked through the tiles, and the choices made are in
-> `scripts/sound_effect_choices.txt`.
+> `scripts/sound_effect_choices.txt`. Stage 2 was done the same day.
 >
 > - [x] Stage 1, the tiles, and the maintainer's look through them
-> - [ ] Stage 2, the table and its checks
+> - [x] Stage 2, the table and its checks
 > - [ ] Stage 3, a screen that opens and closes
 > - [ ] Stage 4, the wall, and opening a story
 > - [ ] Stage 5, the two-page spread, with the whole panel
@@ -27,7 +27,13 @@ so they are now an item of their own there.
 - **The most used first**, so the wall runs from the famous noises to those lettered once.
 - **The layout** of the mock-up, described below.
 
-Everything else is proposed. The questions still open are at the end.
+On 2026-12-25:
+
+- **The name** is *Sound Effects*.
+- **In the tree** it is under *The Stories*, after *Dollars and Cents*.
+- **The tiles are encrypted**, as the panels zip's pictures are: they are pieces of the comics.
+
+Everything else is proposed.
 
 ## What the data says
 
@@ -99,14 +105,15 @@ wall, where pressing a tile shows the word's other letterings to choose from. Fo
 The mock-up shows why the list is needed: ZOW, one of the two most used words, got a faint
 see-through one.
 
-**In the data pack.** A crop at 480 pixels wide averages about 20 KB, so the tiles come to
-some 15 to 20 MB, against 1.3 GB for the panels zip. Cutting them in the app instead would
-mean decoding a whole page for each tile. They are a generated set, so they join
-`scripts/generated-files.json` and the folders of `scripts/data_manifest.py`.
+**In the data pack** they are one file, `Reader Files/Sound Effects.zip`: the table, plain, and
+the tiles, encrypted. It is 18 MB, against 1.3 GB for the panels zip. Cutting them in the app
+instead would mean decoding a whole page for each tile. The file is a generated set, recorded in
+`scripts/generated-files.json`, and one of the entries of `scripts/data_manifest.py`. A reader
+with an older data pack has no such file, so the app must do without it.
 
-**The table** is written by the same script: the word, its count, the title, the page, the
-panel, and the tile's file and shape. The shapes let the rows be worked out before any picture
-is loaded.
+**The table** is written by the same script, in the form `core/sound_effects.py` gives it: the
+word, its count, the title, the page, the panel, and the tile's picture and shape. The shapes let
+the rows be worked out before any picture is loaded.
 
 **The whole panel** on the spread is cut from the page in the reader's own volume, by the
 panel-segments file the app already has. That is one page decoded, about 45 ms on the main PC,
@@ -128,9 +135,10 @@ in the tree, the press action and the screen switch.
 **Log lines** in `core/log_markers.py`: opened and closed, the wall up with its count of tiles,
 the tile in focus, its panel up, a story opening, and back on the tile that was left.
 
-**The nightly check** (`scripts/validate-barks-reader-files.py`): each tile has its file, and
-the index has a sound effect with that word on that page of that story. The counts agree with
-the index, so a rebuilt index shows up as a stale wall.
+**The nightly check** (`scripts/validate-barks-reader-files.py`): each tile has its picture, which
+decrypts, decodes and is the shape the table says. The index has a sound effect with that word on
+that page of that story. The counts agree with the index, so a rebuilt index shows up as a stale
+wall.
 
 ## Stages
 
@@ -138,7 +146,7 @@ Each stage is its own change, green on its own.
 
 1. **The tiles.** The script, and the wall drawn whole as pictures. *Needs the maintainer:* one
    look through, naming the tiles to swap or drop.
-2. **The table and its checks.** The table, the tiles' folder, the validator's check.
+2. **The table and its checks.** The table, the tiles' file, the validator's check.
 3. **A screen that opens and closes.** The navigation, an empty page reached from the tree, its
    log lines, and a GUI test that closes it both ways.
 4. **The wall, and opening a story.** Rows, focus, scrolling, taps, the line at the foot, and Go
@@ -155,10 +163,3 @@ Each stage is its own change, green on its own.
   "Potts Pottery: Pot Your Petunias in a Potts Pot". About 570 have five words or more, repeats
   included, and that is the list to choose from.
 - **Every lettering of a word**, behind its tile. All 4,551 crops would be about 90 MB.
-
-## Open questions
-
-1. **The name.** Proposed: *Sound Effects*.
-2. **Where in the tree?** Proposed: *The Stories*, after *Dollars and Cents*.
-3. **Plain files or encrypted?** The panels zip is encrypted and the Statistics pictures are
-   not. The tiles are pieces of the comics, so the panels' way may suit them better.

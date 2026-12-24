@@ -14,10 +14,15 @@ The output directory gets ``index.html``, the wall as a page to open in a browse
 tile there shows the others. The page gives the lines for the choices file, after which
 this is run again.
 
+With ``--wall-file`` it also writes the file the app reads (``core/sound_effects.py``): the
+tiles on the wall alone, encrypted as the panels zip's pictures are, so ``.env.runtime``
+must have BARKS_ZIPS_KEY. Record it then, with ``generated_files.py --record sound-effects``.
+
 Usage:
     uv run scripts/generate_sound_effect_tiles.py \
         --indexes-dir "~/opt/barks-reader/Reader Files/Indexes" \
-        --output-dir build/sound-effects-wall
+        --output-dir build/sound-effects-wall \
+        --wall-file "~/opt/barks-reader/Reader Files/Sound Effects.zip"
 """
 # cspell:ignore chunksize
 
@@ -25,18 +30,29 @@ from __future__ import annotations
 
 import json
 import os
+import zipfile
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Final
 
 import typer
+from barks_fantagraphics.barks_titles import STR_TITLE_TO_ENUM
+from barks_fantagraphics.comic_book_info import ONE_PAGERS
 from barks_fantagraphics.comics_database import ComicsDatabase
 from barks_fantagraphics.panel_boxes import TitlePanelBoxes
 from barks_fantagraphics.speech_groupers import PRELIM_ENGINES, get_ocr_prelim_groups_json_file
 from barks_fantagraphics.speech_types import SOUND_EFFECT
 from barks_fantagraphics.whoosh_search_engine import SearchEngine
+from barks_reader.core.sound_effects import (
+    TILES_DIR,
+    WALL_TABLE,
+    SoundEffectTile,
+    wall_to_json,
+)
 from barks_reader.core.speech_statistics import bubbles_from_stored_fields, story_of
+from cryptography.fernet import Fernet
+from dotenv import load_dotenv
 from PIL import Image
 from sound_effect_tiles import (
     CHOICES_FILE,
@@ -56,6 +72,7 @@ if TYPE_CHECKING:
     from barks_fantagraphics.panel_boxes import PagePanelBoxes
     from sound_effect_tiles import Tile
 
+REPO_ROOT: Final = Path(__file__).resolve().parent.parent
 REVIEW_TEMPLATE: Final = Path(__file__).with_name("sound_effect_review.html")
 IMAGES_DIR: Final = "images"
 # How many of a word's letterings the review page has to choose from, its tile's included.
@@ -63,6 +80,7 @@ MAX_LETTERINGS: Final = 8
 # A tile's height in pixels: a row of the wall on a page as tall as a 4K screen.
 TILE_HEIGHT: Final = 260
 _JPEG_QUALITY: Final = 88
+_KEY_VARIABLE: Final = "BARKS_ZIPS_KEY"
 
 
 def letterings_on_page(
@@ -96,6 +114,7 @@ def letterings_on_page(
         (bubble,) = bubbles_from_stored_fields([fields])
         lettering = Lettering(
             title=bubble.title,
+            story_page=fields["comic_page"],
             place=Place(int(fields["fanta_vol"]), fields["fanta_page"], panel_num),
             group_id=fields["content_id"],
             words=wall_words(bubble.text),
@@ -220,6 +239,62 @@ def review_page(template: str, tiles: Iterable[Tile], choices: Mapping[str, Plac
     return template.replace(">WALL_DATA<", f">{json.dumps(data).replace('</', '<\\/')}<")
 
 
+def wall_table(tiles: Iterable[Tile]) -> list[SoundEffectTile]:
+    """Return the wall's tiles as the app reads them.
+
+    Args:
+        tiles: The wall's tiles, in order.
+
+    Returns:
+        A row for each. A one-pager has no page to open it at: what the index has for one
+        is its page in the issue or the volume.
+
+    """
+    rows = []
+    for tile in tiles:
+        lettering = tile.lettering
+        title = STR_TITLE_TO_ENUM[lettering.title]
+        rows.append(
+            SoundEffectTile(
+                word=tile.word,
+                count=tile.count,
+                also=tile.also,
+                title=title,
+                page=None if title in ONE_PAGERS else lettering.story_page,
+                volume=lettering.place.volume,
+                fanta_page=lettering.place.page,
+                panel=lettering.place.panel,
+                image=f"{TILES_DIR}/{image_name(lettering)}",
+                aspect=round(lettering.crop.width / lettering.crop.height, 4),
+            )
+        )
+    return rows
+
+
+def write_wall_file(
+    wall_file: Path, table: Sequence[SoundEffectTile], images_dir: Path, key: str
+) -> None:
+    """Write the file the app reads the wall from, its pictures encrypted.
+
+    Args:
+        wall_file: The file. One already there is replaced only when the new one is whole.
+        table: The tiles, in order.
+        images_dir: The directory their pictures were cut to.
+        key: The key the panels zip's pictures are encrypted with.
+
+    """
+    fernet = Fernet(key)
+    part = wall_file.with_suffix(".part")
+    # An encrypted picture is base64, a third longer than it was: deflating takes that off.
+    with zipfile.ZipFile(part, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr(WALL_TABLE, wall_to_json(table))
+        # Two words may have been given one picture by hand.
+        for image in sorted({tile.image for tile in table}):
+            picture = (images_dir / Path(image).name).read_bytes()
+            archive.writestr(image, fernet.encrypt(picture))
+    part.replace(wall_file)
+
+
 def main(
     indexes_dir: Annotated[
         Path, typer.Option(help="The Barks Reader's Indexes directory: which effects there are.")
@@ -227,6 +302,9 @@ def main(
     output_dir: Annotated[
         Path, typer.Option(help="Directory for the page and its images (created if absent).")
     ],
+    wall_file: Annotated[
+        Path | None, typer.Option(help="Write the wall the app reads to this file as well.")
+    ] = None,
 ) -> None:
     """Cut the tiles of the wall of sound effects, and write the page they are chosen on."""
     # A quoted "~/..." reaches us unexpanded; without this it becomes a folder named "~" here.
@@ -265,6 +343,12 @@ def main(
     print(f"{len(counts)} words: {len(tiles)} tiles, and {sharing} words on another's tile.")
     print(f"No picture for {len(without_picture)}: {', '.join(without_picture) or 'none'}.")
     print(f"Wrote {review_file}")
+
+    if wall_file is not None:
+        load_dotenv(REPO_ROOT / ".env.runtime")
+        wall_file = wall_file.expanduser()
+        write_wall_file(wall_file, wall_table(tiles), images_dir, os.environ[_KEY_VARIABLE])
+        print(f"Wrote {wall_file}: {wall_file.stat().st_size / 1e6:.1f} MB")
 
 
 if __name__ == "__main__":

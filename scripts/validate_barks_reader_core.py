@@ -52,6 +52,7 @@ from barks_fantagraphics.page_classes import CleanPage
 from barks_fantagraphics.pages import get_srce_and_dest_pages_in_order
 from barks_fantagraphics.speech_groupers import join_line_breaks
 from barks_fantagraphics.speech_markup import strip_markup
+from barks_fantagraphics.speech_types import SOUND_EFFECT
 from barks_fantagraphics.splash_pages import get_panel_fractions, get_splash_pages
 from barks_fantagraphics.whoosh_search_engine import (
     ENTITY_TYPES,
@@ -79,6 +80,12 @@ from barks_reader.core.fantagraphics_volumes import (
 from barks_reader.core.image_pipeline import load_pil as reader_load_pil
 from barks_reader.core.page_info_adapters import FantagraphicsPanelSegmentsAdapter
 from barks_reader.core.reader_utils import is_blank_page, is_title_page
+from barks_reader.core.sound_effects import (
+    WALL_TABLE,
+    SoundEffectsWallError,
+    SoundEffectTile,
+    read_wall,
+)
 from barks_reader.core.speech_statistics import (
     CLOUD_GLOB,
     CLOUD_ITEMS,
@@ -117,6 +124,7 @@ from comic_utils.decryption import DecryptionError
 from dotenv import load_dotenv
 from loguru import logger
 from okf_reader.core.render import parse_frontmatter
+from sound_effect_tiles import wall_counts, wall_words
 from whoosh.index import EmptyIndexError
 
 # Load env vars (BARKS_READER_CONFIG_DIR, BARKS_READER_DATA_DIR, ...) before
@@ -377,6 +385,48 @@ def _check_word_clouds(phase: PhaseResult, path: Path) -> None:
         phase.add(f"statistics_dir: {name} is the page-shaped drawing of no word cloud")
 
 
+GENERATE_SOUND_EFFECTS = "scripts/generate_sound_effect_tiles.py"
+# How far a tile's shape may be from the table's: its pixels are whole ones.
+_ASPECT_TOLERANCE = 0.01
+
+
+def _check_sound_effects_file(phase: PhaseResult, path: Path) -> None:
+    """Check the wall of sound effects has every tile its table names, and no other.
+
+    Each tile is read as the reader reads it, so one the app could not decrypt or decode
+    is found here, and so is one of another shape than the table lays the wall out by.
+    """
+    phase.items_checked += 1
+    if not path.is_file():
+        phase.add(f"sound_effects_file: missing {path} (run {GENERATE_SOUND_EFFECTS})")
+        return
+    try:
+        tiles = read_wall(path)
+    except SoundEffectsWallError as exc:
+        phase.add(f"sound_effects_file: {exc}")
+        return
+
+    with zipfile.ZipFile(path) as opened:
+        there = set(opened.namelist()) - {WALL_TABLE}
+        for tile in tiles:
+            phase.items_checked += 1
+            if tile.image not in there:
+                phase.add(f"sound_effects_file: no picture {tile.image} for {tile.word}")
+                continue
+            try:
+                picture = reader_load_pil(zipfile.Path(opened, tile.image), encrypted_zip=True)
+            except Exception as exc:  # noqa: BLE001 - whatever stops the reader is an error
+                phase.add(f"sound_effects_file: cannot read {tile.image} for {tile.word}: {exc}")
+                continue
+            if abs(picture.width / picture.height - tile.aspect) > _ASPECT_TOLERANCE:
+                phase.add(
+                    f"sound_effects_file: {tile.image} for {tile.word} is"
+                    f" {picture.width}x{picture.height}, and not of shape {tile.aspect}"
+                )
+    for name in sorted(there - {tile.image for tile in tiles}):
+        phase.add(f"sound_effects_file: {name} is the picture of no word")
+
+
 # The folders that hold nothing but files the app names, by their label among the
 # app's required folders. Their sub-folders are not looked into.
 NAMED_FILES_ONLY_DIRS = ("action_bar_icons_dir", "various_files_dir")
@@ -404,10 +454,11 @@ def _check_no_unnamed_files(phase: PhaseResult, sys_paths: SystemFilePaths) -> N
 def _check_generated_files(phase: PhaseResult, sys_paths: SystemFilePaths) -> None:
     """Check the files made from sources elsewhere are the ones recorded, and current.
 
-    The how-to's pages, the introduction's page, the app's icons and the Statistics
-    screen's word table and clouds are each held to ``scripts/generated-files.json``:
-    a source edited since the set was made, or files that are not the ones recorded,
-    is a stale set (``scripts/generated_files.py``, which also records them).
+    The how-to's pages, the introduction's page, the app's icons, the Statistics
+    screen's word table and clouds and the wall of sound effects are each held to
+    ``scripts/generated-files.json``: a source edited since the set was made, or files
+    that are not the ones recorded, is a stale set (``scripts/generated_files.py``,
+    which also records them).
     """
     record = generated_files.load_record()
     phase.items_checked += len(generated_files.GENERATED_SETS)
@@ -490,6 +541,7 @@ def phase2_system_file_paths(
         sys_paths.get_barks_reader_fantagraphics_panel_segments_root_dir(),
     )
     _check_statistics_dir(phase, sys_paths.get_statistics_dir())
+    _check_sound_effects_file(phase, sys_paths.get_sound_effects_file())
     _check_generated_files(phase, sys_paths)
     _check_no_unnamed_files(phase, sys_paths)
 
@@ -2736,7 +2788,8 @@ def phase13_search_index(
     story has the page, and never under both), that
     every entity a bubble is tagged with is said in that bubble (a sidecar built
     from an earlier grouping of the page tags the bubbles beside it), that every quote
-    of the Ledger is said where the table says it is, and that the term and speaker
+    of the Ledger is said where the table says it is, that every word of the wall of
+    sound effects is lettered where its tile is from, and that the term and speaker
     sidecars the reader's indexes list agree with the bubbles stored.
 
     Args:
@@ -2783,6 +2836,7 @@ def phase13_search_index(
     if titles_filter is None:
         _check_index_sidecars(phase, engine, contents)
         _check_speech_charts(phase, engine, sys_paths.get_statistics_dir())
+        _check_sound_effect_words(phase, engine, sys_paths.get_sound_effects_file())
 
     phase.summary_extra = (
         f"({len(volumes)} volumes, {len(indexed_titles)} titles,"
@@ -2998,6 +3052,55 @@ def _check_speech_charts(phase: PhaseResult, engine: SearchEngine, statistics_di
                 f" {current.name} in {sidecar.name} differs from the index"
                 f" (rerun {GENERATE_STATISTICS})"
             )
+
+
+def _check_sound_effect_words(phase: PhaseResult, engine: SearchEngine, wall_file: Path) -> None:
+    """Check the wall of sound effects against the index: where each word is, and how often.
+
+    The wall is made from the index, so one rebuilt since shows up here as well as in the
+    record of the generated files: this names a word that has gone from its page.
+
+    Args:
+        phase: The Search Index phase.
+        engine: The index.
+        wall_file: The wall's file.
+
+    """
+    try:
+        tiles = read_wall(wall_file)
+    except SoundEffectsWallError:
+        return  # the System File Paths phase has said so
+    effects = [f for f in engine.iter_all_stored_fields() if f.get("type") == SOUND_EFFECT]
+    words_at: dict[tuple[str, int, str], set[str]] = {}
+    pages_of: dict[tuple[str, int, str], str] = {}
+    for fields in effects:
+        place = (fields["title"], int(fields["fanta_vol"]), fields["fanta_page"])
+        words_at.setdefault(place, set()).update(wall_words(_ai_text(fields)))
+        pages_of[place] = fields["comic_page"]
+
+    def is_there(tile: SoundEffectTile) -> bool:
+        place = (ENUM_TO_STR_TITLE[tile.title], tile.volume, tile.fanta_page)
+        if not {tile.word, *tile.also} <= words_at.get(place, set()):
+            return False
+        return tile.page is None or tile.page == pages_of[place]
+
+    counts = wall_counts(_ai_text(fields) for fields in effects)
+    phase.items_checked += len(tiles)
+    gone = [tile for tile in tiles if not is_there(tile)]
+    if gone:
+        first = gone[0]
+        phase.add(
+            f"Title:{ENUM_TO_STR_TITLE[first.title]} kind=sound_effect_not_on_page"
+            f" tiles={len(gone)} first={first.word} volume={first.volume}"
+            f" page={first.fanta_page} (rerun {GENERATE_SOUND_EFFECTS})"
+        )
+    miscounted = [tile for tile in tiles if tile.count != counts[tile.word]]
+    if miscounted:
+        first = miscounted[0]
+        phase.add(
+            f"kind=stale_sound_effect_counts words={len(miscounted)} first={first.word}"
+            f" wall={first.count} index={counts[first.word]} (rerun {GENERATE_SOUND_EFFECTS})"
+        )
 
 
 def _check_index_sidecars(

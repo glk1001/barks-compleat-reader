@@ -18,6 +18,7 @@ _EXPECTED_PATHS: tuple[tuple[str, str], ...] = (
     ("get_reader_icon_files_dir", "Reader Icons"),
     ("get_barks_reader_indexes_dir", "Indexes"),
     ("get_statistics_dir", "Statistics"),
+    ("get_sound_effects_file", "Sound Effects.zip"),
     (
         "get_barks_reader_fantagraphics_overrides_root_dir",
         "Fantagraphics Volumes Overrides",
@@ -240,20 +241,30 @@ class TestSetBarksReaderFilesDirValidation:
         "optional",
         [
             "Statistics",
+            "Sound Effects.zip",
             "Fantagraphics-panel-segments",
             "Various/documents/illustrated-history",
         ],
     )
-    def test_an_optional_dir_may_be_absent(self, tmp_path: Path, optional: str) -> None:
+    def test_an_optional_entry_may_be_absent(self, tmp_path: Path, optional: str) -> None:
         _build_asset_tree(tmp_path)
-        (tmp_path / optional).rmdir()
+        entry = tmp_path / optional
+        if entry.is_dir():
+            entry.rmdir()
+        else:
+            entry.unlink()
 
         paths = SystemFilePaths()
         # No exception expected.
         paths.set_barks_reader_files_dir(tmp_path, check_files=True)
 
     @pytest.mark.parametrize(
-        "missing", [relative for _getter, relative in _EXPECTED_PATHS if Path(relative).suffix]
+        "missing",
+        [
+            relative
+            for _getter, relative in _EXPECTED_PATHS
+            if Path(relative).suffix and relative != "Sound Effects.zip"
+        ],
     )
     def test_every_file_a_getter_names_is_required(self, tmp_path: Path, missing: str) -> None:
         """A file the app loads but the check skips passes boot, then shows a broken icon."""

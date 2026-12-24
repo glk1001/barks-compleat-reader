@@ -38,7 +38,8 @@ def lettered(
     """Return a sound effect twice as wide as it is tall, at a corner of PANEL's page."""
     x, y = at
     box = Box(x, y, x + 2 * size, y + size)
-    return Lettering("A Story", Place(1, page, panel), group_id, words, num_lettered, box, PANEL)
+    place = Place(1, page, panel)
+    return Lettering("A Story", "3", place, group_id, words, num_lettered, box, PANEL)
 
 
 class TestWallWords:

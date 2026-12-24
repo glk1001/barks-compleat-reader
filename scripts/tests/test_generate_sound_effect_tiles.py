@@ -6,12 +6,17 @@ from __future__ import annotations
 
 import json
 import re
+import zipfile
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock, patch
 
 import generate_sound_effect_tiles as gen
 import pytest
+from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, Titles
 from barks_fantagraphics.panel_boxes import PagePanelBoxes, PanelBox
+from barks_reader.core.sound_effects import SoundEffectTile, read_wall
+from cryptography.fernet import Fernet
 from PIL import Image
 from sound_effect_tiles import Box, Lettering, Place, Tile
 
@@ -30,6 +35,7 @@ def stored(text: str = "CRASH!", group_id: str = "3") -> dict[str, str]:
         "title": ANDES,
         "fanta_vol": "7",
         "fanta_page": "042",
+        "comic_page": "7",
         "content_id": group_id,
         "content_raw": text,
         "speaker": "none",
@@ -48,6 +54,7 @@ def lettering(word: str = "CRASH", group_id: str = "3") -> Lettering:
     """Return the same sound effect as the wall has it."""
     return Lettering(
         ANDES,
+        "7",
         Place(7, "042", 1),
         group_id,
         (word,),
@@ -176,9 +183,72 @@ class TestReviewPage:
         assert shown[0] == lettering()
 
 
+class TestWallTable:
+    def test_a_row_says_where_the_picture_is_from(self) -> None:
+        tile = Tile("CRASH", 169, lettering(), (lettering(group_id="4"),), ("CLIK",))
+
+        assert gen.wall_table([tile]) == [
+            SoundEffectTile(
+                word="CRASH",
+                count=169,
+                also=("CLIK",),
+                title=Titles.LOST_IN_THE_ANDES,
+                page="7",
+                volume=7,
+                fanta_page="042",
+                panel=1,
+                image="tiles/07-042-3.jpg",
+                aspect=1.641,
+            )
+        ]
+
+    def test_a_one_pager_has_no_page_to_open_at(self) -> None:
+        one_pager = replace(lettering(), title=ENUM_TO_STR_TITLE[Titles.IF_THE_HAT_FITS])
+
+        (row,) = gen.wall_table([Tile("CRASH", 1, one_pager, ())])
+
+        assert row.page is None
+
+
+class TestWriteWallFile:
+    KEY = Fernet.generate_key().decode()
+
+    def test_has_the_table_and_each_picture_encrypted(self, tmp_path: Path) -> None:
+        (tmp_path / "07-042-3.jpg").write_bytes(b"a picture")
+        # Two words with one picture, as they can be given by hand.
+        table = gen.wall_table([Tile(word, 1, lettering(), ()) for word in ("CRASH", "CLIK")])
+        wall_file = tmp_path / "Sound Effects.zip"
+        wall_file.write_bytes(b"the last one")
+
+        gen.write_wall_file(wall_file, table, tmp_path, self.KEY)
+
+        assert read_wall(wall_file) == tuple(table)
+        with zipfile.ZipFile(wall_file) as archive:
+            assert archive.namelist() == ["tiles.json", "tiles/07-042-3.jpg"]
+            stored_picture = archive.read("tiles/07-042-3.jpg")
+        assert Fernet(self.KEY).decrypt(stored_picture) == b"a picture"
+        assert list(tmp_path.glob("*.part")) == []
+
+    def test_a_picture_that_is_missing_leaves_the_last_wall_alone(self, tmp_path: Path) -> None:
+        wall_file = tmp_path / "Sound Effects.zip"
+        wall_file.write_bytes(b"the last one")
+        table = gen.wall_table([Tile("CRASH", 1, lettering(), ())])
+
+        with pytest.raises(FileNotFoundError):
+            gen.write_wall_file(wall_file, table, tmp_path, self.KEY)
+
+        assert wall_file.read_bytes() == b"the last one"
+
+
+@pytest.mark.parametrize("with_wall_file", [False, True])
 def test_main_writes_the_page_and_every_image_it_names(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    with_wall_file: bool,
 ) -> None:
+    monkeypatch.setenv("BARKS_ZIPS_KEY", TestWriteWallFile.KEY)
+    wall_file = tmp_path / "Sound Effects.zip"
     Image.new("RGB", (2000, 3000), "white").save(tmp_path / "042.png")
     engine = MagicMock()
     engine.return_value.iter_all_stored_fields.return_value = [
@@ -193,11 +263,19 @@ def test_main_writes_the_page_and_every_image_it_names(
         patch.object(gen, "page_image_file", return_value=tmp_path / "042.png"),
         patch.object(gen, "read_choices", return_value={}),
         patch.object(gen.os, "cpu_count", return_value=1),
+        patch.object(gen, "load_dotenv"),
     ):
-        gen.main(indexes_dir=tmp_path, output_dir=tmp_path / "out")
+        gen.main(
+            indexes_dir=tmp_path,
+            output_dir=tmp_path / "out",
+            wall_file=wall_file if with_wall_file else None,
+        )
 
     data = wall_data((tmp_path / "out" / "index.html").read_text(encoding="utf-8"))
     images = [one["image"] for tile in data["tiles"] for one in tile["letterings"]]
     assert images == ["images/07-042-3.jpg"]
     assert all((tmp_path / "out" / image).is_file() for image in images)
     assert "No picture for 1: SNAP." in capsys.readouterr().out
+    assert wall_file.is_file() == with_wall_file
+    if with_wall_file:
+        assert [tile.word for tile in read_wall(wall_file)] == ["CRASH"]

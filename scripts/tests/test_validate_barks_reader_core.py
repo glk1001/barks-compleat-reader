@@ -6,15 +6,19 @@ page enumeration) and keep the builder real. Phase 11 runs against small
 bundles written under ``tmp_path``.
 """
 
+# cspell:ignore CRAAAASH CRAASH
+
 from __future__ import annotations
 
+import io
 import json
 import os
 import time
 import zipfile
 from configparser import ConfigParser
+from dataclasses import replace
 from pathlib import Path, PureWindowsPath
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -48,6 +52,7 @@ from barks_reader.core.reader_settings import (
     WIKI_BUNDLE_DIR,
     WIKI_BUNDLE_SUBDIR,
 )
+from barks_reader.core.sound_effects import WALL_TABLE, SoundEffectTile, wall_to_json
 from barks_reader.core.speech_statistics import (
     PAGE_SPEECH_CHART_FILES,
     SPEECH_CHART_FILES,
@@ -63,6 +68,7 @@ from barks_reader.core.statistics_series import (
     dump_series,
 )
 from barks_reader.core.system_file_paths import SystemFilePaths
+from comic_utils import get_panel_bytes
 from PIL import Image
 from script_test_helpers import write_tree
 
@@ -85,6 +91,59 @@ def _kinds(phase: core.PhaseResult) -> list[str]:
 # ---------------------------------------------------------------------------
 # Phase 2
 # ---------------------------------------------------------------------------
+
+
+class TestSoundEffectsFile:
+    @pytest.fixture(autouse=True)
+    def _not_encrypted(self) -> Iterator[None]:
+        """Have the pictures of these files stored as they are."""
+        with patch.object(get_panel_bytes, "get_decrypted_bytes", side_effect=lambda data: data):
+            yield
+
+    @staticmethod
+    def _run(file: Path) -> core.PhaseResult:
+        phase = core.PhaseResult("System File Paths")
+        core._check_sound_effects_file(phase, file)  # noqa: SLF001
+        return phase
+
+    def test_a_sound_file_passes(self, tmp_path: Path) -> None:
+        _write_wall(tmp_path / "wall.zip", [_tile("CRASH"), _tile("POW")])
+
+        phase = self._run(tmp_path / "wall.zip")
+
+        assert phase.errors == []
+        assert phase.items_checked == 3  # noqa: PLR2004 - the file and its two tiles
+
+    def test_a_file_that_is_not_there_says_what_makes_it(self, tmp_path: Path) -> None:
+        file = tmp_path / "wall.zip"
+
+        assert self._run(file).errors == [
+            f"sound_effects_file: missing {file} (run scripts/generate_sound_effect_tiles.py)"
+        ]
+
+    def test_a_file_that_cannot_be_read(self, tmp_path: Path) -> None:
+        (tmp_path / "wall.zip").write_bytes(b"no zip")
+
+        (error,) = self._run(tmp_path / "wall.zip").errors
+        assert "Cannot read the sound effects" in error
+
+    def test_a_picture_missing_unreadable_or_of_no_word(self, tmp_path: Path) -> None:
+        file = tmp_path / "wall.zip"
+        tiles = [_tile("CRASH"), _tile("POW")]
+        _write_wall(file, tiles, {"tiles/POW.jpg": b"no JPEG", "tiles/ZAP.jpg": b""})
+
+        missing, unreadable, unnamed = self._run(file).errors
+
+        assert missing == "sound_effects_file: no picture tiles/CRASH.jpg for CRASH"
+        assert unreadable.startswith("sound_effects_file: cannot read tiles/POW.jpg for POW: ")
+        assert unnamed == "sound_effects_file: tiles/ZAP.jpg is the picture of no word"
+
+    def test_a_picture_of_another_shape_than_the_table_has(self, tmp_path: Path) -> None:
+        _write_wall(tmp_path / "wall.zip", [_tile(aspect=1.5)])
+
+        assert self._run(tmp_path / "wall.zip").errors == [
+            "sound_effects_file: tiles/CRASH.jpg for CRASH is 40x20, and not of shape 1.5"
+        ]
 
 
 class TestPhase2SystemFilePaths:
@@ -923,7 +982,31 @@ def _index(
     sys_paths.get_barks_reader_indexes_dir.return_value = folder
     # Not there until a test draws the charts: see _with_speech_charts.
     sys_paths.get_statistics_dir.return_value = tmp_path / "Statistics"
+    sys_paths.get_sound_effects_file.return_value = tmp_path / "Sound Effects.zip"
     return sys_paths
+
+
+def _tile(word: str = "CRASH", **changes: Any) -> SoundEffectTile:  # noqa: ANN401
+    """Return a tile whose picture is where ``_bubble`` has its bubbles, on page 041."""
+    title = STR_TITLE_TO_ENUM[ANDES]
+    image = f"tiles/{word}.jpg"
+    tile = SoundEffectTile(word, 1, (), title, "1", 7, "041", 1, image, aspect=2.0)
+    return replace(tile, **changes)
+
+
+def _write_wall(
+    file: Path, tiles: Sequence[SoundEffectTile], pictures: dict[str, bytes] | None = None
+) -> None:
+    """Write the wall's file, with a picture twice as wide as it is tall for each tile."""
+    picture = io.BytesIO()
+    Image.new("RGB", (40, 20), "red").save(picture, "JPEG")
+    if pictures is None:
+        pictures = {tile.image: picture.getvalue() for tile in tiles}
+    file.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(file, "w") as archive:
+        archive.writestr(WALL_TABLE, wall_to_json(tiles))
+        for name, content in pictures.items():
+            archive.writestr(name, content)
 
 
 def _with_speech_charts(sys_paths: MagicMock, docs: list[dict[str, str]]) -> Path:
@@ -1304,6 +1387,54 @@ class TestPhase13SearchIndex:
         docs = list(self._SPEECH_DOCS)
         sys_paths = _index(tmp_path, docs)
         _with_speech_charts(sys_paths, docs[:1])
+
+        assert _run_index_phase(sys_paths, titles_filter=[ANDES]).errors == []
+
+    _NOISES = (
+        _bubble(ANDES, "041", "0", "CRASH! TINKLE!", kind="sound_effect"),
+        _bubble(ANDES, "042", "1", "CRAAAASH!", kind="sound_effect"),
+        # Said and not lettered: no sound effect.
+        _bubble(ANDES, "041", "2", "CRASH?", "Donald"),
+    )
+
+    def _noises(self, tmp_path: Path, *tiles: SoundEffectTile) -> MagicMock:
+        sys_paths = _index(tmp_path, list(self._NOISES))
+        _write_wall(sys_paths.get_sound_effects_file(), tiles)
+        return sys_paths
+
+    def test_a_wall_made_from_this_index_is_current(self, tmp_path: Path) -> None:
+        tiles = [_tile(also=("TINKLE",)), _tile("CRAASH", fanta_page="042", page=None)]
+
+        assert _run_index_phase(self._noises(tmp_path, *tiles)).errors == []
+
+    @pytest.mark.parametrize(
+        "changes",
+        [
+            {"fanta_page": "042"},
+            {"volume": 8},
+            {"page": "2"},
+            {"title": STR_TITLE_TO_ENUM[_OTHER]},
+            {"also": ("BOOM",)},
+        ],
+        ids=lambda changes: next(iter(changes)),
+    )
+    def test_a_word_that_is_not_where_its_tile_is_from(
+        self, tmp_path: Path, changes: dict[str, Any]
+    ) -> None:
+        phase = _run_index_phase(self._noises(tmp_path, _tile(), _tile(**changes)))
+
+        assert _kinds(phase) == ["kind=sound_effect_not_on_page"]
+        assert "tiles=1 first=CRASH" in phase.errors[0]
+        assert "rerun scripts/generate_sound_effect_tiles.py" in phase.errors[0]
+
+    def test_a_word_lettered_more_often_since_the_wall_was_made(self, tmp_path: Path) -> None:
+        phase = _run_index_phase(self._noises(tmp_path, _tile(count=3), _tile("TINKLE")))
+
+        assert _kinds(phase) == ["kind=stale_sound_effect_counts"]
+        assert "words=1 first=CRASH wall=3 index=1" in phase.errors[0]
+
+    def test_a_title_filter_leaves_the_wall_alone(self, tmp_path: Path) -> None:
+        sys_paths = self._noises(tmp_path, _tile(count=3, volume=8))
 
         assert _run_index_phase(sys_paths, titles_filter=[ANDES]).errors == []
 

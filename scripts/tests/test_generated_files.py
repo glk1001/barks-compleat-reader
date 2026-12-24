@@ -23,6 +23,7 @@ from generated_files import (
 )
 from script_test_helpers import write_tree
 from slang_words import SLANG_WORDS_FILE
+from sound_effect_tiles import CHOICES_FILE
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -38,6 +39,7 @@ def _dirs(root: Path) -> ReaderDirs:
         intro=root / "intro",
         censorship=root / "censorship-fixes",
         statistics=root / "Statistics",
+        sound_effects=root / "Sound Effects.zip",
         indexes=root / "Indexes",
         reader_files=root,
     )
@@ -451,6 +453,22 @@ class TestTheSetsThereAre:
 
         assert words.sources(_dirs(tmp_path))[INDEX_SOURCE] == "missing"
 
+    def test_the_sound_effects_are_made_from_the_index_and_the_choices(
+        self, tmp_path: Path
+    ) -> None:
+        root = write_tree(tmp_path / "reader", {"Indexes/a.seg": b"a"})
+        (effects,) = [s for s in GENERATED_SETS if s.name == generated_files.SOUND_EFFECTS]
+
+        assert effects.outputs(_dirs(root)) == []
+        write_tree(root, {"Sound Effects.zip": b"the wall"})
+
+        found = generated_files.current(effects, _dirs(root))
+        assert found["sources"] == {
+            INDEX_SOURCE: folder_hash(root / "Indexes"),
+            "scripts/sound_effect_choices.txt": file_hash(CHOICES_FILE),
+        }
+        assert list(found["outputs"]) == ["Sound Effects.zip"]
+
     def test_the_documents_pages_are_their_folders_page_files(self, tmp_path: Path) -> None:
         root = write_tree(
             tmp_path / "reader",
@@ -531,6 +549,9 @@ class TestTheSetsThereAre:
 
             def get_statistics_dir(self) -> Path:
                 return tmp_path / "Statistics"
+
+            def get_sound_effects_file(self) -> Path:
+                return tmp_path / "Sound Effects.zip"
 
             def get_barks_reader_indexes_dir(self) -> Path:
                 return tmp_path / "Indexes"

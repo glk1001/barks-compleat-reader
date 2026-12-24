@@ -112,6 +112,7 @@ class _Asset(Enum):
     ILLUSTRATED_HISTORY_DOC_DIR = _Where("Various/documents/illustrated-history", _Need.OPTIONAL)
     FANTAGRAPHICS_PANEL_SEGMENTS_ROOT_DIR = _Where("Fantagraphics-panel-segments", _Need.OPTIONAL)
     STATISTICS_DIR = _Where("Statistics", _Need.OPTIONAL)
+    SOUND_EFFECTS_PATH = _Where("Sound Effects.zip", _Need.OPTIONAL)
 
 
 class SystemFilePaths:
@@ -178,6 +179,10 @@ class SystemFilePaths:
     def get_statistics_dir(self) -> Path:
         """Return the directory containing pre-generated statistics PNG images."""
         return self._path(_Asset.STATISTICS_DIR)
+
+    def get_sound_effects_file(self) -> Path:
+        """Return the wall of sound effects, its table and its tiles, which may not exist."""
+        return self._path(_Asset.SOUND_EFFECTS_PATH)
 
     def get_barks_reader_fantagraphics_overrides_root_dir(self) -> Path:
         """Return the folder of page overrides for the Fantagraphics volumes."""

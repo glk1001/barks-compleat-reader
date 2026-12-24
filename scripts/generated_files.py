@@ -5,7 +5,8 @@ Some of the Reader's files are made from sources that live elsewhere: the how-to
 pages from ``docs/how-to-use.md``, the introduction page from its markdown and art,
 the censorship fixes' pages from ``censorship-fixes.csv``,
 the Statistics screen's word table and word clouds from the search index and the list
-of slang in ``slang_words.txt``, the app's
+of slang in ``slang_words.txt``, the wall of sound effects from the index and the
+choices in ``sound_effect_choices.txt``, the app's
 icons from the SVGs in ``assets/reader-icon-sources``, an appendix article's pages
 from its markdown in ``docs/articles``, the atlas's outlines from Natural Earth's by
 ``generate_atlas_outlines.py``. Edit a
@@ -84,6 +85,7 @@ from page_backgrounds import (
 )
 from render_reader_icons import installed_paths, source_paths
 from slang_words import SLANG_WORDS_FILE
+from sound_effect_tiles import CHOICES_FILE
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -106,6 +108,7 @@ HOW_TO = "how-to"
 INTRODUCTION = "introduction"
 CENSORSHIP_FIXES = "censorship-fixes"
 WORD_STATISTICS = "word-statistics"
+SOUND_EFFECTS = "sound-effects"
 ICONS = "icons"
 ATLAS_OUTLINES = "atlas-outlines"
 INDEX_SOURCE = "the search index"
@@ -130,18 +133,20 @@ class _Paths(Protocol):
     def get_intro_doc_dir(self) -> Path: ...
     def get_censorship_fixes_doc_dir(self) -> Path: ...
     def get_statistics_dir(self) -> Path: ...
+    def get_sound_effects_file(self) -> Path: ...
     def get_barks_reader_indexes_dir(self) -> Path: ...
     def get_reader_icon_files_dir(self) -> Path: ...
 
 
 @dataclass(frozen=True, slots=True)
 class ReaderDirs:
-    """The Reader Files folders the generated sets are in or made from."""
+    """The places in Reader Files the generated sets are in or made from."""
 
     how_to: Path
     intro: Path
     censorship: Path
     statistics: Path
+    sound_effects: Path
     indexes: Path
     reader_files: Path
 
@@ -333,6 +338,10 @@ def _word_statistics_sources(dirs: ReaderDirs) -> Hashes:
     return _index_source(dirs) | _hashes([SLANG_WORDS_FILE])
 
 
+def _sound_effects_file(dirs: ReaderDirs) -> list[Path]:
+    return [dirs.sound_effects] if dirs.sound_effects.is_file() else []
+
+
 GENERATED_SETS: tuple[GeneratedSet, ...] = (
     GeneratedSet(
         HOW_TO,
@@ -357,6 +366,15 @@ GENERATED_SETS: tuple[GeneratedSet, ...] = (
         _word_statistics_sources,
         lambda dirs: _word_statistics_files(dirs.statistics),
         "scripts/generate_stats_images.py --output-dir <the statistics folder> --indexes-dir",
+    ),
+    # The letterings are cut from the restored pages by the OCR's boxes, which only the main
+    # PC has: a correction there reaches the wall with the next index.
+    GeneratedSet(
+        SOUND_EFFECTS,
+        lambda dirs: _index_source(dirs) | _hashes([CHOICES_FILE]),
+        _sound_effects_file,
+        "scripts/generate_sound_effect_tiles.py --indexes-dir <the indexes folder>"
+        " --output-dir build/sound-effects-wall --wall-file <the sound effects' zip>",
     ),
     GeneratedSet(
         ICONS,
@@ -518,6 +536,7 @@ def dirs_from(sys_paths: _Paths) -> ReaderDirs:
         intro=sys_paths.get_intro_doc_dir(),
         censorship=sys_paths.get_censorship_fixes_doc_dir(),
         statistics=sys_paths.get_statistics_dir(),
+        sound_effects=sys_paths.get_sound_effects_file(),
         indexes=sys_paths.get_barks_reader_indexes_dir(),
         # The icons' folder is directly in Reader Files, which has no getter of its own.
         reader_files=sys_paths.get_reader_icon_files_dir().parent,

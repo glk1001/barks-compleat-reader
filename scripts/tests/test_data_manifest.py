@@ -126,6 +126,9 @@ class TestCompare:
             "Various: MISSING here (expected 1 files, 0.0 MB)",
         ]
 
+    def test_a_new_entry_that_is_neither_here_nor_in_the_manifest_is_no_difference(self) -> None:
+        assert compare(self._manifest({}), {"Sound Effects.zip": None}) == []
+
     def test_no_png_panels_here_is_no_difference(self) -> None:
         manifest = self._manifest({data_manifest.PNG_PANELS_ENTRY: Fingerprint(3675, 9, "p")})
         assert compare(manifest, {data_manifest.PNG_PANELS_ENTRY: None}) == []
