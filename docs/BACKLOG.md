@@ -363,6 +363,12 @@ stories under *Reading*). The rest, and what those two left behind:
       title view offered the page, ticked. Since 2026-12-24 a pressed *bubble* (word search
       and the speech indexes) opens the comic there at once; a story's row, which may list
       several pages, still stops at the title view.
+- [ ] **The tour's word-search clip, at the next release** — filmed again on 2026-12-24 with
+      a bubble opening the comic at once, but not put on the website, which shows
+      v1.0.0-alpha.17. With the release that has it: `uv run scripts/record_demo.py
+      --stitch`, commit the poster and chapters it writes, then
+      `bash scripts/upload-website-videos.sh`. Or film the whole tour again: the Atlas and
+      *Dollars and Cents* are in no clip.
 - [ ] **A picture's arrow could offer the picture's page** — looked at 2026-12-24 and not
       taken up. The arrow on a top-view or fun-view picture goes to the story, but some
       2,400 of the 3,900 picture files are named by volume page and panel (`031-5.jpg`;
@@ -390,13 +396,9 @@ Left over from the read marks and *November in Barks*:
       Revisit if it reads as a fault on the TV.
 - [ ] **The month node over a month's end** — it is named and filled when the tree is
       built, so an app left running into the next month shows the old one until restarted.
-- [ ] **The in-app How To pages** — `docs/how-to-use.md` gained passages on the read
-      marks, *Continue reading*, *From not yet read*, the one-minute rule and the month
-      node. Regenerate the pages as under "Pictures and pages that show the old title
-      view" above. Since 2026-11-23 *From not yet read* is the *Only stories not yet
-      read* tick row that heads *Choose for me*, and the passage says so. When next
-      edited, its *Word search* section should also say that pressing a bubble opens the
-      comic at its page.
+- [x] **The in-app How To pages** — regenerated from `docs/how-to-use.md` on 2026-12-24,
+      with its passages on the read marks, *Continue reading*, *Only stories not yet read*,
+      the one-minute rule and the month node, and that a pressed bubble opens the comic.
 - [ ] **The website** — `website/app.html` mentions none of these.
 
 ## Fan features (ideas, 2026-12-12)

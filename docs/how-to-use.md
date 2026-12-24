@@ -361,7 +361,7 @@ Pick a word — <kbd>Enter</kbd>, or a click — to list the stories that use it
 on; the speech-bubble button
 <img src="icon-speech-bubble.png" alt="[b]Speech bubbles[/b]" style="position: relative; top: 3px;" width="15" height="15">
 at the end of a story's row shows its matching bubbles, the words
-highlighted.
+highlighted. Press a bubble to open the comic at its page, here or in the *Speech Bubble Index*.
 
 **Several words.** Each word in the list has a **+** beside it. Picking it adds the word to a row
 under the search box, **[ALL] [gold ×] [mine ×]**, and the stories listed are those with every
