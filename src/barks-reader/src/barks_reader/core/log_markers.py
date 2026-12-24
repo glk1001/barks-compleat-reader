@@ -388,6 +388,12 @@ LEDGER_SUMS_LEFT: Final = 'Ledger: out of the sums of "{name}".'
 LEDGER_STORY_OPENING: Final = 'Ledger: opening "{title}" at page "{page}" from "{name}".'
 # The Ledger opened where it was left for a story: `sum` is the row's place, from 1.
 LEDGER_RESUMED: Final = 'Ledger: back on sum {sum} of "{name}".'
+# On the two-page spread, the picture behind both pages: `name` is the chapter's, or the
+# story's when the keys are on a sum. Up once it is loaded.
+LEDGER_WALLPAPER_PICKED: Final = 'Ledger: the wallpaper for "{name}" is "{image}" from "{title}".'
+LEDGER_WALLPAPER_UP: Final = (
+    'Ledger: the wallpaper for "{name}" is up: "{image}", loaded in {elapsed}.'
+)
 
 # ---------------------------------------------------------- the title view --
 TITLE_VIEW_ENTERED_NAV: Final = "BottomTitleViewScreen: entered nav focus."

@@ -34,7 +34,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple, Protocol, override
 
-from comic_utils.timing import Timing
 from kivy.clock import Clock
 from kivy.core.window import Window
 from kivy.lang import Builder
@@ -70,12 +69,12 @@ from .atlas_place_panel import AtlasPlacePanel  # noqa: TC001
 from .panel_texture_loader import PanelTextureLoader
 from .reader_keyboard_nav import ActionBarNavMixin
 from .reader_screens import ReaderScreen
+from .wallpaper_loader import load_wallpaper
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from barks_fantagraphics.barks_titles import Titles
-    from kivy.core.image import Texture
     from kivy.uix.widget import Widget
 
     from barks_reader.core.atlas import Region
@@ -429,33 +428,13 @@ class AtlasScreen(ReaderScreen, ActionBarNavMixin):
         self, picked: ImageInfo, name: str, loader: PanelTextureLoader, hung: _Hung
     ) -> None:
         """Load a picture off the UI thread and put it up where it is to hang."""
-        filename = picked.filename
-        if filename is None:
-            return
-        logger.debug(
-            hung.picked.format(
-                name=name,
-                image=filename.name,
-                title="" if picked.from_title is None else picked.from_title.name,
-            )
+        load_wallpaper(
+            picked,
+            name,
+            loader,
+            (hung.picked, hung.up),
+            lambda texture: setattr(self, hung.texture, texture),
         )
-        timing = Timing()
-
-        def put_up(texture: Texture | None, error: Exception | None) -> None:
-            if error is not None:
-                # Raised here, on the Kivy clock, one bad picture would end the app:
-                # the wallpaper already up stays.
-                logger.error(log_markers.IMAGE_LOAD_FAILED.format(filename=filename, error=error))
-                return
-            setattr(self, hung.texture, texture)
-            logger.debug(
-                hung.up.format(
-                    name=name, image=filename.name, elapsed=timing.get_elapsed_time_with_unit()
-                )
-            )
-
-        # A load already on its way is overtaken by this one, and never delivered.
-        loader.load_texture(filename, put_up)
 
     def _act_on(self, outcome: Outcome, *, by_keyboard: bool) -> None:
         """Draw what a key or a tap did, and log it."""

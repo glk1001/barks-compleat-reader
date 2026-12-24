@@ -1,10 +1,8 @@
 """The atlas's wallpaper: a picture from one of the stories of the place in focus. Kivy-free.
 
 Behind a pin's stories, a picture from one of those stories. Behind a region's places,
-on the map of the world, one from any story set anywhere in the region. Chosen as the
-tree's wallpaper is for a tag in Categories: by the app's one image selector, which
-remembers what it has shown lately, from the kinds of picture the tree's wallpaper
-uses.
+on the map of the world, one from any story set anywhere in the region. Chosen as
+``core.story_wallpaper`` says.
 
 On one page the map has a picture behind it too, another of the same place's
 (`pick_another_wallpaper`); on the two-page spread one picture is behind both pages.
@@ -14,10 +12,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from barks_fantagraphics.fanta_comics_info import get_fanta_info
-
 from .atlas import Pin, Region, pins_in
-from .view_pipeline import TOP_VIEW_IMAGE_TYPES
+from .story_wallpaper import pick_from_stories
 
 if TYPE_CHECKING:
     from barks_fantagraphics.barks_titles import Titles
@@ -61,12 +57,7 @@ def pick_wallpaper(
         finds none.
 
     """
-    stories = [get_fanta_info(title) for title in wallpaper_titles(thing, pins)]
-    return image_selector.get_random_image(
-        [story for story in stories if story is not None],
-        file_types=TOP_VIEW_IMAGE_TYPES,
-        use_only_edited_if_possible=True,
-    )
+    return pick_from_stories(wallpaper_titles(thing, pins), image_selector)
 
 
 def pick_another_wallpaper(

@@ -492,6 +492,7 @@ class BarksReaderApp(App):
         ledger_screen = get_ledger_screen(
             LEDGER_SCREEN,
             self.font_manager,
+            self._main_screen.image_selector,
             self._screen_switchers.close_ledger,
             self._main_screen.goto_title_with_pages,
         )

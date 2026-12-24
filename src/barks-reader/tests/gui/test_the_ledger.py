@@ -10,10 +10,12 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import pytest
 from barks_gui import nodes, taps
 from barks_reader.core import log_markers as markers
 from barks_reader.core.ledger import ledger_chapters
 from barks_reader.core.log_markers import pattern
+from barks_reader.core.main_layout import SINGLE_PAGE, TWO_PAGE_SPREAD
 from barks_reader.core.nav_focus import logged_text
 
 if TYPE_CHECKING:
@@ -43,9 +45,9 @@ def _sum_in_focus(chapter: str, index: int) -> str:
     return pattern(markers.NAV_FOCUS, widget=f'LedgerSumRow "{thing}"')
 
 
-def _open_the_ledger_from_its_node(boot: AppBoot) -> Driver:
+def _open_the_ledger_from_its_node(boot: AppBoot, ini: dict[str, str] | None = None) -> Driver:
     """Boot on The Stories, walk down to its row and press it."""
-    d = boot(nodes.THE_STORIES)
+    d = boot(nodes.THE_STORIES, ini=ini)
     d.select_node(nodes.LEDGER)
     with (
         d.expect(markers.LEDGER_NODE_PRESSED),
@@ -154,6 +156,46 @@ def test_a_story_is_opened_from_its_sum_and_go_back_returns_to_it(boot: AppBoot)
     with d.expect(_showing(FORTUNE)), d.expect(LEDGER_ENTERED):
         d.key("Return")
     assert d.match_count(RESUMED) == 1
+
+
+@pytest.mark.parametrize("layout", [SINGLE_PAGE, TWO_PAGE_SPREAD])
+def test_the_sums_are_under_the_chapters_on_one_page_and_beside_them_on_the_spread(
+    boot: AppBoot, layout: str
+) -> None:
+    """Where the app says a tap reaches the chapters and the sums of the one shown."""
+    d = _open_the_ledger_from_its_node(boot, ini={"main_screen_layout": layout})
+    d.settle()
+    (width, _), shown = taps.targets(d)
+    chapters = [each for each in shown if each.kind == "LedgerChapterRow"]
+    sums = [each for each in shown if each.kind == "LedgerSumRow"]
+    assert len(chapters) == len(CHAPTERS)
+    assert len(sums) > 1
+
+    foot_of_the_chapters = max(each.top + each.height for each in chapters)
+    right_of_the_chapters = max(each.left + each.width for each in chapters)
+    if layout == TWO_PAGE_SPREAD:
+        assert right_of_the_chapters <= width / 2 <= min(each.left for each in sums)
+        assert min(each.top for each in sums) < foot_of_the_chapters
+    else:
+        assert min(each.top for each in sums) >= foot_of_the_chapters
+        assert min(each.left for each in sums) < right_of_the_chapters
+
+    # The keys go the same way in both: into the sums by Return, and out by Escape. On the
+    # spread a picture from the sum's story is behind the chapters; one page has none.
+    first = CHAPTERS[FORTUNE].rows[0]
+    if layout == TWO_PAGE_SPREAD:
+        with (
+            d.expect(_sum_in_focus(FORTUNE, 0)),
+            d.expect(
+                pattern(markers.LEDGER_WALLPAPER_PICKED, name=first.story, title=first.title.name)
+            ),
+            d.expect(pattern(markers.LEDGER_WALLPAPER_UP, name=first.story)),
+        ):
+            d.key("Return")
+    else:
+        d.key_then_wait(_sum_in_focus(FORTUNE, 0), "Return")
+        assert d.match_count(pattern(markers.LEDGER_WALLPAPER_PICKED)) == 0
+    d.key_then_wait(_chapter_in_focus(FORTUNE), "Escape")
 
 
 def test_taps_show_a_chapter_and_open_a_story_at_its_page(boot: AppBoot) -> None:

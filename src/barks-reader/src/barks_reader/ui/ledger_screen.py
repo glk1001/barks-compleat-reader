@@ -2,7 +2,9 @@
 
 A full-window screen opened from The Stories > Dollars and Cents, as the atlas is from its
 own row: a bar with a Close button over a box shaped like a comic page. The box has the
-chapters at the top and the sums of the one shown under them.
+chapters at the top and the sums of the one shown under them. On the two-page spread the box
+is two pages, over a picture from the story in focus: the chapters on the left one, and the
+sums on the right, where only a little of the picture comes through.
 
 The reader moves about it with the remote's six keys, or by taps: from chapter to chapter,
 into a chapter's sums, and out again by Escape or the bar's Back. Where the reader is and
@@ -25,6 +27,8 @@ from kivy.core.window import Window
 from kivy.lang import Builder
 from kivy.properties import (  # ty: ignore[import-not-found]
     BooleanProperty,
+    NumericProperty,
+    ObjectProperty,
     StringProperty,
 )
 from loguru import logger
@@ -44,19 +48,27 @@ from barks_reader.core.ledger_cursor import LedgerCursor, Outcome
 from barks_reader.core.main_layout import SPREAD_WIDTH_IN_PAGES, MainLayoutMode
 from barks_reader.core.reader_consts_and_types import LEDGER_NODE_TEXT
 from barks_reader.core.reader_formatter import get_action_bar_title
+from barks_reader.core.reader_palette import SCRIM_TOP_VIEW
 from barks_reader.core.reader_utils import COMIC_PAGE_ASPECT_RATIO
+from barks_reader.core.story_wallpaper import pick_from_stories
 
 from .action_bar_helpers import ACTION_BAR_SIZE_Y
 
 # The kv file places the panels by their class names, which this import registers with Kivy.
 from .ledger_panels import LedgerChaptersPanel, LedgerSumsPanel  # noqa: TC001
+from .panel_texture_loader import PanelTextureLoader
 from .reader_keyboard_nav import ActionBarNavMixin
 from .reader_screens import ReaderScreen
+from .wallpaper_loader import load_wallpaper
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from barks_fantagraphics.barks_titles import Titles
+    from kivy.core.image import Texture
     from kivy.uix.widget import Widget
+
+    from barks_reader.core.image_selector import ImageSelector
 
     from .atlas_screen import OpenStory
     from .font_manager import FontManager
@@ -71,6 +83,7 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
 
     Args:
         font_manager: Supplies the action bar's title size.
+        image_selector: The app's image selector, which picks the wallpaper.
         on_close_screen: Called to hand the window back to the main screen.
         on_open_story: Called, once the Ledger has closed, to select the story of a sum
             chosen from it.
@@ -82,19 +95,30 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
     # drops an icon button's icon.
     GREYED_BUTTON_OPACITY = 0.4
     ASPECT_RATIO = COMIC_PAGE_ASPECT_RATIO
-    # The spread's width in pages: the bar there is the window's width.
+    # The spread's width in pages.
     SPREAD_WIDTH_IN_PAGES = SPREAD_WIDTH_IN_PAGES
+    # The picture behind the spread is dimmed as the atlas's and the tree's are; and behind
+    # the sums there is a veil over it, this solid, since they are small type to read.
+    WALLPAPER_COLOR = SCRIM_TOP_VIEW
+    WALLPAPER_OPACITY = 0.5
+    SUMS_VEIL_OPACITY = 0.55
+    # None until the first is loaded, while shut, and always on one page.
+    wallpaper_texture = ObjectProperty(None, allownone=True)
     action_bar_title = StringProperty()
     app_icon_filepath = StringProperty()
-    # The main screen's layout ("single" or "spread"); the app sets it, the kv file
-    # widens the bar to the pair on the spread. The page itself stays a page.
+    # The main screen's layout ("single" or "spread"); the app sets it. On the spread the
+    # kv file gives the chapters the left page of a pair and the sums the right.
     layout_mode = StringProperty(MainLayoutMode.SINGLE.value)
+    # How many pages wide the box is, and how wide a page: worked out by the kv file.
+    pages_across = NumericProperty(1)
+    page_width = NumericProperty(0)
     # Whether the reader is in a chapter's sums. The bar's Back button is greyed if not.
     can_go_back = BooleanProperty(defaultvalue=False)
 
     def __init__(
         self,
         font_manager: FontManager,
+        image_selector: ImageSelector,
         on_close_screen: Callable[[], None],
         on_open_story: OpenStory,
         **kwargs: str,
@@ -102,6 +126,11 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
         super().__init__(**kwargs)
 
         self._font_manager = font_manager
+        self._image_selector = image_selector
+        self._wallpaper_loader = PanelTextureLoader()
+        # The chapter the wallpaper now up, or on its way, was picked for, and the story,
+        # if the keys were on a sum.
+        self._wallpaper_for: tuple[int, Titles | None] | None = None
         self._on_close_screen = on_close_screen
         self._on_open_story = on_open_story
         # Where the reader is. Kept when the Ledger closes for a story, so that it opens
@@ -112,13 +141,16 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
         self._is_open = False
 
         self._setup_action_bar_nav([self.ids.close_button])
+        # The spread has a wallpaper and one page has none.
+        self.bind(pages_across=self._hang_the_wallpaper)
 
     # --- Lifecycle -------------------------------------------------------
 
     @property
     @override
     def drag_region(self) -> Widget | None:
-        # The bar is the page's width, centred: it takes the window-drag hit test over.
+        # The bar is as wide as the page or the pair, centred: it takes the window-drag
+        # hit test over.
         return self.ids.ledger_action_bar.drag_region
 
     @property
@@ -141,6 +173,7 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
         if self._cursor is None or left_at is None:
             self._cursor = LedgerCursor(chapters)
         self._is_open = True
+        self._wallpaper_for = None
         self._chapters_panel.show(chapters, self._on_chapter_pressed)
         self._show_the_chapter()
         if left_at is not None:
@@ -160,6 +193,7 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
             self._exit_menu_mode()
         Window.unbind(on_key_down=self._on_key_down)
         self._is_open = False
+        self._wallpaper_loader.cancel()
         self._on_close_screen()
 
     @override
@@ -172,6 +206,7 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
         super().on_leave(*args)
         if not self._is_open:
             self._sums_panel.clear()
+            self.wallpaper_texture = None
 
     # --- The page --------------------------------------------------------
 
@@ -200,6 +235,46 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
             cursor.chapter_index, has_the_keys=cursor.sum_index is None and not self._menu_mode
         )
         self._sums_panel.focus_sum(cursor.sum_index)
+        self._hang_the_wallpaper()
+
+    def _hang_the_wallpaper(self, *_args: object) -> None:
+        """On the spread, pick a picture for what is in focus and put it up once loaded.
+
+        On a sum, one from the sum's story; on a chapter, one from any story of its own.
+        The one up stays until then, and for as long as the story does. It stays too when
+        the reader comes out of the sums: it is from one of the chapter's stories.
+        """
+        cursor = self._cursor
+        if not self._is_open or cursor is None:
+            return
+        if self.pages_across == 1:
+            self._wallpaper_loader.cancel()
+            self._wallpaper_for = None
+            self.wallpaper_texture = None
+            return
+        row = cursor.row
+        wanted = (cursor.chapter_index, None if row is None else row.title)
+        if self._wallpaper_for is not None:
+            chapter_index, _story = self._wallpaper_for
+            out_of_its_sums = row is None and chapter_index == cursor.chapter_index
+            if out_of_its_sums or wanted == self._wallpaper_for:
+                return
+        self._wallpaper_for = wanted
+        if row is None:
+            name = cursor.chapter.name
+            titles = tuple(dict.fromkeys(each.title for each in cursor.chapter.rows))
+        else:
+            name, titles = row.story, (row.title,)
+        load_wallpaper(
+            pick_from_stories(titles, self._image_selector),
+            name,
+            self._wallpaper_loader,
+            (log_markers.LEDGER_WALLPAPER_PICKED, log_markers.LEDGER_WALLPAPER_UP),
+            self._put_up_the_wallpaper,
+        )
+
+    def _put_up_the_wallpaper(self, texture: Texture | None) -> None:
+        self.wallpaper_texture = texture
 
     @override
     def _enter_menu_mode(self) -> None:
@@ -303,6 +378,7 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
 def get_ledger_screen(
     screen_name: str,
     font_manager: FontManager,
+    image_selector: ImageSelector,
     on_close_screen: Callable[[], None],
     on_open_story: OpenStory,
 ) -> LedgerScreen:
@@ -311,6 +387,7 @@ def get_ledger_screen(
     Args:
         screen_name: The name the screen manager knows the screen by.
         font_manager: Supplies the action bar's title size.
+        image_selector: The app's image selector, which picks the wallpaper.
         on_close_screen: Called to hand the window back to the main screen.
         on_open_story: Called, once the Ledger has closed, to select the story of a sum
             chosen from it.
@@ -321,4 +398,6 @@ def get_ledger_screen(
     """
     Builder.load_file(str(LEDGER_SCREEN_KV_FILE))
 
-    return LedgerScreen(font_manager, on_close_screen, on_open_story, name=screen_name)
+    return LedgerScreen(
+        font_manager, image_selector, on_close_screen, on_open_story, name=screen_name
+    )

@@ -1,7 +1,12 @@
 # The page box is the document reader's and By the Numbers': a comic page, centred,
-# with the action bar reserved out of the top. The chapters are listed inside it.
+# with the action bar reserved out of the top. On one page the chapters are at the top of
+# it and the sums of the one shown under them. On the two-page spread the box is the pair:
+# the chapters have the left page and the sums the right.
 <LedgerScreen>:
     pos_hint: {"center_x": 0.5, "center_y": 0.5}
+    pages_across: self.SPREAD_WIDTH_IN_PAGES if self.layout_mode == 'spread' else 1
+    # A page as wide as the height under the bar allows, or as the window has room for.
+    page_width: min((self.height - ledger_action_bar.height) / self.ASPECT_RATIO, self.width / self.pages_across)
 
     canvas.before:
         Color:
@@ -14,8 +19,8 @@
         id: ledger_page
         pos_hint: {"center_x": 0.5, "center_y": 0.5}
         size_hint: None, None
-        width: min((root.height - ledger_action_bar.height) / root.ASPECT_RATIO, root.width)
-        height: self.width * root.ASPECT_RATIO + ledger_action_bar.height
+        width: root.pages_across * root.page_width
+        height: root.page_width * root.ASPECT_RATIO + ledger_action_bar.height
 
         # The ground everything sits on.
         canvas.before:
@@ -25,21 +30,52 @@
                 pos: self.pos
                 size: self.size
 
+        # On the spread, a picture from one of the stories of the chapter or the sum in
+        # focus, dimmed as the atlas's is: behind both pages. One page has none: the sums
+        # fill it. Declared before the panels, so that they are drawn over it.
+        Image:
+            id: ledger_wallpaper
+            size_hint: None, None
+            pos: ledger_page.pos
+            size: ledger_page.width, ledger_page.height - ledger_action_bar.height
+            texture: root.wallpaper_texture
+            color: root.WALLPAPER_COLOR
+            opacity: root.WALLPAPER_OPACITY if root.wallpaper_texture and root.pages_across > 1 else 0
+            fit_mode: "cover"
+            mipmap: True
+
+        # Over the picture on the sums' page, the page's own ground again, not quite solid:
+        # a little of the picture comes through behind them.
+        Widget:
+            id: ledger_veil
+            size_hint: None, None
+            pos: ledger_page.x + root.page_width, ledger_page.y
+            size: root.page_width, ledger_wallpaper.height
+            opacity: root.SUMS_VEIL_OPACITY if ledger_wallpaper.opacity else 0
+            canvas:
+                Color:
+                    rgba: 0.08, 0.08, 0.08, 1
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+
         # The chapters, as tall as their rows, under the bar.
         LedgerChaptersPanel:
             id: ledger_chapters
             size_hint_x: None
-            width: ledger_page.width
+            width: root.page_width
             x: ledger_page.x
             top: ledger_page.top - ledger_action_bar.height
 
-        # The chapter that is shown: from there to the foot of the page.
+        # The chapter that is shown: from there to the foot of the page, or the whole of
+        # the page beside them.
         LedgerSumsPanel:
             id: ledger_sums
             size_hint: None, None
-            width: ledger_page.width
-            height: max(ledger_chapters.y - ledger_page.y, 0)
-            pos: ledger_page.pos
+            width: root.page_width
+            height: max((ledger_chapters.y if root.pages_across == 1 else ledger_page.top - ledger_action_bar.height) - ledger_page.y, 0)
+            x: ledger_page.right - self.width
+            y: ledger_page.y
 
     # Declared after the page so the page's ground cannot paint over it.
     ReaderActionBar:
@@ -47,9 +83,7 @@
         pos_hint: {"center_x": 0.5, 'top': 1}
         size_hint: None, None
         height: root.ACTION_BAR_HEIGHT
-        # The pair's width on the spread, as By the Numbers' bar; the page beneath
-        # stays a page.
-        width: min(root.SPREAD_WIDTH_IN_PAGES * ledger_page.width, root.width) if root.layout_mode == 'spread' else ledger_page.width
+        width: ledger_page.width
         icon_source: root.app_icon_filepath
         title_text: root.action_bar_title
 

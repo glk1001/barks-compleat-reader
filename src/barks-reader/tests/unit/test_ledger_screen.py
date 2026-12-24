@@ -8,11 +8,15 @@ Kivy internals are patched out (the base screen's ``__init__`` injects a fake
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock, patch
 
 import pytest
+from barks_fantagraphics.barks_titles import Titles
+from barks_fantagraphics.fanta_comics_info import get_fanta_info
 from barks_reader.core import log_markers
+from barks_reader.core.image_selector import ImageInfo
 from barks_reader.core.keys import (
     KEY_DOWN,
     KEY_ENTER,
@@ -44,6 +48,8 @@ def screen() -> Iterator[LedgerScreen]:
     with (
         patch.object(ReaderScreen, "__init__", autospec=True) as mock_screen_init,
         patch.object(LedgerScreen, "_setup_action_bar_nav") as setup_nav,
+        # The wallpaper's loader starts a thread for each picture: a mock stands in for it.
+        patch.object(ledger_screen_module, "PanelTextureLoader"),
     ):
 
         def side_effect(instance: LedgerScreen, **_kwargs: object) -> None:
@@ -56,7 +62,10 @@ def screen() -> Iterator[LedgerScreen]:
 
         mock_screen_init.side_effect = side_effect
         built = LedgerScreen(
-            font_manager=MagicMock(), on_close_screen=MagicMock(), on_open_story=MagicMock()
+            font_manager=MagicMock(),
+            image_selector=MagicMock(),
+            on_close_screen=MagicMock(),
+            on_open_story=MagicMock(),
         )
         setup_nav.assert_called_once_with([built.ids["close_button"]])
         built._menu_mode = False
@@ -84,15 +93,89 @@ def _kv_rule(rule_id: str) -> ParserRule:
     return next(filter(None, (find(rule) for _, rule in parser.rules)))
 
 
+def _kv_sums(rule_id: str) -> dict[str, str]:
+    """Return what a rule of the kv file sets each name to, as it is written there."""
+    return {each.name: each.value for each in _kv_rule(rule_id).properties.values()}
+
+
+class TestThePages:
+    """The kv file's sums, worked out as Kivy would: one page, or the spread's two."""
+
+    BAR = 44.0
+    CHAPTERS_HIGH = 250.0
+    PAGE_WIDTH = 900.0
+    PAGE_HEIGHT = PAGE_WIDTH * LedgerScreen.ASPECT_RATIO
+
+    def _boxes(self, layout: str, width: float, height: float) -> SimpleNamespace:
+        def work_out(text: str, **names: object) -> float:
+            return eval(text, {"min": min, "max": max}, names)  # noqa: S307
+
+        root = SimpleNamespace(
+            layout_mode=layout,
+            width=width,
+            height=height,
+            ASPECT_RATIO=LedgerScreen.ASPECT_RATIO,
+            SPREAD_WIDTH_IN_PAGES=LedgerScreen.SPREAD_WIDTH_IN_PAGES,
+        )
+        bar = SimpleNamespace(height=self.BAR)
+        of_the_screen = {
+            each.name: each.value
+            for _, rule in Parser(content=_KV_FILE.read_text(encoding="utf-8")).rules
+            for each in rule.properties.values()
+        }
+        for name in ("pages_across", "page_width"):
+            value = work_out(of_the_screen[name], self=root, ledger_action_bar=bar)
+            setattr(root, name, value)
+
+        page = SimpleNamespace(x=0.0, y=0.0)
+        names = {"root": root, "ledger_page": page, "ledger_action_bar": bar}
+        for name in ("width", "height"):
+            setattr(page, name, work_out(_kv_sums("ledger_page")[name], **names))
+        page.right, page.top = page.width, page.height
+
+        chapters = SimpleNamespace(height=self.CHAPTERS_HIGH)
+        for name in ("width", "x", "top"):
+            setattr(chapters, name, work_out(_kv_sums("ledger_chapters")[name], **names))
+        chapters.y = chapters.top - chapters.height
+
+        sums = SimpleNamespace()
+        names |= {"self": sums, "ledger_chapters": chapters}
+        for name in ("width", "height", "x", "y"):
+            setattr(sums, name, work_out(_kv_sums("ledger_sums")[name], **names))
+        return SimpleNamespace(page=page, chapters=chapters, sums=sums)
+
+    def test_on_one_page_the_sums_are_under_the_chapters(self) -> None:
+        boxes = self._boxes("single", 2 * self.PAGE_WIDTH, self.PAGE_HEIGHT + self.BAR)
+        assert boxes.page.width == self.PAGE_WIDTH
+        assert boxes.chapters.width == boxes.sums.width == self.PAGE_WIDTH
+        assert boxes.chapters.x == boxes.sums.x == boxes.page.x
+        assert boxes.sums.y == boxes.page.y
+        assert boxes.sums.y + boxes.sums.height == boxes.chapters.y
+
+    def test_on_the_spread_the_sums_have_the_right_page_from_top_to_foot(self) -> None:
+        boxes = self._boxes("spread", 2 * self.PAGE_WIDTH, self.PAGE_HEIGHT + self.BAR)
+        assert boxes.page.width == SPREAD_WIDTH_IN_PAGES * self.PAGE_WIDTH
+        assert boxes.chapters.width == boxes.sums.width == self.PAGE_WIDTH
+        assert boxes.chapters.x == boxes.page.x
+        assert boxes.sums.x + boxes.sums.width == boxes.page.right
+        assert boxes.sums.x >= boxes.chapters.x + boxes.chapters.width
+        assert boxes.sums.y == boxes.page.y
+        assert boxes.sums.height == self.PAGE_HEIGHT
+
+    def test_a_pair_wider_than_the_window_is_made_to_fit_it(self) -> None:
+        boxes = self._boxes("spread", self.PAGE_WIDTH, 2 * self.PAGE_HEIGHT)
+        assert boxes.page.width == self.PAGE_WIDTH
+
+
 class TestTheBar:
     def test_its_title_is_the_tree_nodes_name(self, screen: LedgerScreen) -> None:
         title = _open(screen)
         title.assert_called_once_with(screen._font_manager, LEDGER_NODE_TEXT)
         assert screen.action_bar_title == "t"
 
-    def test_the_bar_is_as_wide_as_the_spread(self) -> None:
-        """The kv file widens the bar by the spread's own width in pages, not a copy of it."""
-        assert LedgerScreen.SPREAD_WIDTH_IN_PAGES == SPREAD_WIDTH_IN_PAGES
+    def test_the_bar_is_as_wide_as_the_pages_under_it(self) -> None:
+        """One page's width, and on the spread the pair's."""
+        assert _kv_sums("ledger_action_bar")["width"] == "ledger_page.width"
 
     def test_the_bar_takes_the_window_drag(self, screen: LedgerScreen) -> None:
         assert screen.drag_region is screen.ids["ledger_action_bar"].drag_region
@@ -354,14 +437,174 @@ class TestTouch:
         page_touch.assert_called_once_with(touch)
 
 
+PICTURE = ImageInfo(Path("panels/Frozen Gold/021-3.png"), Titles.FROZEN_GOLD)
+
+
+class TestTheWallpaper:
+    """The picture behind both pages of the two-page spread."""
+
+    @pytest.fixture
+    def hung(self, screen: LedgerScreen) -> LedgerScreen:
+        """Return a screen on the spread whose selector picks the one picture always."""
+        self._picks(screen).return_value = PICTURE
+        screen.pages_across = SPREAD_WIDTH_IN_PAGES
+        return screen
+
+    @staticmethod
+    def _picks(screen: LedgerScreen) -> MagicMock:
+        return cast("MagicMock", screen._image_selector).get_random_image
+
+    @staticmethod
+    def _loader(screen: LedgerScreen) -> MagicMock:
+        return cast("MagicMock", screen._wallpaper_loader)
+
+    def _put_up(self, screen: LedgerScreen, texture: object, error: Exception | None) -> None:
+        self._loader(screen).load_texture.call_args.args[1](texture, error)
+
+    def _stories_picked_from(self, screen: LedgerScreen) -> set[Titles]:
+        (stories,) = self._picks(screen).call_args.args
+        return {story.comic_book_info.title for story in stories}
+
+    def test_the_kv_file_hangs_it_under_both_pages_on_the_spread_alone(self) -> None:
+        ids = [child.id for child in _kv_rule("ledger_page").children]
+        assert ids.index("ledger_wallpaper") < ids.index("ledger_chapters")
+        assert ids.index("ledger_wallpaper") < ids.index("ledger_sums")
+        sums = _kv_sums("ledger_wallpaper")
+        assert sums["pos"] == "ledger_page.pos"
+        assert sums["size"].startswith("ledger_page.width, ")
+        for texture, pages, shown in ((object(), 2, 0.5), (None, 2, 0), (object(), 1, 0)):
+            root = SimpleNamespace(
+                wallpaper_texture=texture,
+                pages_across=pages,
+                WALLPAPER_OPACITY=LedgerScreen.WALLPAPER_OPACITY,
+            )
+            assert eval(sums["opacity"], {"root": root}) == shown  # noqa: S307
+
+    def test_a_veil_over_it_on_the_sums_page_lets_a_little_through(self) -> None:
+        ids = [child.id for child in _kv_rule("ledger_page").children]
+        assert ids.index("ledger_wallpaper") < ids.index("ledger_veil") < ids.index("ledger_sums")
+        veil = _kv_sums("ledger_veil")
+        names = {
+            "root": SimpleNamespace(
+                page_width=900.0, SUMS_VEIL_OPACITY=LedgerScreen.SUMS_VEIL_OPACITY
+            ),
+            "ledger_page": SimpleNamespace(x=10.0, y=20.0),
+        }
+        for wallpaper_opacity, veiled in ((0.5, LedgerScreen.SUMS_VEIL_OPACITY), (0, 0)):
+            wallpaper = SimpleNamespace(height=1300.0, opacity=wallpaper_opacity)
+            names["ledger_wallpaper"] = wallpaper
+            assert eval(veil["opacity"], names) == veiled  # noqa: S307
+            # The right page, and none of the left.
+            assert eval(veil["pos"], names) == (910.0, 20.0)  # noqa: S307
+            assert eval(veil["size"], names) == (900.0, 1300.0)  # noqa: S307
+        assert 0.5 < LedgerScreen.SUMS_VEIL_OPACITY < 1  # noqa: PLR2004
+
+    def test_a_chapters_is_from_one_of_its_stories(
+        self, hung: LedgerScreen, loguru_sink: list[str]
+    ) -> None:
+        _open(hung)
+        chapter = ledger_chapters()[0]
+        assert self._stories_picked_from(hung) == {
+            row.title for row in chapter.rows if get_fanta_info(row.title) is not None
+        }
+        assert (
+            f'Ledger: the wallpaper for "{chapter.name}" is "021-3.png" from "FROZEN_GOLD".'
+            in loguru_sink
+        )
+        assert hung.wallpaper_texture is None  # nothing is up until it has been loaded
+        texture = MagicMock(name="texture")
+        self._put_up(hung, texture, None)
+        assert hung.wallpaper_texture is texture
+        up = f'Ledger: the wallpaper for "{chapter.name}" is up: "021-3.png", loaded in '
+        assert any(line.startswith(up) for line in loguru_sink)
+
+    def test_a_sums_is_from_its_own_story(self, hung: LedgerScreen) -> None:
+        _open(hung)
+        hung._handle_reading_key(KEY_ENTER)
+        assert self._stories_picked_from(hung) == {ledger_chapters()[0].rows[0].title}
+        assert self._picks(hung).call_count == 1 + 1
+
+    def test_the_next_sum_of_the_same_story_keeps_the_one_that_is_up(
+        self, hung: LedgerScreen
+    ) -> None:
+        chapters = ledger_chapters()
+        chapter, at = next(
+            (c, i)
+            for c, chapter in enumerate(chapters)
+            for i in range(len(chapter.rows) - 1)
+            if chapter.rows[i].title == chapter.rows[i + 1].title
+        )
+        _open(hung)
+        assert hung._cursor is not None
+        hung._cursor.choose_chapter(chapter)
+        hung._cursor.choose_sum(at)
+        hung._show_the_focus()
+        picked = self._picks(hung).call_count
+        hung._handle_reading_key(KEY_DOWN)
+        assert hung._cursor.sum_index == at + 1
+        assert self._picks(hung).call_count == picked
+
+    def test_out_of_the_sums_it_stays_and_the_next_chapter_has_another(
+        self, hung: LedgerScreen
+    ) -> None:
+        _open(hung)
+        hung._handle_reading_key(KEY_ENTER)
+        picked = self._picks(hung).call_count
+        hung._handle_reading_key(KEY_ESCAPE)
+        assert self._picks(hung).call_count == picked
+        hung._handle_reading_key(KEY_DOWN)
+        assert self._picks(hung).call_count == picked + 1
+
+    def test_one_page_has_none(self, screen: LedgerScreen) -> None:
+        _open(screen)
+        screen._handle_reading_key(KEY_ENTER)
+        self._picks(screen).assert_not_called()
+        self._loader(screen).load_texture.assert_not_called()
+
+    def test_a_change_of_layout_hangs_it_or_takes_it_down(self, hung: LedgerScreen) -> None:
+        _open(hung)
+        self._put_up(hung, MagicMock(name="texture"), None)
+        hung.pages_across = 1
+        assert hung.wallpaper_texture is None
+        picked = self._picks(hung).call_count
+        hung.pages_across = SPREAD_WIDTH_IN_PAGES
+        assert self._picks(hung).call_count == picked + 1
+
+    def test_a_picture_that_cannot_be_loaded_is_logged_and_the_one_up_stays(
+        self, hung: LedgerScreen, loguru_sink: list[str]
+    ) -> None:
+        _open(hung)
+        up = MagicMock(name="the one up")
+        self._put_up(hung, up, None)
+        hung._handle_reading_key(KEY_DOWN)
+        self._put_up(hung, None, OSError("gone"))
+        assert hung.wallpaper_texture is up
+        assert f'Could not load image "{PICTURE.filename}": gone' in loguru_sink
+
+    def test_closing_drops_a_load_on_its_way_and_leaving_lets_the_picture_go(
+        self, hung: LedgerScreen
+    ) -> None:
+        hung.name = "ledger"
+        _open(hung)
+        self._put_up(hung, MagicMock(name="texture"), None)
+        with patch.object(ledger_screen_module, "Window"):
+            hung.close()
+        self._loader(hung).cancel.assert_called_once_with()
+        assert hung.wallpaper_texture is not None  # still drawn while the screens change
+        hung.on_leave()
+        assert hung.wallpaper_texture is None
+
+
 class TestTheFactory:
     def test_it_loads_the_kv_file_and_builds_the_screen_under_its_name(self) -> None:
-        font_manager, on_close, on_story = MagicMock(), MagicMock(), MagicMock()
+        font_manager, selector, on_close, on_story = (MagicMock() for _ in range(4))
         with (
             patch.object(ledger_screen_module, "Builder") as builder,
             patch.object(ledger_screen_module, "LedgerScreen") as screen_class,
         ):
-            built = get_ledger_screen("ledger", font_manager, on_close, on_story)
+            built = get_ledger_screen("ledger", font_manager, selector, on_close, on_story)
         builder.load_file.assert_called_once_with(str(_KV_FILE))
-        screen_class.assert_called_once_with(font_manager, on_close, on_story, name="ledger")
+        screen_class.assert_called_once_with(
+            font_manager, selector, on_close, on_story, name="ledger"
+        )
         assert built is screen_class.return_value

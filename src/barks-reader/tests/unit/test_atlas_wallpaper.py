@@ -7,7 +7,7 @@ from unittest.mock import MagicMock, patch
 
 from barks_fantagraphics.barks_titles import Titles
 from barks_fantagraphics.fanta_comics_info import get_fanta_info
-from barks_reader.core import atlas_wallpaper
+from barks_reader.core import atlas_wallpaper, story_wallpaper
 from barks_reader.core.atlas import REGIONS, Pin, build_pins, pins_in
 from barks_reader.core.atlas_wallpaper import (
     pick_another_wallpaper,
@@ -89,7 +89,7 @@ class TestThePick:
         def only_lost(title: Titles) -> object:
             return lost if title is Titles.LOST_IN_THE_ANDES else None
 
-        with patch.object(atlas_wallpaper, "get_fanta_info", side_effect=only_lost):
+        with patch.object(story_wallpaper, "get_fanta_info", side_effect=only_lost):
             pick_wallpaper(_pin("Peru"), PINS, selector)
         assert selector.get_random_image.call_args.args == ([lost],)
 

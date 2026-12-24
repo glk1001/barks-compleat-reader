@@ -768,7 +768,7 @@ switching is an animated push/pop:
 | `WikiReaderScreen` | `ui/wiki_reader.py` | Embedded Carl Barks Wiki (OKF viewer). |
 | `CorpusStatsScreen` | `ui/corpus_stats_screen.py` | The Introduction's full-window *By the Numbers* page (§7.7). |
 | `AtlasScreen` | `ui/atlas_screen.py` | The Stories' full-window atlas: a map of the world and of its regions, with the stories pinned where they go (§7.11). |
-| `LedgerScreen` | `ui/ledger_screen.py` | *Dollars and Cents* under The Stories, the Ledger in the code: the sums of money spoken in the stories, by chapter, in today's dollars. The chapters are `core/ledger.py`'s, the keys `core/ledger_cursor.py`'s, the rows `ui/ledger_panels.py`'s; the plan is `docs/plans/ledger.md`. |
+| `LedgerScreen` | `ui/ledger_screen.py` | *Dollars and Cents* under The Stories, the Ledger in the code: the sums of money spoken in the stories, by chapter, in today's dollars. On the two-page spread the chapters have the left page and the sums the right, over a picture from the story in focus. The chapters are `core/ledger.py`'s, the keys `core/ledger_cursor.py`'s, the rows `ui/ledger_panels.py`'s; the plan is `docs/plans/ledger.md`. |
 
 **Sub-screens** are plain layouts stacked inside the `MainScreen` bottom pane,
 grouped by the `ScreenBundle` dataclass (`ui/screen_bundle.py`) and toggled by
@@ -1227,7 +1227,8 @@ without a window:
 - **`atlas_place.py`**, **`atlas_read.py`**, **`atlas_wallpaper.py`** — the
   list under the map for the place in focus, how much of a place is read (from
   the reading history), and the picture behind it (the shared `ImageSelector`,
-  as the tree's wallpaper is picked).
+  as the tree's wallpaper is picked: `core/story_wallpaper.py`, which the Ledger's
+  picture comes from too; `ui/wallpaper_loader.py` loads both screens').
 
 The UI only draws: `ui/atlas_map_widget.py` hands the map's numbers to Kivy (the
 sea, land and lines into one texture, the pins and labels over it),

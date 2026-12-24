@@ -5,15 +5,15 @@
 <!-- cspell:ignore quadruplatillion quintuplatillion multiplujillion obsquatumatillion -->
 <!-- cspell:ignore uncountabijillion skydillion impossibitrillion amplifatillion umptuplatillion -->
 
-> Status: **proposed 2026-12-23; nothing built.** Tick a stage off here, with its commit, as
-> it lands.
+> Status: **in progress; proposed 2026-12-23.** Tick a stage off here, with its commit, as it
+> lands.
 >
-> - [ ] Stage 1, the entries
-> - [ ] Stage 2, the table and its checks
-> - [ ] Stage 3, the chapters
-> - [ ] Stage 4, a screen that opens and closes
-> - [ ] Stage 5, the rows, and opening a story
-> - [ ] Stage 6, the two-page spread
+> - [x] Stage 1, the entries (`4e8392b8`)
+> - [x] Stage 2, the table and its checks (`cf448927`)
+> - [x] Stage 3, the chapters (`ca18febc`)
+> - [x] Stage 4, a screen that opens and closes (`274609e7`)
+> - [x] Stage 5, the rows, and opening a story (`46abb354`)
+> - [x] Stage 6, the two-page spread
 > - [ ] Stage 7, finish
 
 A screen of the money in Barks's stories: what Scrooge says he is worth, what he pays, what
@@ -113,6 +113,9 @@ Back reopens the Ledger at the same row.
 
 On a single page the chapters are above and the rows below. On the two-page spread the
 chapters have the left page and the rows the right.
+The chapters leave most of their page empty, so a dimmed picture is behind both pages, as
+behind the atlas: from one of the chapter's stories, or from the story of the sum in focus.
+Behind the sums a veil lets only a little of it through.
 
 ## Today's dollars
 
@@ -192,7 +195,9 @@ Each stage is its own change, green on its own.
 5. **The rows, and opening a story.** *Done 2026-12-24.* Chapters, rows, focus, taps, Go Back
    to the same row. The maintainer chose a balloon for the quote, the color of old newsprint,
    over italics or plain text, and left Left and Right doing nothing for now.
-6. **The two-page spread.**
+6. **The two-page spread.** *Done 2026-12-24.* The chapters on the left page and the sums on
+   the right. The maintainer asked for the picture behind both, and chose how much of it
+   comes through behind the sums.
 7. **Finish.** GUI tests with their timing budgets and the spread matrix
    (`scripts/run_gui_matrix.sh`); `docs/how-to-use.md` with its generated pages, which then go
    in the next data pack; `docs/code-walkthrough.md`; the README; the backlog item ticked.
