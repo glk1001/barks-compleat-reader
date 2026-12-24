@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<!-- The page scripts/generate_sound_effect_tiles.py writes, for choosing the wall's tiles.
+     The script puts the wall in place of WALL_DATA. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sound effects: the wall</title>
+<style>
+  body { margin: 0; background: #141414; color: #e8e8e8; font: 16px sans-serif; }
+  header { position: sticky; top: 0; z-index: 1; background: #141414; padding: 10px 14px; }
+  #wall { display: flex; flex-wrap: wrap; gap: 4px; max-width: 1100px; margin: 0 auto 60px; }
+  #wall::after { content: ""; flex: 1000 1 0; }
+  .tile { padding: 0; border: 0; background: none; position: relative; cursor: pointer; }
+  .tile img { display: block; width: 100%; height: 100%; }
+  .tile:hover, .tile:focus { outline: 5px solid #ffd200; outline-offset: -5px; }
+  .tile.changed::after { content: "changed"; position: absolute; right: 0; bottom: 0;
+    background: #ffd200; color: #000; padding: 1px 6px; font-size: 13px; }
+  .tile.dropped img { opacity: .15; }
+  .tile.dropped::after { content: "dropped"; }
+  dialog { background: #222; color: inherit; border: 1px solid #666; max-width: 1000px; }
+  dialog::backdrop { background: #000b; }
+  #letterings { display: flex; flex-wrap: wrap; gap: 14px; margin: 14px 0; }
+  figure { margin: 0; cursor: pointer; border: 5px solid transparent; }
+  figure.on { border-color: #ffd200; }
+  figure img { height: 170px; display: block; }
+  figcaption { font-size: 13px; max-width: 340px; padding-top: 3px; }
+  button { font-size: 15px; }
+  textarea { width: 100%; height: 130px; }
+</style>
+</head>
+<body>
+<header>
+  <b id="summary"></b>
+  <button id="show-lines">Show the choices</button>
+  <span>Press a tile to change its picture, or to drop it.</span>
+</header>
+<div id="wall"></div>
+<dialog id="picker">
+  <b id="word"></b> <span id="also"></span>
+  <div id="letterings"></div>
+  <button id="drop">Drop this word</button>
+  <button id="undo">As it was</button>
+  <button id="close">Close</button>
+</dialog>
+<dialog id="lines">
+  <p>The lines for <code>scripts/sound_effect_choices.txt</code>, in place of those there:</p>
+  <textarea id="text" readonly></textarea>
+  <button id="copy">Copy</button>
+  <button id="close-lines">Close</button>
+</dialog>
+<script id="data" type="application/json">WALL_DATA</script>
+<script>
+const {kept, tiles} = JSON.parse(document.getElementById("data").textContent);
+const $ = (id) => document.getElementById(id);
+const STORE = "sound-effects-wall";
+// The changes made here: word -> a place, or "drop". Kept by the browser between visits,
+// where it lets a page opened from a file keep anything.
+let changes = {};
+try { changes = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (error) { /* none kept */ }
+const buttons = new Map();
+let open = null;
+
+function shown(tile) {
+  return tile.letterings.find((one) => one.place === changes[tile.word]) || tile.letterings[0];
+}
+
+function draw(tile) {
+  const button = buttons.get(tile.word), one = shown(tile), change = changes[tile.word];
+  const image = button.firstChild;
+  if (image.getAttribute("src") !== one.image) image.src = one.image;
+  button.style.flex = `${one.aspect} 1 ${one.aspect * 135}px`;
+  button.style.aspectRatio = one.aspect;
+  button.title = `${tile.word}, ${tile.count} (${one.from})`;
+  button.classList.toggle("changed", change !== undefined);
+  button.classList.toggle("dropped", change === "drop");
+}
+
+function linesNow() {
+  const all = {...kept, ...changes};
+  return Object.keys(all).sort().map((word) => `${word} = ${all[word]}\n`).join("");
+}
+
+function change(value) {
+  if (value === undefined) delete changes[open.word]; else changes[open.word] = value;
+  try { localStorage.setItem(STORE, JSON.stringify(changes)); } catch (error) { /* not kept */ }
+  draw(open);
+  summarise();
+  $("picker").close();
+}
+
+function summarise() {
+  $("summary").textContent = `${tiles.length} words, ${Object.keys(changes).length} changed.`;
+}
+
+function pick(tile) {
+  open = tile;
+  $("word").textContent = `${tile.word}, lettered ${tile.count} times`;
+  $("also").textContent = tile.also.length ? `(also the picture of ${tile.also.join(", ")})` : "";
+  $("letterings").replaceChildren(...tile.letterings.map((one) => {
+    const figure = document.createElement("figure"), image = document.createElement("img");
+    const caption = document.createElement("figcaption");
+    image.src = one.image;
+    caption.textContent = `${one.from}, ${one.place}`;
+    figure.classList.toggle("on", one === shown(tile) && changes[tile.word] !== "drop");
+    figure.append(image, caption);
+    figure.onclick = () => change(one === tile.letterings[0] ? undefined : one.place);
+    return figure;
+  }));
+  $("picker").showModal();
+}
+
+for (const tile of tiles) {
+  const button = document.createElement("button"), image = document.createElement("img");
+  image.loading = "lazy";
+  image.alt = tile.word;
+  button.className = "tile";
+  button.append(image);
+  button.onclick = () => pick(tile);
+  buttons.set(tile.word, button);
+  draw(tile);
+  $("wall").append(button);
+}
+summarise();
+$("drop").onclick = () => change("drop");
+$("undo").onclick = () => change(undefined);
+$("close").onclick = () => $("picker").close();
+$("show-lines").onclick = () => { $("text").value = linesNow(); $("lines").showModal(); };
+$("copy").onclick = () => { $("text").select(); document.execCommand("copy"); };
+$("close-lines").onclick = () => $("lines").close();
+</script>
+</body>
+</html>

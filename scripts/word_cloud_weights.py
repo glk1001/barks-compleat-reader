@@ -202,6 +202,19 @@ def era_cloud(bubbles: Sequence[Bubble], era: Era) -> dict[str, float]:
     return distinctive_words(own, others)
 
 
+def sound_words(text: str) -> list[str]:
+    """Return the words of a sound effect, in capitals and in the order lettered.
+
+    Args:
+        text: A sound effect's words, plain.
+
+    Returns:
+        Its words of two letters or more, each as many times as it is lettered.
+
+    """
+    return [word for word in _WORD.findall(text.upper()) if len(word) >= _MIN_SOUND_LETTERS]
+
+
 def sound_effect_counts(bubbles: Sequence[Bubble]) -> Counter[str]:
     """Count the sound effects each sound word is lettered in, in capitals.
 
@@ -222,10 +235,7 @@ def sound_effect_counts(bubbles: Sequence[Bubble]) -> Counter[str]:
         # Each word once, in the order lettered. As a set they came in an order that
         # changed from run to run, the words' order in the count with it, and the
         # cloud drawn from the count was laid out anew each time.
-        lettered = dict.fromkeys(
-            word for word in _WORD.findall(bubble.text.upper()) if len(word) >= _MIN_SOUND_LETTERS
-        )
-        counts.update(list(lettered))
+        counts.update(list(dict.fromkeys(sound_words(bubble.text))))
     return counts
 
 

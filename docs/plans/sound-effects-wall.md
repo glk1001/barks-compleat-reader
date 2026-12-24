@@ -2,8 +2,8 @@
 
 <!-- cspell:ignore CLIK CLUK -->
 
-> Status: **proposed 2026-12-24.** The layout was agreed from a mock-up the same day. Nothing
-> is built.
+> Status: **stage 1 begun 2026-12-24**, the day it was proposed. The layout was agreed from a
+> mock-up. The tiles are cut, and wait for the maintainer's look through them.
 >
 > - [ ] Stage 1, the tiles, and the maintainer's look through them
 > - [ ] Stage 2, the table and its checks
@@ -33,11 +33,14 @@ Everything else is proposed. The questions still open are at the end.
 Counted on 2026-12-24, from the search index as shipped and the OCR files.
 
 - 4,745 of the index's 77,547 speech groups are sound effects, in 462 titles.
-- They hold some 785 different words, once a letter drawn out three times or more is cut to
-  two. About 340 of the words are lettered once.
+- They hold 829 different words, once a letter drawn out three times or more is cut to
+  two. That makes 760 tiles: 53 words are lettered only in a picture another word has, and 16
+  have no picture yet. For eight of those the OCR has been corrected since the index was built,
+  so a rebuilt index drops or finds them. The other eight are on pages with no restored image:
+  *Good Deeds* and two one-pagers. 357 of the tiles are of a word lettered once.
 - A word's count is the number of effects it is in, as in the Sound Effects cloud
   (`sound_effect_counts` in `scripts/word_cloud_weights.py`): BANG! BANG! BANG! is one. By
-  that count the commonest are ZOW, CRASH, BAM, CLICK and THUD.
+  that count the commonest are CRASH and ZOW, with 169 each, BAM, CLICK and THUD.
 - The index says what is a sound effect, and in which panel, but not where in the panel. The
   preliminary OCR files have a box for every one. The app does not have those files, so the
   tiles are cut on the main PC.
@@ -77,16 +80,20 @@ tile.
 Logic free of Kivy in `barks_reader.core` and a thin screen in `barks_reader.ui`, as the Ledger
 is.
 
-**The tiles** are cut by a new script, from the restored pages, the OCR boxes and the
-panel-segments files. For each word it:
+**The tiles** are cut by a script, `scripts/generate_sound_effect_tiles.py`, from the restored
+pages, the OCR boxes and the panel-segments files. It writes a page to open in a browser: the
+wall, where pressing a tile shows the word's other letterings to choose from. For each word it:
 
-- takes the biggest lettering of it, and prefers one where the word is alone;
+- takes the biggest lettering of it where the word is alone and lettered once, if there is one;
 - widens the box to a shape between square and about twice as wide as tall, and holds it
   inside the panel;
-- never uses one picture for two words. The mock-up's TICK also has CLIK and CLUK in it;
-- lets a small hand-kept list overrule its choice, or leave a word out.
+- never uses one picture for two words. The mock-up's TICK also has CLIK and CLUK in it. The
+  word with the fewest letterings picks first, and one with none left is named with the tile
+  that has its picture;
+- lets a small hand-kept list, `scripts/sound_effect_choices.txt`, overrule its choice, or leave
+  a word out.
 
-The mock-up shows why the list is needed: ZOW, the most used word of all, got a faint
+The mock-up shows why the list is needed: ZOW, one of the two most used words, got a faint
 see-through one.
 
 **In the data pack.** A crop at 480 pixels wide averages about 20 KB, so the tiles come to

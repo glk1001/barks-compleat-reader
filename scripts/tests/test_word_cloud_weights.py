@@ -203,6 +203,11 @@ class TestEraCloud:
         assert weights.era_cloud(self.BUBBLES, Era(1942, 1973)) == {}
 
 
+class TestSoundWords:
+    def test_every_word_in_order_as_often_as_lettered(self) -> None:
+        assert weights.sound_words("Bang! Ka-pow! O BANG") == ["BANG", "KA-POW", "BANG"]
+
+
 class TestSoundEffectCounts:
     def test_a_sound_is_counted_once_for_each_effect_it_is_in(self) -> None:
         bubbles = [

@@ -1,0 +1,11 @@
+# The sound effects wall: the tiles chosen by hand. Read by sound_effect_tiles.py.
+#
+# The wall (docs/plans/sound-effects-wall.md) has one tile for each sound word, and takes
+# the word's biggest lettering unless a line here says otherwise. The lines are made with
+# the review page that generate_sound_effect_tiles.py writes. A line is a word, and either
+# where its picture is, as volume/page/panel, or "drop" to leave the word off the wall:
+#
+#     SNAP = 12/045/7
+#     SNAP = drop
+#
+# By the alphabet.
