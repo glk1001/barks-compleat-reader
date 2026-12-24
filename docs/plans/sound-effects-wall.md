@@ -1,0 +1,154 @@
+# Plan: the wall of sound effects
+
+<!-- cspell:ignore CLIK CLUK -->
+
+> Status: **proposed 2026-12-24.** The layout was agreed from a mock-up the same day. Nothing
+> is built.
+>
+> - [ ] Stage 1, the tiles, and the maintainer's look through them
+> - [ ] Stage 2, the table and its checks
+> - [ ] Stage 3, a screen that opens and closes
+> - [ ] Stage 4, the wall, and opening a story
+> - [ ] Stage 5, the two-page spread, with the whole panel
+> - [ ] Stage 6, finish
+
+A screen packed edge to edge with the noises Barks lettered, one tile for each sound word, to
+wander around with the arrow keys. Choosing a tile opens the story at its page.
+
+It is the first half of the backlog's *Walls of small things* (`docs/BACKLOG.md`, "Fan
+features"). The signs may be a second wall later. Donald's insults are words and not pictures,
+so they are now an item of their own there.
+
+## Decided (2026-12-24)
+
+- **Sound effects first**, and alone.
+- **One tile for each word**, not one for each time it is lettered.
+- **The most used first**, so the wall runs from the famous noises to those lettered once.
+- **The layout** of the mock-up, described below.
+
+Everything else is proposed. The questions still open are at the end.
+
+## What the data says
+
+Counted on 2026-12-24, from the search index as shipped and the OCR files.
+
+- 4,745 of the index's 77,547 speech groups are sound effects, in 462 titles.
+- They hold some 785 different words, once a letter drawn out three times or more is cut to
+  two. About 340 of the words are lettered once.
+- A word's count is the number of effects it is in, as in the Sound Effects cloud
+  (`sound_effect_counts` in `scripts/word_cloud_weights.py`): BANG! BANG! BANG! is one. By
+  that count the commonest are ZOW, CRASH, BAM, CLICK and THUD.
+- The index says what is a sound effect, and in which panel, but not where in the panel. The
+  preliminary OCR files have a box for every one. The app does not have those files, so the
+  tiles are cut on the main PC.
+- 25 effects cropped at random were all clean: the right lettering, whole, and readable.
+- Some are verbs more than noises (FUMBLE, SHAKE, POUR). They stay: they are funny.
+
+## How it works for the reader
+
+**The wall** is rows of tiles, like courses of brick. The tiles of a row are one height and of
+different widths, and the row exactly fills the page. There is no white space: a tile takes in
+the drawing around its lettering, and never crosses its panel's border. About 38 tiles fill a
+page, so the whole wall is some 20 pages of scrolling.
+
+**The tile in focus** has a yellow frame. What is said of it is the word, how many times Barks
+lettered it, and the story and year the tile is from.
+
+| Layout | The wall | The tile in focus |
+|---|---|---|
+| Two-page spread | the left page | the right page: its whole panel, with the words under it |
+| Single page | the page, less a line | one line at the foot of the page |
+
+**The six keys:**
+
+| Key | What it does |
+|---|---|
+| Left, Right | the tile before or after, running on from the end of one row to the next |
+| Up, Down | the tile above or below, the one most nearly over or under; the wall scrolls |
+| Return | opens the story, with the tile's page offered |
+| Escape | the bar's Close button |
+
+A tap on a tile puts the focus there, and a tap on the tile in focus opens its story. Opening a
+story closes the wall and selects the story in the tree. Go Back reopens the wall at the same
+tile.
+
+## How it is built
+
+Logic free of Kivy in `barks_reader.core` and a thin screen in `barks_reader.ui`, as the Ledger
+is.
+
+**The tiles** are cut by a new script, from the restored pages, the OCR boxes and the
+panel-segments files. For each word it:
+
+- takes the biggest lettering of it, and prefers one where the word is alone;
+- widens the box to a shape between square and about twice as wide as tall, and holds it
+  inside the panel;
+- never uses one picture for two words. The mock-up's TICK also has CLIK and CLUK in it;
+- lets a small hand-kept list overrule its choice, or leave a word out.
+
+The mock-up shows why the list is needed: ZOW, the most used word of all, got a faint
+see-through one.
+
+**In the data pack.** A crop at 480 pixels wide averages about 20 KB, so the tiles come to
+some 15 to 20 MB, against 1.3 GB for the panels zip. Cutting them in the app instead would
+mean decoding a whole page for each tile. They are a generated set, so they join
+`scripts/generated-files.json` and the folders of `scripts/data_manifest.py`.
+
+**The table** is written by the same script: the word, its count, the title, the page, the
+panel, and the tile's file and shape. The shapes let the rows be worked out before any picture
+is loaded.
+
+**The whole panel** on the spread is cut from the page in the reader's own volume, by the
+panel-segments file the app already has. That is one page decoded, about 45 ms on the main PC,
+off the UI thread, and only once the focus has rested. With the volume missing, the tile is
+shown enlarged instead. *Not yet checked:* that the boxes fit the volumes' own pages as they
+fit the restored ones, overrides included.
+
+**The rows and the focus** (new, in `core`): the packing of the tiles into rows for a width,
+and where each arrow goes. Pure functions, tested without Kivy.
+
+**The screen** (new, in `ui`), modelled on `ui/ledger_screen.py`. Only the rows in view and a
+few either side have their pictures loaded.
+
+**Opening a story** is `MainScreen.goto_title_with_pages`, as for the Atlas and the Ledger.
+
+**Navigation**, by the Ledger's recipe: a destination, its view state and reopen kind, a node
+in the tree, the press action and the screen switch.
+
+**Log lines** in `core/log_markers.py`: opened and closed, the wall up with its count of tiles,
+the tile in focus, its panel up, a story opening, and back on the tile that was left.
+
+**The nightly check** (`scripts/validate-barks-reader-files.py`): each tile has its file, and
+the index has a sound effect with that word on that page of that story. The counts agree with
+the index, so a rebuilt index shows up as a stale wall.
+
+## Stages
+
+Each stage is its own change, green on its own.
+
+1. **The tiles.** The script, and the wall drawn whole as pictures. *Needs the maintainer:* one
+   look through, naming the tiles to swap or drop.
+2. **The table and its checks.** The table, the tiles' folder, the validator's check.
+3. **A screen that opens and closes.** The navigation, an empty page reached from the tree, its
+   log lines, and a GUI test that closes it both ways.
+4. **The wall, and opening a story.** Rows, focus, scrolling, taps, the line at the foot, and Go
+   Back to the same tile.
+5. **The two-page spread.** The wall on the left page and the panel on the right.
+6. **Finish.** GUI timing budgets and the spread matrix, `docs/how-to-use.md` with its generated
+   pages, `docs/code-walkthrough.md`, the README, the backlog item ticked, and the next data
+   pack.
+
+## Left for later
+
+- **A wall of signs.** 5,162 groups and 2,815 different texts, but most are a word or two:
+  over 400 are Beagle Boys' jerseys, and 95 are the car's 313. The good ones are long, such as
+  "Potts Pottery: Pot Your Petunias in a Potts Pot". About 570 have five words or more, repeats
+  included, and that is the list to choose from.
+- **Every lettering of a word**, behind its tile. All 4,745 crops would be about 90 MB.
+
+## Open questions
+
+1. **The name.** Proposed: *Sound Effects*.
+2. **Where in the tree?** Proposed: *The Stories*, after *Dollars and Cents*.
+3. **Plain files or encrypted?** The panels zip is encrypted and the Statistics pictures are
+   not. The tiles are pieces of the comics, so the panels' way may suit them better.

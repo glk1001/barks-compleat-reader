@@ -3,7 +3,7 @@
 Enhancement ideas grouped by area. Checkboxes track status. This is a living
 document; add items as they surface and tick them off as they land.
 
-Last updated: 2026-12-12.
+Last updated: 2026-12-24.
 
 **Other to-do lists** (counts as of 2026-11-12; each list is the source of truth):
 
@@ -469,8 +469,15 @@ Looking across the whole corpus:
 
 - [ ] **A character through time** — Donald or Scrooge, one panel a year, with a scrubber
       from 1943 to 1966.
-- [ ] **Walls of small things** — a gallery of every sound effect and of every sign (the
-      speech index already tells both from speech), and of Donald's insults.
+- [ ] **A wall of sound effects** — a screen packed edge to edge with Barks's lettering, one
+      tile for each of some 785 sound words, the most used first; Return opens the story.
+      Layout agreed 2026-12-24: `docs/plans/sound-effects-wall.md`.
+- [ ] **A wall of signs** — the same screen, for the signs, labels and newspapers in the
+      scene. It needs choosing by hand: most of the 5,162 are a word or two, and about 570
+      have five words or more. After the sound effects.
+- [ ] **Donald's insults** — quotes and not pictures ("you chili-fed crook"), so a curated
+      list built as *Dollars and Cents* is. Finding them is the work: a rough pattern gets
+      about 50 of Donald's, some of them false, and misses many.
 - [ ] **A story's score** — a strip for each story: panels a page, who speaks when, how
       dense the talk is, so the rhythm of a ten-pager can be seen.
 - [ ] **Lineage** — for each story, what it led to: Don Rosa's sequels, the *DuckTales*
