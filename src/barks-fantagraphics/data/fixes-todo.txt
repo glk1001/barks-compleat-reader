@@ -108,22 +108,30 @@ Vol 14, 054, panel 3 cap should be green - and keeps going see 055 -- Colorist e
 Vol 14, 040, panel 8 text glitch
 Vol 13, 144, panel 4 beak not colored
 Vol 13, 128, panel 2 should be split
+Vol 13, 114, panel 5 Colorist error: Should be Huey
 Vol 13, 52, panel 4 red cap should be green
 Vol 13, 62, 1 should be two panels
 Vol 13, 45, 4 should be red cap Huey
+Vol 12, 195 panel 2 Colorist error: Should be Dewey - see next page 196 g5
 Vol 12, 193 panel 6 num error
 Vol 12, 86 panel 4 too big
 Vol 12, 71 panel 3 should be green cap
+Vol 12, 66 panel 2 Colorist error: Should be Dewey - see next panels
 Vol 12, 46 panel 3 num error
 Vol 12, 28+- Huey/Louie error
+Vol 12, 27 Colorist error: Should be Louie - see next page
 Vol 11, 129 panel 8, should be blue - see 130
 Vol 11, 87, panel 4 cap should be blue
 Vol 11, 83, panel 5 Colorist error: red and blue are swapped
 Vol 11, 68, panel 8 missed cuffs
 Vol 11, 55, panel 5 Colorist error: Huey is holding the ticket
-Vol 10, fix all panel num issues
-Vol 10, 85 panel 6 caps not colored
 Vol 10, 174, panel 6 should be green cap
+Vol 10, 89 panel 2 Colorist error: should be green
+Vol 10, 85 panel 6 caps not colored
+Vol 10, 81 panel 6 Colorist error: swap green and blue - Dewey has the piccolo
+Vol 10, 81 panel 5 Colorist error: should be blue - Dewey has the piccolo
+Vol 10, 69 panel 8 Colorist error: swap green with blue
+Vol 10, 41, panels 3 and 4: Colorist error: Should be Louie holding the hose and Huey behind him. See previous pages
 vol 9, 78, panel 5 cap error - should be dewey
 vol 9, 87, panel 7 should be red cap
 vol 9, 91, panel 2 should be red cap with camera
@@ -138,6 +146,11 @@ Vol 8, 172, panel 1 no color cap
 Vol 8, 122 Louie yellow->green
 Vol 8, 102, Colorist error: should be blue cap
 Vol 8, 102 - Green cap -> blue cap
+Vol 7 167 panel 2 top border glitch
+Vol 7 156 panel 1 top border glitch
+Vol 7 147 panel 3 Colorist error: Dewey has earphones, green cap Louie is next to him
+Vol 7 119 panel 7 Colorist error: Huey should be speaking
+Vol 7 119 panel 5 Colorist error: Huey should be speaking
 Vol 7 040 panel 5 cap swap
 Vol 7 033 panel 3 right border glitch
 Vol 6 197 panel 4: Colorist error: swap red and blue
