@@ -168,6 +168,11 @@ def illustrated_history_chapters() -> list[DocumentChapter]:
     return find_document_chapters(illustrated_history_dir())
 
 
+def sound_effects_file() -> Path:
+    """Return the file of the sound effects wall, which an older data pack has not got."""
+    return system_paths().get_sound_effects_file()
+
+
 @dataclass(frozen=True, slots=True)
 class LinkedPage:
     """A chapter page whose figures link to stories, as the document reader shows it.

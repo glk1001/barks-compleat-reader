@@ -88,6 +88,7 @@ from barks_reader.core.reader_consts_and_types import (
     READING_NODE_TEXT,
     SEARCH_NODE_TEXT,
     SERIES_NODE_TEXT,
+    SOUND_EFFECTS_NODE_TEXT,
     SURPRISE_ME_NODE_TEXT,
     TAG_SEARCH_NODE_TEXT,
     THE_STORIES_NODE_TEXT,
@@ -148,6 +149,7 @@ from .destinations import (
     ReadingDestination,
     SearchDestination,
     SeriesDestination,
+    SoundEffectsDestination,
     SpeechIndexDestination,
     SpeechWordsDestination,
     StatisticsDestination,
@@ -207,6 +209,7 @@ class PressAction(Enum):
     OPEN_DOCUMENT = auto()
     OPEN_ATLAS = auto()
     OPEN_LEDGER = auto()
+    OPEN_SOUND_EFFECTS = auto()
     TICK_ONLY_UNREAD = auto()
 
 
@@ -628,6 +631,23 @@ class _SpecBuilder:
                     destination=LedgerDestination(),
                     press_action=PressAction.OPEN_LEDGER,
                 ),
+                *self._sound_effects_specs(),
+            ),
+        )
+
+    def _sound_effects_specs(self) -> tuple[NodeSpec, ...]:
+        """Return the 'Sound Effects' node, or nothing when the wall's file is not there.
+
+        A data pack from before the wall has no such file.
+        """
+        if not self._reader_settings.sys_file_paths.get_sound_effects_file().is_file():
+            return ()
+        return (
+            NodeSpec(
+                kind=NodeKind.STORY_GROUP,
+                text=get_bold_markup_text(SOUND_EFFECTS_NODE_TEXT),
+                destination=SoundEffectsDestination(),
+                press_action=PressAction.OPEN_SOUND_EFFECTS,
             ),
         )
 

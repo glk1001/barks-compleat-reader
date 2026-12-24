@@ -59,6 +59,7 @@ from .destinations import (
     ReadingDestination,
     SearchDestination,
     SeriesDestination,
+    SoundEffectsDestination,
     SpeechIndexDestination,
     SpeechWordsDestination,
     StatisticsDestination,
@@ -106,6 +107,7 @@ _SIMPLE_DESTINATION_TO_VIEW_STATE: dict[type[Destination], ViewStates] = {
     CategoriesDestination: ViewStates.ON_CATEGORIES_NODE,
     AtlasDestination: ViewStates.ON_ATLAS_NODE,
     LedgerDestination: ViewStates.ON_LEDGER_NODE,
+    SoundEffectsDestination: ViewStates.ON_SOUND_EFFECTS_NODE,
     SearchDestination: ViewStates.ON_SEARCH_NODE,
     AllSearchDestination: ViewStates.ON_ALL_SEARCH_NODE,
     TitleSearchDestination: ViewStates.ON_TITLE_SEARCH_NODE,
@@ -171,6 +173,7 @@ class ReopenKind(Enum):
     DOCUMENT = auto()
     ATLAS = auto()
     LEDGER = auto()
+    SOUND_EFFECTS = auto()
 
 
 # The Words node under the Speech Bubble Index shows the speech index's own screen.
@@ -193,6 +196,7 @@ _DESTINATION_TO_REOPEN_KIND: dict[type[Destination], ReopenKind] = {
     DocumentDestination: ReopenKind.DOCUMENT,
     AtlasDestination: ReopenKind.ATLAS,
     LedgerDestination: ReopenKind.LEDGER,
+    SoundEffectsDestination: ReopenKind.SOUND_EFFECTS,
 }
 
 

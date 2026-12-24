@@ -60,6 +60,7 @@ from barks_reader.core.navigation import (
     PressAction,
     RandomTitlesDestination,
     ReadingDestination,
+    SoundEffectsDestination,
     TagDestination,
     TagGroupDestination,
     TagYearRangeDestination,
@@ -142,6 +143,9 @@ def reader_settings(tmp_path: Path) -> MagicMock:
     settings.wiki_bundle_dir = None
     settings.choose_only_unread = False
     _without_history(settings, tmp_path)
+    wall_file = tmp_path / "Sound Effects.zip"
+    wall_file.write_bytes(b"")
+    settings.sys_file_paths.get_sound_effects_file.return_value = wall_file
     return settings
 
 
@@ -251,7 +255,7 @@ MAIN text='Introduction' dest=IntroDestination() press=TOGGLE_ONLY register=None
   MAIN text='By the Numbers' dest=CorpusStatsDestination() press=OPEN_CORPUS_STATS register=None lazy=False repopulate=False
 """  # noqa: E501
 
-# Depth-limited: the five rows under it are hand-written, everything below them is
+# Depth-limited: the six rows under it are hand-written, everything below them is
 # generated and covered by `TestStoriesSubtree`.
 _STORIES_SNAPSHOT = """
 MAIN text='The Stories' dest=StoriesDestination() press=TOGGLE_ONLY register=None lazy=False repopulate=False
@@ -260,6 +264,7 @@ MAIN text='The Stories' dest=StoriesDestination() press=TOGGLE_ONLY register=Non
   STORY_GROUP text='[b]Categories[/b]' dest=CategoriesDestination() press=TOGGLE_ONLY register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Atlas[/b]' dest=AtlasDestination() press=OPEN_ATLAS register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Dollars and Cents[/b]' dest=LedgerDestination() press=OPEN_LEDGER register=None lazy=False repopulate=False
+  STORY_GROUP text='[b]Sound Effects[/b]' dest=SoundEffectsDestination() press=OPEN_SOUND_EFFECTS register=None lazy=False repopulate=False
 """  # noqa: E501
 
 _SEARCH_SNAPSHOT = """
@@ -385,11 +390,9 @@ class TestTopLevelStructure:
 
 
 class TestStoriesSubtree:
-    def test_stories_has_chrono_series_categories_the_atlas_and_the_ledger(
-        self, specs: tuple[NodeSpec, ...]
-    ) -> None:
+    def test_stories_has_three_lists_and_three_screens(self, specs: tuple[NodeSpec, ...]) -> None:
         stories = specs[1]
-        assert len(stories.children) == 5
+        assert len(stories.children) == 6
         assert all(child.kind is NodeKind.STORY_GROUP for child in stories.children)
 
     def test_the_atlas_is_a_row_with_nothing_under_it_that_opens_its_screen(
@@ -409,6 +412,26 @@ class TestStoriesSubtree:
         assert ledger.press_action is PressAction.OPEN_LEDGER
         assert ledger.children == ()
         assert ledger.lazy_children is None
+
+    def test_the_sound_effects_are_a_row_with_nothing_under_it_that_opens_its_screen(
+        self, specs: tuple[NodeSpec, ...]
+    ) -> None:
+        sound_effects = specs[1].children[5]
+        assert sound_effects.destination == SoundEffectsDestination()
+        assert sound_effects.press_action is PressAction.OPEN_SOUND_EFFECTS
+        assert sound_effects.children == ()
+        assert sound_effects.lazy_children is None
+
+    def test_a_data_pack_without_the_wall_has_no_sound_effects_row(
+        self,
+        reader_settings: MagicMock,
+        title_lists: dict[str, list[FantaComicBookInfo]],
+        tmp_path: Path,
+    ) -> None:
+        reader_settings.sys_file_paths.get_sound_effects_file.return_value = tmp_path / "none.zip"
+        stories = _build_specs(reader_settings, title_lists)[1]
+        assert len(stories.children) == 5
+        assert stories.children[-1].destination == LedgerDestination()
 
     def test_chrono_year_ranges(self, specs: tuple[NodeSpec, ...]) -> None:
         _assert_snapshot(specs[1].children[0], _CHRONO_SNAPSHOT)

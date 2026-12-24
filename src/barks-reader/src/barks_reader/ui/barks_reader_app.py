@@ -88,6 +88,7 @@ from .reader_screens import (
     DOCUMENT_READER_SCREEN,
     LEDGER_SCREEN,
     MAIN_READER_SCREEN,
+    SOUND_EFFECTS_SCREEN,
     WIKI_READER_SCREEN,
     ReaderScreenManager,
     ReaderScreens,
@@ -104,6 +105,7 @@ from .settings_fix import (
     SettingOptionsWithValue,
     install_settings_theme_kv,
 )
+from .sound_effects_screen import SoundEffectsScreen, get_sound_effects_screen
 from .speech_index_screen import SpeechIndexScreen
 from .statistics_screen import STATISTICS_SCREEN_KV_FILE, StatisticsScreen
 from .system_info_box import gather_system_info
@@ -161,6 +163,7 @@ class BarksReaderApp(App):
         self._corpus_stats_screen: CorpusStatsScreen | None = None
         self._atlas_screen: AtlasScreen | None = None
         self._ledger_screen: LedgerScreen | None = None
+        self._sound_effects_screen: SoundEffectsScreen | None = None
         self._window_manager: WindowManager | None = None
         self._on_stop_done = False
 
@@ -498,6 +501,13 @@ class BarksReaderApp(App):
         )
         self._ledger_screen = ledger_screen
 
+        logger.debug("Instantiating the sound effects screen...")
+        self._sound_effects_screen = get_sound_effects_screen(
+            SOUND_EFFECTS_SCREEN,
+            self.font_manager,
+            self._screen_switchers.close_sound_effects,
+        )
+
         reader_screens = ReaderScreens(
             self._main_screen,
             comic_reader_screen,
@@ -506,6 +516,7 @@ class BarksReaderApp(App):
             corpus_stats_screen,
             atlas_screen,
             ledger_screen,
+            self._sound_effects_screen,
         )
 
         return self._reader_screen_manager.add_screens(reader_screens)
@@ -525,6 +536,7 @@ class BarksReaderApp(App):
         assert self._corpus_stats_screen is not None
         assert self._atlas_screen is not None
         assert self._ledger_screen is not None
+        assert self._sound_effects_screen is not None
         self._main_screen.set_layout_mode(mode)
         self._comic_reader_screen.layout_mode = mode.value
         self._document_reader_screen.layout_mode = mode.value
@@ -532,6 +544,7 @@ class BarksReaderApp(App):
         self._corpus_stats_screen.layout_mode = mode.value
         self._atlas_screen.layout_mode = mode.value
         self._ledger_screen.layout_mode = mode.value
+        self._sound_effects_screen.layout_mode = mode.value
 
     def _set_custom_title_bar(self) -> None:
         assert self._main_screen is not None

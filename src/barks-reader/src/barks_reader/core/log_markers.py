@@ -290,6 +290,7 @@ FROM_BY_THE_NUMBERS: Final = "By the Numbers"
 FROM_WIKI_READER: Final = "wiki reader"
 FROM_ATLAS: Final = "atlas"
 FROM_LEDGER: Final = "ledger"
+FROM_SOUND_EFFECTS: Final = "sound effects"
 SWITCHING_TO_DOCUMENT_READER: Final = 'Switching to document reader for "{title}"...'
 DOCUMENT_READER_ACTIVE: Final = 'Document reader screen is active: "{title}".'
 SWITCHING_TO_BY_THE_NUMBERS: Final = "Switching to the By the Numbers page..."
@@ -299,6 +300,8 @@ SWITCHING_TO_ATLAS: Final = "Switching to the atlas..."
 ATLAS_ACTIVE: Final = "Atlas screen is active."
 SWITCHING_TO_LEDGER: Final = "Switching to the ledger..."
 LEDGER_ACTIVE: Final = "Ledger screen is active."
+SWITCHING_TO_SOUND_EFFECTS: Final = "Switching to the sound effects..."
+SOUND_EFFECTS_ACTIVE: Final = "Sound effects screen is active."
 
 # --------------------------------------------------- the document reader --
 DOCUMENT_OPENED: Final = 'Document reader opened "{title}" with {pages} pages.'
@@ -394,6 +397,11 @@ LEDGER_WALLPAPER_PICKED: Final = 'Ledger: the wallpaper for "{name}" is "{image}
 LEDGER_WALLPAPER_UP: Final = (
     'Ledger: the wallpaper for "{name}" is up: "{image}", loaded in {elapsed}.'
 )
+
+# ------------------------------------------------------- the sound effects --
+SOUND_EFFECTS_NODE_PRESSED: Final = "Sound effects node pressed."
+SOUND_EFFECTS_OPENED: Final = "Sound effects: opened."
+SOUND_EFFECTS_CLOSING: Final = "Sound effects: closing."
 
 # ---------------------------------------------------------- the title view --
 TITLE_VIEW_ENTERED_NAV: Final = "BottomTitleViewScreen: entered nav focus."

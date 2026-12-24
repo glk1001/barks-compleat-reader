@@ -175,6 +175,7 @@ class ViewPipeline:
         ViewStates.ON_CATEGORIES_NODE,
         ViewStates.ON_ATLAS_NODE,
         ViewStates.ON_LEDGER_NODE,
+        ViewStates.ON_SOUND_EFFECTS_NODE,
         ViewStates.ON_TITLE_NODE,
     }
 

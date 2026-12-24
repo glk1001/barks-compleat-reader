@@ -162,3 +162,8 @@ class ScreenSwitcherPort(Protocol):
     def switch_to_ledger(self) -> Callable[[], None]:
         """Open the Ledger."""
         ...
+
+    @property
+    def switch_to_sound_effects(self) -> Callable[[], None]:
+        """Open the wall of sound effects."""
+        ...

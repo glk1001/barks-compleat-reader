@@ -1,0 +1,45 @@
+# The page box is the document reader's and By the Numbers': a comic page, centred,
+# with the action bar reserved out of the top. The wall goes inside it.
+<SoundEffectsScreen>:
+    pos_hint: {"center_x": 0.5, "center_y": 0.5}
+
+    canvas.before:
+        Color:
+            rgba: 0.03, 0.03, 0.03, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+
+    FloatLayout:
+        id: sound_effects_page
+        pos_hint: {"center_x": 0.5, "center_y": 0.5}
+        size_hint: None, None
+        width: min((root.height - sound_effects_action_bar.height) / root.ASPECT_RATIO, root.width)
+        height: self.width * root.ASPECT_RATIO + sound_effects_action_bar.height
+
+        # The ground the wall is on, and all there is until its tiles are.
+        canvas.before:
+            Color:
+                rgba: 0.08, 0.08, 0.08, 1
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+    # Declared after the page so the page's ground cannot paint over it.
+    ReaderActionBar:
+        id: sound_effects_action_bar
+        pos_hint: {"center_x": 0.5, 'top': 1}
+        size_hint: None, None
+        height: root.ACTION_BAR_HEIGHT
+        # The pair's width on the spread, as By the Numbers' bar; the page beneath
+        # stays a page.
+        width: min(root.SPREAD_WIDTH_IN_PAGES * sound_effects_page.width, root.width) if root.layout_mode == 'spread' else sound_effects_page.width
+        icon_source: root.app_icon_filepath
+        title_text: root.action_bar_title
+
+        ChromeBarButton:
+            id: close_button
+            text: "Close"
+            icon: str(sys_paths.get_barks_reader_close_icon_file())
+            important: True
+            on_release: root.close()

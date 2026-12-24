@@ -8,7 +8,7 @@
 >
 > - [x] Stage 1, the tiles, and the maintainer's look through them
 > - [x] Stage 2, the table and its checks
-> - [ ] Stage 3, a screen that opens and closes
+> - [x] Stage 3, a screen that opens and closes
 > - [ ] Stage 4, the wall, and opening a story
 > - [ ] Stage 5, the two-page spread, with the whole panel
 > - [ ] Stage 6, finish

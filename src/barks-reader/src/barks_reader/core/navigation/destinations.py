@@ -97,6 +97,11 @@ class LedgerDestination(Destination):
 
 
 @dataclass(frozen=True, slots=True)
+class SoundEffectsDestination(Destination):
+    """'Sound Effects' node under Stories: the wall of the noises Barks lettered."""
+
+
+@dataclass(frozen=True, slots=True)
 class SearchDestination(Destination):
     """The 'Search' parent node."""
 
