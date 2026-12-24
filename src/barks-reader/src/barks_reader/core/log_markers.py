@@ -402,6 +402,21 @@ LEDGER_WALLPAPER_UP: Final = (
 SOUND_EFFECTS_NODE_PRESSED: Final = "Sound effects node pressed."
 SOUND_EFFECTS_OPENED: Final = "Sound effects: opened."
 SOUND_EFFECTS_CLOSING: Final = "Sound effects: closing."
+# The wall laid out, and every tile in view with its picture: once at each open, `elapsed`
+# from the open. The tile in focus logs itself, as every ring does (`NAV_FOCUS`).
+SOUND_EFFECTS_WALL_UP: Final = (
+    "Sound effects: the wall is up: {tiles} tiles in {rows} rows, {width} pixels wide, "
+    "the pictures in view loaded in {elapsed}."
+)
+# The wall's file could not be read: the page says so, with no wall.
+SOUND_EFFECTS_NO_WALL: Final = "Sound effects: no wall: {reason}"
+# A tile chosen: the wall closes and the main screen selects its story. `title` is the
+# title's enum name, `page` is empty for a one-pager.
+SOUND_EFFECTS_STORY_OPENING: Final = (
+    'Sound effects: opening "{title}" at page "{page}" from "{word}".'
+)
+# The wall opened where it was left for a story.
+SOUND_EFFECTS_RESUMED: Final = 'Sound effects: back on "{word}".'
 
 # ---------------------------------------------------------- the title view --
 TITLE_VIEW_ENTERED_NAV: Final = "BottomTitleViewScreen: entered nav focus."

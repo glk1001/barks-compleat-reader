@@ -14,6 +14,9 @@ from dataclasses import asdict, dataclass
 from typing import TYPE_CHECKING, Any, Final
 
 from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, STR_TITLE_TO_ENUM, Titles
+from barks_fantagraphics.comic_book_info import BARKS_TITLE_INFO
+
+from .reader_formatter import get_display_title_str
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -56,6 +59,28 @@ class SoundEffectTile:
     panel: int
     image: str
     aspect: float
+
+
+@dataclass(frozen=True, slots=True)
+class TileCaption:
+    """What is said of the tile in focus: its word, its count, and where its picture is from."""
+
+    word: str
+    count: str
+    story: str
+
+
+def tile_caption(tile: SoundEffectTile) -> TileCaption:
+    """Return what is said of a tile, with the words that are named by its picture alone."""
+    times = {1: "once", 2: "twice"}.get(tile.count, f"{tile.count} times")
+    *others, last = tile.also or ("",)
+    also = f"{', '.join(others)} and {last}" if others else last
+    year = BARKS_TITLE_INFO[tile.title].submitted_year
+    return TileCaption(
+        word=tile.word,
+        count=f"lettered {times}{', here with ' if also else ''}{also}",
+        story=f"{get_display_title_str(tile.title)}, {year}",
+    )
 
 
 def wall_to_json(tiles: Iterable[SoundEffectTile]) -> str:

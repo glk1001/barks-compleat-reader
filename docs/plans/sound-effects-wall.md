@@ -4,12 +4,12 @@
 
 > Status: **stage 1 done 2026-12-25**, the day after it was proposed. The layout was agreed
 > from a mock-up. The maintainer has looked through the tiles, and the choices made are in
-> `scripts/sound_effect_choices.txt`. Stage 2 was done the same day.
+> `scripts/sound_effect_choices.txt`. Stages 2 to 4 were done the same day.
 >
 > - [x] Stage 1, the tiles, and the maintainer's look through them
 > - [x] Stage 2, the table and its checks
 > - [x] Stage 3, a screen that opens and closes
-> - [ ] Stage 4, the wall, and opening a story
+> - [x] Stage 4, the wall, and opening a story
 > - [ ] Stage 5, the two-page spread, with the whole panel
 > - [ ] Stage 6, finish
 

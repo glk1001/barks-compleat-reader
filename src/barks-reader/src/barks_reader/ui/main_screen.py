@@ -1388,14 +1388,14 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
     def goto_title_with_pages(
         self, title: Titles, pages: tuple[str, ...], *, keyboard_initiated: bool
     ) -> None:
-        """Select ``title`` with some of its pages offered, for the atlas or the Ledger.
+        """Select ``title`` with some of its pages offered, for a screen that names pages.
 
-        That screen closes itself first, so the user lands here with the title's reading
-        controls up, as from a tag in the search: the first of the pages
-        offered (those marked for a place, or the one a sum is on), and the goto-page row
-        stepping through the rest. A story with none is offered where it was last read.
-        Focus goes to the title portal for a keyboard pick; a mouse pick stays in mouse
-        mode.
+        The screens are the atlas, the Ledger and the wall of sound effects. Each closes
+        itself first, so the user lands here with the title's reading controls up, as from
+        a tag in the search: the first of the pages offered (those marked for a place, or
+        the one a sum or a noise is on), and the goto-page row stepping through the rest.
+        A story with none is offered where it was last read. Focus goes to the title
+        portal for a keyboard pick; a mouse pick stays in mouse mode.
 
         The atlas pins every story set in a place, some in no Fantagraphics volume:
         one of those gets the volume notice, as from the search, where it ended the app.

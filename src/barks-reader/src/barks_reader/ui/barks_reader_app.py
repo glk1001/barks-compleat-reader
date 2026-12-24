@@ -505,7 +505,9 @@ class BarksReaderApp(App):
         self._sound_effects_screen = get_sound_effects_screen(
             SOUND_EFFECTS_SCREEN,
             self.font_manager,
+            self.reader_settings.sys_file_paths.get_sound_effects_file,
             self._screen_switchers.close_sound_effects,
+            self._main_screen.goto_title_with_pages,
         )
 
         reader_screens = ReaderScreens(

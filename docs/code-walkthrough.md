@@ -769,7 +769,7 @@ switching is an animated push/pop:
 | `CorpusStatsScreen` | `ui/corpus_stats_screen.py` | The Introduction's full-window *By the Numbers* page (§7.7). |
 | `AtlasScreen` | `ui/atlas_screen.py` | The Stories' full-window atlas: a map of the world and of its regions, with the stories pinned where they go (§7.11). |
 | `LedgerScreen` | `ui/ledger_screen.py` | *Dollars and Cents* under The Stories, the Ledger in the code: the sums of money spoken in the stories, by chapter, in today's dollars. On the two-page spread the chapters have the left page and the sums the right, over a picture from the story in focus. The chapters are `core/ledger.py`'s, the keys `core/ledger_cursor.py`'s, the rows `ui/ledger_panels.py`'s; the plan is `docs/plans/ledger.md`. |
-| `SoundEffectsScreen` | `ui/sound_effects_screen.py` | *Sound Effects* under The Stories: the wall of the noises Barks lettered. So far its bar over an empty page: `docs/plans/sound-effects-wall.md`. The tree has its row only when the data pack has the wall's file. |
+| `SoundEffectsScreen` | `ui/sound_effects_screen.py` | *Sound Effects* under The Stories: the wall of the noises Barks lettered, one tile for each word, in rows that fill the page, with a line under it for the tile in focus. How the tiles are laid and where each key goes are `core/sound_effects_wall.py`'s; `ui/sound_effects_wall_view.py` draws the rows near the view, whose pictures `core/sound_effect_pictures.py` loads off the UI thread. Choosing a tile opens its story at the page, and Go Back is the same tile. The tree has its row only when the data pack has the wall's file. Plan: `docs/plans/sound-effects-wall.md`. |
 
 **Sub-screens** are plain layouts stacked inside the `MainScreen` bottom pane,
 grouped by the `ScreenBundle` dataclass (`ui/screen_bundle.py`) and toggled by
@@ -1372,7 +1372,7 @@ always pulled in via `from .adapters import …`.
   tests about its live widgets), `linux_desktop_entry.py` (the `.desktop` file
   and icon the app writes under XDG data on Linux, from `barks_reader_app.py`),
   `reader_utils.py`, `reader_tree_view_utils.py`, `sound_effects.py` (the table and
-  the file of the wall of sound effects, whose screen is still an empty page) and
+  the file of the wall of sound effects) and
   `system_file_paths.py`. In `ui/`: the bottom-pane screens
   `bottom_title_view_screen.py`, `fun_image_view_screen.py`,
   `main_index_screen.py` and `speech_index_screen.py`; the window plumbing

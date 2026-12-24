@@ -6,7 +6,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from barks_reader.core.panel_image_loader import PanelImageLoader
 from barks_reader.ui import panel_texture_loader as loader_module
-from barks_reader.ui.panel_texture_loader import PanelTextureLoader
+from barks_reader.ui.panel_texture_loader import PanelTextureLoader, pil_to_texture
 from kivy.core.image import Texture
 from PIL import Image
 
@@ -95,7 +95,7 @@ class TestLoadTexture:
 
         mock_callback.assert_called_once_with(None, error)
 
-    def test_pil_to_texture_is_static(self) -> None:
+    def test_pil_to_texture(self) -> None:
         mock_pil = MagicMock(spec=Image.Image)
         mock_pil.size = (50, 50)
         mock_pil.tobytes.return_value = b"data"
@@ -104,7 +104,7 @@ class TestLoadTexture:
             mock_tex = MagicMock()
             mock_texture_cls.create.return_value = mock_tex
 
-            result = PanelTextureLoader._pil_to_texture(mock_pil)
+            result = pil_to_texture(mock_pil)
 
             mock_texture_cls.create.assert_called_once_with(size=(50, 50))
             mock_tex.blit_buffer.assert_called_once_with(
@@ -126,7 +126,7 @@ class TestRealTexture:
         image.paste(clear, (1, 1, 2, 2))
         assert image.tobytes() == pixels
 
-        texture = PanelTextureLoader._pil_to_texture(image)
+        texture = pil_to_texture(image)
 
         assert texture.size == (2, 2)
         assert texture.colorfmt == "rgba"

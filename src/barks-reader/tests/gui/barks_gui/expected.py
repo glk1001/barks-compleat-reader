@@ -37,6 +37,7 @@ from barks_reader.core.document_chapters import (
 from barks_reader.core.document_links import StoryLink, load_story_links
 from barks_reader.core.filtered_title_lists import FilteredTitleLists
 from barks_reader.core.page_info_adapters import FantagraphicsPanelSegmentsAdapter
+from barks_reader.core.sound_effects import read_wall
 from barks_reader.core.speech_hits import MAX_WORD_SEARCH_TITLE_AND_PAGES_LEN, speech_hit_rows
 from barks_reader.core.system_file_paths import SystemFilePaths
 from barks_reader.core.wiki_integration import wiki_page_for_title
@@ -48,6 +49,7 @@ if TYPE_CHECKING:
     from barks_fantagraphics.search_evaluate import WordQueryResult
     from barks_fantagraphics.tag_query import TagMatch
     from barks_reader.core.comic_book_page_info import ComicLayout
+    from barks_reader.core.sound_effects import SoundEffectTile
 
 # The page image types the document reader shows.
 DOCUMENT_IMAGE_SUFFIXES = PAGE_IMAGE_EXTENSIONS
@@ -171,6 +173,11 @@ def illustrated_history_chapters() -> list[DocumentChapter]:
 def sound_effects_file() -> Path:
     """Return the file of the sound effects wall, which an older data pack has not got."""
     return system_paths().get_sound_effects_file()
+
+
+def sound_effects() -> tuple[SoundEffectTile, ...]:
+    """Return the wall's tiles, in the order it shows them."""
+    return read_wall(sound_effects_file())
 
 
 @dataclass(frozen=True, slots=True)

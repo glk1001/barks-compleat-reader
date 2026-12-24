@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import zipfile
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
 import pytest
@@ -12,7 +13,9 @@ from barks_reader.core.sound_effects import (
     WALL_TABLE,
     SoundEffectsWallError,
     SoundEffectTile,
+    TileCaption,
     read_wall,
+    tile_caption,
     wall_from_json,
     wall_to_json,
 )
@@ -34,6 +37,32 @@ CRASH = SoundEffectTile(
 )
 # A one-pager's, which has no page to open at.
 ZOW = SoundEffectTile("ZOW", 1, (), Titles.IF_THE_HAT_FITS, None, 7, "112", 1, "tiles/z.jpg", 1.0)
+
+
+def test_a_tile_is_told_by_its_word_its_count_and_its_story() -> None:
+    assert tile_caption(replace(CRASH, also=())) == TileCaption(
+        word="CRASH", count="lettered 170 times", story="Lost in the Andes!, 1948"
+    )
+
+
+@pytest.mark.parametrize(("count", "said"), [(1, "once"), (2, "twice"), (3, "3 times")])
+def test_a_word_lettered_seldom_is_said_to_be(count: int, said: str) -> None:
+    assert tile_caption(replace(ZOW, count=count)).count == f"lettered {said}"
+
+
+@pytest.mark.parametrize(
+    ("also", "said"),
+    [
+        (("SMASH",), "SMASH"),
+        (("SMASH", "TINKLE"), "SMASH and TINKLE"),
+        (("SMASH", "TINKLE", "ZIP"), "SMASH, TINKLE and ZIP"),
+    ],
+)
+def test_the_words_with_no_tile_of_their_own_are_named_by_the_one_that_has_their_picture(
+    also: tuple[str, ...], said: str
+) -> None:
+    caption = tile_caption(replace(CRASH, also=also))
+    assert caption.count == f"lettered 170 times, here with {said}"
 
 
 def test_a_table_is_read_as_it_was_written() -> None:

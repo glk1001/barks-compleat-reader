@@ -111,6 +111,7 @@ TIMED: dict[str, str] = {
     "atlas map wallpaper up": markers.ATLAS_MAP_WALLPAPER_UP,
     "ledger chapter shown": markers.LEDGER_CHAPTER_SHOWN,
     "ledger wallpaper up": markers.LEDGER_WALLPAPER_UP,
+    "sound effects wall up": markers.SOUND_EFFECTS_WALL_UP,
 }
 
 # Seconds, the committed fallback: calibrated on 2026-09-23 from the slowest of
@@ -137,6 +138,8 @@ BUDGETS: dict[str, float] = {
     # 2026-12-24: the rows of the longest chapter made, the 107 prices.
     "ledger chapter shown": 1.0,  # 0.2s
     "ledger wallpaper up": 2.0,  # the same work as the atlas's
+    # 2026-12-25: from the open, with the switch of screens in it.
+    "sound effects wall up": 3.0,  # 0.7s
 }
 
 _ELAPSED_RE = re.compile(r"^(\d+(?:\.\d+)?)(ms|s)$")

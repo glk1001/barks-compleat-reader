@@ -11,6 +11,15 @@ from .adapters import KivyClockScheduler
 type TextureLoaderCallback = Callable[[Texture | None, Exception | None], None]
 
 
+def pil_to_texture(pil: Image.Image) -> Texture:
+    """Upload an RGBA image to a texture. On the UI thread only."""
+    tex = Texture.create(size=pil.size)
+    tex.blit_buffer(pil.tobytes(), colorfmt="rgba", bufferfmt="ubyte")
+    tex.flip_vertical()
+
+    return tex
+
+
 class PanelTextureLoader:
     """Load a texture in a background thread.
 
@@ -47,14 +56,6 @@ class PanelTextureLoader:
                 return
 
             assert img is not None
-            callback(self._pil_to_texture(img), None)
+            callback(pil_to_texture(img), None)
 
         self._pil_loader.load_pil(panel_path, pil_callback)
-
-    @staticmethod
-    def _pil_to_texture(pil: Image.Image) -> Texture:
-        tex = Texture.create(size=pil.size)
-        tex.blit_buffer(pil.tobytes(), colorfmt="rgba", bufferfmt="ubyte")
-        tex.flip_vertical()
-
-        return tex
