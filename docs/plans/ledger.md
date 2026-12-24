@@ -5,16 +5,16 @@
 <!-- cspell:ignore quadruplatillion quintuplatillion multiplujillion obsquatumatillion -->
 <!-- cspell:ignore uncountabijillion skydillion impossibitrillion amplifatillion umptuplatillion -->
 
-> Status: **in progress; proposed 2026-12-23.** Tick a stage off here, with its commit, as it
-> lands.
+> Status: **built 2026-12-24; proposed the day before.** The new how-to pages go out in the
+> next data pack.
 >
 > - [x] Stage 1, the entries (`4e8392b8`)
 > - [x] Stage 2, the table and its checks (`cf448927`)
 > - [x] Stage 3, the chapters (`ca18febc`)
 > - [x] Stage 4, a screen that opens and closes (`274609e7`)
 > - [x] Stage 5, the rows, and opening a story (`46abb354`)
-> - [x] Stage 6, the two-page spread
-> - [ ] Stage 7, finish
+> - [x] Stage 6, the two-page spread (`2c77bc7a`)
+> - [x] Stage 7, finish
 
 A screen of the money in Barks's stories: what Scrooge says he is worth, what he pays, what
 a hamburger costs in Duckburg, each in the words of the balloon, with the sum in today's
@@ -198,7 +198,7 @@ Each stage is its own change, green on its own.
 6. **The two-page spread.** *Done 2026-12-24.* The chapters on the left page and the sums on
    the right. The maintainer asked for the picture behind both, and chose how much of it
    comes through behind the sums.
-7. **Finish.** GUI tests with their timing budgets and the spread matrix
+7. **Finish.** *Done 2026-12-24.* GUI tests with their timing budgets and the spread matrix
    (`scripts/run_gui_matrix.sh`); `docs/how-to-use.md` with its generated pages, which then go
    in the next data pack; `docs/code-walkthrough.md`; the README; the backlog item ticked.
 
@@ -207,7 +207,7 @@ plain file, the screen will not save it.
 
 ## Left for later
 
-- **Pictures.** The panel beside the quote, or a story picture behind the page as the Atlas has.
+- **The panel beside the quote.** On the two-page spread a story picture is behind the pages.
 - **The read mark** on each row, as the Atlas's rows have.
 - **A joke chart of the fortune:** a flat line at three cubic acres.
 - **Left and Right to jump** ten rows of a long chapter: the prices are 107.

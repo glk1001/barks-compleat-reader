@@ -116,13 +116,15 @@ The tree on the left is the primary way to find stories. Its top-level sections 
   guide (*How to Use the Barks Reader*, which the menu's *How To* also opens), and
   *By the Numbers*, a one-page statistical portrait of the whole corpus, with a count of
   how many of the stories you have read.
-- **The Stories** — all Barks stories, browsable in four ways:
+- **The Stories** — all Barks stories, browsable in five ways:
   - *Chronological* — organised by Barks' submission dates.
   - *Series* — grouped by the comic series they appeared in (Comics & Stories, Donald Duck Adventures, 
     Uncle Scrooge Adventures, etc.).
   - *Categories* — thematic groupings.
   - *Atlas* — a map of the world with a pin on every place the stories go: see
     [The Atlas](#the-atlas) below.
+  - *Dollars and Cents* — the sums of money spoken in the stories, in today's dollars: see
+    [Dollars and Cents](#dollars-and-cents) below.
 - **Search** — *All* searches titles, tags, words and the wiki at once; or find stories by
   *Titles*, by *Tags*, or by *Words* (speech-bubble text). Words and tags can be combined,
   narrowed to an era, and a word search to who says it or to a tag's stories: see
@@ -310,6 +312,29 @@ coasts and borders, which are in the public domain.
 
 ---
 
+## Dollars and Cents
+
+**The Stories → Dollars and Cents** lists some three hundred sums of money spoken in the
+stories, full window: what Scrooge says he is worth, what he pays, what a fishing rod or a
+fur coat costs in Duckburg. It is a choice of the best of them, not every sum there is.
+
+- **Seven chapters**, from *Scrooge's Fortune* to *Small Economies*, each with the number of
+  sums it holds. **Press a chapter** to show its sums, in the order Barks sent the stories
+  in. On a single page they are under the chapters; on the two-page spread they have the
+  right page, and behind both pages is a picture from one of the stories.
+- **Each sum** has what the money is for, the words as they are in the speech bubble, and who
+  says them, in which story. At the right is the sum, and under it what it comes to
+  **today**, worked out from the year Barks sent the story in.
+- **Some have no sum for today**: one from long before the story, such as wages in the
+  Klondike; and a share, such as ten cents of each dollar collected. Where the money is
+  shillings, bottle caps or gallons of silver dollars, there is no sum at the right either.
+  Nor is there for what Scrooge says he is worth: nobody knows what a fantasticatillion is.
+- **Press a sum** to go to its story's title view, with the page where it is spoken offered
+  by the *Goto page* checkbox. **Go Back** there returns to the sum you left.
+- **Back** in the bar steps out of a chapter's sums. **Close** returns to the tree.
+
+---
+
 <!-- cspell:ignore irline duckin -->
 
 ## Searching
@@ -432,6 +457,11 @@ opposite arrow always goes back the way you came. <kbd>Enter</kbd> goes into a r
 list of stories, where <kbd>Up</kbd> <kbd>Down</kbd> move along the list and <kbd>Enter</kbd> opens a story. <kbd>Esc</kbd> steps
 back out one level at a time, and from the map of the world lifts focus to the bar, where
 <kbd>Enter</kbd> on **Close** returns to the tree.
+
+In **Dollars and Cents**, <kbd>Up</kbd> <kbd>Down</kbd> move between the chapters, and the sums change with them.
+<kbd>Enter</kbd> goes into a chapter's sums, where <kbd>Up</kbd> <kbd>Down</kbd> move along them and <kbd>Enter</kbd> opens the
+story. <kbd>Esc</kbd> goes back to the chapters, and from there to the bar, where <kbd>Enter</kbd> on **Close**
+returns to the tree.
 
 ---
 

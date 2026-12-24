@@ -34,6 +34,7 @@ HOW_TO_BACKGROUNDS: Backgrounds = (
     (9, "217.jpg"),
     (7, "243.jpg"),
     (8, "224.jpg"),
+    (12, "249.jpg"),  # Scrooge afloat on his money: the page of Dollars and Cents
     (9, "216.jpg"),
     (7, "247.jpg"),
     (8, "248.jpg"),

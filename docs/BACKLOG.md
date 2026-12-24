@@ -429,9 +429,11 @@ The world as a place:
 - [ ] **Scrooge's life, as Barks told it** — a timeline inside the stories' world, each
       fact (the Klondike, the Number One Dime, the first bin) linked to the panel that
       established it.
-- [ ] **The ledger** — every sum of money spoken in a bubble, in today's dollars, and a
+- [x] **The ledger** — every sum of money spoken in a bubble, in today's dollars, and a
       chart of how Scrooge's stated fortune grows. Planned 2026-12-23 as a curated
       screen without the chart, since the fortune does not grow: `docs/plans/ledger.md`.
+      *Built 2026-12-24: The Stories → Dollars and Cents; the plan records each stage, and
+      what is left for later.*
 
 New ways to read:
 

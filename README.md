@@ -19,6 +19,9 @@ navigation and a visually engaging interface.
     - **Atlas**: A map of the world and of its regions, and a chart of the sky for the stories that leave the
       Earth, with a pin on every place the stories go; a pin lists its stories and shows how many of them you
       have read.
+    - **Dollars and Cents**: What a fishing rod, a fur coat or an hour's work costs in Duckburg: some three hundred
+      sums of money spoken in the stories, in the words of the speech bubble, with what most of them come to in
+      today's dollars. Each opens its story, with its page offered.
 - **Search**: Quickly find titles by name, stories by specific tags, or stories by the words in their speech
   bubbles (the *Words* search) using the integrated search boxes.
 - **Rich User Interface**: A dynamic 'TreeView' provides easy navigation, while the main view displays context-aware
