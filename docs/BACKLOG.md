@@ -3,7 +3,7 @@
 Enhancement ideas grouped by area. Checkboxes track status. This is a living
 document; add items as they surface and tick them off as they land.
 
-Last updated: 2026-12-24.
+Last updated: 2026-12-25.
 
 **Other to-do lists** (counts as of 2026-11-12; each list is the source of truth):
 
@@ -470,7 +470,7 @@ Looking across the whole corpus:
 - [ ] **A character through time** — Donald or Scrooge, one panel a year, with a scrubber
       from 1943 to 1966.
 - [ ] **A wall of sound effects** — a screen packed edge to edge with Barks's lettering, one
-      tile for each of some 760 sound words, the most used first; Return opens the story.
+      tile for each of some 670 sound words, the most used first; Return opens the story.
       Layout agreed 2026-12-24: `docs/plans/sound-effects-wall.md`.
 - [ ] **A wall of signs** — the same screen, for the signs, labels and newspapers in the
       scene. It needs choosing by hand: most of the 5,162 are a word or two, and about 570

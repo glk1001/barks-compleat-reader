@@ -9,3 +9,44 @@
 #     SNAP = drop
 #
 # By the alphabet.
+#
+# cspell:disable
+
+BLUE = drop
+BOMP = 17/046/8
+BOO = drop
+BZSS = drop
+CHOGA = drop
+CHOO-CHOO = drop
+COO = 23/031/1
+CREAK = 14/123/7
+CROAAK = drop
+CRUNK = 30/109/3
+DA-DA = drop
+DING = 19/054/8
+DIP = drop
+DO = drop
+DRR = drop
+FEEP = 5/143/8
+HARPIES = drop
+HELLO = drop
+HOOK = drop
+KA-WOOM = 25/055/1
+PAF = drop
+PIP = 29/123/5
+PLANK = drop
+PLOOK = drop
+POINK = drop
+QUACK = 22/013/2
+RAK = 17/045/5
+ROMP = 17/046/8
+SMOO = drop
+SOO = drop
+SQUEECH = 5/041/5
+TAT = 3/077/3
+TWEET = 6/056/4
+UMPA = drop
+WADDA = drop
+WHO = drop
+ZOOWW = drop
+ZUNK = drop

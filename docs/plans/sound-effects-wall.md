@@ -1,11 +1,12 @@
 # Plan: the wall of sound effects
 
-<!-- cspell:ignore CLIK CLUK -->
+<!-- cspell:ignore CLIK CLUK YEOW -->
 
-> Status: **stage 1 begun 2026-12-24**, the day it was proposed. The layout was agreed from a
-> mock-up. The tiles are cut, and wait for the maintainer's look through them.
+> Status: **stage 1 done 2026-12-25**, the day after it was proposed. The layout was agreed
+> from a mock-up. The maintainer has looked through the tiles, and the choices made are in
+> `scripts/sound_effect_choices.txt`.
 >
-> - [ ] Stage 1, the tiles, and the maintainer's look through them
+> - [x] Stage 1, the tiles, and the maintainer's look through them
 > - [ ] Stage 2, the table and its checks
 > - [ ] Stage 3, a screen that opens and closes
 > - [ ] Stage 4, the wall, and opening a story
@@ -30,17 +31,19 @@ Everything else is proposed. The questions still open are at the end.
 
 ## What the data says
 
-Counted on 2026-12-24, from the search index as shipped and the OCR files.
+Counted on 2026-12-25, from the OCR files and an index built from them that morning. In that
+index the noises a voice makes (GULP, SNORT, YEOW) are no longer sound effects.
 
-- 4,745 of the index's 77,547 speech groups are sound effects, in 462 titles.
-- They hold 829 different words, once a letter drawn out three times or more is cut to
-  two. That makes 760 tiles: 53 words are lettered only in a picture another word has, and 16
-  have no picture yet. For eight of those the OCR has been corrected since the index was built,
-  so a rebuilt index drops or finds them. The other eight are on pages with no restored image:
-  *Good Deeds* and two one-pagers. 357 of the tiles are of a word lettered once.
+- 4,551 of the index's 77,564 speech groups are sound effects, in 461 titles.
+- They hold 735 different words, once a letter drawn out three times or more is cut to
+  two. The maintainer dropped 24 of them. That leaves 666 tiles: 42 words are lettered only in
+  a picture another word has, and three are on pages with no restored image, in two
+  one-pagers. 305 of the tiles are of a word lettered once.
+- A picture that is dropped can come back as the tile of another word in it: with BOO dropped,
+  WOO! SOO! BOO! went to SOO. So the other words of such a picture are dropped as well.
 - A word's count is the number of effects it is in, as in the Sound Effects cloud
   (`sound_effect_counts` in `scripts/word_cloud_weights.py`): BANG! BANG! BANG! is one. By
-  that count the commonest are CRASH and ZOW, with 169 each, BAM, CLICK and THUD.
+  that count the commonest are CRASH, with 170, ZOW, BAM, CLICK and THUD.
 - The index says what is a sound effect, and in which panel, but not where in the panel. The
   preliminary OCR files have a box for every one. The app does not have those files, so the
   tiles are cut on the main PC.
@@ -52,7 +55,7 @@ Counted on 2026-12-24, from the search index as shipped and the OCR files.
 **The wall** is rows of tiles, like courses of brick. The tiles of a row are one height and of
 different widths, and the row exactly fills the page. There is no white space: a tile takes in
 the drawing around its lettering, and never crosses its panel's border. About 38 tiles fill a
-page, so the whole wall is some 20 pages of scrolling.
+page, so the whole wall is some 18 pages of scrolling.
 
 **The tile in focus** has a yellow frame. What is said of it is the word, how many times Barks
 lettered it, and the story and year the tile is from.
@@ -151,7 +154,7 @@ Each stage is its own change, green on its own.
   over 400 are Beagle Boys' jerseys, and 95 are the car's 313. The good ones are long, such as
   "Potts Pottery: Pot Your Petunias in a Potts Pot". About 570 have five words or more, repeats
   included, and that is the list to choose from.
-- **Every lettering of a word**, behind its tile. All 4,745 crops would be about 90 MB.
+- **Every lettering of a word**, behind its tile. All 4,551 crops would be about 90 MB.
 
 ## Open questions
 
