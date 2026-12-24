@@ -484,9 +484,9 @@ BARKS_EXTRA_INFO = {
     Titles.FABULOUS_PHILOSOPHERS_STONE_THE: "The philosopher's stone was an alchemists' legend,"
     " said to turn base metals into gold and often to give long life. Nicolas Flamel, a"
     " 14th-century Parisian, was later said to have made one. Here it nearly kills Scrooge"
-    " instead.\n\nThe nephews declare the Guidebook infallible: [i]\"The [/i]Junior Woodchucks'"
-    " Guide Book[i] says the Labyrinth existed, and the [/i]Junior Woodchucks' Guide Book[i] is"
-    ' never wrong!"[/i]',
+    ' instead.\n\nIn this story, the nephews declare the Guidebook infallible: [i]"The [/i]Junior'
+    " Woodchucks' Guide Book[i] says the Labyrinth existed, and the [/i]Junior Woodchucks' Guide"
+    ' Book[i] is never wrong!"[/i]',
     Titles.DONALDS_RAUCOUS_ROLE: 'Barks commented in 1994: [i]"Another one is a ten-page story of'
     " Donald, where he got to complaining about everything being too noisy and he moves to a very"
     " quiet place and he was not satisfied until everything was absolutely silent around him. He"
