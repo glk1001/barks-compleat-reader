@@ -2,18 +2,22 @@
 
 The reader moves about it with the remote's six keys (``docs/plans/sound-effects-wall.md``):
 the arrows from tile to tile, Return onto the tile's own story, and Escape to the bar. The
-first tap on a tile puts the focus on it, and the next opens its story. A story opened from
-a tile is left by Go Back, which opens the wall again on that tile.
+first tap on a tile puts the focus on it, and the next opens its story, as does a tap on the
+words that say what it is. A story opened from
+a tile is left by Go Back, which opens the wall again on that tile. On the two-page spread the
+right page is the panel of the tile the focus rests on.
 """
 
 from __future__ import annotations
 
+import re
 from typing import TYPE_CHECKING
 
 import pytest
 from barks_gui import expected, nodes, taps
 from barks_reader.core import log_markers as markers
 from barks_reader.core.log_markers import pattern
+from barks_reader.core.main_layout import TWO_PAGE_SPREAD
 
 if TYPE_CHECKING:
     from barks_gui.harness import AppBoot
@@ -24,6 +28,7 @@ SOUND_EFFECTS_ENTERED = pattern(markers.SCREEN_ENTERED, name="sound_effects")
 MAIN_FROM_SOUND_EFFECTS = pattern(markers.MAIN_SCREEN_ACTIVE, origin=markers.FROM_SOUND_EFFECTS)
 MAIN_ENTERED = pattern(markers.SCREEN_ENTERED, name="main_screen")
 RESUMED = pattern(markers.SOUND_EFFECTS_RESUMED)
+ANY_SOURCE = re.compile(".*")
 
 
 def _in_focus(tile: SoundEffectTile) -> str:
@@ -34,11 +39,17 @@ def _up() -> str:
     return pattern(markers.SOUND_EFFECTS_WALL_UP, tiles=str(len(expected.sound_effects())))
 
 
-def _open_the_sound_effects_from_its_node(boot: AppBoot) -> Driver:
+def _panel_up(tile: SoundEffectTile, source: str | re.Pattern[str]) -> str:
+    return pattern(markers.SOUND_EFFECTS_PANEL_UP, word=tile.word, source=source)
+
+
+def _open_the_sound_effects_from_its_node(
+    boot: AppBoot, ini: dict[str, str] | None = None
+) -> Driver:
     """Boot on The Stories, walk down to its row and press it."""
     if not expected.sound_effects_file().is_file():
         pytest.skip(f"no sound effects wall here: {expected.sound_effects_file()}")
-    d = boot(nodes.THE_STORIES)
+    d = boot(nodes.THE_STORIES, ini=ini)
     d.select_node(nodes.SOUND_EFFECTS)
     with (
         d.expect(markers.SOUND_EFFECTS_NODE_PRESSED),
@@ -199,3 +210,56 @@ def test_a_tap_goes_to_a_tile_and_the_next_opens_its_story(boot: AppBoot) -> Non
         d.expect(SOUND_EFFECTS_ENTERED),
     ):
         d.go_back()
+
+
+def test_on_the_spread_the_panel_of_the_tile_the_focus_rests_on_is_shown(boot: AppBoot) -> None:
+    """The first tile's at the open, and the next one's a step later, from the reader's volumes."""
+    first, second = expected.sound_effects()[:2]
+    d = _open_the_sound_effects_from_its_node(
+        boot, {"main_screen_layout": TWO_PAGE_SPREAD, "use_prebuilt_comics": "0"}
+    )
+    d.wait_for(_panel_up(first, "the whole panel"))
+    d.key_then_wait(_panel_up(second, "the whole panel"), "Right")
+
+
+def test_with_prebuilt_comics_the_tile_stands_in_for_its_panel(boot: AppBoot) -> None:
+    """Then the reader has no volumes to cut the panel from."""
+    first = expected.sound_effects()[0]
+    d = _open_the_sound_effects_from_its_node(
+        boot, {"main_screen_layout": TWO_PAGE_SPREAD, "use_prebuilt_comics": "1"}
+    )
+    d.wait_for(_panel_up(first, "its tile"))
+
+
+def _tap_opens_the_story(d: Driver, tile: SoundEffectTile, kv_id: str) -> None:
+    with (
+        d.expect(
+            pattern(markers.SOUND_EFFECTS_STORY_OPENING, title=tile.title.name, word=tile.word)
+        ),
+        d.expect(
+            pattern(markers.NEW_SELECTED_NODE, name=tile.title.name, previous=nodes.SOUND_EFFECTS)
+        ),
+        d.expect(MAIN_ENTERED),
+    ):
+        taps.tap(d, kv_id=kv_id)
+
+
+def test_on_the_spread_a_tap_on_the_panel_or_its_words_opens_the_story(boot: AppBoot) -> None:
+    """Go Back from either is the wall again, on that tile and its panel."""
+    tile = expected.sound_effects()[0]
+    d = _open_the_sound_effects_from_its_node(boot, {"main_screen_layout": TWO_PAGE_SPREAD})
+    d.wait_for(_panel_up(tile, ANY_SOURCE))
+    _tap_opens_the_story(d, tile, "sound_effects_panel_words")
+    with (
+        d.expect(pattern(markers.SOUND_EFFECTS_RESUMED, word=tile.word)),
+        d.expect(_panel_up(tile, ANY_SOURCE)),
+        d.expect(SOUND_EFFECTS_ENTERED),
+    ):
+        d.go_back()
+    _tap_opens_the_story(d, tile, "sound_effects_panel")
+
+
+def test_on_one_page_a_tap_on_the_line_under_the_wall_opens_the_story(boot: AppBoot) -> None:
+    """The line says what the tile in focus is, and its story is that tile's."""
+    d = _open_the_sound_effects_from_its_node(boot)
+    _tap_opens_the_story(d, expected.sound_effects()[0], "sound_effects_caption")

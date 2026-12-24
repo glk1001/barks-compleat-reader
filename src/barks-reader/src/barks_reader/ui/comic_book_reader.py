@@ -81,6 +81,7 @@ if TYPE_CHECKING:
 
     from barks_reader.core.comic_book_page_info import ComicLayout, PageInfo
     from barks_reader.core.display_unit import DisplayUnit
+    from barks_reader.core.fantagraphics_volumes import FantagraphicsArchive
     from barks_reader.core.page_image import PageImage
     from barks_reader.core.reader_settings import ReaderSettings
 
@@ -341,6 +342,10 @@ class ComicBookReader(FloatLayout):
     def init_data(self) -> None:
         """Have the loader preload what it needs, ahead of the first comic."""
         self._comic_book_loader.init_data()
+
+    def get_volume_archive(self, volume: int) -> FantagraphicsArchive | None:
+        """Return what the loader knows of a volume (`ComicBookLoader.get_volume_archive`)."""
+        return self._comic_book_loader.get_volume_archive(volume)
 
     def read_comic(
         self,

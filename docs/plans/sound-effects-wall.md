@@ -4,13 +4,13 @@
 
 > Status: **stage 1 done 2026-12-25**, the day after it was proposed. The layout was agreed
 > from a mock-up. The maintainer has looked through the tiles, and the choices made are in
-> `scripts/sound_effect_choices.txt`. Stages 2 to 4 were done the same day.
+> `scripts/sound_effect_choices.txt`. Stages 2 to 5 were done the same day.
 >
 > - [x] Stage 1, the tiles, and the maintainer's look through them
 > - [x] Stage 2, the table and its checks
 > - [x] Stage 3, a screen that opens and closes
 > - [x] Stage 4, the wall, and opening a story
-> - [ ] Stage 5, the two-page spread, with the whole panel
+> - [x] Stage 5, the two-page spread, with the whole panel
 > - [ ] Stage 6, finish
 
 A screen packed edge to edge with the noises Barks lettered, one tile for each sound word, to
@@ -118,8 +118,14 @@ the rows be worked out before any picture is loaded.
 **The whole panel** on the spread is cut from the page in the reader's own volume, by the
 panel-segments file the app already has. That is one page decoded, about 45 ms on the main PC,
 off the UI thread, and only once the focus has rested. With the volume missing, the tile is
-shown enlarged instead. *Not yet checked:* that the boxes fit the volumes' own pages as they
-fit the restored ones, overrides included.
+shown enlarged instead.
+
+Checked on 2026-12-25 for all 666 tiles: the boxes fit the volumes' own pages exactly, the 12
+on a bundled override page among them. A scan of another size has its boxes scaled to it. The
+panel and its words change together, once the focus has rested for 0.15 seconds, so the
+right page never says one word and shows another. A reader with prebuilt comics has no
+volumes, and gets the tile. A tap on the panel or its words opens the story, and so does one
+on the line under the wall on one page.
 
 **The rows and the focus** (new, in `core`): the packing of the tiles into rows for a width,
 and where each arrow goes. Pure functions, tested without Kivy.

@@ -904,6 +904,35 @@ def test_resolve_archive_for_comic_reads_the_volumes_first_when_not_yet_read(
     assert returned is fake_archive
 
 
+def test_a_volume_is_had_outside_a_comic_scanned_only_if_it_was_not_before(
+    loader: ComicBookLoader,
+    mock_reader_settings: MagicMock,
+) -> None:
+    mock_reader_settings.use_prebuilt_archives = False
+    volumes = MagicMock()
+    loader._fanta_volume_archives = None
+
+    def read_volumes() -> None:
+        loader._fanta_volume_archives = volumes
+
+    with patch.object(loader, "init_data", side_effect=read_volumes) as init_data:
+        for _ in range(2):
+            got = loader.get_volume_archive(7)
+            assert got is volumes.get_fantagraphics_archive.return_value
+    init_data.assert_called_once_with()
+    volumes.get_fantagraphics_archive.assert_called_with(7)
+
+
+def test_with_prebuilt_comics_no_volume_is_had_and_none_scanned(
+    loader: ComicBookLoader,
+    mock_reader_settings: MagicMock,
+) -> None:
+    mock_reader_settings.use_prebuilt_archives = True
+    with patch.object(loader, "init_data") as init_data:
+        assert loader.get_volume_archive(7) is None
+    init_data.assert_not_called()
+
+
 def test_a_new_comic_stops_the_one_still_loading(
     loader: ComicBookLoader,
     page_map_and_order: tuple[OrderedDict[str, Any], list[str]],

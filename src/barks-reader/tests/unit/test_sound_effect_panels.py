@@ -1,0 +1,244 @@
+"""Tests for finding and cutting the panel a sound effect's tile is from."""
+
+from __future__ import annotations
+
+import json
+import zipfile
+from pathlib import Path
+from threading import Thread
+from typing import TYPE_CHECKING
+from unittest.mock import MagicMock, patch
+
+import pytest
+from barks_fantagraphics.barks_titles import Titles
+from barks_fantagraphics.comics_database import get_fanta_title_for_volume
+from barks_reader.core import sound_effect_panels as panels_module
+from barks_reader.core.fantagraphics_volumes import (
+    FantagraphicsArchive,
+    PageSourceKind,
+    VolumeScanError,
+)
+from barks_reader.core.sound_effect_panels import (
+    LoadedPanel,
+    PanelPlace,
+    SoundEffectPanelLoader,
+    SoundEffectPanels,
+    cut_panel,
+    enlarge_tile,
+)
+from barks_reader.core.sound_effects import SoundEffectTile
+from barks_reader.core.testing.fakes import FakeScheduler
+from PIL import Image
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+_TILE = SoundEffectTile(
+    "CRASH", 170, (), Titles.LOST_IN_THE_ANDES, "7", 7, "012", 2, "tiles/CRASH.jpg", 1.5
+)
+_SEGMENTS_DIR = Path("segments")
+_WAIT_SECS = 10
+# A page of 200 x 300 whose second panel is the red one.
+_PAGE_SIZE = (200, 300)
+_PANEL = (100, 50, 80, 40)
+_RED = (255, 0, 0)
+_WHITE = (255, 255, 255)
+
+
+def _volume(**kwargs: object) -> FantagraphicsArchive:
+    fields: dict[str, object] = {
+        "fanta_volume": 7,
+        "archive_filename": Path("07.cbz"),
+        "archive_image_subdir": None,
+        "image_ext": ".jpg",
+        "first_page": 1,
+        "last_page": 200,
+        "archive_images_page_map": {"012": Path("images/012.jpg")},
+        "override_images_page_map": {},
+        "extra_images_page_map": {},
+        "override_archive_filename": Path("overrides/07.cbz"),
+    }
+    return FantagraphicsArchive(**(fields | kwargs))  # ty: ignore[invalid-argument-type]
+
+
+def _finder(volume: FantagraphicsArchive | None) -> SoundEffectPanels:
+    return SoundEffectPanels(lambda _volume: volume, lambda: _SEGMENTS_DIR)
+
+
+class TestFinding:
+    def test_the_page_is_the_volumes_own_and_the_panel_the_tiles(self) -> None:
+        assert _finder(_volume()).find(_TILE) == PanelPlace(
+            archive=Path("07.cbz"),
+            page="images/012.jpg",
+            is_encrypted=False,
+            segments_file=_SEGMENTS_DIR / get_fanta_title_for_volume(7) / "012.json",
+            panel=2,
+        )
+
+    def test_the_volume_asked_for_is_the_tiles(self) -> None:
+        get_volume = MagicMock(return_value=None)
+        assert SoundEffectPanels(get_volume, lambda: _SEGMENTS_DIR).find(_TILE) is None
+        get_volume.assert_called_once_with(7)
+
+    @pytest.mark.parametrize("pages", ["override_images_page_map", "extra_images_page_map"])
+    def test_a_bundled_page_comes_first_and_is_encrypted(self, pages: str) -> None:
+        place = _finder(_volume(**{pages: {"012": Path("012.jpg")}})).find(_TILE)
+        assert place is not None
+        assert (place.archive, place.page) == (Path("overrides/07.cbz"), "012.jpg")
+        assert place.is_encrypted
+
+    def test_a_missing_volume_has_only_its_bundled_pages(self) -> None:
+        missing = {"archive_images_page_map": {}, "is_missing": True}
+        assert _finder(_volume(**missing)).find(_TILE) is None
+        bundled = _volume(**missing, extra_images_page_map={"012": Path("012.jpg")})
+        assert bundled.page_source("012", use_overrides=True).kind is PageSourceKind.EXTRA
+        assert _finder(bundled).find(_TILE) is not None
+
+    def test_with_no_volumes_or_none_that_can_be_scanned_there_is_no_panel(self) -> None:
+        assert _finder(None).find(_TILE) is None
+        cannot = MagicMock(side_effect=VolumeScanError("two of volume 7"))
+        assert SoundEffectPanels(cannot, lambda: _SEGMENTS_DIR).find(_TILE) is None
+
+
+def _place(tmp_path: Path, scale: int = 1) -> PanelPlace:
+    """Return the place of the red panel, on a page `scale` times the size of its segments."""
+    left, top, width, height = (scale * each for each in _PANEL)
+    page = Image.new("RGB", (scale * _PAGE_SIZE[0], scale * _PAGE_SIZE[1]), _WHITE)
+    page.paste(_RED, (left, top, left + width, top + height))
+    with zipfile.ZipFile(tmp_path / "07.cbz", "w") as opened, opened.open("012.png", "w") as out:
+        page.save(out, "PNG")
+    segments_file = tmp_path / "012.json"
+    segments_file.write_text(
+        json.dumps({"size": _PAGE_SIZE, "panels": [[0, 0, 90, 40], _PANEL]}), encoding="utf-8"
+    )
+    return PanelPlace(tmp_path / "07.cbz", "012.png", False, segments_file, 2)  # noqa: FBT003
+
+
+class TestCutting:
+    @pytest.mark.parametrize("scale", [1, 2])
+    def test_the_whole_panel_is_cut_and_nothing_else(self, tmp_path: Path, scale: int) -> None:
+        """On a scan of another size too: the box is in the pixels of the segments' page."""
+        panel = cut_panel(_place(tmp_path, scale), (80, 100))
+        assert panel.size == (80, 40)
+        assert panel.tobytes() == Image.new("RGB", (80, 40), _RED).tobytes()
+
+    def test_it_fills_what_its_shape_allows(self, tmp_path: Path) -> None:
+        place = _place(tmp_path)
+        assert cut_panel(place, (160, 1000)).size == (160, 80)
+        assert cut_panel(place, (1000, 20)).size == (40, 20)
+
+    @pytest.mark.parametrize("is_encrypted", [True, False])
+    def test_the_page_is_decrypted_only_if_it_is_encrypted(
+        self, tmp_path: Path, is_encrypted: bool
+    ) -> None:
+        at = _place(tmp_path)
+        place = PanelPlace(at.archive, at.page, is_encrypted, at.segments_file, at.panel)
+        page = Image.new("RGB", _PAGE_SIZE)
+        with patch.object(panels_module, "load_panel_pil", return_value=page) as load:
+            cut_panel(place, (80, 40))
+        assert load.call_args.kwargs == {"encrypted_zip": is_encrypted}
+
+
+class TestTheTileInstead:
+    @pytest.mark.parametrize(
+        ("within", "size"),
+        [((90, 500), (90, 60)), ((500, 500), (120, 80))],
+        ids=["to fit", "no more than twice"],
+    )
+    def test_it_is_enlarged(
+        self, tmp_path: Path, within: tuple[int, int], size: tuple[int, int]
+    ) -> None:
+        file = tmp_path / "wall.zip"
+        with zipfile.ZipFile(file, "w") as opened:
+            opened.writestr(_TILE.image, b"")
+        tile = Image.new("RGB", (60, 40))
+        with patch.object(panels_module, "load_panel_pil", return_value=tile) as load:
+            assert enlarge_tile(file, _TILE, within).size == size
+        assert load.call_args.args[0].name == "CRASH.jpg"
+
+
+class _Loading:
+    """A loader, what it handed back, and its threads."""
+
+    def __init__(self) -> None:
+        self.place: PanelPlace | None = MagicMock()
+        self.scheduler = FakeScheduler()
+        self.got: list[LoadedPanel] = []
+        self.workers: list[Thread] = []
+        panels = MagicMock()
+        panels.find.side_effect = lambda _tile: self.place
+        self.loader = SoundEffectPanelLoader(self.scheduler, panels)
+
+    def start_thread(self, **kwargs: object) -> Thread:
+        worker = Thread(**kwargs)  # ty: ignore[invalid-argument-type]
+        self.workers.append(worker)
+        return worker
+
+    def load(self) -> None:
+        self.loader.load(Path("wall.zip"), _TILE, (80, 40), self.got.append)
+
+    def finish(self) -> None:
+        for worker in self.workers:
+            worker.join(_WAIT_SECS)
+            assert not worker.is_alive()
+
+
+@pytest.fixture
+def loading() -> Iterator[_Loading]:
+    made = _Loading()
+    with (
+        patch.object(panels_module, "Thread", side_effect=made.start_thread),
+        patch.object(panels_module, "cut_panel", return_value=Image.new("RGB", (80, 40))),
+        patch.object(panels_module, "enlarge_tile", return_value=Image.new("RGB", (60, 40))),
+    ):
+        yield made
+        made.finish()
+
+
+class TestLoading:
+    def test_the_panel_is_handed_back_in_rgba(self, loading: _Loading) -> None:
+        loading.load()
+        loading.finish()
+        (got,) = loading.got
+        assert got.is_whole
+        assert got.picture is not None
+        assert (got.picture.size, got.picture.mode) == ((80, 40), "RGBA")
+
+    def test_with_no_panel_to_be_had_it_is_the_tile(self, loading: _Loading) -> None:
+        loading.place = None
+        loading.load()
+        loading.finish()
+        (got,) = loading.got
+        assert not got.is_whole
+        assert got.picture is not None
+        assert (got.picture.size, got.picture.mode) == ((60, 40), "RGBA")
+
+    def test_a_panel_that_cannot_be_cut_is_logged_and_is_the_tile(
+        self, loading: _Loading, loguru_sink: list[str]
+    ) -> None:
+        with patch.object(panels_module, "cut_panel", side_effect=KeyError("012.jpg")):
+            loading.load()
+            loading.finish()
+        assert [(each.is_whole, each.picture is None) for each in loading.got] == [(False, False)]
+        assert any('panel of the sound effect "CRASH"' in line for line in loguru_sink)
+
+    def test_with_neither_it_is_handed_back_empty(self, loading: _Loading) -> None:
+        loading.place = None
+        with patch.object(panels_module, "enlarge_tile", side_effect=OSError("torn")):
+            loading.load()
+            loading.finish()
+        assert loading.got == [LoadedPanel(None, is_whole=False)]
+
+    @pytest.mark.parametrize("overtake", [True, False], ids=["overtaken", "called off"])
+    def test_a_panel_no_longer_wanted_is_dropped(self, loading: _Loading, overtake: bool) -> None:
+        waiting: list = []
+        with patch.object(loading.scheduler, "schedule_once", side_effect=waiting.append):
+            loading.load()
+            if overtake:
+                loading.load()
+            else:
+                loading.loader.cancel()
+            loading.finish()
+        for deliver in waiting:
+            deliver()
+        assert len(loading.got) == overtake

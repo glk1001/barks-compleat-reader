@@ -177,6 +177,28 @@ class ComicBookLoader:
                 log_markers.VOLUMES_LOADED.format(elapsed=timing.get_elapsed_time_with_unit())
             )
 
+    def get_volume_archive(self, volume: int) -> FantagraphicsArchive | None:
+        """Return what is known of a volume, for a page wanted outside a comic.
+
+        May scan the volumes, as opening a comic may, so not for the UI thread.
+
+        Args:
+            volume: The volume's number.
+
+        Returns:
+            Its archive, or the placeholder of one that is missing; None when the reader
+            is set to prebuilt comics.
+
+        Raises:
+            VolumeScanError: If the volumes had to be scanned here, and that failed.
+
+        """
+        if self._reader_settings.use_prebuilt_archives:
+            return None
+        self._scan_volumes_if_needed()
+        assert self._fanta_volume_archives
+        return self._fanta_volume_archives.get_fantagraphics_archive(volume)
+
     # ------------------------------------------------------------------
     # Source creation helpers (used by callers before set_comic)
     # ------------------------------------------------------------------

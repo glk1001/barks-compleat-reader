@@ -408,6 +408,12 @@ SOUND_EFFECTS_WALL_UP: Final = (
     "Sound effects: the wall is up: {tiles} tiles in {rows} rows, {width} pixels wide, "
     "the pictures in view loaded in {elapsed}."
 )
+# The two-page spread's right page: the panel of the tile the focus rested on, and its words.
+# `source` is "the whole panel", or "its tile" where the reader has not got the page.
+SOUND_EFFECTS_PANEL_UP: Final = (
+    'Sound effects: the panel of "{word}" is up: {source}, {width} x {height} pixels, '
+    "loaded in {elapsed}."
+)
 # The wall's file could not be read: the page says so, with no wall.
 SOUND_EFFECTS_NO_WALL: Final = "Sound effects: no wall: {reason}"
 # A tile chosen: the wall closes and the main screen selects its story. `title` is the

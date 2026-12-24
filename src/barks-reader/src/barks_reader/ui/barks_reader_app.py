@@ -48,6 +48,7 @@ from barks_reader.core.reader_setup import bootstrap_reader_environment
 from barks_reader.core.reader_utils import COMIC_PAGE_ASPECT_RATIO
 from barks_reader.core.screen_metrics import SCREEN_METRICS
 from barks_reader.core.settings_notifier import settings_notifier
+from barks_reader.core.sound_effect_panels import SoundEffectPanels
 from barks_reader.core.system_info import log_system_info
 from barks_reader.core.wiki_integration import migrate_wiki_session
 from barks_reader.core.wiki_search import WikiSearch
@@ -506,6 +507,10 @@ class BarksReaderApp(App):
             SOUND_EFFECTS_SCREEN,
             self.font_manager,
             self.reader_settings.sys_file_paths.get_sound_effects_file,
+            SoundEffectPanels(
+                comic_reader_screen.comic_book_reader.get_volume_archive,
+                self.reader_settings.sys_file_paths.get_barks_reader_fantagraphics_panel_segments_root_dir,
+            ),
             self._screen_switchers.close_sound_effects,
             self._main_screen.goto_title_with_pages,
         )

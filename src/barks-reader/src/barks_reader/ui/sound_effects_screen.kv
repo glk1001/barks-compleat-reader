@@ -1,10 +1,15 @@
 #: import reader_palette barks_reader.core.reader_palette
 
 # The page box is the document reader's and By the Numbers': a comic page, centred,
-# with the action bar reserved out of the top. The wall fills it,
-# but for a line at the foot that says what the tile in focus is.
+# with the action bar reserved out of the top. On one page the wall fills it, but for a line
+# at the foot that says what the tile in focus is. On the two-page spread the box is the
+# pair: the wall has the left page, and the right has the panel that tile is from, with the
+# words under it.
 <SoundEffectsScreen>:
     pos_hint: {"center_x": 0.5, "center_y": 0.5}
+    pages_across: self.SPREAD_WIDTH_IN_PAGES if self.layout_mode == 'spread' else 1
+    # A page as wide as the height under the bar allows, or as the window has room for.
+    page_width: min((self.height - sound_effects_action_bar.height) / self.ASPECT_RATIO, self.width / self.pages_across)
 
     canvas.before:
         Color:
@@ -17,8 +22,8 @@
         id: sound_effects_page
         pos_hint: {"center_x": 0.5, "center_y": 0.5}
         size_hint: None, None
-        width: min((root.height - sound_effects_action_bar.height) / root.ASPECT_RATIO, root.width)
-        height: self.width * root.ASPECT_RATIO + sound_effects_action_bar.height
+        width: root.pages_across * root.page_width
+        height: root.page_width * root.ASPECT_RATIO + sound_effects_action_bar.height
 
         # The ground the wall is on, seen between its tiles.
         canvas.before:
@@ -33,17 +38,82 @@
             size_hint: None, None
             x: sound_effects_page.x + dp(4)
             y: sound_effects_caption.top
-            width: sound_effects_page.width - dp(4)
+            width: root.page_width - dp(4)
             height: max(sound_effects_page.height - sound_effects_action_bar.height - sound_effects_caption.height, 0)
 
+        # The spread's right page. The words begin at the same height for every panel, and
+        # the panel stands on them, so that a step does not send them up and down. This is
+        # the most of the page a panel may take.
+        Widget:
+            id: sound_effects_panel_room
+            size_hint: None, None
+            width: max(root.page_width - dp(48), 0)
+            x: sound_effects_page.right - root.page_width + dp(24)
+            y: sound_effects_page.y + 0.28 * root.page_width * root.ASPECT_RATIO
+            height: max(sound_effects_page.top - sound_effects_action_bar.height - dp(24) - self.y, 0)
+
+        # It and the words under it open the story, as a second tap on the tile does.
+        SoundEffectPanelButton:
+            id: sound_effects_panel
+            size_hint: None, None
+            size: self.texture_size
+            x: round(sound_effects_panel_room.center_x - self.width / 2)
+            y: round(sound_effects_panel_room.y)
+            texture: root.panel_texture
+            opacity: 1 if root.panel_texture and root.pages_across > 1 else 0
+            on_release: root.on_story_pressed()
+
+        SoundEffectWordsButton:
+            id: sound_effects_panel_words
+            orientation: "vertical"
+            size_hint: None, None
+            width: sound_effects_panel_room.width
+            height: self.minimum_height
+            x: sound_effects_panel_room.x
+            y: sound_effects_panel_room.y - dp(14) - self.height
+            spacing: dp(6)
+            opacity: 1 if root.pages_across > 1 else 0
+            on_release: root.on_story_pressed()
+
+            Label:
+                size_hint_y: None
+                height: self.texture_size[1]
+                text_size: self.width, None
+                halign: "center"
+                text: root.word_text
+                bold: True
+                font_size: dp(34)
+                color: reader_palette.theme().text_title
+
+            Label:
+                size_hint_y: None
+                height: self.texture_size[1]
+                text_size: self.width, None
+                halign: "center"
+                text: root.count_text
+                font_size: dp(18)
+                color: reader_palette.theme().text_secondary
+
+            Label:
+                size_hint_y: None
+                height: self.texture_size[1]
+                text_size: self.width, None
+                halign: "center"
+                text: root.story_text
+                font_size: dp(18)
+                color: reader_palette.theme().search_heading
+
         # What the tile in focus is: its word and its count at the left, and its story at
-        # the right. A long title is cut short, and not the word.
-        BoxLayout:
+        # the right. A long title is cut short, and not the word. Not on the spread, where
+        # the words are under the panel.
+        SoundEffectWordsButton:
             id: sound_effects_caption
             size_hint: None, None
             pos: sound_effects_page.pos
             width: sound_effects_page.width
-            height: dp(34)
+            height: dp(34) if root.pages_across == 1 else 0
+            opacity: 1 if root.pages_across == 1 else 0
+            on_release: root.on_story_pressed()
             padding: dp(12), 0
             spacing: dp(10)
 
@@ -78,9 +148,7 @@
         pos_hint: {"center_x": 0.5, 'top': 1}
         size_hint: None, None
         height: root.ACTION_BAR_HEIGHT
-        # The pair's width on the spread, as By the Numbers' bar; the page beneath
-        # stays a page.
-        width: min(root.SPREAD_WIDTH_IN_PAGES * sound_effects_page.width, root.width) if root.layout_mode == 'spread' else sound_effects_page.width
+        width: sound_effects_page.width
         icon_source: root.app_icon_filepath
         title_text: root.action_bar_title
 

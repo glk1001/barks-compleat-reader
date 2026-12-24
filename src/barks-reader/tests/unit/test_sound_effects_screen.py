@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from types import SimpleNamespace
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
 
@@ -23,14 +24,20 @@ from barks_reader.core.keys import (
     KEY_RIGHT,
     KEY_UP,
 )
-from barks_reader.core.main_layout import SPREAD_WIDTH_IN_PAGES
+from barks_reader.core.main_layout import SPREAD_WIDTH_IN_PAGES, MainLayoutMode
 from barks_reader.core.reader_consts_and_types import SOUND_EFFECTS_NODE_TEXT
+from barks_reader.core.sound_effect_panels import LoadedPanel
 from barks_reader.core.sound_effects import SoundEffectsWallError, SoundEffectTile
 from barks_reader.ui import sound_effects_screen as sound_effects_screen_module
 from barks_reader.ui.reader_keyboard_nav import ActionBarNavMixin
 from barks_reader.ui.reader_screens import ReaderScreen
-from barks_reader.ui.sound_effects_screen import SoundEffectsScreen, get_sound_effects_screen
+from barks_reader.ui.sound_effects_screen import (
+    SoundEffectsScreen,
+    SoundEffectWordsButton,
+    get_sound_effects_screen,
+)
 from kivy.lang.parser import Parser
+from PIL import Image
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
@@ -50,6 +57,8 @@ _TILES = tuple(
 )
 # Four tiles of these to a row.
 _ROOM = 800
+_PANEL_ROOM = (600, 500)
+_PICTURE = Image.new("RGBA", (600, 400))
 _KEY_TAB = 9
 
 
@@ -60,6 +69,10 @@ def screen() -> Iterator[SoundEffectsScreen]:
         patch.object(SoundEffectsScreen, "_setup_action_bar_nav") as setup_nav,
         patch.object(sound_effects_screen_module, "read_wall", return_value=_TILES),
         patch.object(sound_effects_screen_module, "Clock"),
+        patch.object(sound_effects_screen_module, "SoundEffectPanelLoader"),
+        patch.object(
+            sound_effects_screen_module, "pil_to_texture", side_effect=lambda pil: f"t{pil.size}"
+        ),
     ):
 
         def side_effect(instance: SoundEffectsScreen, **_kwargs: object) -> None:
@@ -67,12 +80,14 @@ def screen() -> Iterator[SoundEffectsScreen]:
                 "close_button": MagicMock(),
                 "sound_effects_action_bar": MagicMock(),
                 "sound_effects_wall": MagicMock(room=_ROOM),
+                "sound_effects_panel_room": MagicMock(width=_PANEL_ROOM[0], height=_PANEL_ROOM[1]),
             }
 
         mock_screen_init.side_effect = side_effect
         built = SoundEffectsScreen(
             font_manager=MagicMock(),
             get_wall_file=MagicMock(return_value=_WALL_FILE),
+            panels=MagicMock(),
             on_close_screen=MagicMock(),
             on_open_story=MagicMock(),
         )
@@ -87,6 +102,33 @@ def up(screen: SoundEffectsScreen) -> SoundEffectsScreen:
     _open(screen)
     screen._lay_the_wall()
     return screen
+
+
+@pytest.fixture
+def spread(up: SoundEffectsScreen) -> SoundEffectsScreen:
+    """Return the screen opened on the two-page spread, its first tile's panel up."""
+    _lay_out(up, MainLayoutMode.SPREAD)
+    _rest(up)
+    _hand_over(up)
+    return up
+
+
+def _lay_out(screen: SoundEffectsScreen, mode: MainLayoutMode) -> None:
+    """Change the layout. Kivy calls the handler itself, but not with its ``__init__`` patched."""
+    screen.layout_mode = mode.value
+    screen.on_layout_mode(screen, mode.value)
+
+
+def _rest(screen: SoundEffectsScreen) -> None:
+    """Let the time the focus must rest run out, as the clock would."""
+    screen._load_the_panel()
+
+
+def _hand_over(
+    screen: SoundEffectsScreen, picture: Image.Image | None = _PICTURE, *, is_whole: bool = True
+) -> None:
+    """Hand the panel last asked for back, as the loader would."""
+    screen._panel_loader.load.call_args.args[3](LoadedPanel(picture, is_whole=is_whole))
 
 
 def _press(screen: SoundEffectsScreen, *keys: int) -> None:
@@ -122,14 +164,112 @@ def _kv_rule(rule_id: str) -> ParserRule:
     return next(filter(None, (find(rule) for _, rule in parser.rules)))
 
 
+def _kv_sums(rule_id: str) -> dict[str, str]:
+    """Return what a rule of the kv file sets each name to, as it is written there."""
+    return {each.name: each.value for each in _kv_rule(rule_id).properties.values()}
+
+
+class TestThePages:
+    """The kv file's sums, worked out as Kivy would: one page, or the spread's two."""
+
+    BAR = 44.0
+    PAGE_WIDTH = 900.0
+    PAGE_HEIGHT = PAGE_WIDTH * SoundEffectsScreen.ASPECT_RATIO
+
+    def _boxes(self, layout: str, width: float, height: float) -> SimpleNamespace:
+        root = SimpleNamespace(
+            layout_mode=layout,
+            width=width,
+            height=height,
+            ASPECT_RATIO=SoundEffectsScreen.ASPECT_RATIO,
+            SPREAD_WIDTH_IN_PAGES=SoundEffectsScreen.SPREAD_WIDTH_IN_PAGES,
+        )
+        names: dict[str, object] = {
+            "root": root,
+            "sound_effects_action_bar": SimpleNamespace(height=self.BAR),
+        }
+
+        def work_out(box: SimpleNamespace, sums: dict[str, str], *order: str) -> None:
+            known = {"min": min, "max": max, "round": round, "dp": float}
+            for name in order:
+                value = eval(sums[name], known, {**names, "self": box})  # noqa: S307
+                setattr(box, name, value)
+
+        of_the_screen = {
+            each.name: each.value
+            for _, rule in Parser(content=_KV_FILE.read_text(encoding="utf-8")).rules
+            for each in rule.properties.values()
+        }
+        work_out(root, of_the_screen, "pages_across", "page_width")
+        page = names["sound_effects_page"] = SimpleNamespace(x=0.0, y=0.0)
+        work_out(page, _kv_sums("sound_effects_page"), "width", "height")
+        page.right, page.top = page.width, page.height
+        page.pos = (page.x, page.y)
+
+        caption = names["sound_effects_caption"] = SimpleNamespace()
+        work_out(caption, _kv_sums("sound_effects_caption"), "width", "height", "opacity")
+        caption.top = page.y + caption.height
+        wall = SimpleNamespace()
+        work_out(wall, _kv_sums("sound_effects_wall"), "x", "y", "width", "height")
+        room = names["sound_effects_panel_room"] = SimpleNamespace()
+        work_out(room, _kv_sums("sound_effects_panel_room"), "width", "x", "y", "height")
+        room.center_x = room.x + room.width / 2
+        words = SimpleNamespace(minimum_height=100.0)
+        work_out(words, _kv_sums("sound_effects_panel_words"), "width", "height", "x", "y")
+        work_out(words, _kv_sums("sound_effects_panel_words"), "opacity")
+        root.panel_texture = "a texture"
+        panel = SimpleNamespace(texture_size=(600, 400), width=600, height=400)
+        work_out(panel, _kv_sums("sound_effects_panel"), "x", "y", "opacity")
+        return SimpleNamespace(
+            page=page, caption=caption, wall=wall, room=room, words=words, panel=panel
+        )
+
+    def _on_one_page(self) -> SimpleNamespace:
+        return self._boxes("single", 2 * self.PAGE_WIDTH, self.PAGE_HEIGHT + self.BAR)
+
+    def _on_the_spread(self) -> SimpleNamespace:
+        return self._boxes("spread", 2 * self.PAGE_WIDTH, self.PAGE_HEIGHT + self.BAR)
+
+    def test_on_one_page_there_is_the_wall_with_a_line_under_it(self) -> None:
+        boxes = self._on_one_page()
+        assert boxes.page.width == self.PAGE_WIDTH
+        assert boxes.wall.x + boxes.wall.width == boxes.page.right
+        assert boxes.caption.opacity == 1
+        assert boxes.wall.y == boxes.caption.top > boxes.page.y
+        assert boxes.wall.y + boxes.wall.height == self.PAGE_HEIGHT
+        assert boxes.panel.opacity == boxes.words.opacity == 0
+
+    def test_on_the_spread_the_wall_has_the_left_page_from_top_to_foot(self) -> None:
+        boxes = self._on_the_spread()
+        assert boxes.page.width == SPREAD_WIDTH_IN_PAGES * self.PAGE_WIDTH
+        assert boxes.wall.x + boxes.wall.width == self.PAGE_WIDTH
+        assert (boxes.wall.y, boxes.wall.height) == (boxes.page.y, self.PAGE_HEIGHT)
+        assert boxes.caption.opacity == boxes.caption.height == 0
+
+    def test_on_the_spread_the_panel_has_the_right_page_and_its_words_are_under_it(self) -> None:
+        boxes = self._on_the_spread()
+        assert boxes.panel.opacity == boxes.words.opacity == 1
+        assert boxes.room.x > self.PAGE_WIDTH
+        assert boxes.room.x + boxes.room.width < boxes.page.right
+        assert boxes.room.y + boxes.room.height < self.PAGE_HEIGHT
+        assert boxes.panel.x + 300 == round(boxes.room.center_x)
+        assert boxes.page.y < boxes.words.y
+        assert boxes.words.y + boxes.words.height < boxes.panel.y
+
+    def test_a_pair_wider_than_the_window_is_made_to_fit_it(self) -> None:
+        boxes = self._boxes("spread", self.PAGE_WIDTH, 2 * self.PAGE_HEIGHT)
+        assert boxes.page.width == self.PAGE_WIDTH
+
+
 class TestTheBar:
     def test_its_title_is_the_tree_nodes_name(self, screen: SoundEffectsScreen) -> None:
         title = _open(screen)
         title.assert_called_once_with(screen._font_manager, SOUND_EFFECTS_NODE_TEXT)
         assert screen.action_bar_title == "t"
 
-    def test_the_bar_is_as_wide_as_the_spread(self) -> None:
-        """The kv file widens the bar by the spread's own width in pages, not a copy of it."""
+    def test_the_bar_is_as_wide_as_the_pages_under_it(self) -> None:
+        """The kv file widens the page by the spread's own width in pages, not a copy of it."""
+        assert _kv_sums("sound_effects_action_bar")["width"] == "sound_effects_page.width"
         assert SoundEffectsScreen.SPREAD_WIDTH_IN_PAGES == SPREAD_WIDTH_IN_PAGES
 
     def test_the_bar_takes_the_window_drag(self, screen: SoundEffectsScreen) -> None:
@@ -146,6 +286,7 @@ class TestTheBar:
             "sound_effects_action_bar",
             "sound_effects_wall",
             "sound_effects_caption",
+            "sound_effects_panel_room",
             "close_button",
         ):
             assert _kv_rule(rule_id).id == rule_id
@@ -345,6 +486,119 @@ class TestTheFocus:
         wall.focus_tile.assert_called_with(0)
 
 
+class TestThePanel:
+    """The spread's right page."""
+
+    def test_it_is_the_panel_of_the_tile_in_focus_in_the_room_there_is(
+        self, spread: SoundEffectsScreen
+    ) -> None:
+        file, tile, room, _ = spread._panel_loader.load.call_args.args
+        assert (file, tile, room) == (_WALL_FILE, _TILES[0], _PANEL_ROOM)
+        assert spread.panel_texture == "t(600, 400)"
+        assert spread.word_text == "CRASH"
+
+    def test_when_it_is_up_it_says_so(
+        self, spread: SoundEffectsScreen, loguru_sink: list[str]
+    ) -> None:
+        _press(spread, KEY_RIGHT)
+        _rest(spread)
+        _hand_over(spread)
+        line = log_markers.pattern(
+            log_markers.SOUND_EFFECTS_PANEL_UP,
+            word="ZOW",
+            source="the whole panel",
+            width="600",
+            height="400",
+        )
+        assert any(re.search(line, each) for each in loguru_sink)
+
+    def test_the_last_one_and_its_words_stay_until_the_next_is_there(
+        self, spread: SoundEffectsScreen
+    ) -> None:
+        _press(spread, KEY_RIGHT)
+        _rest(spread)
+        assert (spread.word_text, spread.panel_texture) == ("CRASH", "t(600, 400)")
+        _hand_over(spread, Image.new("RGBA", (300, 200)))
+        assert (spread.word_text, spread.panel_texture) == ("ZOW", "t(300, 200)")
+
+    def test_each_step_waits_anew_and_calls_off_the_one_before(
+        self, spread: SoundEffectsScreen
+    ) -> None:
+        soon = MagicMock()
+        spread._load_the_panel_soon = soon
+        spread._panel_loader.reset_mock()
+        _press(spread, KEY_RIGHT, KEY_RIGHT)
+        assert [call[0] for call in soon.mock_calls] == ["cancel", "", "cancel", ""]
+        assert spread._panel_loader.cancel.call_count == 2
+        spread._panel_loader.load.assert_not_called()
+        _rest(spread)
+        assert spread._panel_loader.load.call_args.args[1] is _TILES[2]
+
+    def test_it_is_not_loaded_again_for_a_trip_to_the_bar(self, spread: SoundEffectsScreen) -> None:
+        soon = MagicMock()
+        spread._load_the_panel_soon = soon
+        spread._show_the_focus()
+        soon.assert_not_called()
+
+    def test_it_is_loaded_again_for_another_room(self, spread: SoundEffectsScreen) -> None:
+        spread.ids["sound_effects_panel_room"].width = 900.4
+        spread._lay_the_wall()
+        _rest(spread)
+        assert spread._panel_loader.load.call_args.args[2] == (900, 500)
+
+    def test_with_no_room_nothing_is_loaded(self, spread: SoundEffectsScreen) -> None:
+        spread._panel_loader.load.reset_mock()
+        spread.ids["sound_effects_panel_room"].height = 0
+        spread._lay_the_wall()
+        _rest(spread)
+        spread._panel_loader.load.assert_not_called()
+
+    def test_the_tile_in_its_stead_is_said_to_be_that(
+        self, spread: SoundEffectsScreen, loguru_sink: list[str]
+    ) -> None:
+        _press(spread, KEY_RIGHT)
+        _rest(spread)
+        _hand_over(spread, is_whole=False)
+        line = log_markers.pattern(
+            log_markers.SOUND_EFFECTS_PANEL_UP, word="ZOW", source="its tile"
+        )
+        assert any(re.search(line, each) for each in loguru_sink)
+
+    def test_with_no_picture_at_all_there_are_still_the_words(
+        self, spread: SoundEffectsScreen, loguru_sink: list[str]
+    ) -> None:
+        _press(spread, KEY_RIGHT)
+        _rest(spread)
+        _hand_over(spread, None, is_whole=False)
+        assert (spread.word_text, spread.panel_texture) == ("ZOW", None)
+        assert not any('panel of "ZOW" is up' in line for line in loguru_sink)
+
+    def test_on_one_page_there_is_none(self, up: SoundEffectsScreen) -> None:
+        _press(up, KEY_RIGHT)
+        _rest(up)
+        up._panel_loader.load.assert_not_called()
+
+    def test_the_layout_can_change_under_an_open_wall(self, spread: SoundEffectsScreen) -> None:
+        _press(spread, KEY_RIGHT)
+        _lay_out(spread, MainLayoutMode.SINGLE)
+        assert (spread.word_text, spread.panel_texture) == ("ZOW", None)
+        _lay_out(spread, MainLayoutMode.SPREAD)
+        _rest(spread)
+        assert spread._panel_loader.load.call_args.args[1] is _TILES[1]
+
+    def test_it_is_taken_down_with_the_wall(self, spread: SoundEffectsScreen) -> None:
+        _press(spread, KEY_RIGHT)
+        _close(spread)
+        assert spread.panel_texture is not None  # still drawn while the screens change over
+        spread._panel_loader.reset_mock()
+        with patch.object(ReaderScreen, "on_leave", create=True):
+            spread.on_leave()
+        spread._panel_loader.cancel.assert_called_once_with()
+        assert (spread.word_text, spread.story_text, spread.panel_texture) == ("", "", None)
+        _rest(spread)
+        spread._panel_loader.load.assert_not_called()
+
+
 class TestOpeningAStory:
     def test_return_closes_the_wall_and_hands_the_story_and_its_page_on(
         self, up: SoundEffectsScreen, loguru_sink: list[str]
@@ -377,6 +631,43 @@ class TestOpeningAStory:
         )
         on_tile(1)  # on its way off the window
         up._on_open_story.assert_called_once()
+
+    def test_a_tap_on_the_words_opens_their_story(self, up: SoundEffectsScreen) -> None:
+        _press(up, KEY_RIGHT)
+        with patch.object(sound_effects_screen_module, "Window"):
+            up.on_story_pressed()
+        up._on_open_story.assert_called_once_with(
+            Titles.TRICK_OR_TREAT, ("31",), keyboard_initiated=False
+        )
+        up.on_story_pressed()  # on its way off the window
+        up._on_open_story.assert_called_once()
+
+    def test_a_tap_on_the_panel_opens_its_story_though_the_focus_has_moved_on(
+        self, spread: SoundEffectsScreen
+    ) -> None:
+        _press(spread, KEY_RIGHT)
+        with patch.object(sound_effects_screen_module, "Window"):
+            spread.on_story_pressed()
+        spread._on_open_story.assert_called_once_with(
+            Titles.LOST_IN_THE_ANDES, ("7",), keyboard_initiated=False
+        )
+        _open(spread)
+        spread._lay_the_wall()
+        spread.ids["sound_effects_wall"].focus_tile.assert_called_with(0)
+
+    @pytest.mark.parametrize(
+        "rule_id", ["sound_effects_panel", "sound_effects_panel_words", "sound_effects_caption"]
+    )
+    def test_the_panel_and_the_words_are_wired_to_open_it(self, rule_id: str) -> None:
+        (handler,) = _kv_rule(rule_id).handlers
+        assert (handler.name, handler.value) == ("on_release", "root.on_story_pressed()")
+
+    def test_hidden_words_take_no_tap_from_the_wall_under_them(self) -> None:
+        button = SoundEffectWordsButton(size=(100, 30))
+        assert button.collide_point(50, 10)
+        assert not button.collide_point(150, 10)
+        button.opacity = 0
+        assert not button.collide_point(50, 10)
 
     def test_opened_next_it_is_on_the_same_tile_and_says_so(
         self, up: SoundEffectsScreen, loguru_sink: list[str]
@@ -426,16 +717,16 @@ class TestTouch:
 
 class TestTheFactory:
     def test_it_loads_the_kv_file_and_builds_the_screen_under_its_name(self) -> None:
-        font_manager, get_file, on_close, on_story = (MagicMock() for _ in range(4))
+        font_manager, get_file, panels, on_close, on_story = (MagicMock() for _ in range(5))
         with (
             patch.object(sound_effects_screen_module, "Builder") as builder,
             patch.object(sound_effects_screen_module, "SoundEffectsScreen") as screen_class,
         ):
             built = get_sound_effects_screen(
-                "sound_effects", font_manager, get_file, on_close, on_story
+                "sound_effects", font_manager, get_file, panels, on_close, on_story
             )
         builder.load_file.assert_called_once_with(str(_KV_FILE))
         screen_class.assert_called_once_with(
-            font_manager, get_file, on_close, on_story, name="sound_effects"
+            font_manager, get_file, panels, on_close, on_story, name="sound_effects"
         )
         assert built is screen_class.return_value
