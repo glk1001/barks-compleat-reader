@@ -377,6 +377,17 @@ ATLAS_RESUMED: Final = 'Atlas: back on "{name}" at "{place}".'
 LEDGER_NODE_PRESSED: Final = "Ledger node pressed."
 LEDGER_OPENED: Final = "Ledger: opened."
 LEDGER_CLOSING: Final = "Ledger: closing."
+# A chapter shown: at the open, and at each step to another chapter. `elapsed` is what its
+# rows took to make, next to nothing for one already shown since the open. The ring on a
+# chapter or a sum logs itself, as every ring does (`NAV_FOCUS`).
+LEDGER_CHAPTER_SHOWN: Final = 'Ledger: showing "{name}", {sums} sums, made in {elapsed}.'
+LEDGER_SUMS_ENTERED: Final = 'Ledger: into the sums of "{name}".'
+LEDGER_SUMS_LEFT: Final = 'Ledger: out of the sums of "{name}".'
+# A sum chosen: the Ledger closes and the main screen selects its story. `title` is the
+# title's enum name, `page` is empty for a one-pager.
+LEDGER_STORY_OPENING: Final = 'Ledger: opening "{title}" at page "{page}" from "{name}".'
+# The Ledger opened where it was left for a story: `sum` is the row's place, from 1.
+LEDGER_RESUMED: Final = 'Ledger: back on sum {sum} of "{name}".'
 
 # ---------------------------------------------------------- the title view --
 TITLE_VIEW_ENTERED_NAV: Final = "BottomTitleViewScreen: entered nav focus."

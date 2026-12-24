@@ -125,6 +125,8 @@ A row is converted only where that is honest. Each entry says which it is:
 - **Convert:** a sum in dollars, spoken in the story's own present.
 - **Not converted, the past:** a flashback or an old debt. The price table starts in 1913, so
   the Klondike is out of its reach in any case.
+- **Not converted, a share:** ten cents of each dollar collected is the same share in any
+  year.
 - **Not converted, not dollars:** rupees, pesos, bottle caps.
 - **Not converted, not a number:** the fortune.
 
@@ -160,8 +162,8 @@ module.
 Rows are built as `ui/atlas_place_panel.py` builds its story rows, but two lines tall or more,
 since a quote wraps.
 
-**Opening a story** is what `MainScreen.goto_title_from_atlas` does: the page offered, and the
-volume notice for a story in no volume the reader has. The two should share one method.
+**Opening a story** is `MainScreen.goto_title_with_pages`, the Atlas's own: the page offered.
+It also gives the volume notice for a story in no volume; none of the table's stories is one.
 
 **Navigation**, by the Atlas's recipe: a destination, its view state and reopen kind, a node
 in the tree, the press action, the screen switch, and the screen built in
@@ -187,8 +189,9 @@ Each stage is its own change, green on its own.
    two texts, since the app's font has no arrow to put between them.
 4. **A screen that opens and closes.** *Done 2026-12-24.* The navigation, an
    empty page reached from the tree, its log lines, a GUI test that closes it both ways.
-5. **The rows, and opening a story.** Chapters, rows, focus, taps, Go Back to the same row.
-   Shown to the maintainer in the running app before its tests are finished.
+5. **The rows, and opening a story.** *Done 2026-12-24.* Chapters, rows, focus, taps, Go Back
+   to the same row. The maintainer chose a balloon for the quote, the color of old newsprint,
+   over italics or plain text, and left Left and Right doing nothing for now.
 6. **The two-page spread.**
 7. **Finish.** GUI tests with their timing budgets and the spread matrix
    (`scripts/run_gui_matrix.sh`); `docs/how-to-use.md` with its generated pages, which then go
@@ -202,6 +205,7 @@ plain file, the screen will not save it.
 - **Pictures.** The panel beside the quote, or a story picture behind the page as the Atlas has.
 - **The read mark** on each row, as the Atlas's rows have.
 - **A joke chart of the fortune:** a flat line at three cubic acres.
+- **Left and Right to jump** ten rows of a long chapter: the prices are 107.
 - **Sorting a chapter by size**, dearest first, as well as by year.
 
 ## Open questions

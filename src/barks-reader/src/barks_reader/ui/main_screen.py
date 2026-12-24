@@ -1349,16 +1349,17 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         self._on_goto_history_title(title, page)
         self._nav.focus_title_portal_after_goto(keyboard_initiated=keyboard_initiated)
 
-    def goto_title_from_atlas(
+    def goto_title_with_pages(
         self, title: Titles, pages: tuple[str, ...], *, keyboard_initiated: bool
     ) -> None:
-        """Select ``title`` with the pages marked for its place offered, for the atlas.
+        """Select ``title`` with some of its pages offered, for the atlas or the Ledger.
 
-        The atlas closes itself first, so the user lands here with the title's reading
-        controls up, as from a tag in the search: the first of the place's pages
-        offered, and the goto-page row stepping through the rest. A story with no page
-        marked is offered where it was last read. Focus goes to the title portal for
-        a keyboard pick; a mouse pick stays in mouse mode.
+        That screen closes itself first, so the user lands here with the title's reading
+        controls up, as from a tag in the search: the first of the pages
+        offered (those marked for a place, or the one a sum is on), and the goto-page row
+        stepping through the rest. A story with none is offered where it was last read.
+        Focus goes to the title portal for a keyboard pick; a mouse pick stays in mouse
+        mode.
 
         The atlas pins every story set in a place, some in no Fantagraphics volume:
         one of those gets the volume notice, as from the search, where it ended the app.

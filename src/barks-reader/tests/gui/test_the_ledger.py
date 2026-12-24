@@ -1,8 +1,9 @@
-"""The Ledger: the sums of money spoken in the stories, a full-window screen.
+"""The Ledger, Dollars and Cents: the sums of money spoken in the stories, full window.
 
-So far the screen is its frame (``docs/plans/ledger.md``): these open it from its node and
-leave it by each way there is. Go Back onto its node opens it again, but no jump leaves
-that node until a story can be opened from a sum, so that path is tested then.
+The reader moves about it with the remote's six keys (``docs/plans/ledger.md``): Up and Down
+between the chapters, Return into a chapter's sums and onto a sum's own story, Escape back
+out a step at a time and at last to the bar. A tap does the same on what it lands on. A
+story opened from a sum is left by Go Back, which opens the Ledger again where it was left.
 """
 
 from __future__ import annotations
@@ -11,7 +12,9 @@ from typing import TYPE_CHECKING
 
 from barks_gui import nodes, taps
 from barks_reader.core import log_markers as markers
+from barks_reader.core.ledger import ledger_chapters
 from barks_reader.core.log_markers import pattern
+from barks_reader.core.nav_focus import logged_text
 
 if TYPE_CHECKING:
     from barks_gui.harness import AppBoot
@@ -20,6 +23,24 @@ if TYPE_CHECKING:
 LEDGER_ENTERED = pattern(markers.SCREEN_ENTERED, name="ledger")
 MAIN_FROM_LEDGER = pattern(markers.MAIN_SCREEN_ACTIVE, origin=markers.FROM_LEDGER)
 MAIN_ENTERED = pattern(markers.SCREEN_ENTERED, name="main_screen")
+RESUMED = pattern(markers.LEDGER_RESUMED)
+CHAPTERS = {chapter.name: chapter for chapter in ledger_chapters()}
+FORTUNE, WAGES, *_ = CHAPTERS
+
+
+def _showing(chapter: str) -> str:
+    return pattern(
+        markers.LEDGER_CHAPTER_SHOWN, name=chapter, sums=str(len(CHAPTERS[chapter].rows))
+    )
+
+
+def _chapter_in_focus(chapter: str) -> str:
+    return pattern(markers.NAV_FOCUS, widget=f'LedgerChapterRow "{chapter}"')
+
+
+def _sum_in_focus(chapter: str, index: int) -> str:
+    thing = logged_text(CHAPTERS[chapter].rows[index].thing)
+    return pattern(markers.NAV_FOCUS, widget=f'LedgerSumRow "{thing}"')
 
 
 def _open_the_ledger_from_its_node(boot: AppBoot) -> Driver:
@@ -29,6 +50,8 @@ def _open_the_ledger_from_its_node(boot: AppBoot) -> Driver:
     with (
         d.expect(markers.LEDGER_NODE_PRESSED),
         d.expect(markers.LEDGER_ACTIVE),
+        d.expect(_showing(FORTUNE)),
+        d.expect(_chapter_in_focus(FORTUNE)),
         d.expect(markers.LEDGER_OPENED),
         d.expect(LEDGER_ENTERED),
     ):
@@ -79,3 +102,84 @@ def test_escape_in_the_bar_goes_back_to_the_ledger(boot: AppBoot) -> None:
     d.key_then_wait(d.MENU_ENTERED, "Escape")
     with d.expect(markers.LEDGER_CLOSING), d.expect(MAIN_FROM_LEDGER), d.expect(MAIN_ENTERED):
         d.key("Return")
+
+
+def test_a_story_is_opened_from_its_sum_and_go_back_returns_to_it(boot: AppBoot) -> None:
+    """Return goes into the sums and on one opens its story; back is the same row."""
+    row = CHAPTERS[WAGES].rows[2]
+    d = _open_the_ledger_from_its_node(boot)
+    with d.expect(_showing(WAGES)), d.expect(_chapter_in_focus(WAGES)):
+        d.key("Down")
+    with (
+        d.expect(pattern(markers.LEDGER_SUMS_ENTERED, name=WAGES)),
+        d.expect(_sum_in_focus(WAGES, 0)),
+    ):
+        d.key("Return")
+    d.key_then_wait(_sum_in_focus(WAGES, 1), "Down")
+    d.key_then_wait(_sum_in_focus(WAGES, 2), "Down")
+
+    with (
+        d.expect(pattern(markers.LEDGER_STORY_OPENING, title=row.title.name, name=WAGES)),
+        d.expect(markers.LEDGER_CLOSING),
+        d.expect(MAIN_FROM_LEDGER),
+        d.expect(pattern(markers.NEW_SELECTED_NODE, name=row.title.name, previous=nodes.LEDGER)),
+        d.expect(pattern(markers.GOTO_PAGE_OFFERED, page=row.page)),
+        d.expect(markers.ENTERED_BOTTOM_FOCUS_AT_PORTAL),
+        d.expect(MAIN_ENTERED),
+    ):
+        d.key("Return")
+
+    # A keyboard jump leaves the keys on the title view; Escape hands them back to the tree.
+    d.key_then_wait(markers.EXITED_BOTTOM_FOCUS, "Escape")
+    with (
+        d.expect(pattern(markers.GOING_BACK_TO_NODE, name=nodes.LEDGER)),
+        d.expect(_showing(WAGES)),
+        d.expect(_sum_in_focus(WAGES, 2)),
+        d.expect(pattern(markers.LEDGER_RESUMED, sum="3", name=WAGES)),
+        d.expect(LEDGER_ENTERED),
+    ):
+        d.go_back()
+
+    # The keys are where they were: Up is the row above, and Escape goes out a step at a time.
+    d.key_then_wait(_sum_in_focus(WAGES, 1), "Up")
+    with (
+        d.expect(pattern(markers.LEDGER_SUMS_LEFT, name=WAGES)),
+        d.expect(_chapter_in_focus(WAGES)),
+    ):
+        d.key("Escape")
+    d.key_then_wait(d.MENU_ENTERED, "Escape")
+    with d.expect(markers.LEDGER_CLOSING), d.expect(MAIN_FROM_LEDGER), d.expect(MAIN_ENTERED):
+        d.key("Return")
+    # Closed by the bar, it opens on its first chapter.
+    with d.expect(_showing(FORTUNE)), d.expect(LEDGER_ENTERED):
+        d.key("Return")
+    assert d.match_count(RESUMED) == 1
+
+
+def test_taps_show_a_chapter_and_open_a_story_at_its_page(boot: AppBoot) -> None:
+    """A tap on a chapter, on Back and on a sum. The keys were never on the sum's row."""
+    row = CHAPTERS[WAGES].rows[1]
+    d = _open_the_ledger_from_its_node(boot)
+    taps.tap(d, text="Back")  # greyed: nothing to go back out of
+    with d.expect(_showing(WAGES)), d.expect(_chapter_in_focus(WAGES)):
+        taps.tap(d, kind="LedgerChapterRow", text=WAGES)
+    d.key_then_wait(_sum_in_focus(WAGES, 0), "Return")
+    taps.tap_then_wait(d, pattern(markers.LEDGER_SUMS_LEFT, name=WAGES), text="Back")
+    assert d.match_count(pattern(markers.LEDGER_SUMS_LEFT)) == 1
+    d.settle()
+
+    with (
+        d.expect(pattern(markers.LEDGER_STORY_OPENING, title=row.title.name, name=WAGES)),
+        d.expect(pattern(markers.NEW_SELECTED_NODE, name=row.title.name, previous=nodes.LEDGER)),
+        d.expect(pattern(markers.GOTO_PAGE_OFFERED, page=row.page)),
+        d.expect(MAIN_ENTERED),
+    ):
+        taps.tap(d, kind="LedgerSumRow", text=row.thing)
+    # A tap leaves the keys with the tree, so Go Back needs no Escape first.
+    with (
+        d.expect(pattern(markers.LEDGER_RESUMED, sum="2", name=WAGES)),
+        d.expect(_chapter_in_focus(WAGES)),
+        d.expect(LEDGER_ENTERED),
+    ):
+        d.go_back()
+    assert d.match_count(_sum_in_focus(WAGES, 1)) == 0

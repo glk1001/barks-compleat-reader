@@ -92,7 +92,7 @@ _REDRAW_AFTER_RESIZE_SECS = 0.1
 
 
 class OpenStory(Protocol):
-    """Select a story with its marked pages offered (``MainScreen.goto_title_from_atlas``)."""
+    """Select a story with its marked pages offered (``MainScreen.goto_title_with_pages``)."""
 
     def __call__(self, title: Titles, pages: tuple[str, ...], *, keyboard_initiated: bool) -> None:
         """Select ``title`` on the main screen, offering the first of ``pages``."""

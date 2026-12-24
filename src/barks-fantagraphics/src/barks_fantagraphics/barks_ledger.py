@@ -41,6 +41,7 @@ class SumKind(Enum):
 
     CONVERT = auto()  # US dollars, spoken in the story's own present
     PAST = auto()  # US dollars, but from long before the story
+    SHARE = auto()  # so much of every dollar: the same share whatever a dollar buys
     NOT_DOLLARS = auto()  # shillings, pounds, bottle caps
     NO_NUMBER = auto()  # an umptillion, or three cubic acres
 
@@ -288,12 +289,12 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
         LedgerEntry(
             title=Titles.BILL_COLLECTORS_THE, page="1", speaker="other:the collection agency manager",
             quote="REMEMBER, YOU GET TEN CENTS OUT OF EACH DOLLAR YOU COLLECT!",
-            thing="bill collecting", amount=0.10, per="of each dollar collected", kind=SumKind.CONVERT,
+            thing="bill collecting", amount=0.10, per="of each dollar collected", kind=SumKind.SHARE,
         ),
         LedgerEntry(
             title=Titles.BILL_COLLECTORS_THE, page="4", speaker="Donald",
             quote="WANGLE THE REST OF THESE BILLS AND YOU CAN KEEP TEN CENTS OUT OF EVERY TEN DOLLARS YOU COLLECT!",
-            thing="bill collecting, passed on", amount=0.10, per="of every ten dollars collected", kind=SumKind.CONVERT,
+            thing="bill collecting, passed on", amount=0.10, per="of every ten dollars collected", kind=SumKind.SHARE,
         ),
         LedgerEntry(
             title=Titles.ADVENTURE_DOWN_UNDER, page="2", speaker="other:the radio announcer",
@@ -483,7 +484,7 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
         LedgerEntry(
             title=Titles.RICHES_RICHES_EVERYWHERE, page="2", speaker="Scrooge",
             quote="I'D GIVE YOU ONE DOLLAR OUT OF EVERY HUNDRED DOLLAR'S WORTH OF MINERALS WE FOUND!",
-            thing="prospecting for a relative", amount=1, per="of every hundred dollars found", kind=SumKind.CONVERT,
+            thing="prospecting for a relative", amount=1, per="of every hundred dollars found", kind=SumKind.SHARE,
         ),
         LedgerEntry(
             title=Titles.SMOKE_WRITER_IN_THE_SKY, page="3", speaker="narrator",

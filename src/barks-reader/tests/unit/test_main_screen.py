@@ -1312,7 +1312,7 @@ class TestAtlasGoto:
     def test_a_story_with_marked_pages_is_offered_the_first_with_the_rest_to_step_through(
         self, main_screen: MainScreen, keyboard_initiated: bool
     ) -> None:
-        main_screen.goto_title_from_atlas(
+        main_screen.goto_title_with_pages(
             Titles.LOST_IN_THE_ANDES, ("7", "9"), keyboard_initiated=keyboard_initiated
         )
         main_screen._nav_coord.navigate_to_title_with_page.assert_called_once_with(
@@ -1324,7 +1324,7 @@ class TestAtlasGoto:
         )
 
     def test_a_story_with_no_page_marked_goes_to_the_title(self, main_screen: MainScreen) -> None:
-        main_screen.goto_title_from_atlas(Titles.LOST_IN_THE_ANDES, (), keyboard_initiated=True)
+        main_screen.goto_title_with_pages(Titles.LOST_IN_THE_ANDES, (), keyboard_initiated=True)
         main_screen._nav_coord.navigate_to_chrono_title.assert_called_once_with(
             ImageInfo(from_title=Titles.LOST_IN_THE_ANDES, filename=None)
         )
@@ -1343,7 +1343,7 @@ class TestAtlasGoto:
         main_screen._nav_coord.navigate_to_title_with_page.side_effect = error
         main_screen._nav_coord.navigate_to_chrono_title.side_effect = error
 
-        main_screen.goto_title_from_atlas(title, pages, keyboard_initiated=True)
+        main_screen.goto_title_with_pages(title, pages, keyboard_initiated=True)
 
         error_type, error_info = main_screen._user_error_handler.handle_error.call_args.args
         assert error_type is ErrorTypes.ArchiveVolumeNotAvailable

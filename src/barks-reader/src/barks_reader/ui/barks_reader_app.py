@@ -484,7 +484,7 @@ class BarksReaderApp(App):
             self._main_screen.image_selector,
             self._main_screen.read_states,
             self._screen_switchers.close_atlas,
-            self._main_screen.goto_title_from_atlas,
+            self._main_screen.goto_title_with_pages,
         )
         self._atlas_screen = atlas_screen
 
@@ -493,6 +493,7 @@ class BarksReaderApp(App):
             LEDGER_SCREEN,
             self.font_manager,
             self._screen_switchers.close_ledger,
+            self._main_screen.goto_title_with_pages,
         )
         self._ledger_screen = ledger_screen
 

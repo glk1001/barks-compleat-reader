@@ -80,12 +80,17 @@ def test_a_speaker_is_written_as_the_index_stores_one(entry: LedgerEntry) -> Non
 
 @every_entry
 def test_an_amount_is_given_just_when_the_sum_is_in_dollars(entry: LedgerEntry) -> None:
-    if entry.kind in {SumKind.CONVERT, SumKind.PAST}:
+    if entry.kind in {SumKind.CONVERT, SumKind.PAST, SumKind.SHARE}:
         assert entry.amount is not None
         assert entry.amount > 0
     else:
         assert entry.amount is None
         assert not entry.per
+
+
+@every_entry
+def test_a_share_is_of_something_and_nothing_else_is(entry: LedgerEntry) -> None:
+    assert (entry.kind is SumKind.SHARE) is entry.per.startswith("of ")
 
 
 @every_entry

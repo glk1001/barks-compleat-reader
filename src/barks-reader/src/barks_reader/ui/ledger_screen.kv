@@ -17,13 +17,29 @@
         width: min((root.height - ledger_action_bar.height) / root.ASPECT_RATIO, root.width)
         height: self.width * root.ASPECT_RATIO + ledger_action_bar.height
 
-        # The ground the chapters sit on, and all there is until they are listed.
+        # The ground everything sits on.
         canvas.before:
             Color:
                 rgba: 0.08, 0.08, 0.08, 1
             Rectangle:
                 pos: self.pos
                 size: self.size
+
+        # The chapters, as tall as their rows, under the bar.
+        LedgerChaptersPanel:
+            id: ledger_chapters
+            size_hint_x: None
+            width: ledger_page.width
+            x: ledger_page.x
+            top: ledger_page.top - ledger_action_bar.height
+
+        # The chapter that is shown: from there to the foot of the page.
+        LedgerSumsPanel:
+            id: ledger_sums
+            size_hint: None, None
+            width: ledger_page.width
+            height: max(ledger_chapters.y - ledger_page.y, 0)
+            pos: ledger_page.pos
 
     # Declared after the page so the page's ground cannot paint over it.
     ReaderActionBar:
@@ -36,6 +52,16 @@
         width: min(root.SPREAD_WIDTH_IN_PAGES * ledger_page.width, root.width) if root.layout_mode == 'spread' else ledger_page.width
         icon_source: root.app_icon_filepath
         title_text: root.action_bar_title
+
+        # For a mouse or a finger, which have no Escape: out of a chapter's sums. The keys
+        # never reach it: Escape does its work, and reaches the bar only from the chapters.
+        ChromeBarButton:
+            id: back_button
+            text: "Back"
+            icon: str(sys_paths.get_barks_reader_go_back_icon_file())
+            important: True
+            opacity: 1.0 if root.can_go_back else root.GREYED_BUTTON_OPACITY
+            on_release: root.go_back()
 
         ChromeBarButton:
             id: close_button

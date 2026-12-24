@@ -1,11 +1,18 @@
-"""The Ledger's screen: the sums of money spoken in the stories, in today's dollars.
+"""The Ledger's screen, Dollars and Cents: the sums of money spoken in the stories.
 
-A full-window screen opened from The Stories > Dollars and Cents, as the Ledger is from its own
-row: a bar with a Close button over a box shaped like a comic page. The box is where the
-chapters and their sums are listed.
+A full-window screen opened from The Stories > Dollars and Cents, as the atlas is from its
+own row: a bar with a Close button over a box shaped like a comic page. The box has the
+chapters at the top and the sums of the one shown under them.
 
-So far it is the frame alone: it opens, shows its bar over an empty page, and closes. The
-chapters to list are ``core.ledger``'s; the plan is ``docs/plans/ledger.md``.
+The reader moves about it with the remote's six keys, or by taps: from chapter to chapter,
+into a chapter's sums, and out again by Escape or the bar's Back. Where the reader is and
+what a key does there are ``core.ledger_cursor``'s; what the chapters say is
+``core.ledger``'s, and ``ui/ledger_panels.py`` draws them.
+
+Opening a sum's story closes the Ledger and hands the story to the main screen, with the
+sum's page offered. The Ledger opened next, by Go Back or from its row, is where it was
+left. Closed by its Close button, it starts on the first chapter again. The plan is
+``docs/plans/ledger.md``.
 """
 
 from __future__ import annotations
@@ -13,19 +20,36 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, override
 
+from comic_utils.timing import Timing
 from kivy.core.window import Window
 from kivy.lang import Builder
-from kivy.properties import StringProperty  # ty: ignore[import-not-found]
+from kivy.properties import (  # ty: ignore[import-not-found]
+    BooleanProperty,
+    StringProperty,
+)
 from loguru import logger
 
 from barks_reader.core import log_markers
-from barks_reader.core.keys import is_escape_key
+from barks_reader.core.keys import (
+    KEY_DOWN,
+    KEY_ENTER,
+    KEY_LEFT,
+    KEY_NUMPAD_ENTER,
+    KEY_RIGHT,
+    KEY_UP,
+    is_escape_key,
+)
+from barks_reader.core.ledger import ledger_chapters
+from barks_reader.core.ledger_cursor import LedgerCursor, Outcome
 from barks_reader.core.main_layout import SPREAD_WIDTH_IN_PAGES, MainLayoutMode
 from barks_reader.core.reader_consts_and_types import LEDGER_NODE_TEXT
 from barks_reader.core.reader_formatter import get_action_bar_title
 from barks_reader.core.reader_utils import COMIC_PAGE_ASPECT_RATIO
 
 from .action_bar_helpers import ACTION_BAR_SIZE_Y
+
+# The kv file places the panels by their class names, which this import registers with Kivy.
+from .ledger_panels import LedgerChaptersPanel, LedgerSumsPanel  # noqa: TC001
 from .reader_keyboard_nav import ActionBarNavMixin
 from .reader_screens import ReaderScreen
 
@@ -34,9 +58,12 @@ if TYPE_CHECKING:
 
     from kivy.uix.widget import Widget
 
+    from .atlas_screen import OpenStory
     from .font_manager import FontManager
 
 LEDGER_SCREEN_KV_FILE = Path(__file__).with_suffix(".kv")
+
+_PAGE_KEYS = (KEY_ENTER, KEY_NUMPAD_ENTER, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT)
 
 
 class LedgerScreen(ReaderScreen, ActionBarNavMixin):
@@ -45,10 +72,15 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
     Args:
         font_manager: Supplies the action bar's title size.
         on_close_screen: Called to hand the window back to the main screen.
+        on_open_story: Called, once the Ledger has closed, to select the story of a sum
+            chosen from it.
 
     """
 
     ACTION_BAR_HEIGHT = ACTION_BAR_SIZE_Y
+    # A bar button with nothing to do is greyed, not disabled: Kivy's disabled state
+    # drops an icon button's icon.
+    GREYED_BUTTON_OPACITY = 0.4
     ASPECT_RATIO = COMIC_PAGE_ASPECT_RATIO
     # The spread's width in pages: the bar there is the window's width.
     SPREAD_WIDTH_IN_PAGES = SPREAD_WIDTH_IN_PAGES
@@ -57,17 +89,27 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
     # The main screen's layout ("single" or "spread"); the app sets it, the kv file
     # widens the bar to the pair on the spread. The page itself stays a page.
     layout_mode = StringProperty(MainLayoutMode.SINGLE.value)
+    # Whether the reader is in a chapter's sums. The bar's Back button is greyed if not.
+    can_go_back = BooleanProperty(defaultvalue=False)
 
     def __init__(
         self,
         font_manager: FontManager,
         on_close_screen: Callable[[], None],
+        on_open_story: OpenStory,
         **kwargs: str,
     ) -> None:
         super().__init__(**kwargs)
 
         self._font_manager = font_manager
         self._on_close_screen = on_close_screen
+        self._on_open_story = on_open_story
+        # Where the reader is. Kept when the Ledger closes for a story, so that it opens
+        # there again; a new one, on the first chapter, after any other close.
+        self._cursor: LedgerCursor | None = None
+        # The sum whose story the Ledger was left for; None when it was closed.
+        self._left_at: int | None = None
+        self._is_open = False
 
         self._setup_action_bar_nav([self.ids.close_button])
 
@@ -79,9 +121,32 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
         # The bar is the page's width, centred: it takes the window-drag hit test over.
         return self.ids.ledger_action_bar.drag_region
 
+    @property
+    def _chapters_panel(self) -> LedgerChaptersPanel:
+        return self.ids.ledger_chapters
+
+    @property
+    def _sums_panel(self) -> LedgerSumsPanel:
+        return self.ids.ledger_sums
+
     def open(self) -> None:
-        """Show the Ledger and take the keys."""
+        """Show the Ledger and take the keys.
+
+        On its first chapter; or, when it was last closed to open a story, on the sum it
+        was opened from.
+        """
         self.action_bar_title = get_action_bar_title(self._font_manager, LEDGER_NODE_TEXT)
+        chapters = ledger_chapters()
+        left_at, self._left_at = self._left_at, None
+        if self._cursor is None or left_at is None:
+            self._cursor = LedgerCursor(chapters)
+        self._is_open = True
+        self._chapters_panel.show(chapters, self._on_chapter_pressed)
+        self._show_the_chapter()
+        if left_at is not None:
+            name = self._cursor.chapter.name
+            logger.info(log_markers.LEDGER_RESUMED.format(sum=left_at + 1, name=name))
+            self._sums_panel.bring_into_view(left_at)
 
         # Unbind first: re-opening without a close in between would double-bind.
         Window.unbind(on_key_down=self._on_key_down)
@@ -94,7 +159,119 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
         if self._menu_mode:
             self._exit_menu_mode()
         Window.unbind(on_key_down=self._on_key_down)
+        self._is_open = False
         self._on_close_screen()
+
+    @override
+    def on_leave(self, *args: object) -> None:
+        """Let the rows go once the screen is off the window.
+
+        Not in `close`: the screen is still drawn while the switch back to the main
+        screen runs.
+        """
+        super().on_leave(*args)
+        if not self._is_open:
+            self._sums_panel.clear()
+
+    # --- The page --------------------------------------------------------
+
+    def _show_the_chapter(self) -> None:
+        """Show the chapter the reader is on, and what has the focus."""
+        cursor = self._cursor
+        assert cursor is not None  # Made at the open, before anything is shown.
+        timing = Timing()
+        self._sums_panel.show(cursor.chapter, self._on_sum_pressed)
+        logger.info(
+            log_markers.LEDGER_CHAPTER_SHOWN.format(
+                name=cursor.chapter.name,
+                sums=len(cursor.chapter.rows),
+                elapsed=timing.get_elapsed_time_with_unit(),
+            )
+        )
+        self._show_the_focus()
+
+    def _show_the_focus(self) -> None:
+        """Put the keyboard's ring where the keys are: on a chapter, a sum, or the bar's own."""
+        cursor = self._cursor
+        if cursor is None:
+            return
+        self.can_go_back = cursor.sum_index is not None
+        self._chapters_panel.light(
+            cursor.chapter_index, has_the_keys=cursor.sum_index is None and not self._menu_mode
+        )
+        self._sums_panel.focus_sum(cursor.sum_index)
+
+    @override
+    def _enter_menu_mode(self) -> None:
+        """Give the keys to the bar, and take the ring off the page."""
+        super()._enter_menu_mode()
+        self._show_the_focus()
+
+    @override
+    def _exit_menu_mode(self) -> None:
+        """Give the keys back to the page, with its ring."""
+        super()._exit_menu_mode()
+        self._show_the_focus()
+
+    def _act_on(self, outcome: Outcome, *, by_keyboard: bool) -> None:
+        """Draw what a key or a tap did, and log it."""
+        cursor = self._cursor
+        assert cursor is not None  # A key or a tap reaches an open Ledger only.
+        if outcome is Outcome.TO_THE_BAR:
+            self._enter_menu_mode()
+        elif outcome is Outcome.OPEN_STORY:
+            self._open_the_story(by_keyboard=by_keyboard)
+        elif outcome is Outcome.CHAPTER:
+            self._show_the_chapter()
+        elif outcome is not Outcome.NOTHING:
+            if outcome is not Outcome.SUM:
+                entered = outcome is Outcome.INTO_SUMS
+                marker = (
+                    log_markers.LEDGER_SUMS_ENTERED if entered else log_markers.LEDGER_SUMS_LEFT
+                )
+                logger.info(marker.format(name=cursor.chapter.name))
+            self._show_the_focus()
+
+    def _open_the_story(self, *, by_keyboard: bool) -> None:
+        """Close the Ledger and hand the story of the sum in focus to the main screen.
+
+        The Ledger opens next where it is now: with its ring on the sum when the keys
+        chose it, and the sum in view but no ring on it when a tap did, since the keys
+        were never on that row.
+        """
+        cursor = self._cursor
+        assert cursor is not None
+        row = cursor.row
+        assert row is not None  # A key or a tap has just put the focus on it.
+        logger.info(
+            log_markers.LEDGER_STORY_OPENING.format(
+                title=row.title.name, page=row.page or "", name=cursor.chapter.name
+            )
+        )
+        self._left_at = cursor.sum_index
+        if not by_keyboard:
+            cursor.back()  # out of the sums, onto their chapter
+        self.close()
+        pages = () if row.page is None else (row.page,)
+        self._on_open_story(row.title, pages, keyboard_initiated=by_keyboard)
+
+    # --- Taps ------------------------------------------------------------
+
+    def _on_chapter_pressed(self, index: int) -> None:
+        """Take a tap on a chapter."""
+        if self._cursor is not None:
+            self._act_on(self._cursor.choose_chapter(index), by_keyboard=False)
+
+    def _on_sum_pressed(self, index: int) -> None:
+        """Take a tap on a sum's row."""
+        if self._cursor is not None:
+            self._act_on(self._cursor.choose_sum(index), by_keyboard=False)
+
+    def go_back(self) -> None:
+        """Do what the bar's Back button does: leave the sums for their chapter."""
+        # On the chapters there is nothing to go back out of: the button is greyed.
+        if self._cursor is not None and self._cursor.sum_index is not None:
+            self._act_on(self._cursor.back(), by_keyboard=False)
 
     # --- Keyboard --------------------------------------------------------
 
@@ -107,14 +284,15 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
     def _handle_reading_key(self, key: int) -> bool:
         """Handle a key while not in the action bar.
 
-        Escape lands the keys on the bar's Close button, and Return there closes: one
-        rule for every screen with an X. The arrows are the page's, so unlike By
-        the Numbers none of them closes or reaches the bar.
+        The arrows, Return and Escape are the cursor's (``core.ledger_cursor``). Escape
+        on the chapters lands the keys on the bar's Close button, and Return there
+        closes: one rule for every screen with an X. Unlike By the Numbers, no arrow
+        closes or reaches the bar.
         """
-        if is_escape_key(key):
-            self._enter_menu_mode()
-            return True
-        return False
+        if self._cursor is None or not (is_escape_key(key) or key in _PAGE_KEYS):
+            return False
+        self._act_on(self._cursor.press(key), by_keyboard=True)
+        return True
 
     def on_touch_down(self, touch: object) -> bool:
         """Clear the action bar's menu on a touch, then handle the touch as usual."""
@@ -126,6 +304,7 @@ def get_ledger_screen(
     screen_name: str,
     font_manager: FontManager,
     on_close_screen: Callable[[], None],
+    on_open_story: OpenStory,
 ) -> LedgerScreen:
     """Load the Ledger's kv and build the screen.
 
@@ -133,6 +312,8 @@ def get_ledger_screen(
         screen_name: The name the screen manager knows the screen by.
         font_manager: Supplies the action bar's title size.
         on_close_screen: Called to hand the window back to the main screen.
+        on_open_story: Called, once the Ledger has closed, to select the story of a sum
+            chosen from it.
 
     Returns:
         The Ledger screen, not yet opened.
@@ -140,4 +321,4 @@ def get_ledger_screen(
     """
     Builder.load_file(str(LEDGER_SCREEN_KV_FILE))
 
-    return LedgerScreen(font_manager, on_close_screen, name=screen_name)
+    return LedgerScreen(font_manager, on_close_screen, on_open_story, name=screen_name)

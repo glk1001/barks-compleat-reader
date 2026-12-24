@@ -118,6 +118,12 @@ def test_a_sum_from_long_before_the_story_is_not_converted() -> None:
     assert (row.then, row.today) == ("50¢ a day", "")
 
 
+def test_a_share_is_not_converted() -> None:
+    """Ten cents of each dollar is ten cents of each dollar in any year."""
+    row = _row(Titles.BILL_COLLECTORS_THE, "bill collecting")
+    assert (row.then, row.today) == ("10¢ of each dollar collected", "")
+
+
 def test_a_speaker_is_shown_by_name_and_a_sign_as_a_sign() -> None:
     chief = _row(Titles.LUCK_OF_THE_NORTH, "a kayak, at the price of a whale")
     assert chief.speaker == "The Eskimo Chief"
@@ -126,7 +132,7 @@ def test_a_speaker_is_shown_by_name_and_a_sign_as_a_sign() -> None:
 
 def test_every_row_has_the_sums_its_kind_allows() -> None:
     for entry, row in _PAIRS:
-        assert bool(row.then) is (entry.kind in {SumKind.CONVERT, SumKind.PAST}), row
+        assert bool(row.then) is (entry.amount is not None), row
         assert bool(row.today) is (entry.kind is SumKind.CONVERT), row
         assert row.speaker, row
 

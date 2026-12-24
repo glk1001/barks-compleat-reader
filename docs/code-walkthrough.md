@@ -768,7 +768,7 @@ switching is an animated push/pop:
 | `WikiReaderScreen` | `ui/wiki_reader.py` | Embedded Carl Barks Wiki (OKF viewer). |
 | `CorpusStatsScreen` | `ui/corpus_stats_screen.py` | The Introduction's full-window *By the Numbers* page (§7.7). |
 | `AtlasScreen` | `ui/atlas_screen.py` | The Stories' full-window atlas: a map of the world and of its regions, with the stories pinned where they go (§7.11). |
-| `LedgerScreen` | `ui/ledger_screen.py` | *Dollars and Cents* under The Stories, the Ledger in the code: the sums of money spoken in the stories. So far its frame alone (`docs/plans/ledger.md`). |
+| `LedgerScreen` | `ui/ledger_screen.py` | *Dollars and Cents* under The Stories, the Ledger in the code: the sums of money spoken in the stories, by chapter, in today's dollars. The chapters are `core/ledger.py`'s, the keys `core/ledger_cursor.py`'s, the rows `ui/ledger_panels.py`'s; the plan is `docs/plans/ledger.md`. |
 
 **Sub-screens** are plain layouts stacked inside the `MainScreen` bottom pane,
 grouped by the `ScreenBundle` dataclass (`ui/screen_bundle.py`) and toggled by
@@ -1237,7 +1237,7 @@ page the map has the top half and the stories the bottom; on the spread the
 stories are beside the map, or under a wide one that lies across both pages
 (`map_lies_across`).
 
-A story opened from the atlas goes through `MainScreen.goto_title_from_atlas`
+A story opened from the atlas goes through `MainScreen.goto_title_with_pages`
 with the pages marked for the place, and Go Back from it opens the atlas again
 where it was left. The GUI tests (`tests/gui/test_the_atlas.py`) ask a cursor of
 their own which arrow leads where and hold the app to the lines it logs
