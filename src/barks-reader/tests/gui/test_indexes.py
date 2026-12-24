@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 import pytest
 from barks_fantagraphics.barks_tags import Tags
 from barks_fantagraphics.entity_types import EntityType
-from barks_gui import expected, memory, nodes, taps
+from barks_gui import expected, harness, memory, nodes, taps
 from barks_gui.logs import last_field
 from barks_reader.core import log_markers as markers
 from barks_reader.core.log_markers import pattern
@@ -142,7 +142,10 @@ def _assert_speech_buttons_keep_to_their_rows(d: Driver) -> None:
 
 
 def test_speech_index_prefix_bar_and_bubbles(boot: AppBoot) -> None:
-    """Right from the letters is the prefix bar; Enter picks a prefix, a term, then bubbles."""
+    """Right from the letters is the prefix bar; Enter picks a prefix, a term, then bubbles.
+
+    Escape closes the bubbles; Return on one opens its story's comic at its page.
+    """
     d = boot(nodes.SPEECH_INDEX)
     d.key_then_wait(markers.INDEX_ENTERED_NAV, "Return")
     d.move_focus("Right")  # alphabet -> prefix bar
@@ -162,6 +165,22 @@ def test_speech_index_prefix_bar_and_bubbles(boot: AppBoot) -> None:
     d.move_focus("Right")  # its speech button
     d.key_then_wait(pattern(markers.SHOW_BUBBLES_FOR_INDEX_TERMS), "Return")
     d.key_then_wait(markers.BUBBLES_POPUP_DISMISSED, "Escape")
+
+    with d.expect(markers.BUBBLES_POPUP_OPENED), d.expect(d.FOCUS_MOVED):
+        d.key("Return")
+    with (
+        d.expect(pattern(markers.TITLE_FROM_BUBBLE_BROWSER)),
+        d.expect(d.ENTERED_AT_PORTAL),
+        d.expect(d.ALL_IMAGES_LOADED, timeout=30),
+    ):
+        d.key("Return")
+    title = last_field(d, markers.TITLE_FROM_BUBBLE_BROWSER, "title")
+    page = last_field(d, markers.TITLE_FROM_BUBBLE_BROWSER, "page")
+    two_up = harness.booted_two_up(boot.scratch)
+    assert d.current_page() == expected.page_index_shown(title, page, two_up=two_up)
+    d.close_reader()
+    d.key_then_wait(markers.EXITED_BOTTOM_FOCUS, "Escape")  # the title view had the keys
+    d.go_back_then_wait(markers.INDEX_ENTERED_NAV)  # back on the index, on the story's row
 
 
 def test_names_and_locations_indexes_open_items(boot: AppBoot) -> None:

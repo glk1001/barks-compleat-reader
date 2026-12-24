@@ -122,6 +122,12 @@ def unit_starts(title: str) -> list[int]:
     return [unit.left_page_index for unit in comic_layout(title).display_units]
 
 
+def page_index_shown(title: str, page: str, *, two_up: bool = False) -> int:
+    """Return the page index the reader logs when it opens `title` at its page `page`."""
+    page_index = comic_layout(title).page_map[page].page_index
+    return unit_start(title, page_index) if two_up else page_index
+
+
 def unit_start(title: str, page_index: int) -> int:
     """Return the page the reader shows two-up when asked for `page_index`: its unit's left."""
     layout = comic_layout(title)

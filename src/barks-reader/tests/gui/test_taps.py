@@ -569,7 +569,10 @@ def test_main_index_letter_and_item_taps(boot: AppBoot) -> None:
 
 
 def test_speech_index_prefix_term_and_bubbles_taps(boot: AppBoot) -> None:
-    """Tap a prefix, a term, a title's speech button; the bubbles popup closes by tap."""
+    """Tap a prefix, a term, a title's speech button; the bubbles popup closes by tap.
+
+    A tap on a bubble opens its comic, and closing that leaves no key focus behind.
+    """
     d = _boot(boot, nodes.SPEECH_INDEX)
     d.wait_for(pattern(markers.INDEX_LETTER_POPULATED, letter="A"))
     taps.tap_then_wait(d, pattern(markers.INDEX_LETTER_POPULATED, letter="B"), text="B")
@@ -585,6 +588,14 @@ def test_speech_index_prefix_term_and_bubbles_taps(boot: AppBoot) -> None:
         taps.tap(d, kind="TitleShowSpeechButton")
     with d.expect(markers.BUBBLES_POPUP_DISMISSED):
         taps.tap_outside(d, kind="SpeechBubblesPopup")
+
+    with d.expect(markers.BUBBLES_POPUP_OPENED):
+        taps.tap(d, kind="TitleShowSpeechButton")
+    with d.expect(d.ALL_IMAGES_LOADED, timeout=30):
+        taps.tap(d, kv_id="the_text_id")
+    d.close_reader()
+    d.wait_title_fade()
+    assert d.match_count(d.ENTERED_AT_PORTAL) == 0, "a tap gave out the keys"
 
 
 def test_a_tapped_speech_index_title_row_takes_the_keys_focus(boot: AppBoot) -> None:

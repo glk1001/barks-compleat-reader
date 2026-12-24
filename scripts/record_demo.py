@@ -872,22 +872,13 @@ def search_words(d: Driver) -> None:
         d.key("Return")
     d.hold(3.5)  # every line the word is spoken in, with the word picked out
 
-    # A bubble goes to its story at the page that line is on.
+    # A bubble opens its story's comic at the page that line is on.
     with (
         d.expect(BUBBLE_PRESS.format(title=re.escape(SEARCH_WORD_PICK))),
         d.expect(BUBBLES_POPUP_DISMISSED),
+        d.expect(ALL_IMAGES_LOADED, timeout=30),
     ):
         d.key("Return")
-    d.settle()
-    d.hold(3.0)  # the title view for the story the bubble came from
-    d.wait_title_fade()  # the Enter below is lost while the panel is still fading in
-
-    # Straight on into the story. Only the index screens hand focus to the read portal
-    # after a popup goto (main_screen._bind_screen_callbacks wires
-    # on_after_popup_goto_title for those alone), so this Enter is what enters the title
-    # panel's nav focus - and it lands on the portal, which is what ced49f7's sibling
-    # 63b4a42 made true while the panel is still fading in.
-    d.key_then_wait(ALL_IMAGES_LOADED, "Return", timeout=30)
     d.read_pages(SEARCH_WORD_READ)
     d.close_reader()
     d.hold(1.0)

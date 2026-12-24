@@ -254,17 +254,22 @@ class NavigationCoordinator:
 
     def navigate_to_title_with_page(
         self, image_info: ImageInfo, page_to_goto: str, tagged_pages: Sequence[str] = ()
-    ) -> None:
+    ) -> bool:
         """Navigate to a title and set a specific page (from index screens).
 
         Delegates to navigate_to_chrono_title, then sets the goto-page checkbox.
         ``tagged_pages`` are the pages the entry lists: a tag's, for a title under a tag,
         or a speech index term's or a word search's. The goto-page row steps through
         them, and the comic marks them.
+
+        Returns:
+            True if the title view now shows the title, as `navigate_to_chrono_title`: a
+            caller that opens the comic next would open the last title's on False.
+
         """
         title = image_info.from_title
         if title is not None and self._read_instead_if_article(title):
-            return
+            return False
 
         # One-pagers ignore the index page (reading deep-links to the gag's page in
         # the collection), so don't set a misleading goto-page checkbox for them.
@@ -276,6 +281,7 @@ class NavigationCoordinator:
         if offers and went_there:
             assert title is not None
             self._offer_tagged_pages(title, page_to_goto, tagged_pages)
+        return went_there
 
     def _read_instead_if_article(self, title: Titles) -> bool:
         """Open ``title`` in the reader if it is an article, which has no place in the tree.

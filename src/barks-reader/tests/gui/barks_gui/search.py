@@ -172,15 +172,15 @@ def open_word_balloon(d: Driver, row: int, title: str) -> None:
 
 
 def press_first_bubble(d: Driver, title: str) -> None:
-    """Return on the bubble the popup opened focused on, and wait for the goto it triggers.
+    """Return on the bubble the popup opened focused on, and wait for the comic it opens.
 
-    The bubble press is logged some 250ms before the story's title view starts
-    to fade in, so this also waits for that start: a `wait_title_fade` after it
-    then waits on this fade and not on an earlier one already finished.
+    The story goes on the title view on the way, its portal taking the keys, so
+    the comic's close lands there.
     """
     with (
         d.expect(pattern(markers.WORD_BUBBLE_PRESS, title=title)),
         d.expect(markers.BUBBLES_POPUP_DISMISSED),
-        d.expect(d.FADE_STARTED),
+        d.expect(d.ENTERED_AT_PORTAL),
+        d.expect(d.ALL_IMAGES_LOADED, timeout=30),
     ):
         d.key("Return")

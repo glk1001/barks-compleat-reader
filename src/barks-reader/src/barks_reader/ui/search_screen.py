@@ -169,9 +169,12 @@ class SearchScreen(FloatLayout):
         None, allownone=True
     )
     # The story, the page to open at, and every page its row lists, to step through.
-    on_goto_title_with_page: Callable[[ImageInfo, str, Sequence[str]], None] | None = (
+    # Returns whether the title view now shows the story.
+    on_goto_title_with_page: Callable[[ImageInfo, str, Sequence[str]], bool] | None = (
         ObjectProperty(None, allownone=True)
     )
+    # Called once a pressed bubble's story is on the title view: its comic is opened.
+    on_bubble_title_shown: Callable[[], None] | None = ObjectProperty(None, allownone=True)
 
     # Per-mode widget ID mapping: mode -> (input, clear_button, scroll_view, results_layout)
     _MODE_WIDGETS: ClassVar[dict[SearchScreenMode, tuple[str, str, str, str]]] = {
@@ -1760,20 +1763,26 @@ class SearchScreen(FloatLayout):
         )
         self._speech_bubble_popup.dismiss()
         pages = self._bubble_title_pages
-        Clock.schedule_once(
-            lambda _dt: self._goto_title_with_page(title_str, page_to_goto, pages), 0.01
-        )
+
+        def goto_title() -> None:
+            shown = self._goto_title_with_page(title_str, page_to_goto, pages)
+            if shown and self.on_bubble_title_shown:
+                self.on_bubble_title_shown()
+
+        Clock.schedule_once(lambda _dt: goto_title(), 0.01)
 
     def _goto_title_with_page(
         self, title_str: str, page_to_goto: str, pages: Sequence[str] = ()
-    ) -> None:
+    ) -> bool:
+        """Go to the story with its page offered; return whether the title view shows it."""
         if title_str not in STR_TITLE_TO_ENUM:
             logger.warning(f'No title "{title_str}" to go to.')
-            return
+            return False
         title = STR_TITLE_TO_ENUM[title_str]
         image_info = ImageInfo(from_title=title, filename=None)
-        if self.on_goto_title_with_page:
-            self.on_goto_title_with_page(image_info, page_to_goto, tuple(pages))
+        if not self.on_goto_title_with_page:
+            return False
+        return self.on_goto_title_with_page(image_info, page_to_goto, tuple(pages))
 
     def on_word_clear(self) -> None:
         """Empty the word box, its words, the picked words, the filters and the stories."""

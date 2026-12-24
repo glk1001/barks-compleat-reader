@@ -31,6 +31,7 @@ COVER_ROW = '_SearchResultButton "[Cover]"'
 
 WORD_QUERY = "airline"
 WORD_RESULT_ROW = 1
+WORD_RESULT = "ADVENTURE_DOWN_UNDER"
 WORD_RESULT_NAME = "Adventure Down Under"
 
 CUES: dict[str, nodes.Cue] = {TITLE_RESULT_NAME: None, WORD_RESULT_NAME: None}
@@ -80,7 +81,7 @@ def test_an_issue_lists_its_cover_among_its_stories_and_opens_it(boot: AppBoot) 
 
 
 def test_word_search_bubble_opens_the_story_at_its_page(boot: AppBoot) -> None:
-    """Type a word, pick its chip, open one story's bubbles, jump in from a bubble."""
+    """Type a word, pick its chip, open one story's bubbles: one Return on one is in the comic."""
     d = boot(nodes.WORD_SEARCH, cues=CUES)
     search.type_query(d, WORD_QUERY)
     # Return in the box picks the first matching chip
@@ -95,10 +96,11 @@ def test_word_search_bubble_opens_the_story_at_its_page(boot: AppBoot) -> None:
 
     search.open_word_balloon(d, WORD_RESULT_ROW, WORD_RESULT_NAME)
     search.press_first_bubble(d, WORD_RESULT_NAME)
-    d.wait_title_fade()  # the story's title view fades in; a Return mid-fade is lost
-    d.key_then_wait(ALL_IMAGES_LOADED, "Return", timeout=30)
-    assert d.current_page() > 0, "a bubble opens the story at its own page, not the front"
+    page = last_field(d, markers.WORD_BUBBLE_PRESS, "page")
+    two_up = harness.booted_two_up(boot.scratch)
+    assert d.current_page() == expected.page_index_shown(WORD_RESULT_NAME, page, two_up=two_up)
     d.close_reader()
+    assert d.current_node() == WORD_RESULT
     d.key_then_wait(markers.EXITED_BOTTOM_FOCUS, "Escape")
     d.go_back_then_wait(pattern(markers.SEARCH_MODE_SET, mode="Word"))
 
@@ -851,10 +853,8 @@ def test_a_tag_on_several_runs_of_pages_steps_through_them(boot: AppBoot) -> Non
     d.move_focus("Down")  # back to the portal
     d.key_then_wait(d.ALL_IMAGES_LOADED, "Return", timeout=30)
 
-    layout = expected.comic_layout(nodes.LOST_IN_THE_ANDES_TITLE)
-    page_index = layout.page_map[second].page_index
     two_up = harness.booted_two_up(boot.scratch)
-    shows = expected.unit_start(nodes.LOST_IN_THE_ANDES_TITLE, page_index) if two_up else page_index
+    shows = expected.page_index_shown(nodes.LOST_IN_THE_ANDES_TITLE, second, two_up=two_up)
     assert d.current_page() == shows
 
 

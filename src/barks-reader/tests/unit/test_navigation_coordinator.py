@@ -855,7 +855,8 @@ class TestNavigateToTitleWithPage:
     ) -> None:
         article = next(iter(NON_COMIC_TITLES))
         with patch.object(nav_coord, "navigate_to_chrono_title") as navigated:
-            nav_coord.navigate_to_title_with_page(ImageInfo(from_title=article), "3")
+            shown = nav_coord.navigate_to_title_with_page(ImageInfo(from_title=article), "3")
+        assert shown is False
         navigated.assert_not_called()
         nav_coord_deps["comic_reader_manager"].read_article_as_comic_book.assert_called_once()
 
@@ -899,8 +900,8 @@ class TestNavigateToTitleWithPage:
     ) -> None:
         image_info = ImageInfo(from_title=Titles.LOST_IN_THE_ANDES)
         nav_coord_deps["comic_reader_manager"].get_last_read_page.return_value = None
-        with patch.object(nav_coord, "navigate_to_chrono_title") as navigated:
-            nav_coord.navigate_to_title_with_page(image_info, "12")
+        with patch.object(nav_coord, "navigate_to_chrono_title", return_value=True) as navigated:
+            assert nav_coord.navigate_to_title_with_page(image_info, "12") is True
         navigated.assert_called_once_with(image_info, offer_page=False)  # this offer is the one
         nav_coord_deps["bottom_title_view_screen"].show_goto_page.assert_called_once_with(
             GotoPageOffer(page="12", active=True, tagged_pages=("12",), pages=("12",))
@@ -1093,7 +1094,8 @@ class TestNoPageOfferedForATitleNotGoneTo:
         image_info = ImageInfo(from_title=Titles.LOST_IN_THE_ANDES)
 
         with patch.object(nav_coord, "navigate_to_chrono_title", return_value=False) as navigated:
-            nav_coord.navigate_to_title_with_page(image_info, "7", ("7", "13"))
+            shown = nav_coord.navigate_to_title_with_page(image_info, "7", ("7", "13"))
+        assert shown is False
 
         navigated.assert_called_once_with(image_info, offer_page=False)
         nav_coord_deps["bottom_title_view_screen"].show_goto_page.assert_not_called()

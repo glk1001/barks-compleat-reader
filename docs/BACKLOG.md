@@ -359,10 +359,15 @@ stories under *Reading*). The rest, and what those two left behind:
       matter most for *Uncle Scrooge*, the *Donald Duck* issues and the giants, where an
       issue holds several stories. Not yet checked: whether the data records the printed
       order of the stories within an issue.
-- [ ] **Does a word-search hit open at the bubble's page?** — a question, not yet looked
-      at: choosing a story from a *Words* search should open the comic at the page that
-      holds the matched speech, not at the story's start or its saved page. Check what
-      happens now before deciding there is anything to do.
+- [x] **Does a word-search hit open at the bubble's page?** — it did, one press short: the
+      title view offered the page, ticked. Since 2026-12-24 a pressed *bubble* (word search
+      and the speech indexes) opens the comic there at once; a story's row, which may list
+      several pages, still stops at the title view.
+- [ ] **A picture's arrow could offer the picture's page** — looked at 2026-12-24 and not
+      taken up. The arrow on a top-view or fun-view picture goes to the story, but some
+      2,400 of the 3,900 picture files are named by volume page and panel (`031-5.jpg`;
+      the *Censorship* folder and some silhouettes by comic page, `22-8.jpg`), and all but
+      one of those is a page of its comic. `scripts/find-splash-pages.py` has the mapping.
 
 Left over from the read marks and *November in Barks*:
 
@@ -389,7 +394,9 @@ Left over from the read marks and *November in Barks*:
       marks, *Continue reading*, *From not yet read*, the one-minute rule and the month
       node. Regenerate the pages as under "Pictures and pages that show the old title
       view" above. Since 2026-11-23 *From not yet read* is the *Only stories not yet
-      read* tick row that heads *Choose for me*, and the passage says so.
+      read* tick row that heads *Choose for me*, and the passage says so. When next
+      edited, its *Word search* section should also say that pressing a bubble opens the
+      comic at its page.
 - [ ] **The website** — `website/app.html` mentions none of these.
 
 ## Fan features (ideas, 2026-12-12)

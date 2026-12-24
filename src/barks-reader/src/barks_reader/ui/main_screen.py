@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import sys
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, override
 
@@ -97,8 +98,10 @@ if TYPE_CHECKING:
 
     from .comic_book_reader import ComicBookReaderScreen
     from .font_manager import FontManager
+    from .index_screen import IndexScreen
     from .reader_screens import ScreenSwitchers
     from .screen_bundle import ScreenBundle
+    from .search_screen import SearchScreen
     from .tree_view_nodes import ReaderTreeBuilderEventDispatcher
     from .user_error_handler import UserErrorHandler
 
@@ -541,9 +544,7 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         for index_screen in self._screens.index_screens:
             index_screen.on_goto_title = self._nav_coord.navigate_to_title_with_page
             index_screen.on_goto_background_title_func = self._nav_coord.navigate_to_chrono_title
-            index_screen.on_after_popup_goto_title = lambda scr=index_screen: (
-                self._nav.focus_title_portal_after_popup_goto(scr)
-            )
+            index_screen.on_bubble_title_shown = partial(self._open_comic_from_bubble, index_screen)
 
         self._history_screen.on_goto_title = self._on_goto_history_title
         self._history_screen.get_background_image = self._get_history_background_image
@@ -552,6 +553,9 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         self._search_screen.on_hand_off = self._tree_view_manager.open_search_mode
         self._search_screen.on_open_wiki = self.open_wiki_from_search
         self._search_screen.on_goto_title_with_page = self._nav_coord.navigate_to_title_with_page
+        self._search_screen.on_bubble_title_shown = partial(
+            self._open_comic_from_bubble, self._search_screen
+        )
         self._search_screen.on_goto_background_title_func = self._nav_coord.navigate_to_chrono_title
         self._search_screen.on_search_results_title_changed = (
             self._renderer.update_search_background
@@ -1258,22 +1262,49 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
 
     def on_title_portal_image_pressed(self) -> None:
         """Open the selected title's comic, if a title is selected and the volumes are ready."""
+        if self._open_selected_comic("Title portal image pressed"):
+            self._count_comic_opened_from_portal()
+
+    def _open_comic_from_bubble(self, screen: IndexScreen | SearchScreen) -> None:
+        """Open the comic at a pressed speech bubble's page, which the title view now offers.
+
+        The bubble named one page, so the comic opens without a press of the picture: it
+        is not counted against the picture's caption, which is there to teach that press.
+        The title portal takes the keys first, so the comic's close gives them back there.
+
+        Args:
+            screen: The search or index screen whose bubble was pressed.
+
+        """
+        self._nav.focus_title_portal_after_popup_goto(screen)  # done a frame from now
+        Clock.schedule_once(lambda _dt: self._open_selected_comic("Speech bubble pressed"), 0)
+
+    def _open_selected_comic(self, asked_by: str) -> bool:
+        """Open the selected title's comic, if there is one and the volumes are ready.
+
+        Args:
+            asked_by: What asked for it, to start the log line.
+
+        Returns:
+            True if the comic opened.
+
+        """
         if self._nav_coord.current_fanta_info is None:
-            logger.error("Title portal image pressed. But no title selected.")
-            return
+            logger.error(f"{asked_by}. But no title selected.")
+            return False
 
         volumes_state_ok, err_msg = self._app_initializer.is_fanta_volumes_state_ok()
         if not volumes_state_ok:
-            logger.error(f"Title portal image pressed. But {err_msg}.")
-            return
+            logger.error(f"{asked_by}. But {err_msg}.")
+            return False
 
-        logger.debug("Title portal image pressed.")
+        logger.debug(f"{asked_by}.")
 
         self._nav.save_focus_before_reader()
-        if self._nav_coord.read_comic():
-            self._count_comic_opened_from_portal()
-        else:
+        if not self._nav_coord.read_comic():
             self._nav.forget_focus_before_reader()
+            return False
+        return True
 
     def on_wiki_page_button_pressed(self) -> None:
         """Open the wiki at the current title's story page (the "Goto wiki page" chip)."""

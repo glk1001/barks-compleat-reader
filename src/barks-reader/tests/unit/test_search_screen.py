@@ -3711,6 +3711,7 @@ class TestBackgroundAndGoto:
             bare.on_search_results_title_changed = MagicMock()
             bare.on_goto_background_title_func = MagicMock()
             bare.on_goto_title_with_page = MagicMock()
+            bare.on_bubble_title_shown = MagicMock()
             bare._selected_result_buttons = {}
             yield bare
 
@@ -3973,12 +3974,12 @@ class TestBackgroundAndGoto:
 
     def test_a_word_result_with_no_listener_goes_nowhere(self, screen: SearchScreen) -> None:
         screen.on_goto_title_with_page = None
-        screen._goto_title_with_page(ENUM_TO_STR_TITLE[HELMET], "3")  # nothing to call
+        assert not screen._goto_title_with_page(ENUM_TO_STR_TITLE[HELMET], "3")  # nothing to call
 
     def test_a_title_no_story_has_goes_nowhere(
         self, screen: SearchScreen, loguru_sink: list[str]
     ) -> None:
-        screen._goto_title_with_page("No Such Story", "3")
+        assert not screen._goto_title_with_page("No Such Story", "3")
         cast("MagicMock", screen.on_goto_title_with_page).assert_not_called()
         assert 'No title "No Such Story" to go to.' in loguru_sink
 
@@ -3996,6 +3997,25 @@ class TestBackgroundAndGoto:
         screen._speech_bubble_popup.dismiss.assert_called_once_with()
         goto.assert_called_once_with(title, "3", ("3", "7", "8"))  # every page, not just the one
         assert log_markers.WORD_BUBBLE_PRESS.format(title=title, page="3") in loguru_sink
+
+    @pytest.mark.parametrize("shown", [True, False])
+    def test_a_bubbles_comic_is_opened_only_with_its_story_on_the_title_view(
+        self, screen: SearchScreen, shown: bool
+    ) -> None:
+        """Not shown (an article, read in its place), the comic would be the last title's."""
+        screen._speech_bubble_popup = MagicMock()
+        screen._bubble_title_pages = ("3",)
+        cast("MagicMock", screen.on_goto_title_with_page).return_value = shown
+        with patch.object(search_screen.Clock, "schedule_once", side_effect=run_at_once):
+            screen._handle_bubble_title_press(ENUM_TO_STR_TITLE[HELMET], "3")
+        assert cast("MagicMock", screen.on_bubble_title_shown).call_count == int(shown)
+
+    def test_a_row_picked_opens_no_comic(self, screen: SearchScreen) -> None:
+        """A row may list several pages: the title view is where one is chosen."""
+        title = ENUM_TO_STR_TITLE[HELMET]
+        screen._on_word_result_row_released(_SearchResultButton(text=title), title, "3", ("3",))
+        cast("MagicMock", screen.on_goto_title_with_page).assert_called_once()
+        cast("MagicMock", screen.on_bubble_title_shown).assert_not_called()
 
     def test_the_title_info_setting_shows_or_hides_the_title(self, screen: SearchScreen) -> None:
         screen._reader_settings = MagicMock(show_fun_view_title_info=False)

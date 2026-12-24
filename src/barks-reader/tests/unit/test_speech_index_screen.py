@@ -83,7 +83,7 @@ def speech_index_screen(
         screen.treeview_index_node = MagicMock()
         screen.treeview_index_node.saved_state = {}
         screen._alphabet_buttons = {}
-        screen.on_after_popup_goto_title = None
+        screen.on_bubble_title_shown = None
 
         yield screen
 
@@ -346,9 +346,9 @@ class TestSpeechIndexScreen:
 
     def test_handle_title_from_bubble_press(self, speech_index_screen: SpeechIndexScreen) -> None:
         mock_callback = MagicMock()
-        mock_after_goto = MagicMock()
+        mock_title_shown = MagicMock()
         speech_index_screen.on_goto_title = mock_callback
-        speech_index_screen.on_after_popup_goto_title = mock_after_goto
+        speech_index_screen.on_bubble_title_shown = mock_title_shown
         speech_index_screen._bubble_title_pages = ("2", "5")  # the row's pages, the popup's title's
 
         with patch.object(Clock, "schedule_once") as mock_schedule:
@@ -365,8 +365,8 @@ class TestSpeechIndexScreen:
             mock_callback.assert_called()
             # Every page the row lists steps in the title view, not just the one pressed.
             assert mock_callback.call_args.args[1:] == ("5", ("2", "5"))
-            # The popup goto must also request the title-portal focus hand-off.
-            mock_after_goto.assert_called_once()
+            # The story on the title view, its comic is to be opened.
+            mock_title_shown.assert_called_once()
 
 
 class TestSpeechButtonKeyboardNav:
@@ -1242,12 +1242,12 @@ class TestSearchCaches:
         searched.assert_not_called()
 
 
-def test_a_bubble_goto_with_no_focus_hand_off_still_goes_to_the_title(
+def test_a_bubble_goto_with_nothing_to_open_the_comic_still_goes_to_the_title(
     speech_index_screen: SpeechIndexScreen,
 ) -> None:
     goto = MagicMock()
     speech_index_screen.on_goto_title = goto
-    speech_index_screen.on_after_popup_goto_title = None
+    speech_index_screen.on_bubble_title_shown = None
     with patch.object(Clock, "schedule_once") as schedule:
         speech_index_screen._handle_title_from_bubble_press("Donald Duck Finds Pirate Gold", "5")
     run_last_scheduled(schedule)
@@ -1276,8 +1276,8 @@ def test_a_bubble_goto_to_a_title_in_no_volume_is_a_notice_not_a_crash(
     title = Titles.ATTIC_ANTICS
     assert title not in _speech_module.ALL_FANTA_COMIC_BOOK_INFO
     speech_index_screen.on_goto_title = MagicMock(side_effect=TitleNotInFantaInfoError("Attic"))
-    hand_off = MagicMock()
-    speech_index_screen.on_after_popup_goto_title = hand_off
+    title_shown = MagicMock()
+    speech_index_screen.on_bubble_title_shown = title_shown
     with patch.object(Clock, "schedule_once") as schedule:
         speech_index_screen._handle_title_from_bubble_press(ENUM_TO_STR_TITLE[title], "5")
     run_last_scheduled(schedule)
@@ -1285,8 +1285,21 @@ def test_a_bubble_goto_to_a_title_in_no_volume_is_a_notice_not_a_crash(
     error_type, error_info = mock_user_error_handler.handle_error.call_args.args
     assert error_type is ErrorTypes.ArchiveVolumeNotAvailable
     assert error_info.title is title
-    # Nothing was gone to, so there is no title portal to take the focus.
-    hand_off.assert_not_called()
+    # Nothing was gone to, so there is no comic to open.
+    title_shown.assert_not_called()
+
+
+def test_a_bubble_whose_story_the_title_view_does_not_show_opens_no_comic(
+    speech_index_screen: SpeechIndexScreen,
+) -> None:
+    """An article opens in the reader itself: a comic opened next would be the last title's."""
+    speech_index_screen.on_goto_title = MagicMock(return_value=False)
+    title_shown = MagicMock()
+    speech_index_screen.on_bubble_title_shown = title_shown
+    with patch.object(Clock, "schedule_once") as schedule:
+        speech_index_screen._handle_title_from_bubble_press("Donald Duck Finds Pirate Gold", "5")
+    run_last_scheduled(schedule)
+    title_shown.assert_not_called()
 
 
 def test_a_background_word_spoken_only_outside_the_volumes_does_not_raise(

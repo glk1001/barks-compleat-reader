@@ -472,10 +472,8 @@ class SpeechSubItemsIndexScreen(IndexScreen):
         def goto_title() -> None:
             if not self._goto_title_or_notice(image_info, page_to_goto, pages):
                 return
-            # The popup owned the keyboard, so this goto skipped the main screen's normal
-            # key hand-off; land focus on the title portal (the read action) explicitly.
-            if self.on_after_popup_goto_title is not None:
-                self.on_after_popup_goto_title()
+            if self.on_bubble_title_shown is not None:
+                self.on_bubble_title_shown()
 
         Clock.schedule_once(lambda _dt: goto_title(), 0.01)
 

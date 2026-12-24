@@ -922,6 +922,44 @@ class TestMainScreenQuietPaths:
         count_opened.assert_not_called()
 
 
+class TestBubbleOpensTheComic:
+    """A pressed speech bubble names one page: its comic opens there, with no picture pressed."""
+
+    @staticmethod
+    def _press(main_screen: MainScreen, screen: Any) -> None:  # noqa: ANN401
+        """Tell the main screen a bubble's story is on the title view, and run what it defers."""
+        main_screen._nav_coord.current_fanta_info = MagicMock()
+        with patch.object(barks_reader.ui.main_screen, "Clock") as clock:
+            screen.on_bubble_title_shown()
+            main_screen._nav_coord.read_comic.assert_not_called()  # the portal has the keys first
+            main_screen._nav.focus_title_portal_after_popup_goto.assert_called_once_with(screen)
+            clock.schedule_once.call_args.args[0](0)
+
+    def test_from_the_word_search(self, main_screen: MainScreen) -> None:
+        main_screen._app_initializer.is_fanta_volumes_state_ok.return_value = (True, "")
+        with patch.object(main_screen, "_count_comic_opened_from_portal") as count_opened:
+            self._press(main_screen, main_screen._search_screen)
+        main_screen._nav.save_focus_before_reader.assert_called_once_with()
+        main_screen._nav_coord.read_comic.assert_called_once_with()
+        count_opened.assert_not_called()  # the caption teaches the picture's press
+
+    @pytest.mark.parametrize("index", ["speech_index", "names_index", "locations_index"])
+    def test_from_an_index_with_that_index_giving_up_the_keys(
+        self, main_screen: MainScreen, index: str
+    ) -> None:
+        main_screen._app_initializer.is_fanta_volumes_state_ok.return_value = (True, "")
+        self._press(main_screen, getattr(main_screen._screens, index))
+        main_screen._nav_coord.read_comic.assert_called_once_with()
+
+    def test_not_while_the_volumes_are_not_ready(
+        self, main_screen: MainScreen, loguru_sink: list[str]
+    ) -> None:
+        main_screen._app_initializer.is_fanta_volumes_state_ok.return_value = (False, "no volumes")
+        self._press(main_screen, main_screen._search_screen)
+        main_screen._nav_coord.read_comic.assert_not_called()
+        assert "Speech bubble pressed. But no volumes." in loguru_sink
+
+
 class TestReadCue:
     """The story picture's "Read this story": for a few comics after the first, or as set."""
 

@@ -578,17 +578,17 @@ class MainScreenNavigation:
         logger.debug("Keyboard-initiated goto-title: handing focus to the title portal.")
         Clock.schedule_once(lambda _dt: self._enter_title_view_focus_at_portal(), 0)
 
-    def focus_title_portal_after_popup_goto(self, index_screen: IndexScreen) -> None:
+    def focus_title_portal_after_popup_goto(self, screen: IndexScreen | SearchScreen) -> None:
         """Land keyboard focus on the title portal after a popup-driven goto-title.
 
         A speech-bubble popup owns the keyboard while open, so selecting a bubble
         navigates to its title without passing through ``_handle_bottom_key`` — the
         path that normally hands keyboard focus to the portal. Re-use that hand-off
-        here (exiting the index screen's own focus) so a popup goto lands on the read
-        action just like a keyboard goto from the index grid. No-ops unless we were in
+        here (exiting the screen's own focus) so a popup goto lands on the read action
+        just like a keyboard goto from the index grid or a search result. No-ops unless we were in
         bottom (keyboard) focus, matching every other goto-title hand-off.
         """
-        self._schedule_title_view_focus_handoff(index_screen)
+        self._schedule_title_view_focus_handoff(screen)
 
     def _schedule_title_view_focus_handoff(
         self, prev_nav_screen: HistoryScreen | IndexScreen | StatisticsScreen | SearchScreen | None

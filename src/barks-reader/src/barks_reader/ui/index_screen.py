@@ -512,11 +512,11 @@ class IndexScreen(NavExitMixin, FloatLayout):
         self._index_image_change_event = None
         self._user_error_handler: UserErrorHandler | None = None
         self.on_goto_background_title_func: Callable[[ImageInfo], object] | None = None
-        self.on_goto_title: Callable[[ImageInfo, str, tuple[str, ...]], None] | None = None
-        # Called right after a popup-driven goto-title (e.g. the speech-bubble browser)
-        # to hand keyboard focus to the title portal. The popup owns the keyboard while
-        # open, so such a goto bypasses the main screen's normal key hand-off path.
-        self.on_after_popup_goto_title: Callable[[], None] | None = None
+        # Returns whether the title view now shows the title.
+        self.on_goto_title: Callable[[ImageInfo, str, tuple[str, ...]], bool] | None = None
+        # Called once the story of a pressed speech bubble is on the title view, with the
+        # bubble's page offered: the main screen opens its comic there.
+        self.on_bubble_title_shown: Callable[[], None] | None = None
 
         self.treeview_index_node: MainTreeViewNode | None = None
 
@@ -995,7 +995,7 @@ class IndexScreen(NavExitMixin, FloatLayout):
     def _goto_title_or_notice(
         self, image_info: ImageInfo, page_to_goto: str, pages: tuple[str, ...]
     ) -> bool:
-        """Go to the title, or say its volume is not available; return whether it went.
+        """Go to the title, or say its volume is not available; return whether it shows.
 
         The indexes list every Barks title, some in no Fantagraphics volume. Every goto
         from an index comes through here: uncaught on the Kivy clock, the error ends
@@ -1003,7 +1003,7 @@ class IndexScreen(NavExitMixin, FloatLayout):
         """
         assert self.on_goto_title is not None
         try:
-            self.on_goto_title(image_info, page_to_goto, pages)
+            return self.on_goto_title(image_info, page_to_goto, pages)
         except TitleNotInFantaInfoError as e:
             logger.warning(e)  # no volume holds it: a fact of the data, not a fault
             assert self._user_error_handler is not None
@@ -1012,7 +1012,6 @@ class IndexScreen(NavExitMixin, FloatLayout):
                 get_volume_not_available_error_info(image_info),
             )
             return False
-        return True
 
     def _reset_background_image_caches(self) -> None:
         """Drop any per-letter caches feeding the background image. Optional hook."""
