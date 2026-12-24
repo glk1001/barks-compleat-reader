@@ -903,8 +903,23 @@ class TestNavigateToTitleWithPage:
             nav_coord.navigate_to_title_with_page(image_info, "12")
         navigated.assert_called_once_with(image_info, offer_page=False)  # this offer is the one
         nav_coord_deps["bottom_title_view_screen"].show_goto_page.assert_called_once_with(
-            GotoPageOffer.make("12", active=True, tagged_pages=(), kept_page="")
+            GotoPageOffer(page="12", active=True, tagged_pages=("12",), pages=("12",))
         )
+
+    def test_a_page_of_no_list_keeps_the_page_last_read_a_step_away(
+        self, nav_coord: NavigationCoordinator, nav_coord_deps: dict[str, MagicMock]
+    ) -> None:
+        """A history row's page, or a document figure's: the page last read was dropped."""
+        nav_coord_deps["comic_reader_manager"].get_last_read_page.return_value = MagicMock(
+            display_page_num="15"
+        )
+        with patch.object(nav_coord, "navigate_to_chrono_title"):
+            nav_coord.navigate_to_title_with_page(
+                ImageInfo(from_title=Titles.LOST_IN_THE_ANDES), "7"
+            )
+        (offer,) = nav_coord_deps["bottom_title_view_screen"].show_goto_page.call_args.args
+        assert (offer.page, offer.pages) == ("7", ("7", "15"))
+        assert offer.text == "Goto page 7 (1 of 2):"
 
     def test_a_title_under_a_tag_offers_all_its_tagged_pages(
         self, nav_coord: NavigationCoordinator, nav_coord_deps: dict[str, MagicMock]

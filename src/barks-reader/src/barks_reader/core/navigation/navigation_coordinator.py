@@ -656,12 +656,16 @@ class NavigationCoordinator:
 
         The entry's page is offered, but the page last read stays a step away, whether
         the title came from a tag in the tree, an index or a search: the same story
-        steps the same by every route.
+        steps the same by every route. A page with no list to be among (a history row's,
+        a document figure's) is a list of its own, or there would be nothing to step to.
         """
         logger.debug(f"Setting page to goto: {page}.")
         self._bottom_title_view_screen.show_goto_page(
             GotoPageOffer.make(
-                page, active=True, tagged_pages=tagged_pages, kept_page=self._page_last_read(title)
+                page,
+                active=True,
+                tagged_pages=tagged_pages or (page,),
+                kept_page=self._page_last_read(title),
             )
         )
 

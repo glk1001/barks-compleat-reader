@@ -68,6 +68,29 @@ def test_return_on_a_row_goes_to_its_title(boot: AppBoot) -> None:
     assert d.current_node() == nodes.GHOST_OF_THE_GROTTO[0]
 
 
+def test_a_rows_page_keeps_the_page_last_read_a_step_away(boot: AppBoot) -> None:
+    """The row names page 29; the story was left on 5 since: Right on the page row offers it."""
+    last_read: nodes.Cue = {
+        "page_index": 10,
+        "display_page_num": "5",
+        "page_type": "BODY",
+        "last_body_page": "32",
+    }
+    d = boot(nodes.HISTORY, cues={nodes.LOST_IN_THE_ANDES_TITLE: last_read})
+    d.wait_for(pattern(markers.HISTORY_BUILT_VIEW, view="journal", rows=CANNED_EVENTS))
+    d.key_then_wait(markers.HISTORY_ENTERED_NAV, "Right")
+    newest_first = [e["title"] for e in reversed(_events(boot))]
+    d.move_focus(*["Down"] * newest_first.index(nodes.LOST_IN_THE_ANDES_TITLE))
+    with (
+        d.expect(pattern(markers.GOTO_PAGE_OFFERED, page="29", text="Goto page 29 (2 of 2):")),
+        d.expect(markers.ENTERED_BOTTOM_FOCUS_AT_PORTAL),
+    ):
+        d.key("Return")
+    d.wait_title_fade()
+    d.move_focus("Up")  # from the portal to the goto-page row
+    d.key_then_wait(pattern(markers.GOTO_PAGE_STEPPED, page="5", index=1, count=2), "Right")
+
+
 def test_delete_removes_the_focused_event(boot: AppBoot) -> None:
     """Delete on a journal row removes that event, with no confirmation, and persists."""
     d = _enter(boot)
