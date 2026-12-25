@@ -83,14 +83,18 @@ fontsize
 fontstyle
 fontweight
 frombuffer
+frombytes
 frontmatter
 frozensets
 funcargs
 Funnybooks
 generalise
 generalises
+getbbox
 getbuffer
 getchannel
+getcolors
+getextrema
 getmouselocation
 getpid
 getpixel
@@ -184,6 +188,7 @@ powersave
 ppid
 preload
 pstate
+putalpha
 putpalette
 putpixel
 pyeof

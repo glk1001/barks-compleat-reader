@@ -4,6 +4,9 @@ A tile says which panel of which volume page it is from, and the panel-segments 
 the comic reader lays its pages out by, say where that panel is on the page. The page comes
 from where the comic reader gets it: the volume's archive, or the bundled page that replaces
 one of the archive's.
+
+The panel is trimmed to its art, inside its border, by ``panel_trim``: what is cut away is
+transparent, and the picture behind the panel shows there.
 """
 
 from __future__ import annotations
@@ -16,6 +19,7 @@ from typing import TYPE_CHECKING
 
 from barks_fantagraphics.comics_database import get_fanta_title_for_volume
 from comic_utils.comic_consts import JSON_FILE_EXT
+from comic_utils.panel_segmentation import get_panel_outlines
 from comic_utils.pil_image_utils import contain_size
 from loguru import logger
 from PIL import Image
@@ -23,6 +27,7 @@ from PIL import Image
 from .fantagraphics_volumes import PageSourceKind, VolumeScanError
 from .image_pipeline import convert_mode
 from .panel_image_loader import load_panel_pil
+from .panel_trim import art_mask, is_rectangle, outline_art_mask, trimmed
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -99,7 +104,7 @@ class SoundEffectPanels:
 
 
 def cut_panel(place: PanelPlace, within: tuple[int, int]) -> Image.Image:
-    """Cut a panel out of its page, at the size it is to be drawn.
+    """Cut a panel out of its page, trimmed to its art, at the size it is to be drawn.
 
     Slow: the whole page is decoded.
 
@@ -108,25 +113,25 @@ def cut_panel(place: PanelPlace, within: tuple[int, int]) -> Image.Image:
         within: The width and height it is to fill as much of as its shape allows.
 
     Returns:
-        The panel.
+        The panel, in RGBA.
 
     """
     segments = json.loads(place.segments_file.read_text(encoding="utf-8"))
     left, top, width, height = segments["panels"][place.panel - 1]
+    outline = get_panel_outlines(segments)[place.panel - 1]
     with zipfile.ZipFile(place.archive) as opened:
         page = load_panel_pil(zipfile.Path(opened, place.page), encrypted_zip=place.is_encrypted)
     # The segments are in the pixels of the page they were made from. A reader's own scan
     # may be another size.
     across, down = page.width / segments["size"][0], page.height / segments["size"][1]
-    panel = page.crop(
-        (
-            round(left * across),
-            round(top * down),
-            round((left + width) * across),
-            round((top + height) * down),
-        )
+    corner = (round(left * across), round(top * down))
+    box = page.crop((*corner, round((left + width) * across), round((top + height) * down)))
+    art = (
+        art_mask(box, (across + down) / 2)
+        if outline is None or is_rectangle(outline)
+        else outline_art_mask(outline, box.size, corner, (across, down))
     )
-    return _fitted(panel, within)
+    return _fitted(trimmed(box, art), within)
 
 
 def enlarge_tile(wall_file: Path, tile: SoundEffectTile, within: tuple[int, int]) -> Image.Image:

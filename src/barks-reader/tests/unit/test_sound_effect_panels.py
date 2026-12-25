@@ -43,6 +43,10 @@ _PAGE_SIZE = (200, 300)
 _PANEL = (100, 50, 80, 40)
 _RED = (255, 0, 0)
 _WHITE = (255, 255, 255)
+_CREAM = (247, 240, 225)
+_BLACK = (0, 0, 0)
+_OPAQUE = 255
+_CLEAR = 0
 
 
 def _volume(**kwargs: object) -> FantagraphicsArchive:
@@ -120,7 +124,7 @@ class TestCutting:
         """On a scan of another size too: the box is in the pixels of the segments' page."""
         panel = cut_panel(_place(tmp_path, scale), (80, 100))
         assert panel.size == (80, 40)
-        assert panel.tobytes() == Image.new("RGB", (80, 40), _RED).tobytes()
+        assert panel.tobytes() == Image.new("RGBA", (80, 40), (*_RED, _OPAQUE)).tobytes()
 
     def test_it_fills_what_its_shape_allows(self, tmp_path: Path) -> None:
         place = _place(tmp_path)
@@ -137,6 +141,50 @@ class TestCutting:
         with patch.object(panels_module, "load_panel_pil", return_value=page) as load:
             cut_panel(place, (80, 40))
         assert load.call_args.kwargs == {"encrypted_zip": is_encrypted}
+
+
+def _segments(place: PanelPlace, outlines: list[list[list[int]]]) -> None:
+    place.segments_file.write_text(
+        json.dumps({"size": _PAGE_SIZE, "panels": [[0, 0, 90, 40], _PANEL], "outlines": outlines}),
+        encoding="utf-8",
+    )
+
+
+class TestTrimming:
+    def test_a_panel_is_cut_inside_its_border(self, tmp_path: Path) -> None:
+        """A red panel with a black border and a cream gutter in its box: only red is left.
+
+        Thin, for a panel 40 high: no edge is cut by more than 15% of the panel.
+        """
+        place = _place(tmp_path)
+        page = Image.new("RGB", _PAGE_SIZE, _CREAM)
+        left, top, width, height = _PANEL
+        page.paste(_BLACK, (left + 1, top + 1, left + width - 1, top + height - 1))
+        page.paste(_RED, (left + 3, top + 3, left + width - 3, top + height - 3))
+        with patch.object(panels_module, "load_panel_pil", return_value=page):
+            panel = cut_panel(place, (width, height))
+        colours = panel.getcolors(panel.width * panel.height) or []
+        assert {colour for _, colour in colours} == {(*_RED, _OPAQUE)}
+
+    def test_a_rectangles_outline_is_left_to_its_pixels(self, tmp_path: Path) -> None:
+        place = _place(tmp_path)
+        _segments(
+            place,
+            [[[0, 0], [89, 0], [89, 39], [0, 39]], [[100, 50], [179, 50], [179, 89], [100, 89]]],
+        )
+        with patch.object(panels_module, "art_mask", wraps=panels_module.art_mask) as by_pixels:
+            cut_panel(place, (80, 40))
+        by_pixels.assert_called_once()
+
+    def test_a_panel_of_another_shape_is_cut_to_its_outline(self, tmp_path: Path) -> None:
+        place = _place(tmp_path)
+        # The red panel's top-left half.
+        _segments(place, [[[0, 0], [89, 0], [0, 39]], [[100, 50], [179, 50], [100, 89]]])
+        panel = cut_panel(place, (80, 40))
+        assert panel.getpixel((panel.width // 4, panel.height // 4)) == (*_RED, _OPAQUE)
+        corner = panel.getpixel((panel.width - 2, panel.height - 2))
+        assert isinstance(corner, tuple)
+        assert corner[3] == _CLEAR
 
 
 class TestTheTileInstead:
