@@ -2,16 +2,18 @@
 
 <!-- cspell:ignore CLIK CLUK YEOW -->
 
-> Status: **stage 1 done 2026-12-25**, the day after it was proposed. The layout was agreed
-> from a mock-up. The maintainer has looked through the tiles, and the choices made are in
-> `scripts/sound_effect_choices.txt`. Stages 2 to 5 were done the same day.
+> Status: **built 2026-12-25**, the day after it was proposed. The layout was agreed from a
+> mock-up. The maintainer has looked through the tiles, and the choices made are in
+> `scripts/sound_effect_choices.txt`. The wall's file and the new how-to pages go out in the
+> next data pack; with an older one the tree has no row for the wall.
 >
-> - [x] Stage 1, the tiles, and the maintainer's look through them
-> - [x] Stage 2, the table and its checks
-> - [x] Stage 3, a screen that opens and closes
-> - [x] Stage 4, the wall, and opening a story
-> - [x] Stage 5, the two-page spread, with the whole panel
-> - [ ] Stage 6, finish
+> - [x] Stage 1, the tiles, and the maintainer's look through them (`a2eb95cf`, `fb3f8c4e`)
+> - [x] Stage 2, the table and its checks (`e64e52d6`)
+> - [x] Stage 3, a screen that opens and closes (`9c8e3032`)
+> - [x] Stage 4, the wall, and opening a story (`9f05c5b6`)
+> - [x] Stage 5, the two-page spread, with the whole panel (`efde3112`), a picture behind it
+>       (`8d46ea5c`) and the second order (`f9883578`)
+> - [x] Stage 6, finish
 
 A screen packed edge to edge with the noises Barks lettered, one tile for each sound word, to
 wander around with the arrow keys. Choosing a tile opens the story at its page.
@@ -165,9 +167,9 @@ Each stage is its own change, green on its own.
 4. **The wall, and opening a story.** Rows, focus, scrolling, taps, the line at the foot, and Go
    Back to the same tile.
 5. **The two-page spread.** The wall on the left page and the panel on the right.
-6. **Finish.** GUI timing budgets and the spread matrix, `docs/how-to-use.md` with its generated
-   pages, `docs/code-walkthrough.md`, the README, the backlog item ticked, and the next data
-   pack.
+6. **Finish.** *Done 2026-12-25.* GUI timing budgets, a leak test and the spread matrix
+   (`scripts/run_gui_matrix.sh`), `docs/how-to-use.md` with its generated pages, which then go
+   in the next data pack, `docs/code-walkthrough.md`, the README, the backlog item ticked.
 
 ## Left for later
 

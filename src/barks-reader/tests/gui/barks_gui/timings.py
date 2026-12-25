@@ -141,9 +141,9 @@ BUDGETS: dict[str, float] = {
     "ledger chapter shown": 1.0,  # 0.2s
     "ledger wallpaper up": 2.0,  # the same work as the atlas's
     # 2026-12-25: from the open, with the switch of screens in it.
-    "sound effects wall up": 3.0,  # 0.7s
-    "sound effects panel up": 1.5,  # a page of a volume decoded, and cut
-    "sound effects wallpaper up": 2.0,  # the same work as the atlas's
+    "sound effects wall up": 3.0,  # 0.8s
+    "sound effects panel up": 1.5,  # 0.3s; a page of a volume decoded, and cut
+    "sound effects wallpaper up": 2.0,  # 0.2s; the same work as the atlas's
 }
 
 _ELAPSED_RE = re.compile(r"^(\d+(?:\.\d+)?)(ms|s)$")

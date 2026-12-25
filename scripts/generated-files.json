@@ -40,13 +40,13 @@
     "outputs": {
       "page-1.jpg": "9c9154af81fd7127b6dea09f4af63f9e4cebd88b4d4e626b09f7a678eb7bf560",
       "page-2.jpg": "f9d7fe97420efe971220c7c314e5ce1f0d363d873c2634262ff9e779032bc801",
-      "page-3.jpg": "3692d2918b6f243c6db2f3681910c8a4644a1b306d54ca103f2d99fcada27502",
+      "page-3.jpg": "b0d1448eff9f9f4251e5a414946df5561afc64d6f33acb37428df42caad3e598",
       "page-4.jpg": "5b54971e124e4a952de5e77bd5a4de77fe2b7141d20213f617de64abb086a002",
       "page-5.jpg": "543a9394081fbcad8066d6929e8fc4c33ff509435c0db5fbad1c2ed3d42e15f0",
-      "page-6.jpg": "fb2a653f699416ecc33d8bd26618b6a50f911ea18fe66449e1ec11e9c8e1dd9f",
-      "page-7.jpg": "b742c1924250810ce2a3e436378088cc34917d91d5a890a2cc40c029ed4d17ed",
-      "page-8.jpg": "f83f0c5527b854cc510982072d0137b3c4c1e3179fd460cc8093d5594ace7454",
-      "page-9.jpg": "ebdc3f739ac3034fa1a9f00b2d487b88540ade34ab1c3ca97af0be7bb817b213"
+      "page-6.jpg": "87292aa70d1b5d5c378f2257b9db54bef4df8342afe5da58d27d4140198bdc78",
+      "page-7.jpg": "4d03fb0d7c126ef1dd260eccb8917ef4bbacf8ac00fd727c3bc3a5257f60cdd9",
+      "page-8.jpg": "a563adb6282b717946e9085e0db91812f3ed35de3113b1fbc5283bfd6349e46c",
+      "page-9.jpg": "a306ebf612fdb328e4edd8d995fade730db775140d479cdfe4e30f9c37939ce6"
     },
     "sources": {
       "Fantagraphics-fixes-and-additions/Carl Barks Vol. 12 - Uncle Scrooge - Only a Poor Old Man (Digital-Empire)/images/249.jpg": "6f754665ddee9bf28c4d34e51d514a376698910967541b1212cdb03c96ff52a1",
@@ -61,7 +61,7 @@
       "docs/how-to-press-the-picture.jpg": "73157f88ee02c8b0a1c42eea94a3be525d3309e5e1c0572a59253c5c4f591634",
       "docs/how-to-reader-bar-hidden.jpg": "6e8d60613f9c1c30f875310007ac9c90e7d693ea05b180db48fa9a0f2959a449",
       "docs/how-to-reader-bar-shown.jpg": "0839f51f0bb0e67e52f83a3eed9c1823244d83e47a6594574af2eeada627e65b",
-      "docs/how-to-use.md": "67afd05bfe4739afa1cbbfb22852f7e982bcab035b7b037dde851be4b8143067",
+      "docs/how-to-use.md": "ef9daf29b300b75476630d7f928f50570d01261cbdcc2ee0fd5b969f8f99116a",
       "docs/icon-back-arrow.png": "ef7a33735dde17a133fb3f129c71565a5727a7d02ae788293c7518168e594c97",
       "docs/icon-close.png": "de943f966ca046af99b54a174606c7638d3386ab1a2f2d0029fc3854fdc1dafe",
       "docs/icon-collapse.png": "4fb70bcfeef4a065e9b4ecc1dad492d96f4c67848b8941b97eda669a6fd19a31",

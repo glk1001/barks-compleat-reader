@@ -367,8 +367,8 @@ stories under *Reading*). The rest, and what those two left behind:
       a bubble opening the comic at once, but not put on the website, which shows
       v1.0.0-alpha.17. With the release that has it: `uv run scripts/record_demo.py
       --stitch`, commit the poster and chapters it writes, then
-      `bash scripts/upload-website-videos.sh`. Or film the whole tour again: the Atlas and
-      *Dollars and Cents* are in no clip.
+      `bash scripts/upload-website-videos.sh`. Or film the whole tour again: the Atlas,
+      *Dollars and Cents* and *Sound Effects* are in no clip.
 - [ ] **A picture's arrow could offer the picture's page** — looked at 2026-12-24 and not
       taken up. The arrow on a top-view or fun-view picture goes to the story, but some
       2,400 of the 3,900 picture files are named by volume page and panel (`031-5.jpg`;
@@ -469,12 +469,14 @@ Looking across the whole corpus:
 
 - [ ] **A character through time** — Donald or Scrooge, one panel a year, with a scrubber
       from 1943 to 1966.
-- [ ] **A wall of sound effects** — a screen packed edge to edge with Barks's lettering, one
+- [x] **A wall of sound effects** — a screen packed edge to edge with Barks's lettering, one
       tile for each of some 670 sound words, the most used first; Return opens the story.
       Layout agreed 2026-12-24: `docs/plans/sound-effects-wall.md`.
+      *Built 2026-12-25: The Stories → Sound Effects; the plan records each stage, and what is
+      left for later.*
 - [ ] **A wall of signs** — the same screen, for the signs, labels and newspapers in the
       scene. It needs choosing by hand: most of the 5,162 are a word or two, and about 570
-      have five words or more. After the sound effects.
+      have five words or more.
 - [ ] **Donald's insults** — quotes and not pictures ("you chili-fed crook"), so a curated
       list built as *Dollars and Cents* is. Finding them is the work: a rough pattern gets
       about 50 of Donald's, some of them false, and misses many.

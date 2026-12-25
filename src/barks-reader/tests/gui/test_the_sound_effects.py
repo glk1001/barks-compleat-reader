@@ -14,10 +14,10 @@ import re
 from typing import TYPE_CHECKING
 
 import pytest
-from barks_gui import expected, nodes, taps
+from barks_gui import expected, memory, nodes, taps
 from barks_reader.core import log_markers as markers
 from barks_reader.core.log_markers import pattern
-from barks_reader.core.main_layout import TWO_PAGE_SPREAD
+from barks_reader.core.main_layout import SINGLE_PAGE, TWO_PAGE_SPREAD
 from barks_reader.core.sound_effects import TileOrder, in_order
 
 if TYPE_CHECKING:
@@ -299,5 +299,31 @@ def test_on_the_spread_a_tap_on_the_panel_or_its_words_opens_the_story(boot: App
 
 def test_on_one_page_a_tap_on_the_line_under_the_wall_opens_the_story(boot: AppBoot) -> None:
     """The line says what the tile in focus is, and its story is that tile's."""
-    d = _open_the_sound_effects_from_its_node(boot)
+    d = _open_the_sound_effects_from_its_node(boot, {"main_screen_layout": SINGLE_PAGE})
     _tap_opens_the_story(d, expected.sound_effects()[0], "sound_effects_caption")
+
+
+def test_round_trips_to_the_wall_leave_no_tiles_behind(boot: AppBoot) -> None:
+    """Scroll, change the order, close: again and again, and the wall keeps no old pictures.
+
+    On the spread, so that the panels and the picture behind them are in it too.
+    """
+    d = _open_the_sound_effects_from_its_node(boot, {"main_screen_layout": TWO_PAGE_SPREAD})
+    first_by_word = in_order(expected.sound_effects(), TileOrder.A_TO_Z)[0]
+
+    def scroll_and_close() -> None:
+        for _ in range(6):
+            d.key("Down")
+        d.settle()
+        with d.expect(_up()), d.expect(_panel_up(first_by_word, ANY_SOURCE)):
+            taps.tap(d, text=TileOrder.A_TO_Z.value)
+        with d.expect(markers.SOUND_EFFECTS_CLOSING), d.expect(MAIN_ENTERED):
+            taps.tap(d, text="Close")
+
+    def round_trip() -> None:
+        with d.expect(_up()), d.expect(SOUND_EFFECTS_ENTERED):
+            d.key("Return")
+        scroll_and_close()
+
+    scroll_and_close()
+    memory.assert_round_trips_leave_nothing(d, round_trip)

@@ -116,7 +116,7 @@ The tree on the left is the primary way to find stories. Its top-level sections 
   guide (*How to Use the Barks Reader*, which the menu's *How To* also opens), and
   *By the Numbers*, a one-page statistical portrait of the whole corpus, with a count of
   how many of the stories you have read.
-- **The Stories** — all Barks stories, browsable in five ways:
+- **The Stories** — all Barks stories, browsable in six ways:
   - *Chronological* — organised by Barks' submission dates.
   - *Series* — grouped by the comic series they appeared in (Comics & Stories, Donald Duck Adventures, 
     Uncle Scrooge Adventures, etc.).
@@ -125,6 +125,8 @@ The tree on the left is the primary way to find stories. Its top-level sections 
     [The Atlas](#the-atlas) below.
   - *Dollars and Cents* — the sums of money spoken in the stories, in today's dollars: see
     [Dollars and Cents](#dollars-and-cents) below.
+  - *Sound Effects* — a wall of the noises Barks lettered, from CRASH to ZOWIE: see
+    [Sound Effects](#sound-effects) below.
 - **Search** — *All* searches titles, tags, words and the wiki at once; or find stories by
   *Titles*, by *Tags*, or by *Words* (speech-bubble text). Words and tags can be combined,
   narrowed to an era, and a word search to who says it or to a tag's stories: see
@@ -335,6 +337,25 @@ fur coat costs in Duckburg. It is a choice of the best of them, not every sum th
 
 ---
 
+## Sound Effects
+
+**The Stories → Sound Effects** is a wall of the noises Barks lettered, full window: more than
+six hundred words, each with one picture of it cut from a page. Scroll down for the rest.
+
+- **The most used are first**: CRASH, ZOW, BAM. Nearly half the words are at the foot of the
+  wall, lettered only once in all the stories. **A to Z** in the bar puts them in the
+  alphabet's order, to find a word or to see its relations beside it; the button then says
+  **Most used**, which puts them back.
+- **Press a picture** to see how many times Barks lettered the word, and which story the
+  picture is from. On a single page this is on a line under the wall. On the two-page spread
+  the right page has it, under the whole panel the picture was cut from.
+- **Press it again** to go to the story's title view, with the page offered by the *Goto page*
+  checkbox. Pressing the panel or the words does the same. **Go Back** there returns to the
+  picture you left.
+- **Close** returns to the tree.
+
+---
+
 <!-- cspell:ignore irline duckin -->
 
 ## Searching
@@ -462,6 +483,10 @@ In **Dollars and Cents**, <kbd>Up</kbd> <kbd>Down</kbd> move between the chapter
 <kbd>Enter</kbd> goes into a chapter's sums, where <kbd>Up</kbd> <kbd>Down</kbd> move along them and <kbd>Enter</kbd> opens the
 story. <kbd>Esc</kbd> goes back to the chapters, and from there to the bar, where <kbd>Enter</kbd> on **Close**
 returns to the tree.
+
+In **Sound Effects**, the arrow keys move from picture to picture, and <kbd>Enter</kbd> opens the story of the one
+in focus. <kbd>Esc</kbd> lifts focus to the bar, where <kbd>Enter</kbd> on **Close** returns to the tree, and the
+button to the left of it changes the order.
 
 ---
 
