@@ -4,7 +4,8 @@ A full-window screen opened from The Stories > Sound Effects, as the Ledger is f
 row: a bar with a Close button over a box shaped like a comic page. The box is where the
 wall is, with a line under it that says what the tile in focus is. On the two-page spread
 the wall is the left page, and the right page is the whole panel that tile is from
-(``core/sound_effect_panels.py``), with the words under it.
+(``core/sound_effect_panels.py``), with the words under it, over a dimmed picture from the
+same story.
 
 The reader moves about the wall with the remote's six keys, or by taps. Where each key goes
 is ``core.sound_effects_wall``'s, the tiles are ``core.sound_effects``'s, and
@@ -50,23 +51,30 @@ from barks_reader.core.keys import (
 from barks_reader.core.main_layout import SPREAD_WIDTH_IN_PAGES, MainLayoutMode
 from barks_reader.core.reader_consts_and_types import SOUND_EFFECTS_NODE_TEXT
 from barks_reader.core.reader_formatter import get_action_bar_title
+from barks_reader.core.reader_palette import SCRIM_TOP_VIEW
 from barks_reader.core.reader_utils import COMIC_PAGE_ASPECT_RATIO
 from barks_reader.core.sound_effect_panels import SoundEffectPanelLoader
 from barks_reader.core.sound_effects import SoundEffectsWallError, read_wall, tile_caption
 from barks_reader.core.sound_effects_wall import Outcome, WallCursor, lay_the_wall
+from barks_reader.core.story_wallpaper import pick_from_stories
 
 from .action_bar_helpers import ACTION_BAR_SIZE_Y
 from .adapters import KivyClockScheduler
-from .panel_texture_loader import pil_to_texture
+from .panel_texture_loader import PanelTextureLoader, pil_to_texture
 from .reader_keyboard_nav import ActionBarNavMixin
 from .reader_screens import ReaderScreen
 
 # The kv file places the view by its class name, which this import registers with Kivy.
 from .sound_effects_wall_view import SoundEffectsWallView  # noqa: TC001
+from .wallpaper_loader import load_wallpaper
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from barks_fantagraphics.barks_titles import Titles
+    from kivy.core.image import Texture
+
+    from barks_reader.core.image_selector import ImageSelector
     from barks_reader.core.sound_effect_panels import LoadedPanel, SoundEffectPanels
     from barks_reader.core.sound_effects import SoundEffectTile
 
@@ -105,6 +113,7 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
 
     Args:
         font_manager: Supplies the action bar's title size.
+        image_selector: The app's image selector, which picks the wallpaper.
         get_wall_file: Returns where the wall's file is.
         panels: Finds the panels the tiles are from.
         on_close_screen: Called to hand the window back to the main screen.
@@ -117,6 +126,12 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
     ASPECT_RATIO = COMIC_PAGE_ASPECT_RATIO
     # The spread's width in pages: the wall is one, and the panel the other.
     SPREAD_WIDTH_IN_PAGES = SPREAD_WIDTH_IN_PAGES
+    # The picture behind the spread's right page is dimmed as the Ledger's is, and as faint
+    # as that is behind its sums, since there are words over it.
+    WALLPAPER_COLOR = SCRIM_TOP_VIEW
+    WALLPAPER_OPACITY = 0.25
+    # None until the first is loaded, while shut, and always on one page.
+    wallpaper_texture = ObjectProperty(None, allownone=True)
     action_bar_title = StringProperty()
     app_icon_filepath = StringProperty()
     # The main screen's layout ("single" or "spread"); the app sets it, the kv file
@@ -135,6 +150,7 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
     def __init__(
         self,
         font_manager: FontManager,
+        image_selector: ImageSelector,
         get_wall_file: Callable[[], Path],
         panels: SoundEffectPanels,
         on_close_screen: Callable[[], None],
@@ -144,6 +160,10 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
         super().__init__(**kwargs)
 
         self._font_manager = font_manager
+        self._image_selector = image_selector
+        self._wallpaper_loader = PanelTextureLoader()
+        # The story the wallpaper now up, or on its way, was picked for.
+        self._wallpaper_for: Titles | None = None
         self._get_wall_file = get_wall_file
         self._on_close_screen = on_close_screen
         self._on_open_story = on_open_story
@@ -319,6 +339,7 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
             picture = panel.picture
             self.panel_texture = None if picture is None else pil_to_texture(picture)
             self._say_what_it_is(index)
+            self._hang_the_wallpaper(tile)
             if picture is not None:
                 logger.info(
                     log_markers.SOUND_EFFECTS_PANEL_UP.format(
@@ -332,11 +353,37 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
 
         self._panel_loader.load(self._get_wall_file(), tile, room, show)
 
+    def _hang_the_wallpaper(self, tile: SoundEffectTile) -> None:
+        """Pick a picture from the tile's story, and put it behind the panel once loaded.
+
+        The one up stays until then, and for as long as the story does.
+        """
+        if tile.title == self._wallpaper_for:
+            return
+        self._wallpaper_for = tile.title
+        load_wallpaper(
+            pick_from_stories((tile.title,), self._image_selector),
+            tile.word,
+            self._wallpaper_loader,
+            (
+                log_markers.SOUND_EFFECTS_WALLPAPER_PICKED,
+                log_markers.SOUND_EFFECTS_WALLPAPER_UP,
+            ),
+            self._put_up_the_wallpaper,
+        )
+
+    def _put_up_the_wallpaper(self, texture: Texture | None) -> None:
+        self.wallpaper_texture = texture
+
     def _take_the_panel_down(self) -> None:
+        """Take down all there is on the spread's right page but the words."""
         self._load_the_panel_soon.cancel()
         self._panel_loader.cancel()
         self._panel_wanted = None
         self.panel_texture = None
+        self._wallpaper_loader.cancel()
+        self._wallpaper_for = None
+        self.wallpaper_texture = None
 
     # --- The bar, and what a key or a tap does ---------------------------
 
@@ -423,6 +470,7 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
 def get_sound_effects_screen(
     screen_name: str,
     font_manager: FontManager,
+    image_selector: ImageSelector,
     get_wall_file: Callable[[], Path],
     panels: SoundEffectPanels,
     on_close_screen: Callable[[], None],
@@ -433,6 +481,7 @@ def get_sound_effects_screen(
     Args:
         screen_name: The name the screen manager knows the screen by.
         font_manager: Supplies the action bar's title size.
+        image_selector: The app's image selector, which picks the wallpaper.
         get_wall_file: Returns where the wall's file is.
         panels: Finds the panels the tiles are from.
         on_close_screen: Called to hand the window back to the main screen.
@@ -446,5 +495,11 @@ def get_sound_effects_screen(
     Builder.load_file(str(SOUND_EFFECTS_SCREEN_KV_FILE))
 
     return SoundEffectsScreen(
-        font_manager, get_wall_file, panels, on_close_screen, on_open_story, name=screen_name
+        font_manager,
+        image_selector,
+        get_wall_file,
+        panels,
+        on_close_screen,
+        on_open_story,
+        name=screen_name,
     )

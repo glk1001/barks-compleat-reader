@@ -414,6 +414,13 @@ SOUND_EFFECTS_PANEL_UP: Final = (
     'Sound effects: the panel of "{word}" is up: {source}, {width} x {height} pixels, '
     "loaded in {elapsed}."
 )
+# The picture behind that page, from the panel's story. Up once it is loaded.
+SOUND_EFFECTS_WALLPAPER_PICKED: Final = (
+    'Sound effects: the wallpaper for "{name}" is "{image}" from "{title}".'
+)
+SOUND_EFFECTS_WALLPAPER_UP: Final = (
+    'Sound effects: the wallpaper for "{name}" is up: "{image}", loaded in {elapsed}.'
+)
 # The wall's file could not be read: the page says so, with no wall.
 SOUND_EFFECTS_NO_WALL: Final = "Sound effects: no wall: {reason}"
 # A tile chosen: the wall closes and the main screen selects its story. `title` is the

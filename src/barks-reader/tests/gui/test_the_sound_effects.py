@@ -219,6 +219,9 @@ def test_on_the_spread_the_panel_of_the_tile_the_focus_rests_on_is_shown(boot: A
         boot, {"main_screen_layout": TWO_PAGE_SPREAD, "use_prebuilt_comics": "0"}
     )
     d.wait_for(_panel_up(first, "the whole panel"))
+    # Behind it, a picture from the same story.
+    d.wait_for(pattern(markers.SOUND_EFFECTS_WALLPAPER_PICKED, title=first.title.name))
+    d.wait_for(pattern(markers.SOUND_EFFECTS_WALLPAPER_UP, name=first.word))
     d.key_then_wait(_panel_up(second, "the whole panel"), "Right")
 
 

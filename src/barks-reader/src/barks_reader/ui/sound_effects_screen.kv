@@ -33,6 +33,20 @@
                 pos: self.pos
                 size: self.size
 
+        # On the spread, a picture from the panel's story behind the right page, dimmed as the
+        # Ledger's is. The wall leaves none of its own page to show one. Declared before the
+        # panel and its words, so that they are drawn over it.
+        Image:
+            id: sound_effects_wallpaper
+            size_hint: None, None
+            pos: sound_effects_page.right - root.page_width, sound_effects_page.y
+            size: root.page_width, sound_effects_page.height - sound_effects_action_bar.height
+            texture: root.wallpaper_texture
+            color: root.WALLPAPER_COLOR
+            opacity: root.WALLPAPER_OPACITY if root.wallpaper_texture and root.pages_across > 1 else 0
+            fit_mode: "cover"
+            mipmap: True
+
         SoundEffectsWallView:
             id: sound_effects_wall
             size_hint: None, None

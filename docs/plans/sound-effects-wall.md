@@ -125,7 +125,8 @@ on a bundled override page among them. A scan of another size has its boxes scal
 panel and its words change together, once the focus has rested for 0.15 seconds, so the
 right page never says one word and shows another. A reader with prebuilt comics has no
 volumes, and gets the tile. A tap on the panel or its words opens the story, and so does one
-on the line under the wall on one page.
+on the line under the wall on one page. Behind the panel is a faint picture from its story, as
+behind the Ledger's sums; the wall leaves no room for one on its own page.
 
 **The rows and the focus** (new, in `core`): the packing of the tiles into rows for a width,
 and where each arrow goes. Pure functions, tested without Kivy.

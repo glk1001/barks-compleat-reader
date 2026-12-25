@@ -10,12 +10,13 @@ from __future__ import annotations
 import re
 from pathlib import Path
 from types import SimpleNamespace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock, patch
 
 import pytest
 from barks_fantagraphics.barks_titles import Titles
 from barks_reader.core import log_markers
+from barks_reader.core.image_selector import ImageInfo
 from barks_reader.core.keys import (
     KEY_DOWN,
     KEY_ENTER,
@@ -60,6 +61,7 @@ _ROOM = 800
 _PANEL_ROOM = (600, 500)
 _PICTURE = Image.new("RGBA", (600, 400))
 _KEY_TAB = 9
+_WALLPAPER = ImageInfo(filename=Path("021-3.png"), from_title=Titles.LOST_IN_THE_ANDES)
 
 
 @pytest.fixture
@@ -70,6 +72,7 @@ def screen() -> Iterator[SoundEffectsScreen]:
         patch.object(sound_effects_screen_module, "read_wall", return_value=_TILES),
         patch.object(sound_effects_screen_module, "Clock"),
         patch.object(sound_effects_screen_module, "SoundEffectPanelLoader"),
+        patch.object(sound_effects_screen_module, "PanelTextureLoader"),
         patch.object(
             sound_effects_screen_module, "pil_to_texture", side_effect=lambda pil: f"t{pil.size}"
         ),
@@ -86,6 +89,7 @@ def screen() -> Iterator[SoundEffectsScreen]:
         mock_screen_init.side_effect = side_effect
         built = SoundEffectsScreen(
             font_manager=MagicMock(),
+            image_selector=MagicMock(),
             get_wall_file=MagicMock(return_value=_WALL_FILE),
             panels=MagicMock(),
             on_close_screen=MagicMock(),
@@ -599,6 +603,112 @@ class TestThePanel:
         spread._panel_loader.load.assert_not_called()
 
 
+class TestTheWallpaper:
+    """The picture behind the spread's right page."""
+
+    @pytest.fixture
+    def hung(self, up: SoundEffectsScreen) -> SoundEffectsScreen:
+        """Return the screen on the spread, its first panel up and that one's picture asked for."""
+        self._picks(up).return_value = _WALLPAPER
+        _lay_out(up, MainLayoutMode.SPREAD)
+        _rest(up)
+        _hand_over(up)
+        return up
+
+    @staticmethod
+    def _picks(screen: SoundEffectsScreen) -> MagicMock:
+        return cast("MagicMock", screen._image_selector).get_random_image
+
+    @staticmethod
+    def _put_up(
+        screen: SoundEffectsScreen, texture: object, error: Exception | None = None
+    ) -> None:
+        loader = cast("MagicMock", screen._wallpaper_loader)
+        loader.load_texture.call_args.args[1](texture, error)
+
+    def _step(self, screen: SoundEffectsScreen) -> None:
+        _press(screen, KEY_RIGHT)
+        _rest(screen)
+        _hand_over(screen)
+
+    def test_the_kv_file_hangs_it_under_all_else_on_the_right_page_of_the_spread_alone(
+        self,
+    ) -> None:
+        assert _kv_rule("sound_effects_page").children[0].id == "sound_effects_wallpaper"
+        sums = _kv_sums("sound_effects_wallpaper")
+        names = {
+            "root": SimpleNamespace(page_width=900.0),
+            "sound_effects_page": SimpleNamespace(right=1800.0, y=0.0, height=1444.0),
+            "sound_effects_action_bar": SimpleNamespace(height=44.0),
+        }
+        assert eval(sums["pos"], names) == (900.0, 0.0)  # noqa: S307
+        assert eval(sums["size"], names) == (900.0, 1400.0)  # noqa: S307
+        faint = SoundEffectsScreen.WALLPAPER_OPACITY
+        for texture, pages, shown in ((object(), 2, faint), (None, 2, 0), (object(), 1, 0)):
+            root = SimpleNamespace(
+                wallpaper_texture=texture, pages_across=pages, WALLPAPER_OPACITY=faint
+            )
+            assert eval(sums["opacity"], {"root": root}) == shown  # noqa: S307
+
+    def test_it_is_from_the_story_of_the_panel_and_comes_with_it(
+        self, hung: SoundEffectsScreen, loguru_sink: list[str]
+    ) -> None:
+        (stories,) = self._picks(hung).call_args.args
+        assert [story.comic_book_info.title for story in stories] == [Titles.LOST_IN_THE_ANDES]
+        assert hung.wallpaper_texture is None  # nothing is up until it has been loaded
+        self._put_up(hung, "first")
+        assert hung.wallpaper_texture == "first"
+        up = 'Sound effects: the wallpaper for "CRASH" is up: "021-3.png", loaded in '
+        assert any(line.startswith(up) for line in loguru_sink)
+
+        _press(hung, KEY_RIGHT)
+        _rest(hung)
+        assert self._picks(hung).call_count == 1
+        _hand_over(hung)
+        assert self._picks(hung).call_count == 2
+        assert hung.wallpaper_texture == "first"
+        self._put_up(hung, "second")
+        assert hung.wallpaper_texture == "second"
+
+    def test_the_next_tile_of_the_same_story_keeps_the_one_that_is_up(
+        self, hung: SoundEffectsScreen
+    ) -> None:
+        for _ in range(3):  # to the first of the nine
+            self._step(hung)
+        picked = self._picks(hung).call_count
+        self._step(hung)
+        assert self._picks(hung).call_count == picked
+
+    def test_one_page_has_none_and_the_spread_again_has_one(self, hung: SoundEffectsScreen) -> None:
+        self._put_up(hung, "first")
+        _lay_out(hung, MainLayoutMode.SINGLE)
+        assert hung.wallpaper_texture is None
+        _lay_out(hung, MainLayoutMode.SPREAD)
+        _rest(hung)
+        _hand_over(hung)
+        assert self._picks(hung).call_count == 2
+
+    def test_a_picture_that_cannot_be_loaded_leaves_the_one_that_is_up(
+        self, hung: SoundEffectsScreen, loguru_sink: list[str]
+    ) -> None:
+        self._put_up(hung, "first")
+        self._step(hung)
+        self._put_up(hung, None, OSError("gone"))
+        assert hung.wallpaper_texture == "first"
+        assert 'Could not load image "021-3.png": gone' in loguru_sink
+
+    def test_it_goes_with_the_wall_once_that_is_off_the_window(
+        self, hung: SoundEffectsScreen
+    ) -> None:
+        self._put_up(hung, "first")
+        _close(hung)
+        assert hung.wallpaper_texture == "first"
+        with patch.object(ReaderScreen, "on_leave", create=True):
+            hung.on_leave()
+        assert hung.wallpaper_texture is None
+        cast("MagicMock", hung._wallpaper_loader).cancel.assert_called_once_with()
+
+
 class TestOpeningAStory:
     def test_return_closes_the_wall_and_hands_the_story_and_its_page_on(
         self, up: SoundEffectsScreen, loguru_sink: list[str]
@@ -717,16 +827,18 @@ class TestTouch:
 
 class TestTheFactory:
     def test_it_loads_the_kv_file_and_builds_the_screen_under_its_name(self) -> None:
-        font_manager, get_file, panels, on_close, on_story = (MagicMock() for _ in range(5))
+        font_manager, selector, get_file, panels, on_close, on_story = (
+            MagicMock() for _ in range(6)
+        )
         with (
             patch.object(sound_effects_screen_module, "Builder") as builder,
             patch.object(sound_effects_screen_module, "SoundEffectsScreen") as screen_class,
         ):
             built = get_sound_effects_screen(
-                "sound_effects", font_manager, get_file, panels, on_close, on_story
+                "sound_effects", font_manager, selector, get_file, panels, on_close, on_story
             )
         builder.load_file.assert_called_once_with(str(_KV_FILE))
         screen_class.assert_called_once_with(
-            font_manager, get_file, panels, on_close, on_story, name="sound_effects"
+            font_manager, selector, get_file, panels, on_close, on_story, name="sound_effects"
         )
         assert built is screen_class.return_value
