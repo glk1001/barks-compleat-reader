@@ -16,6 +16,8 @@ YEAR_RANGE_NODE = re.compile(r"19\d\d-19\d\d")
 
 # --- group nodes ---------------------------------------------------------------
 THE_STORIES = ["The Stories", "root"]
+# Booted onto, it lies open on the Atlas, Dollars and Cents and Sound Effects rows.
+EXPLORATIONS = ["Explorations", "The Stories", "root"]
 SERIES = ["Series", "The Stories", "root"]
 CHRONO_RANGE = ["1947-1950", "Chronological", "The Stories", "root"]
 # Booted onto, Themes heads the tree's view. Its 17 rows fit a tall window (1360 px on
@@ -45,11 +47,11 @@ INTRO_DOCUMENT = "The Compleat Barks Disney Reader"
 HOW_TO_DOCUMENT = "How to Use the Barks Reader"
 CENSORSHIP_DOCUMENT = "Censorship Fixes and Other Changes"
 BY_THE_NUMBERS = "By the Numbers"
-# Under The Stories, after Categories.
+# Under Explorations, first.
 ATLAS = "Atlas"
-# Under The Stories, after the Atlas.
+# Under Explorations, after the Atlas.
 LEDGER = "Dollars and Cents"
-# Under The Stories, after Dollars and Cents; there only when Reader Files holds the wall.
+# Under Explorations, after Dollars and Cents; there only when Reader Files holds the wall.
 SOUND_EFFECTS = "Sound Effects"
 # Under Introduction, before By the Numbers; there only when Reader Files holds chapters.
 ILLUSTRATED_HISTORY = "A Short Illustrated History"

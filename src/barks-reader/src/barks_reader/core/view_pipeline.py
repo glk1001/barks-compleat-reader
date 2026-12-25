@@ -173,6 +173,7 @@ class ViewPipeline:
         ViewStates.ON_CHRONO_BY_YEAR_NODE,
         ViewStates.ON_SERIES_NODE,
         ViewStates.ON_CATEGORIES_NODE,
+        ViewStates.ON_EXPLORATIONS_NODE,
         ViewStates.ON_ATLAS_NODE,
         ViewStates.ON_LEDGER_NODE,
         ViewStates.ON_SOUND_EFFECTS_NODE,

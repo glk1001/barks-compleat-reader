@@ -49,6 +49,7 @@ from barks_reader.core.navigation import (
     ChooseForMeDestination,
     ContinueReadingDestination,
     DocumentDestination,
+    ExplorationsDestination,
     HistoryDestination,
     IllustratedHistoryDestination,
     LedgerDestination,
@@ -255,13 +256,18 @@ MAIN text='Introduction' dest=IntroDestination() press=TOGGLE_ONLY register=None
   MAIN text='By the Numbers' dest=CorpusStatsDestination() press=OPEN_CORPUS_STATS register=None lazy=False repopulate=False
 """  # noqa: E501
 
-# Depth-limited: the six rows under it are hand-written, everything below them is
+# Depth-limited: the four rows under it are hand-written, everything below them is
 # generated and covered by `TestStoriesSubtree`.
 _STORIES_SNAPSHOT = """
 MAIN text='The Stories' dest=StoriesDestination() press=TOGGLE_ONLY register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Chronological[/b]' dest=ChronologicalDestination() press=TOGGLE_ONLY register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Series[/b]' dest=AllSeriesDestination() press=TOGGLE_ONLY register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Categories[/b]' dest=CategoriesDestination() press=TOGGLE_ONLY register=None lazy=False repopulate=False
+  STORY_GROUP text='[b]Explorations[/b]' dest=ExplorationsDestination() press=TOGGLE_ONLY register=None lazy=False repopulate=False
+"""  # noqa: E501
+
+_EXPLORATIONS_SNAPSHOT = """
+STORY_GROUP text='[b]Explorations[/b]' dest=ExplorationsDestination() press=TOGGLE_ONLY register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Atlas[/b]' dest=AtlasDestination() press=OPEN_ATLAS register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Dollars and Cents[/b]' dest=LedgerDestination() press=OPEN_LEDGER register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Sound Effects[/b]' dest=SoundEffectsDestination() press=OPEN_SOUND_EFFECTS register=None lazy=False repopulate=False
@@ -390,15 +396,21 @@ class TestTopLevelStructure:
 
 
 class TestStoriesSubtree:
-    def test_stories_has_three_lists_and_three_screens(self, specs: tuple[NodeSpec, ...]) -> None:
+    def test_stories_has_three_lists_and_the_explorations(
+        self, specs: tuple[NodeSpec, ...]
+    ) -> None:
         stories = specs[1]
-        assert len(stories.children) == 6
+        assert len(stories.children) == 4
         assert all(child.kind is NodeKind.STORY_GROUP for child in stories.children)
+        assert stories.children[-1].destination == ExplorationsDestination()
+
+    def test_the_explorations_hold_the_three_screens(self, specs: tuple[NodeSpec, ...]) -> None:
+        _assert_snapshot(specs[1].children[3], _EXPLORATIONS_SNAPSHOT)
 
     def test_the_atlas_is_a_row_with_nothing_under_it_that_opens_its_screen(
         self, specs: tuple[NodeSpec, ...]
     ) -> None:
-        atlas = specs[1].children[3]
+        atlas = specs[1].children[3].children[0]
         assert atlas.destination == AtlasDestination()
         assert atlas.press_action is PressAction.OPEN_ATLAS
         assert atlas.children == ()
@@ -407,7 +419,7 @@ class TestStoriesSubtree:
     def test_the_ledger_is_a_row_with_nothing_under_it_that_opens_its_screen(
         self, specs: tuple[NodeSpec, ...]
     ) -> None:
-        ledger = specs[1].children[4]
+        ledger = specs[1].children[3].children[1]
         assert ledger.destination == LedgerDestination()
         assert ledger.press_action is PressAction.OPEN_LEDGER
         assert ledger.children == ()
@@ -416,7 +428,7 @@ class TestStoriesSubtree:
     def test_the_sound_effects_are_a_row_with_nothing_under_it_that_opens_its_screen(
         self, specs: tuple[NodeSpec, ...]
     ) -> None:
-        sound_effects = specs[1].children[5]
+        sound_effects = specs[1].children[3].children[2]
         assert sound_effects.destination == SoundEffectsDestination()
         assert sound_effects.press_action is PressAction.OPEN_SOUND_EFFECTS
         assert sound_effects.children == ()
@@ -429,9 +441,9 @@ class TestStoriesSubtree:
         tmp_path: Path,
     ) -> None:
         reader_settings.sys_file_paths.get_sound_effects_file.return_value = tmp_path / "none.zip"
-        stories = _build_specs(reader_settings, title_lists)[1]
-        assert len(stories.children) == 5
-        assert stories.children[-1].destination == LedgerDestination()
+        explorations = _build_specs(reader_settings, title_lists)[1].children[3]
+        assert len(explorations.children) == 2
+        assert explorations.children[-1].destination == LedgerDestination()
 
     def test_chrono_year_ranges(self, specs: tuple[NodeSpec, ...]) -> None:
         _assert_snapshot(specs[1].children[0], _CHRONO_SNAPSHOT)

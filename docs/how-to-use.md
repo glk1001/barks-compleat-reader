@@ -116,17 +116,18 @@ The tree on the left is the primary way to find stories. Its top-level sections 
   guide (*How to Use the Barks Reader*, which the menu's *How To* also opens), and
   *By the Numbers*, a one-page statistical portrait of the whole corpus, with a count of
   how many of the stories you have read.
-- **The Stories** — all Barks stories, browsable in six ways:
+- **The Stories** — all Barks stories, browsable in four ways:
   - *Chronological* — organised by Barks' submission dates.
   - *Series* — grouped by the comic series they appeared in (Comics & Stories, Donald Duck Adventures, 
     Uncle Scrooge Adventures, etc.).
   - *Categories* — thematic groupings.
-  - *Atlas* — a map of the world with a pin on every place the stories go: see
-    [The Atlas](#the-atlas) below.
-  - *Dollars and Cents* — the sums of money spoken in the stories, in today's dollars: see
-    [Dollars and Cents](#dollars-and-cents) below.
-  - *Sound Effects* — a wall of the noises Barks lettered, from CRASH to ZOWIE: see
-    [Sound Effects](#sound-effects) below.
+  - *Explorations* — screens that look across all the stories at one thing:
+    - *Atlas* — a map of the world with a pin on every place the stories go: see
+      [The Atlas](#the-atlas) below.
+    - *Dollars and Cents* — the sums of money spoken in the stories, in today's dollars: see
+      [Dollars and Cents](#dollars-and-cents) below.
+    - *Sound Effects* — a wall of the noises Barks lettered, from CRASH to ZOWIE: see
+      [Sound Effects](#sound-effects) below.
 - **Search** — *All* searches titles, tags, words and the wiki at once; or find stories by
   *Titles*, by *Tags*, or by *Words* (speech-bubble text). Words and tags can be combined,
   narrowed to an era, and a word search to who says it or to a tag's stories: see
@@ -276,7 +277,7 @@ away again. In windowed mode the bar is always shown. It contains:
 
 ## The Atlas
 
-**The Stories → Atlas** opens a map of the world, full window, with the stories pinned where
+**The Stories → Explorations → Atlas** opens a map of the world, full window, with the stories pinned where
 they are set: Duckburg, the Klondike, Tralla La, Plain Awful, Atlantis on its sea bed. It is
 made from the *Places* tags, so it shows where the ducks go, not every place they speak of.
 
@@ -316,7 +317,7 @@ coasts and borders, which are in the public domain.
 
 ## Dollars and Cents
 
-**The Stories → Dollars and Cents** lists some three hundred sums of money spoken in the
+**The Stories → Explorations → Dollars and Cents** lists some three hundred sums of money spoken in the
 stories, full window: what Scrooge says he is worth, what he pays, what a fishing rod or a
 fur coat costs in Duckburg. It is a choice of the best of them, not every sum there is.
 
@@ -339,7 +340,7 @@ fur coat costs in Duckburg. It is a choice of the best of them, not every sum th
 
 ## Sound Effects
 
-**The Stories → Sound Effects** is a wall of the noises Barks lettered, full window: more than
+**The Stories → Explorations → Sound Effects** is a wall of the noises Barks lettered, full window: more than
 six hundred words, each with one picture of it cut from a page. Scroll down for the rest.
 
 - **The most used are first**: CRASH, ZOW, BAM. Nearly half the words are at the foot of the

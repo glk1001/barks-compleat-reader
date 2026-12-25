@@ -46,8 +46,8 @@ def _sum_in_focus(chapter: str, index: int) -> str:
 
 
 def _open_the_ledger_from_its_node(boot: AppBoot, ini: dict[str, str] | None = None) -> Driver:
-    """Boot on The Stories, walk down to its row and press it."""
-    d = boot(nodes.THE_STORIES, ini=ini)
+    """Boot on Explorations, walk down to its row and press it."""
+    d = boot(nodes.EXPLORATIONS, ini=ini)
     d.select_node(nodes.LEDGER)
     with (
         d.expect(markers.LEDGER_NODE_PRESSED),

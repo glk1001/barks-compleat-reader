@@ -51,10 +51,10 @@ def _panel_up(tile: SoundEffectTile, source: str | re.Pattern[str]) -> str:
 def _open_the_sound_effects_from_its_node(
     boot: AppBoot, ini: dict[str, str] | None = None
 ) -> Driver:
-    """Boot on The Stories, walk down to its row and press it."""
+    """Boot on Explorations, walk down to its row and press it."""
     if not expected.sound_effects_file().is_file():
         pytest.skip(f"no sound effects wall here: {expected.sound_effects_file()}")
-    d = boot(nodes.THE_STORIES, ini=ini)
+    d = boot(nodes.EXPLORATIONS, ini=ini)
     d.select_node(nodes.SOUND_EFFECTS)
     with (
         d.expect(markers.SOUND_EFFECTS_NODE_PRESSED),

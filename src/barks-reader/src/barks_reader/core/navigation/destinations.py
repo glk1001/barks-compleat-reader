@@ -87,18 +87,23 @@ class CategoriesDestination(Destination):
 
 
 @dataclass(frozen=True, slots=True)
+class ExplorationsDestination(Destination):
+    """The 'Explorations' container under Stories: the atlas, the Ledger, the sound effects."""
+
+
+@dataclass(frozen=True, slots=True)
 class AtlasDestination(Destination):
-    """The 'Atlas' node under Stories: the stories by where they go, on a map."""
+    """The 'Atlas' node under Explorations: the stories by where they go, on a map."""
 
 
 @dataclass(frozen=True, slots=True)
 class LedgerDestination(Destination):
-    """'Dollars and Cents' node under Stories: the sums of money the stories speak of."""
+    """'Dollars and Cents' node under Explorations: the sums of money the stories speak of."""
 
 
 @dataclass(frozen=True, slots=True)
 class SoundEffectsDestination(Destination):
-    """'Sound Effects' node under Stories: the wall of the noises Barks lettered."""
+    """'Sound Effects' node under Explorations: the wall of the noises Barks lettered."""
 
 
 @dataclass(frozen=True, slots=True)

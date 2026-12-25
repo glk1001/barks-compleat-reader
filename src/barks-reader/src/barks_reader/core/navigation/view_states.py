@@ -64,6 +64,7 @@ class ViewStates(IntEnum):
     ON_CATEGORY_NODE = auto()
     ON_TAG_GROUP_NODE = auto()
     ON_TAG_NODE = auto()
+    ON_EXPLORATIONS_NODE = auto()
     ON_ATLAS_NODE = auto()
     ON_LEDGER_NODE = auto()
     ON_SOUND_EFFECTS_NODE = auto()

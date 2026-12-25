@@ -115,8 +115,8 @@ def _row_in_focus(text: str) -> str:
 def _open_the_atlas_from_its_node(
     boot: AppBoot, read: ReadStates = NOTHING_READ, *, ini: Mapping[str, str] | None = None
 ) -> Driver:
-    """Boot on The Stories, walk down to the Atlas row and press it."""
-    d = boot(nodes.THE_STORIES, ini=ini)
+    """Boot on Explorations, walk down to the Atlas row and press it."""
+    d = boot(nodes.EXPLORATIONS, ini=ini)
     d.select_node(nodes.ATLAS)
     with (
         d.expect(markers.ATLAS_NODE_PRESSED),
@@ -468,7 +468,7 @@ def test_the_wallpaper_behind_a_place_is_a_picture_from_one_of_its_stories(
     stories. On the spread the one picture is behind both pages, and there is no other.
     """
     one_page = layout == SINGLE_PAGE
-    d = boot(nodes.THE_STORIES, ini={"main_screen_layout": layout})
+    d = boot(nodes.EXPLORATIONS, ini={"main_screen_layout": layout})
     d.select_node(nodes.ATLAS)
     with (
         d.expect(_focus_on(NORTH_AMERICA)),

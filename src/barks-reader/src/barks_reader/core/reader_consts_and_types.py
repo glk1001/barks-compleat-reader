@@ -38,12 +38,15 @@ THE_STORIES_NODE_TEXT = "The Stories"
 CHRONOLOGICAL_NODE_TEXT = "Chronological"
 SERIES_NODE_TEXT = "Series"
 CATEGORIES_NODE_TEXT = "Categories"
-# The atlas: its node under The Stories and the title in its screen's bar.
+# The Stories' row over the screens that look across every story at one thing: the
+# atlas, the Ledger and the sound effects.
+EXPLORATIONS_NODE_TEXT = "Explorations"
+# The atlas: its node under Explorations and the title in its screen's bar.
 ATLAS_NODE_TEXT = "Atlas"
-# The Ledger, by the name readers see: its node under The Stories and the title in its
+# The Ledger, by the name readers see: its node under Explorations and the title in its
 # screen's bar. Not "The Ledger", which could be taken for what Barks was paid.
 LEDGER_NODE_TEXT = "Dollars and Cents"
-# The wall of sound effects: its node under The Stories and the title in its screen's bar.
+# The wall of sound effects: its node under Explorations and the title in its screen's bar.
 SOUND_EFFECTS_NODE_TEXT = "Sound Effects"
 SEARCH_NODE_TEXT = "Search"
 ALL_SEARCH_NODE_TEXT = "All"

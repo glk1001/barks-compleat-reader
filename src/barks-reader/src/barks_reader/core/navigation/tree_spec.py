@@ -61,6 +61,7 @@ from barks_reader.core.reader_consts_and_types import (
     CONTINUE_READING_NODE_TEXT,
     COVER_YEAR_RANGES,
     CS_YEAR_RANGES,
+    EXPLORATIONS_NODE_TEXT,
     FROM_FAVOURITES_NODE_TEXT,
     FROM_THE_1940S_NODE_TEXT,
     FROM_THE_1950S_NODE_TEXT,
@@ -132,6 +133,7 @@ from .destinations import (
     ContinueReadingDestination,
     CorpusStatsDestination,
     DocumentDestination,
+    ExplorationsDestination,
     HistoryDestination,
     HowToDocDestination,
     IllustratedHistoryDestination,
@@ -616,15 +618,27 @@ class _SpecBuilder:
                     destination=CategoriesDestination(),
                     children=tuple(self._category_spec(category) for category in TagCategories),
                 ),
-                # A fourth way through the stories, and the one that is no list: its
-                # row opens a screen of its own, as By the Numbers' does.
+                self._explorations_spec(),
+            ),
+        )
+
+    def _explorations_spec(self) -> NodeSpec:
+        """Return the 'Explorations' node: the ways through the stories that are no list.
+
+        Each row under it opens a screen of its own, as By the Numbers' does, that looks
+        across every story at one thing: where they go, their money, their noises.
+        """
+        return NodeSpec(
+            kind=NodeKind.STORY_GROUP,
+            text=get_bold_markup_text(EXPLORATIONS_NODE_TEXT),
+            destination=ExplorationsDestination(),
+            children=(
                 NodeSpec(
                     kind=NodeKind.STORY_GROUP,
                     text=get_bold_markup_text(ATLAS_NODE_TEXT),
                     destination=AtlasDestination(),
                     press_action=PressAction.OPEN_ATLAS,
                 ),
-                # And a fifth, by the money in them, with a screen of its own too.
                 NodeSpec(
                     kind=NodeKind.STORY_GROUP,
                     text=get_bold_markup_text(LEDGER_NODE_TEXT),
