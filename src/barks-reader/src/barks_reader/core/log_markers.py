@@ -402,8 +402,10 @@ LEDGER_WALLPAPER_UP: Final = (
 SOUND_EFFECTS_NODE_PRESSED: Final = "Sound effects node pressed."
 SOUND_EFFECTS_OPENED: Final = "Sound effects: opened."
 SOUND_EFFECTS_CLOSING: Final = "Sound effects: closing."
-# The wall laid out, and every tile in view with its picture: once at each open, `elapsed`
-# from the open. The tile in focus logs itself, as every ring does (`NAV_FOCUS`).
+# The reader changed the order the tiles are in, by the bar's button; the wall is laid again.
+SOUND_EFFECTS_ORDER_CHANGED: Final = 'Sound effects: the tiles are in the order "{order}".'
+# The wall laid out, and every tile in view with its picture: once at each open or change of
+# order, `elapsed` from it. The tile in focus logs itself, as every ring does (`NAV_FOCUS`).
 SOUND_EFFECTS_WALL_UP: Final = (
     "Sound effects: the wall is up: {tiles} tiles in {rows} rows, {width} pixels wide, "
     "the pictures in view loaded in {elapsed}."

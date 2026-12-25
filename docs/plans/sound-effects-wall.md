@@ -32,6 +32,8 @@ On 2026-12-25:
 - **The name** is *Sound Effects*.
 - **In the tree** it is under *The Stories*, after *Dollars and Cents*.
 - **The tiles are encrypted**, as the panels zip's pictures are: they are pieces of the comics.
+- **A second order**, by the alphabet, from a button in the bar. The wall still opens on the
+  most used.
 
 Everything else is proposed.
 
@@ -78,11 +80,15 @@ lettered it, and the story and year the tile is from.
 | Left, Right | the tile before or after, running on from the end of one row to the next |
 | Up, Down | the tile above or below, the one most nearly over or under; the wall scrolls |
 | Return | opens the story, with the tile's page offered |
-| Escape | the bar's Close button |
+| Escape | the bar's Close button, with the order's to the left of it |
 
 A tap on a tile puts the focus there, and a tap on the tile in focus opens its story. Opening a
 story closes the wall and selects the story in the tree. Go Back reopens the wall at the same
 tile.
+
+**The order's button** is named by the order it gives: *A to Z*, and then *Most used*. A press
+puts the focus on the first tile of the new order. By the alphabet a word is easy to find, and
+the families are together, as SPLASH and SPLAT are; a hyphen counts for nothing. Go Back from a story keeps the order; Close goes back to the most used.
 
 ## How it is built
 

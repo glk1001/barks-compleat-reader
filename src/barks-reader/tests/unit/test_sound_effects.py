@@ -1,4 +1,5 @@
 """Tests for the wall of sound effects: its table, and the reading of its file."""
+# cspell:ignore BAWOOM
 
 from __future__ import annotations
 
@@ -14,6 +15,8 @@ from barks_reader.core.sound_effects import (
     SoundEffectsWallError,
     SoundEffectTile,
     TileCaption,
+    TileOrder,
+    in_order,
     read_wall,
     tile_caption,
     wall_from_json,
@@ -97,6 +100,29 @@ def _row(**changes: object) -> str:
 def test_any_other_text_is_refused(text: str) -> None:
     with pytest.raises(SoundEffectsWallError, match="Not a table of sound effects"):
         wall_from_json(text)
+
+
+class TestTheOrders:
+    TILES = tuple(
+        replace(ZOW, word=word, count=count)
+        for word, count in (("ZIP", 9), ("BAWOOM", 1), ("CRASH", 9), ("BA-WOOM", 1), ("BAT", 3))
+    )
+
+    @staticmethod
+    def _words(tiles: tuple[SoundEffectTile, ...]) -> list[str]:
+        return [tile.word for tile in tiles]
+
+    def test_the_most_used_are_first_and_words_used_alike_go_by_the_alphabet(self) -> None:
+        ordered = in_order(self.TILES, TileOrder.MOST_USED)
+        assert self._words(ordered) == ["CRASH", "ZIP", "BAT", "BA-WOOM", "BAWOOM"]
+
+    def test_by_the_alphabet_a_hyphen_counts_for_nothing(self) -> None:
+        ordered = in_order(self.TILES, TileOrder.A_TO_Z)
+        assert self._words(ordered) == ["BAT", "BA-WOOM", "BAWOOM", "CRASH", "ZIP"]
+
+    def test_each_order_is_the_others_other(self) -> None:
+        assert TileOrder.MOST_USED.other is TileOrder.A_TO_Z
+        assert TileOrder.A_TO_Z.other is TileOrder.MOST_USED
 
 
 class TestReadWall:

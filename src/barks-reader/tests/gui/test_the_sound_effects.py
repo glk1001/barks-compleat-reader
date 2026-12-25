@@ -18,6 +18,7 @@ from barks_gui import expected, nodes, taps
 from barks_reader.core import log_markers as markers
 from barks_reader.core.log_markers import pattern
 from barks_reader.core.main_layout import TWO_PAGE_SPREAD
+from barks_reader.core.sound_effects import TileOrder, in_order
 
 if TYPE_CHECKING:
     from barks_gui.harness import AppBoot
@@ -37,6 +38,10 @@ def _in_focus(tile: SoundEffectTile) -> str:
 
 def _up() -> str:
     return pattern(markers.SOUND_EFFECTS_WALL_UP, tiles=str(len(expected.sound_effects())))
+
+
+def _in_the_order(order: TileOrder) -> str:
+    return pattern(markers.SOUND_EFFECTS_ORDER_CHANGED, order=order.value)
 
 
 def _panel_up(tile: SoundEffectTile, source: str | re.Pattern[str]) -> str:
@@ -232,6 +237,36 @@ def test_with_prebuilt_comics_the_tile_stands_in_for_its_panel(boot: AppBoot) ->
         boot, {"main_screen_layout": TWO_PAGE_SPREAD, "use_prebuilt_comics": "1"}
     )
     d.wait_for(_panel_up(first, "its tile"))
+
+
+def test_the_bar_puts_the_tiles_in_the_alphabets_order_and_back(boot: AppBoot) -> None:
+    """Left of Close, by the remote or a tap; closed, the wall is by use again."""
+    by_use = expected.sound_effects()
+    by_word = in_order(by_use, TileOrder.A_TO_Z)
+    d = _open_the_sound_effects_from_its_node(boot)
+    d.key_then_wait(d.MENU_ENTERED, "Escape")
+    d.key("Left")
+    with (
+        d.expect(_in_the_order(TileOrder.A_TO_Z)),
+        d.expect(_in_focus(by_word[0])),
+        d.expect(_up()),
+    ):
+        d.key("Return")
+    d.key_then_wait(_in_focus(by_word[1]), "Right")
+
+    with (
+        d.expect(_in_the_order(TileOrder.MOST_USED)),
+        d.expect(_in_focus(by_use[0])),
+        d.expect(_up()),
+    ):
+        taps.tap(d, text=TileOrder.MOST_USED.value)
+
+    with d.expect(_in_the_order(TileOrder.A_TO_Z)), d.expect(_up()):
+        taps.tap(d, text=TileOrder.A_TO_Z.value)
+    with d.expect(markers.SOUND_EFFECTS_CLOSING), d.expect(MAIN_ENTERED):
+        taps.tap(d, text="Close")
+    with d.expect(_in_focus(by_use[0])), d.expect(SOUND_EFFECTS_ENTERED):
+        d.key("Return")
 
 
 def _tap_opens_the_story(d: Driver, tile: SoundEffectTile, kv_id: str) -> None:

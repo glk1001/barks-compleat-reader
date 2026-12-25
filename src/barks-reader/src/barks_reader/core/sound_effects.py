@@ -5,12 +5,14 @@ wall is one zip: its table, as JSON, and the pictures the table names, each encr
 the panels zip's are. ``scripts/generate_sound_effect_tiles.py`` makes it, and nothing
 here changes it.
 """
+# cspell:ignore BAWOOM
 
 from __future__ import annotations
 
 import json
 import zipfile
 from dataclasses import asdict, dataclass
+from enum import Enum
 from typing import TYPE_CHECKING, Any, Final
 
 from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, STR_TITLE_TO_ENUM, Titles
@@ -59,6 +61,37 @@ class SoundEffectTile:
     panel: int
     image: str
     aspect: float
+
+
+class TileOrder(Enum):
+    """An order the wall can be hung in, by the name the reader sees."""
+
+    MOST_USED = "Most used"
+    A_TO_Z = "A to Z"
+
+    @property
+    def other(self) -> TileOrder:
+        """The order that is not this one."""
+        return TileOrder.A_TO_Z if self is TileOrder.MOST_USED else TileOrder.MOST_USED
+
+
+def in_order(tiles: Iterable[SoundEffectTile], order: TileOrder) -> tuple[SoundEffectTile, ...]:
+    """Return the tiles in an order.
+
+    By the alphabet a hyphen counts for nothing, so that BA-WOOM is beside BAWOOM.
+
+    Args:
+        tiles: The tiles, in any order.
+        order: The order wanted. Words used alike go by the alphabet in either.
+
+    """
+
+    def by_word(tile: SoundEffectTile) -> tuple[str, str]:
+        return tile.word.replace("-", ""), tile.word
+
+    if order is TileOrder.A_TO_Z:
+        return tuple(sorted(tiles, key=by_word))
+    return tuple(sorted(tiles, key=lambda tile: (-tile.count, tile.word)))
 
 
 @dataclass(frozen=True, slots=True)

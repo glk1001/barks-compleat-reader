@@ -13,7 +13,11 @@ is ``core.sound_effects_wall``'s, the tiles are ``core.sound_effects``'s, and
 
 Opening a tile's story closes the wall and hands the story to the main screen, with the
 tile's page offered. The wall opened next, by Go Back or from its row, is where it was left.
-Closed by its Close button, it starts on the first tile again. The plan is
+Closed by its Close button, it starts on the first tile again.
+
+The most used words are first, as in the wall's file. The bar's other button puts the tiles in
+the alphabet's order, and back; the wall closed by Close opens with the most used first again.
+The plan is
 ``docs/plans/sound-effects-wall.md``.
 """
 
@@ -54,7 +58,13 @@ from barks_reader.core.reader_formatter import get_action_bar_title
 from barks_reader.core.reader_palette import SCRIM_TOP_VIEW
 from barks_reader.core.reader_utils import COMIC_PAGE_ASPECT_RATIO
 from barks_reader.core.sound_effect_panels import SoundEffectPanelLoader
-from barks_reader.core.sound_effects import SoundEffectsWallError, read_wall, tile_caption
+from barks_reader.core.sound_effects import (
+    SoundEffectsWallError,
+    TileOrder,
+    in_order,
+    read_wall,
+    tile_caption,
+)
 from barks_reader.core.sound_effects_wall import Outcome, WallCursor, lay_the_wall
 from barks_reader.core.story_wallpaper import pick_from_stories
 
@@ -133,6 +143,9 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
     # None until the first is loaded, while shut, and always on one page.
     wallpaper_texture = ObjectProperty(None, allownone=True)
     action_bar_title = StringProperty()
+    # The bar's button is named by the order it puts the tiles in, which is not the one they
+    # are in.
+    order_button_text = StringProperty(TileOrder.MOST_USED.other.value)
     app_icon_filepath = StringProperty()
     # The main screen's layout ("single" or "spread"); the app sets it, the kv file
     # makes the page a pair on the spread.
@@ -167,8 +180,9 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
         self._get_wall_file = get_wall_file
         self._on_close_screen = on_close_screen
         self._on_open_story = on_open_story
-        # Read at the first open, and kept.
+        # Read at the first open, and kept, in the order they are hung in.
         self._tiles: tuple[SoundEffectTile, ...] = ()
+        self._order = TileOrder.MOST_USED
         # The tile in focus. Kept when the wall closes for a story, so that it opens there
         # again; back to the first after any other close.
         self._index = 0
@@ -178,14 +192,18 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
         # Where the keys go from there; None until the wall is laid, and while shut.
         self._cursor: WallCursor | None = None
         self._is_open = False
-        self._since_open = Timing()
+        # Since the wall was asked for: at an open, or at a change of its order.
+        self._since_asked = Timing()
 
         self._panel_loader = SoundEffectPanelLoader(KivyClockScheduler(), panels)
         # The tile whose panel is up or on its way, and the room it was made for.
         self._panel_wanted: tuple[int, tuple[int, int]] | None = None
         self._load_the_panel_soon = Clock.create_trigger(self._load_the_panel, _REST_SECS)
 
-        self._setup_action_bar_nav([self.ids.close_button])
+        # Escape lands on Close, as on every screen with an X.
+        self._setup_action_bar_nav(
+            [self.ids.order_button, self.ids.close_button], default_focus_idx=1
+        )
         # A new width lays the wall anew, once however many times it changes in a frame.
         self._lay_soon = Clock.create_trigger(self._lay_the_wall)
         self._wall.bind(width=self._lay_soon)
@@ -207,13 +225,14 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
 
         On its first tile; or, when it was last closed to open a story, on that story's.
         """
-        self._since_open = Timing()
+        self._since_asked = Timing()
         self.action_bar_title = get_action_bar_title(self._font_manager, SOUND_EFFECTS_NODE_TEXT)
 
         self._read_the_tiles()
         resumed, self._was_left_for_a_story = self._was_left_for_a_story, False
         if not resumed:
             self._index = 0
+            self._put_in_order(TileOrder.MOST_USED)
         self._cursor = None
         self._is_open = True
         # Not now: the screen gets its size only once it is the one shown.
@@ -263,6 +282,30 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
             logger.error(log_markers.SOUND_EFFECTS_NO_WALL.format(reason=exc))
             self.word_text, self.count_text, self.story_text = "", _NO_WALL_TEXT, ""
 
+    def _put_in_order(self, order: TileOrder) -> None:
+        if order is self._order:
+            return
+        self._order = order
+        self._tiles = in_order(self._tiles, order)
+        self.order_button_text = order.other.value
+
+    def on_order_pressed(self) -> None:
+        """Hang the tiles in the other order, with the focus on its first."""
+        if not self._is_open or self._cursor is None:
+            return
+        self._since_asked = Timing()
+        said = self._tiles[self._index_said]
+        self._put_in_order(self._order.other)
+        logger.info(log_markers.SOUND_EFFECTS_ORDER_CHANGED.format(order=self._order.value))
+        self._index = 0
+        # Tiles go by their place on the wall, which is now another's. On the spread the words
+        # stay on the page until the first tile's panel comes: a tap on them is still theirs.
+        self._index_said = self._tiles.index(said)
+        self._load_the_panel_soon.cancel()
+        self._panel_loader.cancel()
+        self._panel_wanted = None
+        self._lay_the_wall()
+
     def _lay_the_wall(self, *_args: object) -> None:
         """Lay the wall at the width there is, with the tile in focus in the middle of it."""
         room = self._wall.room
@@ -277,7 +320,7 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
                     tiles=len(layout.boxes),
                     rows=len(layout.rows),
                     width=layout.width,
-                    elapsed=self._since_open.get_elapsed_time_with_unit(),
+                    elapsed=self._since_asked.get_elapsed_time_with_unit(),
                 )
             )
 

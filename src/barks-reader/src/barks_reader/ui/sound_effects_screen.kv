@@ -166,6 +166,14 @@
         icon_source: root.app_icon_filepath
         title_text: root.action_bar_title
 
+        # Words and not an icon: there is no picture that says an order.
+        ChromeBarButton:
+            id: order_button
+            text: root.order_button_text
+            color: reader_palette.theme().icon_tint
+            important: True
+            on_release: root.on_order_pressed()
+
         ChromeBarButton:
             id: close_button
             text: "Close"

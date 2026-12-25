@@ -48,12 +48,12 @@ if TYPE_CHECKING:
 _KV_FILE = Path(sound_effects_screen_module.__file__).with_suffix(".kv")
 _WALL_FILE = Path("wall.zip")
 _TILES = tuple(
-    SoundEffectTile(word, 170, (), title, page, 1, "010", 1, f"tiles/{word}.jpg", 1.5)
-    for word, title, page in (
-        ("CRASH", Titles.LOST_IN_THE_ANDES, "7"),
-        ("ZOW", Titles.TRICK_OR_TREAT, "31"),
-        ("BAM", Titles.IF_THE_HAT_FITS, None),
-        *((f"W{i}", Titles.TRICK_OR_TREAT, "3") for i in range(9)),
+    SoundEffectTile(word, count, (), title, page, 1, "010", 1, f"tiles/{word}.jpg", 1.5)
+    for word, count, title, page in (
+        ("CRASH", 170, Titles.LOST_IN_THE_ANDES, "7"),
+        ("ZOW", 169, Titles.TRICK_OR_TREAT, "31"),
+        ("BAM", 167, Titles.IF_THE_HAT_FITS, None),
+        *((f"W{i}", 1, Titles.TRICK_OR_TREAT, "3") for i in range(9)),
     )
 )
 # Four tiles of these to a row.
@@ -80,6 +80,7 @@ def screen() -> Iterator[SoundEffectsScreen]:
 
         def side_effect(instance: SoundEffectsScreen, **_kwargs: object) -> None:
             instance.ids = {
+                "order_button": MagicMock(),
                 "close_button": MagicMock(),
                 "sound_effects_action_bar": MagicMock(),
                 "sound_effects_wall": MagicMock(room=_ROOM),
@@ -95,7 +96,9 @@ def screen() -> Iterator[SoundEffectsScreen]:
             on_close_screen=MagicMock(),
             on_open_story=MagicMock(),
         )
-        setup_nav.assert_called_once_with([built.ids["close_button"]])
+        setup_nav.assert_called_once_with(
+            [built.ids["order_button"], built.ids["close_button"]], default_focus_idx=1
+        )
         built._menu_mode = False
         yield built
 
@@ -279,9 +282,10 @@ class TestTheBar:
     def test_the_bar_takes_the_window_drag(self, screen: SoundEffectsScreen) -> None:
         assert screen.drag_region is screen.ids["sound_effects_action_bar"].drag_region
 
-    def test_close_acts_on_release_as_the_readers_bar_buttons_do(self) -> None:
+    @pytest.mark.parametrize("button_id", ["order_button", "close_button"])
+    def test_a_button_acts_on_release_as_the_readers_bar_buttons_do(self, button_id: str) -> None:
         """So the screen does not change under a held press, which can slide off to cancel."""
-        button = _kv_rule("close_button")
+        button = _kv_rule(button_id)
         assert {handler.name for handler in button.handlers} == {"on_release"}
 
     def test_the_kv_file_names_the_widgets_the_screen_reads(self) -> None:
@@ -291,6 +295,7 @@ class TestTheBar:
             "sound_effects_wall",
             "sound_effects_caption",
             "sound_effects_panel_room",
+            "order_button",
             "close_button",
         ):
             assert _kv_rule(rule_id).id == rule_id
@@ -383,6 +388,88 @@ class TestLifecycle:
             screen.close()
         assert exit_menu.call_count == in_the_menu
         screen._on_close_screen.assert_called_once_with()
+
+
+class TestTheOrder:
+    """The bar's button hangs the tiles by the alphabet, and by use again."""
+
+    def _words_hung(self, screen: SoundEffectsScreen) -> list[str]:
+        return [tile.word for tile in screen.ids["sound_effects_wall"].hang.call_args.args[1]]
+
+    def test_the_button_is_named_by_the_order_it_gives(self, up: SoundEffectsScreen) -> None:
+        assert up.order_button_text == "A to Z"
+        up.on_order_pressed()
+        assert up.order_button_text == "Most used"
+        up.on_order_pressed()
+        assert up.order_button_text == "A to Z"
+
+    def test_it_hangs_the_tiles_in_the_other_order(self, up: SoundEffectsScreen) -> None:
+        up.on_order_pressed()
+        assert self._words_hung(up)[:3] == ["BAM", "CRASH", "W0"]
+        up.on_order_pressed()
+        assert self._words_hung(up) == [tile.word for tile in _TILES]
+
+    def test_it_says_so_in_the_log(self, up: SoundEffectsScreen, loguru_sink: list[str]) -> None:
+        up.on_order_pressed()
+        assert any(
+            log_markers.SOUND_EFFECTS_ORDER_CHANGED.format(order="A to Z") in line
+            for line in loguru_sink
+        )
+
+    def test_the_focus_goes_to_the_first_tile(self, up: SoundEffectsScreen) -> None:
+        _press(up, KEY_RIGHT, KEY_RIGHT, KEY_RIGHT)
+        up.on_order_pressed()
+        up.ids["sound_effects_wall"].bring_into_view.assert_called_with(0, at_once=True)
+        assert up.word_text == "BAM"
+        _press(up, KEY_RIGHT)
+        assert up.word_text == "CRASH"
+
+    def test_on_the_spread_the_first_tiles_panel_is_loaded(
+        self, spread: SoundEffectsScreen
+    ) -> None:
+        """Though it is wanted at the place the one now up was."""
+        spread.on_order_pressed()
+        spread._panel_loader.cancel.assert_called()
+        _rest(spread)
+        assert spread._panel_loader.load.call_args.args[1].word == "BAM"
+        _hand_over(spread)
+        assert spread.word_text == "BAM"
+
+    def test_a_tap_before_that_panel_comes_opens_the_story_still_on_the_page(
+        self, spread: SoundEffectsScreen
+    ) -> None:
+        spread.on_order_pressed()
+        assert spread.word_text == "CRASH"
+        with patch.object(sound_effects_screen_module, "Window"):
+            spread.on_story_pressed()
+        assert spread._on_open_story.call_args.args[0] == Titles.LOST_IN_THE_ANDES
+
+    def test_opened_after_a_story_it_is_in_the_order_it_was_left_in(
+        self, up: SoundEffectsScreen
+    ) -> None:
+        up.on_order_pressed()
+        _press(up, KEY_RIGHT)
+        with patch.object(sound_effects_screen_module, "Window"):
+            _press(up, KEY_ENTER)
+        _open(up)
+        up._lay_the_wall()
+        assert up.order_button_text == "Most used"
+        assert up.word_text == "CRASH"
+        assert self._words_hung(up)[1] == "CRASH"
+
+    def test_opened_after_close_the_most_used_are_first_again(self, up: SoundEffectsScreen) -> None:
+        up.on_order_pressed()
+        _close(up)
+        _open(up)
+        up._lay_the_wall()
+        assert up.order_button_text == "A to Z"
+        assert self._words_hung(up)[0] == "CRASH"
+
+    def test_with_no_wall_it_does_nothing(self, screen: SoundEffectsScreen) -> None:
+        _open(screen)
+        screen.on_order_pressed()
+        screen.ids["sound_effects_wall"].hang.assert_not_called()
+        assert screen.order_button_text == "A to Z"
 
 
 class TestTheWall:
