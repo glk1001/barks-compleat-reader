@@ -41,10 +41,12 @@ Two things to know about the numbers:
   number where the name is said or printed. A character with one line, never named, is
   the likeliest to be a wrong speaker call.
 - **First page** is the story page of the first line.
-- **A one-pager printed among a story's pages** is filed under both titles, numbered in
-  Roman numerals in the story (*Too Fit to Fit* is page v of *Lost in the Andes!*). Such a
-  page is counted under the one-pager only: 41 of them, one of which (*Luncheon Lament*, in
-  *The Lost Crown of Genghis Khan!*) `barks-ocr` knows as a reprinted page.
+- **A one-pager printed among a story's pages** is filed under both titles: in the story
+  as a page in Roman numerals (*Too Fit to Fit* is page v of *Lost in the Andes!*), or as
+  the page after its last (*Kitty-Go-Round* is page 23 of *The Flying Dutchman*). Such a
+  page is counted under the one-pager only: 112 of them, found as scan pages filed under a
+  story and a title of that one page, and one more, *Luncheon Lament* in *The Lost Crown
+  of Genghis Khan!*, that `barks-ocr` knows as a reprinted page.
 - **Off-panel** is how the speaker pass says it knew a voice it could not see. A row whose
   every line is off-panel is marked *heard only?* (12 stories).
 - A **one-pager's** page is its page in the volume (*035*), as the OCR files it.
@@ -103,22 +105,18 @@ Daisy's rows are many because the speaker pass knew her by name from the start. 
 one line is the likeliest to be another duck.
 
 <!-- cspell:disable -->
-*12 of 14 ticked to start with.*
+*9 of 10 ticked to start with.*
 
 - [x] **Daisy Duck**, *Singapore Joe* (vol. 3): 3 lines, first on page 9, named 3 times. Every line off-panel: heard only?
-- [ ] **Daisy Duck**, *Fashion in Flight* (vol. 5): 1 line, first on page 002. One line, and never named: check.
+- [x] **Daisy Duck**, *Fashion in Flight* (vol. 5): 1 line, first on page 002. One line, and never named: check.
 - [x] **Daisy Duck**, *Vacation Misery* (vol. 5): 1 line, first on page 9, named 2 times. Every line off-panel: heard only?
 - [x] **Daisy Duck**, *Fractious Fun* (vol. 7): 5 lines, first on page 035.
 - [x] **Daisy Duck**, *Too Fit to Fit* (vol. 7): 3 lines, first on page 002.
-- [x] **Daisy Duck**, *Voodoo Hoodoo* (vol. 7): 5 lines, first on page 33, named 2 times.
 - [x] **Daisy Duck**, *Christmas Kiss* (vol. 11): 5 lines, first on page 035.
 - [x] **Daisy Duck**, *Frightful Face* (vol. 13): 8 lines, first on page 036.
-- [x] **Daisy Duck**, *Trick or Treat* (vol. 13): 8 lines, first on page 33, named 1 time.
 - [x] **Daisy Duck**, *Kitty-Go-Round* (vol. 22): 2 lines, first on page 103.
-- [x] **Daisy Duck**, *The Flying Dutchman* (vol. 22): 2 lines, first on page 23.
 - [x] **Daisy Duck**, *Mighty but Miserable* (vol. 28): 4 lines, first on page 5, named 2 times.
 - [x] **Daisy Duck**, *Seeing is Believing* (vol. 28): 1 line, first on page 035, named 2 times.
-- [x] **Gladstone Gander**, *The Flying Dutchman* (vol. 22): 1 line, first on page 23. One line, and never named: check.
 <!-- cspell:enable -->
 
 ## B. New characters in two stories or more
@@ -127,7 +125,7 @@ Joe, Butch, Pedro and Tony, a different character in each story by rule 9, are i
 a row for each story.
 
 <!-- cspell:disable -->
-*7 of 10 ticked to start with.*
+*6 of 9 ticked to start with.*
 
 - [x] **Gus Goose**: *Donald's Grandma Duck* (35 lines, page 1); *Grandma's Present* (24 lines, page 3); *The Sheepish Cowboys* (3 lines, page 2); *The Weather Watchers* (2 lines, page 3); *Free Ski Spree* (1 line, page 2); *The Beauty Queen* (2 lines, page 2); *Milktime Melodies* (5 lines, page 3); *On the Dream Planet* (29 lines, page 1); *The Day the Farm Stood Still* (4 lines, page 2); *The Training Farm Fuss* (7 lines, page 5); *Too Much Help* (2 lines, page 2); *The Cube* (7 lines, page 2). Has a wiki page. Grandma Duck's farmhand.
 - [x] **Farmer Bumpkin**: *Touche Toupee* (20 lines, page 2); *The Day the Farm Stood Still* (4 lines, page 5); *The Training Farm Fuss* (2 lines, page 5).
@@ -136,18 +134,17 @@ a row for each story.
 - [ ] **Dobbin**: *The Sheepish Cowboys* (3 lines, page 2); *The Whole Herd of Help* (4 lines, page 4). A horse's name: one horse, or two?
 - [ ] **Leo**: *Gift Lion* (6 lines, page 3); *Medaling Around* (1 line, page 9). A lion's name: one lion, or two?
 - [x] **Miss Quackfaster**: *The Pied Piper of Duckburg* (3 lines, page 6); *A Spicy Tale* (3 lines, page 1).
-- [x] **Miss Twidley**: *Land of the Pygmy Indians* (1 line, page 29, heard only?); *Relative Reaction* (1 line, page 035, heard only?).
 - [x] **Ratface**: *Isle of Golden Geese* (9 lines, page 6); *The Many Faces of Magica De Spell* (14 lines, page 2).
 - [x] **Santa Claus**: *Toyland* (11 lines, page 1); *Letter to Santa* (14 lines, page 21). Speaks in both.
 <!-- cspell:enable -->
 
 ## C. New one-off characters, by volume
 
-338 characters who speak in one story. *One name only* marks a name that could be a
+339 characters who speak in one story. *One name only* marks a name that could be a
 first name or a nickname; *an ordinary word* one that may not be a name at all.
 
 <!-- cspell:disable -->
-*279 of 338 ticked to start with.*
+*279 of 339 ticked to start with.*
 
 **Volume 1**
 
@@ -367,6 +364,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [x] **Mesmer J. Spellcaster**, *Back to Long Ago!*: 16 lines, first on page 1, named 3 times.
 - [x] **Buffo**, *Buffo or Bust*: 2 lines, first on page 002. One name only.
 - [x] **Sidewalk Sam**, *Land of the Pygmy Indians*: 6 lines, first on page 1, named 1 time.
+- [ ] **Miss Twidley**, *Relative Reaction*: 1 line, first on page 035. One line, and never named. Every line off-panel: heard only?
 - [x] **Blackheart Beagle**, *The Fantastic River Race*: 12 lines, first on page 2. The Beagle Boys' grandfather: the Grandpa Beagle of *The Money Well* too?
 - [x] **Ratchet Gearloose**, *The Fantastic River Race*: 34 lines, first on page 3. Gyro's grandfather.
 
