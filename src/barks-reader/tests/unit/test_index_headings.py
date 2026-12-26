@@ -64,7 +64,12 @@ def test_the_names_the_cast_is_known_by_are_cross_referenced(name: str) -> None:
 
 @pytest.mark.parametrize(
     ("name", "tag"),
-    [("Grandpa Beagle", Tags.BLACKHEART_BEAGLE), ("Foxy Pete", Tags.BLACK_PETE)],
+    [
+        ("Grandpa Beagle", Tags.BLACKHEART_BEAGLE),
+        ("Foxy Pete", Tags.BLACK_PETE),
+        ("Eiprah Senga", Tags.HARPIE_AGNES),  # "Harpie Agnes" backwards
+        ("Eiprah Ali", Tags.HARPIE_ILA),
+    ],
 )
 def test_a_character_s_other_name_in_a_story_is_cross_referenced(name: str, tag: Tags) -> None:
     """The character-tag review folded such names into one tag; the index finds them."""

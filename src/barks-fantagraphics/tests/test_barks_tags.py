@@ -264,6 +264,13 @@ def test_barks_tag_aliases() -> None:
     assert "non_existent_alias" not in BARKS_TAG_ALIASES
 
 
+def test_the_harpies_are_found_by_their_names_backwards() -> None:
+    """The Golden Fleecing's Harpies go disguised as Eiprah Senga and her "brothers"."""
+    assert BARKS_TAG_ALIASES["eiprah senga"] == Tags.HARPIE_AGNES
+    assert BARKS_TAG_ALIASES["eiprah ali"] == Tags.HARPIE_ILA
+    assert "senga" not in BARKS_TAG_ALIASES  # never lettered alone
+
+
 def test_barks_tag_groups_aliases() -> None:
     assert BARKS_TAG_GROUPS_ALIASES["africa"] == TagGroups.AFRICA
     assert BARKS_TAG_GROUPS_ALIASES["europe"] == TagGroups.EUROPE
