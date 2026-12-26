@@ -99,10 +99,10 @@ Daisy's rows are many because the speaker pass knew her by name from the start. 
 one line is the likeliest to be another duck.
 
 <!-- cspell:disable -->
-*12 of 15 ticked to start with.*
+*12 of 14 ticked to start with.*
 
 - [x] **Daisy Duck**, *Singapore Joe* (vol. 3): 3 lines, first on page 9, named 3 times. Every line off-panel: heard only?
-- [ ] **Daisy Duck**, *Fashion in Flight* (vol. 5): 1 line, first on page 002. One line, and never named: check.
+- [x] **Daisy Duck**, *Fashion in Flight* (vol. 5): 1 line, first on page 002. One line, and never named: check.
 - [x] **Daisy Duck**, *Vacation Misery* (vol. 5): 1 line, first on page 9, named 2 times. Every line off-panel: heard only?
 - [x] **Daisy Duck**, *Fractious Fun* (vol. 7): 5 lines, first on page 035.
 - [x] **Daisy Duck**, *Too Fit to Fit* (vol. 7): 3 lines, first on page 002.
@@ -114,7 +114,6 @@ one line is the likeliest to be another duck.
 - [x] **Daisy Duck**, *The Flying Dutchman* (vol. 22): 2 lines, first on page 23.
 - [x] **Daisy Duck**, *Mighty but Miserable* (vol. 28): 4 lines, first on page 5, named 2 times.
 - [x] **Daisy Duck**, *Seeing is Believing* (vol. 28): 1 line, first on page 035, named 2 times.
-- [ ] **Daisy Duck**, *The Status Seeker* (vol. 30): 1 line, first on page 5. One line, and never named: check.
 - [ ] **Gladstone Gander**, *The Flying Dutchman* (vol. 22): 1 line, first on page 23. One line, and never named: check.
 <!-- cspell:enable -->
 
