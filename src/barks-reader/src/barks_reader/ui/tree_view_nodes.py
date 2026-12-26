@@ -309,7 +309,6 @@ class TitleTreeViewNode(BoxLayout, BaseTreeViewNode):
     ROW_HEIGHT = dp(30)
     NUM_LABEL_WIDTH = dp(40)
     TITLE_LABEL_WIDTH = dp(400)
-    ISSUE_LABEL_WIDTH = TITLE_LABEL_WIDTH
     READ_DOT_WIDTH = dp(20)
     READ_DOT_RIGHT_MARGIN = dp(16)
 
@@ -345,7 +344,7 @@ class TitleTreeViewNode(BoxLayout, BaseTreeViewNode):
         Args:
             fanta_info: The title.
             on_press_callback: Called when the row's number, title or issue is pressed.
-            note: Said after the issue, in brackets: "heard only", or "" for nothing.
+            note: Said after the issue, in brackets: "as Foxy Pete", "heard only", or "".
 
         Returns:
             The node.

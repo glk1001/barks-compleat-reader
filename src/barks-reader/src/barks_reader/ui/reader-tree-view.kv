@@ -201,9 +201,13 @@
             background_color: root.ROW_BACKGROUND_COLOR
             markup: True
             mipmap: True
-            size_hint: (None, None)
-            width: root.ISSUE_LABEL_WIDTH
+            # The rest of the row, it being the row's last: a note after the issue
+            # ("(as J.P. Diamondtubs)") ran past the title's width and wrapped out of
+            # view. Narrower still, the line ends in an ellipsis.
+            size_hint: (1, None)
             height: root.ROW_HEIGHT
             halign: "left"
             valign: "middle"
             text_size: (self.width, self.height)
+            shorten: True
+            shorten_from: "right"

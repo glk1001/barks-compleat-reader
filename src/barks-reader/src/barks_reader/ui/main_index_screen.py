@@ -132,7 +132,8 @@ class MainIndexScreen(IndexScreen):
             font_name=self._font_manager.main_index_item_font_name,
             font_size=self._font_manager.main_index_item_font_size,
             bold=type(item.id) is not Titles,
-            italic=type(item.id) is Titles,
+            # A role's row sets its own: the role in bold, the title in italics.
+            italic=type(item.id) is Titles and not item.role_of,
             height=INDEX_ITEM_ROW_HEIGHT,
         )
         button.bind(

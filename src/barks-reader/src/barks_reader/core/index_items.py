@@ -38,6 +38,8 @@ class IndexItem:
             through: a tag's, for a title listed under a tag, or a speech index term's.
         entity_type: The entity index the row belongs to; None for a plain word search.
         see: A cross-reference's target heading: the row reads "<display_text>. See <see>".
+        role_of: A role's row, its character's name: the row reads "<display_text>:
+            <role_of> in <title>", and opens the title at the character's pages.
 
     """
 
@@ -47,6 +49,7 @@ class IndexItem:
     tagged_pages: tuple[str, ...] = ()
     entity_type: EntityType | None = None
     see: str = ""
+    role_of: str = ""
 
 
 def title_row_item(

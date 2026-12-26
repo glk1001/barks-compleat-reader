@@ -4,7 +4,7 @@ import random
 from pathlib import Path
 from typing import TYPE_CHECKING, ClassVar, Self, cast
 
-from barks_fantagraphics.barks_tags import TagGroups, Tags
+from barks_fantagraphics.barks_tags import BARKS_ROLE_ALIASES, BARKS_ROLE_NAMES, TagGroups, Tags
 from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, STR_TITLE_TO_ENUM, Titles
 from barks_fantagraphics.comic_search import ComicSearch, SearchMode
 from barks_fantagraphics.search_filters import SearchFilter, apply_filter
@@ -24,7 +24,6 @@ from loguru import logger
 
 from barks_reader.core import log_markers
 from barks_reader.core.all_search import AllSearch, HandOff
-from barks_reader.core.heard_only import heard_only_note
 from barks_reader.core.image_selector import ImageInfo, caption_title
 from barks_reader.core.keys import (
     KEY_DOWN,
@@ -80,6 +79,7 @@ from barks_reader.core.speech_hits import (
     comic_pages,
     speech_hit_rows,
 )
+from barks_reader.core.story_notes import story_note
 
 from .index_screen import (
     TitleShowSpeechButton,
@@ -479,8 +479,9 @@ class SearchScreen(FloatLayout):
                 a tag's pages in it, shown after the story's issue and year.
             mode: The search mode the list is of; its last-opened row goes with the
                 old rows, and no other mode's does.
-            note_of: Returns what a row says last, in brackets: "heard only" where a
-                listed tag's character is only heard in the story, or "".
+            note_of: Returns what a row says last, in brackets: "as Foxy Pete" where a
+                listed tag's character plays a role in the story, "heard only" where
+                it is only heard in it, or "".
 
         """
         layout.clear_widgets()
@@ -525,12 +526,12 @@ class SearchScreen(FloatLayout):
         return pages_text
 
     def _listed_tags_note_of(self) -> Callable[[str], str]:
-        """Return a row's note on the listed tags' characters heard only in its story."""
+        """Return a row's note on the listed tags' characters: a role, or heard only."""
         tags = self._listed_tags()
 
         def note_text(title_str: str) -> str:
             title = listed_title(title_str)
-            return "" if title is None else heard_only_note(tags, title)
+            return "" if title is None else story_note(tags, title)
 
         return note_text
 
@@ -1003,7 +1004,12 @@ class SearchScreen(FloatLayout):
         return True
 
     def _tag_label(self, name: str) -> str:
-        """Return the display name of the tag an alias names (its chip's text)."""
+        """Return the display name of the tag an alias names (its chip's text).
+
+        A role keeps its own name: "foxy pete" is Foxy Pete, not Black Pete.
+        """
+        if (role := BARKS_ROLE_ALIASES.get(name.lower())) is not None:
+            return BARKS_ROLE_NAMES[role]
         item, _ = self._search.resolve_tag(name.lower())
         return name if item is None else str(item.value)
 

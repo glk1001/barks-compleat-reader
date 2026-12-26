@@ -85,7 +85,7 @@ def story_row(
         title_str: The story as displayed, or a notice.
         row_index: The row's place in its list.
         pages: The pages the row's story lists ("3-4,7"), or "" for none.
-        note: Said after them, in brackets: "heard only", or "" for nothing.
+        note: Said after them, in brackets: "as Foxy Pete", "heard only", or "".
 
     Returns:
         The row, not yet bound to what pressing it does.

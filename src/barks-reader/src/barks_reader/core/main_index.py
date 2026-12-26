@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
 from barks_fantagraphics.barks_tags import (
+    BARKS_ROLE_NAMES,
     BARKS_TAG_GROUPS,
     BARKS_TAGGED_PAGES,
     BARKS_TAGGED_TITLES,
@@ -26,7 +27,6 @@ from barks_fantagraphics.comic_book_info import COVERS_SET
 from barks_fantagraphics.fanta_comics_info import ALL_FANTA_COMIC_BOOK_INFO
 from barks_fantagraphics.speech_markup import escape_markup
 
-from .heard_only import heard_only_note
 from .index_headings import (
     SEE_REFERENCES,
     index_sort_key,
@@ -39,6 +39,7 @@ from .index_items import IndexItem
 from .index_text import indexable_title
 from .reader_formatter import get_display_title_str
 from .reader_utils import get_concat_page_nums_str
+from .story_notes import story_note
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -80,6 +81,12 @@ def index_item_markup(item: IndexItem) -> str:
     """Return a top-level row's text as markup: a cross-reference's "See" in italics."""
     if item.see:
         return f"{escape_markup(item.display_text)}. [i]See[/i] {escape_markup(item.see)}"
+    if item.role_of:
+        assert isinstance(item.id, Titles)
+        return (
+            f"[b]{escape_markup(item.display_text)}[/b]: {escape_markup(item.role_of)}"
+            f" in [i]{escape_markup(get_display_title_str(item.id))}[/i]"
+        )
     if isinstance(item.id, Tags):
         return tag_heading_markup(item.id)
     return escape_markup(item.display_text)
@@ -107,6 +114,8 @@ def build_main_index() -> dict[str, list[IndexItem]]:
         index[index_letter(heading)].append(IndexItem(tag, heading))
     for name, tag in SEE_REFERENCES.items():
         index[index_letter(name)].append(IndexItem(tag, name, see=tag_heading(tag)))
+    for (tag, title), name in BARKS_ROLE_NAMES.items():
+        index[index_letter(name)].append(role_item(tag, title, name))
 
     for tag_group in TagGroups:
         if tag_group in ONE_OFF_CHARACTER_LETTERS:
@@ -205,12 +214,35 @@ def tagged_pages(item_id: Tags | TagGroups, sub_item_id: Titles | Tags) -> tuple
     return tuple(BARKS_TAGGED_PAGES.get((item_id, sub_item_id), ()))
 
 
+def role_item(tag: Tags, title: Titles, name: str) -> IndexItem:
+    """Return a role's Main Index entry, which opens its story at the character's pages.
+
+    Args:
+        tag: The character's tag: Black Pete.
+        title: The story the role is played in: *Frozen Gold*.
+        name: The role's name: Foxy Pete.
+
+    Returns:
+        The entry, "Foxy Pete: Black Pete in Frozen Gold".
+
+    """
+    pages = tuple(BARKS_TAGGED_PAGES.get((tag, title), ()))
+    return IndexItem(
+        id=title,
+        display_text=name,
+        page_to_goto=pages[0] if pages else "",
+        tagged_pages=pages,
+        role_of=tag.value,
+    )
+
+
 def tagged_title_with_page_nums(title: Titles, tag: Tags) -> tuple[str, str]:
     """Return the first page to goto, and the sortable title with page numbers.
 
-    A story the tag's character is only heard in says so last: "(heard only)".
+    A story the tag's character plays a role in, or is only heard in, says so last:
+    "(as Foxy Pete)", "(heard only)".
     """
-    heard = _heard_only_text(title, tag)
+    heard = _note_text(title, tag)
     if (tag, title) not in BARKS_TAGGED_PAGES:
         return "", indexable_title(title) + heard
 
@@ -222,8 +254,8 @@ def tagged_title_with_page_nums(title: Titles, tag: Tags) -> tuple[str, str]:
     return page_nums[0], title_str + ", " + page_nums_str + heard
 
 
-def _heard_only_text(title: Titles, tag: Tags) -> str:
-    note = heard_only_note((tag,), title)
+def _note_text(title: Titles, tag: Tags) -> str:
+    note = story_note((tag,), title)
     return f" ({note})" if note else ""
 
 

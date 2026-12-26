@@ -264,11 +264,40 @@ def test_barks_tag_aliases() -> None:
     assert "non_existent_alias" not in BARKS_TAG_ALIASES
 
 
-def test_the_harpies_are_found_by_their_names_backwards() -> None:
+def test_the_harpies_play_roles_by_their_names_backwards() -> None:
     """The Golden Fleecing's Harpies go disguised as Eiprah Senga and her "brothers"."""
-    assert BARKS_TAG_ALIASES["eiprah senga"] == Tags.HARPIE_AGNES
-    assert BARKS_TAG_ALIASES["eiprah ali"] == Tags.HARPIE_ILA
+    fleecing = Titles.GOLDEN_FLEECING_THE
+    assert barks_tags.BARKS_ROLE_NAMES[Tags.HARPIE_AGNES, fleecing] == "Eiprah Senga"
+    assert barks_tags.BARKS_ROLE_ALIASES["eiprah ali"] == (Tags.HARPIE_ILA, fleecing)
+    assert "eiprah ali" not in BARKS_TAG_ALIASES  # a role, not the tag's name everywhere
     assert "senga" not in BARKS_TAG_ALIASES  # never lettered alone
+
+
+def test_a_role_in_a_story_its_tag_does_not_list_fails() -> None:
+    roles = {(Tags.BLACK_PETE, Titles.LOST_IN_THE_ANDES): "Andean Pete"}
+    with (
+        patch.dict(barks_tags.BARKS_ROLE_NAMES, roles),
+        pytest.raises(AssertionError, match="which the tag does not list"),
+    ):
+        barks_tags.validate_tag_data()
+
+
+def test_a_role_of_no_character_fails() -> None:
+    roles = {(Tags.ANDES, Titles.LOST_IN_THE_ANDES): "The Big Hills"}
+    with (
+        patch.dict(barks_tags.BARKS_ROLE_NAMES, roles),
+        pytest.raises(AssertionError, match="which is no character"),
+    ):
+        barks_tags.validate_tag_data()
+
+
+def test_a_role_named_as_a_tag_fails() -> None:
+    roles = {(Tags.BLACK_PETE, Titles.FROZEN_GOLD): "Daisy Duck"}
+    with (
+        patch.dict(barks_tags.BARKS_ROLE_NAMES, roles),
+        pytest.raises(AssertionError, match="is a tag's name already"),
+    ):
+        barks_tags.validate_tag_data()
 
 
 def test_barks_tag_groups_aliases() -> None:

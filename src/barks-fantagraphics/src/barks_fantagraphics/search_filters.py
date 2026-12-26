@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from functools import cache
 from typing import TYPE_CHECKING, Protocol
 
-from .barks_tags import BARKS_TAG_ALIASES, BARKS_TAG_GROUPS_ALIASES
+from .barks_tags import BARKS_ROLE_ALIASES, BARKS_TAG_ALIASES, BARKS_TAG_GROUPS_ALIASES
 from .barks_titles import ENUM_TO_STR_TITLE, STR_TITLE_TO_ENUM
 from .comic_book_info import BARKS_TITLE_INFO
 from .title_search import BarksTitleSearch
@@ -198,7 +198,7 @@ def closest_tags(name: str, limit: int = MAX_CLOSEST_TAGS) -> list[str]:
     """
     lower = name.strip().lower()
     found = [m.label for m in BarksTitleSearch.get_tags_matching(lower)]
-    aliases = [*BARKS_TAG_ALIASES, *BARKS_TAG_GROUPS_ALIASES]
+    aliases = [*BARKS_TAG_ALIASES, *BARKS_TAG_GROUPS_ALIASES, *BARKS_ROLE_ALIASES]
     found += difflib.get_close_matches(lower, aliases, n=limit)
     return list(dict.fromkeys(found))[:limit]
 

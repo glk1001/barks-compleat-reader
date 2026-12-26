@@ -307,7 +307,7 @@ def title_row_detail(title_str: str, pages: str = "", note: str = "") -> str:
     Args:
         title_str: The row's text: a story as displayed, or a notice.
         pages: The pages the row's story lists ("3-4,7"), or "" for none.
-        note: Said last, in brackets: "heard only", or "" for nothing.
+        note: Said last, in brackets: "as Foxy Pete", "heard only", or "" for nothing.
 
     Returns:
         The story's issue and the year it came out, then its pages if it lists any,

@@ -853,14 +853,20 @@ characters are the ones who never speak: robots, monsters, animals.
   characters (Gus Goose, Santa Claus, Farmer Bumpkin, Blackheart Beagle, Clarabelle Cow,
   Clerkly, Leo, Miss Quackfaster, Ratface), and new stories for Daisy (10) and Black Pete
   (3). A one-pager has no marked page, its story being one page.
-- **"Same as"** rows went to the tag named, and their names became its search names
-  (`BARKS_TAG_EXTRA_ALIASES`): Foxy Pete, J.P. Diamondtubs and Blacksnake McQuirt find Black
-  Pete. Also folded at the last review: Clarabelle into Clarabelle Cow, Grandpa Beagle into
-  Blackheart Beagle, and the Snootleys into Mrs. Snootley; "Joe From" was a misreading.
-  The Main Index sends a reader from those a reader would look up to the tag: "Grandpa
-  Beagle. See Blackheart Beagle" (`SEE_REFERENCES`). The Harpies of *The Golden Fleecing*
-  go disguised under their names backwards, Eiprah Senga for Harpie Agnes, and are found by
-  them; Eiprah Ali, who does the talking, is Harpie Ila ("ALI IS ILA").
+- **"Same as"** rows went to the tag named. Also folded at the last review: Clarabelle into
+  Clarabelle Cow, Grandpa Beagle into Blackheart Beagle, and the Snootleys into Mrs.
+  Snootley; "Joe From" was a misreading.
+- **A role** is a name a character goes by in one story, as an actor plays a part
+  (`BARKS_ROLE_NAMES`): Foxy Pete, J.P. Diamondtubs and Blacksnake McQuirt are Black Pete
+  in *Frozen Gold*, *Rival Boatmen* and *Sheriff of Bullet Valley*; Grandpa Beagle is
+  Blackheart Beagle in *The Money Well*; Glittering Goldie is Goldie O'Gilt in *Back to the
+  Klondike*. The Harpies of *The Golden Fleecing* go disguised under their names
+  backwards, Eiprah Senga for Harpie Agnes; Eiprah Ali, who does the talking, is Harpie
+  Ila ("ALI IS ILA"). Tag search finds a role by its name, with its one story; the story's
+  row says "(as Foxy Pete)" under the tag; the Main Index has an entry for each, which
+  opens the story. A short form of a tag's name, the same character anywhere (Santa,
+  Jonesie, Bumblehead), is a search name only (`BARKS_TAG_EXTRA_ALIASES`), and where a
+  reader would look it up alone, a Main Index "See" (`SEE_REFERENCES`).
 - **Different characters of one name** are tagged with their story (rule 9), the split
   names and Ajax, Bruto, Charley, Roscoe, and the Pete of *Pizen Spring Dude Ranch*, whose
   plain name is Black Pete's. The speaker lettered McChain is Mr. McChain.

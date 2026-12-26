@@ -3660,6 +3660,24 @@ ONE_OFF_CHARACTER_LETTERS: dict[TagGroups, tuple[str, str]] = {
     TagGroups.ONE_OFF_V_Z: ("v", "z"),
 }
 
+# The name a character goes by in one story: a role it plays there, under its own tag, as
+# an actor plays a part. Foxy Pete is Black Pete in "Frozen Gold" and nowhere else. Tag
+# search finds the role, which lists the one story; the story's row says "as Foxy Pete".
+# Reviewed in docs/plans/character-tags.md.
+BARKS_ROLE_NAMES: dict[tuple[Tags, Titles], str] = {
+    (Tags.BLACK_PETE, Titles.FROZEN_GOLD): "Foxy Pete",
+    (Tags.BLACK_PETE, Titles.RIVAL_BOATMEN): "J.P. Diamondtubs",
+    (Tags.BLACK_PETE, Titles.SHERIFF_OF_BULLET_VALLEY): "Blacksnake McQuirt",
+    (Tags.BLACKHEART_BEAGLE, Titles.MONEY_WELL_THE): "Grandpa Beagle",
+    (Tags.GOLDIE_OGILT, Titles.BACK_TO_THE_KLONDIKE): "Glittering Goldie",
+    # The Harpies, in disguise, go by their names backwards.
+    (Tags.HARPIE_AGNES, Titles.GOLDEN_FLEECING_THE): "Eiprah Senga",
+    (Tags.HARPIE_BESSIE, Titles.GOLDEN_FLEECING_THE): "Eiprah Eisseb",
+    (Tags.HARPIE_FAY, Titles.GOLDEN_FLEECING_THE): "Eiprah Yaf",
+    (Tags.HARPIE_ILA, Titles.GOLDEN_FLEECING_THE): "Eiprah Ali",
+    (Tags.HARPIE_INEZ, Titles.GOLDEN_FLEECING_THE): "Eiprah Zeni",
+}
+
 # The stories a character is heard in but not drawn: on the telephone, over the radio, from
 # outside the picture. Reviewed in docs/plans/character-tags.md.
 BARKS_HEARD_ONLY: frozenset[tuple[Tags, Titles]] = frozenset(

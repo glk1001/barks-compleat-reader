@@ -1,5 +1,6 @@
 import pytest
 from barks_fantagraphics.barks_tags import (
+    BARKS_ROLE_NAMES,
     BARKS_TAG_ALIASES,
     BARKS_TAG_GROUPS_ALIASES,
     TagGroups,
@@ -81,13 +82,25 @@ class TestBarksTitleSearch:
     def test_a_one_letter_text_is_searched_not_recursed_on(self) -> None:
         """It once called itself for ever; the screen's two-letter minimum hid it."""
         aliased = {**BARKS_TAG_ALIASES, **BARKS_TAG_GROUPS_ALIASES}
-        assert set(self._tags("g")) == {t for a, t in aliased.items() if a.startswith("g")}
+        roles = {tag for (tag, _title), name in BARKS_ROLE_NAMES.items() if name[0] in "gG"}
+        assert set(self._tags("g")) == {t for a, t in aliased.items() if a.startswith("g")} | roles
 
     def test_whole_alias_then_start_then_inside(self) -> None:
         """Africa is typed whole; Central and South Africa have it inside their names."""
         matches = self.search.get_tags_matching("africa")
         assert [m.label for m in matches] == ["Africa", "Central Africa", "South Africa"]
         assert [m.exact for m in matches] == [True, False, False]
+
+    def test_a_role_is_found_by_its_name_with_its_one_story(self) -> None:
+        """Foxy Pete is Black Pete in Frozen Gold: found by name, he lists that story."""
+        (match,) = [m for m in self.search.get_tags_matching("foxy") if m.label == "Foxy Pete"]
+        assert (match.item, match.title_count) == (Tags.BLACK_PETE, 1)
+        tag, titles = self.search.get_titles_from_alias_tag("foxy pete")
+        assert (tag, titles) == (Tags.BLACK_PETE, [Titles.FROZEN_GOLD])
+
+    def test_a_role_and_its_tag_are_two_matches(self) -> None:
+        labels = [m.label for m in self.search.get_tags_matching("pete")]
+        assert {"Black Pete", "Foxy Pete"} <= set(labels)
 
     def test_inside_a_name_only_from_three_letters(self) -> None:
         assert TagGroups.AFRICA not in self._tags("fr")
@@ -98,8 +111,8 @@ class TestBarksTitleSearch:
         """Not the order of a set, which Python's per-process hash seed shuffles."""
         matches = self.search.get_tags_matching(text)
         assert matches, f"no tags for {text!r}"
-        items = [m.item for m in matches]
-        assert len(items) == len(set(items)), "each tag once"
+        labels = [m.label for m in matches]
+        assert len(labels) == len(set(labels)), "each tag once, and each role"
         starts = [m for m in matches if not m.exact and m.label.lower().startswith(text)]
         assert [m.label for m in starts] == sorted(m.label for m in starts)
 

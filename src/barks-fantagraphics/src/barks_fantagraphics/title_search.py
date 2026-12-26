@@ -6,6 +6,8 @@ from functools import cache, lru_cache
 from typing import TYPE_CHECKING
 
 from .barks_tags import (
+    BARKS_ROLE_ALIASES,
+    BARKS_ROLE_NAMES,
     BARKS_TAG_ALIASES,
     BARKS_TAG_GROUPS,
     BARKS_TAG_GROUPS_ALIASES,
@@ -270,7 +272,9 @@ class BarksTitleSearch:
 
         An alias the text is, whole, first (its tag is `exact`); then aliases starting
         with it; then, from three letters, aliases with it inside. Each tag appears
-        once, at its best match; each group is sorted by display name.
+        once, at its best match; each group is sorted by display name. A character's
+        role in a story (Foxy Pete, Black Pete in "Frozen Gold") is a match of its own,
+        by its name, with the one story.
 
         Args:
             text: What was typed, in any case.
@@ -283,8 +287,10 @@ class BarksTitleSearch:
         if not query:
             return []
         inside = len(query) >= SUBSTRING_MIN_CHARS
-        best: dict[Tags | TagGroups, int] = {}
-        for alias, item in (*BARKS_TAG_ALIASES.items(), *BARKS_TAG_GROUPS_ALIASES.items()):
+        # Keyed by the match's label: a role is its tag's, under another name.
+        best: dict[str, tuple[int, Tags | TagGroups, int]] = {}
+
+        def consider(alias: str, label: str, item: Tags | TagGroups, count: int) -> None:
             if alias == query:
                 rank = _EXACT
             elif alias.startswith(query):
@@ -292,17 +298,27 @@ class BarksTitleSearch:
             elif inside and query in alias:
                 rank = _INSIDE
             else:
-                continue
-            best[item] = min(rank, best.get(item, rank))
-        ranked = sorted(best, key=lambda item: (best[item], str(item.value)))
+                return
+            if label not in best or rank < best[label][0]:
+                best[label] = (rank, item, count)
+
+        for alias, item in (*BARKS_TAG_ALIASES.items(), *BARKS_TAG_GROUPS_ALIASES.items()):
+            consider(alias, str(item.value), item, -1)
+        for (tag, _title), name in BARKS_ROLE_NAMES.items():
+            consider(name.lower(), name, tag, 1)
+        ranked = sorted(best, key=lambda label: (best[label][0], label))
         return [
             TagMatch(
-                item=item,
-                label=str(item.value),
-                title_count=BarksTitleSearch.get_tag_title_count(item),
-                exact=best[item] == _EXACT,
+                item=best[label][1],
+                label=label,
+                title_count=(
+                    best[label][2]
+                    if best[label][2] >= 0
+                    else BarksTitleSearch.get_tag_title_count(best[label][1])
+                ),
+                exact=best[label][0] == _EXACT,
             )
-            for item in ranked
+            for label in ranked
         ]
 
     @staticmethod
@@ -356,6 +372,9 @@ class BarksTitleSearch:
     ) -> tuple[Tags | TagGroups | None, list[Titles]]:
         """Return the tag or tag group an alias names, and the stories it tags.
 
+        A role's name (Foxy Pete) names its character's tag in the one story it is
+        played in.
+
         Args:
             alias_tag_str: The alias, lower-cased.
 
@@ -363,6 +382,9 @@ class BarksTitleSearch:
             The tag or group and its stories; None and no stories when nothing has the alias.
 
         """
+        if alias_tag_str in BARKS_ROLE_ALIASES:
+            tag, title = BARKS_ROLE_ALIASES[alias_tag_str]
+            return tag, [title]
         item: Tags | TagGroups | None = BARKS_TAG_ALIASES.get(alias_tag_str)
         if item is None:
             item = BARKS_TAG_GROUPS_ALIASES.get(alias_tag_str)

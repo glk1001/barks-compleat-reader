@@ -4753,6 +4753,11 @@ class TestTagRowPages:
             assert pages_of("No Such Story") == ""
         listed_tags.assert_called_once_with()  # once for the list, not per row
 
+    def test_a_role_s_chip_keeps_the_role_s_name(self) -> None:
+        screen = SearchScreen.__new__(SearchScreen)
+        assert screen._tag_label("foxy pete") == "Foxy Pete"
+        assert screen._tag_label("Eiprah Ali") == "Eiprah Ali"
+
     def test_a_row_notes_a_listed_character_heard_only_in_its_story(self) -> None:
         screen = SearchScreen.__new__(SearchScreen)
         joe = ENUM_TO_STR_TITLE[Titles.SINGAPORE_JOE]

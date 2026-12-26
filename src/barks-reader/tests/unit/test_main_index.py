@@ -20,6 +20,7 @@ from barks_reader.core.main_index import (
     build_main_index,
     index_item_markup,
     index_letter,
+    role_item,
     sub_index_rows,
     tag_group_sub_items,
     tag_sub_items,
@@ -62,7 +63,8 @@ class TestBuildMainIndex:
         assert (Tags.FLINTHEART_GLOMGOLD, "Glomgold, Flintheart", "") in texts
         assert (Tags.DAISY, "Daisy Duck", "") in texts
         assert (Tags.FIRST_DAISY, "Daisy Duck: first appearance", "") in texts
-        assert (Tags.GOLDIE_OGILT, "Glittering Goldie", "O'Gilt, Goldie") in texts
+        # A role is an entry of its own, which opens its story.
+        assert (Titles.BACK_TO_THE_KLONDIKE, "Glittering Goldie", "") in texts
         # The names a reader looks the leads up by stay findable, as cross-references.
         scrooge = "Uncle Scrooge: outside the Uncle Scrooge series"
         assert (Tags.SCROOGE_NOT_IN_US, "Scrooge", scrooge) in texts
@@ -243,6 +245,23 @@ class TestTaggedTitleRows:
         with patch.object(barks_reader.core.main_index, "BARKS_TAGGED_PAGES", pages):
             row = tagged_title_with_page_nums(Titles.BACK_TO_THE_KLONDIKE, Tags.ALASKA)
         assert row == ("7", "Back to the Klondike, 7-9,12")
+
+    def test_a_story_the_character_plays_a_role_in_names_it(self) -> None:
+        _page, text = tagged_title_with_page_nums(Titles.FROZEN_GOLD, Tags.BLACK_PETE)
+        assert text == "Frozen Gold, 7 (as Foxy Pete)"
+
+    def test_a_role_s_entry_opens_its_story_at_the_character_s_pages(self) -> None:
+        item = role_item(Tags.BLACK_PETE, Titles.FROZEN_GOLD, "Foxy Pete")
+        assert (item.id, item.page_to_goto, item.tagged_pages) == (
+            Titles.FROZEN_GOLD,
+            "7",
+            ("7",),
+        )
+        assert index_item_markup(item) == "[b]Foxy Pete[/b]: Black Pete in [i]Frozen Gold[/i]"
+
+    def test_a_role_s_entry_reads_the_title_as_written(self) -> None:
+        item = role_item(Tags.BLACKHEART_BEAGLE, Titles.MONEY_WELL_THE, "Grandpa Beagle")
+        assert index_item_markup(item).endswith("in [i]The Money Well[/i]")
 
     def test_a_story_the_character_is_heard_only_in_says_so(self) -> None:
         page, text = tagged_title_with_page_nums(Titles.SINGAPORE_JOE, Tags.DAISY)

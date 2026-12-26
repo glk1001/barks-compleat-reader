@@ -14,6 +14,7 @@ from .barks_tags_data import (
     BARKS_PLACE_STORY_POSITIONS,
     BARKS_PLACES_OFF_THE_ATLAS,
     BARKS_PLACES_OFF_THE_EARTH,
+    BARKS_ROLE_NAMES,
     BARKS_TAG_CATEGORIES,
     BARKS_TAG_GROUPS,
     BARKS_TAGGED_PAGES,
@@ -46,7 +47,6 @@ BARKS_TAG_EXTRA_ALIASES = {
     "beakoff": Tags.CARVER_BEAKOFF,
     "benzene": Tags.BENZENE_BANZOONY,
     "bill hiccup": Tags.WILD_BILL_HICCUP,
-    "blacksnake mcquirt": Tags.BLACK_PETE,
     "bombie": Tags.BOMBIE_THE_ZOMBIE,
     "bumblehead": Tags.MR_BUMBLEHEAD,
     "bumrisk": Tags.ROCKJAW_BUMRISK,
@@ -60,26 +60,17 @@ BARKS_TAG_EXTRA_ALIASES = {
     "demon": Tags.OLD_DEMON_TOOTH,
     "dorado": Tags.EL_DORADO,
     "driving car": Tags.HDL_DRIVING_CAR,
-    "eiprah ali": Tags.HARPIE_ILA,
-    "eiprah eisseb": Tags.HARPIE_BESSIE,
-    "eiprah senga": Tags.HARPIE_AGNES,
-    "eiprah yaf": Tags.HARPIE_FAY,
-    "eiprah zeni": Tags.HARPIE_INEZ,
     "flintheart": Tags.FLINTHEART_GLOMGOLD,
     "foola": Tags.FOOLA_ZOOLA,
-    "foxy pete": Tags.BLACK_PETE,
     "gearloose": Tags.GYRO_GEARLOOSE,
     "ghosts": Tags.GHOST_STORIES,
     "giltwhiskers": Tags.J_MORGANBILT_GILTWHISKERS,
     "gladstone": Tags.GLADSTONE_GANDER,
-    "glittering goldie": Tags.GOLDIE_OGILT,
     "glomgold": Tags.FLINTHEART_GLOMGOLD,
     "goldie": Tags.GOLDIE_OGILT,
     "grandma": Tags.GRANDMA_DUCK,
-    "grandpa beagle": Tags.BLACKHEART_BEAGLE,
     "gyro": Tags.GYRO_GEARLOOSE,
     "helper": Tags.LITTLE_HELPER,
-    "j.p. diamondtubs": Tags.BLACK_PETE,
     "jones": Tags.NEIGHBOR_JONES,
     "jonesie": Tags.NEIGHBOR_JONES,
     "magica": Tags.MAGICA_DE_SPELL,
@@ -120,6 +111,11 @@ BARKS_TAG_EXTRA_ALIASES = {
 }
 
 BARKS_TAG_ALIASES = {str(t.value).lower(): t for t in Tags} | BARKS_TAG_EXTRA_ALIASES
+
+# A role's name, lower-cased, to the character's tag and the one story it plays it in.
+BARKS_ROLE_ALIASES: dict[str, tuple[Tags, Titles]] = {
+    name.lower(): tag_title for tag_title, name in BARKS_ROLE_NAMES.items()
+}
 
 BARKS_FIRSTS_MAP: dict[Tags, Tags] = {
     Tags.FIRST_BEAGLE_BOYS: Tags.BEAGLE_BOYS,
@@ -518,6 +514,7 @@ def validate_tag_data() -> None:
     _validate_place_story_positions()
     _validate_one_off_letters()
     _validate_heard_only()
+    _validate_role_names()
 
 
 # The words a character's name may start with that it is not filed under: Mr. Faraway files
@@ -587,6 +584,20 @@ def _validate_heard_only() -> None:
         assert title in BARKS_TAGGED_TITLES[tag], (
             f"'{tag.value}' is heard only in '{title.name}', which the tag does not list."
         )
+
+
+def _validate_role_names() -> None:
+    """Each role is a character's, in a story its tag lists, by a name no tag goes by."""
+    characters = get_all_tags_in_tag_category(TagCategories.CHARACTERS)
+    names = set(BARKS_TAG_ALIASES) | set(BARKS_TAG_GROUPS_ALIASES)
+    for (tag, title), name in BARKS_ROLE_NAMES.items():
+        assert tag in characters, f"'{name}' is a role of '{tag.value}', which is no character."
+        assert title in BARKS_TAGGED_TITLES[tag], (
+            f"'{name}' is '{tag.value}' in '{title.name}', which the tag does not list."
+        )
+        assert name == name.strip() != "", f"A role of '{tag.value}' is blank or padded."
+        assert name.lower() not in names, f"The role '{name}' is a tag's name already."
+    assert len(BARKS_ROLE_ALIASES) == len(BARKS_ROLE_NAMES), "Two roles share a name."
 
 
 def _validate_places() -> None:
