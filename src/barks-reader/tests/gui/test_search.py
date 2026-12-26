@@ -474,12 +474,14 @@ def test_all_reports_zero_for_text_nothing_matches(boot: AppBoot) -> None:
 ON_THE_SPREAD = {"main_screen_layout": "Two-page spread"}
 
 
-def test_on_the_spread_the_bar_search_opens_the_search_last_used_ready_to_type(
+def test_on_the_spread_the_bar_search_opens_the_search_last_used_cleared_ready_to_type(
     boot: AppBoot,
 ) -> None:
-    """The bar's Search closes the tree and opens Search on the search last used, keys in its box.
+    """The bar's Search closes the tree and opens Search on the search last used, cleared.
 
-    Words is used, the tree is closed, and Search comes back to Words, not Titles.
+    Words is used, the tree is closed, and Search comes back to Words, not Titles, with
+    the word typed there cleared and the keys in its box: the bar's Search is for a new
+    search.
     """
     d = boot(nodes.TAG_SEARCH, ini=ON_THE_SPREAD)
     assert last_field(d, markers.SEARCH_BUTTON_ON_BAR, "shown") == "True"
@@ -487,6 +489,7 @@ def test_on_the_spread_the_bar_search_opens_the_search_last_used_ready_to_type(
     d.key_then_wait(pattern(markers.NEW_SELECTED_NODE, name="Words"), "Down")
     with d.expect(pattern(markers.SEARCH_MODE_SET, mode="Word")):  # Return opens it
         d.key_then_wait(search.SEARCH_BOX_FOCUSED, "Return")
+    search.type_into_box(d, WORD_QUERY)
     d.key_then_wait(markers.EXITED_BOTTOM_FOCUS, "Escape")  # from the box to the tree
     d.main_menu_button_then_wait("collapse", pattern(markers.NODE_COLLAPSED_NO_STATE_CHANGE))
 
@@ -494,6 +497,7 @@ def test_on_the_spread_the_bar_search_opens_the_search_last_used_ready_to_type(
         d.expect(markers.SEARCH_SELECTED),
         d.expect(pattern(markers.NODE_OPENED_ON_CHILD, name="Search", child="Words")),
         d.expect(pattern(markers.SEARCH_MODE_SET, mode="Word")),
+        d.expect(pattern(markers.SEARCH_CLEARED, mode="word")),
     ):
         d.main_menu_button_then_wait("search", search.SEARCH_BOX_FOCUSED)
     assert d.current_node() == "Words"

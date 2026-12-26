@@ -363,8 +363,9 @@ six hundred words, each with one picture of it cut from a page. Scroll down for 
 
 The four searches sit under **Search** in the tree. Type in the box at the top left; what matches
 is listed under it, and the stories on the right. Opening **Search** goes straight to the search you
-used last (*All* at first); on the two-page spread, the bar's Search button does the same from
-anywhere in the tree.
+used last (*All* at first), as you left it. On the two-page spread, the bar's Search button opens
+it from anywhere in the tree, cleared for a new search: the box, and for **Tags** and **Words**
+the picks, filters and era, as its **Clear** button leaves them.
 
 ### All
 

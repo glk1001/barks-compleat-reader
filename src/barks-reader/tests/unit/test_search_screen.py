@@ -379,6 +379,60 @@ class TestAHiddenModeTakesNoPresses:
         assert log_markers.SEARCH_MODE_SET.format(mode=SearchScreenMode.WORD) in loguru_sink
 
 
+_CLEARS = {
+    SearchScreenMode.ALL: "on_all_clear",
+    SearchScreenMode.TITLE: "on_title_clear",
+    SearchScreenMode.TAG: "on_tag_clear",
+    SearchScreenMode.WORD: "on_word_clear",
+}
+
+
+def _clear_of(screen: SearchScreen, mode: SearchScreenMode) -> MagicMock:
+    """Return `mode`'s Clear, patched on the class by the fixture below."""
+    clear = getattr(screen, _CLEARS[mode])
+    assert isinstance(clear, MagicMock)
+    return clear
+
+
+class TestTheBarsSearchStartsAfresh:
+    """The bar's Search clears the search the tree then shows, as its Clear button does."""
+
+    @pytest.fixture
+    def screen(self) -> Iterator[SearchScreen]:
+        with _bare_screen(
+            None,
+            patch.object(SearchScreen, "_refresh_tag_scope"),
+            patch.object(SearchScreen, "_rotate_background"),
+            *(patch.object(SearchScreen, name) for name in _CLEARS.values()),
+            _all_panel=MagicMock(),
+        ) as screen:
+            yield screen
+
+    @pytest.mark.parametrize("mode", list(SearchScreenMode))
+    def test_the_search_shown_next_is_cleared_by_its_own_clear(
+        self, screen: SearchScreen, mode: SearchScreenMode
+    ) -> None:
+        screen.clear_the_next_search_shown()
+        screen.set_mode(mode)
+        for each in SearchScreenMode:
+            assert _clear_of(screen, each).call_count == (each == mode), each
+
+    def test_only_once(self, screen: SearchScreen) -> None:
+        """Search in the tree, and Go Back, show a search as it was left."""
+        screen.clear_the_next_search_shown()
+        screen.set_mode(SearchScreenMode.WORD)
+        screen.set_mode(SearchScreenMode.TAG)
+        screen.set_mode(SearchScreenMode.WORD)
+        _clear_of(screen, SearchScreenMode.WORD).assert_called_once_with(take_keys=False)
+        _clear_of(screen, SearchScreenMode.TAG).assert_not_called()
+
+    def test_without_it_nothing_is_cleared(self, screen: SearchScreen) -> None:
+        for mode in SearchScreenMode:
+            screen.set_mode(mode)
+        for mode in SearchScreenMode:
+            _clear_of(screen, mode).assert_not_called()
+
+
 def test_the_screen_s_docstring_is_its_own() -> None:
     """Written after its class attributes, it was a stray string and __doc__ was None."""
     assert SearchScreen.__doc__
@@ -1746,6 +1800,16 @@ class TestSearchMarkers:
         screen.on_all_clear()
         assert screen.ids.all_search_input.text == ""
         assert screen.ids.all_search_input.focus is True
+
+    def test_a_clear_for_the_bar_s_search_leaves_the_keys_where_they_are(
+        self, screen: SearchScreen
+    ) -> None:
+        """The bar hands them to the box itself, a frame later, by the remote's focus."""
+        screen.ids.all_search_input.text = "gyro"
+        screen.ids.all_search_input.focus = False
+        screen.on_all_clear(take_keys=False)
+        assert screen.ids.all_search_input.text == ""
+        assert screen.ids.all_search_input.focus is False
 
 
 class TestAllMode:

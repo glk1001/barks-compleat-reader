@@ -1010,12 +1010,14 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         self._tree_view_manager.deselect_and_close_open_nodes(from_collapse_all=True)
 
     def on_action_bar_search(self) -> None:
-        """Close the tree, open Search on the search last used, and give its box the keys.
+        """Close the tree, open Search on the search last used, cleared, and give its box the keys.
 
         The action bar's Search, on the spread only. The keys go to the box whether
-        the button was pressed by mouse or by keys: the button is there to start typing.
+        the button was pressed by mouse or by keys: the button is there to start typing,
+        so the search it opens on starts empty, as its Clear button leaves it.
         """
         logger.info(log_markers.SEARCH_SELECTED)
+        self._search_screen.clear_the_next_search_shown()
         self._tree_view_manager.open_search()
         # The search shows once its node's expansion has settled; then the keys go in.
         Clock.schedule_once(lambda _dt: self._nav.enter_bottom_focus(), 0)

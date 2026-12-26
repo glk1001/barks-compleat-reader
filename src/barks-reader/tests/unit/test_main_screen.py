@@ -1584,6 +1584,16 @@ class TestTheSearchButton:
         main_screen._nav.enter_bottom_focus.assert_called_once_with()
         assert log_markers.SEARCH_SELECTED in "".join(loguru_sink)
 
+    def test_a_press_clears_the_search_it_opens_on(self, main_screen: MainScreen) -> None:
+        """Told before the tree opens Search: the search is cleared when the tree shows it."""
+        order = MagicMock()
+        main_screen._search_screen = MagicMock()
+        order.attach_mock(main_screen._search_screen.clear_the_next_search_shown, "clear")
+        order.attach_mock(main_screen._tree_view_manager.open_search, "open")
+        with patch.object(barks_reader.ui.main_screen.Clock, "schedule_once"):
+            main_screen.on_action_bar_search()
+        assert order.mock_calls == [call.clear(), call.open()]
+
 
 class TestTheBooksLayout:
     """The layout mode reaches the page screens."""

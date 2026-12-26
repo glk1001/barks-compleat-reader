@@ -157,6 +157,9 @@ class SearchScreen(FloatLayout):
     _query_follows: bool = False
     # Where an All row sent the user, until the tree has shown that search (`set_mode`).
     _pending_hand_off: HandOff | None = None
+    # True from the bar's Search until the tree has shown the search it opens on, which
+    # is then cleared (`clear_the_next_search_shown`).
+    _clear_next_shown: bool = False
 
     is_visible = BooleanProperty(defaultvalue=False)
     image_texture = ObjectProperty(allownone=True)
@@ -407,10 +410,35 @@ class SearchScreen(FloatLayout):
             self._refresh_tag_scope()
         elif self._active_mode == SearchScreenMode.ALL:
             self._all_panel.warm_wiki()  # its first show: the wiki is ready by the typing
+        if self._clear_next_shown:
+            self._clear_next_shown = False
+            # The keys are the bar's to hand over, on the next frame: taken here, they
+            # reached the box before the remote's focus did, and an Escape between was lost.
+            self._clears[self._active_mode](take_keys=False)
         hand_off = self._pending_hand_off
         if hand_off is not None and hand_off.mode == self._active_mode:
             self._pending_hand_off = None
             self._show_handed_off(hand_off)
+
+    def clear_the_next_search_shown(self) -> None:
+        """Clear the search the tree shows next, as its Clear button does (the bar's Search).
+
+        The bar's Search is for a new search, so the one it opens on starts empty: its
+        box, and for the tag and word searches the picks, filters and era too, which
+        would otherwise narrow the new search unseen. Search in the tree and Go Back
+        show a search as it was left. The tree picks which search opens, and shows it
+        after this returns, so it is cleared when shown (`set_mode`).
+        """
+        self._clear_next_shown = True
+
+    @property
+    def _clears(self) -> dict[SearchScreenMode, Callable[..., None]]:
+        return {
+            SearchScreenMode.ALL: self.on_all_clear,
+            SearchScreenMode.TITLE: self.on_title_clear,
+            SearchScreenMode.TAG: self.on_tag_clear,
+            SearchScreenMode.WORD: self.on_word_clear,
+        }
 
     # --- Shared Helpers ---
 
@@ -527,12 +555,19 @@ class SearchScreen(FloatLayout):
         result = self._search.search(value, SearchMode.TITLE)
         return result.titles, result.title_strings
 
-    def on_title_clear(self) -> None:
-        """Empty the title box, and give it the keyboard."""
+    def on_title_clear(self, *, take_keys: bool = True) -> None:
+        """Empty the title box, and give it the keyboard.
+
+        Args:
+            take_keys: Whether the box takes the keyboard too: not when the bar's Search
+                clears it, which hands the keys over itself.
+
+        """
         logger.debug(log_markers.SEARCH_CLEARED.format(mode="title"))
         self._cancel_image_change_event()
         self.ids.title_search_input.text = ""
-        self.ids.title_search_input.focus = True
+        if take_keys:
+            self.ids.title_search_input.focus = True
 
     # --- All Search ---
 
@@ -612,11 +647,18 @@ class SearchScreen(FloatLayout):
         else:
             self._nav_back_to_chips()
 
-    def on_all_clear(self) -> None:
-        """Empty the All box, and give it the keyboard."""
+    def on_all_clear(self, *, take_keys: bool = True) -> None:
+        """Empty the All box, and give it the keyboard.
+
+        Args:
+            take_keys: Whether the box takes the keyboard too: not when the bar's Search
+                clears it, which hands the keys over itself.
+
+        """
         logger.debug(log_markers.SEARCH_CLEARED.format(mode="all"))
         self.ids.all_search_input.text = ""
-        self.ids.all_search_input.focus = True
+        if take_keys:
+            self.ids.all_search_input.focus = True
 
     # --- Tag Search ---
 
@@ -904,8 +946,14 @@ class SearchScreen(FloatLayout):
         self._listed_tag = ""
         self._update_background_from_results(SearchScreenMode.TAG, [])
 
-    def on_tag_clear(self) -> None:
-        """Empty the tag box, its tags, the picked tags and their stories, and the era."""
+    def on_tag_clear(self, *, take_keys: bool = True) -> None:
+        """Empty the tag box, its tags, the picked tags and their stories, and the era.
+
+        Args:
+            take_keys: Whether the box takes the keyboard too: not when the bar's Search
+                clears it, which hands the keys over itself.
+
+        """
         logger.debug(log_markers.SEARCH_CLEARED.format(mode="tag"))
         self._cancel_image_change_event()
         self.ids.tag_search_input.text = ""
@@ -915,7 +963,8 @@ class SearchScreen(FloatLayout):
         self._tag_basket_results = False
         self._clear_tag_title_results()
         self._set_era(ALL_YEARS)
-        self.ids.tag_search_input.focus = True
+        if take_keys:
+            self.ids.tag_search_input.focus = True
 
     # --- Tag Search: the picked tags ---
 
@@ -1784,8 +1833,14 @@ class SearchScreen(FloatLayout):
             return False
         return self.on_goto_title_with_page(image_info, page_to_goto, tuple(pages))
 
-    def on_word_clear(self) -> None:
-        """Empty the word box, its words, the picked words, the filters and the stories."""
+    def on_word_clear(self, *, take_keys: bool = True) -> None:
+        """Empty the word box, its words, the picked words, the filters and the stories.
+
+        Args:
+            take_keys: Whether the box takes the keyboard too: not when the bar's Search
+                clears it, which hands the keys over itself.
+
+        """
         logger.debug(log_markers.SEARCH_CLEARED.format(mode="word"))
         self._cancel_image_change_event()
         self.ids.word_search_input.text = ""
@@ -1798,7 +1853,8 @@ class SearchScreen(FloatLayout):
         self._scope_row.set_selected(EVERYWHERE)
         self._show_result_filters()
         self._set_era(ALL_YEARS)
-        self.ids.word_search_input.focus = True
+        if take_keys:
+            self.ids.word_search_input.focus = True
 
     # --- Background Image Update from Results ---
 
