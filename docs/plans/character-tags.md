@@ -857,6 +857,8 @@ characters are the ones who never speak: robots, monsters, animals.
   (`BARKS_TAG_EXTRA_ALIASES`): Foxy Pete, J.P. Diamondtubs and Blacksnake McQuirt find Black
   Pete. Also folded at the last review: Clarabelle into Clarabelle Cow, Grandpa Beagle into
   Blackheart Beagle, and the Snootleys into Mrs. Snootley; "Joe From" was a misreading.
+  The Main Index sends a reader from those a reader would look up to the tag: "Grandpa
+  Beagle. See Blackheart Beagle" (`SEE_REFERENCES`).
 - **Different characters of one name** are tagged with their story (rule 9), the split
   names and Ajax, Bruto, Charley, Roscoe, and the Pete of *Pizen Spring Dude Ranch*, whose
   plain name is Black Pete's. The speaker lettered McChain is Mr. McChain.
