@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import barks_reader.core.main_index
 import pytest
-from barks_fantagraphics.barks_tags import TagGroups, Tags
+from barks_fantagraphics.barks_tags import ONE_OFF_CHARACTER_LETTERS, TagGroups, Tags
 from barks_fantagraphics.barks_titles import Titles
 from barks_fantagraphics.comic_book_info import COVERS_SET
 from barks_reader.core.index_headings import tag_heading_markup
@@ -67,6 +67,9 @@ class TestBuildMainIndex:
         scrooge = "Uncle Scrooge: outside the Uncle Scrooge series"
         assert (Tags.SCROOGE_NOT_IN_US, "Scrooge", scrooge) in texts
         assert (TagGroups.PIG_VILLAINS, "pig villains", "") in texts
+        # One-off Characters' letter groups are not entries: the index lists each character.
+        assert not any(item in ONE_OFF_CHARACTER_LETTERS for item, _, _ in texts)
+        assert (TagGroups.ONE_OFF_CHARACTERS, "one-off characters", "") in texts
         # Search shorthands are no longer index entries.
         assert not any(text == "Amnesia" for _, text, _ in texts)
 

@@ -416,11 +416,11 @@ class TestCastSection:
     @pytest.mark.parametrize(
         ("label", "expected"),
         [
-            ("Named characters", "48"),
+            ("Named characters", "423"),
             ("Places", "89"),
             ("Themes", "79"),
             ("Things", "43"),
-            ("Most-tagged character", "Gyro Gearloose, 87 stories"),
+            ("Most-tagged character", "Daisy Duck, 90 stories"),
         ],
     )
     def test_row(self, stats: CorpusStats, label: str, expected: str) -> None:

@@ -211,7 +211,7 @@ class TestTitlesForSelection:
 
 def test_three_letters_find_tags_with_the_text_inside_their_names() -> None:
     labels = [m.label for m in BarksTitleSearch().get_tags_matching("fri")]
-    assert labels == ["Africa", "Central Africa", "South Africa"]
+    assert labels == ["Africa", "Central Africa", "Senator Birdfriend", "South Africa"]
 
 
 def test_a_tag_named_by_several_aliases_keeps_its_best_rank() -> None:

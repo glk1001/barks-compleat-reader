@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # ruff: noqa: T201
 
-"""Add new tags to barks_tags.py from an input file.
+"""Add new tags to barks_tags_enums.py and barks_tags_data.py from an input file.
 
 Usage:
     uv run scripts/add_tags.py <input_file> [--dry-run]
@@ -32,6 +32,7 @@ from __future__ import annotations
 import difflib
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
 import typer
@@ -39,7 +40,7 @@ import typer
 _REPO_ROOT = Path(__file__).resolve().parent.parent
 
 _FANTA_SRC = _REPO_ROOT / "src/barks-fantagraphics/src/barks_fantagraphics"
-BARKS_TAGS_FILE = _FANTA_SRC / "barks_tags.py"
+BARKS_TAGS_ENUMS_FILE = _FANTA_SRC / "barks_tags_enums.py"
 BARKS_TAGS_DATA_FILE = _FANTA_SRC / "barks_tags_data.py"
 ENUM_TO_STR_TITLE_FILE = _FANTA_SRC / "barks_titles.py"
 
@@ -60,7 +61,8 @@ def tag_term_to_enum_name(tag_term: str) -> str:
         "P.J. McBrine"  -> "PJ_MCBRINE"
 
     """
-    name = tag_term.lower()
+    # Accents go, not the letter: "Mañana" -> "MANANA".
+    name = unicodedata.normalize("NFKD", tag_term).encode("ascii", "ignore").decode().lower()
     name = re.sub(r"['\u2019\".]", "", name)  # remove apostrophes, quotes, dots
     name = re.sub(r"[^a-z0-9]+", "_", name)  # non-alnum runs -> underscore
     return name.strip("_").upper()
@@ -97,7 +99,7 @@ def known_title_enums(titles_file: Path) -> set[str]:
 
 
 class BarkTagsModifier:
-    """Reads barks_tags.py and applies targeted in-memory edits before writing."""
+    """Reads a tags module and applies targeted in-memory edits before writing."""
 
     def __init__(self, path: Path) -> None:
         self.path = path
@@ -398,7 +400,7 @@ def main(
         help="Print a unified diff of changes without writing the file",
     ),
 ) -> None:
-    """Add new tags to barks_tags.py from an input file."""
+    """Add new tags to barks_tags_enums.py and barks_tags_data.py from an input file."""
     if not input_file.exists():
         typer.echo(f"ERROR: input file not found: {input_file}", err=True)
         raise typer.Exit(1)
@@ -416,7 +418,7 @@ def main(
             print(f"ERROR: Unknown Titles enum member: {t}", file=sys.stderr)
         raise typer.Exit(1)
 
-    enum_modifier = BarkTagsModifier(BARKS_TAGS_FILE)
+    enum_modifier = BarkTagsModifier(BARKS_TAGS_ENUMS_FILE)
     data_modifier = BarkTagsModifier(BARKS_TAGS_DATA_FILE)
     seen_enums: set[str] = set()
 

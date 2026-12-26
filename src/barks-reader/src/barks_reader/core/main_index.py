@@ -15,6 +15,7 @@ from barks_fantagraphics.barks_tags import (
     BARKS_TAG_GROUPS,
     BARKS_TAGGED_PAGES,
     BARKS_TAGGED_TITLES,
+    ONE_OFF_CHARACTER_LETTERS,
     TagGroups,
     Tags,
     get_all_tags_in_tag_group,
@@ -107,6 +108,8 @@ def build_main_index() -> dict[str, list[IndexItem]]:
         index[index_letter(name)].append(IndexItem(tag, name, see=tag_heading(tag)))
 
     for tag_group in TagGroups:
+        if tag_group in ONE_OFF_CHARACTER_LETTERS:
+            continue  # One-off Characters' letters: the index lists each character
         heading = tag_group_heading(tag_group)
         index[index_letter(heading)].append(IndexItem(tag_group, heading))
 

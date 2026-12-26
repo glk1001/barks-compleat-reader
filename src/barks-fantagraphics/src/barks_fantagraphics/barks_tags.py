@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from .barks_bibliography import BIBLIOGRAPHY
 from .barks_tags_data import (
+    BARKS_HEARD_ONLY,
     BARKS_PLACE_CAPTIONS,
     BARKS_PLACE_PARENTS,
     BARKS_PLACE_POSITIONS,
@@ -17,6 +18,7 @@ from .barks_tags_data import (
     BARKS_TAG_GROUPS,
     BARKS_TAGGED_PAGES,
     BARKS_TAGGED_TITLES,
+    ONE_OFF_CHARACTER_LETTERS,
 )
 from .barks_tags_enums import TagCategories, TagGroups, Tags
 from .barks_titles import US_ISSUE_AS_FC_ISSUE, Titles
@@ -35,15 +37,18 @@ BARKS_TAG_EXTRA_ALIASES = {
     "amerinds": Tags.AMERIND_STORIES,
     "amnesia": Tags.AMNESIA_STORIES,
     "arabia": Tags.ARABIAN_PENINSULA,
-    "artifacts": Tags.ARTIFACT_STORIES,
     "arctic": Tags.ARCTIC_OCEAN,
     "argus": Tags.ARGUS_MCFIENDY,
+    "artifacts": Tags.ARTIFACT_STORIES,
     "azure": Tags.AZURE_BLUE,
     "banzoony": Tags.BENZENE_BANZOONY,
     "barnacle": Tags.BARNACLE_BAY,
     "beakoff": Tags.CARVER_BEAKOFF,
     "benzene": Tags.BENZENE_BANZOONY,
+    "bill hiccup": Tags.WILD_BILL_HICCUP,
+    "blacksnake mcquirt": Tags.BLACK_PETE,
     "bombie": Tags.BOMBIE_THE_ZOMBIE,
+    "bumblehead": Tags.MR_BUMBLEHEAD,
     "bumrisk": Tags.ROCKJAW_BUMRISK,
     "car 313": Tags.CAR_313,
     "carver beakoff": Tags.CARVER_BEAKOFF,
@@ -57,6 +62,7 @@ BARKS_TAG_EXTRA_ALIASES = {
     "driving car": Tags.HDL_DRIVING_CAR,
     "flintheart": Tags.FLINTHEART_GLOMGOLD,
     "foola": Tags.FOOLA_ZOOLA,
+    "foxy pete": Tags.BLACK_PETE,
     "gearloose": Tags.GYRO_GEARLOOSE,
     "ghosts": Tags.GHOST_STORIES,
     "giltwhiskers": Tags.J_MORGANBILT_GILTWHISKERS,
@@ -65,9 +71,12 @@ BARKS_TAG_EXTRA_ALIASES = {
     "glomgold": Tags.FLINTHEART_GLOMGOLD,
     "goldie": Tags.GOLDIE_OGILT,
     "grandma": Tags.GRANDMA_DUCK,
+    "grandpa beagle": Tags.BLACKHEART_BEAGLE,
     "gyro": Tags.GYRO_GEARLOOSE,
     "helper": Tags.LITTLE_HELPER,
+    "j.p. diamondtubs": Tags.BLACK_PETE,
     "jones": Tags.NEIGHBOR_JONES,
+    "jonesie": Tags.NEIGHBOR_JONES,
     "magica": Tags.MAGICA_DE_SPELL,
     "mcbrine": Tags.P_J_MC_BRINE,
     "mccobb": Tags.CORNELIUS_MC_COBB,
@@ -81,13 +90,20 @@ BARKS_TAG_EXTRA_ALIASES = {
     "old demon tooth": Tags.OLD_DEMON_TOOTH,
     "pete": Tags.BLACK_PETE,
     "pjmcbrine": Tags.P_J_MC_BRINE,
+    "prof. batty": Tags.PROFESSOR_BATTY,
+    "remington": Tags.RIMFIRE_REMINGTON,
+    "rimfire": Tags.RIMFIRE_REMINGTON,
     "rockjaw": Tags.ROCKJAW_BUMRISK,
+    "santa": Tags.SANTA_CLAUS,
     "scrooge": Tags.SCROOGE_NOT_IN_US,
+    "senga": Tags.HARPIE_AGNES,
+    "snootleys": Tags.MRS_SNOOTLEY,
     "snozzie": Tags.GENERAL_SNOZZIE,
     "south pole": Tags.ANTARCTICA,
     "spell": Tags.MAGICA_DE_SPELL,
     "splash": Tags.SPLASH,
     "splashes": Tags.SPLASH,
+    "swamphole": Tags.SWAMPHOLE_MCDUCK,
     "teengiggle": Tags.APPLECHEEKS_TEENGIGGLE,
     "the beagle boys": Tags.BEAGLE_BOYS,
     "united states": Tags.USA,
@@ -125,7 +141,11 @@ BARKS_FIRSTS_MAP: dict[Tags, Tags] = {
 }
 
 
-BARKS_TAG_GROUPS_ALIASES: dict[str, TagGroups] = {str(t.value).lower(): t for t in TagGroups}
+# Not One-off Characters' letter groups: "a" would find "A", and the search lists every
+# character already.
+BARKS_TAG_GROUPS_ALIASES: dict[str, TagGroups] = {
+    str(t.value).lower(): t for t in TagGroups if t not in ONE_OFF_CHARACTER_LETTERS
+}
 
 BARKS_TAG_CATEGORIES_DICT = {cat.value: cat for cat in TagCategories}
 
@@ -492,6 +512,77 @@ def validate_tag_data() -> None:
     _validate_place_captions()
     _validate_place_positions()
     _validate_place_story_positions()
+    _validate_one_off_letters()
+    _validate_heard_only()
+
+
+# The words a character's name may start with that it is not filed under: Mr. Faraway files
+# under F, as an index would.
+_FILING_TITLES = frozenset(
+    {
+        "Auntie", "Baron", "Captain", "Chief", "Colonel", "Commodore", "Cousin", "Doctor",
+        "Don", "Dr.", "Farmer", "General", "Governor", "Grandma", "Grandpa", "King", "Lady",
+        "Lord", "Madame", "Manager", "Mayor", "Miss", "Monsieur", "Mr.", "Mrs.", "Ms.",
+        "Prince", "Princess", "Professor", "Queen", "Senator", "Senorita", "Sir",
+    }
+)  # fmt: skip
+_FILING_PARTICLES = frozenset({"de", "del", "la", "le", "van", "von"})
+
+
+def get_filing_name(name: str) -> str:
+    """Return a character's name as it is filed: without a title, or a particle after it.
+
+    Args:
+        name: The name as lettered, such as "Mr. Faraway" or "Baron de Sleezy".
+
+    Returns:
+        The name to file it under, such as "Faraway" or "Sleezy". The last word always
+        stays, so a name of one word files as itself.
+
+    """
+    words = name.split()
+    while len(words) > 1 and words[0] in _FILING_TITLES:
+        words = words[1:]
+    while len(words) > 1 and words[0] in _FILING_PARTICLES:
+        words = words[1:]
+    return " ".join(words)
+
+
+def _filing_key(tag: Tags) -> tuple[str, str]:
+    return get_filing_name(tag.value).lower(), tag.value
+
+
+def _validate_one_off_letters() -> None:
+    """One-off Characters is its letter groups, each its names in its letters, in order.
+
+    And each is in one story: a character in two or more is a Secondary Character.
+    """
+    groups = list(ONE_OFF_CHARACTER_LETTERS)
+    assert BARKS_TAG_GROUPS[TagGroups.ONE_OFF_CHARACTERS] == groups, (
+        "One-off Characters must list its letter groups, in order, and nothing else."
+    )
+    for group, (first, last) in ONE_OFF_CHARACTER_LETTERS.items():
+        tags = [tag for tag in BARKS_TAG_GROUPS[group] if isinstance(tag, Tags)]
+        assert tags == BARKS_TAG_GROUPS[group], f"'{group.value}' lists a group."
+        for tag in tags:
+            name = get_filing_name(tag.value).lower()
+            where = f"'{tag.value}' files under '{name}', not in '{group.value}'."
+            assert first <= name[: len(first)], where
+            assert name[: len(last)] <= last, where
+            assert len(BARKS_TAGGED_TITLES[tag]) == 1, (
+                f"'{tag.value}' is in more than one story: a Secondary Character."
+            )
+        assert tags == sorted(tags, key=_filing_key), f"'{group.value}' is not in filing order."
+
+
+def _validate_heard_only() -> None:
+    """Each heard-only story is a character's, and one the character's tag lists."""
+    characters = get_all_tags_in_tag_category(TagCategories.CHARACTERS)
+    for tag, title in BARKS_HEARD_ONLY:
+        assert tag in characters, f"'{tag.value}' is heard only, but is no character."
+        assert title in BARKS_TAGGED_TITLES[tag], (
+            f"'{tag.value}' is heard only in '{title.name}', which the tag does not list."
+        )
 
 
 def _validate_places() -> None:

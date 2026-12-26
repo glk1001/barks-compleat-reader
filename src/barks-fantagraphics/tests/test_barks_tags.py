@@ -864,3 +864,118 @@ class TestPlaceStoryPositions:
 def test_a_place_is_found_by_its_other_names() -> None:
     assert BARKS_TAG_ALIASES["united states"] == Tags.USA
     assert BARKS_TAG_ALIASES["yucatan"] == Tags.YUCATAN
+
+
+# --- One-off Characters, by letter ---
+
+
+@pytest.mark.parametrize(
+    ("name", "filed"),
+    [
+        ("Mr. Faraway", "Faraway"),
+        ("Professor Sliderule", "Sliderule"),
+        ("Baron de Sleezy", "Sleezy"),
+        ("Miss Lily de la Field", "Lily de la Field"),
+        ("Mr. Van Astorbilt", "Van Astorbilt"),
+        ("Gnostradamus", "Gnostradamus"),
+        ("Old Pupp", "Old Pupp"),
+        ("Mister", "Mister"),
+        ("King", "King"),
+    ],
+)
+def test_a_character_files_under_its_name_without_its_title(name: str, filed: str) -> None:
+    assert barks_tags.get_filing_name(name) == filed
+
+
+def test_one_off_characters_is_its_letter_groups() -> None:
+    letters = barks_tags.ONE_OFF_CHARACTER_LETTERS
+    assert BARKS_TAG_GROUPS[TagGroups.ONE_OFF_CHARACTERS] == list(letters)
+    assert Tags.MR_FARAWAY in BARKS_TAG_GROUPS[TagGroups.ONE_OFF_D_F]
+    assert Tags.MR_FARAWAY in get_all_tags_in_tag_category(TagCategories.CHARACTERS)
+
+
+def test_the_letter_groups_are_not_searched_for() -> None:
+    assert "a" not in BARKS_TAG_GROUPS_ALIASES
+    assert "d–f" not in BARKS_TAG_GROUPS_ALIASES  # noqa: RUF001
+    assert BARKS_TAG_GROUPS_ALIASES["one-off characters"] == TagGroups.ONE_OFF_CHARACTERS
+
+
+def test_one_off_characters_listing_more_than_its_letters_fails() -> None:
+    groups = [*barks_tags.ONE_OFF_CHARACTER_LETTERS, Tags.MR_FARAWAY]
+    with (
+        patch.dict(BARKS_TAG_GROUPS, {TagGroups.ONE_OFF_CHARACTERS: groups}),
+        pytest.raises(AssertionError, match="must list its letter groups"),
+    ):
+        barks_tags.validate_tag_data()
+
+
+def test_a_character_in_the_wrong_letter_fails() -> None:
+    tags = [Tags.MR_FARAWAY, *BARKS_TAG_GROUPS[TagGroups.ONE_OFF_A]]
+    with (
+        patch.dict(BARKS_TAG_GROUPS, {TagGroups.ONE_OFF_A: tags}),
+        pytest.raises(AssertionError, match=r"'Mr\. Faraway' files under 'faraway', not in 'A'"),
+    ):
+        barks_tags.validate_tag_data()
+
+
+def test_a_character_past_its_group_s_last_letter_fails() -> None:
+    tags = [*BARKS_TAG_GROUPS[TagGroups.ONE_OFF_S_SL], Tags.SWAMPHOLE_MCDUCK]
+    with (
+        patch.dict(BARKS_TAG_GROUPS, {TagGroups.ONE_OFF_S_SL: tags}),
+        pytest.raises(AssertionError, match="'Swamphole McDuck' files under"),
+    ):
+        barks_tags.validate_tag_data()
+
+
+def test_a_letter_group_out_of_filing_order_fails() -> None:
+    tags = list(reversed(BARKS_TAG_GROUPS[TagGroups.ONE_OFF_A]))
+    with (
+        patch.dict(BARKS_TAG_GROUPS, {TagGroups.ONE_OFF_A: tags}),
+        pytest.raises(AssertionError, match="'A' is not in filing order"),
+    ):
+        barks_tags.validate_tag_data()
+
+
+def test_a_letter_group_listing_a_group_fails() -> None:
+    tags = [*BARKS_TAG_GROUPS[TagGroups.ONE_OFF_A], TagGroups.PIG_VILLAINS]
+    with (
+        patch.dict(BARKS_TAG_GROUPS, {TagGroups.ONE_OFF_A: tags}),
+        pytest.raises(AssertionError, match="'A' lists a group"),
+    ):
+        barks_tags.validate_tag_data()
+
+
+def test_a_one_off_in_two_stories_fails() -> None:
+    titles = [Titles.GOOD_DEEDS_THE, Titles.FIREBUG_THE]
+    titles.sort()
+    alvis = Tags.ALVIS_LESSLY
+    with (
+        patch.dict(barks_tags.BARKS_TAGGED_TITLES, {alvis: titles}),
+        pytest.raises(AssertionError, match="'Alvis Lessly' is in more than one story"),
+    ):
+        barks_tags.validate_tag_data()
+
+
+# --- Heard only ---
+
+
+def test_daisy_on_the_telephone_is_heard_only() -> None:
+    assert (Tags.DAISY, Titles.SINGAPORE_JOE) in barks_tags.BARKS_HEARD_ONLY
+
+
+def test_a_heard_only_story_the_tag_does_not_list_fails() -> None:
+    heard = barks_tags.BARKS_HEARD_ONLY | {(Tags.DAISY, Titles.LOST_IN_THE_ANDES)}
+    with (
+        patch.object(barks_tags, "BARKS_HEARD_ONLY", heard),
+        pytest.raises(AssertionError, match="which the tag does not list"),
+    ):
+        barks_tags.validate_tag_data()
+
+
+def test_a_heard_only_tag_that_is_no_character_fails() -> None:
+    heard = barks_tags.BARKS_HEARD_ONLY | {(Tags.ANDES, Titles.LOST_IN_THE_ANDES)}
+    with (
+        patch.object(barks_tags, "BARKS_HEARD_ONLY", heard),
+        pytest.raises(AssertionError, match="'Andes' is heard only, but is no character"),
+    ):
+        barks_tags.validate_tag_data()

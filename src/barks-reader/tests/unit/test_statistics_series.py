@@ -379,9 +379,10 @@ class TestRankedCharts:
     @pytest.mark.parametrize("make_series", [top_characters, top_locations])
     def test_top_n_descending(self, make_series: Callable[[], Series]) -> None:
         series = make_series()
-        assert len(series.labels) == TOP_N
+        # Fewer where a tie straddles the cut: General Snozzie and Neighbor Jones, at 8.
+        assert TOP_N - 2 <= len(series.labels) <= TOP_N
         assert _is_descending(series)
-        assert len(set(series.labels)) == TOP_N
+        assert len(set(series.labels)) == len(series.labels)
         assert max(series.values) <= _NUM_STORIES
 
     def test_no_tie_of_characters_is_cut_in_two(self) -> None:

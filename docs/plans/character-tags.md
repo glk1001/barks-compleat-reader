@@ -2,9 +2,9 @@
 
 <!-- cspell:ignore unticked untick -->
 
-> Status: **review drafted 2026-12-26**, for the maintainer to mark. Nothing is applied yet.
-> When the rows are marked, the accepted ones go into the tag tables in one change, as the
-> place tags did (`docs/plans/atlas-place-tags.md`).
+> Status: **applied 2026-12-26.** The maintainer marked every row; the ticked ones are in
+> the tag tables, as the place tags were (`docs/plans/atlas-place-tags.md`). See "Applied"
+> at the end for what went in, and what was left for later.
 
 The character tags say which named characters are in which story. There are 51 of them
 today, in four groups (primary, secondary, one-off and the pig villains), and they mark
@@ -846,3 +846,27 @@ characters are the ones who never speak: robots, monsters, animals.
   be made there.
 - **The wiki's** table of tags is generated from these files, by the wiki's own sessions, not
   from this repo.
+
+## Applied
+
+- **375 new tags and 411 stories**, by `scripts/add_tags.py`: 366 one-offs and 9 recurring
+  characters (Gus Goose, Santa Claus, Farmer Bumpkin, Blackheart Beagle, Clarabelle Cow,
+  Clerkly, Leo, Miss Quackfaster, Ratface), and new stories for Daisy (10) and Black Pete
+  (3). A one-pager has no marked page, its story being one page.
+- **"Same as"** rows went to the tag named, and their names became its search names
+  (`BARKS_TAG_EXTRA_ALIASES`): Foxy Pete, J.P. Diamondtubs and Blacksnake McQuirt find Black
+  Pete. Also folded at the last review: Clarabelle into Clarabelle Cow, Grandpa Beagle into
+  Blackheart Beagle, and the Snootleys into Mrs. Snootley; "Joe From" was a misreading.
+- **Different characters of one name** are tagged with their story (rule 9), the split
+  names and Ajax, Bruto, Charley, Roscoe, and the Pete of *Pizen Spring Dude Ranch*, whose
+  plain name is Black Pete's. The speaker lettered McChain is Mr. McChain.
+- **One-off Characters** is fifteen letter groups (`ONE_OFF_CHARACTER_LETTERS`), filed by
+  the name without its title, S in two: *A* to *V–Z*, 13 to 40 each. Tag search and the
+  Main Index leave the groups out and list the characters.
+- **Heard only** (`BARKS_HEARD_ONLY`): the 13 stories marked so, or ticked with every line
+  off-panel. The display of it, "(heard only)" in tag search and the story lists, is a
+  change to come.
+- **Left for later:** the pig villains among the new one-offs (rule 7); the Main Index's
+  headings for the new names, which list as lettered (*Mr. Faraway* under M, not
+  *Faraway, Mr.*); the data pack's Statistics charts, stale until
+  `scripts/generate_stats_images.py` is run again; and the `barks-ocr` knock-on above.
