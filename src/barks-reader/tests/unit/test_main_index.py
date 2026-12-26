@@ -259,6 +259,11 @@ class TestTaggedTitleRows:
         )
         assert index_item_markup(item) == "[b]Foxy Pete[/b]: Black Pete in [i]Frozen Gold[/i]"
 
+    def test_a_disguise_s_entry_opens_where_the_disguise_does(self) -> None:
+        """Harpie Agnes is herself from p20, but Eiprah Senga from p6."""
+        item = role_item(Tags.HARPIE_AGNES, Titles.GOLDEN_FLEECING_THE, "Eiprah Senga")
+        assert (item.page_to_goto, item.tagged_pages) == ("6", ("6", "20"))
+
     def test_a_role_s_entry_reads_the_title_as_written(self) -> None:
         item = role_item(Tags.BLACKHEART_BEAGLE, Titles.MONEY_WELL_THE, "Grandpa Beagle")
         assert index_item_markup(item).endswith("in [i]The Money Well[/i]")

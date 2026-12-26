@@ -3151,6 +3151,7 @@ BARKS_TAGGED_PAGES: dict[tuple[Tags, Titles], list[str]] = {
     (Tags.GNAPOLEON, Titles.MYSTERY_OF_THE_SWAMP): ["12"],
     (Tags.GNOSSY, Titles.MYSTERY_OF_THE_SWAMP): ["18"],
     (Tags.GNOSTRADAMUS, Titles.MYSTERY_OF_THE_SWAMP): ["18"],
+    (Tags.GOLDIE_OGILT, Titles.BACK_TO_THE_KLONDIKE): ["12"],  # Glittering Goldie
     (Tags.GOLIATH, Titles.DUCKBURGS_DAY_OF_PERIL): ["1"],
     (Tags.GOOFY, Titles.RIDDLE_OF_THE_RED_HAT_THE): ["4"],
     (Tags.GOOGIE, Titles.ON_THE_DREAM_PLANET): ["3"],
@@ -3177,11 +3178,12 @@ BARKS_TAGGED_PAGES: dict[tuple[Tags, Titles], list[str]] = {
     (Tags.GYRO_NOT_IN_GG, Titles.UNDER_THE_POLAR_ICE): ["3"],
     (Tags.HAIRY_HARRY, Titles.TURKEY_TROT_AT_ONE_WHISTLE): ["6"],
     (Tags.HAMILTON, Titles.HARD_LOSER_THE): ["7"],
-    (Tags.HARPIE_AGNES, Titles.GOLDEN_FLEECING_THE): ["20"],
-    (Tags.HARPIE_BESSIE, Titles.GOLDEN_FLEECING_THE): ["21"],
-    (Tags.HARPIE_FAY, Titles.GOLDEN_FLEECING_THE): ["21"],
-    (Tags.HARPIE_ILA, Titles.GOLDEN_FLEECING_THE): ["2"],
-    (Tags.HARPIE_INEZ, Titles.GOLDEN_FLEECING_THE): ["21"],
+    # In disguise as Eiprah Senga and her "brothers" from p6; as themselves from p20.
+    (Tags.HARPIE_AGNES, Titles.GOLDEN_FLEECING_THE): ["6", "20"],
+    (Tags.HARPIE_BESSIE, Titles.GOLDEN_FLEECING_THE): ["6", "21"],
+    (Tags.HARPIE_FAY, Titles.GOLDEN_FLEECING_THE): ["6", "21"],
+    (Tags.HARPIE_ILA, Titles.GOLDEN_FLEECING_THE): ["2"],  # the "stranger", Eiprah Ali
+    (Tags.HARPIE_INEZ, Titles.GOLDEN_FLEECING_THE): ["6", "21"],
     (Tags.HARVEY_WHOOSIT, Titles.RIDDLE_OF_THE_RED_HAT_THE): ["8"],
     (Tags.HDL_DRIVING_CAR, Titles.BICEPS_BLUES): ["8"],
     (Tags.HDL_DRIVING_CAR, Titles.CANTANKEROUS_CAT_THE): ["10"],

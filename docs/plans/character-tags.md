@@ -864,7 +864,9 @@ characters are the ones who never speak: robots, monsters, animals.
   backwards, Eiprah Senga for Harpie Agnes; Eiprah Ali, who does the talking, is Harpie
   Ila ("ALI IS ILA"). Tag search finds a role by its name, with its one story; the story's
   row says "(as Foxy Pete)" under the tag; the Main Index has an entry for each, which
-  opens the story. A short form of a tag's name, the same character anywhere (Santa,
+  opens the story at the role's first page. A disguise's pages are the tag's marked
+  pages too: the four Harpies are drawn as Eiprah Senga and her "brothers" from p6, and
+  are marked there before p20 and p21, where they are themselves. A short form of a tag's name, the same character anywhere (Santa,
   Jonesie, Bumblehead), is a search name only (`BARKS_TAG_EXTRA_ALIASES`), and where a
   reader would look it up alone, a Main Index "See" (`SEE_REFERENCES`).
 - **Different characters of one name** are tagged with their story (rule 9), the split
@@ -878,5 +880,5 @@ characters are the ones who never speak: robots, monsters, animals.
   the tree, in tag search and in the Main Index.
 - **Left for later:** the pig villains among the new one-offs (rule 7); the Main Index's
   headings for the new names, which list as lettered (*Mr. Faraway* under M, not
-  *Faraway, Mr.*); the data pack's Statistics charts, stale until
-  `scripts/generate_stats_images.py` is run again; and the `barks-ocr` knock-on above.
+  *Faraway, Mr.*); and the `barks-ocr` knock-on above. (The data pack's Statistics
+  charts were redrawn for the review on 2026-12-27.)
