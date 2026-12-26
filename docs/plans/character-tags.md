@@ -43,6 +43,8 @@ Two things to know about the numbers:
 - **First page** is the story page of the first line. A page in Roman numerals (*extra
   page*) is a gag page filed inside another story's pages, not part of that story: a row
   whose only evidence is such a page is probably about the gag page.
+- **Off-panel** is how the speaker pass says it knew a voice it could not see. A row whose
+  every line is off-panel is marked *heard only?* (13 rows).
 - A **one-pager's** page is its page in the volume (*035*), as the OCR files it.
 
 **The proposals are mine, made from that evidence and what I know of the stories, not from
@@ -51,8 +53,14 @@ has a guess on every row, because most of it is not characters at all.
 
 ## The rules (proposed)
 
-1. A story gets a character's tag when the character is **named and drawn** in it: speaks,
-   or is seen. A mention does not count, nor a portrait or statue. A drawn flashback does.
+1. A story gets a character's tag when the character **takes part** in it: is seen, or is
+   heard (on the telephone, over the radio, from outside the picture). A mention does not
+   count, nor a portrait or statue. A drawn flashback does. A story where the character is
+   **heard only** is marked so, in a small table keyed by tag and story as the place tags'
+   captions are: tag search and the story lists can say "(heard only)", and a wall of
+   characters takes no picture from it. Rows whose every line is off-panel say *heard
+   only?*: the speaker pass's evidence, to be checked, since one heard from outside a panel
+   may be drawn in another.
 2. **Disney characters from outside the ducks** (Mickey, Goofy, Clara Cluck, Dumbo) are
    tagged like any other.
 3. **Real and legendary people** (Santa Claus, Thor, Paul Bunyan) are tagged where they are
@@ -88,10 +96,10 @@ one line is the likeliest to be another duck.
 <!-- cspell:disable -->
 *12 of 19 ticked to start with.*
 
-- [x] **Daisy Duck**, *Singapore Joe* (vol. 3): 3 lines, first on page 9, named 3 times.
+- [x] **Daisy Duck**, *Singapore Joe* (vol. 3): 3 lines, first on page 9, named 3 times. Every line off-panel: heard only?
 - [ ] **Daisy Duck**, *Christmas on Bear Mountain* (vol. 5): 1 line, first on page ii (an extra page), named 1 time. Only on an extra page filed with the story.
 - [ ] **Daisy Duck**, *Fashion in Flight* (vol. 5): 1 line, first on page 002. One line, and never named: check.
-- [x] **Daisy Duck**, *Vacation Misery* (vol. 5): 1 line, first on page 9, named 2 times.
+- [x] **Daisy Duck**, *Vacation Misery* (vol. 5): 1 line, first on page 9, named 2 times. Every line off-panel: heard only?
 - [x] **Daisy Duck**, *Fractious Fun* (vol. 7): 5 lines, first on page 035.
 - [ ] **Daisy Duck**, *Lost in the Andes!* (vol. 7): 3 lines, first on page v (an extra page), named 1 time. Only on an extra page filed with the story.
 - [x] **Daisy Duck**, *Too Fit to Fit* (vol. 7): 3 lines, first on page 002.
@@ -131,9 +139,9 @@ Where the second story's page is an extra page, the character is probably a one-
 - [x] **Gypo**: *A Prank Above* (3 lines, page 002); *Trick or Treat* (3 lines, page v (an extra page)). The second story's page (v) is an extra page filed with that story, not the story. Ticked, it is a one-off, tagged in the first story only.
 - [ ] **Leo**: *Gift Lion* (6 lines, page 3); *Medaling Around* (1 line, page 9). A lion's name: one lion, or two?
 - [x] **Miss Quackfaster**: *The Pied Piper of Duckburg* (3 lines, page 6); *A Spicy Tale* (3 lines, page 1).
-- [x] **Miss Twidley**: *Land of the Pygmy Indians* (1 line, page 29); *Relative Reaction* (1 line, page 035).
+- [x] **Miss Twidley**: *Land of the Pygmy Indians* (1 line, page 29, heard only?); *Relative Reaction* (1 line, page 035, heard only?).
 - [x] **Mrs. McMooch**: *Cash on the Brain* (5 lines, page 002); *The Mysterious Stone Ray* (5 lines, page iv (an extra page)). The second story's page (iv) is an extra page filed with that story, not the story. Ticked, it is a one-off, tagged in the first story only.
-- [x] **Mrs. Van Richgilt**: *Come as You are* (1 line, page 035); *The Great Steamboat Race* (1 line, page iv (an extra page)). The second story's page (iv) is an extra page filed with that story, not the story. Ticked, it is a one-off, tagged in the first story only.
+- [x] **Mrs. Van Richgilt**: *Come as You are* (1 line, page 035, heard only?); *The Great Steamboat Race* (1 line, page iv (an extra page), heard only?). The second story's page (iv) is an extra page filed with that story, not the story. Ticked, it is a one-off, tagged in the first story only.
 - [x] **Ratface**: *Isle of Golden Geese* (9 lines, page 6); *The Many Faces of Magica De Spell* (14 lines, page 2).
 - [x] **Santa Claus**: *Toyland* (11 lines, page 1); *Letter to Santa* (14 lines, page 21). Speaks in both.
 <!-- cspell:enable -->
@@ -197,7 +205,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [x] **Professor Mollicule**, *Donald Duck's Atom Bomb*: 32 lines, first on page 3.
 - [x] **Professor Sleezy**, *Donald Duck's Atom Bomb*: 18 lines, first on page 3.
 - [ ] **Throckmorton**, *Going Buggy*: 1 line, first on page 10, named 1 time. One name only.
-- [ ] **Clipski**, *Jam Robbers*: 2 lines, first on page 1, named 3 times. One name only.
+- [ ] **Clipski**, *Jam Robbers*: 2 lines, first on page 1, named 3 times. One name only. Every line off-panel: heard only?
 - [x] **J. Pluto Cratt**, *Jam Robbers*: 3 lines, first on page 5, named 1 time.
 - [ ] **Piggy**, *Maharajah Donald*: 1 line, first on page 2. An ordinary word: a name here? One line, and never named.
 - [x] **Scarpuss McKnucks**, *The Bill Collectors*: 2 lines, first on page 2.
@@ -213,7 +221,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [ ] **James**, *Christmas on Bear Mountain*: 2 lines, first on page 4, named 3 times. One name only.
 - [ ] **Franchy**, *The Ghost of the Grotto*: 1 line, first on page 2, named 1 time. One name only.
 - [x] **Montmorency**, *The Ghost of the Grotto*: 6 lines, first on page 21. One name only.
-- [ ] **Senator Soapbox**, *Vacation Misery*: 1 line, first on page 3. One line, and never named.
+- [ ] **Senator Soapbox**, *Vacation Misery*: 1 line, first on page 3. One line, and never named. Every line off-panel: heard only?
 - [x] **Pablo Mañana**, *Volcano Valley*: 40 lines, first on page 3.
 - [x] **Texas Tex**, *Volcano Valley*: 7 lines, first on page 19.
 
@@ -289,8 +297,8 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 
 **Volume 11**
 
-- [ ] **Mr Murphy**, *Gladstone's Terrible Secret*: 1 line, first on page 2. One line, and never named.
-- [x] **Mrs Murphy**, *Gladstone's Terrible Secret*: 2 lines, first on page 2.
+- [ ] **Mr Murphy**, *Gladstone's Terrible Secret*: 1 line, first on page 2. One line, and never named. Every line off-panel: heard only?
+- [x] **Mrs Murphy**, *Gladstone's Terrible Secret*: 2 lines, first on page 2. Every line off-panel: heard only?
 - [ ] **Snake-in-the-Grass**, *Spending Money*: 1 line, first on page 8. One name only. One line, and never named.
 - [ ] **Maria**, *The Gilded Man*: 2 lines, first on page 8, named 1 time. An ordinary word: a name here?
 - [x] **Philo T. Ellic**, *The Gilded Man*: 28 lines, first on page 5, named 9 times.
@@ -341,7 +349,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [x] **Wild Bill Trueshot**, *The Ghost Sheriff of Last Gasp*: 36 lines, first on page 3, named 2 times.
 - [x] **Hairy Harry**, *Turkey Trot at One Whistle*: 18 lines, first on page 6, named 4 times. Has a wiki page.
 - [x] **Dr. Superthink**, *Wispy Willie*: 14 lines, first on page 6, named 1 time.
-- [ ] **Jeems**, *Wispy Willie*: 1 line, first on page 2. One name only. One line, and never named.
+- [ ] **Jeems**, *Wispy Willie*: 1 line, first on page 2. One name only. One line, and never named. Every line off-panel: heard only?
 
 **Volume 16**
 
@@ -369,7 +377,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [x] **Angelboy**, *Special Delivery*: 7 lines, first on page 5, named 3 times. One name only.
 - [x] **Mr. Faraway**, *Special Delivery*: 13 lines, first on page 1.
 - [x] **Mr. Jinglepurse**, *Special Delivery*: 6 lines, first on page 9.
-- [ ] **Roscoe**, *The Code of Duckburg*: 1 line, first on page 8, named 14 times. One name only.
+- [ ] **Roscoe**, *The Code of Duckburg*: 1 line, first on page 8, named 14 times. One name only. Every line off-panel: heard only?
 - [ ] **Mrs. Hogby**, *The Day Duckburg Got Dyed*: 1 line, first on page 10. One line, and never named.
 - [x] **Prof. Brainwhiz**, *The Runaway Train*: 2 lines, first on page 6, named 10 times.
 
@@ -387,7 +395,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 
 **Volume 20**
 
-- [x] **Shoeless Pashly**, *City of Golden Roofs*: 13 lines, first on page 6.
+- [x] **Shoeless Pashly**, *City of Golden Roofs*: 13 lines, first on page 6. Every line off-panel: heard only?
 - [x] **Old Blackie**, *Getting Thor*: 2 lines, first on page 3.
 - [ ] **Speedy**, *Inventor of Anything*: 10 lines, first on page 2. An ordinary word: a name here?
 - [x] **Jocko**, *September Scrimmage*: 6 lines, first on page 3, named 2 times. One name only.
