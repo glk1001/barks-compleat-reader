@@ -40,11 +40,13 @@ Two things to know about the numbers:
 - **Lines** are the speech groups the character speaks in that story, and **named** the
   number where the name is said or printed. A character with one line, never named, is
   the likeliest to be a wrong speaker call.
-- **First page** is the story page of the first line. A page in Roman numerals (*extra
-  page*) is a gag page filed inside another story's pages, not part of that story: a row
-  whose only evidence is such a page is probably about the gag page.
+- **First page** is the story page of the first line.
+- **A one-pager printed among a story's pages** is filed under both titles, numbered in
+  Roman numerals in the story (*Too Fit to Fit* is page v of *Lost in the Andes!*). Such a
+  page is counted under the one-pager only: 41 of them, one of which (*Luncheon Lament*, in
+  *The Lost Crown of Genghis Khan!*) `barks-ocr` knows as a reprinted page.
 - **Off-panel** is how the speaker pass says it knew a voice it could not see. A row whose
-  every line is off-panel is marked *heard only?* (13 rows).
+  every line is off-panel is marked *heard only?* (12 stories).
 - A **one-pager's** page is its page in the volume (*035*), as the OCR files it.
 
 **The proposals are mine, made from that evidence and what I know of the stories, not from
@@ -73,6 +75,9 @@ has a guess on every row, because most of it is not characters at all.
    *One-off Characters*. A pig villain goes in *Pig Villains* as well, as now.
 8. **The marked page** is the first page the character speaks on, or, for section D, is first
    named on. It is a hint, to be checked when a tile is cut.
+9. **Different characters of one name** get a tag each, named with their story in brackets:
+   *Butch (The Pixilated Parrot)*. A walk-on with a line or two gets none. The same
+   character in several stories (Bossy the cow?) gets one tag, as any recurring character.
 
 ## How to mark it
 
@@ -80,7 +85,7 @@ Each row is a box to tick, in Obsidian's reading view as well as in an editor. *
 yes**, and unticked is no.
 
 - **Ticked to start with** are the rows with no warning note. In A to C, a row is left
-  unticked when it rests on one line never named, on an extra page alone, on an ordinary
+  unticked when it rests on one line never named, on an ordinary
   word, or on a short name with fewer than three lines. In D, only the names I guess are
   characters are ticked. Untick what you reject, and tick what you want after all.
 - **A correction** (another name for the tag, "same as X", another page) goes at the end of
@@ -94,14 +99,12 @@ Daisy's rows are many because the speaker pass knew her by name from the start. 
 one line is the likeliest to be another duck.
 
 <!-- cspell:disable -->
-*12 of 19 ticked to start with.*
+*12 of 15 ticked to start with.*
 
 - [x] **Daisy Duck**, *Singapore Joe* (vol. 3): 3 lines, first on page 9, named 3 times. Every line off-panel: heard only?
-- [ ] **Daisy Duck**, *Christmas on Bear Mountain* (vol. 5): 1 line, first on page ii (an extra page), named 1 time. Only on an extra page filed with the story.
 - [ ] **Daisy Duck**, *Fashion in Flight* (vol. 5): 1 line, first on page 002. One line, and never named: check.
 - [x] **Daisy Duck**, *Vacation Misery* (vol. 5): 1 line, first on page 9, named 2 times. Every line off-panel: heard only?
 - [x] **Daisy Duck**, *Fractious Fun* (vol. 7): 5 lines, first on page 035.
-- [ ] **Daisy Duck**, *Lost in the Andes!* (vol. 7): 3 lines, first on page v (an extra page), named 1 time. Only on an extra page filed with the story.
 - [x] **Daisy Duck**, *Too Fit to Fit* (vol. 7): 3 lines, first on page 002.
 - [x] **Daisy Duck**, *Voodoo Hoodoo* (vol. 7): 5 lines, first on page 33, named 2 times.
 - [x] **Daisy Duck**, *Christmas Kiss* (vol. 11): 5 lines, first on page 035.
@@ -112,47 +115,36 @@ one line is the likeliest to be another duck.
 - [x] **Daisy Duck**, *Mighty but Miserable* (vol. 28): 4 lines, first on page 5, named 2 times.
 - [x] **Daisy Duck**, *Seeing is Believing* (vol. 28): 1 line, first on page 035, named 2 times.
 - [ ] **Daisy Duck**, *The Status Seeker* (vol. 30): 1 line, first on page 5. One line, and never named: check.
-- [ ] **Gladstone Gander**, *The Golden River* (vol. 20): 1 line, first on page iii (an extra page), named 1 time. Only on an extra page filed with the story.
 - [ ] **Gladstone Gander**, *The Flying Dutchman* (vol. 22): 1 line, first on page 23. One line, and never named: check.
-- [ ] **Grandma Duck**, *The Lost Crown of Genghis Khan!* (vol. 16): 1 line, first on page iii (an extra page). Only on an extra page filed with the story.
 <!-- cspell:enable -->
 
 ## B. New characters in two stories or more
 
-A first name alone across stories (Joe, Butch) is usually a different character in each.
-Where the second story's page is an extra page, the character is probably a one-off.
+Joe, Butch, Pedro and Tony, a different character in each story by rule 9, are in section C,
+a row for each story.
 
 <!-- cspell:disable -->
-*12 of 19 ticked to start with.*
+*7 of 10 ticked to start with.*
 
 - [x] **Gus Goose**: *Donald's Grandma Duck* (35 lines, page 1); *Grandma's Present* (24 lines, page 3); *The Sheepish Cowboys* (3 lines, page 2); *The Weather Watchers* (2 lines, page 3); *Free Ski Spree* (1 line, page 2); *The Beauty Queen* (2 lines, page 2); *Milktime Melodies* (5 lines, page 3); *On the Dream Planet* (29 lines, page 1); *The Day the Farm Stood Still* (4 lines, page 2); *The Training Farm Fuss* (7 lines, page 5); *Too Much Help* (2 lines, page 2); *The Cube* (7 lines, page 2). Has a wiki page. Grandma Duck's farmhand.
-- [ ] **Joe**: *Maharajah Donald* (1 line, page 3); *Pool Sharks* (1 line, page 6); *The Horseradish Story* (5 lines, page 15); *The Black Forest Rescue* (2 lines, page 2); *The Wax Museum* (1 line, page 7); *The Fraidy Falcon* (3 lines, page 7); *Mechanized Mess* (1 line, page 145). A first name: likely a different Joe in each story.
-- [ ] **Butch**: *Ten-Dollar Dither* (6 lines, page 8); *Swimming Swindlers* (9 lines, page 1); *Truant Officer Donald* (3 lines, page 1); *The Pixilated Parrot* (10 lines, page 7); *Pool Sharks* (1 line, page 5). A first name: likely a different Butch in each story.
-- [ ] **Pedro**: *The Tramp Steamer* (1 line, page 4); *The Ghost of the Grotto* (1 line, page 2); *The Gilded Man* (1 line, page 8); *That's No Fable!* (11 lines, page 12). A first name: likely a different Pedro in each story.
 - [x] **Farmer Bumpkin**: *Touche Toupee* (20 lines, page 2); *The Day the Farm Stood Still* (4 lines, page 5); *The Training Farm Fuss* (2 lines, page 5).
-- [ ] **Tony**: *The Ghost of the Grotto* (1 line, page 2); *Somethin' Fishy Here* (1 line, page 3); *The Golden River* (3 lines, page 7). A first name: likely a different Tony in each story.
 - [ ] **Bossy**: *The Day the Farm Stood Still* (2 lines, page 4); *Merry Ferry* (3 lines, page 3). A cow's name: one cow, or two?
-- [x] **Buffo**: *Buffo or Bust* (2 lines, page 002); *The Second-Richest Duck* (2 lines, page iii (an extra page)). The second story's page (iii) is an extra page filed with that story, not the story. Ticked, it is a one-off, tagged in the first story only.
-- [x] **Bulgewallet**: *Dueling Tycoons* (3 lines, page 030); *The Case of the Sticky Money* (3 lines, page ii (an extra page)). The second story's page (ii) is an extra page filed with that story, not the story. Ticked, it is a one-off, tagged in the first story only.
 - [x] **Clerkly**: *A Spicy Tale* (1 line, page 18); *Lost Beneath the Sea* (3 lines, page 1).
 - [ ] **Dobbin**: *The Sheepish Cowboys* (3 lines, page 2); *The Whole Herd of Help* (4 lines, page 4). A horse's name: one horse, or two?
-- [x] **Gypo**: *A Prank Above* (3 lines, page 002); *Trick or Treat* (3 lines, page v (an extra page)). The second story's page (v) is an extra page filed with that story, not the story. Ticked, it is a one-off, tagged in the first story only.
 - [ ] **Leo**: *Gift Lion* (6 lines, page 3); *Medaling Around* (1 line, page 9). A lion's name: one lion, or two?
 - [x] **Miss Quackfaster**: *The Pied Piper of Duckburg* (3 lines, page 6); *A Spicy Tale* (3 lines, page 1).
 - [x] **Miss Twidley**: *Land of the Pygmy Indians* (1 line, page 29, heard only?); *Relative Reaction* (1 line, page 035, heard only?).
-- [x] **Mrs. McMooch**: *Cash on the Brain* (5 lines, page 002); *The Mysterious Stone Ray* (5 lines, page iv (an extra page)). The second story's page (iv) is an extra page filed with that story, not the story. Ticked, it is a one-off, tagged in the first story only.
-- [x] **Mrs. Van Richgilt**: *Come as You are* (1 line, page 035, heard only?); *The Great Steamboat Race* (1 line, page iv (an extra page), heard only?). The second story's page (iv) is an extra page filed with that story, not the story. Ticked, it is a one-off, tagged in the first story only.
 - [x] **Ratface**: *Isle of Golden Geese* (9 lines, page 6); *The Many Faces of Magica De Spell* (14 lines, page 2).
 - [x] **Santa Claus**: *Toyland* (11 lines, page 1); *Letter to Santa* (14 lines, page 21). Speaks in both.
 <!-- cspell:enable -->
 
 ## C. New one-off characters, by volume
 
-314 characters who speak in one story. *One name only* marks a name that could be a
+338 characters who speak in one story. *One name only* marks a name that could be a
 first name or a nickname; *an ordinary word* one that may not be a name at all.
 
 <!-- cspell:disable -->
-*232 of 314 ticked to start with.*
+*243 of 338 ticked to start with.*
 
 **Volume 1**
 
@@ -186,6 +178,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [ ] **Gnostradamus**, *Mystery of the Swamp*: 2 lines, first on page 18, named 1 time. One name only.
 - [x] **Singapore Joe**, *Singapore Joe*: 18 lines, first on page 1, named 1 time.
 - [ ] **Tabby**, *Singapore Joe*: 3 lines, first on page 6, named 1 time. An ordinary word: a name here?
+- [x] **Butch (Ten-Dollar Dither)**, *Ten-Dollar Dither*: 6 lines, first on page 8. One of 5 characters called Butch, each in his own story.
 - [ ] **Esmeralda**, *Ten-Dollar Dither*: 2 lines, first on page 5, named 1 time. One name only.
 - [x] **Miss Moosey**, *Ten-Dollar Dither*: 8 lines, first on page 4.
 - [x] **Doctor Quackfaster**, *The Firebug*: 2 lines, first on page 3. Not Miss Quackfaster (section B).
@@ -196,6 +189,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [x] **Harvey Whoosit**, *The Riddle of the Red Hat*: 9 lines, first on page 8, named 1 time.
 - [x] **Mickey Mouse**, *The Riddle of the Red Hat*: 64 lines, first on page 1, named 2 times. A Disney star from outside the ducks.
 - [x] **Minnie Mouse**, *The Riddle of the Red Hat*: 19 lines, first on page 1, named 1 time. A Disney star from outside the ducks.
+- [ ] **Pedro (The Tramp Steamer)**, *The Tramp Steamer*: 1 line, first on page 4, named 1 time. One of 4 characters called Pedro, each in his own story.
 - [x] **Cousin Coot**, *Webfooted Wrangler*: 11 lines, first on page 2.
 
 **Volume 4**
@@ -207,7 +201,9 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [ ] **Throckmorton**, *Going Buggy*: 1 line, first on page 10, named 1 time. One name only.
 - [ ] **Clipski**, *Jam Robbers*: 2 lines, first on page 1, named 3 times. One name only. Every line off-panel: heard only?
 - [x] **J. Pluto Cratt**, *Jam Robbers*: 3 lines, first on page 5, named 1 time.
+- [ ] **Joe (Maharajah Donald)**, *Maharajah Donald*: 1 line, first on page 3, named 1 time. One of 7 characters called Joe, each in his own story.
 - [ ] **Piggy**, *Maharajah Donald*: 1 line, first on page 2. An ordinary word: a name here? One line, and never named.
+- [x] **Butch (Swimming Swindlers)**, *Swimming Swindlers*: 9 lines, first on page 1, named 1 time. One of 5 characters called Butch, each in his own story.
 - [x] **Scarpuss McKnucks**, *The Bill Collectors*: 2 lines, first on page 2.
 - [ ] **Tagalong**, *The Smugsnorkle Squattie*: 1 line, first on page 6, named 4 times. One name only.
 - [ ] **Hogan**, *The Terror of the River!!*: 6 lines, first on page 4. An ordinary word: a name here?
@@ -221,6 +217,8 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [ ] **James**, *Christmas on Bear Mountain*: 2 lines, first on page 4, named 3 times. One name only.
 - [ ] **Franchy**, *The Ghost of the Grotto*: 1 line, first on page 2, named 1 time. One name only.
 - [x] **Montmorency**, *The Ghost of the Grotto*: 6 lines, first on page 21. One name only.
+- [ ] **Pedro (The Ghost of the Grotto)**, *The Ghost of the Grotto*: 1 line, first on page 2, named 1 time. One of 4 characters called Pedro, each in his own story.
+- [ ] **Tony (The Ghost of the Grotto)**, *The Ghost of the Grotto*: 1 line, first on page 2, named 2 times. One of 3 characters called Tony, each in his own story.
 - [ ] **Senator Soapbox**, *Vacation Misery*: 1 line, first on page 3. One line, and never named. Every line off-panel: heard only?
 - [x] **Pablo Mañana**, *Volcano Valley*: 40 lines, first on page 3.
 - [x] **Texas Tex**, *Volcano Valley*: 7 lines, first on page 19.
@@ -255,6 +253,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [x] **Mr. Buckboard**, *Pizen Spring Dude Ranch*: 5 lines, first on page 1.
 - [x] **Pete**, *Pizen Spring Dude Ranch*: 3 lines, first on page 1. One name only.
 - [x] **Sylvester Shyster**, *Race to the South Seas!*: 9 lines, first on page 1.
+- [x] **Butch (Truant Officer Donald)**, *Truant Officer Donald*: 3 lines, first on page 1. One of 5 characters called Butch, each in his own story.
 - [x] **Finnegan**, *Truant Officer Donald*: 3 lines, first on page 2, named 2 times. One name only.
 
 **Volume 8**
@@ -269,6 +268,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [x] **Zippo**, *Big-Top Bedlam*: 47 lines, first on page 7, named 12 times. One name only.
 - [x] **King Nevvawaza**, *In Ancient Persia*: 24 lines, first on page 12.
 - [x] **Prince Cad Ali Cad**, *In Ancient Persia*: 19 lines, first on page 16.
+- [x] **Butch (The Pixilated Parrot)**, *The Pixilated Parrot*: 10 lines, first on page 7. One of 5 characters called Butch, each in his own story.
 - [x] **Madame de Crepit**, *You Can't Guess!*: 7 lines, first on page 8.
 - [x] **Professor Orville Orb**, *You Can't Guess!*: 9 lines, first on page 12.
 
@@ -293,6 +293,8 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [x] **Tina**, *In Old California!*: 5 lines, first on page 11, named 5 times. One name only.
 - [x] **Professor McDome**, *No Such Varmint*: 11 lines, first on page 7.
 - [ ] **Bratley**, *Pool Sharks*: 2 lines, first on page 8, named 1 time. One name only.
+- [ ] **Butch (Pool Sharks)**, *Pool Sharks*: 1 line, first on page 5. One of 5 characters called Butch, each in his own story. One line, and never named.
+- [ ] **Joe (Pool Sharks)**, *Pool Sharks*: 1 line, first on page 6, named 1 time. One of 7 characters called Joe, each in his own story.
 - [ ] **Pudge**, *Pool Sharks*: 1 line, first on page 6. One name only. One line, and never named.
 
 **Volume 11**
@@ -301,19 +303,23 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [x] **Mrs Murphy**, *Gladstone's Terrible Secret*: 2 lines, first on page 2. Every line off-panel: heard only?
 - [ ] **Snake-in-the-Grass**, *Spending Money*: 1 line, first on page 8. One name only. One line, and never named.
 - [ ] **Maria**, *The Gilded Man*: 2 lines, first on page 8, named 1 time. An ordinary word: a name here?
+- [ ] **Pedro (The Gilded Man)**, *The Gilded Man*: 1 line, first on page 8, named 1 time. One of 4 characters called Pedro, each in his own story.
 - [x] **Philo T. Ellic**, *The Gilded Man*: 28 lines, first on page 5, named 9 times.
 - [ ] **Sprigley**, *The Gilded Man*: 2 lines, first on page 5. One name only.
 - [x] **Sharky**, *The Golden Helmet*: 38 lines, first on page 6, named 2 times. One name only.
 
 **Volume 12**
 
+- [ ] **Tony (Somethin' Fishy Here)**, *Somethin' Fishy Here*: 1 line, first on page 3. One of 3 characters called Tony, each in his own story. One line, and never named.
 - [x] **Captain Seafoam McDuck**, *The Horseradish Story*: 4 lines, first on page 2. Scrooge's forebear.
+- [x] **Joe (The Horseradish Story)**, *The Horseradish Story*: 5 lines, first on page 15, named 2 times. One of 7 characters called Joe, each in his own story.
 - [x] **Swindle McSue**, *The Horseradish Story*: 6 lines, first on page 2.
 - [x] **Opu Nui**, *The Menehune Mystery*: 17 lines, first on page 20.
 - [x] **Hop Sing**, *Tralla La*: 7 lines, first on page 13.
 
 **Volume 13**
 
+- [x] **Gypo**, *A Prank Above*: 3 lines, first on page 002. One name only.
 - [x] **Professor Batty**, *Flip Decision*: 8 lines, first on page 1. Also named as Prof. Batty.
 - [x] **Monsieur Le Blade**, *Hobblin' Goblins*: 3 lines, first on page 9.
 - [x] **Mr. Winterbeard**, *Much Ado about Quackly Hall*: 30 lines, first on page 2.
@@ -327,6 +333,8 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 
 **Volume 14**
 
+- [x] **Mrs. McMooch**, *Cash on the Brain*: 5 lines, first on page 002.
+- [ ] **Mrs. Van Richgilt**, *Come as You are*: 1 line, first on page 035. One line, and never named. Every line off-panel: heard only?
 - [ ] **Digger**, *Riches, Riches, Everywhere!*: 10 lines, first on page 3. An ordinary word: a name here?
 - [ ] **Punter**, *Riches, Riches, Everywhere!*: 13 lines, first on page 3. An ordinary word: a name here?
 - [x] **Monsieur Mattressface**, *The Fabulous Philosopher's Stone*: 29 lines, first on page 5, named 1 time.
@@ -354,6 +362,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 **Volume 16**
 
 - [x] **Mesmer J. Spellcaster**, *Back to Long Ago!*: 16 lines, first on page 1, named 3 times.
+- [ ] **Buffo**, *Buffo or Bust*: 2 lines, first on page 002. One name only.
 - [x] **Sidewalk Sam**, *Land of the Pygmy Indians*: 6 lines, first on page 1, named 1 time.
 - [x] **Blackheart Beagle**, *The Fantastic River Race*: 12 lines, first on page 2. The Beagle Boys' grandfather: the Grandpa Beagle of *The Money Well* too?
 - [x] **Ratchet Gearloose**, *The Fantastic River Race*: 34 lines, first on page 3. Gyro's grandfather.
@@ -400,6 +409,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [ ] **Speedy**, *Inventor of Anything*: 10 lines, first on page 2. An ordinary word: a name here?
 - [x] **Jocko**, *September Scrimmage*: 6 lines, first on page 3, named 2 times. One name only.
 - [x] **Mr. Clerkmore**, *The Golden River*: 3 lines, first on page 2.
+- [x] **Tony (The Golden River)**, *The Golden River*: 3 lines, first on page 7, named 1 time. One of 3 characters called Tony, each in his own story.
 - [x] **El Jackal**, *The Mines of King Solomon*: 19 lines, first on page 11, named 5 times.
 - [x] **Grandpa Beagle**, *The Money Well*: 10 lines, first on page 23. Blackheart Beagle (*The Fantastic River Race*)? Then he is recurring.
 
@@ -408,6 +418,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [x] **Eggetha**, *A Honey of a Hen*: 3 lines, first on page 5. One name only.
 - [ ] **Porgie**, *A Honey of a Hen*: 2 lines, first on page 1. One name only.
 - [x] **Ollie Eiderduck**, *Christmas in Duckburg*: 27 lines, first on page 5.
+- [ ] **Joe (The Black Forest Rescue)**, *The Black Forest Rescue*: 2 lines, first on page 2, named 3 times. One of 7 characters called Joe, each in his own story.
 - [x] **Brer Fox**, *The Flying Farmhand*: 20 lines, first on page 2. A Disney star from outside the ducks. Has a wiki page.
 - [x] **Dumbo**, *The Flying Farmhand*: 12 lines, first on page 1. A Disney star from outside the ducks. One name only. Has a wiki page.
 - [x] **Chief Feathergoose**, *The Lovelorn Fireman*: 11 lines, first on page 1.
@@ -454,6 +465,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [ ] **Poopsie**, *The Master Glasser*: 1 line, first on page 2, named 5 times. One name only.
 - [x] **Bossy Cow**, *The Snow Chaser*: 8 lines, first on page 3.
 - [x] **Ike**, *The Wax Museum*: 5 lines, first on page 7, named 1 time. One name only.
+- [ ] **Joe (The Wax Museum)**, *The Wax Museum*: 1 line, first on page 7, named 1 time. One of 7 characters called Joe, each in his own story.
 - [x] **Brave Eagle**, *Trail Tycoon*: 9 lines, first on page 3.
 
 **Volume 24**
@@ -481,6 +493,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [x] **Mr. Snootley**, *The Dog-sitter*: 3 lines, first on page 2.
 - [x] **Mrs. Snootley**, *The Dog-sitter*: 9 lines, first on page 2.
 - [ ] **Castaway**, *The Fraidy Falcon*: 9 lines, first on page 2. An ordinary word: a name here?
+- [x] **Joe (The Fraidy Falcon)**, *The Fraidy Falcon*: 3 lines, first on page 7, named 1 time. One of 7 characters called Joe, each in his own story.
 - [x] **Billy Goat**, *The Reversed Rescue*: 2 lines, first on page 5, named 1 time.
 - [ ] **Angus**, *The Training Farm Fuss*: 2 lines, first on page 4, named 17 times. One name only.
 - [x] **Mayor Hog**, *The Village Blacksmith*: 7 lines, first on page 6.
@@ -502,6 +515,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [ ] **Charley**, *That's No Fable!*: 2 lines, first on page 18, named 1 time. One name only.
 - [x] **J. Slick**, *That's No Fable!*: 10 lines, first on page 2.
 - [x] **Pablo**, *That's No Fable!*: 8 lines, first on page 12, named 8 times. One name only.
+- [x] **Pedro (That's No Fable!)**, *That's No Fable!*: 11 lines, first on page 12, named 6 times. One of 4 characters called Pedro, each in his own story.
 - [x] **Knuckleball Noogan**, *The Madball Pitcher*: 3 lines, first on page 4, named 3 times.
 - [ ] **Mr. Giltfilcher**, *Wily Rival*: 1 line, first on page 4. One line, and never named.
 - [x] **Mr. Ipsquiggle**, *Wily Rival*: 2 lines, first on page 4.
@@ -524,6 +538,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [x] **Mr. Quacksoap**, *Buffaloed by Buffaloes*: 15 lines, first on page 1.
 - [x] **Prof. Dustdiver**, *Cave of Ali Baba*: 33 lines, first on page 5.
 - [ ] **Ludwig Von Drake**, *Flowers Are Flowers*: 2 lines, first on page 083. Barks did not draw him: page 083 to check.
+- [ ] **Joe (Mechanized Mess)**, *Mechanized Mess*: 1 line, first on page 145, named 2 times. One of 7 characters called Joe, each in his own story.
 - [x] **Mr. Sarrpuss**, *Much Luck McDuck*: 21 lines, first on page 2.
 - [x] **Chief O'Teal**, *The Unsafe Safe*: 8 lines, first on page 7.
 
@@ -545,6 +560,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 
 - [x] **Foulcrook**, *Crown of the Mayas*: 29 lines, first on page 5, named 1 time. One name only. Has a wiki page.
 - [x] **Slyviper**, *Crown of the Mayas*: 24 lines, first on page 5, named 1 time. One name only. Has a wiki page.
+- [x] **Bulgewallet**, *Dueling Tycoons*: 3 lines, first on page 030. One name only.
 - [x] **Fanny Featherbrain**, *Isle of Golden Geese*: 20 lines, first on page 14, named 1 time.
 - [x] **Sir Surelock**, *The Invisible Intruder*: 11 lines, first on page 4.
 - [x] **King Fulla Cola**, *The Status Seeker*: 7 lines, first on page 15.
