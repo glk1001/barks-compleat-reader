@@ -358,14 +358,14 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [x] **Wild Bill Trueshot**, *The Ghost Sheriff of Last Gasp*: 36 lines, first on page 3, named 2 times.
 - [x] **Hairy Harry**, *Turkey Trot at One Whistle*: 18 lines, first on page 6, named 4 times. Has a wiki page.
 - [x] **Dr. Superthink**, *Wispy Willie*: 14 lines, first on page 6, named 1 time.
-- [ ] **Jeems**, *Wispy Willie*: 1 line, first on page 2. One name only. One line, and never named. Every line off-panel: heard only?
+- [x] **Jeems**, *Wispy Willie*: 1 line, first on page 2. One name only. One line, and never named. Every line off-panel: heard only?
 
 **Volume 16**
 
 - [x] **Mesmer J. Spellcaster**, *Back to Long Ago!*: 16 lines, first on page 1, named 3 times.
 - [x] **Buffo**, *Buffo or Bust*: 2 lines, first on page 002. One name only.
 - [x] **Sidewalk Sam**, *Land of the Pygmy Indians*: 6 lines, first on page 1, named 1 time.
-- [ ] **Miss Twidley**, *Relative Reaction*: 1 line, first on page 035. One line, and never named. Every line off-panel: heard only?
+- [x] **Miss Twidley**, *Relative Reaction*: 1 line, first on page 035. One line, and never named. Every line off-panel: heard only?
 - [x] **Blackheart Beagle**, *The Fantastic River Race*: 12 lines, first on page 2. The Beagle Boys' grandfather: the Grandpa Beagle of *The Money Well* too?
 - [x] **Ratchet Gearloose**, *The Fantastic River Race*: 34 lines, first on page 3. Gyro's grandfather.
 
@@ -382,33 +382,33 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 
 **Volume 18**
 
-- [ ] **Puppy**, *Donald's Pet Service*: 1 line, first on page 3. An ordinary word: a name here? One line, and never named.
+- [x] **Puppy**, *Donald's Pet Service*: 1 line, first on page 3. An ordinary word: a name here? One line, and never named.
 - [x] **Mrs. Van Snootley**, *Knight in Shining Armor*: 5 lines, first on page 5.
 - [x] **Reggie de Pyster**, *Knight in Shining Armor*: 4 lines, first on page 7.
 - [x] **Angelboy**, *Special Delivery*: 7 lines, first on page 5, named 3 times. One name only.
 - [x] **Mr. Faraway**, *Special Delivery*: 13 lines, first on page 1.
 - [x] **Mr. Jinglepurse**, *Special Delivery*: 6 lines, first on page 9.
 - [x] **Roscoe**, *The Code of Duckburg*: 1 line, first on page 8, named 14 times. One name only. Every line off-panel: heard only?
-- [ ] **Mrs. Hogby**, *The Day Duckburg Got Dyed*: 1 line, first on page 10. One line, and never named.
+- [x] **Mrs. Hogby**, *The Day Duckburg Got Dyed*: 1 line, first on page 10. One line, and never named.
 - [x] **Prof. Brainwhiz**, *The Runaway Train*: 2 lines, first on page 6, named 10 times.
 
 **Volume 19**
 
 - [x] **Mozo**, *Forbidden Valley*: 6 lines, first on page 8, named 5 times. One name only.
-- [ ] **Catapult**, *Old Froggie Catapult*: 15 lines, first on page 2. An ordinary word: a name here?
-- [ ] **Comet Tail**, *Old Froggie Catapult*: 1 line, first on page 5. One line, and never named.
+- [x] **Catapult**, *Old Froggie Catapult*: 15 lines, first on page 2. An ordinary word: a name here?
+- [x] **Comet Tail**, *Old Froggie Catapult*: 1 line, first on page 5. One line, and never named.
 - [x] **Professor Missilebug**, *Rocket Race Around the World*: 3 lines, first on page 3.
 - [x] **Professor Sliderule**, *Rocket Race Around the World*: 11 lines, first on page 1.
 - [x] **Mr. Birdmind**, *The Persistent Postman*: 8 lines, first on page 3.
 - [x] **Mr. Rockdust**, *The Persistent Postman*: 9 lines, first on page 3.
 - [x] **Doctor Thinknoble**, *The Titanic Ants!*: 23 lines, first on page 9, named 1 time.
-- [ ] **Mrs. Goldwad**, *The Titanic Ants!*: 1 line, first on page 17. One line, and never named.
+- [x] **Mrs. Goldwad**, *The Titanic Ants!*: 1 line, first on page 17. One line, and never named.
 
 **Volume 20**
 
 - [x] **Shoeless Pashly**, *City of Golden Roofs*: 13 lines, first on page 6. Every line off-panel: heard only?
 - [x] **Old Blackie**, *Getting Thor*: 2 lines, first on page 3.
-- [ ] **Speedy**, *Inventor of Anything*: 10 lines, first on page 2. An ordinary word: a name here?
+- [x] **Speedy**, *Inventor of Anything*: 10 lines, first on page 2. An ordinary word: a name here?
 - [x] **Jocko**, *September Scrimmage*: 6 lines, first on page 3, named 2 times. One name only.
 - [x] **Mr. Clerkmore**, *The Golden River*: 3 lines, first on page 2.
 - [x] **Tony (The Golden River)**, *The Golden River*: 3 lines, first on page 7, named 1 time. One of 3 characters called Tony, each in his own story.
@@ -431,8 +431,8 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 
 - [x] **Captain Seabug**, *His Handy Andy*: 2 lines, first on page 2.
 - [x] **Colonel Rawcuss Yellowpress**, *His Handy Andy*: 1 line, first on page 1, named 1 time.
-- [ ] **Commodore Leadpipe J. Cinch**, *His Handy Andy*: 1 line, first on page 1. One line, and never named.
-- [ ] **Cornwell Mushmore**, *His Handy Andy*: 1 line, first on page 1. One line, and never named.
+- [x] **Commodore Leadpipe J. Cinch**, *His Handy Andy*: 1 line, first on page 1. One line, and never named.
+- [x] **Cornwell Mushmore**, *His Handy Andy*: 1 line, first on page 1. One line, and never named.
 - [x] **Lord Taffrail**, *His Handy Andy*: 2 lines, first on page 1.
 - [x] **Cluckery Cluck**, *Krankenstein Gyro*: 8 lines, first on page 2.
 - [x] **Manager Coot**, *The Money Champ*: 5 lines, first on page 7.
@@ -446,17 +446,17 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [x] **Clarabelle Cow**, *Donald's Party*: 5 lines, first on page 3. A Disney star from outside the ducks.
 - [x] **Cora Crane**, *Donald's Party*: 4 lines, first on page 3, named 1 time.
 - [x] **Mr. Growl**, *Knights of the Flying Sleds*: 4 lines, first on page 1.
-- [ ] **Mrs. Growl**, *Knights of the Flying Sleds*: 1 line, first on page 1. One line, and never named.
+- [x] **Mrs. Growl**, *Knights of the Flying Sleds*: 1 line, first on page 1. One line, and never named.
 - [x] **Chief Brass Eagle**, *Riding the Pony Express*: 9 lines, first on page 3.
 - [x] **Chief Scissor Bill**, *Riding the Pony Express*: 9 lines, first on page 3.
 - [x] **Sam Buckwheat**, *The Beauty Queen*: 11 lines, first on page 3, named 1 time.
 - [x] **Silas Shoat**, *The Beauty Queen*: 8 lines, first on page 3, named 1 time.
-- [ ] **Miss Hawg**, *The Christmas Cha Cha*: 1 line, first on page 12. One line, and never named.
-- [ ] **Mr. Grouch**, *The Christmas Cha Cha*: 1 line, first on page 3. One line, and never named.
-- [ ] **Mrs. De Fox**, *The Christmas Cha Cha*: 1 line, first on page 9. One line, and never named.
-- [ ] **Mrs. Jay**, *The Christmas Cha Cha*: 1 line, first on page 7. One line, and never named.
+- [x] **Miss Hawg**, *The Christmas Cha Cha*: 1 line, first on page 12. One line, and never named.
+- [x] **Mr. Grouch**, *The Christmas Cha Cha*: 1 line, first on page 3. One line, and never named.
+- [x] **Mrs. De Fox**, *The Christmas Cha Cha*: 1 line, first on page 9. One line, and never named.
+- [x] **Mrs. Jay**, *The Christmas Cha Cha*: 1 line, first on page 7. One line, and never named.
 - [x] **Mrs. Kess**, *The Christmas Cha Cha*: 2 lines, first on page 3.
-- [ ] **Mrs. Van Kow**, *The Christmas Cha Cha*: 1 line, first on page 11. One line, and never named.
+- [x] **Mrs. Van Kow**, *The Christmas Cha Cha*: 1 line, first on page 11. One line, and never named.
 - [x] **Rosita**, *The Christmas Cha Cha*: 2 lines, first on page 12, named 6 times. One name only.
 - [x] **Clara Cluck**, *The Double Date*: 11 lines, first on page 1. A Disney star from outside the ducks.
 - [x] **Rockhead Rooster**, *The Double Date*: 16 lines, first on page 2.
@@ -473,28 +473,28 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 **Volume 24**
 
 - [x] **Dr. Quacker**, *Fun? What's That?*: 4 lines, first on page 2.
-- [ ] **Yogi Wisenik**, *Fun? What's That?*: 1 line, first on page 5. One line, and never named.
+- [x] **Yogi Wisenik**, *Fun? What's That?*: 1 line, first on page 5. One line, and never named.
 - [x] **Angus McWhisker**, *Hound of the Whiskervilles*: 9 lines, first on page 7.
 - [x] **Ben**, *On the Dream Planet*: 1 line, first on page 5, named 1 time. One name only.
 - [x] **Googie**, *On the Dream Planet*: 3 lines, first on page 3, named 2 times. One name only.
 - [x] **Orville**, *On the Dream Planet*: 1 line, first on page 5, named 1 time. One name only.
-- [ ] **Tom**, *On the Dream Planet*: 1 line, first on page 5. An ordinary word: a name here? One line, and never named.
-- [ ] **Von Brawn**, *On the Dream Planet*: 1 line, first on page 5. One line, and never named.
+- [x] **Tom**, *On the Dream Planet*: 1 line, first on page 5. An ordinary word: a name here? One line, and never named.
+- [x] **Von Brawn**, *On the Dream Planet*: 1 line, first on page 5. One line, and never named.
 - [x] **Samuel Goldfinch**, *War Paint*: 12 lines, first on page 1, named 1 time.
 - [x] **McGonnigle**, *Yoicks! The Fox!*: 3 lines, first on page 2, named 1 time. One name only.
 
 **Volume 25**
 
-- [ ] **Buck**, *Froggy Farmer*: 12 lines, first on page 3, named 1 time. An ordinary word: a name here?
+- [x] **Buck**, *Froggy Farmer*: 12 lines, first on page 3, named 1 time. An ordinary word: a name here?
 - [x] **General Bragg**, *Missile Fizzle*: 8 lines, first on page 1.
 - [x] **Prof. Slyrat**, *Missile Fizzle*: 22 lines, first on page 4.
 - [x] **Old Grouchy**, *Peril of the Black Forest*: 4 lines, first on page 4.
-- [ ] **Roger**, *The Day the Farm Stood Still*: 10 lines, first on page 4, named 12 times. An ordinary word: a name here?
+- [x] **Roger**, *The Day the Farm Stood Still*: 10 lines, first on page 4, named 12 times. An ordinary word: a name here?
 - [x] **Steady Heddy**, *The Day the Farm Stood Still*: 12 lines, first on page 3.
-- [ ] **Baby**, *The Dog-sitter*: 1 line, first on page 10. An ordinary word: a name here? One line, and never named.
+- [x] **Baby**, *The Dog-sitter*: 1 line, first on page 10. An ordinary word: a name here? One line, and never named.
 - [x] **Mr. Snootley**, *The Dog-sitter*: 3 lines, first on page 2.
 - [x] **Mrs. Snootley**, *The Dog-sitter*: 9 lines, first on page 2.
-- [ ] **Castaway**, *The Fraidy Falcon*: 9 lines, first on page 2. An ordinary word: a name here?
+- [x] **Castaway**, *The Fraidy Falcon*: 9 lines, first on page 2. An ordinary word: a name here?
 - [x] **Joe (The Fraidy Falcon)**, *The Fraidy Falcon*: 3 lines, first on page 7, named 1 time. One of 7 characters called Joe, each in his own story.
 - [x] **Billy Goat**, *The Reversed Rescue*: 2 lines, first on page 5, named 1 time.
 - [x] **Angus**, *The Training Farm Fuss*: 2 lines, first on page 4, named 17 times. One name only.
@@ -509,7 +509,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [x] **Boogerbooboo**, *Bongo on the Congo*: 3 lines, first on page 8. One name only.
 - [x] **Goliath**, *Duckburg's Day of Peril*: 3 lines, first on page 1, named 9 times. One name only.
 - [x] **Mr. Horrorstuff**, *Duckburg's Day of Peril*: 8 lines, first on page 1.
-- [ ] **Balder**, *Mythtic Mystery*: 9 lines, first on page 4. An ordinary word: a name here?
+- [x] **Balder**, *Mythtic Mystery*: 9 lines, first on page 4. An ordinary word: a name here?
 - [x] **Hercules**, *Mythtic Mystery*: 4 lines, first on page 10. One name only.
 - [x] **Odin**, *Mythtic Mystery*: 11 lines, first on page 5, named 8 times. One name only.
 - [x] **Thor**, *Mythtic Mystery*: 11 lines, first on page 4, named 12 times. One name only.
@@ -519,7 +519,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [x] **Pablo**, *That's No Fable!*: 8 lines, first on page 12, named 8 times. One name only.
 - [x] **Pedro (That's No Fable!)**, *That's No Fable!*: 11 lines, first on page 12, named 6 times. One of 4 characters called Pedro, each in his own story.
 - [x] **Knuckleball Noogan**, *The Madball Pitcher*: 3 lines, first on page 4, named 3 times.
-- [ ] **Mr. Giltfilcher**, *Wily Rival*: 1 line, first on page 4. One line, and never named.
+- [x] **Mr. Giltfilcher**, *Wily Rival*: 1 line, first on page 4. One line, and never named.
 - [x] **Mr. Ipsquiggle**, *Wily Rival*: 2 lines, first on page 4.
 
 **Volume 27**
@@ -530,7 +530,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 - [x] **Auntie Chickadee**, *Maple Sugar Time (How Sweet It Is!)*: 6 lines, first on page 9.
 - [x] **King Notraks**, *Mr. Private Eye*: 7 lines, first on page 8.
 - [x] **Foots Diamond**, *Ring Leader Roundup*: 5 lines, first on page 4.
-- [ ] **Wormley**, *Ruling the Roost*: 1 line, first on page 7. One name only. One line, and never named.
+- [x] **Wormley**, *Ruling the Roost*: 1 line, first on page 7. One name only. One line, and never named.
 - [x] **Gasmore Gravytrain**, *Sitting High*: 3 lines, first on page 7.
 - [x] **Snarlin Grando**, *Sitting High*: 3 lines, first on page 3, named 3 times.
 - [x] **Tallin De Saddle**, *Sitting High*: 4 lines, first on page 5.
@@ -539,7 +539,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 
 - [x] **Mr. Quacksoap**, *Buffaloed by Buffaloes*: 15 lines, first on page 1.
 - [x] **Prof. Dustdiver**, *Cave of Ali Baba*: 33 lines, first on page 5.
-- [ ] **Ludwig Von Drake**, *Flowers Are Flowers*: 2 lines, first on page 083. Barks did not draw him: page 083 to check.
+- [x] **Ludwig Von Drake**, *Flowers Are Flowers*: 2 lines, first on page 083. Barks did not draw him: page 083 to check.
 - [x] **Joe (Mechanized Mess)**, *Mechanized Mess*: 1 line, first on page 145, named 2 times. One of 7 characters called Joe, each in his own story.
 - [x] **Mr. Sarrpuss**, *Much Luck McDuck*: 21 lines, first on page 2.
 - [x] **Chief O'Teal**, *The Unsafe Safe*: 8 lines, first on page 7.
@@ -548,12 +548,12 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 
 - [x] **John D. Rockerduck**, *Boat Buster*: 13 lines, first on page 1, named 1 time. His only Barks story.
 - [x] **Senator Birdfriend**, *Eagle Savers*: 15 lines, first on page 1.
-- [ ] **Pruneface**, *Hound Hounder*: 1 line, first on page 4. One name only. One line, and never named.
+- [x] **Pruneface**, *Hound Hounder*: 1 line, first on page 4. One name only. One line, and never named.
 - [x] **Dr. Livingstump**, *Jungle Bungle*: 22 lines, first on page 2.
 - [x] **Mrs. Ramrodd**, *Merry Ferry*: 3 lines, first on page 5.
 - [x] **Mrs. Storkly**, *Movie Mad*: 4 lines, first on page 3.
 - [x] **Mr. Gales**, *Northeaster on Cape Quack*: 14 lines, first on page 3.
-- [ ] **Weasel**, *Northeaster on Cape Quack*: 5 lines, first on page 2. An ordinary word: a name here?
+- [x] **Weasel**, *Northeaster on Cape Quack*: 5 lines, first on page 2. An ordinary word: a name here?
 - [x] **Miss Chalkdust**, *Storm Dancers*: 4 lines, first on page 12.
 - [x] **Mr. Stumble**, *The Candy Kid*: 26 lines, first on page 2.
 - [x] **Pluto**, *The Day the Mountain Shook*: 6 lines, first on page 2. A Disney star from outside the ducks. One name only.
@@ -571,7 +571,7 @@ first name or a nickname; *an ordinary word* one that may not be a name at all.
 **Volume 31**
 
 - [x] **King Oscar**, *A Matter of Factory*: 3 lines, first on page 9.
-- [ ] **Tiny**, *A Matter of Factory*: 3 lines, first on page 4. An ordinary word: a name here?
+- [x] **Tiny**, *A Matter of Factory*: 3 lines, first on page 4. An ordinary word: a name here?
 - [x] **Boaregard Swinely**, *A Stone's Throw from Ghost Town*: 20 lines, first on page 2.
 - [x] **Mr. Squaredumb**, *A Stone's Throw from Ghost Town*: 9 lines, first on page 7.
 - [x] **Black Pierre**, *Log Jockey*: 22 lines, first on page 1.
@@ -598,19 +598,19 @@ characters are the ones who never speak: robots, monsters, animals.
 **Volume 2**
 
 - [ ] **Eskimos**, *Frozen Gold*: named 3 times, first on page 5. My guess: a people, not one character.
-- [ ] **Jonesie**, *Good Neighbors*: named 7 times, first on page 1. My guess: Neighbor Jones (a tag): his story?
+- [x] **Jonesie**, *Good Neighbors*: named 7 times, first on page 1. My guess: Neighbor Jones (a tag): his story? → same as Neighbor Jones
 
 **Volume 3**
 
 - [ ] **Tee Hee**, *Jet Rescue*: named 3 times, first on page 6. My guess: a laugh.
 - [x] **Gnossy**, *Mystery of the Swamp*: named 4 times, first on page 18. My guess: a character?
-- [ ] **Joe From**, *Singapore Joe*: named 5 times, first on page 1. My guess: a misreading.
-- [ ] **Casey**, *The Firebug*: named 3 times, first on page 9. My guess: ?
+- [x] **Joe From**, *Singapore Joe*: named 5 times, first on page 1. My guess: a misreading.
+- [x] **Casey**, *The Firebug*: named 3 times, first on page 9. My guess: ?
 
 **Volume 4**
 
 - [ ] **Santa Claus**, *Santa's Stormy Visit*: named 6 times, first on page 1. My guess: a character where drawn; else a mention.
-- [ ] **Siwash**, *The Smugsnorkle Squattie*: named 18 times, first on page 3. My guess: a place.
+- [x] **Siwash**, *The Smugsnorkle Squattie*: named 18 times, first on page 3. My guess: a place.
 - [x] **Squattie**, *The Smugsnorkle Squattie*: named 4 times, first on page 2. My guess: the creature of the title: a character?
 
 **Volume 5**
@@ -620,10 +620,10 @@ characters are the ones who never speak: robots, monsters, animals.
 **Volume 6**
 
 - [ ] **Skeek**, *Going Ape*: named 4 times, first on page 6. My guess: ?
-- [ ] **Remington**, *Sheriff of Bullet Valley*: named 4 times, first on page 3. My guess: ?
-- [ ] **Rimfire**, *Sheriff of Bullet Valley*: named 4 times, first on page 3. My guess: ?
-- [ ] **Trigger Trueshot**, *Sheriff of Bullet Valley*: named 4 times, first on page 2. My guess: ?
-- [ ] **Swamphole**, *The Old Castle's Secret*: named 10 times, first on page 12. My guess: a place (the castle).
+- [x] **Remington**, *Sheriff of Bullet Valley*: named 4 times, first on page 3. My guess: ? → same as Rimfire Remington (heard only)
+- [x] **Rimfire**, *Sheriff of Bullet Valley*: named 4 times, first on page 3. My guess: ? → same as Rimfire Remington (heard only)
+- [x] **Trigger Trueshot**, *Sheriff of Bullet Valley*: named 4 times, first on page 2. My guess: ? (heard only)
+- [x] **Swamphole**, *The Old Castle's Secret*: named 10 times, first on page 12. My guess: a place (the castle).  → same as Swamphole McDuck (heard only)
 - [ ] **Bang Bang Bang**, *Watching the Watchman*: named 3 times, first on page 10. My guess: a sound.
 - [ ] **July**, *Wintertime Wager*: named 4 times, first on page 2. My guess: a month.
 
@@ -637,17 +637,17 @@ characters are the ones who never speak: robots, monsters, animals.
 
 **Volume 8**
 
-- [ ] **Blitzen**, *Letter to Santa*: named 3 times, first on page 12. My guess: a reindeer: a character where drawn.
-- [ ] **Donner**, *Letter to Santa*: named 3 times, first on page 12. My guess: a reindeer: a character where drawn.
-- [ ] **Santa**, *New Toys*: named 3 times, first on page 1. My guess: a character where drawn; else a mention.
+- [x] **Blitzen**, *Letter to Santa*: named 3 times, first on page 12. My guess: a reindeer: a character where drawn.
+- [x] **Donner**, *Letter to Santa*: named 3 times, first on page 12. My guess: a reindeer: a character where drawn.
+- [x] **Santa**, *New Toys*: named 3 times, first on page 1. My guess: a character where drawn; else a mention.→  same as Santa Claus
 - [ ] **Rip Van**, *Rip Van Donald*: named 3 times, first on page 2. My guess: a mention: Rip Van Winkle.
 - [ ] **Goldilocks**, *The Goldilocks Gambit*: named 10 times, first on page 1. My guess: ?
 
 **Volume 9**
 
-- [ ] **Samson**, *The Magic Hourglass*: named 4 times, first on page 9. My guess: ?
+- [x] **Samson**, *The Magic Hourglass*: named 4 times, first on page 9. My guess: ?
 - [ ] **Cluk**, *You Can't Guess!*: named 5 times, first on page 12. My guess: a sound.
-- [ ] **Santa**, *You Can't Guess!*: named 4 times, first on page 2. My guess: a character where drawn; else a mention.
+- [x] **Santa**, *You Can't Guess!*: named 4 times, first on page 2. My guess: a character where drawn; else a mention.→  same as Santa Claus (heard only)
 
 **Volume 10**
 
@@ -658,7 +658,7 @@ characters are the ones who never speak: robots, monsters, animals.
 - [ ] **Bernard**, *Operation St. Bernard*: named 5 times, first on page 2. My guess: a St. Bernard: Bolivar (a tag)?
 - [ ] **Bernards**, *Operation St. Bernard*: named 3 times, first on page 2. My guess: St. Bernards: a breed.
 - [ ] **Booneheads**, *Ten-Star Generals*: named 8 times, first on page 2. My guess: ?
-- [ ] **Bumblehead**, *The Truant Nephews*: named 3 times, first on page 2. My guess: ?
+- [x] **Bumblehead**, *The Truant Nephews*: named 3 times, first on page 2. My guess: ? → same as Mr. Bumblehead
 
 **Volume 11**
 
@@ -670,32 +670,32 @@ characters are the ones who never speak: robots, monsters, animals.
 **Volume 12**
 
 - [ ] **Dawson**, *Back to the Klondike*: named 5 times, first on page 4. My guess: a place.
-- [ ] **Glittering Goldie**, *Back to the Klondike*: named 7 times, first on page 4. My guess: Goldie O'Gilt (a tag): another name for her.
+- [x] **Glittering Goldie**, *Back to the Klondike*: named 7 times, first on page 4. My guess: Goldie O'Gilt (a tag): another name for her.→  same as Goldie O'Gilt 
 
 **Volume 13**
 
 - [ ] **Squanderbilt**, *A Charitable Chore*: named 3 times, first on page 7. My guess: ?
-- [ ] **Prof. Batty**, *Flip Decision*: named 3 times, first on page 1. My guess: Professor Batty (a speaker, section C).
+- [ ] **Prof. Batty**, *Flip Decision*: named 3 times, first on page 1. My guess: Professor Batty (a speaker, section C). → same as Professor Batty
 - [ ] **Cherk**, *The Hypno-Gun*: named 4 times, first on page 4. My guess: a sound.
 - [ ] **Haah**, *Trick or Treat*: named 3 times, first on page 20. My guess: a sound.
 - [ ] **Petrolio**, *Turkey with All the Schemings*: named 8 times, first on page 4. My guess: ?
 
 **Volume 14**
 
-- [ ] **Petruccio**, *Million Dollar Pigeon*: named 5 times, first on page 2. My guess: ?
+- [x] **Petruccio**, *Million Dollar Pigeon*: named 5 times, first on page 2. My guess: ?
 - [ ] **Theseus**, *The Fabulous Philosopher's Stone*: named 3 times, first on page 10. My guess: a mention.
 - [ ] **Argo**, *The Golden Fleecing*: named 11 times, first on page 5. My guess: a ship.
 - [ ] **Caesar**, *The Golden Fleecing*: named 4 times, first on page 10. My guess: a mention.
 - [ ] **Jason**, *The Golden Fleecing*: named 7 times, first on page 6. My guess: a mention.
-- [ ] **Senga**, *The Golden Fleecing*: named 3 times, first on page 6. My guess: ?
+- [x] **Senga**, *The Golden Fleecing*: named 3 times, first on page 6. My guess: ? → same as Harpie Agnes
 - [ ] **Jockey Room**, *The Tuckered Tiger*: named 3 times, first on page 7. My guess: not a name.
 
 **Volume 15**
 
 - [ ] **Davy**, *A Descent Interval*: named 3 times, first on page 4. My guess: a mention: Davy Jones.
 - [ ] **Jones**, *A Descent Interval*: named 3 times, first on page 4. My guess: a mention: Davy Jones.
-- [ ] **Santa Claus**, *Search for the Cuspidoria*: named 10 times, first on page 2. My guess: a character where drawn; else a mention.
-- [ ] **Bill Hiccup**, *The Ghost Sheriff of Last Gasp*: named 3 times, first on page 7. My guess: ?
+- [x] **Santa Claus**, *Search for the Cuspidoria*: named 10 times, first on page 2. My guess: a character where drawn; else a mention. (heard only)
+- [x] **Bill Hiccup**, *The Ghost Sheriff of Last Gasp*: named 3 times, first on page 7. My guess: ? → same as Wild Bill Hiccup
 - [ ] **Haaah**, *Turkey Trot at One Whistle*: named 4 times, first on page 6. My guess: a sound.
 
 **Volume 16**
@@ -707,7 +707,7 @@ characters are the ones who never speak: robots, monsters, animals.
 **Volume 17**
 
 - [ ] **Rak Rak**, *Donald's Raucous Role*: named 4 times, first on page 7. My guess: a sound.
-- [ ] **Sidney**, *Good Canoes and Bad Canoes*: named 4 times, first on page 8. My guess: ?
+- [x] **Sidney**, *Good Canoes and Bad Canoes*: named 4 times, first on page 8. My guess: ?
 
 **Volume 18**
 
@@ -723,12 +723,12 @@ characters are the ones who never speak: robots, monsters, animals.
 **Volume 19**
 
 - [ ] **Hyeh**, *Forbidden Valley*: named 4 times, first on page 4. My guess: a sound.
-- [ ] **Stickarees**, *Forbidden Valley*: named 8 times, first on page 15. My guess: a people?
+- [x] **Stickarees**, *Forbidden Valley*: named 8 times, first on page 15. My guess: a people?
 - [ ] **Yoo Hoo**, *Mocking Bird Ridge*: named 3 times, first on page 3. My guess: a call.
 - [ ] **Sagmore**, *Sagmore Springs Hotel*: named 11 times, first on page 2. My guess: a place (the hotel).
 - [x] **Yonson**, *The Half-Baked Baker*: named 6 times, first on page 3. My guess: a character?
-- [ ] **Charley**, *The Tenderfoot Trap*: named 7 times, first on page 8. My guess: ?
-- [ ] **Annie**, *The Titanic Ants!*: named 4 times, first on page 4. My guess: ?
+- [x] **Charley**, *The Tenderfoot Trap*: named 7 times, first on page 8. My guess: ?
+- [x] **Annie**, *The Titanic Ants!*: named 4 times, first on page 4. My guess: ?
 - [ ] **Tiva**, *Wishing Stone Island*: named 6 times, first on page 3. My guess: ?
 
 **Volume 20**
@@ -790,7 +790,7 @@ characters are the ones who never speak: robots, monsters, animals.
 
 - [ ] **Colosso**, *Let Sleeping Bones Lie*: named 3 times, first on page 5. My guess: ?
 - [x] **Lessie**, *Mystery of the Loch*: named 4 times, first on page 3. My guess: the monster of the loch: a character?
-- [ ] **Snootleys**, *The Dog-sitter*: named 6 times, first on page 1. My guess: Mr. and Mrs. Snootley (section C).
+- [x] **Snootleys**, *The Dog-sitter*: named 6 times, first on page 1. My guess: Mr. and Mrs. Snootley (section C).
 
 **Volume 26**
 
