@@ -24,6 +24,7 @@ from loguru import logger
 
 from barks_reader.core import log_markers
 from barks_reader.core.all_search import AllSearch, HandOff
+from barks_reader.core.heard_only import heard_only_note
 from barks_reader.core.image_selector import ImageInfo, caption_title
 from barks_reader.core.keys import (
     KEY_DOWN,
@@ -466,6 +467,7 @@ class SearchScreen(FloatLayout):
         pages_of: Callable[[str], str] | None = None,
         *,
         mode: SearchScreenMode,
+        note_of: Callable[[str], str] | None = None,
     ) -> None:
         """Fill `layout` with a row per listed story.
 
@@ -477,12 +479,15 @@ class SearchScreen(FloatLayout):
                 a tag's pages in it, shown after the story's issue and year.
             mode: The search mode the list is of; its last-opened row goes with the
                 old rows, and no other mode's does.
+            note_of: Returns what a row says last, in brackets: "heard only" where a
+                listed tag's character is only heard in the story, or "".
 
         """
         layout.clear_widgets()
         self._selected_result_buttons.pop(mode, None)
         for i, title_str in enumerate(title_strings):
-            btn = story_row(title_str, i, "" if pages_of is None else pages_of(title_str))
+            pages = "" if pages_of is None else pages_of(title_str)
+            btn = story_row(title_str, i, pages, "" if note_of is None else note_of(title_str))
             btn.bind(
                 on_release=lambda b, t=title_str: self._on_result_row_released(b, t, on_select)
             )
@@ -518,6 +523,16 @@ class SearchScreen(FloatLayout):
             return get_concat_page_nums_str(pages) if pages else ""
 
         return pages_text
+
+    def _listed_tags_note_of(self) -> Callable[[str], str]:
+        """Return a row's note on the listed tags' characters heard only in its story."""
+        tags = self._listed_tags()
+
+        def note_text(title_str: str) -> str:
+            title = listed_title(title_str)
+            return "" if title is None else heard_only_note(tags, title)
+
+        return note_text
 
     def _listed_tags(self) -> list[Tags]:
         """Return the tags the listed stories were found by: the one listed, or those picked.
@@ -846,6 +861,7 @@ class SearchScreen(FloatLayout):
             self._tag_titles,
             self._on_tag_result_goto_title,
             pages_of=self._listed_tags_pages_of(),
+            note_of=self._listed_tags_note_of(),
             mode=SearchScreenMode.TAG,
         )
         self._add_none_in_era_row(title_results_layout, titles)
@@ -1057,6 +1073,7 @@ class SearchScreen(FloatLayout):
             self._tag_titles,
             self._on_tag_result_goto_title,
             pages_of=self._listed_tags_pages_of(),
+            note_of=self._listed_tags_note_of(),
             mode=SearchScreenMode.TAG,
         )
         if not selection.included:

@@ -640,6 +640,19 @@ class TestStoriesSubtree:
         assert len(rows) == len(in_collection)
         assert tag_spec.text == get_markup_text_with_num_titles(Tags.DAISY.value, len(rows))
 
+    def test_a_tag_s_row_notes_a_story_its_character_is_heard_only_in(
+        self, specs: tuple[NodeSpec, ...]
+    ) -> None:
+        tag_spec = _find_tag_spec(specs, Tags.DAISY)
+        assert tag_spec.lazy_children is not None
+        notes = {
+            row.fanta_info.comic_book_info.title: row.note
+            for row in tag_spec.lazy_children()
+            if row.fanta_info is not None
+        }
+        assert notes[Titles.SINGAPORE_JOE] == "heard only"
+        assert notes[Titles.DONALDS_PARTY] == ""
+
 
 def _every_spec(specs: Iterable[NodeSpec]) -> Iterator[NodeSpec]:
     """Walk the whole tree, the rows a node makes on opening too."""

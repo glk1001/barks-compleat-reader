@@ -301,16 +301,17 @@ def listed_title(title_str: str) -> Titles | None:
     return STR_TITLE_TO_ENUM.get(ComicBookInfo.get_title_str_from_display_title(title_str))
 
 
-def title_row_detail(title_str: str, pages: str = "") -> str:
+def title_row_detail(title_str: str, pages: str = "", note: str = "") -> str:
     """Return what a results row says after its story: "FC 408, 1952, p 3-4,7".
 
     Args:
         title_str: The row's text: a story as displayed, or a notice.
         pages: The pages the row's story lists ("3-4,7"), or "" for none.
+        note: Said last, in brackets: "heard only", or "" for nothing.
 
     Returns:
-        The story's issue and the year it came out, then its pages if it lists any;
-        just the pages, or "", for a row that is no story.
+        The story's issue and the year it came out, then its pages if it lists any,
+        then the note; just the pages and note, or "", for a row that is no story.
 
     """
     title = listed_title(title_str)
@@ -320,7 +321,10 @@ def title_row_detail(title_str: str, pages: str = "") -> str:
         parts.append(f"{info.get_shortest_issue_title()}, {info.issue_year}")
     if pages:
         parts.append(f"p {pages}")
-    return ", ".join(parts)
+    detail = ", ".join(parts)
+    if note:
+        detail = f"{detail} ({note})" if detail else f"({note})"
+    return detail
 
 
 def search_lifting_speaker[R](

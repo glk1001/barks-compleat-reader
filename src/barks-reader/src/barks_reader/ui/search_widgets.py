@@ -73,7 +73,9 @@ class _SearchResultButton(Button):
 COVER_ROW_TEXT = "[Cover]"
 
 
-def story_row(title_str: str, row_index: int, pages: str = "") -> _SearchResultButton:
+def story_row(
+    title_str: str, row_index: int, pages: str = "", note: str = ""
+) -> _SearchResultButton:
     """Return a listed story's row: its title, and faintly its issue, year and pages.
 
     The one maker of a story's row, for the title, tag and All searches: a cover says
@@ -83,6 +85,7 @@ def story_row(title_str: str, row_index: int, pages: str = "") -> _SearchResultB
         title_str: The story as displayed, or a notice.
         row_index: The row's place in its list.
         pages: The pages the row's story lists ("3-4,7"), or "" for none.
+        note: Said after them, in brackets: "heard only", or "" for nothing.
 
     Returns:
         The row, not yet bound to what pressing it does.
@@ -92,7 +95,7 @@ def story_row(title_str: str, row_index: int, pages: str = "") -> _SearchResultB
     return _SearchResultButton(
         text=COVER_ROW_TEXT if is_cover else title_str,
         row_index=row_index,
-        detail=title_row_detail(title_str, pages),
+        detail=title_row_detail(title_str, pages, note),
         is_cover=is_cover,
     )
 

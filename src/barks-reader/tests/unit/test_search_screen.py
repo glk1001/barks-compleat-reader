@@ -4753,6 +4753,33 @@ class TestTagRowPages:
             assert pages_of("No Such Story") == ""
         listed_tags.assert_called_once_with()  # once for the list, not per row
 
+    def test_a_row_notes_a_listed_character_heard_only_in_its_story(self) -> None:
+        screen = SearchScreen.__new__(SearchScreen)
+        joe = ENUM_TO_STR_TITLE[Titles.SINGAPORE_JOE]
+        party = ENUM_TO_STR_TITLE[Titles.DONALDS_PARTY]
+        with patch.object(SearchScreen, "_listed_tags", return_value=[Tags.DAISY]) as listed:
+            note_of = screen._listed_tags_note_of()
+            assert note_of(joe) == "heard only"
+            assert note_of(party) == ""
+            assert note_of("No Such Story") == ""
+        listed.assert_called_once_with()  # once for the list, not per row
+
+    def test_a_row_shows_its_note_last(self) -> None:
+        rows = BoxLayout(orientation="vertical")
+        screen = SearchScreen.__new__(SearchScreen)
+        screen._selected_result_buttons = {}
+        joe = ENUM_TO_STR_TITLE[Titles.SINGAPORE_JOE]
+        screen._populate_title_results(
+            rows,
+            [joe],
+            lambda _t: None,
+            pages_of=lambda _t: "9",
+            mode="Title",
+            note_of=lambda _t: "heard only",
+        )
+        (row,) = rows.children
+        assert row.detail.endswith(", p 9 (heard only)")
+
     def test_a_row_shows_the_pages_after_its_issue(self) -> None:
         rows = BoxLayout(orientation="vertical")
         screen = SearchScreen.__new__(SearchScreen)

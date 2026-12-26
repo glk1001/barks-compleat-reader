@@ -338,9 +338,19 @@ class TitleTreeViewNode(BoxLayout, BaseTreeViewNode):
 
     @classmethod
     def create_from_fanta_info(
-        cls, fanta_info: FantaComicBookInfo, on_press_callback: Callable
+        cls, fanta_info: FantaComicBookInfo, on_press_callback: Callable, note: str = ""
     ) -> TitleTreeViewNode:
-        """Create and configure a new TitleTreeViewNode."""
+        """Create and configure a new TitleTreeViewNode.
+
+        Args:
+            fanta_info: The title.
+            on_press_callback: Called when the row's number, title or issue is pressed.
+            note: Said after the issue, in brackets: "heard only", or "" for nothing.
+
+        Returns:
+            The node.
+
+        """
         node = cls(fanta_info)
 
         node.ids.num_label.text = str(fanta_info.fanta_chronological_number)
@@ -362,6 +372,8 @@ class TitleTreeViewNode(BoxLayout, BaseTreeViewNode):
             sup_font_size,
             color_to_markup_hex(theme().text_secondary),
         )
+        if note:
+            node.ids.issue_label.text += f" [i]({note})[/i]"
         node.ids.issue_label.bind(on_press=on_press_callback)
 
         return node

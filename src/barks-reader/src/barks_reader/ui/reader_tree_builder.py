@@ -145,7 +145,7 @@ class ReaderTreeBuilder:
         if spec.kind is NodeKind.TITLE_ROW:
             assert spec.fanta_info is not None
             title_node = TitleTreeViewNode.create_from_fanta_info(
-                spec.fanta_info, self._tree_view_manager.on_title_row_button_pressed
+                spec.fanta_info, self._tree_view_manager.on_title_row_button_pressed, spec.note
             )
             if self._read_states is not None:
                 # A row made after the history last changed: no later change marks it.

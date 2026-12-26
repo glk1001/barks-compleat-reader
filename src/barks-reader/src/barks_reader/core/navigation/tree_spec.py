@@ -45,6 +45,7 @@ from barks_fantagraphics.fanta_comics_info import (
 
 from barks_reader.core.document_chapters import find_document_chapters
 from barks_reader.core.filtered_title_lists import FilteredTitleLists
+from barks_reader.core.heard_only import heard_only_note
 from barks_reader.core.playlists import PLAYLISTS, Playlist, get_playlist_title_infos
 from barks_reader.core.read_state import ReadState, ReadStates
 from barks_reader.core.reader_consts_and_types import (
@@ -247,6 +248,8 @@ class NodeSpec:
     repopulate_on_expand: bool = False
     # A tick-box row's: asked when the row is made, for whether it starts ticked.
     ticked: Callable[[], bool] | None = None
+    # A title row's word after its issue, "heard only", or "".
+    note: str = ""
 
 
 def build_reader_tree_spec(
@@ -294,9 +297,17 @@ def build_reader_tree_spec(
     )
 
 
-def _title_rows(title_infos: Iterable[FantaComicBookInfo]) -> tuple[NodeSpec, ...]:
+def _title_rows(
+    title_infos: Iterable[FantaComicBookInfo], tag: Tags | None = None
+) -> tuple[NodeSpec, ...]:
+    """Make a row per title; under a tag, a row notes the tag's character is heard only."""
     return tuple(
-        NodeSpec(kind=NodeKind.TITLE_ROW, fanta_info=title_info) for title_info in title_infos
+        NodeSpec(
+            kind=NodeKind.TITLE_ROW,
+            fanta_info=title_info,
+            note="" if tag is None else heard_only_note((tag,), title_info.comic_book_info.title),
+        )
+        for title_info in title_infos
     )
 
 
@@ -1168,7 +1179,7 @@ class _SpecBuilder:
             kind=NodeKind.STORY_GROUP,
             text=get_markup_text_with_num_titles(tag.value, len(title_infos)),
             destination=TagDestination(tag=tag),
-            lazy_children=partial(_title_rows, title_infos),
+            lazy_children=partial(_title_rows, title_infos, tag),
         )
 
     def _get_tagged_titles(self, tag: Tags) -> list[Titles]:

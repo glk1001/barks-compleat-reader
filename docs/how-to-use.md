@@ -423,6 +423,10 @@ included, to *not* (its stories left out), to taken out. Tags can be typed as we
 `year:1950-55` or `vol:7` to keep only the stories of those years or that volume — and <kbd>Enter</kbd>
 puts them in place of the tags picked (a range shows as a chip of its own: *years 1950-55*).
 
+A story a character is heard in but never drawn — Daisy on the telephone in *Singapore Joe* — is
+listed under the character's tag all the same, and says *(heard only)* after its issue, here and
+under the tag in the tree.
+
 ### Narrowing the results
 
 - **Era** — a row of year ranges above the results (*All years*, *1942-46*, …, *1962-71*) lists only

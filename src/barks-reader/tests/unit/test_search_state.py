@@ -343,6 +343,11 @@ class TestTitleRowDetail:
     def test_the_pages_a_story_lists_come_after_its_year(self) -> None:
         assert title_row_detail("The Golden Helmet", "3-4,7") == "FC 408, 1952, p 3-4,7"
 
+    def test_a_note_comes_last_in_brackets(self) -> None:
+        detail = title_row_detail("The Golden Helmet", "3-4,7", "heard only")
+        assert detail == "FC 408, 1952, p 3-4,7 (heard only)"
+        assert title_row_detail("None in 1950-55", note="heard only") == "(heard only)"
+
     def test_a_row_that_is_no_story_shows_no_detail(self) -> None:
         assert listed_title("None in 1950-55") is None
         assert title_row_detail("None in 1950-55") == ""

@@ -26,6 +26,7 @@ from barks_fantagraphics.comic_book_info import COVERS_SET
 from barks_fantagraphics.fanta_comics_info import ALL_FANTA_COMIC_BOOK_INFO
 from barks_fantagraphics.speech_markup import escape_markup
 
+from .heard_only import heard_only_note
 from .index_headings import (
     SEE_REFERENCES,
     index_sort_key,
@@ -205,16 +206,25 @@ def tagged_pages(item_id: Tags | TagGroups, sub_item_id: Titles | Tags) -> tuple
 
 
 def tagged_title_with_page_nums(title: Titles, tag: Tags) -> tuple[str, str]:
-    """Return the first page to goto, and the sortable title with page numbers."""
+    """Return the first page to goto, and the sortable title with page numbers.
+
+    A story the tag's character is only heard in says so last: "(heard only)".
+    """
+    heard = _heard_only_text(title, tag)
     if (tag, title) not in BARKS_TAGGED_PAGES:
-        return "", indexable_title(title)
+        return "", indexable_title(title) + heard
 
     page_nums = BARKS_TAGGED_PAGES[(tag, title)]
 
     title_str = indexable_title(title)
     page_nums_str = get_concat_page_nums_str(page_nums)
 
-    return page_nums[0], title_str + ", " + page_nums_str
+    return page_nums[0], title_str + ", " + page_nums_str + heard
+
+
+def _heard_only_text(title: Titles, tag: Tags) -> str:
+    note = heard_only_note((tag,), title)
+    return f" ({note})" if note else ""
 
 
 def tag_sub_items(tag: Tags) -> list[tuple[Titles, str, str]]:

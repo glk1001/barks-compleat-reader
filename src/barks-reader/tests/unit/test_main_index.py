@@ -244,6 +244,12 @@ class TestTaggedTitleRows:
             row = tagged_title_with_page_nums(Titles.BACK_TO_THE_KLONDIKE, Tags.ALASKA)
         assert row == ("7", "Back to the Klondike, 7-9,12")
 
+    def test_a_story_the_character_is_heard_only_in_says_so(self) -> None:
+        page, text = tagged_title_with_page_nums(Titles.SINGAPORE_JOE, Tags.DAISY)
+        assert (page, text) == ("9", "Singapore Joe, 9 (heard only)")
+        _page, text = tagged_title_with_page_nums(Titles.TOO_FIT_TO_FIT, Tags.DAISY)
+        assert not text.endswith(" (heard only)")
+
     def test_a_title_tagged_as_a_whole_opens_at_its_start(
         self,
     ) -> None:

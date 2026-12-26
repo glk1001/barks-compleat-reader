@@ -319,7 +319,7 @@ class TestDeferredPopulation:
             node.populate_callback()
 
         mock_create.assert_called_once_with(
-            fanta_info, mock_dependencies["tree_view_manager"].on_title_row_button_pressed
+            fanta_info, mock_dependencies["tree_view_manager"].on_title_row_button_pressed, ""
         )
         mock_dependencies["reader_tree_view"].add_node.assert_called_with(title_node, parent=node)
 

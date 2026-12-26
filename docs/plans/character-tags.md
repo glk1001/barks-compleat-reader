@@ -864,8 +864,8 @@ characters are the ones who never speak: robots, monsters, animals.
   the name without its title, S in two: *A* to *V–Z*, 13 to 40 each. Tag search and the
   Main Index leave the groups out and list the characters.
 - **Heard only** (`BARKS_HEARD_ONLY`): the 13 stories marked so, or ticked with every line
-  off-panel. The display of it, "(heard only)" in tag search and the story lists, is a
-  change to come.
+  off-panel. Such a story says "(heard only)" after its issue in the character's list in
+  the tree, in tag search and in the Main Index.
 - **Left for later:** the pig villains among the new one-offs (rule 7); the Main Index's
   headings for the new names, which list as lettered (*Mr. Faraway* under M, not
   *Faraway, Mr.*); the data pack's Statistics charts, stale until

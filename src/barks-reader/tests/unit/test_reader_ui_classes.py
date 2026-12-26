@@ -373,7 +373,9 @@ class TestATitleNodesRow:
             yield get_issue_info
 
     @staticmethod
-    def _create(info: MagicMock, on_press: MagicMock, *, footnote: bool) -> TitleTreeViewNode:
+    def _create(
+        info: MagicMock, on_press: MagicMock, *, footnote: bool, note: str = ""
+    ) -> TitleTreeViewNode:
         app = MagicMock()
         app.font_manager.tree_view_issue_label_font_size = 11
 
@@ -392,7 +394,7 @@ class TestATitleNodesRow:
             ),
             patch.object(TitleTreeViewNode, "__init__", autospec=True, side_effect=init),
         ):
-            return TitleTreeViewNode.create_from_fanta_info(info, on_press)
+            return TitleTreeViewNode.create_from_fanta_info(info, on_press, note)
 
     def test_the_row_shows_the_number_the_title_and_the_issue(self, issue_info: MagicMock) -> None:
         node = self._create(_fanta_info(), MagicMock(), footnote=False)
@@ -401,6 +403,12 @@ class TestATitleNodesRow:
         assert node.ids.title_label.text == "Lost in the Andes!"
         assert node.ids.issue_label.text == "FC 223"
         assert issue_info.call_count == 1
+
+    def test_a_note_follows_the_issue_in_brackets(self, issue_info: MagicMock) -> None:
+        del issue_info
+        node = self._create(_fanta_info(), MagicMock(), footnote=False, note="heard only")
+
+        assert node.ids.issue_label.text == "FC 223 [i](heard only)[/i]"
 
     def test_every_part_of_the_row_is_bound_to_the_press(self, issue_info: MagicMock) -> None:
         del issue_info
