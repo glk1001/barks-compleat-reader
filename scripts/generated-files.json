@@ -40,13 +40,13 @@
     "outputs": {
       "page-1.jpg": "9c9154af81fd7127b6dea09f4af63f9e4cebd88b4d4e626b09f7a678eb7bf560",
       "page-2.jpg": "f9d7fe97420efe971220c7c314e5ce1f0d363d873c2634262ff9e779032bc801",
-      "page-3.jpg": "b0d1448eff9f9f4251e5a414946df5561afc64d6f33acb37428df42caad3e598",
-      "page-4.jpg": "5b54971e124e4a952de5e77bd5a4de77fe2b7141d20213f617de64abb086a002",
-      "page-5.jpg": "543a9394081fbcad8066d6929e8fc4c33ff509435c0db5fbad1c2ed3d42e15f0",
-      "page-6.jpg": "87292aa70d1b5d5c378f2257b9db54bef4df8342afe5da58d27d4140198bdc78",
-      "page-7.jpg": "4d03fb0d7c126ef1dd260eccb8917ef4bbacf8ac00fd727c3bc3a5257f60cdd9",
-      "page-8.jpg": "a563adb6282b717946e9085e0db91812f3ed35de3113b1fbc5283bfd6349e46c",
-      "page-9.jpg": "a306ebf612fdb328e4edd8d995fade730db775140d479cdfe4e30f9c37939ce6"
+      "page-3.jpg": "5bd8ee9c4e7b02e69f9ed7926ddd4cf2ea22947128d1f812aa4a17f268533e30",
+      "page-4.jpg": "79313f4458b2404375d07a6e4082504f69b8afd683a522a97af4638c6cdc968a",
+      "page-5.jpg": "4c6c96bf0bff4796a5dd665584206e41ee70c1fa6984a9d0083d680ec0cd0d9a",
+      "page-6.jpg": "98da1666a54b35dfab3551a5bd07e7c98ee9b9aa96d6ff290b541d1b6e2e8747",
+      "page-7.jpg": "8183b2f8fd1c060a02c79e1e24e196062dd0b8af5b78af82bcc45dc324b43bb4",
+      "page-8.jpg": "c42d44388633e3b9758e80ddafef3fabb3d21d6f2422603a21bdee9b4caf0fd1",
+      "page-9.jpg": "6e499fbc88a65b7c69a3db3db146887587677184d7b9667057bcc3cb1ce10c06"
     },
     "sources": {
       "Fantagraphics-fixes-and-additions/Carl Barks Vol. 12 - Uncle Scrooge - Only a Poor Old Man (Digital-Empire)/images/249.jpg": "6f754665ddee9bf28c4d34e51d514a376698910967541b1212cdb03c96ff52a1",
@@ -61,7 +61,7 @@
       "docs/how-to-press-the-picture.jpg": "73157f88ee02c8b0a1c42eea94a3be525d3309e5e1c0572a59253c5c4f591634",
       "docs/how-to-reader-bar-hidden.jpg": "6e8d60613f9c1c30f875310007ac9c90e7d693ea05b180db48fa9a0f2959a449",
       "docs/how-to-reader-bar-shown.jpg": "0839f51f0bb0e67e52f83a3eed9c1823244d83e47a6594574af2eeada627e65b",
-      "docs/how-to-use.md": "ef9daf29b300b75476630d7f928f50570d01261cbdcc2ee0fd5b969f8f99116a",
+      "docs/how-to-use.md": "54a147742d8ef63f2cac516a3c0d7e1c45282c03db8950f047ff23157d878e9f",
       "docs/icon-back-arrow.png": "ef7a33735dde17a133fb3f129c71565a5727a7d02ae788293c7518168e594c97",
       "docs/icon-close.png": "de943f966ca046af99b54a174606c7638d3386ab1a2f2d0029fc3854fdc1dafe",
       "docs/icon-collapse.png": "4fb70bcfeef4a065e9b4ecc1dad492d96f4c67848b8941b97eda669a6fd19a31",
