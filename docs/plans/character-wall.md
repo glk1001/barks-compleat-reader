@@ -33,24 +33,25 @@ wall of sound effects (`docs/plans/sound-effects-wall.md`) with faces for noises
 
 ## What the data says
 
-Counted on 2026-12-27, from the tag tables, the OCR files and the search index.
+Counted on 2026-12-27, from the tag tables, the OCR files and the search index, and again
+after stage 1.
 
-- **391 one-off characters**, each in one story. Nine are heard only, and get no tile.
+- **371 one-off characters**, each in one story, after stage 1 took 20 tags off. Five are
+  heard only, and get no tile: Alvis Lessly, Clipski, Jeems, Miss Twidley and Shoeless Pashly.
 - **27 more** are under Secondary Characters, the six pig villains among them.
 - **Primary Characters** has five that are characters: the Beagle Boys, Daisy, Gladstone, Gyro
   and the Junior Woodchucks. Its other three tags sort stories (*Gyro in GG series*).
 - **Donald, Scrooge and the nephews have no tag**, so the wall names them itself. The nephews
   are one tile.
-- That is **some 415 tiles at most**, before stage 1 takes out the characters never drawn.
+- That is **some 400 tiles at most**.
 - **Where a character is on a page is not recorded anywhere.** The OCR says who speaks in
   which panel, which finds the panel, and the box round the character has to be made.
 - 344 of the one-offs speak in a panel they are not said to be outside of; 65 of them in
   only one such panel, so there is no other to choose without looking for silent ones.
-- 41 one-offs have no line at all. Most come from section D of the tag review, where each was
-  a guess from a name being said often. At least one is **wrong**: Susiebelle Swan of *The
-  Gilded Man* is Gladstone's "late distant relative", and never drawn.
+- The other 27 have no line, or are only heard from outside the panel, or speak on a page with
+  no panel records. Stage 1 looked each of them up.
 - The vision pass's page records list who is drawn on a page, silent or not. They prove a
-  character is there but not that one is absent: the Squattie and Roscoe the robot are drawn,
+  character is there but not that one is absent: Siwash and Roscoe the robot are drawn,
   and not listed.
 
 ## What the trial showed
@@ -73,7 +74,7 @@ proposed from the speaker calls, and the boxes placed by eye on a grid over each
 ## Fixing tiles by hand
 
 Every tile can be overruled, one at a time and at any time, by a line in
-`scripts/character_tile_choices.txt`: the sound effects' choices file, with a box added.
+`scripts/character_tile_choices.txt`: the sound effects' choices file, with a box added. <!-- docs-refs: ok -->
 
 <!-- cspell:disable -->
 | Line | What it does |
@@ -87,7 +88,7 @@ Every tile can be overruled, one at a time and at any time, by a line in
   exists and the box is in it. It does not check that the character is there.
 - **A box is in hundredths of its panel**, so it holds for a page scanned at another size.
 - **A fix is never lost.** The proposed boxes are in a file of their own,
-  `scripts/character_tile_boxes.json`, which the vision pass writes. Proposing again changes
+  `scripts/character_tile_boxes.json`, which the vision pass writes. Proposing again changes <!-- docs-refs: ok -->
   that file alone, and a choice always wins over it.
 
 **The review page** is where the lines are made, as for the sound effects. Pressing a tile
@@ -146,8 +147,9 @@ As the wall of sound effects does, in keys, taps, focus frame, Close and Go Back
   each, read for the best panel and the box, as in the trial. The answers are checked for shape
   (from about 0.7 to 1.5 times as wide as tall) and for lying inside the panel, and moved clear
   of the texts' boxes where that does not cut the character.
-- **The script**, `scripts/generate_character_tiles.py`, with its choosing in a module of its
-  own as the sound effects' is, cuts the tiles, and writes the review page and the wall's file.
+- **The script**, `scripts/generate_character_tiles.py`, <!-- docs-refs: ok -->
+  with its choosing in a module of its own as the sound effects' is, cuts the tiles, and writes
+  the review page and the wall's file.
 - **In the data pack** the file is `Reader Files/Characters.zip`: a plain table, and encrypted
   tiles. The 666 tiles of sound effects are 18 MB; these are fewer and larger. A reader with an
   older pack has no such file, and no row in the tree.
@@ -159,11 +161,20 @@ As the wall of sound effects does, in keys, taps, focus frame, Close and Go Back
 
 Each is its own change, green on its own.
 
-1. **The list of characters.** Look up the 41 with no line, and the six who speak only from
-   outside the panel. Those only mentioned are proposed to lose the tag, by rule 1 of the tag
-   review. Known already: Susiebelle Swan. To check: Olaf the Blue, only named on his marked
-   page; and the Roscoe of *The Code of Duckburg*, marked heard only, whom the page records have
-   drawn on six pages. *Needs the maintainer:* a yes to each tag taken off.
+1. **The list of characters.** *Done on 2026-12-27.* The 47 with no line, or heard only from
+   outside the panel, were looked up, and 20 tags taken off with the maintainer's yes:
+   - *Not characters:* Ajax (both of that name), Andy, Talltree and Snorf.
+   - *Only mentioned:* Bruto (*Dangerous Disguise*), Mr. Bumblehead, King Nutmost the Rash,
+     Olaf the Blue, Rimfire Remington, Susiebelle Swan, Trigger Trueshot, Professor Utterbunk
+     and Yonson. Senator Snoggin is only a carving.
+   - *Another name of someone tagged:* Gnossy (Gnostradamus), Squattie (Siwash) and Wild Bill
+     Hiccup (Wild Bill Trueshot), which the search still finds; and two parts that are played,
+     Mrs. Cootley and Lord Fatwallet.
+
+   Eight marked pages and four heard-only marks were put right too. For stage 2: Donner and
+   Blitzen are in Santa's team (`8/076`), and nothing says which is which; Swamphole McDuck is
+   the skeleton in his armor (`6/020/5`); and the pages of Joe (*Mechanized Mess*, `28/145`) and
+   Ludwig von Drake (`28/083`) have no restored picture, so their tiles need another source.
 2. **The tiles.** The candidates, the boxes, the script, the review page with its crop frame,
    and the choices file. *Needs the maintainer:* the look through, and the fix-ups.
 3. **The wall's file and its checks.**
@@ -184,7 +195,7 @@ Each is its own change, green on its own.
 ## The trial's tiles
 
 The 30, as lines for the choices file, to start it with once the maintainer has been through
-them.
+them. Siwash's is new: the trial's was of his breed, in a dog book.
 
 <!-- cspell:disable -->
 ```text
@@ -217,6 +228,6 @@ Little Helper = 30/208/7 @ 8 32 48 86
 Terries = 16/048/6 @ 9 28 73 92
 Harpie Agnes = 14/204/1 @ 25 15 84 82
 Roscoe (Roscoe the Robot) = 20/175/4 @ 40 4 72 64
-Squattie = 4/084/6 @ 2 22 58 100
+Siwash = 4/086/5 @ 12 19 70 95
 ```
 <!-- cspell:enable -->

@@ -881,6 +881,8 @@ characters are the ones who never speak: robots, monsters, animals.
 - **Done since, by 2026-12-27:** the Main Index's headings for the new names
   (`docs/plans/main-index-headings.md`), the `barks-ocr` knock-on above, and the data pack's
   Statistics charts, redrawn for the review.
-- **Left for later:** the pig villains among the new one-offs (rule 7); and a check of the 41
-  one-offs with no line, of whom some are only mentioned (Susiebelle Swan is one). That is
-  stage 1 of the wall of characters (`docs/plans/character-wall.md`).
+- **The one-offs with no line were checked** on 2026-12-27, and 20 tags taken off, so the counts
+  and some of the names above are of before that. Three heard-only marks went with a character who
+  is drawn, and Alvis Lessly got one. It is stage 1 of the wall of characters
+  (`docs/plans/character-wall.md`), which lists them.
+- **Left for later:** the pig villains among the new one-offs (rule 7).
