@@ -3323,7 +3323,7 @@ BARKS_TAGGED_PAGES: dict[tuple[Tags, Titles], list[str]] = {
     (Tags.PEDRO_THE_GILDED_MAN, Titles.GILDED_MAN_THE): ["8"],
     (Tags.PEDRO_THE_TRAMP_STEAMER, Titles.TRAMP_STEAMER_THE): ["4"],
     (Tags.PETE_PIZEN_SPRING_DUDE_RANCH, Titles.PIZEN_SPRING_DUDE_RANCH): ["1"],
-    (Tags.PETRUCCIO, Titles.MILLION_DOLLAR_PIGEON): ["2"],
+    (Tags.PETRUCCIO, Titles.MILLION_DOLLAR_PIGEON): ["1"],
     (Tags.PHILO_T_ELLIC, Titles.GILDED_MAN_THE): ["5"],
     (Tags.PHOSPHORUS, Titles.KRANKENSTEIN_GYRO): ["1"],
     (Tags.PIERRE, Titles.DANGEROUS_DISGUISE): ["16"],
