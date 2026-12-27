@@ -1,4 +1,4 @@
-"""Tests for finding and cutting the panel a sound effect's tile is from."""
+"""Tests for finding and cutting the panel a wall's tile is from."""
 
 from __future__ import annotations
 
@@ -12,22 +12,22 @@ from unittest.mock import MagicMock, patch
 import pytest
 from barks_fantagraphics.barks_titles import Titles
 from barks_fantagraphics.comics_database import get_fanta_title_for_volume
-from barks_reader.core import sound_effect_panels as panels_module
+from barks_reader.core import wall_panels as panels_module
 from barks_reader.core.fantagraphics_volumes import (
     FantagraphicsArchive,
     PageSourceKind,
     VolumeScanError,
 )
-from barks_reader.core.sound_effect_panels import (
+from barks_reader.core.sound_effects import SoundEffectTile
+from barks_reader.core.testing.fakes import FakeScheduler
+from barks_reader.core.wall_panels import (
     LoadedPanel,
     PanelPlace,
-    SoundEffectPanelLoader,
-    SoundEffectPanels,
+    WallPanelLoader,
+    WallPanels,
     cut_panel,
     enlarge_tile,
 )
-from barks_reader.core.sound_effects import SoundEffectTile
-from barks_reader.core.testing.fakes import FakeScheduler
 from PIL import Image
 
 if TYPE_CHECKING:
@@ -65,8 +65,8 @@ def _volume(**kwargs: object) -> FantagraphicsArchive:
     return FantagraphicsArchive(**(fields | kwargs))  # ty: ignore[invalid-argument-type]
 
 
-def _finder(volume: FantagraphicsArchive | None) -> SoundEffectPanels:
-    return SoundEffectPanels(lambda _volume: volume, lambda: _SEGMENTS_DIR)
+def _finder(volume: FantagraphicsArchive | None) -> WallPanels:
+    return WallPanels(lambda _volume: volume, lambda: _SEGMENTS_DIR)
 
 
 class TestFinding:
@@ -81,7 +81,7 @@ class TestFinding:
 
     def test_the_volume_asked_for_is_the_tiles(self) -> None:
         get_volume = MagicMock(return_value=None)
-        assert SoundEffectPanels(get_volume, lambda: _SEGMENTS_DIR).find(_TILE) is None
+        assert WallPanels(get_volume, lambda: _SEGMENTS_DIR).find(_TILE) is None
         get_volume.assert_called_once_with(7)
 
     @pytest.mark.parametrize("pages", ["override_images_page_map", "extra_images_page_map"])
@@ -101,7 +101,7 @@ class TestFinding:
     def test_with_no_volumes_or_none_that_can_be_scanned_there_is_no_panel(self) -> None:
         assert _finder(None).find(_TILE) is None
         cannot = MagicMock(side_effect=VolumeScanError("two of volume 7"))
-        assert SoundEffectPanels(cannot, lambda: _SEGMENTS_DIR).find(_TILE) is None
+        assert WallPanels(cannot, lambda: _SEGMENTS_DIR).find(_TILE) is None
 
 
 def _place(tmp_path: Path, scale: int = 1) -> PanelPlace:
@@ -215,7 +215,7 @@ class _Loading:
         self.workers: list[Thread] = []
         panels = MagicMock()
         panels.find.side_effect = lambda _tile: self.place
-        self.loader = SoundEffectPanelLoader(self.scheduler, panels)
+        self.loader = WallPanelLoader(self.scheduler, panels)
 
     def start_thread(self, **kwargs: object) -> Thread:
         worker = Thread(**kwargs)  # ty: ignore[invalid-argument-type]
@@ -268,7 +268,7 @@ class TestLoading:
             loading.load()
             loading.finish()
         assert [(each.is_whole, each.picture is None) for each in loading.got] == [(False, False)]
-        assert any('panel of the sound effect "CRASH"' in line for line in loguru_sink)
+        assert any('panel of the wall\'s tile "CRASH"' in line for line in loguru_sink)
 
     def test_with_neither_it_is_handed_back_empty(self, loading: _Loading) -> None:
         loading.place = None

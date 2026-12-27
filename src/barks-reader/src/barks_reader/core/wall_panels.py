@@ -1,4 +1,4 @@
-"""The whole panel a sound effect's tile was cut from, out of the reader's own volumes. Kivy-free.
+"""The whole panel a wall's tile was cut from, out of the reader's own volumes. Kivy-free.
 
 A tile says which panel of which volume page it is from, and the panel-segments files, which
 the comic reader lays its pages out by, say where that panel is on the page. The page comes
@@ -35,7 +35,7 @@ if TYPE_CHECKING:
 
     from .fantagraphics_volumes import FantagraphicsArchive
     from .ports import Scheduler
-    from .sound_effects import SoundEffectTile
+    from .wall import WallTile
 
 # How far past its own pixels a tile is drawn, where it stands in for its panel.
 _MAX_TILE_ENLARGED = 2
@@ -61,7 +61,7 @@ class PanelPlace:
     panel: int
 
 
-class SoundEffectPanels:
+class WallPanels:
     """Finds the panel a tile was cut from.
 
     Args:
@@ -79,12 +79,12 @@ class SoundEffectPanels:
         self._get_volume_archive = get_volume_archive
         self._get_segments_root_dir = get_segments_root_dir
 
-    def find(self, tile: SoundEffectTile) -> PanelPlace | None:
+    def find(self, tile: WallTile) -> PanelPlace | None:
         """Return where a tile's panel is, or None when the reader has not got its page."""
         try:
             volume = self._get_volume_archive(tile.volume)
         except VolumeScanError as exc:
-            logger.warning(f"No panels for the sound effects: {exc}")
+            logger.warning(f"No panels for the wall: {exc}")
             return None
         if volume is None:
             return None
@@ -134,7 +134,7 @@ def cut_panel(place: PanelPlace, within: tuple[int, int]) -> Image.Image:
     return _fitted(trimmed(box, art), within)
 
 
-def enlarge_tile(wall_file: Path, tile: SoundEffectTile, within: tuple[int, int]) -> Image.Image:
+def enlarge_tile(wall_file: Path, tile: WallTile, within: tuple[int, int]) -> Image.Image:
     """Return a tile's own picture enlarged, to stand in for a panel that is not to be had.
 
     Args:
@@ -174,7 +174,7 @@ class LoadedPanel:
 type PanelCallback = Callable[[LoadedPanel], None]
 
 
-class SoundEffectPanelLoader:
+class WallPanelLoader:
     """Loads one tile's panel at a time off the UI thread, and hands it back on it.
 
     Args:
@@ -183,7 +183,7 @@ class SoundEffectPanelLoader:
 
     """
 
-    def __init__(self, scheduler: Scheduler, panels: SoundEffectPanels) -> None:
+    def __init__(self, scheduler: Scheduler, panels: WallPanels) -> None:
         self._scheduler = scheduler
         self._panels = panels
         # Counts the loads asked for and called off: a panel overtaken by either is dropped.
@@ -192,7 +192,7 @@ class SoundEffectPanelLoader:
     def load(
         self,
         wall_file: Path,
-        tile: SoundEffectTile,
+        tile: WallTile,
         within: tuple[int, int],
         on_loaded: PanelCallback,
     ) -> None:
@@ -222,16 +222,16 @@ class SoundEffectPanelLoader:
         """Hand back nothing that is still being loaded."""
         self._generation += 1
 
-    def _load(self, wall_file: Path, tile: SoundEffectTile, within: tuple[int, int]) -> LoadedPanel:
+    def _load(self, wall_file: Path, tile: WallTile, within: tuple[int, int]) -> LoadedPanel:
         try:
             place = self._panels.find(tile)
             if place is not None:
                 return LoadedPanel(convert_mode(cut_panel(place, within), "RGBA"), is_whole=True)
         except Exception:  # noqa: BLE001
-            logger.exception(f'Error cutting the panel of the sound effect "{tile.word}":')
+            logger.exception(f'Error cutting the panel of the wall\'s tile "{tile.name}":')
         try:
             picture = convert_mode(enlarge_tile(wall_file, tile, within), "RGBA")
         except Exception:  # noqa: BLE001
-            logger.exception(f'Error loading the sound effect "{tile.image}":')
+            logger.exception(f'Error loading the wall\'s picture "{tile.image}":')
             picture = None
         return LoadedPanel(picture, is_whole=False)

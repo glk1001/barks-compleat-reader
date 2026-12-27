@@ -1,6 +1,6 @@
-"""Loading the pictures of the wall of sound effects, a screenful at a time. Kivy-free.
+"""Loading the pictures of a wall, a screenful at a time. Kivy-free.
 
-The wall is some eighteen pages long, so only the pictures near the reader are wanted, and
+A wall is some eighteen pages long, so only the pictures near the reader are wanted, and
 which those are changes with every step. One worker thread loads them in the order they were
 last asked for; asking again replaces what is still waiting, so a reader who scrolls fast
 does not wait for what went by.
@@ -45,7 +45,7 @@ class WantedPicture:
 type PictureCallback = Callable[[WantedPicture, Image.Image | None], None]
 
 
-class SoundEffectPictureLoader:
+class WallPictureLoader:
     """Loads tiles' pictures off the UI thread, and hands each back on it.
 
     Args:
@@ -99,7 +99,7 @@ class SoundEffectPictureLoader:
                     opened = opened or zipfile.ZipFile(file)
                     picture = _load(opened, wanted)
                 except Exception:  # noqa: BLE001
-                    logger.exception(f'Error loading the sound effect "{wanted.image}":')
+                    logger.exception(f'Error loading the wall\'s picture "{wanted.image}":')
                 self._hand_back(wanted, picture)
         finally:
             if opened is not None:

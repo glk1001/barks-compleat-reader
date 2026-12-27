@@ -400,38 +400,36 @@ LEDGER_WALLPAPER_UP: Final = (
 
 # ------------------------------------------------------- the sound effects --
 SOUND_EFFECTS_NODE_PRESSED: Final = "Sound effects node pressed."
-SOUND_EFFECTS_OPENED: Final = "Sound effects: opened."
-SOUND_EFFECTS_CLOSING: Final = "Sound effects: closing."
+
+# ------------------------------------------------------- a wall of pictures --
+# The sound effects' and the characters'. `wall` is `Wall.log_name`: "Sound effects".
+WALL_OPENED: Final = "{wall}: opened."
+WALL_CLOSING: Final = "{wall}: closing."
 # The reader changed the order the tiles are in, by the bar's button; the wall is laid again.
-SOUND_EFFECTS_ORDER_CHANGED: Final = 'Sound effects: the tiles are in the order "{order}".'
+WALL_ORDER_CHANGED: Final = '{wall}: the tiles are in the order "{order}".'
 # The wall laid out, and every tile in view with its picture: once at each open or change of
 # order, `elapsed` from it. The tile in focus logs itself, as every ring does (`NAV_FOCUS`).
-SOUND_EFFECTS_WALL_UP: Final = (
-    "Sound effects: the wall is up: {tiles} tiles in {rows} rows, {width} pixels wide, "
+WALL_UP: Final = (
+    "{wall}: the wall is up: {tiles} tiles in {rows} rows, {width} pixels wide, "
     "the pictures in view loaded in {elapsed}."
 )
 # The two-page spread's right page: the panel of the tile the focus rested on, and its words.
 # `source` is "the whole panel", or "its tile" where the reader has not got the page.
-SOUND_EFFECTS_PANEL_UP: Final = (
-    'Sound effects: the panel of "{word}" is up: {source}, {width} x {height} pixels, '
-    "loaded in {elapsed}."
+WALL_PANEL_UP: Final = (
+    '{wall}: the panel of "{name}" is up: {source}, {width} x {height} pixels, loaded in {elapsed}.'
 )
 # The picture behind that page, from the panel's story. Up once it is loaded.
-SOUND_EFFECTS_WALLPAPER_PICKED: Final = (
-    'Sound effects: the wallpaper for "{name}" is "{image}" from "{title}".'
-)
-SOUND_EFFECTS_WALLPAPER_UP: Final = (
-    'Sound effects: the wallpaper for "{name}" is up: "{image}", loaded in {elapsed}.'
+WALL_WALLPAPER_PICKED: Final = '{wall}: the wallpaper for "{name}" is "{image}" from "{title}".'
+WALL_WALLPAPER_UP: Final = (
+    '{wall}: the wallpaper for "{name}" is up: "{image}", loaded in {elapsed}.'
 )
 # The wall's file could not be read: the page says so, with no wall.
-SOUND_EFFECTS_NO_WALL: Final = "Sound effects: no wall: {reason}"
+NO_WALL: Final = "{wall}: no wall: {reason}"
 # A tile chosen: the wall closes and the main screen selects its story. `title` is the
 # title's enum name, `page` is empty for a one-pager.
-SOUND_EFFECTS_STORY_OPENING: Final = (
-    'Sound effects: opening "{title}" at page "{page}" from "{word}".'
-)
+WALL_STORY_OPENING: Final = '{wall}: opening "{title}" at page "{page}" from "{name}".'
 # The wall opened where it was left for a story.
-SOUND_EFFECTS_RESUMED: Final = 'Sound effects: back on "{word}".'
+WALL_RESUMED: Final = '{wall}: back on "{name}".'
 
 # ---------------------------------------------------------- the title view --
 TITLE_VIEW_ENTERED_NAV: Final = "BottomTitleViewScreen: entered nav focus."
@@ -659,6 +657,17 @@ WIKI_STRIP: Final = "Wiki strip: {size} in fullscreen on the {layout} layout."
 
 _FIELD_RE = re.compile(r"\{(\w+)\}")
 _WORD_CHAR_RE = re.compile(r"\w")
+
+
+def for_wall(template: str, wall: str) -> str:
+    """Return one wall's own marker, the rest of its fields still to be given.
+
+    Args:
+        template: A marker of `a wall of pictures`.
+        wall: The wall's name in the log.
+
+    """
+    return template.replace("{wall}", wall)
 
 
 def pattern(template: str, **fields: object) -> str:

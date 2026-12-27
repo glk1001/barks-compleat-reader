@@ -149,11 +149,11 @@ As the wall of sound effects does, in keys, taps, focus frame, Close and Go Back
 ## How it is built
 
 - **What is shared with the sound effects** is made general first, in a change of its own that
-  alters nothing on the screen: the laying of rows and the cursor
-  (`core/sound_effects_wall.py`), the scroll pane (`ui/sound_effects_wall_view.py`), the
-  pictures' loader and the whole panel (`core/sound_effect_panels.py`). None of them cares what
-  a tile is of. The rows' height becomes a setting: faces want larger tiles, about 20 to a page
-  and not 38.
+  alters nothing on the screen: the laying of rows and the cursor (`core/wall_layout.py`),
+  the scroll pane (`ui/wall_view.py`), the pictures' loader (`core/wall_pictures.py`), the whole
+  panel (`core/wall_panels.py`) and the screen they are on (`ui/wall_screen.py`). None of them
+  cares what a tile is of: what a wall has of its own is its `Wall` (`core/wall.py`). The rows'
+  height is one of its settings: faces want larger tiles, about 20 to a page and not 38.
 - **The candidates.** For each character, the panels where they speak, best first: a balloon
   tail or a lone figure to go by, few other speakers, little text, and never a voice from
   outside the panel. The silent ones start from their marked page and the page records.

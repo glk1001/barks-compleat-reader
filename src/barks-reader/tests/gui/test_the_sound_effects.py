@@ -18,34 +18,38 @@ from barks_gui import expected, memory, nodes, taps
 from barks_reader.core import log_markers as markers
 from barks_reader.core.log_markers import pattern
 from barks_reader.core.main_layout import SINGLE_PAGE, TWO_PAGE_SPREAD
-from barks_reader.core.sound_effects import TileOrder, in_order
+from barks_reader.core.sound_effects import A_TO_Z, MOST_USED, SOUND_EFFECTS_WALL
 
 if TYPE_CHECKING:
     from barks_gui.harness import AppBoot
     from barks_reader.core.sound_effects import SoundEffectTile
+    from barks_reader.core.wall import WallOrder
     from gui_driver import Driver
 
+WALL = SOUND_EFFECTS_WALL.log_name
+OPENED = pattern(markers.WALL_OPENED, wall=WALL)
+CLOSING = pattern(markers.WALL_CLOSING, wall=WALL)
 SOUND_EFFECTS_ENTERED = pattern(markers.SCREEN_ENTERED, name="sound_effects")
 MAIN_FROM_SOUND_EFFECTS = pattern(markers.MAIN_SCREEN_ACTIVE, origin=markers.FROM_SOUND_EFFECTS)
 MAIN_ENTERED = pattern(markers.SCREEN_ENTERED, name="main_screen")
-RESUMED = pattern(markers.SOUND_EFFECTS_RESUMED)
+RESUMED = pattern(markers.WALL_RESUMED, wall=WALL)
 ANY_SOURCE = re.compile(".*")
 
 
 def _in_focus(tile: SoundEffectTile) -> str:
-    return pattern(markers.NAV_FOCUS, widget=f'SoundEffectTileButton "{tile.word}"')
+    return pattern(markers.NAV_FOCUS, widget=f'WallTileButton "{tile.word}"')
 
 
 def _up() -> str:
-    return pattern(markers.SOUND_EFFECTS_WALL_UP, tiles=str(len(expected.sound_effects())))
+    return pattern(markers.WALL_UP, wall=WALL, tiles=str(len(expected.sound_effects())))
 
 
-def _in_the_order(order: TileOrder) -> str:
-    return pattern(markers.SOUND_EFFECTS_ORDER_CHANGED, order=order.value)
+def _in_the_order(order: WallOrder[SoundEffectTile]) -> str:
+    return pattern(markers.WALL_ORDER_CHANGED, wall=WALL, order=order.text)
 
 
 def _panel_up(tile: SoundEffectTile, source: str | re.Pattern[str]) -> str:
-    return pattern(markers.SOUND_EFFECTS_PANEL_UP, word=tile.word, source=source)
+    return pattern(markers.WALL_PANEL_UP, wall=WALL, name=tile.word, source=source)
 
 
 def _open_the_sound_effects_from_its_node(
@@ -59,7 +63,7 @@ def _open_the_sound_effects_from_its_node(
     with (
         d.expect(markers.SOUND_EFFECTS_NODE_PRESSED),
         d.expect(markers.SOUND_EFFECTS_ACTIVE),
-        d.expect(markers.SOUND_EFFECTS_OPENED),
+        d.expect(OPENED),
         d.expect(SOUND_EFFECTS_ENTERED),
         d.expect(_in_focus(expected.sound_effects()[0])),
         d.expect(_up()),
@@ -75,7 +79,7 @@ def test_the_sound_effects_open_and_close_both_ways(boot: AppBoot) -> None:
     for arrow in ("Left", "Up", "Right", "Down"):
         d.key(arrow)
     d.settle()
-    assert d.match_count(markers.SOUND_EFFECTS_CLOSING) == 0
+    assert d.match_count(CLOSING) == 0
     assert not d.in_menu_mode()
 
     # MAIN_FROM_SOUND_EFFECTS is logged as the transition starts; the main screen's entered
@@ -83,24 +87,22 @@ def test_the_sound_effects_open_and_close_both_ways(boot: AppBoot) -> None:
     # one counts.
     d.key_then_wait(d.MENU_ENTERED, "Escape")
     with (
-        d.expect(markers.SOUND_EFFECTS_CLOSING),
+        d.expect(CLOSING),
         d.expect(MAIN_FROM_SOUND_EFFECTS),
         d.expect(MAIN_ENTERED),
     ):
         d.key("Return")
     assert d.current_node() == nodes.SOUND_EFFECTS
 
-    with d.expect(markers.SOUND_EFFECTS_OPENED), d.expect(SOUND_EFFECTS_ENTERED):
+    with d.expect(OPENED), d.expect(SOUND_EFFECTS_ENTERED):
         d.key("Return")  # the node is still selected
     with (
-        d.expect(markers.SOUND_EFFECTS_CLOSING),
+        d.expect(CLOSING),
         d.expect(MAIN_FROM_SOUND_EFFECTS),
         d.expect(MAIN_ENTERED),
     ):
         taps.tap(d, text="Close")
-    assert d.match_count(markers.SOUND_EFFECTS_OPENED) == d.match_count(
-        markers.SOUND_EFFECTS_CLOSING
-    )
+    assert d.match_count(OPENED) == d.match_count(CLOSING)
 
 
 def test_escape_in_the_bar_goes_back_to_the_sound_effects(boot: AppBoot) -> None:
@@ -108,11 +110,11 @@ def test_escape_in_the_bar_goes_back_to_the_sound_effects(boot: AppBoot) -> None
     d = _open_the_sound_effects_from_its_node(boot)
     d.key_then_wait(d.MENU_ENTERED, "Escape")
     d.key_then_wait(d.MENU_EXITED, "Escape")
-    assert d.match_count(markers.SOUND_EFFECTS_CLOSING) == 0
+    assert d.match_count(CLOSING) == 0
 
     d.key_then_wait(d.MENU_ENTERED, "Escape")
     with (
-        d.expect(markers.SOUND_EFFECTS_CLOSING),
+        d.expect(CLOSING),
         d.expect(MAIN_FROM_SOUND_EFFECTS),
         d.expect(MAIN_ENTERED),
     ):
@@ -131,7 +133,7 @@ def test_the_arrows_go_from_tile_to_tile_and_down_the_wall(boot: AppBoot) -> Non
         d.key("Down")
     d.settle()
     _, shown = taps.targets(d)
-    words = [each.text for each in shown if each.kind == "SoundEffectTileButton"]
+    words = [each.text for each in shown if each.kind == "WallTileButton"]
     assert tiles[1].word not in words
 
     before = d.match_count(_in_focus(tiles[1]))
@@ -153,13 +155,14 @@ def test_a_story_is_opened_from_its_tile_and_go_back_returns_to_it(boot: AppBoot
     with (
         d.expect(
             pattern(
-                markers.SOUND_EFFECTS_STORY_OPENING,
+                markers.WALL_STORY_OPENING,
+                wall=WALL,
                 title=tile.title.name,
                 page=tile.page,
-                word=tile.word,
+                name=tile.word,
             )
         ),
-        d.expect(markers.SOUND_EFFECTS_CLOSING),
+        d.expect(CLOSING),
         d.expect(MAIN_FROM_SOUND_EFFECTS),
         d.expect(
             pattern(markers.NEW_SELECTED_NODE, name=tile.title.name, previous=nodes.SOUND_EFFECTS)
@@ -174,7 +177,7 @@ def test_a_story_is_opened_from_its_tile_and_go_back_returns_to_it(boot: AppBoot
     d.key_then_wait(markers.EXITED_BOTTOM_FOCUS, "Escape")
     with (
         d.expect(pattern(markers.GOING_BACK_TO_NODE, name=nodes.SOUND_EFFECTS)),
-        d.expect(pattern(markers.SOUND_EFFECTS_RESUMED, word=tile.word)),
+        d.expect(pattern(markers.WALL_RESUMED, wall=WALL, name=tile.word)),
         d.expect(_in_focus(tile)),
         d.expect(SOUND_EFFECTS_ENTERED),
         d.expect(_up()),
@@ -183,7 +186,7 @@ def test_a_story_is_opened_from_its_tile_and_go_back_returns_to_it(boot: AppBoot
 
     # Closed by the bar, it opens on its first tile.
     d.key_then_wait(d.MENU_ENTERED, "Escape")
-    with d.expect(markers.SOUND_EFFECTS_CLOSING), d.expect(MAIN_ENTERED):
+    with d.expect(CLOSING), d.expect(MAIN_ENTERED):
         d.key("Return")
     with d.expect(_in_focus(expected.sound_effects()[0])), d.expect(SOUND_EFFECTS_ENTERED):
         d.key("Return")
@@ -195,22 +198,22 @@ def test_a_tap_goes_to_a_tile_and_the_next_opens_its_story(boot: AppBoot) -> Non
     tile = expected.sound_effects()[7]
     d = _open_the_sound_effects_from_its_node(boot)
     d.settle()
-    taps.tap_then_wait(d, _in_focus(tile), kind="SoundEffectTileButton", text=tile.word)
+    taps.tap_then_wait(d, _in_focus(tile), kind="WallTileButton", text=tile.word)
     d.settle()
-    assert d.match_count(markers.SOUND_EFFECTS_CLOSING) == 0
+    assert d.match_count(CLOSING) == 0
     with (
         d.expect(
-            pattern(markers.SOUND_EFFECTS_STORY_OPENING, title=tile.title.name, word=tile.word)
+            pattern(markers.WALL_STORY_OPENING, wall=WALL, title=tile.title.name, name=tile.word)
         ),
         d.expect(
             pattern(markers.NEW_SELECTED_NODE, name=tile.title.name, previous=nodes.SOUND_EFFECTS)
         ),
         d.expect(MAIN_ENTERED),
     ):
-        taps.tap(d, kind="SoundEffectTileButton", text=tile.word)
+        taps.tap(d, kind="WallTileButton", text=tile.word)
     # A tap leaves the keys with the tree, so Go Back needs no Escape first.
     with (
-        d.expect(pattern(markers.SOUND_EFFECTS_RESUMED, word=tile.word)),
+        d.expect(pattern(markers.WALL_RESUMED, wall=WALL, name=tile.word)),
         d.expect(_in_focus(tile)),
         d.expect(SOUND_EFFECTS_ENTERED),
     ):
@@ -225,8 +228,8 @@ def test_on_the_spread_the_panel_of_the_tile_the_focus_rests_on_is_shown(boot: A
     )
     d.wait_for(_panel_up(first, "the whole panel"))
     # Behind it, a picture from the same story.
-    d.wait_for(pattern(markers.SOUND_EFFECTS_WALLPAPER_PICKED, title=first.title.name))
-    d.wait_for(pattern(markers.SOUND_EFFECTS_WALLPAPER_UP, name=first.word))
+    d.wait_for(pattern(markers.WALL_WALLPAPER_PICKED, wall=WALL, title=first.title.name))
+    d.wait_for(pattern(markers.WALL_WALLPAPER_UP, wall=WALL, name=first.word))
     d.key_then_wait(_panel_up(second, "the whole panel"), "Right")
 
 
@@ -242,12 +245,12 @@ def test_with_prebuilt_comics_the_tile_stands_in_for_its_panel(boot: AppBoot) ->
 def test_the_bar_puts_the_tiles_in_the_alphabets_order_and_back(boot: AppBoot) -> None:
     """Left of Close, by the remote or a tap; closed, the wall is by use again."""
     by_use = expected.sound_effects()
-    by_word = in_order(by_use, TileOrder.A_TO_Z)
+    by_word = A_TO_Z.arrange(by_use)
     d = _open_the_sound_effects_from_its_node(boot)
     d.key_then_wait(d.MENU_ENTERED, "Escape")
     d.key("Left")
     with (
-        d.expect(_in_the_order(TileOrder.A_TO_Z)),
+        d.expect(_in_the_order(A_TO_Z)),
         d.expect(_in_focus(by_word[0])),
         d.expect(_up()),
     ):
@@ -255,15 +258,15 @@ def test_the_bar_puts_the_tiles_in_the_alphabets_order_and_back(boot: AppBoot) -
     d.key_then_wait(_in_focus(by_word[1]), "Right")
 
     with (
-        d.expect(_in_the_order(TileOrder.MOST_USED)),
+        d.expect(_in_the_order(MOST_USED)),
         d.expect(_in_focus(by_use[0])),
         d.expect(_up()),
     ):
-        taps.tap(d, text=TileOrder.MOST_USED.value)
+        taps.tap(d, text=MOST_USED.text)
 
-    with d.expect(_in_the_order(TileOrder.A_TO_Z)), d.expect(_up()):
-        taps.tap(d, text=TileOrder.A_TO_Z.value)
-    with d.expect(markers.SOUND_EFFECTS_CLOSING), d.expect(MAIN_ENTERED):
+    with d.expect(_in_the_order(A_TO_Z)), d.expect(_up()):
+        taps.tap(d, text=A_TO_Z.text)
+    with d.expect(CLOSING), d.expect(MAIN_ENTERED):
         taps.tap(d, text="Close")
     with d.expect(_in_focus(by_use[0])), d.expect(SOUND_EFFECTS_ENTERED):
         d.key("Return")
@@ -272,7 +275,7 @@ def test_the_bar_puts_the_tiles_in_the_alphabets_order_and_back(boot: AppBoot) -
 def _tap_opens_the_story(d: Driver, tile: SoundEffectTile, kv_id: str) -> None:
     with (
         d.expect(
-            pattern(markers.SOUND_EFFECTS_STORY_OPENING, title=tile.title.name, word=tile.word)
+            pattern(markers.WALL_STORY_OPENING, wall=WALL, title=tile.title.name, name=tile.word)
         ),
         d.expect(
             pattern(markers.NEW_SELECTED_NODE, name=tile.title.name, previous=nodes.SOUND_EFFECTS)
@@ -287,20 +290,20 @@ def test_on_the_spread_a_tap_on_the_panel_or_its_words_opens_the_story(boot: App
     tile = expected.sound_effects()[0]
     d = _open_the_sound_effects_from_its_node(boot, {"main_screen_layout": TWO_PAGE_SPREAD})
     d.wait_for(_panel_up(tile, ANY_SOURCE))
-    _tap_opens_the_story(d, tile, "sound_effects_panel_words")
+    _tap_opens_the_story(d, tile, "wall_panel_words")
     with (
-        d.expect(pattern(markers.SOUND_EFFECTS_RESUMED, word=tile.word)),
+        d.expect(pattern(markers.WALL_RESUMED, wall=WALL, name=tile.word)),
         d.expect(_panel_up(tile, ANY_SOURCE)),
         d.expect(SOUND_EFFECTS_ENTERED),
     ):
         d.go_back()
-    _tap_opens_the_story(d, tile, "sound_effects_panel")
+    _tap_opens_the_story(d, tile, "wall_panel")
 
 
 def test_on_one_page_a_tap_on_the_line_under_the_wall_opens_the_story(boot: AppBoot) -> None:
     """The line says what the tile in focus is, and its story is that tile's."""
     d = _open_the_sound_effects_from_its_node(boot, {"main_screen_layout": SINGLE_PAGE})
-    _tap_opens_the_story(d, expected.sound_effects()[0], "sound_effects_caption")
+    _tap_opens_the_story(d, expected.sound_effects()[0], "wall_caption")
 
 
 def test_round_trips_to_the_wall_leave_no_tiles_behind(boot: AppBoot) -> None:
@@ -309,15 +312,15 @@ def test_round_trips_to_the_wall_leave_no_tiles_behind(boot: AppBoot) -> None:
     On the spread, so that the panels and the picture behind them are in it too.
     """
     d = _open_the_sound_effects_from_its_node(boot, {"main_screen_layout": TWO_PAGE_SPREAD})
-    first_by_word = in_order(expected.sound_effects(), TileOrder.A_TO_Z)[0]
+    first_by_word = A_TO_Z.arrange(expected.sound_effects())[0]
 
     def scroll_and_close() -> None:
         for _ in range(6):
             d.key("Down")
         d.settle()
         with d.expect(_up()), d.expect(_panel_up(first_by_word, ANY_SOURCE)):
-            taps.tap(d, text=TileOrder.A_TO_Z.value)
-        with d.expect(markers.SOUND_EFFECTS_CLOSING), d.expect(MAIN_ENTERED):
+            taps.tap(d, text=A_TO_Z.text)
+        with d.expect(CLOSING), d.expect(MAIN_ENTERED):
             taps.tap(d, text="Close")
 
     def round_trip() -> None:

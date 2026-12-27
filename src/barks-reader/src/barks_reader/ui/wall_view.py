@@ -1,6 +1,6 @@
-"""The wall of sound effects as it is drawn: a scroll pane packed with its tiles.
+"""A wall of pictures as it is drawn: a scroll pane packed with its tiles.
 
-Where each tile goes is ``core.sound_effects_wall``'s. The wall is some eighteen pages long,
+Where each tile goes is ``core.wall_layout``'s. A wall is some eighteen pages long,
 so only the rows in view and a few either side of them are there as widgets, with their
 pictures: the rest are made as the reader comes near, and let go as the reader leaves.
 """
@@ -18,7 +18,7 @@ from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.widget import Widget
 
 from barks_reader.core.nav_focus import log_nav_focus
-from barks_reader.core.sound_effect_pictures import SoundEffectPictureLoader, WantedPicture
+from barks_reader.core.wall_pictures import WallPictureLoader, WantedPicture
 
 from .adapters import KivyClockScheduler
 from .panel_texture_loader import pil_to_texture
@@ -29,8 +29,8 @@ if TYPE_CHECKING:
 
     from PIL import Image
 
-    from barks_reader.core.sound_effects import SoundEffectTile
-    from barks_reader.core.sound_effects_wall import TileBox, WallLayout
+    from barks_reader.core.wall import WallTile
+    from barks_reader.core.wall_layout import TileBox, WallLayout
 
 # Between the tiles and the scroll bar, which is drawn over the pane's right edge.
 _BAR_GAP = 4  # dp
@@ -47,14 +47,14 @@ _BRICK_COLOR = (0.13, 0.13, 0.13, 1.0)
 _FRAME_COLOR = (1.0, 0.82, 0.0, 1.0)
 _FRAME_EDGE_COLOR = (0.0, 0.0, 0.0, 1.0)
 _FRAME_WIDTH = 5  # dp
-_FRAME_GROUP = "sound_effect_focus"
+_FRAME_GROUP = "wall_focus"
 
 
-class SoundEffectTileButton(ButtonBehavior, Widget):
+class WallTileButton(ButtonBehavior, Widget):
     """One tile: its picture, all of it a button.
 
     Args:
-        word: The tile's word.
+        name: What it is of.
         box: Where it is on the wall.
         wall_height: How tall the wall is: a widget's place is counted from its foot.
 
@@ -63,13 +63,13 @@ class SoundEffectTileButton(ButtonBehavior, Widget):
     # What the log's focus line and a GUI test's tap name the tile by.
     text = StringProperty()
 
-    def __init__(self, word: str, box: TileBox, wall_height: int) -> None:
+    def __init__(self, name: str, box: TileBox, wall_height: int) -> None:
         super().__init__(
             size_hint=(None, None),
             size=(box.width, box.height),
             pos=(box.left, wall_height - box.top - box.height),
         )
-        self.text = word
+        self.text = name
         canvas = self.canvas
         assert canvas is not None  # Kivy sets it in Widget.__init__.
         with canvas:
@@ -109,21 +109,21 @@ class SoundEffectTileButton(ButtonBehavior, Widget):
                 )
 
 
-class SoundEffectsWallView(ReaderScrollView):
+class WallView(ReaderScrollView):
     """The scroll pane the wall is in."""
 
     def __init__(self, **kwargs: object) -> None:
         super().__init__(**kwargs)
         self._wall = Widget(size_hint=(None, None))
         self.add_widget(self._wall)
-        self._loader = SoundEffectPictureLoader(KivyClockScheduler(), self._on_picture)
-        self._tiles: tuple[SoundEffectTile, ...] = ()
+        self._loader = WallPictureLoader(KivyClockScheduler(), self._on_picture)
+        self._tiles: tuple[WallTile, ...] = ()
         self._file: Path | None = None
         self._layout: WallLayout | None = None
         self._on_tile: Callable[[int], None] = lambda _index: None
         self._on_up: Callable[[], None] | None = None
         # The tiles there are widgets for, by their place on the wall.
-        self._shown: dict[int, SoundEffectTileButton] = {}
+        self._shown: dict[int, WallTileButton] = {}
         self._focus: int | None = None
         # The tile whose row is kept ready though the view is still on its way to it.
         self._going_to: int | None = None
@@ -137,14 +137,14 @@ class SoundEffectsWallView(ReaderScrollView):
         return max(int(self.width - self.bar_width - dp(_BAR_GAP)), 0)
 
     @property
-    def shown(self) -> dict[int, SoundEffectTileButton]:
+    def shown(self) -> dict[int, WallTileButton]:
         """The tiles there are widgets for, by their place on the wall."""
         return self._shown
 
     def hang(
         self,
         file: Path,
-        tiles: tuple[SoundEffectTile, ...],
+        tiles: tuple[WallTile, ...],
         layout: WallLayout,
         on_tile: Callable[[int], None],
         on_up: Callable[[], None],
@@ -247,8 +247,8 @@ class SoundEffectsWallView(ReaderScrollView):
             self._shown[index] = self._make(index, layout)
         self._ask_for_pictures(top, layout)
 
-    def _make(self, index: int, layout: WallLayout) -> SoundEffectTileButton:
-        tile = SoundEffectTileButton(self._tiles[index].word, layout.boxes[index], layout.height)
+    def _make(self, index: int, layout: WallLayout) -> WallTileButton:
+        tile = WallTileButton(self._tiles[index].name, layout.boxes[index], layout.height)
         tile.bind(on_release=lambda _tile: self._on_tile(index))
         tile.frame(is_on=index == self._focus)
         self._wall.add_widget(tile)

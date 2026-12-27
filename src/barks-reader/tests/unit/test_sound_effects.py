@@ -11,13 +11,14 @@ from typing import TYPE_CHECKING
 import pytest
 from barks_fantagraphics.barks_titles import Titles
 from barks_reader.core.sound_effects import (
+    A_TO_Z,
+    MOST_USED,
+    SOUND_EFFECTS_WALL,
     SoundEffectTile,
-    TileCaption,
-    TileOrder,
-    in_order,
     read_wall,
     tile_caption,
 )
+from barks_reader.core.wall import WallCaption
 from barks_reader.core.wall_file import WALL_TABLE, WallFileError, table_to_json
 
 if TYPE_CHECKING:
@@ -40,8 +41,8 @@ ZOW = SoundEffectTile("ZOW", 1, (), Titles.IF_THE_HAT_FITS, None, 7, "112", 1, "
 
 
 def test_a_tile_is_told_by_its_word_its_count_and_its_story() -> None:
-    assert tile_caption(replace(CRASH, also=())) == TileCaption(
-        word="CRASH", count="lettered 170 times", story="Lost in the Andes!, 1948"
+    assert tile_caption(replace(CRASH, also=())) == WallCaption(
+        name="CRASH", count="lettered 170 times", story="Lost in the Andes!, 1948"
     )
 
 
@@ -75,17 +76,13 @@ class TestTheOrders:
     def _words(tiles: tuple[SoundEffectTile, ...]) -> list[str]:
         return [tile.word for tile in tiles]
 
-    def test_the_most_used_are_first_and_words_used_alike_go_by_the_alphabet(self) -> None:
-        ordered = in_order(self.TILES, TileOrder.MOST_USED)
-        assert self._words(ordered) == ["CRASH", "ZIP", "BAT", "BA-WOOM", "BAWOOM"]
-
     def test_by_the_alphabet_a_hyphen_counts_for_nothing(self) -> None:
-        ordered = in_order(self.TILES, TileOrder.A_TO_Z)
+        ordered = A_TO_Z.arrange(self.TILES)
         assert self._words(ordered) == ["BAT", "BA-WOOM", "BAWOOM", "CRASH", "ZIP"]
 
-    def test_each_order_is_the_others_other(self) -> None:
-        assert TileOrder.MOST_USED.other is TileOrder.A_TO_Z
-        assert TileOrder.A_TO_Z.other is TileOrder.MOST_USED
+    def test_the_wall_opens_as_its_file_has_it_which_is_the_most_used_first(self) -> None:
+        assert SOUND_EFFECTS_WALL.orders == (MOST_USED, A_TO_Z)
+        assert MOST_USED.arrange(self.TILES) == self.TILES
 
 
 def test_the_wall_is_read_from_its_file(tmp_path: Path) -> None:

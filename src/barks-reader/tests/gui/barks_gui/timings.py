@@ -111,9 +111,9 @@ TIMED: dict[str, str] = {
     "atlas map wallpaper up": markers.ATLAS_MAP_WALLPAPER_UP,
     "ledger chapter shown": markers.LEDGER_CHAPTER_SHOWN,
     "ledger wallpaper up": markers.LEDGER_WALLPAPER_UP,
-    "sound effects wall up": markers.SOUND_EFFECTS_WALL_UP,
-    "sound effects panel up": markers.SOUND_EFFECTS_PANEL_UP,
-    "sound effects wallpaper up": markers.SOUND_EFFECTS_WALLPAPER_UP,
+    "sound effects wall up": markers.for_wall(markers.WALL_UP, "Sound effects"),
+    "sound effects panel up": markers.for_wall(markers.WALL_PANEL_UP, "Sound effects"),
+    "sound effects wallpaper up": markers.for_wall(markers.WALL_WALLPAPER_UP, "Sound effects"),
 }
 
 # Seconds, the committed fallback: calibrated on 2026-09-23 from the slowest of

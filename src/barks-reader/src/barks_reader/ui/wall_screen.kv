@@ -5,11 +5,11 @@
 # at the foot that says what the tile in focus is. On the two-page spread the box is the
 # pair: the wall has the left page, and the right has the panel that tile is from, with the
 # words under it.
-<SoundEffectsScreen>:
+<WallScreen>:
     pos_hint: {"center_x": 0.5, "center_y": 0.5}
     pages_across: self.SPREAD_WIDTH_IN_PAGES if self.layout_mode == 'spread' else 1
     # A page as wide as the height under the bar allows, or as the window has room for.
-    page_width: min((self.height - sound_effects_action_bar.height) / self.ASPECT_RATIO, self.width / self.pages_across)
+    page_width: min((self.height - wall_action_bar.height) / self.ASPECT_RATIO, self.width / self.pages_across)
 
     canvas.before:
         Color:
@@ -19,11 +19,11 @@
             size: self.size
 
     FloatLayout:
-        id: sound_effects_page
+        id: wall_page
         pos_hint: {"center_x": 0.5, "center_y": 0.5}
         size_hint: None, None
         width: root.pages_across * root.page_width
-        height: root.page_width * root.ASPECT_RATIO + sound_effects_action_bar.height
+        height: root.page_width * root.ASPECT_RATIO + wall_action_bar.height
 
         # The ground the wall is on, seen between its tiles.
         canvas.before:
@@ -37,54 +37,54 @@
         # Ledger's is. The wall leaves none of its own page to show one. Declared before the
         # panel and its words, so that they are drawn over it.
         Image:
-            id: sound_effects_wallpaper
+            id: wall_wallpaper
             size_hint: None, None
-            pos: sound_effects_page.right - root.page_width, sound_effects_page.y
-            size: root.page_width, sound_effects_page.height - sound_effects_action_bar.height
+            pos: wall_page.right - root.page_width, wall_page.y
+            size: root.page_width, wall_page.height - wall_action_bar.height
             texture: root.wallpaper_texture
             color: root.WALLPAPER_COLOR
             opacity: root.WALLPAPER_OPACITY if root.wallpaper_texture and root.pages_across > 1 else 0
             fit_mode: "cover"
             mipmap: True
 
-        SoundEffectsWallView:
-            id: sound_effects_wall
+        WallView:
+            id: wall
             size_hint: None, None
-            x: sound_effects_page.x + dp(4)
-            y: sound_effects_caption.top
+            x: wall_page.x + dp(4)
+            y: wall_caption.top
             width: root.page_width - dp(4)
-            height: max(sound_effects_page.height - sound_effects_action_bar.height - sound_effects_caption.height, 0)
+            height: max(wall_page.height - wall_action_bar.height - wall_caption.height, 0)
 
         # The spread's right page. The words begin at the same height for every panel, and
         # the panel stands on them, so that a step does not send them up and down. This is
         # the most of the page a panel may take.
         Widget:
-            id: sound_effects_panel_room
+            id: wall_panel_room
             size_hint: None, None
             width: max(root.page_width - dp(48), 0)
-            x: sound_effects_page.right - root.page_width + dp(24)
-            y: sound_effects_page.y + 0.28 * root.page_width * root.ASPECT_RATIO
-            height: max(sound_effects_page.top - sound_effects_action_bar.height - dp(24) - self.y, 0)
+            x: wall_page.right - root.page_width + dp(24)
+            y: wall_page.y + 0.28 * root.page_width * root.ASPECT_RATIO
+            height: max(wall_page.top - wall_action_bar.height - dp(24) - self.y, 0)
 
         # It and the words under it open the story, as a second tap on the tile does.
-        SoundEffectPanelButton:
-            id: sound_effects_panel
+        WallPanelButton:
+            id: wall_panel
             size_hint: None, None
             size: self.texture_size
-            x: round(sound_effects_panel_room.center_x - self.width / 2)
-            y: round(sound_effects_panel_room.y)
+            x: round(wall_panel_room.center_x - self.width / 2)
+            y: round(wall_panel_room.y)
             texture: root.panel_texture
             opacity: 1 if root.panel_texture and root.pages_across > 1 else 0
             on_release: root.on_story_pressed()
 
-        SoundEffectWordsButton:
-            id: sound_effects_panel_words
+        WallWordsButton:
+            id: wall_panel_words
             orientation: "vertical"
             size_hint: None, None
-            width: sound_effects_panel_room.width
+            width: wall_panel_room.width
             height: self.minimum_height
-            x: sound_effects_panel_room.x
-            y: sound_effects_panel_room.y - dp(14) - self.height
+            x: wall_panel_room.x
+            y: wall_panel_room.y - dp(14) - self.height
             spacing: dp(6)
             opacity: 1 if root.pages_across > 1 else 0
             on_release: root.on_story_pressed()
@@ -94,7 +94,7 @@
                 height: self.texture_size[1]
                 text_size: self.width, None
                 halign: "center"
-                text: root.word_text
+                text: root.name_text
                 bold: True
                 font_size: dp(34)
                 color: reader_palette.theme().text_title
@@ -117,14 +117,14 @@
                 font_size: dp(18)
                 color: reader_palette.theme().search_heading
 
-        # What the tile in focus is: its word and its count at the left, and its story at
-        # the right. A long title is cut short, and not the word. Not on the spread, where
+        # What the tile in focus is: its name and its count at the left, and its story at
+        # the right. A long title is cut short, and not the name. Not on the spread, where
         # the words are under the panel.
-        SoundEffectWordsButton:
-            id: sound_effects_caption
+        WallWordsButton:
+            id: wall_caption
             size_hint: None, None
-            pos: sound_effects_page.pos
-            width: sound_effects_page.width
+            pos: wall_page.pos
+            width: wall_page.width
             height: dp(34) if root.pages_across == 1 else 0
             opacity: 1 if root.pages_across == 1 else 0
             on_release: root.on_story_pressed()
@@ -134,7 +134,7 @@
             Label:
                 size_hint_x: None
                 width: self.texture_size[0]
-                text: root.word_text
+                text: root.name_text
                 bold: True
                 font_size: dp(18)
                 color: reader_palette.theme().text_title
@@ -158,11 +158,11 @@
 
     # Declared after the page so the page's ground cannot paint over it.
     ReaderActionBar:
-        id: sound_effects_action_bar
+        id: wall_action_bar
         pos_hint: {"center_x": 0.5, 'top': 1}
         size_hint: None, None
         height: root.ACTION_BAR_HEIGHT
-        width: sound_effects_page.width
+        width: wall_page.width
         icon_source: root.app_icon_filepath
         title_text: root.action_bar_title
 

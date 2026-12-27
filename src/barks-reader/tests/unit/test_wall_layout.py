@@ -1,4 +1,4 @@
-"""Tests for how the wall of sound effects is laid, and where each key goes on it."""
+"""Tests for how a wall of pictures is laid, and where each key goes on it."""
 # ruff: noqa: PLR2004
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from barks_reader.core.keys import (
     KEY_RIGHT,
     KEY_UP,
 )
-from barks_reader.core.sound_effects_wall import (
+from barks_reader.core.wall_layout import (
     Outcome,
     TileBox,
     WallCursor,
@@ -27,6 +27,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 _GAP = 3
+_ROWS_ACROSS = 6.1
 _KEY_TAB = 9
 
 # The shapes the wall's tiles are cut to, and the widths a page may have.
@@ -54,7 +55,7 @@ def wall() -> WallLayout:
 class TestTheRows:
     @given(aspects=_ASPECTS, width=_WIDTHS)
     def test_every_tile_is_laid_once_and_in_order(self, aspects: list[float], width: int) -> None:
-        wall = lay_the_wall(aspects, width, _GAP)
+        wall = lay_the_wall(aspects, width, _GAP, _ROWS_ACROSS)
         assert len(wall.boxes) == len(aspects)
         laid = [index for row in wall.rows for index in range(row.first, row.end)]
         assert laid == list(range(len(aspects)))
@@ -63,7 +64,7 @@ class TestTheRows:
     def test_every_row_fills_the_width_with_the_gap_between_its_tiles(
         self, aspects: list[float], width: int
     ) -> None:
-        wall = lay_the_wall(aspects, width, _GAP)
+        wall = lay_the_wall(aspects, width, _GAP, _ROWS_ACROSS)
         for row in wall.rows:
             boxes = wall.boxes[row.first : row.end]
             assert boxes[0].left == 0
@@ -76,7 +77,7 @@ class TestTheRows:
     def test_the_rows_are_one_under_another_down_to_the_walls_foot(
         self, aspects: list[float], width: int
     ) -> None:
-        wall = lay_the_wall(aspects, width, _GAP)
+        wall = lay_the_wall(aspects, width, _GAP, _ROWS_ACROSS)
         assert wall.rows[0].top == 0
         for above, below in itertools.pairwise(wall.rows):
             assert below.top - (above.top + above.height) == _GAP
@@ -84,21 +85,25 @@ class TestTheRows:
 
     def test_a_tile_keeps_its_shape(self) -> None:
         aspects = [0.9, 1.3, 2.0, 1.1] * 10
-        wall = lay_the_wall(aspects, 800, _GAP)
+        wall = lay_the_wall(aspects, 800, _GAP, _ROWS_ACROSS)
         for box, aspect in zip(wall.boxes, aspects, strict=True):
             assert box.width / box.height == pytest.approx(aspect, abs=0.03)
 
     def test_no_row_is_left_with_a_few_tiles_drawn_huge(self) -> None:
         """Filling each row in turn would leave the thirteenth tile a row of its own."""
-        wall = lay_the_wall([1.5] * 13, 800, _GAP)
+        wall = lay_the_wall([1.5] * 13, 800, _GAP, _ROWS_ACROSS)
         assert [row.end - row.first for row in wall.rows] in ([4, 4, 5], [4, 5, 4], [5, 4, 4])
 
     def test_the_rows_are_near_a_sixth_of_the_width_in_height(self) -> None:
-        wall = lay_the_wall([1.0, 1.5, 1.8, 1.2, 1.4] * 20, 800, _GAP)
+        wall = lay_the_wall([1.0, 1.5, 1.8, 1.2, 1.4] * 20, 800, _GAP, _ROWS_ACROSS)
         assert all(100 < row.height < 165 for row in wall.rows)
 
+    def test_fewer_rows_across_make_larger_tiles(self) -> None:
+        wall = lay_the_wall([1.0, 0.8, 1.2, 0.9, 1.1] * 20, 800, _GAP, 4)
+        assert all(170 < row.height < 240 for row in wall.rows)
+
     def test_a_wall_of_no_tiles_has_no_height(self) -> None:
-        assert lay_the_wall([], 800, _GAP) == WallLayout(800, 0, (), ())
+        assert lay_the_wall([], 800, _GAP, _ROWS_ACROSS) == WallLayout(800, 0, (), ())
 
 
 class TestWhatIsInView:
@@ -163,7 +168,7 @@ class TestTheKeys:
         self, aspects: list[float], data: st.DataObject
     ) -> None:
         """The rows' tiles do not line up, and going by each one's own middle would drift."""
-        wall = lay_the_wall(aspects, 800, _GAP)
+        wall = lay_the_wall(aspects, 800, _GAP, _ROWS_ACROSS)
         start = data.draw(st.integers(0, len(aspects) - 1))
         cursor = WallCursor(wall, start)
         steps = len(wall.rows) - 1 - wall.row_of(start)

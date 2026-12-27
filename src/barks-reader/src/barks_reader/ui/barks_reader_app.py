@@ -48,8 +48,9 @@ from barks_reader.core.reader_setup import bootstrap_reader_environment
 from barks_reader.core.reader_utils import COMIC_PAGE_ASPECT_RATIO
 from barks_reader.core.screen_metrics import SCREEN_METRICS
 from barks_reader.core.settings_notifier import settings_notifier
-from barks_reader.core.sound_effect_panels import SoundEffectPanels
+from barks_reader.core.sound_effects import SOUND_EFFECTS_WALL
 from barks_reader.core.system_info import log_system_info
+from barks_reader.core.wall_panels import WallPanels
 from barks_reader.core.wiki_integration import migrate_wiki_session
 from barks_reader.core.wiki_search import WikiSearch
 from barks_reader.core.win32_window import find_app_hwnd, guard_against_native_caption
@@ -106,7 +107,6 @@ from .settings_fix import (
     SettingOptionsWithValue,
     install_settings_theme_kv,
 )
-from .sound_effects_screen import SoundEffectsScreen, get_sound_effects_screen
 from .speech_index_screen import SpeechIndexScreen
 from .statistics_screen import STATISTICS_SCREEN_KV_FILE, StatisticsScreen
 from .system_info_box import gather_system_info
@@ -115,6 +115,7 @@ from .tree_view_nodes import READER_TREE_VIEW_KV_FILE, ReaderTreeBuilderEventDis
 from .tree_view_screen import TREE_VIEW_SCREEN_KV_FILE, TreeViewScreen
 from .ui_helpers import KEY_NAMES, KIVY_HELPERS_KV_FILE
 from .user_error_handler import UserErrorHandler
+from .wall_screen import WallScreen, get_wall_screen
 from .wiki_reader import WikiReaderScreen, get_wiki_reader_screen
 from .x11_wm_class import force_x11_wm_class
 
@@ -164,7 +165,7 @@ class BarksReaderApp(App):
         self._corpus_stats_screen: CorpusStatsScreen | None = None
         self._atlas_screen: AtlasScreen | None = None
         self._ledger_screen: LedgerScreen | None = None
-        self._sound_effects_screen: SoundEffectsScreen | None = None
+        self._sound_effects_screen: WallScreen | None = None
         self._window_manager: WindowManager | None = None
         self._on_stop_done = False
 
@@ -503,12 +504,13 @@ class BarksReaderApp(App):
         self._ledger_screen = ledger_screen
 
         logger.debug("Instantiating the sound effects screen...")
-        self._sound_effects_screen = get_sound_effects_screen(
+        self._sound_effects_screen = get_wall_screen(
             SOUND_EFFECTS_SCREEN,
+            SOUND_EFFECTS_WALL,
             self.font_manager,
             self._main_screen.image_selector,
             self.reader_settings.sys_file_paths.get_sound_effects_file,
-            SoundEffectPanels(
+            WallPanels(
                 comic_reader_screen.comic_book_reader.get_volume_archive,
                 self.reader_settings.sys_file_paths.get_barks_reader_fantagraphics_panel_segments_root_dir,
             ),

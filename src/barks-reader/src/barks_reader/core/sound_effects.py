@@ -9,12 +9,13 @@ it, and nothing here changes it.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
 from typing import TYPE_CHECKING, Any
 
 from barks_fantagraphics.comic_book_info import BARKS_TITLE_INFO
 
+from .reader_consts_and_types import SOUND_EFFECTS_NODE_TEXT
 from .reader_formatter import get_display_title_str
+from .wall import Wall, WallCaption, WallOrder
 from .wall_file import read_table
 
 if TYPE_CHECKING:
@@ -54,55 +55,20 @@ class SoundEffectTile:
     image: str
     aspect: float
 
-
-class TileOrder(Enum):
-    """An order the wall can be hung in, by the name the reader sees."""
-
-    MOST_USED = "Most used"
-    A_TO_Z = "A to Z"
-
     @property
-    def other(self) -> TileOrder:
-        """The order that is not this one."""
-        return TileOrder.A_TO_Z if self is TileOrder.MOST_USED else TileOrder.MOST_USED
+    def name(self) -> str:
+        """The word, as any wall's tile is named."""
+        return self.word
 
 
-def in_order(tiles: Iterable[SoundEffectTile], order: TileOrder) -> tuple[SoundEffectTile, ...]:
-    """Return the tiles in an order.
-
-    By the alphabet a hyphen counts for nothing, so that BA-WOOM is beside BAWOOM.
-
-    Args:
-        tiles: The tiles, in any order.
-        order: The order wanted. Words used alike go by the alphabet in either.
-
-    """
-
-    def by_word(tile: SoundEffectTile) -> tuple[str, str]:
-        return tile.word.replace("-", ""), tile.word
-
-    if order is TileOrder.A_TO_Z:
-        return tuple(sorted(tiles, key=by_word))
-    return tuple(sorted(tiles, key=lambda tile: (-tile.count, tile.word)))
-
-
-@dataclass(frozen=True, slots=True)
-class TileCaption:
-    """What is said of the tile in focus: its word, its count, and where its picture is from."""
-
-    word: str
-    count: str
-    story: str
-
-
-def tile_caption(tile: SoundEffectTile) -> TileCaption:
+def tile_caption(tile: SoundEffectTile) -> WallCaption:
     """Return what is said of a tile, with the words that are named by its picture alone."""
     times = {1: "once", 2: "twice"}.get(tile.count, f"{tile.count} times")
     *others, last = tile.also or ("",)
     also = f"{', '.join(others)} and {last}" if others else last
     year = BARKS_TITLE_INFO[tile.title].submitted_year
-    return TileCaption(
-        word=tile.word,
+    return WallCaption(
+        name=tile.word,
         count=f"lettered {times}{', here with ' if also else ''}{also}",
         story=f"{get_display_title_str(tile.title)}, {year}",
     )
@@ -126,3 +92,21 @@ def read_wall(file: Path) -> tuple[SoundEffectTile, ...]:
 
     """
     return read_table(file, _tile)
+
+
+def _filing(tile: SoundEffectTile) -> tuple[str, str]:
+    """By the alphabet a hyphen counts for nothing, so that BA-WOOM is beside BAWOOM."""
+    return tile.word.replace("-", ""), tile.word
+
+
+MOST_USED: WallOrder[SoundEffectTile] = WallOrder("Most used")
+A_TO_Z = WallOrder("A to Z", key=_filing)
+
+# At this height of row a comic page has some 38 tiles.
+SOUND_EFFECTS_WALL = Wall(
+    title=SOUND_EFFECTS_NODE_TEXT,
+    rows_across=6.1,
+    orders=(MOST_USED, A_TO_Z),
+    read=read_wall,
+    caption=tile_caption,
+)

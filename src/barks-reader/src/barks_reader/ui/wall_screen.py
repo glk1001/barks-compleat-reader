@@ -1,30 +1,28 @@
-"""The wall of sound effects: the noises Barks lettered, one tile for each word.
+"""The screen a wall of pictures is on: the sound effects', and the characters'.
 
-A full-window screen opened from The Stories > Sound Effects, as the Ledger is from its own
-row: a bar with a Close button over a box shaped like a comic page. The box is where the
-wall is, with a line under it that says what the tile in focus is. On the two-page spread
+A full-window screen opened from its row under The Stories > Explorations, as the Ledger is
+from its own: a bar with a Close button over a box shaped like a comic page. The box is where
+the wall is, with a line under it that says what the tile in focus is. On the two-page spread
 the wall is the left page, and the right page is the whole panel that tile is from
-(``core/sound_effect_panels.py``), with the words under it, over a dimmed picture from the
-same story.
+(``core/wall_panels.py``), with the words under it, over a dimmed picture from the same story.
 
 The reader moves about the wall with the remote's six keys, or by taps. Where each key goes
-is ``core.sound_effects_wall``'s, the tiles are ``core.sound_effects``'s, and
-``ui/sound_effects_wall_view.py`` draws them.
+is ``core.wall_layout``'s, and ``ui/wall_view.py`` draws the tiles. What one wall has that
+another has not, its tiles above all, is its ``core.wall.Wall``.
 
 Opening a tile's story closes the wall and hands the story to the main screen, with the
 tile's page offered. The wall opened next, by Go Back or from its row, is where it was left.
 Closed by its Close button, it starts on the first tile again.
 
-The most used words are first, as in the wall's file. The bar's other button puts the tiles in
-the alphabet's order, and back; the wall closed by Close opens with the most used first again.
-The plan is
-``docs/plans/sound-effects-wall.md``.
+A wall opens in the order of its file. Where it has a second order, the bar's other button
+puts the tiles in that, and back; closed by Close, it opens in the first again. The plans are
+``docs/plans/sound-effects-wall.md`` and ``docs/plans/character-wall.md``.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, override
+from typing import TYPE_CHECKING, Any, override
 
 from comic_utils.timing import Timing
 from kivy.clock import Clock
@@ -53,20 +51,13 @@ from barks_reader.core.keys import (
     is_escape_key,
 )
 from barks_reader.core.main_layout import SPREAD_WIDTH_IN_PAGES, MainLayoutMode
-from barks_reader.core.reader_consts_and_types import SOUND_EFFECTS_NODE_TEXT
 from barks_reader.core.reader_formatter import get_action_bar_title
 from barks_reader.core.reader_palette import SCRIM_TOP_VIEW
 from barks_reader.core.reader_utils import COMIC_PAGE_ASPECT_RATIO
-from barks_reader.core.sound_effect_panels import SoundEffectPanelLoader
-from barks_reader.core.sound_effects import (
-    TileOrder,
-    in_order,
-    read_wall,
-    tile_caption,
-)
-from barks_reader.core.sound_effects_wall import Outcome, WallCursor, lay_the_wall
 from barks_reader.core.story_wallpaper import pick_from_stories
 from barks_reader.core.wall_file import WallFileError
+from barks_reader.core.wall_layout import Outcome, WallCursor, lay_the_wall
+from barks_reader.core.wall_panels import WallPanelLoader
 
 from .action_bar_helpers import ACTION_BAR_SIZE_Y
 from .adapters import KivyClockScheduler
@@ -75,7 +66,7 @@ from .reader_keyboard_nav import ActionBarNavMixin
 from .reader_screens import ReaderScreen
 
 # The kv file places the view by its class name, which this import registers with Kivy.
-from .sound_effects_wall_view import SoundEffectsWallView  # noqa: TC001
+from .wall_view import WallView  # noqa: TC001
 from .wallpaper_loader import load_wallpaper
 
 if TYPE_CHECKING:
@@ -85,19 +76,18 @@ if TYPE_CHECKING:
     from kivy.core.image import Texture
 
     from barks_reader.core.image_selector import ImageSelector
-    from barks_reader.core.sound_effect_panels import LoadedPanel, SoundEffectPanels
-    from barks_reader.core.sound_effects import SoundEffectTile
+    from barks_reader.core.wall import Wall, WallOrder, WallTile
+    from barks_reader.core.wall_panels import LoadedPanel, WallPanels
 
     from .atlas_screen import OpenStory
     from .font_manager import FontManager
 
-SOUND_EFFECTS_SCREEN_KV_FILE = Path(__file__).with_suffix(".kv")
+WALL_SCREEN_KV_FILE = Path(__file__).with_suffix(".kv")
 
 _WALL_KEYS = (KEY_ENTER, KEY_NUMPAD_ENTER, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT)
 _TILE_GAP = 3  # dp
 # How long the focus is on a tile before its panel is loaded: longer than a held key's step.
 _REST_SECS = 0.15
-_NO_WALL_TEXT = "The sound effects could not be read."
 
 
 class _StoryButton(ButtonBehavior, Widget):
@@ -110,18 +100,19 @@ class _StoryButton(ButtonBehavior, Widget):
         return self.opacity > 0 and super().collide_point(x, y)
 
 
-class SoundEffectWordsButton(_StoryButton, BoxLayout):
-    """A tile's word, count and story."""
+class WallWordsButton(_StoryButton, BoxLayout):
+    """A tile's name, count and story."""
 
 
-class SoundEffectPanelButton(_StoryButton, Image):
+class WallPanelButton(_StoryButton, Image):
     """The panel a tile is from."""
 
 
-class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
-    """Full-window screen for the sound effects: a bar over the page their wall is on.
+class WallScreen(ReaderScreen, ActionBarNavMixin):
+    """Full-window screen for a wall: a bar over the page the wall is on.
 
     Args:
+        wall: The wall.
         font_manager: Supplies the action bar's title size.
         image_selector: The app's image selector, which picks the wallpaper.
         get_wall_file: Returns where the wall's file is.
@@ -145,7 +136,7 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
     action_bar_title = StringProperty()
     # The bar's button is named by the order it puts the tiles in, which is not the one they
     # are in.
-    order_button_text = StringProperty(TileOrder.MOST_USED.other.value)
+    order_button_text = StringProperty()
     app_icon_filepath = StringProperty()
     # The main screen's layout ("single" or "spread"); the app sets it, the kv file
     # makes the page a pair on the spread.
@@ -154,18 +145,19 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
     page_width = NumericProperty(0)
     # The spread's right page: the panel, already the size it is drawn.
     panel_texture = ObjectProperty(None, allownone=True)
-    # Under the wall, or under the panel on the spread: a word, how often it is lettered,
-    # and its story.
-    word_text = StringProperty()
+    # Under the wall, or under the panel on the spread: what the tile is of, how often that
+    # is met, and its story.
+    name_text = StringProperty()
     count_text = StringProperty()
     story_text = StringProperty()
 
     def __init__(
         self,
+        wall: Wall[Any],
         font_manager: FontManager,
         image_selector: ImageSelector,
         get_wall_file: Callable[[], Path],
-        panels: SoundEffectPanels,
+        panels: WallPanels,
         on_close_screen: Callable[[], None],
         on_open_story: OpenStory,
         **kwargs: str,
@@ -180,9 +172,13 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
         self._get_wall_file = get_wall_file
         self._on_close_screen = on_close_screen
         self._on_open_story = on_open_story
-        # Read at the first open, and kept, in the order they are hung in.
-        self._tiles: tuple[SoundEffectTile, ...] = ()
-        self._order = TileOrder.MOST_USED
+        self._of = wall
+        # Read at the first open, and kept.
+        self._tiles_as_read: tuple[WallTile, ...] = ()
+        # The same, in the order they are hung in.
+        self._tiles: tuple[WallTile, ...] = ()
+        self._order: WallOrder[Any] = wall.orders[0]
+        self.order_button_text = wall.order_after(self._order).text
         # The tile in focus. Kept when the wall closes for a story, so that it opens there
         # again; back to the first after any other close.
         self._index = 0
@@ -195,7 +191,7 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
         # Since the wall was asked for: at an open, or at a change of its order.
         self._since_asked = Timing()
 
-        self._panel_loader = SoundEffectPanelLoader(KivyClockScheduler(), panels)
+        self._panel_loader = WallPanelLoader(KivyClockScheduler(), panels)
         # The tile whose panel is up or on its way, and the room it was made for.
         self._panel_wanted: tuple[int, tuple[int, int]] | None = None
         self._load_the_panel_soon = Clock.create_trigger(self._load_the_panel, _REST_SECS)
@@ -208,17 +204,20 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
         self._lay_soon = Clock.create_trigger(self._lay_the_wall)
         self._wall.bind(width=self._lay_soon)
 
+    def _log(self, marker: str, **fields: object) -> None:
+        logger.info(marker.format(wall=self._of.log_name, **fields))
+
     # --- Lifecycle -------------------------------------------------------
 
     @property
     @override
     def drag_region(self) -> Widget | None:
         # The bar is the page's width, centred: it takes the window-drag hit test over.
-        return self.ids.sound_effects_action_bar.drag_region
+        return self.ids.wall_action_bar.drag_region
 
     @property
-    def _wall(self) -> SoundEffectsWallView:
-        return self.ids.sound_effects_wall
+    def _wall(self) -> WallView:
+        return self.ids.wall
 
     def open(self) -> None:
         """Show the wall and take the keys.
@@ -226,30 +225,28 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
         On its first tile; or, when it was last closed to open a story, on that story's.
         """
         self._since_asked = Timing()
-        self.action_bar_title = get_action_bar_title(self._font_manager, SOUND_EFFECTS_NODE_TEXT)
+        self.action_bar_title = get_action_bar_title(self._font_manager, self._of.title)
 
         self._read_the_tiles()
         resumed, self._was_left_for_a_story = self._was_left_for_a_story, False
         if not resumed:
             self._index = 0
-            self._put_in_order(TileOrder.MOST_USED)
+            self._put_in_order(self._of.orders[0])
         self._cursor = None
         self._is_open = True
         # Not now: the screen gets its size only once it is the one shown.
         self._lay_soon()
         if resumed:
-            logger.info(
-                log_markers.SOUND_EFFECTS_RESUMED.format(word=self._tiles[self._index].word)
-            )
+            self._log(log_markers.WALL_RESUMED, name=self._tiles[self._index].name)
 
         # Unbind first: re-opening without a close in between would double-bind.
         Window.unbind(on_key_down=self._on_key_down)
         Window.bind(on_key_down=self._on_key_down)
-        logger.info(log_markers.SOUND_EFFECTS_OPENED)
+        self._log(log_markers.WALL_OPENED)
 
     def close(self) -> None:
         """Hand the window back to the main screen."""
-        logger.info(log_markers.SOUND_EFFECTS_CLOSING)
+        self._log(log_markers.WALL_CLOSING)
         if self._menu_mode:
             self._exit_menu_mode()
         Window.unbind(on_key_down=self._on_key_down)
@@ -268,35 +265,37 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
             self._cursor = None
             self._wall.clear()
             self._take_the_panel_down()
-            self.word_text = self.count_text = self.story_text = ""
+            self.name_text = self.count_text = self.story_text = ""
 
     # --- The wall --------------------------------------------------------
 
     def _read_the_tiles(self) -> None:
         """Read the wall's table, the first time; say so on the page when it cannot be."""
-        if self._tiles:
+        if self._tiles_as_read:
             return
         try:
-            self._tiles = read_wall(self._get_wall_file())
+            self._tiles_as_read = self._of.read(self._get_wall_file())
         except WallFileError as exc:
-            logger.error(log_markers.SOUND_EFFECTS_NO_WALL.format(reason=exc))
-            self.word_text, self.count_text, self.story_text = "", _NO_WALL_TEXT, ""
+            logger.error(log_markers.NO_WALL.format(wall=self._of.log_name, reason=exc))
+            self.name_text = self.story_text = ""
+            self.count_text = f"The {self._of.title.lower()} could not be read."
+        self._tiles = self._order.arrange(self._tiles_as_read)
 
-    def _put_in_order(self, order: TileOrder) -> None:
+    def _put_in_order(self, order: WallOrder[Any]) -> None:
         if order is self._order:
             return
         self._order = order
-        self._tiles = in_order(self._tiles, order)
-        self.order_button_text = order.other.value
+        self._tiles = order.arrange(self._tiles_as_read)
+        self.order_button_text = self._of.order_after(order).text
 
     def on_order_pressed(self) -> None:
-        """Hang the tiles in the other order, with the focus on its first."""
+        """Hang the tiles in the next order, with the focus on its first."""
         if not self._is_open or self._cursor is None:
             return
         self._since_asked = Timing()
         said = self._tiles[self._index_said]
-        self._put_in_order(self._order.other)
-        logger.info(log_markers.SOUND_EFFECTS_ORDER_CHANGED.format(order=self._order.value))
+        self._put_in_order(self._of.order_after(self._order))
+        self._log(log_markers.WALL_ORDER_CHANGED, order=self._order.text)
         self._index = 0
         # Tiles go by their place on the wall, which is now another's. On the spread the words
         # stay on the page until the first tile's panel comes: a tap on them is still theirs.
@@ -311,17 +310,21 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
         room = self._wall.room
         if not self._is_open or not self._tiles or room == 0:
             return
-        layout = lay_the_wall([tile.aspect for tile in self._tiles], room, round(dp(_TILE_GAP)))
+        layout = lay_the_wall(
+            [tile.aspect for tile in self._tiles],
+            room,
+            round(dp(_TILE_GAP)),
+            self._of.rows_across,
+        )
         self._cursor = WallCursor(layout, self._index)
 
         def say_it_is_up() -> None:
-            logger.info(
-                log_markers.SOUND_EFFECTS_WALL_UP.format(
-                    tiles=len(layout.boxes),
-                    rows=len(layout.rows),
-                    width=layout.width,
-                    elapsed=self._since_asked.get_elapsed_time_with_unit(),
-                )
+            self._log(
+                log_markers.WALL_UP,
+                tiles=len(layout.boxes),
+                rows=len(layout.rows),
+                width=layout.width,
+                elapsed=self._since_asked.get_elapsed_time_with_unit(),
             )
 
         self._wall.hang(
@@ -342,8 +345,8 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
 
     def _say_what_it_is(self, index: int) -> None:
         self._index_said = index
-        caption = tile_caption(self._tiles[index])
-        self.word_text = caption.word
+        caption = self._of.caption(self._tiles[index])
+        self.name_text = caption.name
         self.count_text = caption.count
         self.story_text = caption.story
 
@@ -360,7 +363,7 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
 
         The page keeps the last panel and its words until then: they change together.
         """
-        room = self.ids.sound_effects_panel_room
+        room = self.ids.wall_panel_room
         wanted = (self._index, (round(room.width), round(room.height)))
         if wanted == self._panel_wanted:
             return
@@ -384,19 +387,18 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
             self._say_what_it_is(index)
             self._hang_the_wallpaper(tile)
             if picture is not None:
-                logger.info(
-                    log_markers.SOUND_EFFECTS_PANEL_UP.format(
-                        word=tile.word,
-                        source="the whole panel" if panel.is_whole else "its tile",
-                        width=picture.width,
-                        height=picture.height,
-                        elapsed=timing.get_elapsed_time_with_unit(),
-                    )
+                self._log(
+                    log_markers.WALL_PANEL_UP,
+                    name=tile.name,
+                    source="the whole panel" if panel.is_whole else "its tile",
+                    width=picture.width,
+                    height=picture.height,
+                    elapsed=timing.get_elapsed_time_with_unit(),
                 )
 
         self._panel_loader.load(self._get_wall_file(), tile, room, show)
 
-    def _hang_the_wallpaper(self, tile: SoundEffectTile) -> None:
+    def _hang_the_wallpaper(self, tile: WallTile) -> None:
         """Pick a picture from the tile's story, and put it behind the panel once loaded.
 
         The one up stays until then, and for as long as the story does.
@@ -406,11 +408,11 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
         self._wallpaper_for = tile.title
         load_wallpaper(
             pick_from_stories((tile.title,), self._image_selector),
-            tile.word,
+            tile.name,
             self._wallpaper_loader,
             (
-                log_markers.SOUND_EFFECTS_WALLPAPER_PICKED,
-                log_markers.SOUND_EFFECTS_WALLPAPER_UP,
+                log_markers.for_wall(log_markers.WALL_WALLPAPER_PICKED, self._of.log_name),
+                log_markers.for_wall(log_markers.WALL_WALLPAPER_UP, self._of.log_name),
             ),
             self._put_up_the_wallpaper,
         )
@@ -458,10 +460,11 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
     def _open_the_story(self, *, by_keyboard: bool) -> None:
         """Close the wall and hand the story of the tile in focus to the main screen."""
         tile = self._tiles[self._index]
-        logger.info(
-            log_markers.SOUND_EFFECTS_STORY_OPENING.format(
-                title=tile.title.name, page=tile.page or "", word=tile.word
-            )
+        self._log(
+            log_markers.WALL_STORY_OPENING,
+            title=tile.title.name,
+            page=tile.page or "",
+            name=tile.name,
         )
         self._was_left_for_a_story = True
         self.close()
@@ -492,7 +495,7 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
 
         Escape lands the keys on the bar's Close button, and Return there closes: one
         rule for every screen with an X. The rest are the wall's own
-        (``core.sound_effects_wall``), so unlike By the Numbers no arrow closes or
+        (``core.wall_layout``), so unlike By the Numbers no arrow closes or
         reaches the bar.
         """
         if is_escape_key(key):
@@ -510,19 +513,21 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
         return bool(super().on_touch_down(touch))
 
 
-def get_sound_effects_screen(
+def get_wall_screen(
     screen_name: str,
+    wall: Wall[Any],
     font_manager: FontManager,
     image_selector: ImageSelector,
     get_wall_file: Callable[[], Path],
-    panels: SoundEffectPanels,
+    panels: WallPanels,
     on_close_screen: Callable[[], None],
     on_open_story: OpenStory,
-) -> SoundEffectsScreen:
-    """Load the wall's kv and build the screen.
+) -> WallScreen:
+    """Load the walls' kv, the first time, and build a wall's screen.
 
     Args:
         screen_name: The name the screen manager knows the screen by.
+        wall: The wall.
         font_manager: Supplies the action bar's title size.
         image_selector: The app's image selector, which picks the wallpaper.
         get_wall_file: Returns where the wall's file is.
@@ -535,9 +540,12 @@ def get_sound_effects_screen(
         The screen, not yet opened.
 
     """
-    Builder.load_file(str(SOUND_EFFECTS_SCREEN_KV_FILE))
+    kv_file = str(WALL_SCREEN_KV_FILE)
+    if kv_file not in Builder.files:  # loaded twice, its widgets would be there twice
+        Builder.load_file(kv_file)
 
-    return SoundEffectsScreen(
+    return WallScreen(
+        wall,
         font_manager,
         image_selector,
         get_wall_file,

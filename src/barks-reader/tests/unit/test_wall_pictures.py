@@ -1,4 +1,4 @@
-"""Tests for loading the pictures of the wall of sound effects."""
+"""Tests for loading the pictures of a wall."""
 # ruff: noqa: PLR2004
 
 from __future__ import annotations
@@ -9,9 +9,9 @@ from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 import pytest
-from barks_reader.core import sound_effect_pictures as pictures_module
-from barks_reader.core.sound_effect_pictures import SoundEffectPictureLoader, WantedPicture
+from barks_reader.core import wall_pictures as pictures_module
 from barks_reader.core.testing.fakes import FakeScheduler
+from barks_reader.core.wall_pictures import WallPictureLoader, WantedPicture
 from PIL import Image
 
 if TYPE_CHECKING:
@@ -43,7 +43,7 @@ class _Loading:
         self.read: list[str] = []
         self.before_each: Callable[[], None] = lambda: None
         self.workers: list[Thread] = []
-        self.loader = SoundEffectPictureLoader(
+        self.loader = WallPictureLoader(
             FakeScheduler(), lambda wanted, picture: self.got.append((wanted.index, picture))
         )
 

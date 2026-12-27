@@ -1,4 +1,4 @@
-"""How the tiles of the wall of sound effects are laid, and where each key goes. Kivy-free.
+"""How the tiles of a wall of pictures are laid, and where each key goes. Kivy-free.
 
 The tiles are laid in their own order in rows, like courses of brick: the tiles of a row are
 one height and the row exactly fills the wall's width. So the rows differ a little in height,
@@ -38,10 +38,7 @@ from .keys import (
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-# How many rows' height the wall is wide: the height rows are kept near. At this a comic
-# page has some 38 tiles.
-_ROW_HEIGHTS_ACROSS: Final = 6.1
-# A row this much lower than that is no row to consider, nor is any longer one.
+# A row this much lower than the height wanted is no row to consider, nor is any longer one.
 _LOWEST_ROW: Final = 0.4
 
 _STEPS: Final = {KEY_LEFT: -1, KEY_RIGHT: 1}
@@ -108,13 +105,14 @@ class WallLayout:
         return range(self.rows[rows[0]].first, self.rows[rows[-1]].end)
 
 
-def lay_the_wall(aspects: Sequence[float], width: int, gap: int) -> WallLayout:
+def lay_the_wall(aspects: Sequence[float], width: int, gap: int, rows_across: float) -> WallLayout:
     """Lay the tiles in rows that each fill the width.
 
     Args:
         aspects: Each tile's width over its height, in the order the wall shows them.
         width: How wide the wall is, in pixels.
         gap: The pixels between one tile and the next, and between rows.
+        rows_across: How many rows' height the wall is wide: the height rows are kept near.
 
     Returns:
         The wall. With no tiles it has no rows and no height.
@@ -123,7 +121,7 @@ def lay_the_wall(aspects: Sequence[float], width: int, gap: int) -> WallLayout:
     boxes: list[TileBox] = []
     rows: list[WallRow] = []
     top = 0
-    for first, end in _rows_of(aspects, width, gap):
+    for first, end in _rows_of(aspects, width, gap, width / rows_across):
         in_row = aspects[first:end]
         height = max(round(_row_height(sum(in_row), end - first, width, gap)), 1)
         # Each edge is rounded, and not each width, so that the last tile ends at the edge.
@@ -140,13 +138,14 @@ def _row_height(aspects_sum: float, tiles: int, width: int, gap: int) -> float:
     return (width - gap * (tiles - 1)) / aspects_sum
 
 
-def _rows_of(aspects: Sequence[float], width: int, gap: int) -> list[tuple[int, int]]:
-    """Return the first and end of each row, for rows as near one height as can be.
+def _rows_of(
+    aspects: Sequence[float], width: int, gap: int, wanted: float
+) -> list[tuple[int, int]]:
+    """Return the first and end of each row, for rows as near the height wanted as can be.
 
     Filling each row in turn leaves the last with what is left over, a tile or two drawn
     huge; so the rows are chosen together.
     """
-    wanted = width / _ROW_HEIGHTS_ACROSS
     # For the tiles before each one: how far their rows are from the height wanted, all
     # told, and where the last of those rows starts.
     best: list[tuple[float, int]] = [(0.0, 0)] + [(math.inf, 0)] * len(aspects)

@@ -38,7 +38,7 @@ if TYPE_CHECKING:
     from .corpus_stats_screen import CorpusStatsScreen
     from .document_reader import DocumentReaderScreen
     from .ledger_screen import LedgerScreen
-    from .sound_effects_screen import SoundEffectsScreen
+    from .wall_screen import WallScreen
     from .wiki_reader import WikiReaderScreen
 
 MAIN_READER_SCREEN = "main_screen"
@@ -155,7 +155,7 @@ class ReaderScreens:
     corpus_stats_screen: CorpusStatsScreen
     atlas_screen: AtlasScreen
     ledger_screen: LedgerScreen
-    sound_effects_screen: SoundEffectsScreen
+    sound_effects_screen: WallScreen
 
 
 @dataclass(frozen=True, slots=True)
