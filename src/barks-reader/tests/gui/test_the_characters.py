@@ -2,7 +2,7 @@
 
 It is the sound effects' screen with another wall on it, so `test_the_sound_effects.py` has
 the tests of how a wall works. These are of what is this one's own: its row in the tree, its
-tiles in the order of its file, the story each opens, and a bar with no second order in it.
+tiles in the order of its file and in the Main Index's, and the story each opens.
 """
 
 from __future__ import annotations
@@ -12,13 +12,14 @@ from typing import TYPE_CHECKING
 import pytest
 from barks_gui import expected, nodes, taps
 from barks_reader.core import log_markers as markers
-from barks_reader.core.character_wall import CHARACTERS_WALL
+from barks_reader.core.character_wall import A_TO_Z, CHARACTERS_WALL, MOST_STORIES
 from barks_reader.core.log_markers import pattern
 from barks_reader.core.main_layout import SINGLE_PAGE
 
 if TYPE_CHECKING:
     from barks_gui.harness import AppBoot
     from barks_reader.core.character_wall import CharacterTile
+    from barks_reader.core.wall import WallOrder
     from gui_driver import Driver
 
 WALL = CHARACTERS_WALL.log_name
@@ -31,6 +32,10 @@ MAIN_ENTERED = pattern(markers.SCREEN_ENTERED, name="main_screen")
 
 def _in_focus(tile: CharacterTile) -> str:
     return pattern(markers.NAV_FOCUS, widget=f'WallTileButton "{tile.name}"')
+
+
+def _in_the_order(order: WallOrder[CharacterTile]) -> str:
+    return pattern(markers.WALL_ORDER_CHANGED, wall=WALL, order=order.text)
 
 
 def _opening(tile: CharacterTile) -> str:
@@ -62,8 +67,8 @@ def _open_the_characters_from_its_node(boot: AppBoot, ini: dict[str, str] | None
     return d
 
 
-def test_the_characters_open_and_close_by_the_only_button_there_is(boot: AppBoot) -> None:
-    """Escape is on Close, with nothing left of it; Return closes, and so does a tap."""
+def test_the_characters_open_and_close(boot: AppBoot) -> None:
+    """Escape is on Close and Return closes, and so does a tap."""
     d = _open_the_characters_from_its_node(boot)
     d.key_then_wait(d.MENU_ENTERED, "Escape")
     with d.expect(CLOSING), d.expect(MAIN_FROM_CHARACTERS), d.expect(MAIN_ENTERED):
@@ -72,10 +77,23 @@ def test_the_characters_open_and_close_by_the_only_button_there_is(boot: AppBoot
 
     with d.expect(OPENED), d.expect(CHARACTERS_ENTERED):
         d.key("Return")  # the node is still selected
-    _, shown = taps.targets(d)
-    assert not [each.text for each in shown if each.text in ("A to Z", "Most stories")]
     with d.expect(CLOSING), d.expect(MAIN_FROM_CHARACTERS), d.expect(MAIN_ENTERED):
         taps.tap(d, text="Close")
+
+
+def test_the_bar_files_the_characters_as_the_main_index_does_and_back(boot: AppBoot) -> None:
+    """Left of Close, by the remote; and back to those of the most stories by a tap."""
+    by_stories = expected.characters()
+    by_name = A_TO_Z.arrange(by_stories)
+    d = _open_the_characters_from_its_node(boot)
+    d.key_then_wait(d.MENU_ENTERED, "Escape")
+    d.key("Left")
+    with d.expect(_in_the_order(A_TO_Z)), d.expect(_in_focus(by_name[0])):
+        d.key("Return")
+    d.key_then_wait(_in_focus(by_name[1]), "Right")
+
+    with d.expect(_in_the_order(MOST_STORIES)), d.expect(_in_focus(by_stories[0])):
+        taps.tap(d, text=MOST_STORIES.text)
 
 
 def test_a_story_is_opened_from_its_character_and_go_back_returns_there(boot: AppBoot) -> None:

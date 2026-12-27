@@ -9,7 +9,9 @@ from typing import TYPE_CHECKING
 import pytest
 from barks_fantagraphics.barks_titles import Titles
 from barks_reader.core.character_wall import (
+    A_TO_Z,
     CHARACTERS_WALL,
+    MOST_STORIES,
     CharacterTile,
     character_caption,
     read_characters,
@@ -94,6 +96,45 @@ def test_a_name_told_apart_by_its_story_does_not_say_the_story_twice() -> None:
     assert character_caption(elsewhere).name == "Butch (Pool Sharks)"
 
 
-def test_the_wall_has_the_order_of_its_file_and_no_other_yet() -> None:
-    (order,) = CHARACTERS_WALL.orders
-    assert order.key is None
+def test_the_wall_opens_in_the_order_of_its_file_and_has_the_alphabets_too() -> None:
+    assert CHARACTERS_WALL.orders == (MOST_STORIES, A_TO_Z)
+    assert MOST_STORIES.key is None
+
+
+def test_the_alphabet_files_a_character_where_the_main_index_does() -> None:
+    names = [
+        "Pablo Mañana",
+        "The Mad Scientist",
+        "Mr. Growl",
+        "Goldie O'Gilt",
+        "Mickey Mouse",
+        "Mrs. Growl",
+        "Bombie the Zombie",
+        "Professor Batty",
+    ]
+    tiles = [replace(_MAGICA, name=name) for name in names]
+
+    assert [tile.name for tile in A_TO_Z.arrange(tiles)] == [
+        "Professor Batty",
+        "Bombie the Zombie",
+        "Mr. Growl",
+        "Mrs. Growl",
+        "The Mad Scientist",
+        "Pablo Mañana",
+        "Mickey Mouse",
+        "Goldie O'Gilt",
+    ]
+
+
+def test_the_ducks_with_no_tag_are_filed_by_the_names_the_wall_gives_them() -> None:
+    untagged = [
+        replace(_MAGICA, name=name, stories=0)
+        for name in ("Uncle Scrooge", "Huey, Dewey and Louie", "Donald Duck")
+    ]
+
+    assert [tile.name for tile in A_TO_Z.arrange([_MAGICA, *untagged])] == [
+        "Donald Duck",
+        "Huey, Dewey and Louie",
+        "Magica De Spell",
+        "Uncle Scrooge",
+    ]

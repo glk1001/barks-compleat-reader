@@ -7,8 +7,8 @@
 > - [x] Stage 1, the list of characters
 > - [x] Stage 2, the tiles, and the maintainer's look through them
 > - [x] Stage 3, the wall's file and its checks
-> - [ ] Stage 4, the screen, on one page
-> - [ ] Stage 5, the two-page spread and the second order
+> - [x] Stage 4, the screen, with the two-page spread
+> - [x] Stage 5, the second order, and a look through the spread's panels
 > - [ ] Stage 6, the button for a character's stories
 > - [ ] Stage 7, finish
 
@@ -211,7 +211,7 @@ Each is its own change, green on its own.
    - *For stage 5:* the readers' files have no panels for the pages of Joe (*Mechanized Mess*,
      `28/145`) and Ludwig von Drake (`28/083`), so the right page shows their tiles enlarged.
 4. **The screen, on one page.** The shared parts made general, then the wall, opening a story,
-   and Go Back to the same tile. *Built on 2026-12-27.* It is the sound effects' own screen with
+   and Go Back to the same tile. *Done on 2026-12-28.* It is the sound effects' own screen with
    another wall on it, and not a second one made like it, so **the two-page spread came with
    it**: the whole panel on the right page, over a picture from its story.
    - *The caption* is laid as the sound effects' is, the name and the number of stories at the
@@ -220,7 +220,13 @@ Each is its own change, green on its own.
      every story.
    - *A name that carries its story*, to tell it from another alike, as "Butch (Pool Sharks)",
      is cut to "Butch", with the story beside it.
-5. **The second order**, *A to Z*, and a look through the panels on the spread.
+5. **The second order**, *A to Z*, and a look through the panels on the spread. *Built on
+   2026-12-28.*
+   - *Filed as the Main Index files names*, by its own headings: Professor Batty is under B, the Mad
+     Scientist under M, and Magica De Spell under M. The caption still says the name as it is.
+     Donald, Scrooge and the nephews, who have no heading there, are under D, U and H.
+   - *The panels:* all 398 were looked at as the right page cuts them, and each has its character
+     in it. The two with no panel records, Joe and Ludwig von Drake, are their tiles enlarged.
 6. **The button for a character's stories**, and the way to a tag's row in the tree. The wall is
    whole without it, so it can wait, or be left out.
 7. **Finish.** GUI tests, timing budgets, a leak test and the spread matrix; the how-to and its

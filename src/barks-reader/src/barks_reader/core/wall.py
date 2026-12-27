@@ -97,7 +97,7 @@ class Wall[Tile: WallTile]:
         rows_across: How many rows' height the wall is wide, which is how large its tiles are:
             the more, the smaller.
         orders: The orders it can be hung in. It opens in the first, and a button in the bar
-            gives the next, if there is another.
+            gives the next.
         read: Reads its tiles from its file, or raises `WallFileError`.
         caption: Returns what is said of a tile.
 

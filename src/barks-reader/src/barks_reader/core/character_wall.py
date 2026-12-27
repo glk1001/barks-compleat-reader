@@ -14,6 +14,7 @@ from barks_fantagraphics.barks_tags import BARKS_ROLE_NAMES, Tags
 from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE
 from barks_fantagraphics.comic_book_info import BARKS_TITLE_INFO
 
+from .index_headings import index_sort_key, tag_heading
 from .reader_consts_and_types import CHARACTERS_NODE_TEXT
 from .reader_formatter import get_display_title_str
 from .wall import Wall, WallCaption, WallOrder
@@ -96,11 +97,20 @@ def read_characters(file: Path) -> tuple[CharacterTile, ...]:
     return read_table(file, CharacterTile)
 
 
+def _filing(tile: CharacterTile) -> str:
+    """Where the Main Index has the character: most by surname, so Mr. Growl is under G."""
+    heading = tag_heading(Tags(tile.name)) if tile.stories else tile.name
+    return index_sort_key(heading)
+
+
+MOST_STORIES: WallOrder[CharacterTile] = WallOrder("Most stories")
+A_TO_Z = WallOrder("A to Z", key=_filing)
+
 # Faces want larger tiles than words do: at this height of row a comic page has some 20.
 CHARACTERS_WALL: Wall[CharacterTile] = Wall(
     title=CHARACTERS_NODE_TEXT,
     rows_across=3.6,
-    orders=(WallOrder("Most stories"),),
+    orders=(MOST_STORIES, A_TO_Z),
     read=read_characters,
     caption=character_caption,
 )
