@@ -1,0 +1,222 @@
+# Plan: the wall of characters
+
+> Status: **draft, 2026-12-27.** Agreed so far: the tiles are cropped to the character, from
+> a trial of 30, and any tile can be fixed or moved to another panel by hand. The rest is
+> proposed, and "To decide" lists what still needs the maintainer's word.
+>
+> - [ ] Stage 1, the list of characters
+> - [ ] Stage 2, the tiles, and the maintainer's look through them
+> - [ ] Stage 3, the wall's file and its checks
+> - [ ] Stage 4, the screen, on one page
+> - [ ] Stage 5, the two-page spread and the second order
+> - [ ] Stage 6, the button for a character's stories
+> - [ ] Stage 7, finish
+
+A screen packed edge to edge with the characters Barks drew, one tile for each, to wander
+around with the arrow keys. Choosing a tile opens the story its picture is from. It is the
+wall of sound effects (`docs/plans/sound-effects-wall.md`) with faces for noises, and stands on the character tags (`docs/plans/character-tags.md`).
+
+## Decided (2026-12-27)
+
+- **Nothing is censored.** The reader's rule holds here: a drawing that is a racial caricature
+  is a tile as any other, Bombie the Zombie among them. No character is left off for it, and
+  no panel is chosen or passed over for it.
+- **The order**: those in the most stories first, from Donald, then the one-offs by the year of their story,
+  with a button for *A to Z*.
+- **Return opens the story of the picture**, whoever it is of. The list of a character's stories
+  is behind a button in the bar, and Donald, Scrooge and the nephews have none.
+- **The tiles are cropped to the character**, and any of them can be fixed by hand.
+
+## To decide
+
+- **The wall's name.** *Proposed: Characters.*
+
+## What the data says
+
+Counted on 2026-12-27, from the tag tables, the OCR files and the search index.
+
+- **391 one-off characters**, each in one story. Nine are heard only, and get no tile.
+- **27 more** are under Secondary Characters, the six pig villains among them.
+- **Primary Characters** has five that are characters: the Beagle Boys, Daisy, Gladstone, Gyro
+  and the Junior Woodchucks. Its other three tags sort stories (*Gyro in GG series*).
+- **Donald, Scrooge and the nephews have no tag**, so the wall names them itself. The nephews
+  are one tile.
+- That is **some 415 tiles at most**, before stage 1 takes out the characters never drawn.
+- **Where a character is on a page is not recorded anywhere.** The OCR says who speaks in
+  which panel, which finds the panel, and the box round the character has to be made.
+- 344 of the one-offs speak in a panel they are not said to be outside of; 65 of them in
+  only one such panel, so there is no other to choose without looking for silent ones.
+- 41 one-offs have no line at all. Most come from section D of the tag review, where each was
+  a guess from a name being said often. At least one is **wrong**: Susiebelle Swan of *The
+  Gilded Man* is Gladstone's "late distant relative", and never drawn.
+- The vision pass's page records list who is drawn on a page, silent or not. They prove a
+  character is there but not that one is absent: the Squattie and Roscoe the robot are drawn,
+  and not listed.
+
+## What the trial showed
+
+30 tiles were cut on 2026-12-27: 9 regulars, 12 one-offs and 9 awkward ones. Panels were
+proposed from the speaker calls, and the boxes placed by eye on a grid over each.
+
+- **All 30 can be recognized**, and make a better wall than the same 30 as whole panels, which
+  are mostly balloons at that size.
+- **One-offs are easy**: all 12 had a good tile among the first four panels proposed.
+- **Donald and Scrooge are not.** "Alone, in a big panel" finds long shots, silhouettes and
+  funny hats. They needed a second search, among more panels.
+- **A character with one line** can still have a good tile (Pedro, S. McPooch). In a crowd,
+  who is who comes from the words and the balloon tails, and needs checking (Cloakan Dagger).
+- **The edge of a balloon** is in some tiles (Zippo, Harpie Agnes). The OCR has each text's
+  box, so a proposed crop can be steered away from it.
+- **The sizes are enough.** The crops are 245 to 575 pixels tall on the restored page, most
+  of them over 350.
+
+## Fixing tiles by hand
+
+Every tile can be overruled, one at a time and at any time, by a line in
+`scripts/character_tile_choices.txt`: the sound effects' choices file, with a box added.
+
+<!-- cspell:disable -->
+| Line | What it does |
+|---|---|
+| `Zippo = 9/152/8` | another panel, as volume/page/panel; the proposed box if there is one, else the whole panel |
+| `Zippo = 9/152/8 @ 8 5 58 76` | that panel, and this box: left, top, right and foot, in hundredths of the panel |
+| `Zippo = drop` | no tile |
+<!-- cspell:enable -->
+
+- **Any panel of any volume will do**, not only one proposed. The script checks that the panel
+  exists and the box is in it. It does not check that the character is there.
+- **A box is in hundredths of its panel**, so it holds for a page scanned at another size.
+- **A fix is never lost.** The proposed boxes are in a file of their own,
+  `scripts/character_tile_boxes.json`, which the vision pass writes. Proposing again changes
+  that file alone, and a choice always wins over it.
+
+**The review page** is where the lines are made, as for the sound effects. Pressing a tile
+opens it, and there:
+
+- its other panels are shown, to press the one wanted: up to eight for a one-off, and two
+  dozen, one from each of as many stories, for a regular;
+- **the crop can be moved and resized** by dragging a frame over the whole panel, with the tile
+  drawn beside it as it will be;
+- **a panel that is not shown** can be asked for by volume, page and panel. The page has no
+  picture of it, so it appears when the script is next run, to be cropped then;
+- a tile can be dropped, or put back as proposed.
+
+The page keeps the changes in the browser until they are copied out, as lines for the choices
+file. **Its pictures are inside the page**, as one file: a Firefox kept in a sandbox opens a
+page in a temporary directory without the pictures beside it, as the trial found. Should all
+the panels make one file too heavy, it is split by letter.
+
+After the wall is out, a fix is a line in the file, a run of the script, and the next data pack.
+
+## How it works for the reader
+
+As the wall of sound effects does, in keys, taps, focus frame, Close and Go Back, except:
+
+- **What is said of a tile** is the name, the story its picture is from, and the year. For a
+  character in several stories it is how many as well: "Magica De Spell. In 10 stories; this
+  is from *The Many Faces of Magica De Spell*". Donald's says "in nearly every story". A
+  picture from a story where the character plays a role says so: "Black Pete, as Blacksnake
+  McQuirt".
+- **Return opens the story the picture is from**, at the tile's page, on every tile.
+- **A button in the bar**, *All 10 stories*, opens the character's list in the tree. It is there
+  only while the tile in focus is of a character tagged in more than one story: 25 of them, from
+  two stories to Daisy's 90. No screen goes to a tag's row in the tree today, as far as was
+  found, so the way there is new.
+- **Donald, Scrooge and the nephews have no such button.** They speak in 390, 162 and 397 of the
+  index's 467 titles, so for Donald and the nephews a list would be nearly the whole library,
+  which the tree's years and series give better. Scrooge has his own series there, and the tag
+  *Uncle Scrooge not in US series*.
+- **The order**: it opens on Donald, Scrooge and the nephews, and then those in the most
+  stories. Nearly all the rest are in one, and those go by the year of the story, so the wall then runs from
+  1942 to the end. The bar's button gives *A to Z*, filed as the Main Index files names.
+- **In the tree** it is under *Explorations*, beside *Sound Effects*.
+
+## How it is built
+
+- **What is shared with the sound effects** is made general first, in a change of its own that
+  alters nothing on the screen: the laying of rows and the cursor
+  (`core/sound_effects_wall.py`), the scroll pane (`ui/sound_effects_wall_view.py`), the
+  pictures' loader and the whole panel (`core/sound_effect_panels.py`). None of them cares what
+  a tile is of. The rows' height becomes a setting: faces want larger tiles, about 20 to a page
+  and not 38.
+- **The candidates.** For each character, the panels where they speak, best first: a balloon
+  tail or a lone figure to go by, few other speakers, little text, and never a voice from
+  outside the panel. The silent ones start from their marked page and the page records.
+- **The boxes** are proposed by a vision pass: contact sheets of candidates with a grid over
+  each, read for the best panel and the box, as in the trial. The answers are checked for shape
+  (from about 0.7 to 1.5 times as wide as tall) and for lying inside the panel, and moved clear
+  of the texts' boxes where that does not cut the character.
+- **The script**, `scripts/generate_character_tiles.py`, with its choosing in a module of its
+  own as the sound effects' is, cuts the tiles, and writes the review page and the wall's file.
+- **In the data pack** the file is `Reader Files/Characters.zip`: a plain table, and encrypted
+  tiles. The 666 tiles of sound effects are 18 MB; these are fewer and larger. A reader with an
+  older pack has no such file, and no row in the tree.
+- **The nightly check** has the sound effects' checks of the tiles, and that each tile's
+  character is tagged in its story. A tag that has no tile, and is neither dropped nor heard
+  only, is reported: that is how a tag added later is noticed.
+
+## Stages
+
+Each is its own change, green on its own.
+
+1. **The list of characters.** Look up the 41 with no line, and the six who speak only from
+   outside the panel. Those only mentioned are proposed to lose the tag, by rule 1 of the tag
+   review. Known already: Susiebelle Swan. To check: Olaf the Blue, only named on his marked
+   page; and the Roscoe of *The Code of Duckburg*, marked heard only, whom the page records have
+   drawn on six pages. *Needs the maintainer:* a yes to each tag taken off.
+2. **The tiles.** The candidates, the boxes, the script, the review page with its crop frame,
+   and the choices file. *Needs the maintainer:* the look through, and the fix-ups.
+3. **The wall's file and its checks.**
+4. **The screen, on one page.** The shared parts made general, then the wall, opening a story,
+   and Go Back to the same tile.
+5. **The two-page spread**, with the whole panel on the right page, and the second order.
+6. **The button for a character's stories**, and the way to a tag's row in the tree. The wall is
+   whole without it, so it can wait, or be left out.
+7. **Finish.** GUI tests, timing budgets, a leak test and the spread matrix; the how-to and its
+   generated pages, the code walkthrough and the README.
+
+## Left for later
+
+- **More of Donald.** The backlog's *A character through time*, a panel a year, could open from
+  his tile and Scrooge's, by a button where the others have *All stories*.
+- **A list for Scrooge**, should he be given a tag for all his stories.
+
+## The trial's tiles
+
+The 30, as lines for the choices file, to start it with once the maintainer has been through
+them.
+
+<!-- cspell:disable -->
+```text
+Donald = 10/058/5 @ 26 16 79 92
+Scrooge = 22/033/2 @ 20 19 78 86
+Daisy = 13/105/5 @ 36 15 80 74
+Gladstone = 11/163/3 @ 36 8 81 80
+Gyro = 20/150/3 @ 22 27 70 100
+Magica De Spell = 30/190/7 @ 24 21 68 72
+Flintheart Glomgold = 16/079/8 @ 20 18 74 100
+Black Pete = 6/170/5 @ 18 16 64 84
+Gus Goose = 24/129/7 @ 36 23 88 76
+Yellow Beak = 1/031/2 @ 24 24 82 86
+Professor Mollicule = 4/160/3 @ 24 25 98 82
+Pablo Mañana = 5/051/2 @ 32 32 99 96
+Madame Triple-X = 10/042/4 @ 30 1 80 80
+King Nevvawaza = 9/053/5 @ 7 0 60 90
+Philo T. Ellic = 11/192/6 @ 28 17 88 74
+Sharky = 11/128/4 @ 16 20 73 100
+Sir Gnatbugg-Mothley = 6/082/6 @ 34 25 84 82
+Herman the Hermit = 8/171/6 @ 35 3 88 80
+Angina Arthritis = 6/066/1 @ 17 5 70 64
+Zippo = 9/152/8 @ 8 5 58 76
+Mickey Mouse = 3/213/3 @ 14 33 100 92
+Cloakan Dagger = 10/019/7 @ 19 28 43 82
+Pedro (The Gilded Man) = 11/171/8 @ 57 44 98 82
+S. McPooch = 1/120/6 @ 11 12 38 56
+Bombie the Zombie = 7/119/3 @ 28 9 66 82
+Little Helper = 30/208/7 @ 8 32 48 86
+Terries = 16/048/6 @ 9 28 73 92
+Harpie Agnes = 14/204/1 @ 25 15 84 82
+Roscoe (Roscoe the Robot) = 20/175/4 @ 40 4 72 64
+Squattie = 4/084/6 @ 2 22 58 100
+```
+<!-- cspell:enable -->

@@ -878,7 +878,9 @@ characters are the ones who never speak: robots, monsters, animals.
 - **Heard only** (`BARKS_HEARD_ONLY`): the 13 stories marked so, or ticked with every line
   off-panel. Such a story says "(heard only)" after its issue in the character's list in
   the tree, in tag search and in the Main Index.
-- **Left for later:** the pig villains among the new one-offs (rule 7); the Main Index's
-  headings for the new names, which list as lettered (*Mr. Faraway* under M, not
-  *Faraway, Mr.*); and the `barks-ocr` knock-on above. (The data pack's Statistics
-  charts were redrawn for the review on 2026-12-27.)
+- **Done since, by 2026-12-27:** the Main Index's headings for the new names
+  (`docs/plans/main-index-headings.md`), the `barks-ocr` knock-on above, and the data pack's
+  Statistics charts, redrawn for the review.
+- **Left for later:** the pig villains among the new one-offs (rule 7); and a check of the 41
+  one-offs with no line, of whom some are only mentioned (Susiebelle Swan is one). That is
+  stage 1 of the wall of characters (`docs/plans/character-wall.md`).
