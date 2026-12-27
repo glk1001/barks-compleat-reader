@@ -34,3 +34,7 @@ def test_with_one_order_there_is_no_other() -> None:
 
 def test_the_log_names_a_wall_as_a_sentence_begins() -> None:
     assert SOUND_EFFECTS_WALL.log_name == "Sound effects"
+
+
+def test_a_wall_of_anything_but_tags_has_no_lists_of_stories() -> None:
+    assert [SOUND_EFFECTS_WALL.tag_of(tile) for tile in _TILES] == [None, None, None]

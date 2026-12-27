@@ -12,7 +12,9 @@ another has not, its tiles above all, is its ``core.wall.Wall``.
 
 Opening a tile's story closes the wall and hands the story to the main screen, with the
 tile's page offered. The wall opened next, by Go Back or from its row, is where it was left.
-Closed by its Close button, it starts on the first tile again.
+Closed by its Close button, it starts on the first tile again. A button beside
+what is said of a tile opens the list of the stories it stands for in the same way, where the
+wall has such lists.
 
 A wall opens in the order of its file. The bar's other button puts the tiles in the wall's
 second order, and back; closed by Close, it opens in the first again. The plans are
@@ -30,12 +32,14 @@ from kivy.core.window import Window
 from kivy.lang import Builder
 from kivy.metrics import dp
 from kivy.properties import (  # ty: ignore[import-not-found]
+    BooleanProperty,
     NumericProperty,
     ObjectProperty,
     StringProperty,
 )
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.boxlayout import BoxLayout
+from kivy.uix.button import Button
 from kivy.uix.image import Image
 from kivy.uix.widget import Widget
 from loguru import logger
@@ -72,6 +76,7 @@ from .wallpaper_loader import load_wallpaper
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from barks_fantagraphics.barks_tags import Tags
     from barks_fantagraphics.barks_titles import Titles
     from kivy.core.image import Texture
 
@@ -108,6 +113,13 @@ class WallPanelButton(_StoryButton, Image):
     """The panel a tile is from."""
 
 
+class WallStoriesButton(Button):
+    """What opens the list of a tile's stories. Hidden, it leaves a tap to what it lies over."""
+
+    def collide_point(self, x: float, y: float) -> bool:
+        return self.opacity > 0 and super().collide_point(x, y)
+
+
 class WallScreen(ReaderScreen, ActionBarNavMixin):
     """Full-window screen for a wall: a bar over the page the wall is on.
 
@@ -120,6 +132,7 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         on_close_screen: Called to hand the window back to the main screen.
         on_open_story: Called, once the wall has closed, to select the story of a tile
             chosen from it.
+        on_open_tag: Called, once the wall has closed, to go to the list of a tag's stories.
 
     """
 
@@ -150,6 +163,8 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
     name_text = StringProperty()
     count_text = StringProperty()
     story_text = StringProperty()
+    # Whether that tile stands for a list of stories, and so has the button that opens it.
+    has_stories = BooleanProperty(defaultvalue=False)
 
     def __init__(
         self,
@@ -160,6 +175,7 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         panels: WallPanels,
         on_close_screen: Callable[[], None],
         on_open_story: OpenStory,
+        on_open_tag: Callable[[Tags], None],
         **kwargs: str,
     ) -> None:
         super().__init__(**kwargs)
@@ -172,6 +188,7 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         self._get_wall_file = get_wall_file
         self._on_close_screen = on_close_screen
         self._on_open_story = on_open_story
+        self._on_open_tag = on_open_tag
         self._of = wall
         # Read at the first open, and kept.
         self._tiles_as_read: tuple[WallTile, ...] = ()
@@ -179,8 +196,8 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         self._tiles: tuple[WallTile, ...] = ()
         self._order: WallOrder[Any] = wall.orders[0]
         self.order_button_text = wall.order_after(self._order).text
-        # The tile in focus. Kept when the wall closes for a story, so that it opens there
-        # again; back to the first after any other close.
+        # The tile in focus. Kept when the wall closes for a story, or a list of them, so that
+        # it opens there again; back to the first after any other close.
         self._index = 0
         # The tile the words are of: on the spread they follow the focus once it rests.
         self._index_said = 0
@@ -227,6 +244,9 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         self._since_asked = Timing()
         self.action_bar_title = get_action_bar_title(self._font_manager, self._of.title)
 
+        # Close is the bar's default at every open, whichever button the wall was left by.
+        self._last_used_btn_idx = self._default_btn_idx
+
         self._read_the_tiles()
         resumed, self._was_left_for_a_story = self._was_left_for_a_story, False
         if not resumed:
@@ -266,6 +286,7 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
             self._wall.clear()
             self._take_the_panel_down()
             self.name_text = self.count_text = self.story_text = ""
+            self._offer_the_stories(wanted=False)
 
     # --- The wall --------------------------------------------------------
 
@@ -349,6 +370,7 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         self.name_text = caption.name
         self.count_text = caption.count
         self.story_text = caption.story
+        self._offer_the_stories(wanted=self._of.tag_of(self._tiles[index]) is not None)
 
     # --- The panel, on the spread ----------------------------------------
 
@@ -444,6 +466,31 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         super()._exit_menu_mode()
         self._show_the_focus()
 
+    def _offer_the_stories(self, *, wanted: bool) -> None:
+        """Show the button for a tile's stories, or hide it, with its place in the keys' way.
+
+        The keys reach it from the bar, as its first button: every arrow is the wall's own.
+        """
+        if wanted == self.has_stories:
+            return
+        self.has_stories = wanted
+        buttons = [self.ids.order_button, self.ids.close_button]
+        self._set_menu_buttons([self.ids.stories_button, *buttons] if wanted else buttons)
+
+    def on_stories_pressed(self) -> None:
+        """Close the wall and go to the list of the stories of the tile the words are of."""
+        if not self._is_open or self._cursor is None:
+            return
+        tile = self._tiles[self._index_said]
+        tag = self._of.tag_of(tile)
+        if tag is None:
+            return
+        self._log(log_markers.WALL_STORIES_OPENING, name=tile.name)
+        self._index = self._index_said
+        self._was_left_for_a_story = True
+        self.close()
+        self._on_open_tag(tag)
+
     def _act_on(self, outcome: Outcome, *, by_keyboard: bool) -> None:
         """Draw what a key or a tap did."""
         cursor = self._cursor
@@ -522,6 +569,7 @@ def get_wall_screen(
     panels: WallPanels,
     on_close_screen: Callable[[], None],
     on_open_story: OpenStory,
+    on_open_tag: Callable[[Tags], None],
 ) -> WallScreen:
     """Load the walls' kv, the first time, and build a wall's screen.
 
@@ -535,6 +583,7 @@ def get_wall_screen(
         on_close_screen: Called to hand the window back to the main screen.
         on_open_story: Called, once the wall has closed, to select the story of a tile
             chosen from it.
+        on_open_tag: Called, once the wall has closed, to go to the list of a tag's stories.
 
     Returns:
         The screen, not yet opened.
@@ -552,5 +601,6 @@ def get_wall_screen(
         panels,
         on_close_screen,
         on_open_story,
+        on_open_tag,
         name=screen_name,
     )

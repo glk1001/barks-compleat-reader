@@ -2,11 +2,13 @@
 
 It is the sound effects' screen with another wall on it, so `test_the_sound_effects.py` has
 the tests of how a wall works. These are of what is this one's own: its row in the tree, its
-tiles in the order of its file and in the Main Index's, and the story each opens.
+tiles in the order of its file and in the Main Index's, the story each opens, and the list of
+a character's stories.
 """
 
 from __future__ import annotations
 
+import contextlib
 from typing import TYPE_CHECKING
 
 import pytest
@@ -14,7 +16,7 @@ from barks_gui import expected, nodes, taps
 from barks_reader.core import log_markers as markers
 from barks_reader.core.character_wall import A_TO_Z, CHARACTERS_WALL, MOST_STORIES
 from barks_reader.core.log_markers import pattern
-from barks_reader.core.main_layout import SINGLE_PAGE
+from barks_reader.core.main_layout import SINGLE_PAGE, TWO_PAGE_SPREAD
 
 if TYPE_CHECKING:
     from barks_gui.harness import AppBoot
@@ -23,6 +25,7 @@ if TYPE_CHECKING:
     from gui_driver import Driver
 
 WALL = CHARACTERS_WALL.log_name
+ALL_STORIES = "All stories"
 OPENED = pattern(markers.WALL_OPENED, wall=WALL)
 CLOSING = pattern(markers.WALL_CLOSING, wall=WALL)
 CHARACTERS_ENTERED = pattern(markers.SCREEN_ENTERED, name="characters")
@@ -150,3 +153,50 @@ def test_a_tap_goes_to_a_character_and_the_next_opens_the_story(boot: AppBoot) -
     d.key_then_wait(_in_focus(first), "Left")
     with d.expect(_opening(first)), d.expect(MAIN_ENTERED):
         taps.tap(d, kv_id="wall_caption")
+
+
+@pytest.mark.parametrize("layout", [SINGLE_PAGE, TWO_PAGE_SPREAD])
+def test_a_characters_stories_are_listed_in_the_tree_and_go_back_returns(
+    boot: AppBoot, layout: str
+) -> None:
+    """The button by the name is there for a character in several stories, not for Donald."""
+    by_stories = expected.characters()
+    index, tile = next((i, t) for i, t in enumerate(by_stories) if t.stories > 1)
+    d = _open_the_characters_from_its_node(boot, {"main_screen_layout": layout})
+    _, shown = taps.targets(d)
+    assert not [each for each in shown if each.text == ALL_STORIES]
+    for step in by_stories[1 : index + 1]:
+        d.key_then_wait(_in_focus(step), "Right")
+    d.settle()  # on the spread the button comes with the words, once the panel is loaded
+
+    # Escape is on Close, and the button is the first of those the keys reach from the bar.
+    d.key_then_wait(d.MENU_ENTERED, "Escape")
+    d.key("Left")
+    d.key("Left")
+    list_opens = (
+        pattern(markers.WALL_STORIES_OPENING, wall=WALL, name=tile.name),
+        CLOSING,
+        MAIN_FROM_CHARACTERS,
+        pattern(markers.GOTO_TAG, tag=tile.name),
+        MAIN_ENTERED,
+    )
+    with contextlib.ExitStack() as stack:
+        for line in list_opens:
+            stack.enter_context(d.expect(line))
+        d.key("Return")
+    assert d.current_node().startswith(tile.name)
+    # The keys are on the tree, with the first of the stories a step down.
+    with d.expect(pattern(markers.NEW_SELECTED_NODE, previous=d.current_node())):
+        d.key("Down")
+
+    with (
+        d.expect(pattern(markers.WALL_RESUMED, wall=WALL, name=tile.name)),
+        d.expect(_in_focus(tile)),
+        d.expect(CHARACTERS_ENTERED),
+    ):
+        d.go_back()
+    d.settle()
+    with contextlib.ExitStack() as stack:
+        for line in list_opens:
+            stack.enter_context(d.expect(line))
+        taps.tap(d, text=ALL_STORIES)

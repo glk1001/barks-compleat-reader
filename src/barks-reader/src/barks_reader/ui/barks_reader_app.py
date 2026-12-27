@@ -550,6 +550,7 @@ class BarksReaderApp(App):
             panels,
             self._screen_switchers.close_sound_effects,
             self._main_screen.goto_title_with_pages,
+            self._main_screen.goto_tag,
         )
         logger.debug("Instantiating the characters screen...")
         characters_screen = get_wall_screen(
@@ -561,6 +562,7 @@ class BarksReaderApp(App):
             panels,
             self._screen_switchers.close_characters,
             self._main_screen.goto_title_with_pages,
+            self._main_screen.goto_tag,
         )
         return sound_effects_screen, characters_screen
 

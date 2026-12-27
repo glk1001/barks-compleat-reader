@@ -10,6 +10,7 @@ from unittest.mock import MagicMock, call, patch
 
 import barks_reader.ui.main_screen
 import pytest
+from barks_fantagraphics.barks_tags import Tags
 from barks_fantagraphics.barks_titles import Titles
 from barks_reader.core import data_pack, log_markers, window_minimum
 from barks_reader.core.image_selector import ImageInfo
@@ -1389,6 +1390,16 @@ class TestAtlasGoto:
         main_screen._nav.focus_title_portal_after_goto.assert_not_called()
 
 
+@pytest.mark.parametrize("in_the_bottom_view", [True, False])
+def test_a_tags_list_is_gone_to_with_the_keys_on_the_tree(
+    main_screen: MainScreen, in_the_bottom_view: bool
+) -> None:
+    main_screen._nav.is_in_bottom_focus = in_the_bottom_view
+    main_screen.goto_tag(Tags.BLACK_PETE)
+    main_screen._nav_coord.navigate_to_tag.assert_called_once_with(Tags.BLACK_PETE)
+    assert main_screen._nav.exit_bottom_focus.called is in_the_bottom_view
+
+
 def test_the_settings_x_follows_the_panel_when_the_window_refits(main_screen: MainScreen) -> None:
     """The layout setting refits the window under the open panel, which is re-centred.
 
@@ -1722,6 +1733,7 @@ class TestWhatTheMainScreenHandsOn:
         coordinator = main_screen._nav_coord
         coordinator.set_year_range_nodes.assert_called_once_with(builder.year_range_nodes)
         coordinator.set_series_nodes.assert_called_once_with(builder.series_nodes)
+        coordinator.set_tag_nodes.assert_called_once_with(builder.tag_nodes)
         main_screen._app_initializer.start.assert_called_once_with(
             builder, main_screen._on_tree_build_finished
         )

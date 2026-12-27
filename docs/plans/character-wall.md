@@ -9,7 +9,7 @@
 > - [x] Stage 3, the wall's file and its checks
 > - [x] Stage 4, the screen, with the two-page spread
 > - [x] Stage 5, the second order, and a look through the spread's panels
-> - [ ] Stage 6, the button for a character's stories
+> - [x] Stage 6, the button for a character's stories
 > - [ ] Stage 7, finish
 
 A screen packed edge to edge with the characters Barks drew, one tile for each, to wander
@@ -24,7 +24,7 @@ wall of sound effects (`docs/plans/sound-effects-wall.md`) with faces for noises
 - **The order**: those in the most stories first, from Donald, then the one-offs by the year of their story,
   with a button for *A to Z*.
 - **Return opens the story of the picture**, whoever it is of. The list of a character's stories
-  is behind a button in the bar, and Donald, Scrooge and the nephews have none.
+  is behind a button, and Donald, Scrooge and the nephews have none.
 - **The tiles are cropped to the character**, and any of them can be fixed by hand.
 - **The tiles are cut from the big pages**: the restored pages at four times their size, which
   the library has of every one.
@@ -133,10 +133,9 @@ As the wall of sound effects does, in keys, taps, focus frame, Close and Go Back
   picture from a story where the character plays a role says so: "Black Pete, as Blacksnake
   McQuirt".
 - **Return opens the story the picture is from**, at the tile's page, on every tile.
-- **A button in the bar**, *All 10 stories*, opens the character's list in the tree. It is there
+- **A button beside the name**, *All stories*, opens the character's list in the tree. It is there
   only while the tile in focus is of a character tagged in more than one story: 25 of them, from
-  two stories to Daisy's 90. No screen goes to a tag's row in the tree today, as far as was
-  found, so the way there is new.
+  two stories to Daisy's 90. It is the first screen that goes to a tag's row in the tree.
 - **Donald, Scrooge and the nephews have no such button.** They speak in 390, 162 and 397 of the
   index's 467 titles, so for Donald and the nephews a list would be nearly the whole library,
   which the tree's years and series give better. Scrooge has his own series there, and the tag
@@ -220,15 +219,24 @@ Each is its own change, green on its own.
      every story.
    - *A name that carries its story*, to tell it from another alike, as "Butch (Pool Sharks)",
      is cut to "Butch", with the story beside it.
-5. **The second order**, *A to Z*, and a look through the panels on the spread. *Built on
+5. **The second order**, *A to Z*, and a look through the panels on the spread. *Done on
    2026-12-28.*
    - *Filed as the Main Index files names*, by its own headings: Professor Batty is under B, the Mad
      Scientist under M, and Magica De Spell under M. The caption still says the name as it is.
      Donald, Scrooge and the nephews, who have no heading there, are under D, U and H.
    - *The panels:* all 398 were looked at as the right page cuts them, and each has its character
      in it. The two with no panel records, Joe and Ludwig von Drake, are their tiles enlarged.
-6. **The button for a character's stories**, and the way to a tag's row in the tree. The wall is
-   whole without it, so it can wait, or be left out.
+6. **The button for a character's stories**, and the way to a tag's row in the tree. *Built on
+   2026-12-28.*
+   - *It has no number.* It was to say *All 10 stories*, but the wall counts every story, and the
+     tree lists those in the volumes published so far: Daisy is in 90 and her list has 84. The
+     two differ for 10 of the 25 characters.
+   - *It is beside the character's name*, and not in the bar, by the maintainer's wish: under the
+     words on the spread, and after the count on one page. The arrows are all the wall's, so the
+     remote reaches it from the bar: Escape is on Close, and it is two to the left.
+   - *The list opens in the tree* at the character's row, with the keys on it, and Go Back returns
+     to the tile. A story chosen from it is offered at the pages marked for the character, as from
+     that row always.
 7. **Finish.** GUI tests, timing budgets, a leak test and the spread matrix; the how-to and its
    generated pages, the code walkthrough and the README.
 

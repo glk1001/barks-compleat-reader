@@ -97,6 +97,11 @@ def read_characters(file: Path) -> tuple[CharacterTile, ...]:
     return read_table(file, CharacterTile)
 
 
+def _tag_with_a_list(tile: CharacterTile) -> Tags | None:
+    """Return the character's tag if there is a list to go to: more than the picture's story."""
+    return Tags(tile.name) if tile.stories > 1 else None
+
+
 def _filing(tile: CharacterTile) -> str:
     """Where the Main Index has the character: most by surname, so Mr. Growl is under G."""
     heading = tag_heading(Tags(tile.name)) if tile.stories else tile.name
@@ -113,4 +118,5 @@ CHARACTERS_WALL: Wall[CharacterTile] = Wall(
     orders=(MOST_STORIES, A_TO_Z),
     read=read_characters,
     caption=character_caption,
+    tag_of=_tag_with_a_list,
 )

@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
     from pathlib import Path
 
+    from barks_fantagraphics.barks_tags import Tags
     from barks_fantagraphics.barks_titles import Titles
 
 
@@ -88,6 +89,10 @@ class WallOrder[Tile: WallTile]:
         return tuple(tiles if self.key is None else sorted(tiles, key=self.key))
 
 
+def _no_tag(_tile: WallTile) -> Tags | None:
+    return None
+
+
 @dataclass(frozen=True, slots=True)
 class Wall[Tile: WallTile]:
     """One wall.
@@ -100,6 +105,9 @@ class Wall[Tile: WallTile]:
             gives the next.
         read: Reads its tiles from its file, or raises `WallFileError`.
         caption: Returns what is said of a tile.
+        tag_of: Returns the tag whose stories a tile stands for: a button beside what is said
+            of such a tile goes to their list in the tree. None where there is no list to go
+            to, as on a wall of anything but tags.
 
     """
 
@@ -108,6 +116,7 @@ class Wall[Tile: WallTile]:
     orders: tuple[WallOrder[Tile], ...]
     read: Callable[[Path], tuple[Tile, ...]]
     caption: Callable[[Tile], WallCaption]
+    tag_of: Callable[[Tile], Tags | None] = _no_tag
 
     @property
     def log_name(self) -> str:

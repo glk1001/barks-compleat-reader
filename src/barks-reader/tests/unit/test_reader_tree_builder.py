@@ -256,6 +256,23 @@ class TestLookupNodeCollection:
             assert node.destination == SeriesDestination(series_name=name)
         assert tree_builder.year_range_nodes == {}
 
+    def test_tag_nodes_are_indexed_by_the_tag_and_the_first_of_two_is_kept(
+        self, tree_builder: ReaderTreeBuilder, mock_dependencies: dict[str, MagicMock]
+    ) -> None:
+        specs = [
+            NodeSpec(kind=NodeKind.STORY_GROUP, text=text, destination=TagDestination(tag=tag))
+            for text, tag in (
+                ("Pete", Tags.BLACK_PETE),
+                ("Gus", Tags.GUS_GOOSE),
+                ("Pete again", Tags.BLACK_PETE),
+            )
+        ]
+
+        _build_with_spec(tree_builder, *specs)
+
+        added = [c.args[0] for c in mock_dependencies["reader_tree_view"].add_node.call_args_list]
+        assert tree_builder.tag_nodes == {Tags.BLACK_PETE: added[0], Tags.GUS_GOOSE: added[1]}
+
     def test_cs_year_range_nodes_are_not_indexed(self, tree_builder: ReaderTreeBuilder) -> None:
         spec = NodeSpec(
             kind=NodeKind.YEAR_RANGE,

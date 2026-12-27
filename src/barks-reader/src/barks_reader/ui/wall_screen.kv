@@ -146,6 +146,12 @@
                 font_size: dp(15)
                 color: reader_palette.theme().text_secondary
 
+            # Kept clear for the button that lies over it here on one page.
+            Widget:
+                id: wall_stories_room
+                size_hint_x: None
+                width: stories_button.width if root.has_stories else 0
+
             Label:
                 text: root.story_text
                 text_size: self.size
@@ -155,6 +161,37 @@
                 shorten_from: "right"
                 font_size: dp(15)
                 color: reader_palette.theme().search_heading
+
+        # The tree's list of the stories the tile stands for, beside what is said of it: under
+        # the words on the spread, where it moves none of them as it comes and goes, and after
+        # the count on one page. It has no number, as the tile's count is of all Barks did and
+        # the list of those published. Declared after the words, so that a tap on it is its own.
+        WallStoriesButton:
+            id: stories_button
+            text: "All stories"
+            size_hint: None, None
+            size: self.texture_size[0] + dp(24), dp(26)
+            x: round(wall_panel_room.center_x - self.width / 2) if root.pages_across > 1 else wall_stories_room.x
+            y: wall_panel_words.y - dp(14) - self.height if root.pages_across > 1 else round(wall_caption.center_y - self.height / 2)
+            opacity: 1 if root.has_stories else 0
+            font_size: dp(15)
+            color: reader_palette.theme().icon_tint
+            background_normal: ""
+            background_down: ""
+            background_color: 0, 0, 0, 0
+            on_release: root.on_stories_pressed()
+            canvas.before:
+                Color:
+                    rgba: self.color[:3] + [0.3 if self.state == "down" else 0.12]
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [dp(12)]
+                Color:
+                    rgba: self.color[:3] + [0.7]
+                SmoothLine:
+                    rounded_rectangle: (self.x, self.y, self.width, self.height, dp(12))
+                    width: dp(1)
 
     # Declared after the page so the page's ground cannot paint over it.
     ReaderActionBar:

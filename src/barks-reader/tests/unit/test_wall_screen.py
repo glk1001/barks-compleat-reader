@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Any, cast
 from unittest.mock import MagicMock, patch
 
 import pytest
+from barks_fantagraphics.barks_tags import Tags
 from barks_fantagraphics.barks_titles import Titles
 from barks_reader.core import log_markers
 from barks_reader.core.image_selector import ImageInfo
@@ -37,6 +38,7 @@ from barks_reader.ui.reader_keyboard_nav import ActionBarNavMixin
 from barks_reader.ui.reader_screens import ReaderScreen
 from barks_reader.ui.wall_screen import (
     WallScreen,
+    WallStoriesButton,
     WallWordsButton,
     get_wall_screen,
 )
@@ -82,6 +84,7 @@ def screen() -> Iterator[WallScreen]:
 
         def side_effect(instance: WallScreen, **_kwargs: object) -> None:
             instance.ids = {
+                "stories_button": MagicMock(),
                 "order_button": MagicMock(),
                 "close_button": MagicMock(),
                 "wall_action_bar": MagicMock(),
@@ -98,11 +101,15 @@ def screen() -> Iterator[WallScreen]:
             panels=MagicMock(),
             on_close_screen=MagicMock(),
             on_open_story=MagicMock(),
+            on_open_tag=MagicMock(),
         )
         setup_nav.assert_called_once_with(
             [built.ids["order_button"], built.ids["close_button"]], default_focus_idx=1
         )
-        built._menu_mode = False
+        # What the set-up that is patched out leaves.
+        ActionBarNavMixin._setup_action_bar_nav(
+            built, [built.ids["order_button"], built.ids["close_button"]], default_focus_idx=1
+        )
         yield built
 
 
@@ -291,7 +298,7 @@ class TestTheBar:
     def test_the_bar_takes_the_window_drag(self, screen: WallScreen) -> None:
         assert screen.drag_region is screen.ids["wall_action_bar"].drag_region
 
-    @pytest.mark.parametrize("button_id", ["order_button", "close_button"])
+    @pytest.mark.parametrize("button_id", ["stories_button", "order_button", "close_button"])
     def test_a_button_acts_on_release_as_the_readers_bar_buttons_do(self, button_id: str) -> None:
         """So the screen does not change under a held press, which can slide off to cancel."""
         button = _kv_rule(button_id)
@@ -304,6 +311,7 @@ class TestTheBar:
             "wall",
             "wall_caption",
             "wall_panel_room",
+            "stories_button",
             "order_button",
             "close_button",
         ):
@@ -877,6 +885,109 @@ class TestOpeningAStory:
         assert not any("back on" in line for line in loguru_sink)
 
 
+class TestTheStoriesButton:
+    """A wall of tags has a button for a tile's stories, there while the tile has a list."""
+
+    @pytest.fixture
+    def listed(self, up: WallScreen) -> WallScreen:
+        """Return the wall up, of which only the second tile has a list."""
+        up._of = replace(_WALL, tag_of=lambda tile: Tags.BLACK_PETE if tile.name == "ZOW" else None)
+        return up
+
+    @staticmethod
+    def _bar(screen: WallScreen) -> list[str]:
+        """Return the buttons the keys go through from the bar, first to last."""
+        names = {id(screen.ids[f"{name}_button"]): name for name in ("stories", "order", "close")}
+        reached = [names[id(button)] for button in screen._menu_buttons]
+        assert screen.has_stories is ("stories" in reached)
+        return reached
+
+    def test_a_wall_with_no_lists_never_has_it(self, up: WallScreen) -> None:
+        assert self._bar(up) == ["order", "close"]
+        _press(up, KEY_RIGHT)
+        assert self._bar(up) == ["order", "close"]
+
+    def test_it_comes_with_a_tile_that_has_a_list_and_goes_with_it(
+        self, listed: WallScreen
+    ) -> None:
+        _press(listed, KEY_RIGHT)
+        assert self._bar(listed) == ["stories", "order", "close"]
+        _press(listed, KEY_RIGHT)
+        assert self._bar(listed) == ["order", "close"]
+
+    def test_the_keys_still_land_on_close(self, listed: WallScreen) -> None:
+        _press(listed, KEY_RIGHT)
+        with patch.object(listed, "_update_menu_focus"):
+            _press(listed, KEY_ESCAPE)
+        assert listed._menu_buttons[listed._focused_btn_idx] is listed.ids["close_button"]
+
+    def test_it_closes_the_wall_and_goes_to_the_list(
+        self, listed: WallScreen, loguru_sink: list[str]
+    ) -> None:
+        _press(listed, KEY_RIGHT)
+        with patch.object(wall_screen_module, "Window"):
+            listed.on_stories_pressed()
+        listed._on_close_screen.assert_called_once_with()
+        listed._on_open_tag.assert_called_once_with(Tags.BLACK_PETE)
+        listed._on_open_story.assert_not_called()
+        marker = log_markers.WALL_STORIES_OPENING
+        assert marker.format(wall="Sound effects", name="ZOW") in loguru_sink
+        listed.on_stories_pressed()  # on its way off the window
+        listed._on_open_tag.assert_called_once()
+
+    def test_on_the_spread_it_goes_with_the_words_and_is_for_their_tile(
+        self, listed: WallScreen
+    ) -> None:
+        _lay_out(listed, MainLayoutMode.SPREAD)
+        _press(listed, KEY_RIGHT)
+        assert self._bar(listed) == ["order", "close"]
+        _rest(listed)
+        _hand_over(listed)
+        assert self._bar(listed) == ["stories", "order", "close"]
+
+        _press(listed, KEY_RIGHT)  # the page still has the tile before
+        assert self._bar(listed) == ["stories", "order", "close"]
+        with patch.object(wall_screen_module, "Window"):
+            listed.on_stories_pressed()
+        listed._on_open_tag.assert_called_once_with(Tags.BLACK_PETE)
+        assert listed._index == 1
+
+    def test_it_goes_with_the_wall_once_that_is_off_the_window(self, listed: WallScreen) -> None:
+        _press(listed, KEY_RIGHT)
+        _close(listed)
+        assert self._bar(listed) == ["stories", "order", "close"]
+        with patch.object(ReaderScreen, "on_leave"):
+            listed.on_leave()
+        assert self._bar(listed) == ["order", "close"]
+
+    def test_hidden_it_takes_no_tap_from_the_words_it_lies_over(self) -> None:
+        button = WallStoriesButton(size=(100, 30))
+        assert button.collide_point(50, 10)
+        assert not button.collide_point(150, 10)
+        button.opacity = 0
+        assert not button.collide_point(50, 10)
+
+    def test_a_press_that_comes_after_the_focus_has_left_the_tile_does_nothing(
+        self, listed: WallScreen
+    ) -> None:
+        listed.on_stories_pressed()
+        listed._on_open_tag.assert_not_called()
+        listed._on_close_screen.assert_not_called()
+
+    def test_opened_next_it_is_on_the_same_tile_and_the_keys_land_on_close(
+        self, listed: WallScreen
+    ) -> None:
+        _press(listed, KEY_RIGHT)
+        listed._last_used_btn_idx = 0  # as the keys leave it on the button they pressed
+        with patch.object(wall_screen_module, "Window"):
+            listed.on_stories_pressed()
+        _open(listed)
+        listed._lay_the_wall()
+        assert listed.name_text == "ZOW"
+        assert self._bar(listed) == ["stories", "order", "close"]
+        assert listed._menu_buttons[listed._last_used_btn_idx] is listed.ids["close_button"]
+
+
 class TestMarkers:
     def test_open_and_close_log(self, screen: WallScreen, loguru_sink: list[str]) -> None:
         _open(screen)
@@ -901,8 +1012,8 @@ class TestTouch:
 
 class TestTheFactory:
     def test_it_loads_the_kv_file_and_builds_the_screen_under_its_name(self) -> None:
-        font_manager, selector, get_file, panels, on_close, on_story = (
-            MagicMock() for _ in range(6)
+        font_manager, selector, get_file, panels, on_close, on_story, on_tag = (
+            MagicMock() for _ in range(7)
         )
         with (
             patch.object(wall_screen_module, "Builder") as builder,
@@ -910,7 +1021,15 @@ class TestTheFactory:
         ):
             builder.files = []
             built = get_wall_screen(
-                "sound_effects", _WALL, font_manager, selector, get_file, panels, on_close, on_story
+                "sound_effects",
+                _WALL,
+                font_manager,
+                selector,
+                get_file,
+                panels,
+                on_close,
+                on_story,
+                on_tag,
             )
         builder.load_file.assert_called_once_with(str(_KV_FILE))
         screen_class.assert_called_once_with(
@@ -921,6 +1040,7 @@ class TestTheFactory:
             panels,
             on_close,
             on_story,
+            on_tag,
             name="sound_effects",
         )
         assert built is screen_class.return_value
@@ -931,5 +1051,5 @@ class TestTheFactory:
             patch.object(wall_screen_module, "Builder", files=[str(_KV_FILE)]) as builder,
             patch.object(wall_screen_module, "WallScreen"),
         ):
-            get_wall_screen("characters", _WALL, *(MagicMock() for _ in range(6)))
+            get_wall_screen("characters", _WALL, *(MagicMock() for _ in range(7)))
         builder.load_file.assert_not_called()

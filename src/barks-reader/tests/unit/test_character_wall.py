@@ -7,6 +7,7 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 import pytest
+from barks_fantagraphics.barks_tags import Tags
 from barks_fantagraphics.barks_titles import Titles
 from barks_reader.core.character_wall import (
     A_TO_Z,
@@ -138,3 +139,17 @@ def test_the_ducks_with_no_tag_are_filed_by_the_names_the_wall_gives_them() -> N
         "Magica De Spell",
         "Uncle Scrooge",
     ]
+
+
+@pytest.mark.parametrize(
+    ("name", "stories", "tag"),
+    [
+        ("Magica De Spell", 10, Tags.MAGICA_DE_SPELL),
+        ("Magica De Spell", 1, None),
+        ("Donald Duck", 0, None),
+    ],
+)
+def test_a_character_in_more_than_one_story_has_a_list_of_them(
+    name: str, stories: int, tag: Tags | None
+) -> None:
+    assert CHARACTERS_WALL.tag_of(replace(_MAGICA, name=name, stories=stories)) is tag

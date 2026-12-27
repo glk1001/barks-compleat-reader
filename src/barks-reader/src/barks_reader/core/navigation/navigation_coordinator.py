@@ -131,6 +131,7 @@ class NavigationCoordinator:
         self._tree: TreePort | None = None
         self._year_range_nodes: Mapping[YearRangeKey, GroupNodePort] = {}
         self._series_nodes: Mapping[str, TreeNode] = {}
+        self._tag_nodes: Mapping[Tags, TreeNode] = {}
         self._current_fanta_info: FantaComicBookInfo | None = None
         self._read_comic_view_state: ViewStates | None = None
         # A tag's pages in the comic open now, for the goto-page row when it closes.
@@ -148,6 +149,10 @@ class NavigationCoordinator:
     def set_series_nodes(self, series_nodes: Mapping[str, TreeNode]) -> None:
         """Set each series' node, by the series' name (deferred: filled by the tree build)."""
         self._series_nodes = series_nodes
+
+    def set_tag_nodes(self, tag_nodes: Mapping[Tags, TreeNode]) -> None:
+        """Set each tag's node (deferred: filled by the tree build)."""
+        self._tag_nodes = tag_nodes
 
     # === State queries ===
 
@@ -316,6 +321,25 @@ class NavigationCoordinator:
         assert self._tree is not None
         self._tree.setup_and_select_node(series_node)
         return True
+
+    def navigate_to_tag(self, tag: Tags) -> None:
+        """Go to the node of `tag` in the tree, opened on its stories.
+
+        Args:
+            tag: The tag.
+
+        Raises:
+            RuntimeError: The tree has no node for it.
+
+        """
+        tag_node = self._tag_nodes.get(tag)
+        if tag_node is None:
+            msg = f"No node found for the tag '{tag.value}'."
+            raise RuntimeError(msg)
+
+        logger.info(log_markers.GOTO_TAG.format(tag=tag.value))
+        assert self._tree is not None
+        self._tree.setup_and_select_node(tag_node)
 
     def navigate_to_search_result(self, title_str: str, tags: Sequence[Tags] = ()) -> bool:
         """Navigate to a title from search results.

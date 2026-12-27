@@ -140,6 +140,22 @@ class TestNavigationCoordinator:
         marker = log_markers.GOTO_COLLECTION_SERIES
         assert marker.format(name=collection.name, series=series) in loguru_sink
 
+    def test_a_tag_is_gone_to_at_its_node_with_its_stories_open(
+        self, nav_coord: NavigationCoordinator, loguru_sink: list[str]
+    ) -> None:
+        tree_manager, pete = MagicMock(), MagicMock()
+        nav_coord.set_tree_view_manager(tree_manager)
+        nav_coord.set_tag_nodes({Tags.BLACK_PETE: pete, Tags.GUS_GOOSE: MagicMock()})
+
+        nav_coord.navigate_to_tag(Tags.BLACK_PETE)
+
+        tree_manager.setup_and_select_node.assert_called_once_with(pete)
+        assert log_markers.GOTO_TAG.format(tag="Black Pete") in loguru_sink
+
+    def test_a_tag_with_no_node_is_an_error(self, nav_coord: NavigationCoordinator) -> None:
+        with pytest.raises(RuntimeError, match="No node found for the tag 'Black Pete'"):
+            nav_coord.navigate_to_tag(Tags.BLACK_PETE)
+
     def test_a_collection_gone_to_with_a_page_is_offered_no_page(
         self, nav_coord: NavigationCoordinator, nav_coord_deps: dict[str, MagicMock]
     ) -> None:

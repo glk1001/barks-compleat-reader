@@ -21,6 +21,7 @@ from barks_reader.core.navigation import (
     NodeRegistration,
     PressAction,
     SeriesDestination,
+    TagDestination,
     TagYearRangeDestination,
     YearRangeDestination,
     YearRangeKind,
@@ -41,6 +42,7 @@ from .tree_view_nodes import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from barks_fantagraphics.barks_tags import Tags
     from barks_fantagraphics.fanta_comics_info import FantaComicBookInfo
 
     from barks_reader.core.navigation import NodeSpec, YearRangeKey
@@ -91,6 +93,8 @@ class ReaderTreeBuilder:
         # Each series' node, by the series' name: a goto to a collection, which has
         # no row of its own, lands on the node of its series.
         self.series_nodes: dict[str, ButtonTreeViewNode] = {}
+        # Each tag's node, with its stories under it: the first, of a tag in two groups.
+        self.tag_nodes: dict[Tags, ButtonTreeViewNode] = {}
 
         self._press_handlers: dict[PressAction, Callable | None] = {
             PressAction.TOGGLE_ONLY: None,
@@ -235,7 +239,7 @@ class ReaderTreeBuilder:
     )
 
     def _collect_lookup_node(self, spec: NodeSpec, node: ButtonTreeViewNode) -> None:
-        """Index the nodes the `NavigationCoordinator` needs for goto-title flows."""
+        """Index the nodes the `NavigationCoordinator` needs for its goto flows."""
         destination = spec.destination
         if (
             isinstance(destination, YearRangeDestination)
@@ -245,6 +249,8 @@ class ReaderTreeBuilder:
             self.year_range_nodes[key] = node
         elif isinstance(destination, SeriesDestination):
             self.series_nodes[destination.series_name] = node
+        elif isinstance(destination, TagDestination):
+            self.tag_nodes.setdefault(destination.tag, node)
 
     def _defer_node_population(
         self,

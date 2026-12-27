@@ -85,6 +85,7 @@ from .system_info_box import gather_system_info, show_system_info_box
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from barks_fantagraphics.barks_tags import Tags
     from barks_fantagraphics.barks_titles import Titles
     from barks_fantagraphics.comics_database import ComicsDatabase
     from kivy.clock import ClockEvent
@@ -854,6 +855,7 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
 
         self._nav_coord.set_year_range_nodes(tree_builder.year_range_nodes)
         self._nav_coord.set_series_nodes(tree_builder.series_nodes)
+        self._nav_coord.set_tag_nodes(tree_builder.tag_nodes)
         self._app_initializer.start(tree_builder, self._on_tree_build_finished)
 
     def _show_read_states(self) -> None:
@@ -1417,6 +1419,16 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
             self._give_the_volume_notice(image_info, e)
             return
         self._nav.focus_title_portal_after_goto(keyboard_initiated=keyboard_initiated)
+
+    def goto_tag(self, tag: Tags) -> None:
+        """Go to the list of a tag's stories in the tree, for the wall of characters.
+
+        The wall closes itself first. The list is the tree's, so the keys go to the tree,
+        though they were on the bottom view when the wall was opened.
+        """
+        self._nav_coord.navigate_to_tag(tag)
+        if self._nav.is_in_bottom_focus:
+            self._nav.exit_bottom_focus()
 
     def _on_goto_history_title(self, title: Titles, page: str = "") -> None:
         """Select ``title`` in the tree and title view, from a history row.

@@ -130,6 +130,7 @@ TOP_GOTO_ARROW_INACTIVE: Final = "Top-view goto arrow inactive: Up stays on the 
 GOTO_TITLE: Final = 'Goto title: "{name}", "{filename}".'
 # A collection (All One-Pagers, All Covers) has no row: the goto lands on its series.
 GOTO_COLLECTION_SERIES: Final = 'Goto title: "{name}" is a collection: going to "{series}".'
+GOTO_TAG: Final = 'Goto the stories of tag "{tag}".'
 QUIT_ASKING: Final = "Quit requested: asking for confirmation."
 QUIT_NO_CONFIRMATION: Final = "Quit requested: no confirmation needed."
 CLOSING_APP: Final = "Closing app..."
@@ -432,7 +433,9 @@ NO_WALL: Final = "{wall}: no wall: {reason}"
 # A tile chosen: the wall closes and the main screen selects its story. `title` is the
 # title's enum name, `page` is empty for a one-pager.
 WALL_STORY_OPENING: Final = '{wall}: opening "{title}" at page "{page}" from "{name}".'
-# The wall opened where it was left for a story.
+# The button for a tile's stories pressed: the wall closes, and the tree goes to their list.
+WALL_STORIES_OPENING: Final = '{wall}: opening the list of stories of "{name}".'
+# The wall opened where it was left for a story, or for a list of them.
 WALL_RESUMED: Final = '{wall}: back on "{name}".'
 
 # ---------------------------------------------------------- the title view --
