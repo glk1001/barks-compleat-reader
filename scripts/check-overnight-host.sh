@@ -76,7 +76,7 @@ else
     bad ".env.runtime (gitignored; copy its BARKS_ lines from the main machine)"
 fi
 if [[ -d .venv ]]; then ok ".venv"; else bad ".venv: uv sync"; fi
-# Gitignored and generated: every workspace boot imports both (see CLAUDE.md, setup).
+# Gitignored and generated: every workspace boot imports both (see docs/setup.md, step 5).
 if [[ -f src/comic-utils/src/comic_utils/get_panel_bytes.py ]]; then
     ok "get_panel_bytes.py"
 else

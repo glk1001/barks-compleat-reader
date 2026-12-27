@@ -1,8 +1,8 @@
 # Commands
 
-The scripts a session reaches for only on a particular task. The everyday ones (first-time
-hooks, the two gitignored modules, the lint gates, pyrefly's baseline) are in `CLAUDE.md`, and a
-clean machine's whole setup, in order, is in `docs/setup.md`.
+The scripts a session reaches for only on a particular task. The everyday ones (the lint
+gates, pyrefly's baseline) are in `CLAUDE.md`, and a clean machine's whole setup, in order, is in
+`docs/setup.md`, the git hooks and the two gitignored modules included.
 
 **What the hooks need** (after `uv run prek install`):
 The hooks run on [prek](https://github.com/j178/prek), as in the two sibling repos; it comes from
@@ -141,6 +141,21 @@ variables; no line numbers in the evergreen docs; `--only RULE`, `--quiet`):
 ```bash
 uv run scripts/check_docs_refs.py
 ```
+Docs name paths and symbols, never line numbers (`core/image_selector.py` and
+`ImageSelector`, not the file with a colon and a line): `scripts/check_docs_refs.py` holds the
+README, `CLAUDE.md` and `docs/*.md` to that and to naming files, modules, flags, links
+and `BARKS_*` variables that exist (warn-only in `full-lint.sh` and the overnight run;
+the pre-commit hook gates the line numbers). A dated note under `docs/plans/` keeps its
+record. A line that must name something gone carries `<!-- docs-refs: ok -->`.
+
+**Check the whole corpus against the real data pack:**
+```bash
+uv run scripts/validate-barks-reader-files.py
+```
+Corpus consistency (every title's panel files, prebuilt comic, layout, panel-segments
+JSONs, wiki joins, splash tags, the search index and the Statistics charts' sidecar) is `scripts/validate-barks-reader-files.py`, run against the real
+data pack, nightly rather than in a gate; its tests are in `scripts/tests/`. The GUI tests
+assert one sample title each and leave the whole corpus to it.
 
 **Bump the pinned toolchain (monthly):**
 `ruff` and `ty` are `==`-pinned in `pyproject.toml` (a `select = ["ALL"]` ruff release

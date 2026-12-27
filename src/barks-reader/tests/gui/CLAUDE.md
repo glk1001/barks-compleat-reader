@@ -24,6 +24,10 @@ a failing variant's test fails on. Every boot is held to the layout its ini name
 (`harness.layout_problem`): the harness pins the single page, and one test boots on the
 default, "Match the screen", whose layout the run's screen shape decides.
 
+A GUI test presses only the remote's six keys (Escape, Return, Up, Down, Left, Right):
+`scripts/check_gui_keys.py` (pre-commit, CI, full-lint) fails on any other, unless the call
+carries `# desktop key: <why>`.
+
 `test_taps.py` taps instead, by what a widget shows, never by pixel: the app lists
 its tappable widgets on request (`barks_gui.taps`, `barks_reader.core.tap_targets`).
 A tap is a click; `--touch` makes it a real touch too, on a virtual touchscreen, and

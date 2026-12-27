@@ -20,25 +20,9 @@ script (benchmarks, the overnight and GUI runners, the popup gallery, the GUI pa
 data-pack and docs-refs checks, the toolchain bump, the standalone build) is in
 `docs/commands.md`.
 
-**First-time setup (after cloning):**
-```bash
-uv run prek install
-```
-`default_install_hook_types` in `.pre-commit-config.yaml` makes that one command write all three
-hook types. Without it, only `.git/hooks/pre-commit` is written and the pre-push (full-suite
-pytest) and commit-msg (cspell) gates are silently absent — the failure mode is a green commit and
-a red CI. To verify, `.git/hooks/pre-push` should name `--hook-type=pre-push`. A clone made
-while the repo used git-lfs (before 2026-10-03), or whose hooks pre-commit installed (before
-2026-09-29), has old hooks to retire: `docs/setup.md`, step 4.
-
-Then generate the two gitignored modules every workspace boot imports:
-```bash
-bash scripts/generate-panel-module.sh   # comic_utils/get_panel_bytes.py; needs BARKS_ZIPS_KEY in .env.runtime
-bash scripts/build.sh                   # barks_reader/_version.py (its first step writes it)
-```
-Without them the app dies on an import at boot (so every GUI test fails at its boot timeout;
-`run_gui_tests.sh` checks for both first), and ty, pyrefly and full-lint refuse to run. Running
-the app does not create either.
+**A fresh clone** needs its git hooks and two generated modules first: `docs/setup.md`, steps 4
+and 5. Without the hooks the pre-push and commit-msg gates are silently absent; without the modules
+the app dies on an import at boot, and ty, pyrefly and full-lint refuse to run.
 
 **Type-check (pyrefly):**
 A second type checker gated alongside `ty`. Findings in `pyrefly-baseline.json` are
@@ -109,25 +93,14 @@ subclass. Adding a new navigable target = add a `Destination` subclass + registe
 - Unit tests are in each package's `tests/` and in `scripts/tests/` (`testpaths` in
   `pyproject.toml`); the benchmarks in `src/barks-reader/tests/benchmarks/` are left out of the
   default run.
-  CI's `diff-coverage` job holds the lines a push changes to 80% coverage (`diff-cover`) and
-  each package to its own floor (`scripts/package_coverage.py`, a point below what it
-  reached); `scripts/diff-cover.sh` runs both locally.
-- Corpus consistency (every title's panel files, prebuilt comic, layout, panel-segments
-  JSONs, wiki joins, splash tags, the search index and the Statistics charts' sidecar) is `scripts/validate-barks-reader-files.py`, run against the real
-  data pack, nightly rather than in a gate; its tests are in `scripts/tests/`. The GUI tests
-  assert one sample title each and leave the whole corpus to it.
+  CI holds changed lines to 80% coverage and each package to its own floor;
+  `scripts/diff-cover.sh` runs both.
 - Use `pytest` fixtures and `patch.object(module, ClassName)` style mocking — **not** string-path patching like `patch("barks_reader.core.module.ClassName")`. <!-- docs-refs: ok -->
-- Docs name paths and symbols, never line numbers (`core/image_selector.py` and
-  `ImageSelector`, not the file with a colon and a line): `scripts/check_docs_refs.py` holds the
-  README, `CLAUDE.md` and `docs/*.md` to that and to naming files, modules, flags, links
-  and `BARKS_*` variables that exist (warn-only in `full-lint.sh` and the overnight run;
-  the pre-commit hook gates the line numbers). A dated note under `docs/plans/` keeps its
-  record. A line that must name something gone carries `<!-- docs-refs: ok -->`.
+- Docs name paths and symbols that exist, never line numbers (`scripts/check_docs_refs.py`).
+  A line that must name something gone carries `<!-- docs-refs: ok -->`.
 - GUI path tests are in `src/barks-reader/tests/gui/` (outside `testpaths`; run with
   `bash scripts/run_gui_tests.sh`; runners, options, taps, leak tests and timing budgets:
   `src/barks-reader/tests/gui/CLAUDE.md`). They boot the real app from a scratch profile and
   wait only on lines the app logs, so a screen's log markers are part of its contract: when a
   user-visible transition gets no log line, add one (with a `loguru_sink` unit test) rather
-  than a sleep. A GUI test presses only the remote's six keys (Escape, Return, Up, Down,
-  Left, Right): `scripts/check_gui_keys.py` (pre-commit, CI, full-lint) fails on any other,
-  unless the call carries `# desktop key: <why>`.
+  than a sleep.
