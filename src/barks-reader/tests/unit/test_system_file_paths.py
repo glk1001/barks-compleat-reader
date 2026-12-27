@@ -19,6 +19,7 @@ _EXPECTED_PATHS: tuple[tuple[str, str], ...] = (
     ("get_barks_reader_indexes_dir", "Indexes"),
     ("get_statistics_dir", "Statistics"),
     ("get_sound_effects_file", "Sound Effects.zip"),
+    ("get_characters_file", "Characters.zip"),
     (
         "get_barks_reader_fantagraphics_overrides_root_dir",
         "Fantagraphics Volumes Overrides",
@@ -242,6 +243,7 @@ class TestSetBarksReaderFilesDirValidation:
         [
             "Statistics",
             "Sound Effects.zip",
+            "Characters.zip",
             "Fantagraphics-panel-segments",
             "Various/documents/illustrated-history",
         ],
@@ -263,7 +265,7 @@ class TestSetBarksReaderFilesDirValidation:
         [
             relative
             for _getter, relative in _EXPECTED_PATHS
-            if Path(relative).suffix and relative != "Sound Effects.zip"
+            if Path(relative).suffix and relative not in {"Sound Effects.zip", "Characters.zip"}
         ],
     )
     def test_every_file_a_getter_names_is_required(self, tmp_path: Path, missing: str) -> None:

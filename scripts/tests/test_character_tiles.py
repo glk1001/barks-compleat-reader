@@ -19,6 +19,7 @@ from character_tiles import (
     picture_of,
     ranked,
     read_notes,
+    read_own_pictures,
     read_pictures,
     tile_crop,
 )
@@ -97,6 +98,10 @@ class TestReadPictures:
             "= 9/152/8",
             "Zippo = 9/152/8 @ 1 2 3",
             "Zippo = 9/152/8 1 2 3 4",
+            "Zippo = zippo.gif",
+            "Zippo = 9/152/8 zippo.png",
+            "Zippo = drop with zippo.png",
+            "Zippo = ../zippo.png",
         ],
     )
     def test_a_line_that_is_neither_is_refused(self, line: str) -> None:
@@ -113,9 +118,24 @@ class TestReadPictures:
         assert read_pictures(text) == {"Sharky": None, "Zippo": Picture(PLACE)}
         assert read_notes(text) == {"Zippo": "one of three: which?"}
 
-    def test_a_second_line_for_a_name_is_refused(self) -> None:
+    @pytest.mark.parametrize("line", ["Zippo = 9/152/8", "Zippo = zippo.png"])
+    def test_a_second_line_for_a_name_is_refused(self, line: str) -> None:
         with pytest.raises(ChoicesError, match='Line 2 is a second one for "Zippo"'):
-            read_pictures("Zippo = drop\nZippo = 9/152/8")
+            read_pictures(f"Zippo = drop\n{line}")
+
+    def test_a_picture_of_the_maintainer_s_own_is_named_with_or_without_a_panel(self) -> None:
+        text = (
+            "Zippo = Zippo the clown.PNG\n"
+            "Sharky = 9/152/8 @ 30 30 60 60 with sharky.jpg  # sharper\n"
+            "Annie = 9/152/8\n"
+            "Ajax = drop"
+        )
+        assert read_own_pictures(text) == {"Zippo": "Zippo the clown.PNG", "Sharky": "sharky.jpg"}
+        assert read_pictures(text) == {
+            "Sharky": Picture(PLACE, CROP),
+            "Annie": Picture(PLACE),
+            "Ajax": None,
+        }
 
     def test_a_name_that_is_no_character_is_refused(self) -> None:
         check_names({"Zippo": None}, ["Zippo", "Sharky"], CHOICES_FILE)

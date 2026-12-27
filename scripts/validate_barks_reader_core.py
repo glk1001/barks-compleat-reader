@@ -31,6 +31,7 @@ from barks_fantagraphics.comic_book_info import (
     NON_COMIC_TITLES,
     ONE_PAGERS,
     get_filename_from_title,
+    get_one_pager_fanta_vol_and_page,
     is_covers_collection,
     is_one_pager_collection,
     is_one_pager_located,
@@ -61,6 +62,7 @@ from barks_fantagraphics.whoosh_search_engine import (
     entity_names_absent_from_text,
     get_index_one_pagers,
 )
+from barks_reader.core.character_wall import CharacterTile, read_characters
 from barks_reader.core.circulation_statistics import (
     CIRCULATION_CHART_FILES,
     PAGE_CIRCULATION_CHART_FILES,
@@ -110,6 +112,7 @@ from barks_reader.core.wiki_integration import (
     title_can_have_wiki_page,
     wiki_page_for_title,
 )
+from character_tiles import BOXES_FILE, CHOICES_FILE, read_pictures
 from comic_utils.comic_consts import (
     CBZ_FILE_EXT,
     JPG_FILE_EXT,
@@ -119,6 +122,7 @@ from comic_utils.comic_consts import (
 )
 from comic_utils.decryption import DecryptionError
 from dotenv import load_dotenv
+from generate_character_tiles import Character, wall_characters
 from loguru import logger
 from okf_reader.core.render import parse_frontmatter
 from sound_effect_tiles import wall_counts, wall_words
@@ -383,6 +387,7 @@ def _check_word_clouds(phase: PhaseResult, path: Path) -> None:
 
 
 GENERATE_SOUND_EFFECTS = "scripts/generate_sound_effect_tiles.py"
+GENERATE_CHARACTERS = "scripts/generate_character_tiles.py"
 # How far a tile's shape may be from the table's: its pixels are whole ones.
 _ASPECT_TOLERANCE = 0.01
 
@@ -412,6 +417,11 @@ SOUND_EFFECTS_FILE = WallFile(
     "sound_effects_file",
     lambda file: [(tile.word, tile) for tile in read_wall(file)],
     GENERATE_SOUND_EFFECTS,
+)
+CHARACTERS_FILE = WallFile(
+    "characters_file",
+    lambda file: [(tile.name, tile) for tile in read_characters(file)],
+    GENERATE_CHARACTERS,
 )
 
 
@@ -480,7 +490,7 @@ def _check_generated_files(phase: PhaseResult, sys_paths: SystemFilePaths) -> No
     """Check the files made from sources elsewhere are the ones recorded, and current.
 
     The how-to's pages, the introduction's page, the app's icons, the Statistics
-    screen's word table and clouds and the wall of sound effects are each held to
+    screen's word table and clouds and the walls of sound effects and characters are each held to
     ``scripts/generated-files.json``: a source edited since the set was made, or files
     that are not the ones recorded, is a stale set (``scripts/generated_files.py``,
     which also records them).
@@ -567,6 +577,7 @@ def phase2_system_file_paths(
     )
     _check_statistics_dir(phase, sys_paths.get_statistics_dir())
     _check_wall_file(phase, sys_paths.get_sound_effects_file(), SOUND_EFFECTS_FILE)
+    _check_wall_file(phase, sys_paths.get_characters_file(), CHARACTERS_FILE)
     _check_generated_files(phase, sys_paths)
     _check_no_unnamed_files(phase, sys_paths)
 
@@ -2814,7 +2825,8 @@ def phase13_search_index(
     every entity a bubble is tagged with is said in that bubble (a sidecar built
     from an earlier grouping of the page tags the bubbles beside it), that every quote
     of the Ledger is said where the table says it is, that every word of the wall of
-    sound effects is lettered where its tile is from, and that the term and speaker
+    sound effects is lettered where its tile is from, that every tile of the wall of
+    characters is from a story its character is tagged in, and that the term and speaker
     sidecars the reader's indexes list agree with the bubbles stored.
 
     Args:
@@ -2862,6 +2874,7 @@ def phase13_search_index(
         _check_index_sidecars(phase, engine, contents)
         _check_speech_charts(phase, engine, sys_paths.get_statistics_dir())
         _check_sound_effect_words(phase, engine, sys_paths.get_sound_effects_file())
+        _check_characters(phase, engine, volumes, sys_paths.get_characters_file())
 
     phase.summary_extra = (
         f"({len(volumes)} volumes, {len(indexed_titles)} titles,"
@@ -3126,6 +3139,89 @@ def _check_sound_effect_words(phase: PhaseResult, engine: SearchEngine, wall_fil
             f"kind=stale_sound_effect_counts words={len(miscounted)} first={first.word}"
             f" wall={first.count} index={counts[first.word]} (rerun {GENERATE_SOUND_EFFECTS})"
         )
+
+
+def _check_characters(
+    phase: PhaseResult, engine: SearchEngine, volumes: set[int], wall_file: Path
+) -> None:
+    """Check the wall of characters against the index and the character tags.
+
+    A tag added since the wall was made shows up here, as a character with no tile. One that
+    is to have none is dropped in the wall's choices, and one whose stories are all in volumes
+    the index has not got is let be.
+
+    Args:
+        phase: The Search Index phase.
+        engine: The index.
+        volumes: The volumes the index holds.
+        wall_file: The wall's file.
+
+    """
+    try:
+        tiles = read_characters(wall_file)
+    except WallFileError:
+        return  # the System File Paths phase has said so
+    phase.items_checked += len(tiles)
+    characters = {character.name: character for character in wall_characters()}
+    story_pages = {
+        (fields["title"], int(fields["fanta_vol"]), fields["fanta_page"]): fields["comic_page"]
+        for fields in engine.iter_all_stored_fields()
+    }
+
+    def is_there(tile: CharacterTile) -> bool:
+        if tile.title in ONE_PAGERS:
+            # The index has it under the story it is printed beside.
+            volume, page = get_one_pager_fanta_vol_and_page(tile.title)
+            return tile.page is None and (volume, f"{page:03}") == (tile.volume, tile.fanta_page)
+        place = (ENUM_TO_STR_TITLE[tile.title], tile.volume, tile.fanta_page)
+        return tile.page is not None and tile.page == story_pages.get(place)
+
+    def is_tagged(tile: CharacterTile) -> bool:
+        character = characters.get(tile.name)
+        if character is None or character.num_stories != tile.stories:
+            return False
+        return not character.titles or ENUM_TO_STR_TITLE[tile.title] in character.titles
+
+    for kind, wrong in (
+        ("character_not_on_page", [tile for tile in tiles if not is_there(tile)]),
+        ("character_not_tagged_so", [tile for tile in tiles if not is_tagged(tile)]),
+    ):
+        if wrong:
+            first = wrong[0]
+            phase.add(
+                f"Title:{ENUM_TO_STR_TITLE[first.title]} kind={kind} tiles={len(wrong)}"
+                f' first="{first.name}" stories={first.stories} volume={first.volume}'
+                f" page={first.fanta_page} (rerun {GENERATE_CHARACTERS})"
+            )
+
+    pictures = {
+        **read_pictures(BOXES_FILE.read_text(encoding="utf-8")),
+        **read_pictures(CHOICES_FILE.read_text(encoding="utf-8")),
+    }
+    left_out = {name for name, picture in pictures.items() if picture is None}
+    left_out |= {tile.name for tile in tiles}
+    missing = [
+        name
+        for name, character in characters.items()
+        if name not in left_out and _is_in_volumes(character, volumes)
+    ]
+    if missing:
+        phase.add(
+            f"kind=character_without_a_tile characters={len(missing)}"
+            f' first="{missing[0]}" (add to {BOXES_FILE.name}, and rerun {GENERATE_CHARACTERS})'
+        )
+
+
+def _is_in_volumes(character: Character, volumes: set[int]) -> bool:
+    """Say whether a character is in a story of these volumes: one with no tag is.
+
+    A story whose volume is not published yet has no book info.
+    """
+    titles = [STR_TITLE_TO_ENUM[title] for title in character.titles]
+    infos = [ALL_FANTA_COMIC_BOOK_INFO[one] for one in titles if one in ALL_FANTA_COMIC_BOOK_INFO]
+    return not titles or any(
+        get_fanta_volume_from_str(info.fantagraphics_volume) in volumes for info in infos
+    )
 
 
 def _check_index_sidecars(

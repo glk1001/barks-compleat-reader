@@ -235,6 +235,7 @@ class TestMain:
             censorship=tmp_path,
             statistics=tmp_path,
             sound_effects=tmp_path,
+            characters=tmp_path,
             indexes=tmp_path,
             reader_files=tmp_path / "Reader Files",
         )

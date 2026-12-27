@@ -40,6 +40,7 @@ def _dirs(root: Path) -> ReaderDirs:
         censorship=root / "censorship-fixes",
         statistics=root / "Statistics",
         sound_effects=root / "Sound Effects.zip",
+        characters=root / "Characters.zip",
         indexes=root / "Indexes",
         reader_files=root,
     )
@@ -469,6 +470,39 @@ class TestTheSetsThereAre:
         }
         assert list(found["outputs"]) == ["Sound Effects.zip"]
 
+    def test_the_characters_are_made_from_the_index_the_boxes_and_the_choices(
+        self, tmp_path: Path
+    ) -> None:
+        root = write_tree(tmp_path / "reader", {"Indexes/a.seg": b"a"})
+        (characters,) = [s for s in GENERATED_SETS if s.name == generated_files.CHARACTERS]
+
+        assert characters.outputs(_dirs(root)) == []
+        write_tree(root, {"Characters.zip": b"the wall"})
+
+        found = generated_files.current(characters, _dirs(root))
+        assert {
+            INDEX_SOURCE,
+            "scripts/character_tile_boxes.txt",
+            "scripts/character_tile_choices.txt",
+        } <= found["sources"].keys()
+        assert list(found["outputs"]) == ["Characters.zip"]
+
+    def test_a_picture_of_the_maintainer_s_own_is_a_source_where_there_is_a_folder_of_them(
+        self, tmp_path: Path
+    ) -> None:
+        own = generated_files.own_picture_sources
+        choices = "Zippo = zippo.png\nSharky = 9/1/1 with gone.jpg\nAnnie = 19/094/6"
+        folder = tmp_path / "Character Tiles"
+        names = ["Character Tiles/gone.jpg", "Character Tiles/zippo.png"]
+        assert own(choices, folder) == dict.fromkeys(names, generated_files.UNCHECKED)
+
+        write_tree(folder, {"zippo.png": b"z"})
+        found = own(choices, folder)
+        assert found == {
+            "Character Tiles/gone.jpg": "missing",
+            "Character Tiles/zippo.png": file_hash(folder / "zippo.png"),
+        }
+
     def test_the_documents_pages_are_their_folders_page_files(self, tmp_path: Path) -> None:
         root = write_tree(
             tmp_path / "reader",
@@ -552,6 +586,9 @@ class TestTheSetsThereAre:
 
             def get_sound_effects_file(self) -> Path:
                 return tmp_path / "Sound Effects.zip"
+
+            def get_characters_file(self) -> Path:
+                return tmp_path / "Characters.zip"
 
             def get_barks_reader_indexes_dir(self) -> Path:
                 return tmp_path / "Indexes"

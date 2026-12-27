@@ -88,9 +88,13 @@ as above): open the file it writes in a browser, press a tile to change its pane
 to change its crop, or drop it, put the lines the page gives in
 `scripts/character_tile_choices.txt`, and run it again. A character tagged since has no picture:
 `--sheets-dir` writes sheets of the panels of those, to read a line for each off, for
-`scripts/character_tile_boxes.txt`:
+`scripts/character_tile_boxes.txt`. A picture of your own goes in `~/Books/Carl Barks/Character Tiles`,
+with a line for it in the choices file. `--wall-file` writes the file the app reads, encrypted with
+`BARKS_ZIPS_KEY`: a new index, box, choice or picture makes that stale, and `--record characters`
+goes after it, below. It takes a minute and a half:
 ```bash
 uv run scripts/generate_character_tiles.py --indexes-dir "~/opt/barks-reader/Reader Files/Indexes" --review-file build/character-wall.html
+uv run scripts/generate_character_tiles.py --indexes-dir "~/opt/barks-reader/Reader Files/Indexes" --review-file build/character-wall.html --wall-file "~/opt/barks-reader/Reader Files/Characters.zip"
 uv run scripts/generate_character_tiles.py --indexes-dir "~/opt/barks-reader/Reader Files/Indexes" --sheets-dir build/character-sheets
 ```
 
@@ -135,7 +139,7 @@ uv run scripts/generate_article_pages.py rich-tommaso --install
 
 **Check the generated files are current** (the how-to's pages, the introduction's page,
 the censorship fixes' pages, the app's icons, the Statistics screen's speech charts and word clouds,
-the wall of sound effects,
+the walls of sound effects and characters,
 each generated article's pages and the atlas's outlines, each held to the hashes of its sources
 and of its files in `scripts/generated-files.json`; `validate` runs the same check;
 `--list`; after regenerating a set, `--record NAME` or `--record all`, then commit the record;

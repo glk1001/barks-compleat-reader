@@ -39,6 +39,7 @@ from barks_fantagraphics.page_classes import CleanPage, SrceAndDestPages
 from barks_fantagraphics.speech_markup import strip_markup
 from barks_fantagraphics.testing.whoosh_index import build_test_index
 from barks_reader.core import speech_statistics
+from barks_reader.core.character_wall import CharacterTile
 from barks_reader.core.circulation_statistics import (
     CIRCULATION_CHART_FILES,
     PAGE_CIRCULATION_CHART_FILES,
@@ -94,7 +95,7 @@ def _kinds(phase: core.PhaseResult) -> list[str]:
 # ---------------------------------------------------------------------------
 
 
-class TestSoundEffectsFile:
+class TestWallFiles:
     @pytest.fixture(autouse=True)
     def _not_encrypted(self) -> Iterator[None]:
         """Have the pictures of these files stored as they are."""
@@ -144,6 +145,20 @@ class TestSoundEffectsFile:
 
         assert self._run(tmp_path / "wall.zip").errors == [
             "sound_effects_file: tiles/CRASH.jpg for CRASH is 40x20, and not of shape 1.5"
+        ]
+
+    def test_the_wall_of_characters_is_checked_alike(self, tmp_path: Path) -> None:
+        file = tmp_path / "Characters.zip"
+        phase = core.PhaseResult("System File Paths")
+        core._check_wall_file(phase, file, core.CHARACTERS_FILE)  # noqa: SLF001
+        _write_wall(file, [_character()])
+        core._check_wall_file(phase, file, core.CHARACTERS_FILE)  # noqa: SLF001
+        _write_wall(file, [_character()], {})
+        core._check_wall_file(phase, file, core.CHARACTERS_FILE)  # noqa: SLF001
+
+        assert phase.errors == [
+            f"characters_file: missing {file} (run scripts/generate_character_tiles.py)",
+            "characters_file: no picture tiles/Zippo.jpg for Zippo",
         ]
 
 
@@ -984,6 +999,7 @@ def _index(
     # Not there until a test draws the charts: see _with_speech_charts.
     sys_paths.get_statistics_dir.return_value = tmp_path / "Statistics"
     sys_paths.get_sound_effects_file.return_value = tmp_path / "Sound Effects.zip"
+    sys_paths.get_characters_file.return_value = tmp_path / "Characters.zip"
     return sys_paths
 
 
@@ -995,8 +1011,17 @@ def _tile(word: str = "CRASH", **changes: Any) -> SoundEffectTile:  # noqa: ANN4
     return replace(tile, **changes)
 
 
+def _character(name: str = "Zippo", **changes: Any) -> CharacterTile:  # noqa: ANN401
+    """Return a tile whose picture is from where ``_bubble`` has its bubbles, on page 041."""
+    title = STR_TITLE_TO_ENUM[ANDES]
+    tile = CharacterTile(name, 1, title, "1", 7, "041", 1, f"tiles/{name}.jpg", aspect=2.0)
+    return replace(tile, **changes)
+
+
 def _write_wall(
-    file: Path, tiles: Sequence[SoundEffectTile], pictures: dict[str, bytes] | None = None
+    file: Path,
+    tiles: Sequence[SoundEffectTile | CharacterTile],
+    pictures: dict[str, bytes] | None = None,
 ) -> None:
     """Write the wall's file, with a picture twice as wide as it is tall for each tile."""
     picture = io.BytesIO()
@@ -1678,3 +1703,85 @@ class TestScanOverrideArchives:
 
         assert found == {18: bare}  # still used, as the app uses it
         assert phase.errors == [f'override archive has no ".cbz" or ".zip" extension: "{bare}"']
+
+
+class TestTheWallOfCharacters:
+    """The wall is held to the index and to the tags: here Zippo's, Sharky's and Donald's."""
+
+    _HAT = STR_TITLE_TO_ENUM["If the Hat Fits"]
+    _CHARACTERS = (
+        core.Character("Donald Duck", frozenset({"Donald"})),
+        core.Character("Zippo", frozenset({"Zippo"}), frozenset({ANDES}), 1),
+        core.Character("Sharky", frozenset({"Sharky"}), frozenset({ANDES}), 1),
+    )
+
+    def _run(
+        self, tmp_path: Path, *tiles: CharacterTile, choices: str = "", volumes: str = "[7]"
+    ) -> list[str]:
+        sys_paths = _index(tmp_path, [_bubble(ANDES, "041", "0", "HI!", "Donald")], volumes)
+        _write_wall(sys_paths.get_characters_file(), tiles)
+        (tmp_path / "boxes.txt").write_text("Zippo = 7/041/1", encoding="utf-8")
+        (tmp_path / "choices.txt").write_text(choices, encoding="utf-8")
+        with (
+            patch.object(core, "wall_characters", return_value=list(self._CHARACTERS)),
+            patch.object(core, "BOXES_FILE", tmp_path / "boxes.txt"),
+            patch.object(core, "CHOICES_FILE", tmp_path / "choices.txt"),
+        ):
+            return [error for error in _run_index_phase(sys_paths).errors if "character" in error]
+
+    def _wall(self, **changes: Any) -> list[CharacterTile]:  # noqa: ANN401
+        """Return a tile for each, with Zippo's changed."""
+        donald = _character("Donald Duck", stories=0)
+        return [donald, _character("Zippo", **changes), _character("Sharky")]
+
+    def test_a_wall_made_from_this_index_and_these_tags_is_current(self, tmp_path: Path) -> None:
+        assert self._run(tmp_path, *self._wall()) == []
+
+    @pytest.mark.parametrize(
+        "changes",
+        [{"fanta_page": "042"}, {"volume": 8}, {"page": "2"}, {"page": None}],
+        ids=str,
+    )
+    def test_a_picture_from_a_page_that_is_not_the_story_s(
+        self, tmp_path: Path, changes: dict[str, Any]
+    ) -> None:
+        (error,) = self._run(tmp_path, *self._wall(**changes))
+        assert f"Title:{ANDES} kind=character_not_on_page tiles=1" in error
+        assert 'first="Zippo"' in error
+
+    def test_a_one_pager_is_held_to_its_own_page(self, tmp_path: Path) -> None:
+        volume, page = core.get_one_pager_fanta_vol_and_page(self._HAT)
+        donald, *others = self._wall()
+        fanta_page = f"{page:03}"
+        changes = {"title": self._HAT, "volume": volume, "fanta_page": fanta_page, "page": None}
+        assert self._run(tmp_path / "a", replace(donald, **changes), *others) == []
+
+        changes["fanta_page"] = "001"
+        (error,) = self._run(tmp_path / "b", replace(donald, **changes), *others)
+        assert "kind=character_not_on_page" in error
+
+    def test_a_tag_that_is_no_longer_so(self, tmp_path: Path) -> None:
+        gone = _character("Bruto")
+        (error,) = self._run(tmp_path, *self._wall(stories=2), gone)
+        assert "kind=character_not_tagged_so tiles=2" in error
+        assert 'first="Zippo" stories=2' in error
+
+    def test_a_tag_with_no_tile_is_said(self, tmp_path: Path) -> None:
+        (error,) = self._run(tmp_path, *self._wall()[:2])
+        assert error.startswith('kind=character_without_a_tile characters=1 first="Sharky"')
+
+    def test_one_that_is_dropped_is_not(self, tmp_path: Path) -> None:
+        assert self._run(tmp_path, *self._wall()[:2], choices="Sharky = drop") == []
+
+    def test_nor_is_one_whose_story_is_in_a_volume_the_index_has_not_got(
+        self, tmp_path: Path
+    ) -> None:
+        errors = self._run(tmp_path, self._wall()[0], volumes="[8]")
+        assert not any("without_a_tile" in error for error in errors)
+
+    def test_nor_is_one_whose_story_is_in_no_volume_yet(self, tmp_path: Path) -> None:
+        unpublished = core.ENUM_TO_STR_TITLE[core.Titles.MCDUCK_OF_ARABIA]
+        assert core.Titles.MCDUCK_OF_ARABIA not in core.ALL_FANTA_COMIC_BOOK_INFO
+        hassan = core.Character("Hassan", frozenset({"Hassan"}), frozenset({unpublished}), 1)
+        with patch.object(type(self), "_CHARACTERS", (*self._CHARACTERS, hassan)):
+            assert self._run(tmp_path, *self._wall()) == []

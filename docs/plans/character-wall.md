@@ -6,7 +6,7 @@
 >
 > - [x] Stage 1, the list of characters
 > - [x] Stage 2, the tiles, and the maintainer's look through them
-> - [ ] Stage 3, the wall's file and its checks
+> - [x] Stage 3, the wall's file and its checks
 > - [ ] Stage 4, the screen, on one page
 > - [ ] Stage 5, the two-page spread and the second order
 > - [ ] Stage 6, the button for a character's stories
@@ -26,6 +26,9 @@ wall of sound effects (`docs/plans/sound-effects-wall.md`) with faces for noises
 - **Return opens the story of the picture**, whoever it is of. The list of a character's stories
   is behind a button in the bar, and Donald, Scrooge and the nephews have none.
 - **The tiles are cropped to the character**, and any of them can be fixed by hand.
+- **The tiles are cut from the big pages**: the restored pages at four times their size, which
+  the library has of every one.
+- **The maintainer can supply a picture** in place of any tile, whenever one is wanted.
 
 ## To decide
 
@@ -81,6 +84,8 @@ Every tile can be overruled, one at a time and at any time, by a line in
 |---|---|
 | `Zippo = 9/152/8` | another panel, as volume/page/panel; the proposed box if there is one, else the whole panel |
 | `Zippo = 9/152/8 @ 8 5 58 76` | that panel, and this box: left, top, right and foot, in hundredths of the panel |
+| `Zippo = zippo.png` | a picture of the maintainer's own, whole; the story it opens is still that of the proposed panel |
+| `Zippo = 9/152/8 with zippo.png` | the same, and the panel it opens; a box may be given too |
 | `Zippo = drop` | no tile |
 <!-- cspell:enable -->
 
@@ -90,6 +95,11 @@ Every tile can be overruled, one at a time and at any time, by a line in
 - **A fix is never lost.** The proposed boxes are in a file of their own,
   `scripts/character_tile_boxes.txt`, written alike, which the vision pass fills. Proposing again
   changes that file alone, and a choice always wins over it.
+- **A picture of your own** is a PNG, JPEG or WebP in the library's `Character Tiles` folder
+  (`~/Books/Carl Barks/Character Tiles`), which is outside the repo as all the art is. It is
+  made as tall as the other tiles, 400 pixels, and one that is smaller is left as it is. What
+  is transparent in it becomes white. The line can be added at any time, before the wall is
+  out or after.
 - **A doubt** about a proposed picture is a note at the end of its line, after a `#`. The review
   page has those tiles' names in red, and can show them alone.
 
@@ -106,8 +116,10 @@ opens it, and there:
 
 The page keeps the changes in the browser until they are copied out, as lines for the choices
 file. **Its pictures are inside the page**, as one file: a Firefox kept in a sandbox opens a
-page in a temporary directory without the pictures beside it, as the trial found. It is 76 MB,
-and opens in about a second.
+page in a temporary directory without the pictures beside it, as the trial found. It is about
+100 MB, and opens in a second or two. The wall on it is of the tiles as the app has them. The
+panels to choose from are half their size, so a tile that has just been changed looks fuzzy until
+the script is next run.
 
 After the wall is out, a fix is a line in the file, a run of the script, and the next data pack.
 
@@ -153,7 +165,7 @@ As the wall of sound effects does, in keys, taps, focus frame, Close and Go Back
   with its choosing in a module of its own as the sound effects' is, cuts the tiles, and writes
   the review page and the wall's file.
 - **In the data pack** the file is `Reader Files/Characters.zip`: a plain table, and encrypted
-  tiles. The 666 tiles of sound effects are 18 MB; these are fewer and larger. A reader with an
+  tiles. The 666 tiles of sound effects are 18 MB, and these 398 are 16. A reader with an
   older pack has no such file, and no row in the tree.
 - **The nightly check** has the sound effects' checks of the tiles, and that each tile's
   character is tagged in its story. A tag that has no tile, and is neither dropped nor heard
@@ -188,7 +200,16 @@ Each is its own change, green on its own.
    - *One-pagers* are found by `ONE_PAGER_LOCATIONS`, as the index has one under the story it is
      printed beside. Those of no story, as Ludwig von Drake's, have their restored page in the
      collection of one-pagers.
-3. **The wall's file and its checks.**
+3. **The wall's file and its checks.** *Done on 2026-12-27.* The file has a row for each of the
+   398, in the order the wall opens in, and is one of the data pack's entries and of the
+   recorded generated files. Reading and writing it is shared with the sound effects
+   (`core/wall_file.py`, `scripts/wall_zip.py`).
+   - *Cut from the big pages*, all but Montmorency are the full 400 pixels tall, and he is 364.
+     From the normal pages some were 80 to 150 pixels, and fuzzy.
+   - *The nightly check* reads every tile as the app will, and holds each to the index and the
+     tags. A character tagged later, with no tile and not dropped, is reported.
+   - *For stage 5:* the readers' files have no panels for the pages of Joe (*Mechanized Mess*,
+     `28/145`) and Ludwig von Drake (`28/083`), so the right page shows their tiles enlarged.
 4. **The screen, on one page.** The shared parts made general, then the wall, opening a story,
    and Go Back to the same tile.
 5. **The two-page spread**, with the whole panel on the right page, and the second order.

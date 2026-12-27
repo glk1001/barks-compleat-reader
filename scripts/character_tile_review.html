@@ -56,6 +56,7 @@
 <dialog id="picker">
   <button id="back">Previous</button> <button id="next">Next</button>
   <b id="name"></b> <span id="from"></span> <i id="note"></i>
+  <div id="own"></div>
   <div id="edit">
     <div id="stage"><img id="whole" alt="" draggable="false"><div id="frame"></div></div>
     <div><div id="preview" class="cut"></div></div>
@@ -83,6 +84,9 @@ const {kept, images, tiles} = JSON.parse(document.getElementById("data").textCon
 const $ = (id) => document.getElementById(id);
 const STORE = "character-wall", WHOLE = [0, 0, 100, 100], SMALLEST = 5;
 const PLACE = /^\d+\/\d+\/\d+$/;
+// A picture of the maintainer's own, with or without the panel it opens.
+const OWN = /^(?:(.*\S) with )?([^\/\\]+\.(?:png|jpe?g|webp))$/i;
+const PANEL = /^\d+\/\d+\/\d+( @ \d+ \d+ \d+ \d+)?$/;
 // The changes made here: name -> a picture as the choices file writes it, "drop", or
 // "proposed" for a choice taken back. Kept by the browser between visits, where it lets a page
 // opened from a file keep anything.
@@ -102,7 +106,9 @@ function save() {
 function picture(tile) {
   const change = changes[tile.name];
   if (change === "drop") return null;
-  const text = change === undefined ? tile.picture : change === "proposed" ? tile.proposed : change;
+  let text = change === undefined ? tile.picture : change === "proposed" ? tile.proposed : change;
+  const own = change && change.match(OWN);
+  if (own) text = own[1] || tile.proposed;
   if (!text) return null;
   const [place, box] = text.split(" @ ");
   const panel = tile.panels.find((one) => one.place === place);
@@ -118,9 +124,19 @@ function aspect(now) {
   return now.panel.aspect * (right - left) / (foot - top);
 }
 
-function cut(holder, now) {
+// The tile as the app has it, while nothing is changed: null when something is.
+function made(tile) {
+  return changes[tile.name] === undefined ? tile.cut : null;
+}
+
+function cut(holder, now, sharp) {
   let image = holder.querySelector("img");
   if (!image) { image = document.createElement("img"); image.alt = ""; holder.append(image); }
+  if (sharp) {
+    if (image.getAttribute("src") !== sharp.image) image.src = sharp.image;
+    Object.assign(image.style, {width: "100%", height: "100%", left: 0, top: 0});
+    return;
+  }
   const [left, top, right, foot] = now.crop, across = right - left, down = foot - top;
   if (image.getAttribute("src") !== images[now.place]) image.src = images[now.place];
   image.style.width = `${10000 / across}%`;
@@ -133,8 +149,8 @@ function draw(tile) {
   const button = buttons.get(tile.name), now = picture(tile), change = changes[tile.name];
   const shown = now && now.panel ? now
     : tile.panels.length ? {place: tile.panels[0].place, crop: WHOLE, panel: tile.panels[0]} : null;
-  const wide = shown ? aspect(shown) : 1;
-  if (shown) cut(button.firstChild, shown);
+  const sharp = made(tile), wide = sharp ? sharp.aspect : shown ? aspect(shown) : 1;
+  if (shown) cut(button.firstChild, shown, sharp);
   button.style.flex = `${wide} 1 ${wide * 170}px`;
   button.style.aspectRatio = wide;
   button.classList.toggle("changed", change !== undefined);
@@ -174,27 +190,30 @@ function show() {
   $("edit").style.visibility = panel ? "visible" : "hidden";
   $("asked").textContent = now && !panel
     ? `${now.place} is asked for: run the script again with the lines, to crop it.` : "";
+  const own = changes[open.name] === undefined ? open.own : "";
+  $("own").textContent = own
+    ? `The tile is a picture of your own, ${own}. A panel or a crop chosen here takes its place.` : "";
   $("proposed").disabled = !open.proposed;
   if (panel) {
     const height = Math.min(400, 740 / panel.aspect);
     $("stage").style.height = `${height}px`;
     $("stage").style.width = `${height * panel.aspect}px`;
     if ($("whole").getAttribute("src") !== images[now.place]) $("whole").src = images[now.place];
-    place(now);
+    place(now, made(open));
   }
   for (const figure of $("panels").children) {
     figure.classList.toggle("on", Boolean(now) && figure.dataset.place === now.place);
   }
 }
 
-function place(now) {
-  const [left, top, right, foot] = now.crop, wide = aspect(now);
+function place(now, sharp) {
+  const [left, top, right, foot] = now.crop, wide = sharp ? sharp.aspect : aspect(now);
   Object.assign($("frame").style, {left: `${left}%`, top: `${top}%`,
     width: `${right - left}%`, height: `${foot - top}%`});
   const height = Math.min(260, 340 / wide);
   $("preview").style.height = `${height}px`;
   $("preview").style.width = `${height * wide}px`;
-  cut($("preview"), now);
+  cut($("preview"), now, sharp);
 }
 
 function pick(tile) {
@@ -268,7 +287,8 @@ function readLines(text) {
     if (!line || line.startsWith("#")) continue;
     const [name, value] = line.split(/\s+=\s+/);
     const known = tiles.some((tile) => tile.name === name);
-    if (known && /^(drop|\d+\/\d+\/\d+( @ \d+ \d+ \d+ \d+)?)$/.test(value)) read[name] = value;
+    const own = value && value.match(OWN), panel = own ? own[1] : value;
+    if (known && (value === "drop" || PANEL.test(panel) || (own && !panel))) read[name] = value;
     else bad.push(line);
   }
   if (bad.length) return `Not read, for this line: ${bad[0]}`;

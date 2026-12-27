@@ -113,6 +113,7 @@ class _Asset(Enum):
     FANTAGRAPHICS_PANEL_SEGMENTS_ROOT_DIR = _Where("Fantagraphics-panel-segments", _Need.OPTIONAL)
     STATISTICS_DIR = _Where("Statistics", _Need.OPTIONAL)
     SOUND_EFFECTS_PATH = _Where("Sound Effects.zip", _Need.OPTIONAL)
+    CHARACTERS_PATH = _Where("Characters.zip", _Need.OPTIONAL)
 
 
 class SystemFilePaths:
@@ -183,6 +184,10 @@ class SystemFilePaths:
     def get_sound_effects_file(self) -> Path:
         """Return the wall of sound effects, its table and its tiles, which may not exist."""
         return self._path(_Asset.SOUND_EFFECTS_PATH)
+
+    def get_characters_file(self) -> Path:
+        """Return the wall of characters, its table and its tiles, which may not exist."""
+        return self._path(_Asset.CHARACTERS_PATH)
 
     def get_barks_reader_fantagraphics_overrides_root_dir(self) -> Path:
         """Return the folder of page overrides for the Fantagraphics volumes."""

@@ -84,6 +84,7 @@ WIKI_ENTRY = "Carl Barks Wiki"
 READER_FILES_ENTRIES = (
     "Barks Panels.zip",
     WIKI_ENTRY,
+    "Characters.zip",
     "Fantagraphics Volumes Overrides",
     "Fantagraphics-panel-segments",
     "Indexes",

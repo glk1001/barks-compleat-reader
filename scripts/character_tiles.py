@@ -9,7 +9,8 @@ reads no index, no image and no OCR file: that is for ``generate_character_tiles
   by a vision pass: for each character the best panel, and the box that has to be in the
   tile. Some of the drawing round it is added, clear of the balloons (``tile_crop``).
 * **The choices** (``character_tile_choices.txt``) are made by hand and overrule them. Their
-  box is cut as it stands.
+  box is cut as it stands. One can also name a picture of the maintainer's own, which is the
+  tile in place of anything cut (``read_own_pictures``).
 """
 
 from __future__ import annotations
@@ -19,18 +20,22 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, NamedTuple
 
+from barks_fantagraphics.comics_consts import BARKS_ROOT_DIR
 from sound_effect_tiles import Box, ChoicesError, Place
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping
+    from collections.abc import Iterable, Iterator, Mapping
 
 BOXES_FILE: Final = Path(__file__).with_name("character_tile_boxes.txt")
 CHOICES_FILE: Final = Path(__file__).with_name("character_tile_choices.txt")
+# Where the maintainer's own pictures are, beside the volumes' trees.
+OWN_PICTURES_DIR: Final = BARKS_ROOT_DIR / "Character Tiles"
 _DROP: Final = "drop"
 _NOTE: Final = "#"
 _LINE: Final = re.compile(
     r"(\d+)/(\d+)/(\d+)(?:\s*@\s*(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\s+(\d{1,3}))?"
 )
+_OWN: Final = re.compile(r"(?:(.*\S)\s+with\s+)?([^/\\]+\.(?:png|jpe?g|webp))", re.IGNORECASE)
 
 _WHOLE: Final = 100
 # No box is narrower or lower than this many hundredths of its panel.
@@ -156,7 +161,8 @@ def read_pictures(text: str) -> dict[str, Picture | None]:
         text: The file's text.
 
     Returns:
-        Each character of it, with the picture, or None for one with no tile.
+        Each character of it, with the picture, or None for one with no tile. One that has
+        only a picture of the maintainer's own is not there: its panel is the proposed one.
 
     Raises:
         ChoicesError: A line is not a name, "=", and a picture or "drop", a box is too
@@ -164,23 +170,53 @@ def read_pictures(text: str) -> dict[str, Picture | None]:
 
     """
     pictures: dict[str, Picture | None] = {}
-    for number, line in enumerate(text.splitlines(), start=1):
-        entry = line.partition(_NOTE)[0].strip()
-        if not entry:
-            continue
+    names = set()
+    for number, entry in _entries(text):
         name, _, value = (part.strip() for part in entry.partition("="))
-        found = _LINE.fullmatch(value)
-        if not name or not (found or value == _DROP):
+        own = _OWN.fullmatch(value)
+        panel = own[1] if own else value
+        found = _LINE.fullmatch(panel or "")
+        if not name or not (found or value == _DROP or (own and panel is None)):
             msg = (
                 f'Line {number} is not "NAME = volume/page/panel", with or without '
-                f'"@ left top right foot", or "NAME = drop": "{entry}".'
+                f'"@ left top right foot" and "with picture.png", "NAME = picture.png" or '
+                f'"NAME = drop": "{entry}".'
             )
             raise ChoicesError(msg)
-        if name in pictures:
+        if name in names:
             msg = f'Line {number} is a second one for "{name}".'
             raise ChoicesError(msg)
-        pictures[name] = _picture(found, number) if found else None
+        names.add(name)
+        if found:
+            pictures[name] = _picture(found, number)
+        elif value == _DROP:
+            pictures[name] = None
     return pictures
+
+
+def read_own_pictures(text: str) -> dict[str, str]:
+    """Return the characters whose tile is a picture of the maintainer's own.
+
+    Args:
+        text: The text of a file that ``read_pictures`` reads.
+
+    Returns:
+        Each, and the name of the picture in ``OWN_PICTURES_DIR``.
+
+    """
+    own = {}
+    for _number, entry in _entries(text):
+        name, _, value = (part.strip() for part in entry.partition("="))
+        if found := _OWN.fullmatch(value):
+            own[name] = found[2]
+    return own
+
+
+def _entries(text: str) -> Iterator[tuple[int, str]]:
+    """Yield the lines that say something, by their number and with no note."""
+    for number, line in enumerate(text.splitlines(), start=1):
+        if entry := line.partition(_NOTE)[0].strip():
+            yield number, entry
 
 
 def read_notes(text: str) -> dict[str, str]:

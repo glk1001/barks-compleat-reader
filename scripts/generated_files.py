@@ -6,7 +6,8 @@ pages from ``docs/how-to-use.md``, the introduction page from its markdown and a
 the censorship fixes' pages from ``censorship-fixes.csv``,
 the Statistics screen's word table and word clouds from the search index and the list
 of slang in ``slang_words.txt``, the wall of sound effects from the index and the
-choices in ``sound_effect_choices.txt``, the app's
+choices in ``sound_effect_choices.txt``, the wall of characters from the index and the
+boxes and choices in ``character_tile_boxes.txt`` and ``character_tile_choices.txt``, the app's
 icons from the SVGs in ``assets/reader-icon-sources``, an appendix article's pages
 from its markdown in ``docs/articles``, the atlas's outlines from Natural Earth's by
 ``generate_atlas_outlines.py``. Edit a
@@ -60,6 +61,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
+import character_tiles
 from article_pages import (
     ARTICLES,
     Article,
@@ -109,6 +111,7 @@ INTRODUCTION = "introduction"
 CENSORSHIP_FIXES = "censorship-fixes"
 WORD_STATISTICS = "word-statistics"
 SOUND_EFFECTS = "sound-effects"
+CHARACTERS = "characters"
 ICONS = "icons"
 ATLAS_OUTLINES = "atlas-outlines"
 INDEX_SOURCE = "the search index"
@@ -134,6 +137,7 @@ class _Paths(Protocol):
     def get_censorship_fixes_doc_dir(self) -> Path: ...
     def get_statistics_dir(self) -> Path: ...
     def get_sound_effects_file(self) -> Path: ...
+    def get_characters_file(self) -> Path: ...
     def get_barks_reader_indexes_dir(self) -> Path: ...
     def get_reader_icon_files_dir(self) -> Path: ...
 
@@ -147,6 +151,7 @@ class ReaderDirs:
     censorship: Path
     statistics: Path
     sound_effects: Path
+    characters: Path
     indexes: Path
     reader_files: Path
 
@@ -342,6 +347,33 @@ def _sound_effects_file(dirs: ReaderDirs) -> list[Path]:
     return [dirs.sound_effects] if dirs.sound_effects.is_file() else []
 
 
+def _characters_file(dirs: ReaderDirs) -> list[Path]:
+    return [dirs.characters] if dirs.characters.is_file() else []
+
+
+def own_picture_sources(choices: str, pictures_dir: Path) -> Hashes:
+    """Hash the maintainer's own pictures on the wall of characters, which are outside the repo.
+
+    Args:
+        choices: The text of the choices file, which names them.
+        pictures_dir: The folder they are in, which a machine may lack.
+
+    Returns:
+        Each picture's name and hash, as ``background_sources``.
+
+    """
+    names = sorted(set(character_tiles.read_own_pictures(choices).values()))
+    pictures = {f"{pictures_dir.name}/{name}": pictures_dir / name for name in names}
+    return background_sources(pictures, pictures_dir)
+
+
+def _characters_sources(dirs: ReaderDirs) -> Hashes:
+    files = [character_tiles.BOXES_FILE, character_tiles.CHOICES_FILE]
+    choices = character_tiles.CHOICES_FILE.read_text(encoding="utf-8")
+    own = own_picture_sources(choices, character_tiles.OWN_PICTURES_DIR)
+    return _index_source(dirs) | _hashes(files) | own
+
+
 GENERATED_SETS: tuple[GeneratedSet, ...] = (
     GeneratedSet(
         HOW_TO,
@@ -375,6 +407,13 @@ GENERATED_SETS: tuple[GeneratedSet, ...] = (
         _sound_effects_file,
         "scripts/generate_sound_effect_tiles.py --indexes-dir <the indexes folder>"
         " --output-dir build/sound-effects-wall --wall-file <the sound effects' zip>",
+    ),
+    GeneratedSet(
+        CHARACTERS,
+        _characters_sources,
+        _characters_file,
+        "scripts/generate_character_tiles.py --indexes-dir <the indexes folder>"
+        " --wall-file <the characters' zip>",
     ),
     GeneratedSet(
         ICONS,
@@ -537,6 +576,7 @@ def dirs_from(sys_paths: _Paths) -> ReaderDirs:
         censorship=sys_paths.get_censorship_fixes_doc_dir(),
         statistics=sys_paths.get_statistics_dir(),
         sound_effects=sys_paths.get_sound_effects_file(),
+        characters=sys_paths.get_characters_file(),
         indexes=sys_paths.get_barks_reader_indexes_dir(),
         # The icons' folder is directly in Reader Files, which has no getter of its own.
         reader_files=sys_paths.get_reader_icon_files_dir().parent,

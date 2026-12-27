@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 # ruff: noqa: T201
 
-"""Find the panels each character is in, and write the page the wall's tiles are chosen on.
+"""Find the panels each character is in, and cut the tiles of the wall of characters.
 
 The wall (``docs/plans/character-wall.md``) has one tile for each character with a tag, and
 for Donald, Scrooge and the nephews, who have none. Who speaks in which panel is the
@@ -20,12 +20,19 @@ There are three steps:
    page gives the lines for ``character_tile_choices.txt``.
 3. With the lines in that file, this is run again.
 
+With ``--wall-file`` it writes the file the app reads (``core/character_wall.py``), its tiles
+encrypted as the panels zip's pictures are, so ``.env.runtime`` must have BARKS_ZIPS_KEY.
+Record it then, with ``generated_files.py --record characters``. The tiles are cut from the
+restored pages at four times their size, which is what makes a small figure sharp. The
+other panels on the review page are smaller, and are not.
+
 Usage:
     uv run scripts/generate_character_tiles.py \
         --indexes-dir "~/opt/barks-reader/Reader Files/Indexes" \
-        --review-file build/character-wall.html
+        --review-file build/character-wall.html \
+        --wall-file "~/opt/barks-reader/Reader Files/Characters.zip"
 """
-# cspell:ignore chunksize
+# cspell:ignore chunksize getbands
 
 from __future__ import annotations
 
@@ -33,11 +40,12 @@ import base64
 import io
 import json
 import os
+import re
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Any, Final
+from typing import TYPE_CHECKING, Annotated, Any, Final, NamedTuple
 
 import typer
 from barks_fantagraphics.barks_tags import get_tag_titles
@@ -48,7 +56,7 @@ from barks_fantagraphics.barks_tags_data import (
     ONE_OFF_CHARACTER_LETTERS,
 )
 from barks_fantagraphics.barks_tags_enums import TagGroups, Tags
-from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE
+from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, STR_TITLE_TO_ENUM
 from barks_fantagraphics.comic_book_info import (
     ONE_PAGERS,
     get_one_pager_fanta_vol_and_page,
@@ -60,10 +68,13 @@ from barks_fantagraphics.speech_groupers import PRELIM_ENGINES, get_ocr_prelim_g
 from barks_fantagraphics.speech_speakers import NON_CHARACTER_SPEAKERS
 from barks_fantagraphics.speech_types import BACKGROUND, SOUND_EFFECT, TITLE
 from barks_fantagraphics.whoosh_search_engine import SearchEngine
+from barks_reader.core.character_wall import CharacterTile
 from barks_reader.core.speech_statistics import DONALD, NEPHEWS, SCROOGE, VOICES, story_of
+from barks_reader.core.wall_file import TILES_DIR
 from character_tiles import (
     BOXES_FILE,
     CHOICES_FILE,
+    OWN_PICTURES_DIR,
     WHOLE_PANEL,
     Picture,
     Sighting,
@@ -71,17 +82,21 @@ from character_tiles import (
     picture_of,
     ranked,
     read_notes,
+    read_own_pictures,
     read_pictures,
     tile_crop,
 )
+from dotenv import load_dotenv
 from PIL import Image, ImageDraw, ImageFont
 from sound_effect_tiles import Box, ChoicesError, Place
+from wall_zip import KEY_VARIABLE, write_wall_file
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Mapping, Sequence
 
     from barks_fantagraphics.panel_boxes import PagePanelBoxes
 
+REPO_ROOT: Final = Path(__file__).resolve().parent.parent
 REVIEW_TEMPLATE: Final = Path(__file__).with_name("character_tile_review.html")
 
 # The wall's names for the three with no tag, in the order they open it.
@@ -112,6 +127,11 @@ _ONE_PAGER_AT: Final = {
 _WORDLESS_TYPES: Final = frozenset({SOUND_EFFECT, BACKGROUND, TITLE})
 _OFF_PANEL: Final = "off-panel"
 _PLACING_CUES: Final = frozenset({"balloon-tail", "sole-figure"})
+
+# A tile's height in pixels: a row of the wall on a page as tall as a 4K screen. It is lower
+# where there is less of the drawing than that.
+TILE_HEIGHT: Final = 400
+_TILE_QUALITY: Final = 88
 
 _PANEL_HEIGHT: Final = 340
 _PANEL_QUALITY: Final = 62
@@ -149,7 +169,7 @@ class Character:
 
 @dataclass(frozen=True, slots=True)
 class WallTile:
-    """One character's place on the review page.
+    """One character's place on the wall, and on the review page.
 
     Args:
         character: The character.
@@ -163,6 +183,13 @@ class WallTile:
     picture: Picture | None
     proposed: Picture | None
     shown: tuple[Sighting, ...]
+
+
+class CutTile(NamedTuple):
+    """A tile as the app has it: a JPEG, and its width over its height."""
+
+    image: bytes
+    aspect: float
 
 
 def wall_characters() -> list[Character]:
@@ -343,6 +370,13 @@ def _page_file(volume: int, page: str, get_dir: Callable[[int], Path], suffix: s
     return get_dir(volume) / f"{page}{suffix}"
 
 
+def sharp_page_image_file(comics_database: ComicsDatabase, volume: int, page: str) -> Path:
+    """Return where a volume's restored page is, four times the size if it has been made so."""
+    get_dir = comics_database.get_fantagraphics_restored_upscayled_volume_image_dir
+    file = _page_file(volume, page, get_dir, ".png")
+    return file if file.is_file() else page_image_file(comics_database, volume, page)
+
+
 def panels_of(character: Character, found: Mapping[str, Sequence[Sighting]]) -> list[Sighting]:
     """Return the panels a character may be cut from, the best first.
 
@@ -415,6 +449,162 @@ def wall_tile(
     return WallTile(character, picture, proposed, tuple(shown.values())[:most])
 
 
+def tile_from(picture: Image.Image) -> CutTile:
+    """Return a picture as a tile, no bigger than it was."""
+    if "A" in picture.getbands() or "transparency" in picture.info:
+        whole = picture.convert("RGBA")
+        picture = Image.alpha_composite(Image.new("RGBA", whole.size, "white"), whole)
+    picture = picture.convert("RGB")
+    if picture.height > TILE_HEIGHT:
+        width = max(round(TILE_HEIGHT * picture.width / picture.height), 1)
+        picture = picture.resize((width, TILE_HEIGHT), Image.Resampling.LANCZOS)
+    data = io.BytesIO()
+    picture.save(data, "JPEG", quality=_TILE_QUALITY)
+    return CutTile(data.getvalue(), round(picture.width / picture.height, 4))
+
+
+def cut_from_page(
+    page_image: Path, sharp_image: Path, boxes: Mapping[str, Box]
+) -> dict[str, CutTile]:
+    """Cut one page's tiles.
+
+    Args:
+        page_image: The restored page, whose pixels the boxes are in.
+        sharp_image: The same page at another size, to cut from.
+        boxes: The rectangle of each character on it.
+
+    Returns:
+        Each character's tile.
+
+    """
+    # An upscaled page has more pixels than Pillow takes for a safe picture's.
+    Image.MAX_IMAGE_PIXELS = None
+    with Image.open(page_image) as opened:
+        width, height = opened.size
+    with Image.open(sharp_image) as page:
+        across, down = page.width / width, page.height / height
+        return {
+            name: tile_from(
+                page.crop(
+                    (
+                        round(box.x0 * across),
+                        round(box.y0 * down),
+                        round(box.x1 * across),
+                        round(box.y1 * down),
+                    )
+                )
+            )
+            for name, box in boxes.items()
+        }
+
+
+def own_tile(name: str, tile: WallTile, file_name: str, pictures_dir: Path) -> CutTile:
+    """Return a tile made of a picture of the maintainer's own.
+
+    Args:
+        name: The character.
+        tile: The character's place, which has to have a panel: that is what it opens.
+        file_name: The picture's name.
+        pictures_dir: The folder it is in.
+
+    Returns:
+        The tile.
+
+    Raises:
+        ChoicesError: The picture is not there, or the character has no panel.
+
+    """
+    file = pictures_dir / file_name
+    if not file.is_file():
+        msg = f'The picture for "{name}" is not there: {file}.'
+        raise ChoicesError(msg)
+    if tile.picture is None:
+        msg = (
+            f'"{name}" has a picture, {file_name}, and no panel to open the story at: '
+            f'give it as "{name} = volume/page/panel with {file_name}".'
+        )
+        raise ChoicesError(msg)
+    with Image.open(file) as picture:
+        return tile_from(picture)
+
+
+def cut_tiles(
+    comics_database: ComicsDatabase,
+    tiles: Iterable[WallTile],
+    by_place: Mapping[Place, Sighting],
+    own: Mapping[str, str],
+    pictures_dir: Path,
+) -> dict[str, CutTile]:
+    """Return the tile of every character that has one, by name.
+
+    Args:
+        comics_database: Where the volumes' directories are.
+        tiles: The wall's tiles.
+        by_place: Every panel there is.
+        own: The names of the maintainer's own pictures, as ``read_own_pictures``.
+        pictures_dir: The folder they are in.
+
+    """
+    cuts = {}
+    on_page: dict[tuple[int, str], dict[str, Box]] = defaultdict(dict)
+    for tile in tiles:
+        name = tile.character.name
+        if name in own:
+            cuts[name] = own_tile(name, tile, own[name], pictures_dir)
+        elif tile.picture is not None:
+            crop = tile.picture.crop or WHOLE_PANEL
+            box = crop.box_in(by_place[tile.picture.place].panel)
+            on_page[tile.picture.place[:2]][name] = box
+    page_images = [page_image_file(comics_database, *place) for place in on_page]
+    sharp_images = [sharp_page_image_file(comics_database, *place) for place in on_page]
+    # Half the processors: the decoding is most of the work, and a page is some 300 MB then.
+    with ProcessPoolExecutor(max_workers=max((os.cpu_count() or 2) // 2, 1)) as pool:
+        for on_one in pool.map(cut_from_page, page_images, sharp_images, on_page.values()):
+            cuts |= on_one
+    return cuts
+
+
+def image_name(name: str) -> str:
+    """Return the name a character's tile has in the wall's file, which no other has."""
+    return f"{TILES_DIR}/{re.sub(r'\W+', '-', name.lower()).strip('-')}.jpg"
+
+
+def wall_table(
+    tiles: Iterable[WallTile], by_place: Mapping[Place, Sighting], cuts: Mapping[str, CutTile]
+) -> list[CharacterTile]:
+    """Return the wall's tiles as the app reads them.
+
+    Args:
+        tiles: The wall's tiles, in order.
+        by_place: Every panel there is.
+        cuts: The tiles as cut, by name.
+
+    Returns:
+        A row for each character that has a tile. A one-pager has no page to open it at.
+
+    """
+    rows = []
+    for tile in tiles:
+        if tile.picture is None:
+            continue
+        name, place = tile.character.name, tile.picture.place
+        title = STR_TITLE_TO_ENUM[by_place[place].title]
+        rows.append(
+            CharacterTile(
+                name=name,
+                stories=tile.character.num_stories,
+                title=title,
+                page=None if title in ONE_PAGERS else by_place[place].story_page,
+                volume=place.volume,
+                fanta_page=place.page,
+                panel=place.panel,
+                image=image_name(name),
+                aspect=cuts[name].aspect,
+            )
+        )
+    return rows
+
+
 def encoded_panels(page_image: Path, panels: Mapping[Place, Box]) -> dict[Place, str]:
     """Return a page's panels as pictures that go inside an HTML page.
 
@@ -456,6 +646,8 @@ def review_page(
     choices: Mapping[str, Picture | None],
     images: Mapping[Place, str],
     notes: Mapping[str, str],
+    cuts: Mapping[str, CutTile],
+    own: Mapping[str, str],
 ) -> str:
     """Return the page the tiles are chosen on.
 
@@ -465,13 +657,20 @@ def review_page(
         choices: The choices the tiles were picked by.
         images: The panels' pictures, as ``encode_shown``.
         notes: The doubts about the proposed pictures, as ``read_notes``.
+        cuts: The tiles as the app has them, by name.
+        own: The names of the maintainer's own pictures, as ``read_own_pictures``.
 
     Returns:
         The page's HTML.
 
     """
+    kept = {name: str(picture or "drop") for name, picture in choices.items()}
+    kept |= {
+        name: f"{kept[name]} with {file_name}" if name in kept else file_name
+        for name, file_name in own.items()
+    }
     data = {
-        "kept": {name: str(picture or "drop") for name, picture in choices.items()},
+        "kept": kept,
         "images": {str(place): image for place, image in images.items()},
         "tiles": [
             {
@@ -480,6 +679,8 @@ def review_page(
                 "picture": str(tile.picture) if tile.picture else None,
                 "proposed": str(tile.proposed) if tile.proposed else None,
                 "note": notes.get(tile.character.name, ""),
+                "own": own.get(tile.character.name, ""),
+                "cut": _cut_in_page(cuts.get(tile.character.name)),
                 "panels": [
                     {
                         "place": str(one.place),
@@ -494,6 +695,14 @@ def review_page(
     }
     # In a script element, only "</script" could end the data early.
     return template.replace(">WALL_DATA<", f">{json.dumps(data).replace('</', '<\\/')}<")
+
+
+def _cut_in_page(cut: CutTile | None) -> dict[str, Any] | None:
+    """Return a tile as the review page has it, inside the page."""
+    if cut is None:
+        return None
+    image = "data:image/jpeg;base64," + base64.b64encode(cut.image).decode()
+    return {"image": image, "aspect": cut.aspect}
 
 
 def write_sheets(
@@ -589,8 +798,11 @@ def main(
         Path | None,
         typer.Option(help="Write sheets of panels for the characters with no picture yet."),
     ] = None,
+    wall_file: Annotated[
+        Path | None, typer.Option(help="Write the wall the app reads to this file.")
+    ] = None,
 ) -> None:
-    """Find the panels each character is in, and write the page the tiles are chosen on."""
+    """Find the panels each character is in, and cut the wall's tiles from them."""
     # A quoted "~/..." reaches us unexpanded; without this it becomes a folder named "~" here.
     comics_database = ComicsDatabase()
     found = find_sightings(
@@ -600,9 +812,10 @@ def main(
     names = [character.name for character in characters]
     boxes_text = BOXES_FILE.read_text(encoding="utf-8")
     proposals = read_pictures(boxes_text)
-    choices = read_pictures(CHOICES_FILE.read_text(encoding="utf-8"))
+    choices_text = CHOICES_FILE.read_text(encoding="utf-8")
+    choices, own = read_pictures(choices_text), read_own_pictures(choices_text)
     check_names(proposals, names, BOXES_FILE)
-    check_names(choices, names, CHOICES_FILE)
+    check_names({**choices, **own}, names, CHOICES_FILE)
 
     by_place = {one.place: one for one in found[""]}
     panels = {character.name: panels_of(character, found) for character in characters}
@@ -630,6 +843,9 @@ def main(
         wanted = [(character, panels[character.name]) for character in waiting]
         num_sheets = write_sheets(sheets_dir.expanduser(), wanted, comics_database)
         print(f"Wrote {num_sheets} sheets to {sheets_dir}")
+    if review_file is None and wall_file is None:
+        return
+    cuts = cut_tiles(comics_database, tiles, by_place, own, OWN_PICTURES_DIR)
     if review_file is not None:
         review_file = review_file.expanduser()
         review_file.parent.mkdir(parents=True, exist_ok=True)
@@ -639,9 +855,18 @@ def main(
             choices,
             encode_shown(comics_database, tiles),
             read_notes(boxes_text),
+            cuts,
+            own,
         )
         review_file.write_text(page, encoding="utf-8")
         print(f"Wrote {review_file}: {review_file.stat().st_size / 1e6:.0f} MB")
+    if wall_file is not None:
+        load_dotenv(REPO_ROOT / ".env.runtime")
+        wall_file = wall_file.expanduser()
+        pictures = {image_name(name): cut.image for name, cut in cuts.items()}
+        table = wall_table(tiles, by_place, cuts)
+        write_wall_file(wall_file, table, pictures.__getitem__, os.environ[KEY_VARIABLE])
+        print(f"Wrote {wall_file}: {wall_file.stat().st_size / 1e6:.1f} MB")
 
 
 if __name__ == "__main__":

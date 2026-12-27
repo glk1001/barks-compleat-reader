@@ -36,6 +36,16 @@
       "src/barks-fantagraphics/data/fonts/SourceSerif4SmText-Regular.ttf": "54379656e8fa22bfbb7a783f8fe4269c9ae4eb966c1c3fcb17ee3b50cba95813"
     }
   },
+  "characters": {
+    "outputs": {
+      "Characters.zip": "a5a0726f95461cea9478ba7b3b286a90f8e2cca5b866fa5ead36476ad2f7f078"
+    },
+    "sources": {
+      "scripts/character_tile_boxes.txt": "70a32094f0e61a57ec30ddc9df749d594270ecdcf482989e627a346b0e154770",
+      "scripts/character_tile_choices.txt": "4d7cabfc0c90655f6d9f5a10960b74d9d9383c5183531f1c2f5fea5b1527cddb",
+      "the search index": "39a98c5d970f9f53538434a89baaef7074044380f9195f49d53c622520c515fa"
+    }
+  },
   "how-to": {
     "outputs": {
       "page-1.jpg": "9c9154af81fd7127b6dea09f4af63f9e4cebd88b4d4e626b09f7a678eb7bf560",

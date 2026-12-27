@@ -10,6 +10,13 @@
 #     Zippo = 9/152/8 @ 8 5 58 76
 #     Zippo = drop
 #
+# Or the tile is a picture of your own, a PNG, JPEG or WebP put in the library's "Character
+# Tiles" folder. It is used whole. The story it opens is still that of the panel, which is the
+# proposed one unless the line has another:
+#
+#     Zippo = zippo.png
+#     Zippo = 9/152/8 with zippo.png
+#
 # By the alphabet. The first 30 are the trial's, of 2026-12-27.
 #
 # cspell:disable
