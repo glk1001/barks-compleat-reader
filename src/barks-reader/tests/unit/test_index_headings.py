@@ -80,7 +80,7 @@ def test_a_character_s_other_name_is_cross_referenced(name: str, tag: Tags | Non
     ("name", "heading"),
     [
         ("Chief Feathergoose", "Feathergoose, Chief"),
-        ("Mr. Bumblehead", "Bumblehead, Mr."),
+        ("Mrs. Van Snootley", "Van Snootley, Mrs."),
         ("Flintheart Glomgold", "Glomgold, Flintheart"),
     ],
 )
