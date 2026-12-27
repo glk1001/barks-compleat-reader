@@ -321,6 +321,7 @@ def test_a_cross_reference_shows_its_targets_page_and_opens_it(boot: AppBoot) ->
         ("P", "Pete. [i]See[/i] Black Pete", "Black Pete"),
         ("H", "Helper. [i]See[/i] Little Helper", "Little Helper"),
         ("Z", "Zombie. [i]See[/i] Bombie the Zombie", "Bombie the Zombie"),
+        ("G", "Gearloose. [i]See[/i] Gyro Gearloose", "Gyro Gearloose"),  # on its own page
         # A row longer than a focus line logs whole, to a page that fits the view.
         (
             "S",
@@ -329,10 +330,10 @@ def test_a_cross_reference_shows_its_targets_page_and_opens_it(boot: AppBoot) ->
         ),
     ],
 )
-def test_a_cross_reference_to_another_page_opens_its_target_in_view(
+def test_a_cross_reference_opens_its_target_in_view_and_focused(
     boot: AppBoot, letter: str, see_row: str, heading: str
 ) -> None:
-    """The target's heading and the first title under it, where the focus lands, both show.
+    """The target's heading, where the focus stays, and the first title under it both show.
 
     The target's page is taller than the view, and the target well down it: opened in
     the frame the page was built, its heading and first titles ended above the view.
@@ -347,17 +348,15 @@ def test_a_cross_reference_to_another_page_opens_its_target_in_view(
         assert ch in _letters_shown(d)
     d.move_focus("Right")  # alphabet panel -> items
     _down_to_item(d, see_row)
-    # The focus goes to the target as its page shows, then to its first title as it opens.
-    # That second move is logged after the sub-items line, so it is the one to wait for:
-    # any focus line is met by the first, and the focus read then is still the heading.
-    with d.expect(f"{d.FOCUS_MOVED} IndexTitleItemButton"):
-        d.key_then_wait(pattern(markers.INDEX_SUB_ITEMS_ADDED), "Return")
-    first_title = _focused(d)
-    assert first_title != heading, "the focus is still on the target's heading"
+    d.key_then_wait(pattern(markers.INDEX_SUB_ITEMS_ADDED), "Return")
     _, shown = taps.targets(d)  # answered once the rows have settled
     whole = {target.text for target in shown if target.whole}
+    assert _focused(d) == logged_text(heading), "the focus left the target's heading"
+    with d.expect(f"{d.FOCUS_MOVED} IndexTitleItemButton"):
+        d.move_focus("Down")
+    first_title = _focused(d)
     assert heading in whole, f"{heading!r} is not wholly in view"
-    assert first_title in whole, f"the focused {first_title!r} is not wholly in view"
+    assert first_title in whole, f"the first title {first_title!r} is not wholly in view"
 
 
 def _focused(d: Driver) -> str:

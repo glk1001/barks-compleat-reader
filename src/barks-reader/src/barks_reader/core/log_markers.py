@@ -540,6 +540,8 @@ INDEX_SUB_ITEMS_ADDED: Final = "Index sub-items added under '{name}': {count}."
 INDEX_SUB_ITEMS_REVEALED: Final = "Index scrolled to show the sub-items under '{name}'."
 # A "See" cross-reference pressed: the index goes to its target's entry and opens it.
 INDEX_SEE_FOLLOWED: Final = 'Following "{name}" to "{see}".'
+# The target's row tinted to show where it is, when no focus ring does (a click, not a key).
+INDEX_SEE_TARGET_MARKED: Final = 'Index marked "{name}" as where the cross-reference led.'
 INDEX_TERM_HANDLED: Final = 'Handling index term: "{term}".'
 INDEX_PREFIX_PRESSED: Final = "Pressed prefix button: '{prefix}'."
 SHOW_BUBBLES_FOR_INDEX_TERMS: Final = (

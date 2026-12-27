@@ -470,6 +470,7 @@ class TestSeeReferences:
     ) -> None:
         """No letter press: it would close every open tag and scroll back to the top."""
         screen = main_index_screen
+        _lay_out_page(screen, content_height=300, view_height=400)
         screen._selected_letter_button = self._letter_buttons("G")["G"]
         target_button, target_item = MagicMock(), IndexItem(Tags.GYRO_GEARLOOSE, "Gyro Gearloose")
         screen._tag_entries[Tags.GYRO_GEARLOOSE] = (target_button, target_item)
@@ -490,6 +491,7 @@ class TestSeeReferences:
     ) -> None:
         """A press on an open entry closes it: the cross-reference must not."""
         screen = main_index_screen
+        _lay_out_page(screen, content_height=300, view_height=400)
         screen._selected_letter_button = self._letter_buttons("G")["G"]
         target_button, target_item = MagicMock(), IndexItem(Tags.GYRO_GEARLOOSE, "Gyro Gearloose")
         screen._tag_entries[Tags.GYRO_GEARLOOSE] = (target_button, target_item)
@@ -504,6 +506,126 @@ class TestSeeReferences:
         hand_focus.assert_called_once_with(target_button)
         press.assert_not_called()
         assert '"Gyro Gearloose" is open already.' in loguru_sink
+
+    @pytest.mark.parametrize("is_open", [False, True])
+    def test_a_target_on_the_shown_page_is_brought_into_view_then_marked(
+        self, main_index_screen: MainIndexScreen, *, is_open: bool
+    ) -> None:
+        """Clicked, "Cousin Coot" leads down its own page: out of view, nothing seemed to happen."""
+        screen = main_index_screen
+        screen._nav_active = False
+        screen._selected_letter_button = self._letter_buttons("C")["C"]
+        button, item = MagicMock(), IndexItem(Tags.COUSIN_COOT, "Coot, Cousin")
+        screen._tag_entries[Tags.COUSIN_COOT] = (button, item)
+        screen._open_tag_widgets = [MagicMock(owner_button=button)] if is_open else []
+        scroll_view = _lay_out_page(screen, content_height=900, view_height=400)
+        steps = MagicMock()
+        steps.attach_mock(scroll_view.scroll_to, "scroll_to")
+        with patch.object(screen, "_on_index_item_press") as press:
+            steps.attach_mock(press, "press")
+            screen._follow_see_reference(
+                IndexItem(Tags.COUSIN_COOT, "Cousin Coot", see="Coot, Cousin")
+            )
+        pressed = [] if is_open else [call.press(button, item)]
+        assert steps.mock_calls == [call.scroll_to(button, animate=False), *pressed]
+        assert button.background_color is screen.index_theme.ITEM_BG_SELECTED
+
+    @pytest.mark.parametrize("opened_by_hand", [False, True])
+    def test_a_clicked_target_on_another_page_is_marked_as_it_opens(
+        self,
+        main_index_screen: MainIndexScreen,
+        target: tuple[MagicMock, IndexItem],
+        loguru_sink: list[str],
+        *,
+        opened_by_hand: bool,
+    ) -> None:
+        screen = main_index_screen
+        screen._nav_active = False
+        screen._open_tag_widgets = [MagicMock(owner_button=target[0])] if opened_by_hand else []
+        _lay_out_page(screen, content_height=300, view_height=400)
+        with patch.object(barks_reader.ui.index_screen.IndexScreen, "_on_index_item_press"):
+            screen._open_see_target(*target, 3)
+        assert target[0].background_color is screen.index_theme.ITEM_BG_SELECTED
+        assert 'Index marked "Black Pete" as where the cross-reference led.' in loguru_sink
+
+    def test_a_target_the_focus_ring_shows_is_not_tinted(
+        self, main_index_screen: MainIndexScreen, target: tuple[MagicMock, IndexItem]
+    ) -> None:
+        main_index_screen._nav_active = True
+        main_index_screen._mark_see_target(*target)
+        assert target[0].background_color is not main_index_screen.index_theme.ITEM_BG_SELECTED
+
+    @pytest.mark.parametrize("by_key", [False, True])
+    def test_the_next_press_or_key_clears_the_mark(
+        self,
+        main_index_screen: MainIndexScreen,
+        target: tuple[MagicMock, IndexItem],
+        *,
+        by_key: bool,
+    ) -> None:
+        screen = main_index_screen
+        screen._nav_active = False
+        screen._mark_see_target(*target)
+        base = barks_reader.ui.index_screen.IndexScreen
+        on_exit = MagicMock()
+        with (
+            patch.object(base, "enter_nav_focus") as enter,
+            patch.object(base, "_on_index_item_press") as press,
+        ):
+            if by_key:
+                screen.enter_nav_focus(on_exit)
+                enter.assert_called_once_with(on_exit)
+            else:
+                screen._on_index_item_press(*target)
+                press.assert_called_once_with(*target)
+        assert target[0].background_color is screen.index_theme.ITEM_BG
+        assert screen._see_target is None
+
+    def test_clearing_the_mark_leaves_the_focus_fill_alone(
+        self, main_index_screen: MainIndexScreen, target: tuple[MagicMock, IndexItem]
+    ) -> None:
+        screen = main_index_screen
+        screen._nav_active = True
+        screen._mark_see_target(*target)
+        target[0].background_color = screen.index_theme.ITEM_BG_FOCUS
+        screen._nav_filled_item_btn = target[0]
+        screen._clear_see_target_mark()
+        assert target[0].background_color is screen.index_theme.ITEM_BG_FOCUS
+        assert screen._see_target is None
+
+    @pytest.mark.parametrize(("is_target", "focused_row"), [(True, 1), (False, 2)])
+    def test_the_focus_stays_on_a_target_opened_and_goes_into_any_other_entry(
+        self,
+        main_index_screen: MainIndexScreen,
+        target: tuple[MagicMock, IndexItem],
+        *,
+        is_target: bool,
+        focused_row: int,
+    ) -> None:
+        """Three rows, and the one pressed, the second, has just opened onto two more."""
+        screen = main_index_screen
+        screen._nav_active = True
+        screen._nav_panel = barks_reader.ui.index_screen._IndexNavPanel.ITEMS
+        screen._nav_focused_col, screen._nav_focused_item_idx = 0, 1
+        screen._see_target = target[0] if is_target else None
+        rows = [MagicMock(), target[0], MagicMock(), MagicMock(), MagicMock()]
+        with (
+            patch.object(screen, "_get_col_buttons", return_value=rows),
+            patch.object(screen, "_clear_all_item_focus"),
+            patch.object(screen, "_draw_item_focus") as draw,
+        ):
+            screen._resync_item_focus(target[0], 3)
+        assert screen._nav_focused_item_idx == focused_row
+        draw.assert_called_once_with(scroll=False)
+
+    def test_another_page_forgets_the_mark(
+        self, main_index_screen: MainIndexScreen, target: tuple[MagicMock, IndexItem]
+    ) -> None:
+        main_index_screen._nav_active = False
+        main_index_screen._mark_see_target(*target)
+        with patch.object(main_index_screen, "_populate_index_grid"):
+            main_index_screen._populate_index_for_letter("C")
+        assert main_index_screen._see_target is None
 
     @pytest.fixture
     def target(self, main_index_screen: MainIndexScreen) -> tuple[MagicMock, IndexItem]:

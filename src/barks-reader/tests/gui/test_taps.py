@@ -863,6 +863,33 @@ def test_search_chips_are_picked_by_tap(boot: AppBoot) -> None:
     )
 
 
+@pytest.mark.parametrize(
+    ("letter", "name", "heading"),
+    [
+        ("A", "Angus McWhisker", "McWhisker, Angus"),  # to another page
+        ("S", "Soapy Slick", "Slick, Soapy"),  # down its own page, out of view
+    ],
+)
+def test_a_tapped_cross_reference_brings_its_target_into_view_and_marks_it(
+    boot: AppBoot, letter: str, name: str, heading: str
+) -> None:
+    """With no focus ring to show it, the row it led to is tinted, wholly in view."""
+    d = _boot(boot, nodes.MAIN_INDEX)
+    d.wait_for(pattern(markers.INDEX_LETTER_POPULATED, letter="A"))
+    if letter != "A":
+        taps.tap_then_wait(d, pattern(markers.INDEX_LETTER_POPULATED, letter=letter), text=letter)
+    with d.expect(pattern(markers.INDEX_SUB_ITEMS_ADDED)):
+        taps.tap_then_wait(
+            d,
+            pattern(markers.INDEX_SEE_TARGET_MARKED, name=heading),
+            kind="IndexItemButton",
+            text=f"{name}. See {heading}",
+        )
+    d.settle()
+    _, shown = taps.targets(d)
+    assert heading in {t.text for t in shown if t.whole}, f"{heading!r} is not wholly in view"
+
+
 def test_the_keyboard_focus_follows_a_tap_in_the_index(boot: AppBoot) -> None:
     """A letter tapped takes the keyboard focus: the next Down goes on from it."""
     d = _boot(boot, nodes.MAIN_INDEX)
