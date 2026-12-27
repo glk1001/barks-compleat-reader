@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import json
 import re
-import zipfile
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock, patch
@@ -210,36 +209,6 @@ class TestWallTable:
         assert row.page is None
 
 
-class TestWriteWallFile:
-    KEY = Fernet.generate_key().decode()
-
-    def test_has_the_table_and_each_picture_encrypted(self, tmp_path: Path) -> None:
-        (tmp_path / "07-042-3.jpg").write_bytes(b"a picture")
-        # Two words with one picture, as they can be given by hand.
-        table = gen.wall_table([Tile(word, 1, lettering(), ()) for word in ("CRASH", "CLIK")])
-        wall_file = tmp_path / "Sound Effects.zip"
-        wall_file.write_bytes(b"the last one")
-
-        gen.write_wall_file(wall_file, table, tmp_path, self.KEY)
-
-        assert read_wall(wall_file) == tuple(table)
-        with zipfile.ZipFile(wall_file) as archive:
-            assert archive.namelist() == ["tiles.json", "tiles/07-042-3.jpg"]
-            stored_picture = archive.read("tiles/07-042-3.jpg")
-        assert Fernet(self.KEY).decrypt(stored_picture) == b"a picture"
-        assert list(tmp_path.glob("*.part")) == []
-
-    def test_a_picture_that_is_missing_leaves_the_last_wall_alone(self, tmp_path: Path) -> None:
-        wall_file = tmp_path / "Sound Effects.zip"
-        wall_file.write_bytes(b"the last one")
-        table = gen.wall_table([Tile("CRASH", 1, lettering(), ())])
-
-        with pytest.raises(FileNotFoundError):
-            gen.write_wall_file(wall_file, table, tmp_path, self.KEY)
-
-        assert wall_file.read_bytes() == b"the last one"
-
-
 @pytest.mark.parametrize("with_wall_file", [False, True])
 def test_main_writes_the_page_and_every_image_it_names(
     tmp_path: Path,
@@ -247,7 +216,7 @@ def test_main_writes_the_page_and_every_image_it_names(
     monkeypatch: pytest.MonkeyPatch,
     with_wall_file: bool,
 ) -> None:
-    monkeypatch.setenv("BARKS_ZIPS_KEY", TestWriteWallFile.KEY)
+    monkeypatch.setenv("BARKS_ZIPS_KEY", Fernet.generate_key().decode())
     wall_file = tmp_path / "Sound Effects.zip"
     Image.new("RGB", (2000, 3000), "white").save(tmp_path / "042.png")
     engine = MagicMock()

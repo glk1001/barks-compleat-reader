@@ -30,7 +30,6 @@ from __future__ import annotations
 
 import json
 import os
-import zipfile
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -44,14 +43,9 @@ from barks_fantagraphics.panel_boxes import TitlePanelBoxes
 from barks_fantagraphics.speech_groupers import PRELIM_ENGINES, get_ocr_prelim_groups_json_file
 from barks_fantagraphics.speech_types import SOUND_EFFECT
 from barks_fantagraphics.whoosh_search_engine import SearchEngine
-from barks_reader.core.sound_effects import (
-    TILES_DIR,
-    WALL_TABLE,
-    SoundEffectTile,
-    wall_to_json,
-)
+from barks_reader.core.sound_effects import SoundEffectTile
 from barks_reader.core.speech_statistics import bubbles_from_stored_fields, story_of
-from cryptography.fernet import Fernet
+from barks_reader.core.wall_file import TILES_DIR
 from dotenv import load_dotenv
 from PIL import Image
 from sound_effect_tiles import (
@@ -64,6 +58,7 @@ from sound_effect_tiles import (
     wall_counts,
     wall_words,
 )
+from wall_zip import KEY_VARIABLE, write_wall_file
 from word_cloud_weights import sound_words
 
 if TYPE_CHECKING:
@@ -80,7 +75,6 @@ MAX_LETTERINGS: Final = 8
 # A tile's height in pixels: a row of the wall on a page as tall as a 4K screen.
 TILE_HEIGHT: Final = 260
 _JPEG_QUALITY: Final = 88
-_KEY_VARIABLE: Final = "BARKS_ZIPS_KEY"
 
 
 def letterings_on_page(
@@ -271,30 +265,6 @@ def wall_table(tiles: Iterable[Tile]) -> list[SoundEffectTile]:
     return rows
 
 
-def write_wall_file(
-    wall_file: Path, table: Sequence[SoundEffectTile], images_dir: Path, key: str
-) -> None:
-    """Write the file the app reads the wall from, its pictures encrypted.
-
-    Args:
-        wall_file: The file. One already there is replaced only when the new one is whole.
-        table: The tiles, in order.
-        images_dir: The directory their pictures were cut to.
-        key: The key the panels zip's pictures are encrypted with.
-
-    """
-    fernet = Fernet(key)
-    part = wall_file.with_suffix(".part")
-    # An encrypted picture is base64, a third longer than it was: deflating takes that off.
-    with zipfile.ZipFile(part, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr(WALL_TABLE, wall_to_json(table))
-        # Two words may have been given one picture by hand.
-        for image in sorted({tile.image for tile in table}):
-            picture = (images_dir / Path(image).name).read_bytes()
-            archive.writestr(image, fernet.encrypt(picture))
-    part.replace(wall_file)
-
-
 def main(
     indexes_dir: Annotated[
         Path, typer.Option(help="The Barks Reader's Indexes directory: which effects there are.")
@@ -347,7 +317,12 @@ def main(
     if wall_file is not None:
         load_dotenv(REPO_ROOT / ".env.runtime")
         wall_file = wall_file.expanduser()
-        write_wall_file(wall_file, wall_table(tiles), images_dir, os.environ[_KEY_VARIABLE])
+        write_wall_file(
+            wall_file,
+            wall_table(tiles),
+            lambda image: (images_dir / Path(image).name).read_bytes(),
+            os.environ[KEY_VARIABLE],
+        )
         print(f"Wrote {wall_file}: {wall_file.stat().st_size / 1e6:.1f} MB")
 
 

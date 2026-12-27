@@ -1371,8 +1371,8 @@ always pulled in via `from .adapters import …`.
   `memory_census.py` and `tap_targets.py` (what the app reports to the GUI
   tests about its live widgets), `linux_desktop_entry.py` (the `.desktop` file
   and icon the app writes under XDG data on Linux, from `barks_reader_app.py`),
-  `reader_utils.py`, `reader_tree_view_utils.py`, `sound_effects.py` (the table and
-  the file of the wall of sound effects) and
+  `reader_utils.py`, `reader_tree_view_utils.py`, `sound_effects.py` (the wall of
+  sound effects' table), `wall_file.py` (the file a wall comes in) and
   `system_file_paths.py`. In `ui/`: the bottom-pane screens
   `bottom_title_view_screen.py`, `fun_image_view_screen.py`,
   `main_index_screen.py` and `speech_index_screen.py`; the window plumbing

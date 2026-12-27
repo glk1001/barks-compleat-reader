@@ -13,11 +13,12 @@ import json
 import os
 import time
 import zipfile
-from collections.abc import Generator, Iterator, Sequence
+from collections.abc import Callable, Generator, Iterable, Iterator, Sequence
 from configparser import ConfigParser
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path, PurePath
+from typing import Protocol
 
 import generated_files
 from barks_fantagraphics.barks_ledger import BARKS_LEDGER, LedgerEntry
@@ -80,12 +81,7 @@ from barks_reader.core.fantagraphics_volumes import (
 from barks_reader.core.image_pipeline import load_pil as reader_load_pil
 from barks_reader.core.page_info_adapters import FantagraphicsPanelSegmentsAdapter
 from barks_reader.core.reader_utils import is_blank_page, is_title_page
-from barks_reader.core.sound_effects import (
-    WALL_TABLE,
-    SoundEffectsWallError,
-    SoundEffectTile,
-    read_wall,
-)
+from barks_reader.core.sound_effects import SoundEffectTile, read_wall
 from barks_reader.core.speech_statistics import (
     CLOUD_GLOB,
     CLOUD_ITEMS,
@@ -105,6 +101,7 @@ from barks_reader.core.statistics_series import (
     page_chart_file,
 )
 from barks_reader.core.system_file_paths import SystemFilePaths
+from barks_reader.core.wall_file import WALL_TABLE, WallFileError
 from barks_reader.core.wiki_integration import (
     SERIES_TO_STORY_DIRS,
     canonical_title,
@@ -390,41 +387,69 @@ GENERATE_SOUND_EFFECTS = "scripts/generate_sound_effect_tiles.py"
 _ASPECT_TOLERANCE = 0.01
 
 
-def _check_sound_effects_file(phase: PhaseResult, path: Path) -> None:
-    """Check the wall of sound effects has every tile its table names, and no other.
+class _TileInFile(Protocol):
+    """What there is to check of a tile, whatever its wall is of."""
+
+    @property
+    def image(self) -> str:
+        """The name of its picture in the file."""
+
+    @property
+    def aspect(self) -> float:
+        """The picture's width over its height."""
+
+
+@dataclass(frozen=True, slots=True)
+class WallFile:
+    """A wall whose file is checked: its label in the errors, and how its file is read and made."""
+
+    label: str
+    read: Callable[[Path], Iterable[tuple[str, _TileInFile]]]
+    made_by: str
+
+
+SOUND_EFFECTS_FILE = WallFile(
+    "sound_effects_file",
+    lambda file: [(tile.word, tile) for tile in read_wall(file)],
+    GENERATE_SOUND_EFFECTS,
+)
+
+
+def _check_wall_file(phase: PhaseResult, path: Path, wall: WallFile) -> None:
+    """Check a wall has every tile its table names, and no other.
 
     Each tile is read as the reader reads it, so one the app could not decrypt or decode
     is found here, and so is one of another shape than the table lays the wall out by.
     """
     phase.items_checked += 1
     if not path.is_file():
-        phase.add(f"sound_effects_file: missing {path} (run {GENERATE_SOUND_EFFECTS})")
+        phase.add(f"{wall.label}: missing {path} (run {wall.made_by})")
         return
     try:
-        tiles = read_wall(path)
-    except SoundEffectsWallError as exc:
-        phase.add(f"sound_effects_file: {exc}")
+        tiles = list(wall.read(path))
+    except WallFileError as exc:
+        phase.add(f"{wall.label}: {exc}")
         return
 
     with zipfile.ZipFile(path) as opened:
         there = set(opened.namelist()) - {WALL_TABLE}
-        for tile in tiles:
+        for name, tile in tiles:
             phase.items_checked += 1
             if tile.image not in there:
-                phase.add(f"sound_effects_file: no picture {tile.image} for {tile.word}")
+                phase.add(f"{wall.label}: no picture {tile.image} for {name}")
                 continue
             try:
                 picture = reader_load_pil(zipfile.Path(opened, tile.image), encrypted_zip=True)
             except Exception as exc:  # noqa: BLE001 - whatever stops the reader is an error
-                phase.add(f"sound_effects_file: cannot read {tile.image} for {tile.word}: {exc}")
+                phase.add(f"{wall.label}: cannot read {tile.image} for {name}: {exc}")
                 continue
             if abs(picture.width / picture.height - tile.aspect) > _ASPECT_TOLERANCE:
                 phase.add(
-                    f"sound_effects_file: {tile.image} for {tile.word} is"
+                    f"{wall.label}: {tile.image} for {name} is"
                     f" {picture.width}x{picture.height}, and not of shape {tile.aspect}"
                 )
-    for name in sorted(there - {tile.image for tile in tiles}):
-        phase.add(f"sound_effects_file: {name} is the picture of no word")
+    for image in sorted(there - {tile.image for _name, tile in tiles}):
+        phase.add(f"{wall.label}: {image} is the picture of no tile")
 
 
 # The folders that hold nothing but files the app names, by their label among the
@@ -541,7 +566,7 @@ def phase2_system_file_paths(
         sys_paths.get_barks_reader_fantagraphics_panel_segments_root_dir(),
     )
     _check_statistics_dir(phase, sys_paths.get_statistics_dir())
-    _check_sound_effects_file(phase, sys_paths.get_sound_effects_file())
+    _check_wall_file(phase, sys_paths.get_sound_effects_file(), SOUND_EFFECTS_FILE)
     _check_generated_files(phase, sys_paths)
     _check_no_unnamed_files(phase, sys_paths)
 
@@ -3068,7 +3093,7 @@ def _check_sound_effect_words(phase: PhaseResult, engine: SearchEngine, wall_fil
     """
     try:
         tiles = read_wall(wall_file)
-    except SoundEffectsWallError:
+    except WallFileError:
         return  # the System File Paths phase has said so
     effects = [f for f in engine.iter_all_stored_fields() if f.get("type") == SOUND_EFFECT]
     words_at: dict[tuple[str, int, str], set[str]] = {}

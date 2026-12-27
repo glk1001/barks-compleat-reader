@@ -1,35 +1,27 @@
 """The wall of sound effects: its tiles, and the file in Reader Files they come in. Kivy-free.
 
 A tile is one word Barks lettered as a noise, with a picture of it cut from a page. The
-wall is one zip: its table, as JSON, and the pictures the table names, each encrypted as
-the panels zip's are. ``scripts/generate_sound_effect_tiles.py`` makes it, and nothing
-here changes it.
+wall is one zip, as ``wall_file.py`` has it. ``scripts/generate_sound_effect_tiles.py`` makes
+it, and nothing here changes it.
 """
 # cspell:ignore BAWOOM
 
 from __future__ import annotations
 
-import json
-import zipfile
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from enum import Enum
-from typing import TYPE_CHECKING, Any, Final
+from typing import TYPE_CHECKING, Any
 
-from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, STR_TITLE_TO_ENUM, Titles
 from barks_fantagraphics.comic_book_info import BARKS_TITLE_INFO
 
 from .reader_formatter import get_display_title_str
+from .wall_file import read_table
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
     from pathlib import Path
 
-WALL_TABLE: Final = "tiles.json"
-TILES_DIR: Final = "tiles"
-
-
-class SoundEffectsWallError(ValueError):
-    """The wall's file is not one that can be read."""
+    from barks_fantagraphics.barks_titles import Titles
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,40 +108,8 @@ def tile_caption(tile: SoundEffectTile) -> TileCaption:
     )
 
 
-def wall_to_json(tiles: Iterable[SoundEffectTile]) -> str:
-    """Return the wall's table as its file has it, a story by its title and not its number.
-
-    Args:
-        tiles: The tiles, in the order the wall shows them.
-
-    """
-    rows = [{**asdict(tile), "title": ENUM_TO_STR_TITLE[tile.title]} for tile in tiles]
-    return json.dumps(rows, indent=1) + "\n"
-
-
-def wall_from_json(text: str) -> tuple[SoundEffectTile, ...]:
-    """Read the wall's table.
-
-    Args:
-        text: The table, as ``wall_to_json`` writes it.
-
-    Returns:
-        The tiles, in the order the wall shows them.
-
-    Raises:
-        SoundEffectsWallError: The text is not such a table, or has a title there is not.
-
-    """
-    try:
-        return tuple(_tile(row) for row in json.loads(text))
-    except (AttributeError, KeyError, TypeError, ValueError) as exc:
-        msg = f"Not a table of sound effects: {exc!r}."
-        raise SoundEffectsWallError(msg) from exc
-
-
-def _tile(row: dict[str, Any]) -> SoundEffectTile:
-    title, also = STR_TITLE_TO_ENUM[row.pop("title")], tuple(row.pop("also"))
-    return SoundEffectTile(title=title, also=also, **row)
+def _tile(*, also: Iterable[str], **fields: Any) -> SoundEffectTile:  # noqa: ANN401
+    return SoundEffectTile(also=tuple(also), **fields)
 
 
 def read_wall(file: Path) -> tuple[SoundEffectTile, ...]:
@@ -162,13 +122,7 @@ def read_wall(file: Path) -> tuple[SoundEffectTile, ...]:
         The tiles, in the order the wall shows them.
 
     Raises:
-        SoundEffectsWallError: The file cannot be read, or has no table that can.
+        WallFileError: The file cannot be read, or has no table that can.
 
     """
-    try:
-        with zipfile.ZipFile(file) as opened:
-            text = opened.read(WALL_TABLE).decode("utf-8")
-    except (OSError, KeyError, zipfile.BadZipFile, UnicodeDecodeError) as exc:
-        msg = f'Cannot read the sound effects from "{file}": {exc}.'
-        raise SoundEffectsWallError(msg) from exc
-    return wall_from_json(text)
+    return read_table(file, _tile)

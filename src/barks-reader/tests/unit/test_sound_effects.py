@@ -11,17 +11,14 @@ from typing import TYPE_CHECKING
 import pytest
 from barks_fantagraphics.barks_titles import Titles
 from barks_reader.core.sound_effects import (
-    WALL_TABLE,
-    SoundEffectsWallError,
     SoundEffectTile,
     TileCaption,
     TileOrder,
     in_order,
     read_wall,
     tile_caption,
-    wall_from_json,
-    wall_to_json,
 )
+from barks_reader.core.wall_file import WALL_TABLE, WallFileError, table_to_json
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -68,40 +65,6 @@ def test_the_words_with_no_tile_of_their_own_are_named_by_the_one_that_has_their
     assert caption.count == f"lettered 170 times, here with {said}"
 
 
-def test_a_table_is_read_as_it_was_written() -> None:
-    assert wall_from_json(wall_to_json([CRASH, ZOW])) == (CRASH, ZOW)
-
-
-def test_the_table_has_a_story_by_its_title() -> None:
-    (row,) = json.loads(wall_to_json([CRASH]))
-
-    assert row["title"] == "Lost in the Andes!"
-
-
-def _row(**changes: object) -> str:
-    (row,) = json.loads(wall_to_json([CRASH]))
-    return json.dumps([{**row, **changes}])
-
-
-@pytest.mark.parametrize(
-    "text",
-    [
-        "not JSON",
-        "7",
-        '["CRASH"]',
-        "[[]]",
-        "[{}]",
-        _row(title="Lost in the Alps!"),
-        _row(also=None),
-        _row(color="red"),
-    ],
-    ids=["not JSON", "a number", "a string", "a list", "bare", "no such story", "also", "extra"],
-)
-def test_any_other_text_is_refused(text: str) -> None:
-    with pytest.raises(SoundEffectsWallError, match="Not a table of sound effects"):
-        wall_from_json(text)
-
-
 class TestTheOrders:
     TILES = tuple(
         replace(ZOW, word=word, count=count)
@@ -125,27 +88,19 @@ class TestTheOrders:
         assert TileOrder.A_TO_Z.other is TileOrder.MOST_USED
 
 
-class TestReadWall:
-    def test_reads_the_table_of_the_file(self, tmp_path: Path) -> None:
-        file = tmp_path / "wall.zip"
-        with zipfile.ZipFile(file, "w") as archive:
-            archive.writestr(WALL_TABLE, wall_to_json([CRASH]))
+def test_the_wall_is_read_from_its_file(tmp_path: Path) -> None:
+    file = tmp_path / "wall.zip"
+    with zipfile.ZipFile(file, "w") as archive:
+        archive.writestr(WALL_TABLE, table_to_json([CRASH, ZOW]))
 
-        assert read_wall(file) == (CRASH,)
+    assert read_wall(file) == (CRASH, ZOW)
 
-    def test_a_file_that_is_not_there_is_refused(self, tmp_path: Path) -> None:
-        with pytest.raises(SoundEffectsWallError, match="Cannot read the sound effects"):
-            read_wall(tmp_path / "wall.zip")
 
-    def test_a_file_that_is_no_zip_is_refused(self, tmp_path: Path) -> None:
-        (tmp_path / "wall.zip").write_text("CRASH!")
+def test_a_table_with_no_words_for_the_others_in_a_picture_is_refused(tmp_path: Path) -> None:
+    (row,) = json.loads(table_to_json([CRASH]))
+    file = tmp_path / "wall.zip"
+    with zipfile.ZipFile(file, "w") as archive:
+        archive.writestr(WALL_TABLE, json.dumps([{**row, "also": None}]))
 
-        with pytest.raises(SoundEffectsWallError, match="Cannot read the sound effects"):
-            read_wall(tmp_path / "wall.zip")
-
-    def test_a_zip_with_no_table_is_refused(self, tmp_path: Path) -> None:
-        with zipfile.ZipFile(tmp_path / "wall.zip", "w") as archive:
-            archive.writestr("tiles/z.jpg", b"")
-
-        with pytest.raises(SoundEffectsWallError, match=WALL_TABLE):
-            read_wall(tmp_path / "wall.zip")
+    with pytest.raises(WallFileError, match="Not a wall's table"):
+        read_wall(file)

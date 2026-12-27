@@ -59,7 +59,6 @@ from barks_reader.core.reader_palette import SCRIM_TOP_VIEW
 from barks_reader.core.reader_utils import COMIC_PAGE_ASPECT_RATIO
 from barks_reader.core.sound_effect_panels import SoundEffectPanelLoader
 from barks_reader.core.sound_effects import (
-    SoundEffectsWallError,
     TileOrder,
     in_order,
     read_wall,
@@ -67,6 +66,7 @@ from barks_reader.core.sound_effects import (
 )
 from barks_reader.core.sound_effects_wall import Outcome, WallCursor, lay_the_wall
 from barks_reader.core.story_wallpaper import pick_from_stories
+from barks_reader.core.wall_file import WallFileError
 
 from .action_bar_helpers import ACTION_BAR_SIZE_Y
 from .adapters import KivyClockScheduler
@@ -278,7 +278,7 @@ class SoundEffectsScreen(ReaderScreen, ActionBarNavMixin):
             return
         try:
             self._tiles = read_wall(self._get_wall_file())
-        except SoundEffectsWallError as exc:
+        except WallFileError as exc:
             logger.error(log_markers.SOUND_EFFECTS_NO_WALL.format(reason=exc))
             self.word_text, self.count_text, self.story_text = "", _NO_WALL_TEXT, ""
 

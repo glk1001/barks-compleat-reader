@@ -52,7 +52,7 @@ from barks_reader.core.reader_settings import (
     WIKI_BUNDLE_DIR,
     WIKI_BUNDLE_SUBDIR,
 )
-from barks_reader.core.sound_effects import WALL_TABLE, SoundEffectTile, wall_to_json
+from barks_reader.core.sound_effects import SoundEffectTile
 from barks_reader.core.speech_statistics import (
     PAGE_SPEECH_CHART_FILES,
     SPEECH_CHART_FILES,
@@ -68,6 +68,7 @@ from barks_reader.core.statistics_series import (
     dump_series,
 )
 from barks_reader.core.system_file_paths import SystemFilePaths
+from barks_reader.core.wall_file import WALL_TABLE, table_to_json
 from comic_utils import get_panel_bytes
 from PIL import Image
 from script_test_helpers import write_tree
@@ -103,7 +104,7 @@ class TestSoundEffectsFile:
     @staticmethod
     def _run(file: Path) -> core.PhaseResult:
         phase = core.PhaseResult("System File Paths")
-        core._check_sound_effects_file(phase, file)  # noqa: SLF001
+        core._check_wall_file(phase, file, core.SOUND_EFFECTS_FILE)  # noqa: SLF001
         return phase
 
     def test_a_sound_file_passes(self, tmp_path: Path) -> None:
@@ -125,7 +126,7 @@ class TestSoundEffectsFile:
         (tmp_path / "wall.zip").write_bytes(b"no zip")
 
         (error,) = self._run(tmp_path / "wall.zip").errors
-        assert "Cannot read the sound effects" in error
+        assert "Cannot read the wall" in error
 
     def test_a_picture_missing_unreadable_or_of_no_word(self, tmp_path: Path) -> None:
         file = tmp_path / "wall.zip"
@@ -136,7 +137,7 @@ class TestSoundEffectsFile:
 
         assert missing == "sound_effects_file: no picture tiles/CRASH.jpg for CRASH"
         assert unreadable.startswith("sound_effects_file: cannot read tiles/POW.jpg for POW: ")
-        assert unnamed == "sound_effects_file: tiles/ZAP.jpg is the picture of no word"
+        assert unnamed == "sound_effects_file: tiles/ZAP.jpg is the picture of no tile"
 
     def test_a_picture_of_another_shape_than_the_table_has(self, tmp_path: Path) -> None:
         _write_wall(tmp_path / "wall.zip", [_tile(aspect=1.5)])
@@ -1004,7 +1005,7 @@ def _write_wall(
         pictures = {tile.image: picture.getvalue() for tile in tiles}
     file.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(file, "w") as archive:
-        archive.writestr(WALL_TABLE, wall_to_json(tiles))
+        archive.writestr(WALL_TABLE, table_to_json(tiles))
         for name, content in pictures.items():
             archive.writestr(name, content)
 

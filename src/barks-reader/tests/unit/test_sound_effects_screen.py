@@ -28,7 +28,8 @@ from barks_reader.core.keys import (
 from barks_reader.core.main_layout import SPREAD_WIDTH_IN_PAGES, MainLayoutMode
 from barks_reader.core.reader_consts_and_types import SOUND_EFFECTS_NODE_TEXT
 from barks_reader.core.sound_effect_panels import LoadedPanel
-from barks_reader.core.sound_effects import SoundEffectsWallError, SoundEffectTile
+from barks_reader.core.sound_effects import SoundEffectTile
+from barks_reader.core.wall_file import WallFileError
 from barks_reader.ui import sound_effects_screen as sound_effects_screen_module
 from barks_reader.ui.reader_keyboard_nav import ActionBarNavMixin
 from barks_reader.ui.reader_screens import ReaderScreen
@@ -512,7 +513,7 @@ class TestTheWall:
         self, screen: SoundEffectsScreen, loguru_sink: list[str]
     ) -> None:
         with patch.object(
-            sound_effects_screen_module, "read_wall", side_effect=SoundEffectsWallError("torn")
+            sound_effects_screen_module, "read_wall", side_effect=WallFileError("torn")
         ):
             _open(screen)
         screen._lay_the_wall()
