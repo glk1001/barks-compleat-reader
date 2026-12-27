@@ -46,8 +46,10 @@ from barks_reader.core.navigation import (
     ArticleDestination,
     AtlasDestination,
     CategoryDestination,
+    CharactersDestination,
     ChooseForMeDestination,
     ContinueReadingDestination,
+    Destination,
     DocumentDestination,
     ExplorationsDestination,
     HistoryDestination,
@@ -144,9 +146,10 @@ def reader_settings(tmp_path: Path) -> MagicMock:
     settings.wiki_bundle_dir = None
     settings.choose_only_unread = False
     _without_history(settings, tmp_path)
-    wall_file = tmp_path / "Sound Effects.zip"
+    wall_file = tmp_path / "wall.zip"
     wall_file.write_bytes(b"")
     settings.sys_file_paths.get_sound_effects_file.return_value = wall_file
+    settings.sys_file_paths.get_characters_file.return_value = wall_file
     return settings
 
 
@@ -271,6 +274,7 @@ STORY_GROUP text='[b]Explorations[/b]' dest=ExplorationsDestination() press=TOGG
   STORY_GROUP text='[b]Atlas[/b]' dest=AtlasDestination() press=OPEN_ATLAS register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Dollars and Cents[/b]' dest=LedgerDestination() press=OPEN_LEDGER register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Sound Effects[/b]' dest=SoundEffectsDestination() press=OPEN_SOUND_EFFECTS register=None lazy=False repopulate=False
+  STORY_GROUP text='[b]Characters[/b]' dest=CharactersDestination() press=OPEN_CHARACTERS register=None lazy=False repopulate=False
 """  # noqa: E501
 
 _SEARCH_SNAPSHOT = """
@@ -404,7 +408,7 @@ class TestStoriesSubtree:
         assert all(child.kind is NodeKind.STORY_GROUP for child in stories.children)
         assert stories.children[-1].destination == ExplorationsDestination()
 
-    def test_the_explorations_hold_the_three_screens(self, specs: tuple[NodeSpec, ...]) -> None:
+    def test_the_explorations_hold_the_four_screens(self, specs: tuple[NodeSpec, ...]) -> None:
         _assert_snapshot(specs[1].children[3], _EXPLORATIONS_SNAPSHOT)
 
     def test_the_atlas_is_a_row_with_nothing_under_it_that_opens_its_screen(
@@ -434,16 +438,37 @@ class TestStoriesSubtree:
         assert sound_effects.children == ()
         assert sound_effects.lazy_children is None
 
-    def test_a_data_pack_without_the_wall_has_no_sound_effects_row(
+    def test_the_characters_are_a_row_with_nothing_under_it_that_opens_its_screen(
+        self, specs: tuple[NodeSpec, ...]
+    ) -> None:
+        characters = specs[1].children[3].children[3]
+        assert characters.destination == CharactersDestination()
+        assert characters.press_action is PressAction.OPEN_CHARACTERS
+        assert characters.children == ()
+        assert characters.lazy_children is None
+
+    @pytest.mark.parametrize(
+        ("missing", "left"),
+        [
+            ("get_sound_effects_file", CharactersDestination()),
+            ("get_characters_file", SoundEffectsDestination()),
+        ],
+    )
+    def test_a_data_pack_without_a_walls_file_has_no_row_for_it(
         self,
         reader_settings: MagicMock,
         title_lists: dict[str, list[FantaComicBookInfo]],
         tmp_path: Path,
+        missing: str,
+        left: Destination,
     ) -> None:
-        reader_settings.sys_file_paths.get_sound_effects_file.return_value = tmp_path / "none.zip"
+        getattr(reader_settings.sys_file_paths, missing).return_value = tmp_path / "none.zip"
         explorations = _build_specs(reader_settings, title_lists)[1].children[3]
-        assert len(explorations.children) == 2
-        assert explorations.children[-1].destination == LedgerDestination()
+        assert [each.destination for each in explorations.children] == [
+            AtlasDestination(),
+            LedgerDestination(),
+            left,
+        ]
 
     def test_chrono_year_ranges(self, specs: tuple[NodeSpec, ...]) -> None:
         _assert_snapshot(specs[1].children[0], _CHRONO_SNAPSHOT)

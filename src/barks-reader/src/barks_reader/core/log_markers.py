@@ -291,6 +291,7 @@ FROM_WIKI_READER: Final = "wiki reader"
 FROM_ATLAS: Final = "atlas"
 FROM_LEDGER: Final = "ledger"
 FROM_SOUND_EFFECTS: Final = "sound effects"
+FROM_CHARACTERS: Final = "characters"
 SWITCHING_TO_DOCUMENT_READER: Final = 'Switching to document reader for "{title}"...'
 DOCUMENT_READER_ACTIVE: Final = 'Document reader screen is active: "{title}".'
 SWITCHING_TO_BY_THE_NUMBERS: Final = "Switching to the By the Numbers page..."
@@ -302,6 +303,8 @@ SWITCHING_TO_LEDGER: Final = "Switching to the ledger..."
 LEDGER_ACTIVE: Final = "Ledger screen is active."
 SWITCHING_TO_SOUND_EFFECTS: Final = "Switching to the sound effects..."
 SOUND_EFFECTS_ACTIVE: Final = "Sound effects screen is active."
+SWITCHING_TO_CHARACTERS: Final = "Switching to the characters..."
+CHARACTERS_ACTIVE: Final = "Characters screen is active."
 
 # --------------------------------------------------- the document reader --
 DOCUMENT_OPENED: Final = 'Document reader opened "{title}" with {pages} pages.'
@@ -398,8 +401,9 @@ LEDGER_WALLPAPER_UP: Final = (
     'Ledger: the wallpaper for "{name}" is up: "{image}", loaded in {elapsed}.'
 )
 
-# ------------------------------------------------------- the sound effects --
+# ------------------------------------------ the sound effects, the characters --
 SOUND_EFFECTS_NODE_PRESSED: Final = "Sound effects node pressed."
+CHARACTERS_NODE_PRESSED: Final = "Characters node pressed."
 
 # ------------------------------------------------------- a wall of pictures --
 # The sound effects' and the characters'. `wall` is `Wall.log_name`: "Sound effects".

@@ -49,6 +49,7 @@ CORPUS_STATS_SCREEN = "corpus_stats"
 ATLAS_SCREEN = "atlas"
 LEDGER_SCREEN = "ledger"
 SOUND_EFFECTS_SCREEN = "sound_effects"
+CHARACTERS_SCREEN = "characters"
 
 
 class _ReleasesFrameBuffers(ShaderTransition):
@@ -145,6 +146,9 @@ class ReaderScreen(Screen):
     def on_sound_effects_closed(self) -> None:
         pass
 
+    def on_characters_closed(self) -> None:
+        pass
+
 
 @dataclass(frozen=True, slots=True)
 class ReaderScreens:
@@ -156,6 +160,7 @@ class ReaderScreens:
     atlas_screen: AtlasScreen
     ledger_screen: LedgerScreen
     sound_effects_screen: WallScreen
+    characters_screen: WallScreen
 
 
 @dataclass(frozen=True, slots=True)
@@ -179,8 +184,12 @@ class ScreenSwitchers:
 
     switch_to_ledger: Callable[[], None]
     close_ledger: Callable[[], None]
+
     switch_to_sound_effects: Callable[[], None]
     close_sound_effects: Callable[[], None]
+
+    switch_to_characters: Callable[[], None]
+    close_characters: Callable[[], None]
 
 
 class ReaderScreenManager:
@@ -225,6 +234,8 @@ class ReaderScreenManager:
             close_ledger=self._close_ledger,
             switch_to_sound_effects=self._switch_to_sound_effects,
             close_sound_effects=self._close_sound_effects,
+            switch_to_characters=self._switch_to_characters,
+            close_characters=self._close_characters,
         )
 
     def add_screens(self, reader_screens: ReaderScreens) -> ScreenManager:
@@ -241,6 +252,7 @@ class ReaderScreenManager:
         root.add_widget(self._reader_screens.atlas_screen)
         root.add_widget(self._reader_screens.ledger_screen)
         root.add_widget(self._reader_screens.sound_effects_screen)
+        root.add_widget(self._reader_screens.characters_screen)
 
         root.current = MAIN_READER_SCREEN
 
@@ -472,6 +484,26 @@ class ReaderScreenManager:
         self._return_to_main(
             self._reader_screens.main_screen.on_sound_effects_closed,
             log_markers.FROM_SOUND_EFFECTS,
+        )
+
+    def _switch_to_characters(self) -> None:
+        logger.debug(log_markers.SWITCHING_TO_CHARACTERS)
+        assert self._reader_screens
+        self._finish_running_transition("characters")
+        self._reader_screens.characters_screen.app_icon_filepath = (
+            self._reader_screens.main_screen.app_icon_filepath
+        )
+        self._reader_screens.characters_screen.open()
+        self._hand_window_drag_to(self._reader_screens.characters_screen)
+        self._screen_manager.current = CHARACTERS_SCREEN
+        logger.info(log_markers.CHARACTERS_ACTIVE)
+
+    def _close_characters(self) -> None:
+        logger.debug("Closing the wall of characters and switching back to main screen...")
+        assert self._reader_screens
+        self._return_to_main(
+            self._reader_screens.main_screen.on_characters_closed,
+            log_markers.FROM_CHARACTERS,
         )
 
     def _switch_to_wiki_reader(

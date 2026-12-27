@@ -14,6 +14,7 @@ from barks_reader.core.document_chapters import DocumentChapter
 from barks_reader.core.screen_transition import SCREEN_TRANSITION_ENV_VAR
 from barks_reader.ui.reader_screens import (
     ATLAS_SCREEN,
+    CHARACTERS_SCREEN,
     COMIC_BOOK_READER_SCREEN,
     DOCUMENT_READER_SCREEN,
     LEDGER_SCREEN,
@@ -55,6 +56,7 @@ def mock_reader_screens() -> ReaderScreens:
     atlas_screen = MagicMock()
     ledger_screen = MagicMock()
     sound_effects_screen = MagicMock()
+    characters_screen = MagicMock()
 
     return ReaderScreens(
         main_screen=main_screen,
@@ -65,6 +67,7 @@ def mock_reader_screens() -> ReaderScreens:
         atlas_screen=atlas_screen,
         ledger_screen=ledger_screen,
         sound_effects_screen=sound_effects_screen,
+        characters_screen=characters_screen,
     )
 
 
@@ -87,7 +90,7 @@ class TestReaderScreenManager:
 
         mock_sm = reader_screen_manager._screen_manager
 
-        assert mock_sm.add_widget.call_count == 8  # noqa: PLR2004
+        assert mock_sm.add_widget.call_count == 9  # noqa: PLR2004
         mock_sm.add_widget.assert_any_call(mock_reader_screens.main_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.comic_reader_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.document_reader_screen)
@@ -96,6 +99,7 @@ class TestReaderScreenManager:
         mock_sm.add_widget.assert_any_call(mock_reader_screens.atlas_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.ledger_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.sound_effects_screen)
+        mock_sm.add_widget.assert_any_call(mock_reader_screens.characters_screen)
 
         assert mock_sm.current == MAIN_READER_SCREEN
         assert root == mock_sm
@@ -217,8 +221,9 @@ class TestReaderScreenManager:
             lambda manager: manager._switch_to_atlas(),
             lambda manager: manager._switch_to_ledger(),
             lambda manager: manager._switch_to_sound_effects(),
+            lambda manager: manager._switch_to_characters(),
         ],
-        ids=["document-reader", "corpus-stats", "atlas", "ledger", "sound-effects"],
+        ids=["document-reader", "corpus-stats", "atlas", "ledger", "sound-effects", "characters"],
     )
     def test_a_switch_keeping_its_transition_still_finishes_a_running_one(
         self,
@@ -264,6 +269,10 @@ class TestReaderScreenManager:
                 lambda screens: screens.sound_effects_screen.open,
             ),
             (
+                lambda manager: manager._switch_to_characters(),
+                lambda screens: screens.characters_screen.open,
+            ),
+            (
                 lambda manager: manager._switch_to_wiki_reader(Path("/wiki"), None),
                 lambda screens: screens.wiki_reader_screen.open_wiki,
             ),
@@ -292,6 +301,10 @@ class TestReaderScreenManager:
                 lambda screens: screens.main_screen.on_sound_effects_closed,
             ),
             (
+                lambda manager: manager._close_characters(),
+                lambda screens: screens.main_screen.on_characters_closed,
+            ),
+            (
                 lambda manager: manager._close_wiki_reader(),
                 lambda screens: screens.main_screen.on_wiki_reader_closed,
             ),
@@ -302,6 +315,7 @@ class TestReaderScreenManager:
             "atlas",
             "ledger",
             "sound-effects",
+            "characters",
             "wiki-reader",
             "close-comic",
             "close-document",
@@ -309,6 +323,7 @@ class TestReaderScreenManager:
             "close-atlas",
             "close-ledger",
             "close-sound-effects",
+            "close-characters",
             "close-wiki",
         ],
     )
@@ -466,6 +481,7 @@ class TestReaderScreenManager:
         reader_screen_manager._close_atlas()
         reader_screen_manager._close_ledger()
         reader_screen_manager._close_sound_effects()
+        reader_screen_manager._close_characters()
         reader_screen_manager._close_wiki_reader()
         joined = "\n".join(loguru_sink)
         for origin in (
@@ -475,6 +491,7 @@ class TestReaderScreenManager:
             "atlas",
             "ledger",
             "sound effects",
+            "characters",
             "wiki reader",
         ):
             assert f"Main screen is active (from {origin})." in joined
@@ -488,6 +505,7 @@ class TestReaderScreenManager:
             ("atlas_screen", "_switch_to_atlas", "_close_atlas"),
             ("ledger_screen", "_switch_to_ledger", "_close_ledger"),
             ("sound_effects_screen", "_switch_to_sound_effects", "_close_sound_effects"),
+            ("characters_screen", "_switch_to_characters", "_close_characters"),
             ("wiki_reader_screen", "_switch_to_wiki_reader", "_close_wiki_reader"),
         ],
     )
@@ -663,6 +681,45 @@ class TestReaderScreenManager:
         assert switchers.switch_to_sound_effects == reader_screen_manager._switch_to_sound_effects
         assert switchers.close_sound_effects == reader_screen_manager._close_sound_effects
 
+    def test_switching_to_the_characters_opens_and_announces_them(
+        self,
+        reader_screen_manager: ReaderScreenManager,
+        mock_reader_screens: ReaderScreens,
+        loguru_sink: list[str],
+    ) -> None:
+        reader_screen_manager.add_screens(mock_reader_screens)
+
+        reader_screen_manager._switch_to_characters()
+
+        characters_screen = cast("MagicMock", mock_reader_screens.characters_screen)
+        characters_screen.open.assert_called_once_with()
+        assert characters_screen.app_icon_filepath == "icon.png"
+        assert reader_screen_manager._screen_manager.current == CHARACTERS_SCREEN
+        assert "Switching to the characters..." in loguru_sink
+        assert "Characters screen is active." in loguru_sink
+
+    def test_closing_the_characters_tells_the_main_screen_and_shows_it(
+        self,
+        reader_screen_manager: ReaderScreenManager,
+        mock_reader_screens: ReaderScreens,
+    ) -> None:
+        reader_screen_manager.add_screens(mock_reader_screens)
+        reader_screen_manager._switch_to_characters()
+
+        reader_screen_manager._close_characters()
+
+        cast(
+            "MagicMock", mock_reader_screens.main_screen.on_characters_closed
+        ).assert_called_once_with()
+        assert reader_screen_manager._screen_manager.current == MAIN_READER_SCREEN
+
+    def test_the_screen_switchers_open_and_close_the_characters(
+        self, reader_screen_manager: ReaderScreenManager
+    ) -> None:
+        switchers = reader_screen_manager.screen_switchers
+        assert switchers.switch_to_characters == reader_screen_manager._switch_to_characters
+        assert switchers.close_characters == reader_screen_manager._close_characters
+
     def test_close_wiki_reader(
         self,
         reader_screen_manager: ReaderScreenManager,
@@ -700,6 +757,7 @@ class TestReaderScreen:
             "on_atlas_closed",
             "on_ledger_closed",
             "on_sound_effects_closed",
+            "on_characters_closed",
         ],
     )
     def test_a_screen_that_overrides_no_close_hook_does_nothing_on_it(self, hook: str) -> None:

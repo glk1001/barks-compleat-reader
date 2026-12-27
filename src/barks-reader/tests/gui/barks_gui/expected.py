@@ -27,6 +27,7 @@ from barks_fantagraphics.speech_speakers import (
 from barks_fantagraphics.tag_query import TagSelection
 from barks_fantagraphics.title_search import BarksTitleSearch
 from barks_gui import harness
+from barks_reader.core.character_wall import read_characters
 from barks_reader.core.comic_book_page_info import ComicLayoutBuilder
 from barks_reader.core.display_unit import DisplayUnit, build_document_units
 from barks_reader.core.document_chapters import (
@@ -48,6 +49,7 @@ if TYPE_CHECKING:
     from barks_fantagraphics.entity_types import EntityType
     from barks_fantagraphics.search_evaluate import WordQueryResult
     from barks_fantagraphics.tag_query import TagMatch
+    from barks_reader.core.character_wall import CharacterTile
     from barks_reader.core.comic_book_page_info import ComicLayout
     from barks_reader.core.sound_effects import SoundEffectTile
 
@@ -178,6 +180,16 @@ def sound_effects_file() -> Path:
 def sound_effects() -> tuple[SoundEffectTile, ...]:
     """Return the wall's tiles, in the order it shows them."""
     return read_wall(sound_effects_file())
+
+
+def characters_file() -> Path:
+    """Return the file of the characters' wall, which an older data pack has not got."""
+    return system_paths().get_characters_file()
+
+
+def characters() -> tuple[CharacterTile, ...]:
+    """Return the wall's tiles, in the order it shows them."""
+    return read_characters(characters_file())
 
 
 @dataclass(frozen=True, slots=True)

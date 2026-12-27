@@ -114,6 +114,9 @@ TIMED: dict[str, str] = {
     "sound effects wall up": markers.for_wall(markers.WALL_UP, "Sound effects"),
     "sound effects panel up": markers.for_wall(markers.WALL_PANEL_UP, "Sound effects"),
     "sound effects wallpaper up": markers.for_wall(markers.WALL_WALLPAPER_UP, "Sound effects"),
+    "characters wall up": markers.for_wall(markers.WALL_UP, "Characters"),
+    "characters panel up": markers.for_wall(markers.WALL_PANEL_UP, "Characters"),
+    "characters wallpaper up": markers.for_wall(markers.WALL_WALLPAPER_UP, "Characters"),
 }
 
 # Seconds, the committed fallback: calibrated on 2026-09-23 from the slowest of
@@ -144,6 +147,10 @@ BUDGETS: dict[str, float] = {
     "sound effects wall up": 3.0,  # 0.8s
     "sound effects panel up": 1.5,  # 0.3s; a page of a volume decoded, and cut
     "sound effects wallpaper up": 2.0,  # 0.2s; the same work as the atlas's
+    # The same work as the sound effects', by the same screen.
+    "characters wall up": 3.0,
+    "characters panel up": 1.5,
+    "characters wallpaper up": 2.0,
 }
 
 _ELAPSED_RE = re.compile(r"^(\d+(?:\.\d+)?)(ms|s)$")

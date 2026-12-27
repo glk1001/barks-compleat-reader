@@ -469,6 +469,26 @@ class TestTheOrder:
         assert screen.order_button_text == "A to Z"
 
 
+class TestAWallOfOneOrder:
+    """Its bar has no button for another, and the keys have none to land on."""
+
+    def test_the_button_is_off_the_bar(self) -> None:
+        ids = {name: MagicMock() for name in ("order_button", "close_button", "wall")}
+        button = ids["order_button"]
+        with (
+            patch.object(ReaderScreen, "__init__", autospec=True) as init,
+            patch.object(WallScreen, "_setup_action_bar_nav") as setup_nav,
+            patch.object(wall_screen_module, "Clock"),
+        ):
+            init.side_effect = lambda screen, **_kwargs: setattr(screen, "ids", ids)
+            built = WallScreen(
+                replace(_WALL, orders=_WALL.orders[:1]), *(MagicMock() for _ in range(6))
+            )
+        button.parent.remove_widget.assert_called_once_with(button)
+        assert "order_button" not in built.ids
+        setup_nav.assert_called_once_with([ids["close_button"]], default_focus_idx=0)
+
+
 class TestTheWall:
     def test_it_is_hung_with_every_tile_at_the_width_there_is(self, up: WallScreen) -> None:
         wall = up.ids["wall"]

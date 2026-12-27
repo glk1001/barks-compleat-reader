@@ -107,6 +107,11 @@ class SoundEffectsDestination(Destination):
 
 
 @dataclass(frozen=True, slots=True)
+class CharactersDestination(Destination):
+    """'Characters' node under Explorations: the wall of the characters Barks drew."""
+
+
+@dataclass(frozen=True, slots=True)
 class SearchDestination(Destination):
     """The 'Search' parent node."""
 

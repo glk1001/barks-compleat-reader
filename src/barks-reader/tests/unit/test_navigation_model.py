@@ -38,6 +38,7 @@ from barks_reader.core.navigation import (
     CategoriesDestination,
     CategoryDestination,
     CensorshipFixesDocDestination,
+    CharactersDestination,
     ChooseForMeDestination,
     ChronologicalDestination,
     ContinueReadingDestination,
@@ -108,6 +109,7 @@ def model() -> NavigationModel:
         (AtlasDestination(), ViewStates.ON_ATLAS_NODE),
         (LedgerDestination(), ViewStates.ON_LEDGER_NODE),
         (SoundEffectsDestination(), ViewStates.ON_SOUND_EFFECTS_NODE),
+        (CharactersDestination(), ViewStates.ON_CHARACTERS_NODE),
         (SearchDestination(), ViewStates.ON_SEARCH_NODE),
         (AllSearchDestination(), ViewStates.ON_ALL_SEARCH_NODE),
         (TitleSearchDestination(), ViewStates.ON_TITLE_SEARCH_NODE),
@@ -599,6 +601,7 @@ def test_every_bottom_screen_has_a_node_that_enters_it(model: NavigationModel) -
         AtlasDestination(),
         LedgerDestination(),
         SoundEffectsDestination(),
+        CharactersDestination(),
         _A_CHAPTER,
     ],
 )
@@ -617,6 +620,7 @@ def test_enter_on_any_other_node_moves_into_no_bottom_screen(
         (AtlasDestination(), ReopenKind.ATLAS),
         (LedgerDestination(), ReopenKind.LEDGER),
         (SoundEffectsDestination(), ReopenKind.SOUND_EFFECTS),
+        (CharactersDestination(), ReopenKind.CHARACTERS),
     ],
 )
 def test_go_back_onto_a_full_window_screens_node_opens_it_again(

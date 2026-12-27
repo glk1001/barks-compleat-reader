@@ -1362,6 +1362,11 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         self._is_active(active=True)
         self._nav.restore_focus_after_reader()
 
+    @override
+    def on_characters_closed(self) -> None:
+        self._is_active(active=True)
+        self._nav.restore_focus_after_reader()
+
     def goto_title_from_wiki(self, title: Titles) -> None:
         """Select ``title`` in the tree and title view, on behalf of the wiki screen.
 
@@ -1392,7 +1397,7 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
     ) -> None:
         """Select ``title`` with some of its pages offered, for a screen that names pages.
 
-        The screens are the atlas, the Ledger and the wall of sound effects. Each closes
+        The screens are the atlas, the Ledger and the walls of pictures. Each closes
         itself first, so the user lands here with the title's reading controls up, as from
         a tag in the search: the first of the pages offered (those marked for a place, or
         the one a sum or a noise is on), and the goto-page row stepping through the rest.

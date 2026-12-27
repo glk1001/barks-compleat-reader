@@ -211,8 +211,16 @@ Each is its own change, green on its own.
    - *For stage 5:* the readers' files have no panels for the pages of Joe (*Mechanized Mess*,
      `28/145`) and Ludwig von Drake (`28/083`), so the right page shows their tiles enlarged.
 4. **The screen, on one page.** The shared parts made general, then the wall, opening a story,
-   and Go Back to the same tile.
-5. **The two-page spread**, with the whole panel on the right page, and the second order.
+   and Go Back to the same tile. *Built on 2026-12-27.* It is the sound effects' own screen with
+   another wall on it, and not a second one made like it, so **the two-page spread came with
+   it**: the whole panel on the right page, over a picture from its story.
+   - *The caption* is laid as the sound effects' is, the name and the number of stories at the
+     left and the story at the right, so it says "in 10 stories" and leaves out "this is from".
+     Scrooge's says "in all his own stories, and many of Donald's", as 162 titles are not nearly
+     every story.
+   - *A name that carries its story*, to tell it from another alike, as "Butch (Pool Sharks)",
+     is cut to "Butch", with the story beside it.
+5. **The second order**, *A to Z*, and a look through the panels on the spread.
 6. **The button for a character's stories**, and the way to a tag's row in the tree. The wall is
    whole without it, so it can wait, or be left out.
 7. **Finish.** GUI tests, timing budgets, a leak test and the spread matrix; the how-to and its

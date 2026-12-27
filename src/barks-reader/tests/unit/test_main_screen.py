@@ -1761,6 +1761,7 @@ class TestWhatTheMainScreenHandsOn:
             "on_atlas_closed",
             "on_ledger_closed",
             "on_sound_effects_closed",
+            "on_characters_closed",
         ],
     )
     def test_a_reader_closing_makes_the_screen_active_and_puts_its_focus_back(

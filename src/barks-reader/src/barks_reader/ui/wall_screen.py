@@ -196,10 +196,14 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         self._panel_wanted: tuple[int, tuple[int, int]] | None = None
         self._load_the_panel_soon = Clock.create_trigger(self._load_the_panel, _REST_SECS)
 
+        buttons = [self.ids.order_button, self.ids.close_button]
+        if len(wall.orders) == 1:
+            order_button = buttons.pop(0)
+            order_button.parent.remove_widget(order_button)
+            # Nothing else holds it, and an id of a widget that is gone is an error to read.
+            del self.ids["order_button"]
         # Escape lands on Close, as on every screen with an X.
-        self._setup_action_bar_nav(
-            [self.ids.order_button, self.ids.close_button], default_focus_idx=1
-        )
+        self._setup_action_bar_nav(buttons, default_focus_idx=len(buttons) - 1)
         # A new width lays the wall anew, once however many times it changes in a frame.
         self._lay_soon = Clock.create_trigger(self._lay_the_wall)
         self._wall.bind(width=self._lay_soon)

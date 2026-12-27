@@ -1,12 +1,20 @@
-"""Tests for the wall of characters: the reading of its tiles."""
+"""Tests for the wall of characters: the reading of its tiles, and what is said of each."""
 
 from __future__ import annotations
 
 import zipfile
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
+import pytest
 from barks_fantagraphics.barks_titles import Titles
-from barks_reader.core.character_wall import CharacterTile, read_characters
+from barks_reader.core.character_wall import (
+    CHARACTERS_WALL,
+    CharacterTile,
+    character_caption,
+    read_characters,
+)
+from barks_reader.core.wall import WallCaption
 from barks_reader.core.wall_file import WALL_TABLE, table_to_json
 
 if TYPE_CHECKING:
@@ -33,3 +41,59 @@ def test_the_wall_is_read_from_its_file(tmp_path: Path) -> None:
         archive.writestr(WALL_TABLE, table_to_json(tiles))
 
     assert read_characters(file) == tiles
+
+
+_MAGICA = CharacterTile(
+    "Magica De Spell",
+    10,
+    Titles.MANY_FACES_OF_MAGICA_DE_SPELL_THE,
+    "19",
+    30,
+    "190",
+    7,
+    "tiles/magica-de-spell.jpg",
+    1.08,
+)
+
+
+def test_a_character_of_several_stories_is_told_by_how_many_and_the_one_shown() -> None:
+    assert character_caption(_MAGICA) == WallCaption(
+        name="Magica De Spell",
+        count="in 10 stories",
+        story="The Many Faces of Magica De Spell, 1963",
+    )
+
+
+def test_of_a_character_in_one_story_only_the_story_is_said() -> None:
+    assert character_caption(replace(_MAGICA, stories=1)).count == ""
+
+
+@pytest.mark.parametrize(
+    ("name", "said"),
+    [
+        ("Donald Duck", "in nearly every story"),
+        ("Huey, Dewey and Louie", "in nearly every story"),
+        ("Uncle Scrooge", "in all his own stories, and many of Donald's"),
+    ],
+)
+def test_the_ducks_with_no_tag_are_not_counted(name: str, said: str) -> None:
+    caption = character_caption(replace(_MAGICA, name=name, stories=0))
+    assert (caption.name, caption.count) == (name, said)
+
+
+def test_a_role_played_in_the_story_is_said() -> None:
+    pete = replace(_MAGICA, name="Black Pete", title=Titles.SHERIFF_OF_BULLET_VALLEY)
+    assert character_caption(pete).name == "Black Pete, as Blacksnake McQuirt"
+    assert character_caption(replace(pete, title=Titles.TRICK_OR_TREAT)).name == "Black Pete"
+
+
+def test_a_name_told_apart_by_its_story_does_not_say_the_story_twice() -> None:
+    butch = replace(_MAGICA, name="Butch (Pool Sharks)", stories=1, title=Titles.POOL_SHARKS)
+    assert character_caption(butch).name == "Butch"
+    elsewhere = replace(butch, title=Titles.TRICK_OR_TREAT)
+    assert character_caption(elsewhere).name == "Butch (Pool Sharks)"
+
+
+def test_the_wall_has_the_order_of_its_file_and_no_other_yet() -> None:
+    (order,) = CHARACTERS_WALL.orders
+    assert order.key is None

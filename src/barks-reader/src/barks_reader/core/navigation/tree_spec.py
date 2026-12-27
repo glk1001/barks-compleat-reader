@@ -55,6 +55,7 @@ from barks_reader.core.reader_consts_and_types import (
     ARTICLE_TITLE_TEXTS,
     ATLAS_NODE_TEXT,
     CATEGORIES_NODE_TEXT,
+    CHARACTERS_NODE_TEXT,
     CHOOSE_FOR_ME_NODE_TEXT,
     CHRONO_YEAR_RANGES,
     CHRONOLOGICAL_NODE_TEXT,
@@ -129,6 +130,7 @@ from .destinations import (
     CategoriesDestination,
     CategoryDestination,
     CensorshipFixesDocDestination,
+    CharactersDestination,
     ChooseForMeDestination,
     ChronologicalDestination,
     ContinueReadingDestination,
@@ -213,6 +215,7 @@ class PressAction(Enum):
     OPEN_ATLAS = auto()
     OPEN_LEDGER = auto()
     OPEN_SOUND_EFFECTS = auto()
+    OPEN_CHARACTERS = auto()
     TICK_ONLY_UNREAD = auto()
 
 
@@ -656,25 +659,37 @@ class _SpecBuilder:
                     destination=LedgerDestination(),
                     press_action=PressAction.OPEN_LEDGER,
                 ),
-                *self._sound_effects_specs(),
+                *self._wall_specs(),
             ),
         )
 
-    def _sound_effects_specs(self) -> tuple[NodeSpec, ...]:
-        """Return the 'Sound Effects' node, or nothing when the wall's file is not there.
+    def _wall_specs(self) -> tuple[NodeSpec, ...]:
+        """Return the 'Sound Effects' and 'Characters' nodes, each if its wall's file is there.
 
-        A data pack from before the wall has no such file.
+        A data pack from before a wall has no such file.
         """
-        if not self._reader_settings.sys_file_paths.get_sound_effects_file().is_file():
-            return ()
-        return (
-            NodeSpec(
-                kind=NodeKind.STORY_GROUP,
-                text=get_bold_markup_text(SOUND_EFFECTS_NODE_TEXT),
-                destination=SoundEffectsDestination(),
-                press_action=PressAction.OPEN_SOUND_EFFECTS,
+        sys_paths = self._reader_settings.sys_file_paths
+        walls = (
+            (
+                sys_paths.get_sound_effects_file(),
+                NodeSpec(
+                    kind=NodeKind.STORY_GROUP,
+                    text=get_bold_markup_text(SOUND_EFFECTS_NODE_TEXT),
+                    destination=SoundEffectsDestination(),
+                    press_action=PressAction.OPEN_SOUND_EFFECTS,
+                ),
+            ),
+            (
+                sys_paths.get_characters_file(),
+                NodeSpec(
+                    kind=NodeKind.STORY_GROUP,
+                    text=get_bold_markup_text(CHARACTERS_NODE_TEXT),
+                    destination=CharactersDestination(),
+                    press_action=PressAction.OPEN_CHARACTERS,
+                ),
             ),
         )
+        return tuple(spec for file, spec in walls if file.is_file())
 
     def search_spec(self) -> NodeSpec:
         return NodeSpec(
