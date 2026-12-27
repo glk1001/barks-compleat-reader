@@ -68,6 +68,9 @@ class TestBuildMainIndex:
         # The names a reader looks the leads up by stay findable, as cross-references.
         scrooge = "Uncle Scrooge: outside the Uncle Scrooge series"
         assert (Tags.SCROOGE_NOT_IN_US, "Scrooge", scrooge) in texts
+        # So does anyone filed by surname, from the name as the story letters it.
+        assert (Tags.CHIEF_FEATHERGOOSE, "Feathergoose, Chief", "") in texts
+        assert (Tags.CHIEF_FEATHERGOOSE, "Chief Feathergoose", "Feathergoose, Chief") in texts
         assert (TagGroups.PIG_VILLAINS, "pig villains", "") in texts
         # One-off Characters' letter groups are not entries: the index lists each character.
         assert not any(item in ONE_OFF_CHARACTER_LETTERS for item, _, _ in texts)

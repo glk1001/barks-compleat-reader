@@ -6,6 +6,7 @@ from __future__ import annotations
 import pytest
 from barks_fantagraphics.barks_tags import TagGroups, Tags
 from barks_reader.core.index_headings import (
+    PEOPLE_BY_SURNAME,
     SEE_REFERENCES,
     TAG_INDEX_HEADING_MARKUP,
     TAG_INDEX_HEADINGS,
@@ -22,7 +23,11 @@ from barks_reader.core.index_headings import (
     [
         (Tags.FLINTHEART_GLOMGOLD, "Glomgold, Flintheart"),  # by surname
         (Tags.MR_MC_SWINE, "McSwine, Mr."),  # a title after the name
+        (Tags.CHIEF_FEATHERGOOSE, "Feathergoose, Chief"),
+        (Tags.MISS_LILY_DE_LA_FIELD, "Field, Miss Lily de la"),  # a particle, after the name
+        (Tags.PABLO_MANANA, "Mañana, Pablo"),  # a given name and surname
         (Tags.DAISY, "Daisy Duck"),  # the core cast, as known
+        (Tags.HONEST_HAL, "Honest Hal"),  # an epithet, whole
         (Tags.BLACK_PETE, "Black Pete"),  # a nickname, whole
         (Tags.FIRST_DAISY, "Daisy Duck: first appearance"),  # a first, under its subject
         (Tags.BEAGLE_BOYS, "Beagle Boys"),  # no leading article
@@ -56,7 +61,9 @@ def test_no_heading_override_repeats_the_tag_name() -> None:
     assert all(heading != tag.value for tag, heading in TAG_INDEX_HEADINGS.items())
 
 
-@pytest.mark.parametrize("name", ["Scrooge", "Goldie", "Helper", "Zombie", "Gearloose", "Pete"])
+@pytest.mark.parametrize(
+    "name", ["Scrooge", "Goldie O'Gilt", "Helper", "Zombie", "Gearloose", "Pete"]
+)
 def test_the_names_the_cast_is_known_by_are_cross_referenced(name: str) -> None:
     """Once alias rows, these left the index with them; a reader looks for "Scrooge" at S."""
     assert name in SEE_REFERENCES
@@ -67,6 +74,29 @@ def test_a_character_s_other_name_is_cross_referenced(name: str, tag: Tags | Non
     """Not a role's name (Foxy Pete): the index has an entry for each role of its own."""
     assert SEE_REFERENCES.get(name) is tag
     assert "Foxy Pete" not in SEE_REFERENCES
+
+
+@pytest.mark.parametrize(
+    ("name", "heading"),
+    [
+        ("Chief Feathergoose", "Feathergoose, Chief"),
+        ("Mr. Bumblehead", "Bumblehead, Mr."),
+        ("Flintheart Glomgold", "Glomgold, Flintheart"),
+    ],
+)
+def test_a_person_filed_by_surname_is_cross_referenced_from_the_name_as_lettered(
+    name: str, heading: str
+) -> None:
+    assert tag_heading(SEE_REFERENCES[name]) == heading
+
+
+def test_everyone_filed_by_surname_is_cross_referenced() -> None:
+    assert all(SEE_REFERENCES[tag.value] is tag for tag in PEOPLE_BY_SURNAME)
+
+
+def test_the_people_are_listed_in_the_order_the_index_sorts_them() -> None:
+    headings = list(PEOPLE_BY_SURNAME.values())
+    assert headings == sorted(headings, key=index_sort_key)
 
 
 def test_no_cross_reference_points_to_where_the_reader_already_is() -> None:

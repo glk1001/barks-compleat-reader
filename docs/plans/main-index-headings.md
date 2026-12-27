@@ -2,9 +2,8 @@
 
 <!-- cspell:ignore unticked untick -->
 
-> Status: **for review, 2026-12-27.** Every row has a proposed heading; mark them as in
-> "How to mark it", and the marks go into `TAG_INDEX_HEADINGS`
-> (`core/index_headings.py`).
+> Status: **applied, 2026-12-27.** Every row was approved as proposed, and rule 6 added in
+> the review. The headings are in `PEOPLE_BY_SURNAME` (`core/index_headings.py`).
 
 The character-tag review (`docs/plans/character-tags.md`) added 375 tags. The Main Index
 heads them by their names as lettered, so *Mr. Faraway* is under M and *Pablo Mañana*
@@ -16,7 +15,7 @@ This lists the 120 titled names, 40 given-and-surname names and 92 names I would
 Not listed: the 122 names of one word (*Gaston*), and the 28 with their story in brackets
 (*Butch (Pool Sharks)*), which stay as they are.
 
-## The rules (proposed)
+## The rules
 
 1. **A title goes after the name:** *Mr. Faraway* is "Faraway, Mr.", *Professor Argus
    Gimleteye* is "Gimleteye, Professor Argus".
@@ -33,6 +32,11 @@ Not listed: the 122 names of one word (*Gaston*), and the 28 with their story in
 5. **A "See" line stays only where it would not sit beside its entry.** *Mr. Bumblehead*
    filed as "Bumblehead, Mr." makes the line "Bumblehead. See Mr. Bumblehead" redundant,
    so it goes.
+6. **Everyone filed by surname is also listed by the name as lettered, with a "See" line:**
+   "Chief Feathergoose. *See* Feathergoose, Chief". That is the 160 names in A and B and
+   the 22 filed so before. A "Mr.", "Mrs." or "Miss" has one too, though a printed index
+   would leave those out: a line costs no paper here, a press follows it, and a reader may
+   know *Mr. Faraway* by no other name. It takes the M page from 165 rows to 187.
 
 ## How to mark it
 
@@ -308,9 +312,11 @@ yes**: the heading after the colon is applied.
 
 ## After the marks
 
-The ticked headings go into `TAG_INDEX_HEADINGS`, under "People, by surname", sorted as
-the index sorts; "Bumblehead" leaves `SEE_REFERENCES` if *Mr. Bumblehead* is inverted.
-`tests/unit/test_index_headings.py` gets a row from each section, and the One-off
+The ticked headings are in `PEOPLE_BY_SURNAME` with the 22 older ones, sorted as the index
+sorts; `TAG_INDEX_HEADINGS` takes them from there, and `SEE_REFERENCES` its "See" lines, so
+a name added later gets both. "Bumblehead" has left `SEE_REFERENCES`, and so has
+"Goldie", which would sit beside "Goldie O'Gilt. *See* O'Gilt, Goldie".
+`tests/unit/test_index_headings.py` has a row from each section, and the One-off
 Characters' letter groups (`ONE_OFF_CHARACTER_LETTERS`) are left as they are: they file by
 the name without its title, as the review chose, which agrees with this for every titled
 name and differs only for a given name and surname (*Pablo Mañana* under P there, M here).
