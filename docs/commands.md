@@ -83,6 +83,17 @@ uv run scripts/generate_sound_effect_tiles.py --indexes-dir "~/opt/barks-reader/
 uv run scripts/generate_sound_effect_tiles.py --indexes-dir "~/opt/barks-reader/Reader Files/Indexes" --output-dir build/sound-effects-wall --wall-file "~/opt/barks-reader/Reader Files/Sound Effects.zip"
 ```
 
+**Choose the tiles of the wall of characters** (`docs/plans/character-wall.md`; the main PC only,
+as above): open the file it writes in a browser, press a tile to change its panel, drag the frame
+to change its crop, or drop it, put the lines the page gives in
+`scripts/character_tile_choices.txt`, and run it again. A character tagged since has no picture:
+`--sheets-dir` writes sheets of the panels of those, to read a line for each off, for
+`scripts/character_tile_boxes.txt`:
+```bash
+uv run scripts/generate_character_tiles.py --indexes-dir "~/opt/barks-reader/Reader Files/Indexes" --review-file build/character-wall.html
+uv run scripts/generate_character_tiles.py --indexes-dir "~/opt/barks-reader/Reader Files/Indexes" --sheets-dir build/character-sheets
+```
+
 **Make the atlas's outlines** (the land in triangles, the coasts and the borders, from six
 files of Natural Earth that are fetched once into the ignored `build` folder and held to
 hashes in the script; the file is `core/atlas_outlines.dat` in the app's package; `--check`

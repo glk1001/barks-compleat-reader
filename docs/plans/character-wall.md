@@ -4,8 +4,8 @@
 > a trial of 30, and any tile can be fixed or moved to another panel by hand. The rest is
 > proposed, and "To decide" lists what still needs the maintainer's word.
 >
-> - [ ] Stage 1, the list of characters
-> - [ ] Stage 2, the tiles, and the maintainer's look through them
+> - [x] Stage 1, the list of characters
+> - [x] Stage 2, the tiles, and the maintainer's look through them
 > - [ ] Stage 3, the wall's file and its checks
 > - [ ] Stage 4, the screen, on one page
 > - [ ] Stage 5, the two-page spread and the second order
@@ -74,7 +74,7 @@ proposed from the speaker calls, and the boxes placed by eye on a grid over each
 ## Fixing tiles by hand
 
 Every tile can be overruled, one at a time and at any time, by a line in
-`scripts/character_tile_choices.txt`: the sound effects' choices file, with a box added. <!-- docs-refs: ok -->
+`scripts/character_tile_choices.txt`: the sound effects' choices file, with a box added.
 
 <!-- cspell:disable -->
 | Line | What it does |
@@ -88,8 +88,10 @@ Every tile can be overruled, one at a time and at any time, by a line in
   exists and the box is in it. It does not check that the character is there.
 - **A box is in hundredths of its panel**, so it holds for a page scanned at another size.
 - **A fix is never lost.** The proposed boxes are in a file of their own,
-  `scripts/character_tile_boxes.json`, which the vision pass writes. Proposing again changes <!-- docs-refs: ok -->
-  that file alone, and a choice always wins over it.
+  `scripts/character_tile_boxes.txt`, written alike, which the vision pass fills. Proposing again
+  changes that file alone, and a choice always wins over it.
+- **A doubt** about a proposed picture is a note at the end of its line, after a `#`. The review
+  page has those tiles' names in red, and can show them alone.
 
 **The review page** is where the lines are made, as for the sound effects. Pressing a tile
 opens it, and there:
@@ -104,8 +106,8 @@ opens it, and there:
 
 The page keeps the changes in the browser until they are copied out, as lines for the choices
 file. **Its pictures are inside the page**, as one file: a Firefox kept in a sandbox opens a
-page in a temporary directory without the pictures beside it, as the trial found. Should all
-the panels make one file too heavy, it is split by letter.
+page in a temporary directory without the pictures beside it, as the trial found. It is 76 MB,
+and opens in about a second.
 
 After the wall is out, a fix is a line in the file, a run of the script, and the next data pack.
 
@@ -147,7 +149,7 @@ As the wall of sound effects does, in keys, taps, focus frame, Close and Go Back
   each, read for the best panel and the box, as in the trial. The answers are checked for shape
   (from about 0.7 to 1.5 times as wide as tall) and for lying inside the panel, and moved clear
   of the texts' boxes where that does not cut the character.
-- **The script**, `scripts/generate_character_tiles.py`, <!-- docs-refs: ok -->
+- **The script**, `scripts/generate_character_tiles.py`,
   with its choosing in a module of its own as the sound effects' is, cuts the tiles, and writes
   the review page and the wall's file.
 - **In the data pack** the file is `Reader Files/Characters.zip`: a plain table, and encrypted
@@ -173,10 +175,19 @@ Each is its own change, green on its own.
 
    Eight marked pages and four heard-only marks were put right too. For stage 2: Donner and
    Blitzen are in Santa's team (`8/076`), and nothing says which is which; Swamphole McDuck is
-   the skeleton in his armor (`6/020/5`); and the pages of Joe (*Mechanized Mess*, `28/145`) and
-   Ludwig von Drake (`28/083`) have no restored picture, so their tiles need another source.
+   the skeleton in his armor (`6/020/5`).
 2. **The tiles.** The candidates, the boxes, the script, the review page with its crop frame,
    and the choices file. *Needs the maintainer:* the look through, and the fix-ups.
+   *Done on 2026-12-27:* 398 of 401 characters have a tile, 30 of them the trial's. The
+   maintainer looked through them, the doubtful ones too, and kept them all.
+   - *None yet:* Hassan Ben Jaild and Soapy Slick, whose stories are in volumes not published yet;
+     and Captain Seabug, of whom only the boat is drawn, far off.
+   - *In doubt:* 32 have a note. Some are only ever small, dark, turned away or in disguise. Which
+     reindeer is Donner, and which whale is Samson, cannot be told. Cornelius Coot is a snow
+     statue, being drawn only as statues.
+   - *One-pagers* are found by `ONE_PAGER_LOCATIONS`, as the index has one under the story it is
+     printed beside. Those of no story, as Ludwig von Drake's, have their restored page in the
+     collection of one-pagers.
 3. **The wall's file and its checks.**
 4. **The screen, on one page.** The shared parts made general, then the wall, opening a story,
    and Go Back to the same tile.

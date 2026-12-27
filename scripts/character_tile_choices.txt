@@ -1,0 +1,46 @@
+# The wall of characters: the tiles chosen by hand. Read by character_tiles.py.
+#
+# The wall (docs/plans/character-wall.md) has one tile for each character, from the panel and
+# with the box in character_tile_boxes.txt unless a line here says otherwise. The lines are
+# made with the review page that generate_character_tiles.py writes. A line is a character,
+# and where the picture is, as volume/page/panel; the box, if it is not the proposed one, as
+# left, top, right and foot in hundredths of the panel; or "drop" for no tile:
+#
+#     Zippo = 9/152/8
+#     Zippo = 9/152/8 @ 8 5 58 76
+#     Zippo = drop
+#
+# By the alphabet. The first 30 are the trial's, of 2026-12-27.
+#
+# cspell:disable
+
+Angina Arthritis = 6/066/1 @ 17 5 70 64
+Black Pete = 6/170/5 @ 18 16 64 84
+Bombie the Zombie = 7/119/3 @ 28 9 66 82
+Cloakan Dagger = 10/019/7 @ 19 28 43 82
+Daisy Duck = 13/105/5 @ 36 15 80 74
+Donald Duck = 10/058/5 @ 26 16 79 92
+Flintheart Glomgold = 16/079/8 @ 20 18 74 100
+Gladstone Gander = 11/163/3 @ 36 8 81 80
+Gus Goose = 24/129/7 @ 36 23 88 76
+Gyro Gearloose = 20/150/3 @ 22 27 70 100
+Harpie Agnes = 14/204/1 @ 25 15 84 82
+Herman the Hermit = 8/171/6 @ 35 3 88 80
+King Nevvawaza = 9/053/5 @ 7 0 60 90
+Little Helper = 30/208/7 @ 8 32 48 86
+Madame Triple-X = 10/042/4 @ 30 1 80 80
+Magica De Spell = 30/190/7 @ 24 21 68 72
+Mickey Mouse = 3/213/3 @ 14 33 100 92
+Pablo Mañana = 5/051/2 @ 32 32 99 96
+Pedro (The Gilded Man) = 11/171/8 @ 57 44 98 82
+Philo T. Ellic = 11/192/6 @ 28 17 88 74
+Professor Mollicule = 4/160/3 @ 24 25 98 82
+Roscoe (Roscoe the Robot) = 20/175/4 @ 40 4 72 64
+S. McPooch = 1/120/6 @ 11 12 38 56
+Sharky = 11/128/4 @ 16 20 73 100
+Sir Gnatbugg-Mothley = 6/082/6 @ 34 25 84 82
+Siwash = 4/086/5 @ 12 19 70 95
+Terries = 16/048/6 @ 9 28 73 92
+Uncle Scrooge = 22/033/2 @ 20 19 78 86
+Yellow Beak = 1/031/2 @ 24 24 82 86
+Zippo = 9/152/8 @ 8 5 58 76

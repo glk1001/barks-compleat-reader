@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<!-- The page scripts/generate_character_tiles.py writes, for choosing the wall's tiles.
+     The script puts the wall in place of WALL_DATA, the panels' pictures inside it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Characters: the wall</title>
+<style>
+  body { margin: 0; background: #141414; color: #e8e8e8; font: 16px sans-serif; }
+  header { position: sticky; top: 0; z-index: 1; background: #141414; padding: 10px 14px; }
+  #wall { display: flex; flex-wrap: wrap; gap: 4px; max-width: 1300px; margin: 0 auto 60px; }
+  #wall::after { content: ""; flex: 1000 1 0; }
+  .tile { padding: 0; border: 0; background: #333; color: inherit; position: relative;
+    cursor: pointer; overflow: hidden; }
+  .cut { position: relative; overflow: hidden; }
+  .cut img { position: absolute; max-width: none; }
+  .tile .cut { width: 100%; height: 100%; }
+  .tile:hover, .tile:focus { outline: 5px solid #ffd200; outline-offset: -5px; }
+  .tile span { position: absolute; left: 0; bottom: 0; background: #000a; padding: 1px 5px;
+    font-size: 12px; }
+  .tile.changed::after { content: "changed"; position: absolute; right: 0; top: 0;
+    background: #ffd200; color: #000; padding: 1px 6px; font-size: 13px; }
+  .tile.doubt span { background: #b00000; }
+  .tile.none .cut { opacity: .15; }
+  .tile.none::before { content: attr(data-why); position: absolute; left: 0; top: 40%;
+    width: 100%; text-align: center; z-index: 1; font-size: 14px; }
+  dialog { background: #222; color: inherit; border: 1px solid #666; width: 1150px;
+    max-width: 96vw; box-sizing: border-box; }
+  dialog::backdrop { background: #000b; }
+  #edit { display: flex; gap: 24px; align-items: flex-start; margin: 12px 0; min-height: 200px; }
+  #stage { position: relative; touch-action: none; user-select: none; flex: none; }
+  #stage img { display: block; width: 100%; height: 100%; }
+  #frame { position: absolute; box-sizing: border-box; border: 2px solid #ffd200; cursor: move;
+    box-shadow: 0 0 0 9999px #000a; }
+  #stage { overflow: hidden; }
+  #frame i { position: absolute; width: 18px; height: 18px; background: #ffd200;
+    border: 1px solid #000; box-sizing: border-box; }
+  #panels { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  figure { margin: 0; cursor: pointer; border: 4px solid transparent; }
+  figure.on { border-color: #ffd200; }
+  figure img { height: 130px; display: block; }
+  figcaption { font-size: 12px; max-width: 220px; padding-top: 3px; }
+  button, input { font-size: 15px; }
+  textarea { width: 100%; height: 300px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+<header>
+  <b id="summary"></b>
+  <button id="show-lines">Show the choices</button>
+  <input id="find" placeholder="Find a name" size="16">
+  <label><input type="checkbox" id="doubts"> Only the doubtful</label>
+  <span>Press a tile to change its picture or its crop, or to drop it.</span>
+</header>
+<div id="wall"></div>
+<dialog id="picker">
+  <button id="back">Previous</button> <button id="next">Next</button>
+  <b id="name"></b> <span id="from"></span> <i id="note"></i>
+  <div id="edit">
+    <div id="stage"><img id="whole" alt="" draggable="false"><div id="frame"></div></div>
+    <div><div id="preview" class="cut"></div></div>
+  </div>
+  <button id="drop">Drop this character</button>
+  <button id="all">The whole panel</button>
+  <button id="undo">As it was</button>
+  <button id="proposed">As proposed</button>
+  <button id="close">Close</button>
+  <div id="panels"></div>
+  <label>A panel that is not here, as volume/page/panel:
+    <input id="place" size="10" placeholder="9/152/8"></label>
+  <button id="ask">Ask for it</button> <span id="asked"></span>
+</dialog>
+<dialog id="lines">
+  <p>The lines for <code>scripts/character_tile_choices.txt</code>, in place of those there:</p>
+  <textarea id="text" spellcheck="false"></textarea>
+  <button id="copy">Copy</button>
+  <button id="read">Read the lines above back in</button>
+  <button id="close-lines">Close</button> <span id="said"></span>
+</dialog>
+<script id="data" type="application/json">WALL_DATA</script>
+<script>
+const {kept, images, tiles} = JSON.parse(document.getElementById("data").textContent);
+const $ = (id) => document.getElementById(id);
+const STORE = "character-wall", WHOLE = [0, 0, 100, 100], SMALLEST = 5;
+const PLACE = /^\d+\/\d+\/\d+$/;
+// The changes made here: name -> a picture as the choices file writes it, "drop", or
+// "proposed" for a choice taken back. Kept by the browser between visits, where it lets a page
+// opened from a file keep anything.
+let changes = {};
+try { changes = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (error) { /* none kept */ }
+for (const name of Object.keys(changes)) {
+  if (!tiles.some((tile) => tile.name === name)) delete changes[name];
+}
+const buttons = new Map();
+let open = null;
+
+function save() {
+  try { localStorage.setItem(STORE, JSON.stringify(changes)); } catch (error) { /* not kept */ }
+}
+
+// A tile's picture now: {place, crop, panel}, with no panel if the page has not got it.
+function picture(tile) {
+  const change = changes[tile.name];
+  if (change === "drop") return null;
+  const text = change === undefined ? tile.picture : change === "proposed" ? tile.proposed : change;
+  if (!text) return null;
+  const [place, box] = text.split(" @ ");
+  const panel = tile.panels.find((one) => one.place === place);
+  let crop = box ? box.split(" ").map(Number) : WHOLE;
+  if (!box && tile.proposed && tile.proposed.startsWith(`${place} @ `)) {
+    crop = tile.proposed.split(" @ ")[1].split(" ").map(Number);
+  }
+  return {place, crop, panel};
+}
+
+function aspect(now) {
+  const [left, top, right, foot] = now.crop;
+  return now.panel.aspect * (right - left) / (foot - top);
+}
+
+function cut(holder, now) {
+  let image = holder.querySelector("img");
+  if (!image) { image = document.createElement("img"); image.alt = ""; holder.append(image); }
+  const [left, top, right, foot] = now.crop, across = right - left, down = foot - top;
+  if (image.getAttribute("src") !== images[now.place]) image.src = images[now.place];
+  image.style.width = `${10000 / across}%`;
+  image.style.height = `${10000 / down}%`;
+  image.style.left = `${-100 * left / across}%`;
+  image.style.top = `${-100 * top / down}%`;
+}
+
+function draw(tile) {
+  const button = buttons.get(tile.name), now = picture(tile), change = changes[tile.name];
+  const shown = now && now.panel ? now
+    : tile.panels.length ? {place: tile.panels[0].place, crop: WHOLE, panel: tile.panels[0]} : null;
+  const wide = shown ? aspect(shown) : 1;
+  if (shown) cut(button.firstChild, shown);
+  button.style.flex = `${wide} 1 ${wide * 170}px`;
+  button.style.aspectRatio = wide;
+  button.classList.toggle("changed", change !== undefined);
+  button.classList.toggle("doubt", change === undefined && Boolean(tile.note));
+  button.classList.toggle("none", !(now && now.panel));
+  const dropped = change === "drop" || (change === undefined && kept[tile.name] === "drop");
+  button.dataset.why = now ? `${now.place} next time` : dropped ? "dropped" : "no picture";
+}
+
+function linesNow() {
+  const all = {...kept};
+  for (const [name, change] of Object.entries(changes)) {
+    if (change === "proposed") delete all[name]; else all[name] = change;
+  }
+  return Object.keys(all).sort().map((name) => `${name} = ${all[name]}\n`).join("");
+}
+
+function summarise() {
+  $("summary").textContent =
+    `${tiles.length} characters, ${Object.keys(changes).length} changed.`;
+}
+
+function change(value) {
+  if (value === undefined) delete changes[open.name]; else changes[open.name] = value;
+  save();
+  draw(open);
+  summarise();
+  show();
+}
+
+function show() {
+  const now = picture(open), panel = now && now.panel;
+  $("name").textContent = open.name;
+  $("from").textContent = panel ? `${panel.from}, ${now.place}` : "";
+  if (open.stories > 1) $("from").textContent += ` (in ${open.stories} stories)`;
+  $("note").textContent = open.note ? `Doubtful: ${open.note}.` : "";
+  $("edit").style.visibility = panel ? "visible" : "hidden";
+  $("asked").textContent = now && !panel
+    ? `${now.place} is asked for: run the script again with the lines, to crop it.` : "";
+  $("proposed").disabled = !open.proposed;
+  if (panel) {
+    const height = Math.min(400, 740 / panel.aspect);
+    $("stage").style.height = `${height}px`;
+    $("stage").style.width = `${height * panel.aspect}px`;
+    if ($("whole").getAttribute("src") !== images[now.place]) $("whole").src = images[now.place];
+    place(now);
+  }
+  for (const figure of $("panels").children) {
+    figure.classList.toggle("on", Boolean(now) && figure.dataset.place === now.place);
+  }
+}
+
+function place(now) {
+  const [left, top, right, foot] = now.crop, wide = aspect(now);
+  Object.assign($("frame").style, {left: `${left}%`, top: `${top}%`,
+    width: `${right - left}%`, height: `${foot - top}%`});
+  const height = Math.min(260, 340 / wide);
+  $("preview").style.height = `${height}px`;
+  $("preview").style.width = `${height * wide}px`;
+  cut($("preview"), now);
+}
+
+function pick(tile) {
+  open = tile;
+  $("place").value = "";
+  $("panels").replaceChildren(...tile.panels.map((one) => {
+    const figure = document.createElement("figure"), image = document.createElement("img");
+    const caption = document.createElement("figcaption");
+    image.src = images[one.place];
+    caption.textContent = `${one.from}, ${one.place}`;
+    figure.dataset.place = one.place;
+    figure.append(image, caption);
+    figure.onclick = () => change(one.place);
+    return figure;
+  }));
+  show();
+  if (!$("picker").open) $("picker").showModal();
+}
+
+function step(by) {
+  pick(tiles[(tiles.indexOf(open) + by + tiles.length) % tiles.length]);
+}
+
+// The frame: dragged by its middle it moves, and by a corner that corner does.
+for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+  const corner = document.createElement("i");
+  corner.dataset.x = x;
+  corner.dataset.y = y;
+  corner.style[x ? "right" : "left"] = "-2px";
+  corner.style[y ? "bottom" : "top"] = "-2px";
+  corner.style.cursor = x === y ? "nwse-resize" : "nesw-resize";
+  $("frame").append(corner);
+}
+
+function dragged(start, corner, across, down) {
+  let [left, top, right, foot] = start;
+  const within = (value, low, high) => Math.min(Math.max(Math.round(value), low), high);
+  if (!corner) {
+    const x = within(across, -left, 100 - right), y = within(down, -top, 100 - foot);
+    return [left + x, top + y, right + x, foot + y];
+  }
+  if (corner.x === "1") right = within(right + across, left + SMALLEST, 100);
+  else left = within(left + across, 0, right - SMALLEST);
+  if (corner.y === "1") foot = within(foot + down, top + SMALLEST, 100);
+  else top = within(top + down, 0, foot - SMALLEST);
+  return [left, top, right, foot];
+}
+
+$("frame").onpointerdown = (event) => {
+  event.preventDefault();
+  const now = picture(open), start = now.crop, stage = $("stage").getBoundingClientRect();
+  const corner = event.target.dataset.x === undefined ? null : event.target.dataset;
+  const frame = $("frame");
+  frame.setPointerCapture(event.pointerId);
+  frame.onpointermove = (move) => {
+    now.crop = dragged(start, corner, 100 * (move.clientX - event.clientX) / stage.width,
+      100 * (move.clientY - event.clientY) / stage.height);
+    place(now);
+  };
+  frame.onpointerup = frame.onpointercancel = () => {
+    frame.onpointermove = frame.onpointerup = frame.onpointercancel = null;
+    if (now.crop.some((side, i) => side !== start[i])) {
+      change(`${now.place} @ ${now.crop.join(" ")}`);
+    }
+  };
+};
+
+function readLines(text) {
+  const read = {}, bad = [];
+  for (const line of text.split("\n").map((one) => one.trim())) {
+    if (!line || line.startsWith("#")) continue;
+    const [name, value] = line.split(/\s+=\s+/);
+    const known = tiles.some((tile) => tile.name === name);
+    if (known && /^(drop|\d+\/\d+\/\d+( @ \d+ \d+ \d+ \d+)?)$/.test(value)) read[name] = value;
+    else bad.push(line);
+  }
+  if (bad.length) return `Not read, for this line: ${bad[0]}`;
+  changes = {};
+  for (const name of Object.keys(kept)) if (!(name in read)) changes[name] = "proposed";
+  for (const [name, value] of Object.entries(read)) {
+    if (kept[name] !== value) changes[name] = value;
+  }
+  save();
+  tiles.forEach(draw);
+  summarise();
+  return `Read ${Object.keys(read).length} lines.`;
+}
+
+for (const tile of tiles) {
+  const button = document.createElement("button"), label = document.createElement("span");
+  const holder = document.createElement("div");
+  holder.className = "cut";
+  label.textContent = tile.name;
+  button.className = "tile";
+  button.append(holder, label);
+  button.onclick = () => pick(tile);
+  buttons.set(tile.name, button);
+  draw(tile);
+  $("wall").append(button);
+}
+summarise();
+$("find").oninput = $("doubts").onchange = () => {
+  const wanted = $("find").value.toLowerCase(), doubts = $("doubts").checked;
+  for (const tile of tiles) {
+    const isFound = tile.name.toLowerCase().includes(wanted);
+    buttons.get(tile.name).hidden = !isFound || (doubts && !tile.note);
+  }
+};
+$("back").onclick = () => step(-1);
+$("next").onclick = () => step(1);
+$("drop").onclick = () => change("drop");
+$("all").onclick = () => {
+  const now = picture(open);
+  if (now) change(`${now.place} @ ${WHOLE.join(" ")}`);
+};
+$("undo").onclick = () => change(undefined);
+$("proposed").onclick = () => change("proposed");
+$("ask").onclick = () => {
+  const wanted = $("place").value.trim();
+  if (PLACE.test(wanted)) change(wanted);
+  else $("asked").textContent = "That is not a volume/page/panel, as 9/152/8 is.";
+};
+$("close").onclick = () => $("picker").close();
+$("show-lines").onclick = () => {
+  $("text").value = linesNow();
+  $("said").textContent = "";
+  $("lines").showModal();
+};
+$("copy").onclick = () => { $("text").select(); document.execCommand("copy"); };
+$("read").onclick = () => { $("said").textContent = readLines($("text").value); };
+$("close-lines").onclick = () => $("lines").close();
+</script>
+</body>
+</html>
