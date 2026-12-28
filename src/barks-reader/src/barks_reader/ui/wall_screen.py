@@ -95,26 +95,23 @@ _TILE_GAP = 3  # dp
 _REST_SECS = 0.15
 
 
-class _StoryButton(ButtonBehavior, Widget):
-    """Something that opens the story it is about. Hidden, it is not there to be pressed."""
+class _HidingButton(ButtonBehavior, Widget):
+    """Something to press that comes and goes. Hidden, it leaves a tap to what it lies over."""
 
     def collide_point(self, x: float, y: float) -> bool:
         return self.opacity > 0 and super().collide_point(x, y)
 
 
-class WallWordsButton(_StoryButton, BoxLayout):
-    """A tile's name, count and story."""
+class WallWordsButton(_HidingButton, BoxLayout):
+    """A tile's name, count and story, which open the story."""
 
 
-class WallPanelButton(_StoryButton, Image):
-    """The panel a tile is from."""
+class WallPanelButton(_HidingButton, Image):
+    """The panel a tile is from, which opens the story."""
 
 
-class WallStoriesButton(Button):
-    """What opens the list of a tile's stories. Hidden, it leaves a tap to what it lies over."""
-
-    def collide_point(self, x: float, y: float) -> bool:
-        return self.opacity > 0 and super().collide_point(x, y)
+class WallStoriesButton(_HidingButton, Button):
+    """What opens the list of a tile's stories."""
 
 
 class WallScreen(ReaderScreen, ActionBarNavMixin):
