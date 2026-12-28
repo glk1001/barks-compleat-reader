@@ -76,7 +76,7 @@ As the other walls do, in keys, taps, focus frame, the whole panel, Close and Go
   volume/page/panel, with a box in hundredths of the panel where the proposed crop will not do. It
   is the characters' choices file in form, and shares its reading of a box. Unlike the other
   walls' files it is the whole wall, and not the exceptions to a rule.
-- **The script**, `scripts/generate_sign_tiles.py`, <!-- docs-refs: ok -->
+- **The script**, `scripts/generate_sign_tiles.py`,
   finds each line's sign in the index and the OCR, cuts it from the big page, and writes the
   review page and the wall's file. A line whose sign is not found is an error that names it.
   What the two scripts before it have that this one needs is moved to where all three can use it,
@@ -94,19 +94,20 @@ As the other walls do, in keys, taps, focus frame, the whole panel, Close and Go
 
 Each is its own change, green on its own.
 
-1. **The list of signs.** *Done on 2026-12-28:* 497 signs from 226 stories, and the maintainer
+1. **The list of signs.** *Done on 2026-12-28:* 497 signs from 238 stories, and the maintainer
    content with them drawn as a wall, to be looked at closely in stage 2.
    - *Ten kinds:* shops and businesses, for sale, warnings and notices, newspapers, books and
      diplomas, posters and shows, letters and notes, labels and patents, places and signposts,
      and the McDucks and the Beagle Boys.
    - *14 lines have a note* that the crop wants a hand.
-   - *Not there yet:* three signs whose page has no restored image where the script looked: the
-     Olde Swami (`20/125`), *Give an old pin* (`28/035`) and *The Secret of My Billions*
-     (`16/158`).
    - *For stage 3:* the index is of 2026-12-25, and has two signs of `22/184` in panel 2. The OCR
      was put right on 2026-12-28, and has them in panel 1, as the list does. The index has to be
      rebuilt before the nightly check looks at the wall.
 2. **The tiles.** The script and the review page. *Needs the maintainer:* the look through.
+   - *The script* is `scripts/generate_sign_tiles.py`, run as `docs/commands.md` says. It writes
+     the review page. The wall's file is for stage 3, with the module that reads it.
+   - *A one-pager's page* may be in the volume of the one-pagers, so its signs are looked for
+     there too.
 3. **The wall's file and its checks.** The table, the zip, the validator, and the entries in
    `scripts/generated-files.json` and `scripts/data_manifest.py`.
 4. **The wall**, in its two orders, with a GUI test that opens a story from it and goes back.

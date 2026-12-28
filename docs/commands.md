@@ -98,6 +98,15 @@ uv run scripts/generate_character_tiles.py --indexes-dir "~/opt/barks-reader/Rea
 uv run scripts/generate_character_tiles.py --indexes-dir "~/opt/barks-reader/Reader Files/Indexes" --sheets-dir build/character-sheets
 ```
 
+**Choose the tiles of the wall of signs** (`docs/plans/sign-wall.md`; the main PC only, as above):
+open the file it writes in a browser, press a tile to change its crop or its panel, or to drop it,
+or press "Those left off" to add another sign. Put the lines the page gives in
+`scripts/sign_choices.txt`, under its header, and run it again. A line whose sign the index and the
+OCR do not have there is an error that names it. It takes a minute and a half:
+```bash
+uv run scripts/generate_sign_tiles.py --indexes-dir "~/opt/barks-reader/Reader Files/Indexes" --review-file build/sign-wall.html
+```
+
 **Make the atlas's outlines** (the land in triangles, the coasts and the borders, from six
 files of Natural Earth that are fetched once into the ignored `build` folder and held to
 hashes in the script; the file is `core/atlas_outlines.dat` in the app's package; `--check`

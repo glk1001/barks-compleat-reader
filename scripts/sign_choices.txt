@@ -1,11 +1,15 @@
-# The wall of signs and headlines: the signs on it. Nothing reads this file yet.
+# The wall of signs and headlines: the signs on it.
 #
 # The wall (docs/plans/sign-wall.md) has one tile for each line here, and no others. A line is
 # the sign's words, as the search index has them, and where its picture is, as
-# volume/page/panel. What is after a "#" is a note: here, that the crop wants a hand.
+# volume/page/panel. The lettering's own box is cut, with some of the drawing round it, unless
+# the line has one: the left, top, right and foot, in hundredths of the panel. What is after a
+# "#" is a note that the picture is in doubt.
 #
-#     RAW DEAL LAUNDRY "We Do Your Dirty Work" = 21/014/1
+#     RATTY TRAP CO. = 1/125/6
+#     RATTY TRAP CO. = 1/125/6 @ 30 20 80 60  # a doubt
 #
+# scripts/generate_sign_tiles.py reads it, and its review page gives these lines back changed.
 # Under a heading for each kind, and by the year of the story in each.
 #
 # cspell:disable
