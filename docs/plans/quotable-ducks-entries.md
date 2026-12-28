@@ -8,8 +8,11 @@
 > **The second batch is marked, 2026-12-28: 92 of its 146 are kept.** Volumes 5, 7 and 8, all
 > together, under [[#The second batch]].
 >
-> **The third batch is marked, 2026-12-28: 92 of its 119 are kept.** Volumes 9, 10 and 11, at the
-> end, under [[#The third batch]]. What follows here is about the trial.
+> **The third batch is marked, 2026-12-28: 92 of its 119 are kept.** Volumes 9, 10 and 11, under
+> [[#The third batch]].
+>
+> **The fourth batch is marked, 2026-12-29: 103 of its 124 are kept.** Volumes 12, 13 and 15, at the
+> end, under [[#The fourth batch]]. What follows here is about the trial.
 
 121 quotes from 37 stories, picked by reading everything that is said, thought or narrated in the
 three volumes, but for balloons of under four words. The 103 I would keep are ticked. The other 18
@@ -1194,3 +1197,350 @@ D24 and so on are the first new ones.
   - (the caption): DUCKBURG IS BY NOW AGOG — WHATEVER THAT MEANS!
 - [x] **C18** *(Houseboat Holiday)*, p. 9 (1952): the nephews have thrown a barrel overboard, and he is in it
   - (the caption): AFTER A WHILE, DONALD COMES TO! HE PUSHES THE BUNG OUT OF THE BARREL AND LOOKS AROUND! HIS COMMENTS CANNOT BE PRINTED HERE!
+
+## The fourth batch
+
+124 quotes from 41 stories in volumes 12, 13 and 15 (1951 to 1954). **Marked: 103 are kept.** I
+had ticked 103, not all the same ones, and the other 21 have **(?)**. The numbers go on from the third
+batch's, so M62, W33, D33 and so on are the first new ones.
+
+- **Money is a smaller share,** 16 of the 124 against 33 of 119, although volume 12 is all Uncle
+  Scrooge. You had dropped some of the lines on that one joke, so I was harder on it.
+- **There are more insults,** 17 against 4. You kept most of the few there were.
+- ***Out of the Blue* is still the one to be hardest on.** It is the biggest chapter here, with 20,
+  and you kept 16 of its 34 in the second and third batches.
+
+### More: On Money
+
+16 quotes, 12 ticked to start with.
+
+- [x] **M62** *Only a Poor Old Man*, p. 3 (1951): he advises Donald to start saving
+  - Scrooge: YOU'D HAVE TO DO WITHOUT MOVIES AND VACATIONS AND SILLY PLEASURES LIKE THAT, BUT, EVENTUALLY, YOU'D HAVE REAL PLEASURE — LIKE I'VE GOT IT!
+- [x] **M63** *Only a Poor Old Man*, p. 6 (1951): moths, rats and spiders are after his cash
+  - Scrooge: THE DARNED FOOL GOVERNMENT SHOULD PRINT MONEY ON TIN!
+- [x] **M64** *Only a Poor Old Man*, p. 7 (1951): the nephews ask how he made his money
+  - Scrooge: I MADE IT BY BEING TOUGHER THAN THE TOUGHIES, AND SMARTER THAN THE SMARTIES! AND I MADE IT SQUARE!
+- [x] **M65** *Only a Poor Old Man*, p. 8 (1951): why he loves his money so much
+  - Scrooge: YOU'D LOVE YOUR MONEY, TOO, BOYS, IF YOU GOT IT THE WAY I DID — BY THINKING A LITTLE HARDER THAN THE OTHER GUY — BY JUMPING A LITTLE QUICKER —
+- [x] **M66** *Only a Poor Old Man*, p. 14 (1951): his fortune is at the bottom of a reservoir, and he misses his swim
+  - Scrooge: I KNOW! BUT WHAT'S THE USE OF HAVING MONEY, IF I CAN'T HAVE FUN WITH IT?
+- [ ] **M67** **(?)** *Only a Poor Old Man*, p. 17 (1951): his nephews' wages come to eighty dollars
+  - Scrooge (thinks): THAT'S AN AWFUL LOT OF MONEY TO PART WITH ALL AT ONE TIME!
+- [x] **M68** *Back to the Klondike*, p. 7 (1952): does he still care for Goldie?
+  - Donald: OH, NO? THEN WHY DO YOU GET THAT FARAWAY LOOK IN YOUR EYES WHENEVER YOU THINK ABOUT HER?
+  - Scrooge: THAT FARAWAY LOOK IS MY FIGURING LOOK! THE OLD GIRL OWES ME A THOUSAND DOLLARS!
+- [x] **M69** *Back to the Klondike*, p. 8 (1952): Donald says that they could fly over the Chilcoot Pass
+  - Scrooge: SO WE COULD! MY, HOW THIS COUNTRY HAS GONE SOFT!
+  - Scrooge: BUT I'M NOT SOFT! ... CERTAINLY NOT SOFT ENOUGH TO BUY A TICKET, WHEN WE CAN WALK FREE!
+- [x] **M70** *Back to the Klondike*, p. 11 (1952): how Goldie sang, fifty years ago
+  - Scrooge: SHE WAS SINGING "AFTER THE BALL" IN A VOICE AS PRETTY AS THE CRACKLE OF NEW BILLS!
+- [x] **M71** *Back to the Klondike*, p. 31 (1952): the nephews want Goldie to win her race with him
+  - Scrooge: THOSE KIDS'LL NEVER BE RICH! THEY'RE TOO TENDERHEARTED!
+- [ ] **M72** **(?)** *(The Horseradish Story)*, p. 12 (1953): his whole fortune depends on reaching Jamaica
+  - Scrooge: I HAVE TO GET TO JAMAICA IN TIME, EVEN IF IT COSTS TWENTY DOLLARS!
+- [ ] **M73** **(?)** *(The Secret of Atlantis)*, p. 1 (1953): somebody has owed him a dime since 1950
+  - Scrooge (thinks): THAT'S DISGRACEFUL! ANYBODY THAT OWES ME LESS THAN TWO MILLION DOLLARS IS A PIKER!
+- [x] **M74** *(The Secret of Atlantis)*, p. 5 (1953): after getting the better of Donald
+  - Scrooge (thinks): HEH! HEH! HEH! I DIDN'T GET THESE THREE CUBIC ACRES OF MONEY TOGETHER BY GIVING THE OTHER FELLOW THE BETTER BREAK!
+- [x] **M75** *(Tralla La)*, p. 3 (1953): he has had enough of people asking for his money
+  - Scrooge: I HATE MY MONEY! IT'S BROUGHT ME NOTHING BUT WORK, LABOR, TOIL, AND JEERS! ... GET OUT OF MY SIGHT, YOU UGLY STUFF!
+- [ ] **M76** **(?)** *(Tralla La)*, p. 15 (1953): a bottle cap has reached a valley where nobody was ever greedy
+  - a villager: NO! THE PRIDE OF OWNING THE ONLY BOTTLE CAP IN TRALLA LA IS WORTH MORE TO ME THAN FOOD!
+- [x] **M77** *(Tralla La)*, p. 16 (1953): Scrooge turns out to own five bottle caps
+  - a villager: IF THIS RICH OLD MISER DOESN'T GIVE HIS BOTTLE CAPS TO — UH — PEOPLE, LIKE ME, HE'S AN OLD MEANIE!
+
+### More: Work, and How to Avoid It
+
+7 quotes, 7 ticked to start with.
+
+- [x] **W33** *(The Hypno-Gun)*, p. 6 (1952): hypnotized into thinking he is a bill collector
+  - Donald: SHOW ME A DEADBEAT! I'LL FILE THE FILLINGS OUT OF HIS TEETH!
+  - Donald: I'LL KICK WIDOWS OUT IN THE COLD! I'LL SNATCH TOYS FROM WEEPING CHILDREN!
+- [x] **W34** *(A Charitable Chore)*, p. 4 (1952): how he got on a list of the needy
+  - Gladstone: THOSE DEAR OLD LADIES ACTUALLY WEPT WHEN I TOLD THEM I'D NEVER WORKED A DAY IN MY LIFE!
+- [x] **W35** *(My Lucky Valentine)*, p. 3 (1952): a mailman, he has delivered a bill in a blizzard
+  - Donald (thinks): OH, WELL, A GUY'S BOUND TO MEET SOME INGRATITUDE ON THIS JOB!
+- [x] **W36** *(Fix-up Mix-up)*, p. 6 (1953): his fix-it guide, on the subject of vacuum cleaners
+  - Donald: AS USUAL, FEEBRUNKLE IS 100% RIGHT!
+  - Donald: NOW ALL I HAVE TO DO IS FIND WHICH PARTS ARE A'S AND WHICH ARE B'S!
+- [x] **W37** *(Turkey Trot at One Whistle)*, p. 10 (1953): he has saved Scrooge's gold from a train robber
+  - Donald: AND AFTER ONLY SIXTY YEARS OF THIS, UNCLE SCROOGE WILL LET ME RETIRE ON A PENSION OF $20 A MONTH!
+- [x] **W38** *(Raffle Reversal)*, p. 5 (1953): the pearls he is after are under six feet of sand
+  - Gladstone (thinks): THAT'S A LOT OF DIGGING! AND DIGGING IS WORK! AND I NEVER WORK!
+- [x] **W39** *(Rants About Ants)*, p. 1 (1954): he has found his nephews playing
+  - a nephew: BUT, UNCA DONALD, THE WORK IS ALL DONE!
+  - Donald: NEVER MIND! THERE MUST BE MORE WORK!
+
+### More: Donald on Donald
+
+13 quotes, 11 ticked to start with.
+
+- [x] **D33** *(The Menehune Mystery)*, p. 5 (1953): he has to spy on a ship's crew, for saying that they might be pirates
+  - Donald (thinks): I WOULD OPEN MY BIG MOUTH AND GET A JOB STUCK IN IT!
+- [ ] **D34** *(Outfoxed Fox)*, p. 3 (1953): Scrooge has let slip that there is jade in the ground
+  - Donald (thinks): WHAT KIND OF SUCKER DOES HE THINK I AM?
+  - Donald (thinks): OF COURSE I'LL DIG UP MY FLOWERS AND BUSHES TO FIND JADE! ... THINK OF IT — A FORTUNE HERE UNDER MY FEET, AND I DIDN'T KNOW IT!
+- [x] **D35** *(Turkey with All the Schemings)*, p. 2 (1952): he has paid for all his presents and cards
+  - Donald (thinks): AND, AS USUAL, I FINISH ON CHRISTMAS DAY FLAT-BUSTED BROKE, WITHOUT A DIME!
+- [ ] **D36** *(Flip Decision)*, p. 6 (1952): lost on a big highway
+  - a nephew: HOW DID WE GET DOWN HERE, AND WHY?
+  - Donald: DON'T ASK ME! I'M ONLY DRIVING THE CAR!
+- [x] **D37** *(The Hammy Camel)*, p. 2 (1953): his nephews have given him a camel for Christmas
+  - Donald (thinks): WHAT DID I EVER DO TO DESERVE SUCH A GRAND GIFT? I'LL HAVE TO BE CAREFUL AFTER THIS!
+- [x] **D38** *(Fix-up Mix-up)*, p. 1 (1953): he has opened a fix-it shop
+  - a nephew: WHEN DID YOU LEARN HOW TO FIX THINGS?
+  - Donald: YESTERDAY!
+- [x] **D39** *(Raffle Reversal)*, p. 1 (1953): the nephews tell him that he has no use for the prize, an old chair
+  - Donald: I KNOW! BUT IT'D MAKE ME FEEL SO GOOD TO WIN IT — TO WIN ANYTHING!
+- [x] **D40** *(Flour Follies)*, p. 2 (1953): he is to show the world how easy Scrooge's new flour is to use
+  - Scrooge: DIRECTIONS ARE PRINTED RIGHT HERE ON THE BOX! IF YOU CAN READ THEM AND UNDERSTAND THEM, THEN ANYBODY CAN! GET IT?
+  - Donald (thinks): I THINK I'VE JUST BEEN INSULTED, BUT I DON'T CARE — AS LONG AS I'VE GOT A JOB!
+- [ ] **D41** *(The Price of Fame)*, p. 1 (1953): the nephews wish that they had a famous uncle
+  - Donald: OH, YES, YOU DID! YOU DELIBERATELY INSULTED ME — LOUD ENOUGH FOR ME TO HEAR!
+- [x] **D42** **(?)** *(The Price of Fame)*, p. 4 (1953): trying for a high note
+  - Donald (thinks): THE SOUND CRACKED THE MIRROR! — BROTHER! THAT'S QUALITY!
+- [x] **D43** *(The Price of Fame)*, p. 6 (1953): back from an audition
+  - Donald: THE TV GUYS SAID THE PUBLIC IS TOO IGNORANT TO APPRECIATE MY SINGING, SO I'M GOING TO BE A MUSICIAN INSTEAD!
+- [x] **D44** *(Travelling Truants)*, p. 10 (1954): he and the nephews are lost
+  - Donald: TO TELL THE TRUTH, I PLAYED HOOKY FROM SCHOOL SO MANY TIMES WHEN I WAS A KID, I'M A LITTLE WEAK ON GEOGRAPHY!
+- [ ] **D45** **(?)** *(Rants About Ants)*, p. 5 (1954): some very large ants are eating his house
+  - Donald: JUST THE KIND I CAN SWAT WITHOUT FEELING THAT I'M A BIG BULLY!
+
+### More: Donald Against the World
+
+7 quotes, 7 ticked to start with.
+
+- [x] **A32** *(The Menehune Mystery)*, p. 26 (1953): they have climbed a mountain to light a fire, and brought no matches
+  - Scrooge: MAYBE WE COULD START A BLAZE BY RUBBING TWO STICKS TOGETHER!
+  - Donald: YOU COULD START ONE WITH MY BLOOD PRESSURE!
+- [x] **A33** *(Worm Weary)*, p. 2 (1952): he hears that the best fishermen raise their own worms
+  - Donald (thinks): THE IDEA OF WORMS MASTERMINDING THE ART OF FISHING IS REPUGNANT, TO SAY THE LEAST!
+- [x] **A34** *(Some Heir Over the Rainbow)*, p. 2 (1952): he does not believe in rainbows
+  - a nephew: IF YOU FOUND A POT OF GOLD AT THE END OF THE RAINBOW, UNCA DONALD, WHAT WOULD YOU DO WITH IT?
+  - Donald: I'D KEEL OVER FROM SURPRISE!
+- [x] **A35** *(Bee Bumbles)*, p. 6 (1953): the bees that stung him are for a Junior Woodchuck project
+  - Donald: I'M SO GLAD IT'S FOR SOMETHING IMPORTANT! IT MAKES MY STINGS FEEL SO MUCH BETTER!
+- [x] **A36** *(Wispy Willie)*, p. 9 (1953): the nephews have made a pet of the horror he sent to scare them
+  - Scrooge (thinks): THE ONLY EXPLANATION IS THAT I WAS BORN A HUNDRED YEARS TOO LATE!
+- [x] **A37** *(Cheltenham's Choice)*, p. 4 (1953): the nephews' pet chipmunk has taken the keys, and it is starting to rain
+  - Donald: ALL THIS GOOD LUCK COMES FROM HAVING A MASCOT!
+- [x] **A38** *(A Descent Interval)*, p. 6 (1954): three miles down in a diving globe, with a shark outside
+  - Donald (thinks): FOR SOME REASON, I SUDDENLY FEEL LIKE A WORM ON THE END OF A FISHING LINE!
+
+### More: Insults and Threats
+
+17 quotes, 12 ticked to start with.
+
+- [x] **I44** *Back to the Klondike*, p. 7 (1952): Scrooge has worked out what an old flame owes him
+  - Donald: LET'S GO EAT, KIDS! FOR JUST A MINUTE, THERE, I THOUGHT UNCLE SCROOGE WAS HUMAN!
+- [x] **I45** *Back to the Klondike*, p. 9 (1952): Donald is carrying him over the pass
+  - Scrooge: STOP GRIPING! WHEN I WAS YOUR AGE, I CROSSED THIS PASS WITH TWO HUNDRED POUNDS ON MY BACK!
+  - Donald: IF YOU WERE AS FULL OF HOT AIR THEN AS YOU ARE NOW, YOU PROBABLY FLOATED OVER LIKE A BALLOON!
+- [ ] **I46** *Back to the Klondike*, p. 13 (1952): Goldie has asked the young Scrooge where his claim is
+  - Scrooge: MA'AM, THE CLAIM JUMPERS THAT HAVE TRIED TO FIND IT ARE PILED SO HIGH AROUND THERE I HAVE TROUBLE FINDING IT MYSELF!
+- [x] **I47** **(?)** *Back to the Klondike*, p. 13 (1952): the young Scrooge has come back for his stolen gold
+  - Scrooge: WEAKLINGS AND COWARDS HAVE TEN SECONDS TO CLEAR OUT!
+- [x] **I48** **(?)** *(The Menehune Mystery)*, p. 18 (1953): Donald is too tired to climb a mountain at night
+  - Scrooge (thinks): THE MODERN GENERATION IS A BUNCH OF SOFTIES! AND, WHAT'S MORE, I THINK THEY'RE TIMID!
+- [x] **I49** *(The Secret of Atlantis)*, p. 1 (1953): going over his unpaid bills
+  - Scrooge (thinks): I THINK THE DUCKING STOOL SHOULD BE REVIVED FOR DEAD-BEATS THAT NEVER PAY THEIR DEBTS!
+- [x] **I50** *(The Secret of Atlantis)*, p. 3 (1953): the debtor he was sent to find is himself
+  - Donald: THAT OLD SKINFLINT! THAT GREEDY OLD TURNIP-SQUEEZER! HE SENT ME OUT HERE TO COLLECT A DIME FROM MYSELF!
+- [ ] **I51** *Trick or Treat*, p. 16 (1952): Donald will not give up his Halloween candy
+  - Witch Hazel: THERE'S MORE THAN ONE WAY TO GET CANDY FROM A SKUNK!
+- [x] **I52** **(?)** *Trick or Treat*, p. 21 (1952): there is an ogre on his doorstep
+  - Donald: GET AWAY FROM MY DOOR, YOU FIGMENT OF THE IMAGINATION!
+- [x] **I53** **(?)** *(Omelet)*, p. 5 (1952): Donald's chickens have tarred and feathered the town
+  - Mr. Kolb: THE ONLY THING YOU CAN BUY IN PLEASANT VALLEY IS A TICKET OUT!
+- [x] **I54** *(The Easter Election)*, p. 3 (1952): Donald is giving the voters even more candy
+  - Gladstone: THAT BOMBASTIC DEMAGOGUE! THE QUACKSALVING SLANDERER!
+- [x] **I55** **(?)** *(Some Heir Over the Rainbow)*, p. 1 (1952): who should inherit his fortune?
+  - Scrooge (thinks): MY ONLY RELATIVES ARE MY NEPHEW, DONALD, AND HIS NEPHEWS, HUEY, DEWEY, AND LOUIE, AND MY DISTANT NEPHEW, GLADSTONE GANDER ... WHAT A COLLECTION!
+- [x] **I56** *(Salmon Derby)*, p. 1 (1953): on vacation, far from home
+  - Donald: YOU BET! AND WHAT MAKES IT MORE BEAUTIFUL IS THAT IT'S A THOUSAND MILES FROM COUSIN GLADSTONE GANDER!
+- [x] **I57** *(Cheltenham's Choice)*, p. 5 (1953): is he still mad at the nephews' chipmunk?
+  - Donald: I HATE HIM WITH A COLD, UNBRIDLED FURY!
+- [x] **I58** *(Search for the Cuspidoria)*, p. 2 (1954): the nephews are late, because they stopped to look at toys
+  - Scrooge: I HATE CHRISTMAS! EVERY YEAR PEOPLE GO LOONEY OVER TOYS AND PRESENTS! BAH! WHAT JUGHEADS!
+  - Scrooge: LET SANTA CLAUS FURNISH THE PRESENTS! HE'S THE GUY THAT INVENTED THE CUSTOM! (SNORT!)
+- [x] **I59** *(Search for the Cuspidoria)*, p. 6 (1954): the nephews are in tears, and Scrooge has told them to be quiet
+  - Donald (thinks): IT MUST BE WONDERFUL TO BE AS HARD-HEARTED AS UNCLE SCROOGE! HE NEVER FEELS SORRY FOR ANYBODY!
+- [ ] **I60** *(Iceboat to Beaver Island)*, p. 1 (1954): a neighbor on Donald's homemade iceboat
+  - Huey: HE THINKS THE ICEBOAT WILL HELP HIM GET A JOB!
+  - the neighbor: WHAT AT — SELLING EAR PLUGS?
+
+### More: The Nephews Reply
+
+11 quotes, 9 ticked to start with.
+
+- [x] **N48** *(Tralla La)*, p. 18 (1953): the villagers have dropped everything to wait for bottle caps
+  - Scrooge: PURSUING FALSE WEALTH! MEN HAVE DONE THAT STUPID THING SINCE THE BEGINNING OF TIME!
+  - Dewey: YOU'VE PURSUED A LITTLE WEALTH IN YOUR TIME, TOO!
+- [x] **N49** *Trick or Treat*, p. 9 (1952): a witch needs whiskers from a billy goat
+  - Louie: I REGRET THAT I HAVE BUT ONE SHIRTTAIL TO GIVE TO MY COUNTRY!
+- [x] **N50** *(Bee Bumbles)*, p. 8 (1953): reporting on their beehive
+  - a nephew: AND THEY'VE BEEN GOOD BEES! THEY HAVEN'T STUNG ANYBODY BUT THE PEOPLE ON THIS BLOCK!
+- [ ] **N51** *(The Ghost Sheriff of Last Gasp)*, p. 1 (1954): watching a western on television
+  - a nephew: THEY CAN'T GET AWAY WITH THAT! LAW AND ORDER CAME TO NUGGET GULCH IN YESTERDAY'S CHAPTER!
+- [x] **N52** *(The Ghost Sheriff of Last Gasp)*, p. 5 (1954): Donald is off to look for a ghost's headquarters
+  - Huey: YOU GO! WE'LL STAY HERE AND CHEER YOU ON!
+- [x] **N53** **(?)** *(The Hammy Camel)*, p. 2 (1953): they have given him a camel for Christmas
+  - Donald: BUT DIDN'T HE COST A LOT OF MONEY?
+  - a nephew: ONLY FIFTY CENTS! IF WE'D HAD TWO DOLLARS, WE COULD HAVE BOUGHT AN ELEPHANT!
+- [x] **N54** *(The Price of Fame)*, p. 2 (1953): they would like him to be more than a delivery boy
+  - Dewey: WE HAVEN'T BEEN ABLE TO INSULT HIM INTO IMPROVING HIS WAY OF LIFE!
+- [x] **N55** *(The Price of Fame)*, p. 8 (1953): he has tried singing, the tuba and the drums
+  - a nephew: I'M SURE UNCA DONALD HAS WHAT IT TAKES TO BE GREAT!
+  - a nephew: THAT'S RIGHT — BUT WHAT AT?
+- [x] **N56** **(?)** *(Midgets Madness)*, p. 5 (1953): his first day as a racing driver
+  - Dewey: IT LOOKS LIKE UNCA DONALD'S GOING TO BE THE FIRST DRIVER THAT STARTED IN MIDGETS AND WORKED DOWN!
+- [x] **N57** *(Travelling Truants)*, p. 1 (1954): school starts tomorrow
+  - Louie: WHAT A WASTE OF TIME, WHEN WE ALREADY KNOW MORE THAN MOST TEACHERS!
+- [x] **N58** *(Rants About Ants)*, p. 2 (1954): Donald told them to learn from the ants, which are asleep for the winter
+  - Dewey: YEAH! WE WORK ALL YEAR! ANTS LOAF ALL WINTER!
+  - Louie: YET WE CALL THEM INDUSTRIOUS!
+  - Huey: THE ANTS MUST LAUGH AND LAUGH!
+
+### More: Rogues
+
+6 quotes, 5 ticked to start with.
+
+- [x] **R25** *Only a Poor Old Man*, p. 30 (1951): about to dive into Scrooge's money
+  - The Beagle Boys: LAST ONE IN'S AN HONEST MAN!
+- [x] **R26** *(The Horseradish Story)*, p. 15 (1953): he hopes to take all that Scrooge owns
+  - Chisel McSue: HE CAN'T CHEAT ME OUT OF HIS FORTUNE!
+- [x] **R27** *(The Horseradish Story)*, p. 17 (1953): he has been told that sinking ships is illegal
+  - Chisel McSue: THE LAW! HAA! HAA! ... I OBEY THE LAW ONLY WHEN IT'S ON MY SIDE!
+- [x] **R28** *(The Hypno-Gun)*, p. 5 (1952): Scrooge has come to collect a dollar
+  - Scrooge: BUT I LOANED YOU A DOLLAR TO BUY A BOOK! DON'T YOU REMEMBER?
+  - Rockjaw Bumrisk: SURE, I REMEMBER! BUT I'VE READ THE BOOK! I DON'T NEED TO PAY YOU NOW!
+- [x] **R29** *(Wispy Willie)*, p. 6 (1953): Donald will not sell him his house
+  - Scrooge (thinks): FIRES AND FLOODS ARE AGAINST THE LAW! SCARING DONALD IS MY ONLY COURSE!
+- [ ] **R30** **(?)** *(Raffle Reversal)*, p. 4 (1953): he has lost a raffle to Donald
+  - Gladstone: I'M SICK! SOMETHING'S WRONG! NOBODY HAS A RIGHT TO WIN ANYTHING BUT ME!
+
+### More: Words to Live By
+
+14 quotes, 13 ticked to start with.
+
+- [x] **L24** *Somethin' Fishy Here*, p. 2 (1952): he believes his money has become worthless overnight
+  - Scrooge (thinks): WELL, THERE'S NO USE CRYING OVER BAD LUCK! I'LL GET A JOB AND START LIFE ALL OVER AGAIN!
+- [x] **L25** *(The Horseradish Story)*, p. 16 (1953): adrift in a hurricane
+  - Scrooge: AT ANY RATE, WE'RE SAFE TILL THIS TUB SINKS!
+- [x] **L26** *(The Horseradish Story)*, p. 19 (1953): on a raft in a hurricane, with a delivery to make
+  - Scrooge: YOU'RE RIGHT, NEPHEW! MY CASE IS HOPELESS! ... BUT I JUST HAVEN'T THE STRENGTH TO GIVE UP!
+- [x] **L27** *(Tralla La)*, p. 19 (1953): the villagers now have more bottle caps than they want
+  - Scrooge: SEE! THEY'VE DISCOVERED THAT THE REAL RICHES WERE THE ONES THEY'D HAD ALL ALONG!
+- [x] **L28** *Hobblin' Goblins*, p. 2 (1952): he has invented a machine to outwit goblins
+  - Gyro: ALL TROUBLES ARE CAUSED BY GOBLINS — AND ON HALLOWEEN THEY WORK OVERTIME!
+- [x] **L29** *(Flip Decision)*, p. 2 (1952): reading from his new book on Flipism
+  - Donald (thinks): QUOTE: "LIFE IS BUT A GAMBLE! LET FLIPISM CHART YOUR RAMBLE." UNQUOTE!
+- [x] **L30** *(Flip Decision)*, p. 7 (1952): Donald chose his road by tossing a coin
+  - the judge: BUT I AM GOING TO FINE YOU FIFTY DOLLARS FOR LETTING A DIME DO YOUR THINKING FOR YOU!
+- [x] **L31** *(The Easter Election)*, p. 3 (1952): Gladstone is giving candy to the voters
+  - Donald (thinks): I WAS GOING TO MAKE SPEECHES, BUT I SEE THAT I'LL HAVE TO CONDUCT MY CAMPAIGN ON A LOW LEVEL!
+- [ ] **L32** **(?)** *(The Talking Dog)*, p. 2 (1952): a quiz program takes only people who have been in the news
+  - Donald (thinks): IF DOING STUNTS AND OWNING FREAKS IS FAME, I GUESS I CAN FIGURE OUT A WAY TO BE FAMOUS, TOO!
+- [x] **L33** *(Some Heir Over the Rainbow)*, p. 7 (1952): he wanted a raffle ticket, and has found one that somebody lost
+  - Gladstone (thinks): ISN'T THAT JUST MY LUCK! WHATEVER I WANT IS ALWAYS WAITING AROUND FOR ME TO PICK IT UP!
+- [x] **L34** *(The Money Stairs)*, p. 2 (1953): he has tried to be friendly to strangers
+  - Donald: BRR! PEOPLE ARE SURE CRANKY THIS MORNING!
+  - Scrooge: THEY'RE ALWAYS CRANKY!
+- [ ] **L35** *(The Hammy Camel)*, p. 8 (1953): Donald has seen what looks like the ghost of a camel
+  - a nephew: THE ONLY WAY TO FOIL GHOSTS IS TO COVER UP SO THEY CAN'T SEE YOU, AND YOU CAN'T SEE THEM!
+- [x] **L36** *(Turkey Trot at One Whistle)*, p. 4 (1953): he asked for turkey feed, and coconuts are all that he can get
+  - Donald: TEN THOUSAND TURKEYS PECKING COCONUTS! .... LET'S NOT THINK OF IT TILL WE HAVE TO FACE IT!
+- [x] **L37** *(Salmon Derby)*, p. 6 (1953): Gladstone has just cost him a sixty-pound salmon
+  - Donald (thinks): OH, PHOOEY! WHAT'S THE USE OF TRYING TO EXPLAIN DISAPPOINTMENT TO A GUY WHO'S NEVER LOST ANYTHING IN HIS LIFE?
+
+### More: Out of the Blue
+
+20 quotes, 15 ticked to start with.
+
+- [x] **O45** *Only a Poor Old Man*, p. 6 (1951): the Beagle Boys have moved in next door to the money bin
+  - Scrooge: OH, HOW MUCH TROUBLE CAN A MAN HAVE?
+  - Donald: YOU WERE TELLING ME WHAT A COMFORT YOUR MONEY IS!
+- [x] **O46** *Back to the Klondike*, p. 3 (1952): he has started to forget things
+  - Donald: YOU OUGHT TO SEE A DOCTOR! MAYBE THERE'S A SCREW LOOSE IN YOUR HEAD!
+  - Scrooge: NOT THAT LOOSE! DOCTORS COST MONEY!
+- [x] **O47** *Back to the Klondike*, p. 6 (1952): he remembers Glittering Goldie
+  - Scrooge: SHE WAS SPANGLED AND FLASHY, AND HER HEART WAS AS HARD AS THE ICE ON THE TUNDRA .... THE ONLY LIVE ONE I EVER KNEW!
+- [x] **O48** *Back to the Klondike*, p. 28 (1952): Scrooge is about to meet Goldie again
+  - Donald: SURE! SURE! BUT IS IT NECESSARY TO COMB YOUR WHISKERS WHEN YOU COLLECT AN I.O.U.?
+- [x] **O49** *Back to the Klondike*, p. 29 (1952): she has told him he is as handsome as ever
+  - Scrooge: YOU AND YOUR SOFT SOAP! IF YOU WEREN'T SO PRETTY, I WOULDN'T LISTEN TO YOU!
+- [x] **O50** *(The Horseradish Story)*, p. 2 (1953): Captain Seafoam McDuck signs a contract, in 1753
+  - Captain Seafoam McDuck: I MISPLACED MY SPECTACLES! WHAT DOES THAT SMALL PRINT SAY? ... OH, WELL, NEVER MIND!
+- [ ] **O51** **(?)** *(The Round Money Bin)*, p. 6 (1953): the Beagle Boys have captured the new money bin
+  - Scrooge: THEY OUTSMARTED ME SOMEHOW, BUT TOMORROW IS ANOTHER DAY!
+  - Donald: OH YEAH! TOMORROW YOU'LL OUTSMART THEM! THEN THEY'LL HAVE TO OUTSMART YOU AGAIN! POOR GUYS!
+- [ ] **O52** **(?)** *(The Round Money Bin)*, p. 7 (1953): the money bin is being rolled away, with the ducks inside
+  - Scrooge: THIS IS A COMPOUNDED FELONY! THEY CAN'T DO THIS!
+  - Donald: THEY'RE DOING IT! ALSO THEY'RE STEALING US!
+- [x] **O53** *(Tralla La)*, p. 3 (1953): overworked, he has run off to the park and up a tree
+  - Donald: COME DOWN, UNCLE SCROOGE! YOU'RE NOT A SQUIRREL!
+  - Scrooge: I KNOW IT! BUT I CAN WANT TO BE ONE, CAN'T I?
+- [x] **O54** *(Tralla La)*, p. 5 (1953): in a village at the foot of the Himalayas
+  - Scrooge: CAN ANYBODY TELL US THE WAY TO TRALLA LA?
+  - a villager: HA! IF WE KNEW, WE'D GO THERE OURSELVES!
+- [x] **O55** *Trick or Treat*, p. 5 (1952): Donald has just played a mean trick on his nephews
+  - Witch Hazel (thinks): OH, BLESS THEIR LITTLE BLACK HEARTS!
+- [ ] **O56** *Trick or Treat*, p. 19 (1952): a witch is about to make an ogre
+  - a nephew: WHAT'S THE DERBY HAT FOR, HAZEL?
+  - Witch Hazel: STYLE, BOYS — STYLE!
+- [x] **O57** **(?)** *(Omelet)*, p. 6 (1952): Donald is driving ten thousand chickens through the town
+  - a townsman: WAITER! WE ORDERED OUR CHICKEN FRIED — NOT WALKING!
+- [x] **O58** *(Omelet)*, p. 10 (1952): the town has been set on fire, to get rid of a million eggs
+  - the mayor: I NEVER DREAMED THAT I, THE MAYOR, WOULD BURN DOWN THE CITY HALL!
+  - a townsman: OH, WELL, IT'S INSURED!
+- [x] **O59** *(The Easter Election)*, p. 3 (1952): running for grand marshal of the Easter parade
+  - Donald: A VOTE FOR ME IS A VOTE FOR THE KINDLY, GENEROUS SOUL THAT LOVES YOU LIKE A CAT LOVES FISH!
+- [x] **O60** **(?)** *(The Talking Dog)*, p. 7 (1952): all that Gyro's talking dog ever says
+  - Gabby the dog: TIMES ARE TOUGH, HUH, BUD?
+- [x] **O61** *(The Master Rainmaker)*, p. 5 (1952): is the rain that Donald made slow enough?
+  - Farmer Pumpkindew: YEP! THEM DROPS EVEN STOP AND LOOK AROUND BEFORE LANDING!
+- [ ] **O62** *(Wispy Willie)*, p. 4 (1953): Scrooge has sent somebody to scare Donald out of his house
+  - the witch: I'M A WITCH THAT HAS MOVED IN NEXT DOOR! I DON'T LIKE YOU!
+  - Donald: I'M SORRY TO HEAR THAT!
+- [x] **O63** **(?)** *(Cheltenham's Choice)*, p. 10 (1953): a chipmunk that Donald threw out is asked to come back and help
+  - Cheltenham the chipmunk (thinks): HA! DOES THAT DUCK THINK I HAVEN'T LEARNED WHICH SIDE OF MY BUTTER THE BREAD IS ON?
+- [ ] **O64** *(The Daffy Taffy Pull)*, p. 7 (1954): he has bought all of Louie's taffy
+  - the town crank: I HATE CANDY! MY BALLOON WILL TAKE IT OUT TO SEA AND POUR IT TO THE SHARKS!
+  - the town crank: I HATE SHARKS, TOO!
+
+### More: Last Words
+
+5 quotes, 5 ticked to start with.
+
+- [x] **E32** *Only a Poor Old Man*, p. 32 (1951): at the end of it all
+  - Donald: YOU MAY NOT KNOW IT, UNCLE SCROOGE, BUT YOUR BILLIONS ARE A PAIN IN THE NECK! YOU'RE ONLY A POOR OLD MAN! GOOD-BYE!
+  - Scrooge (thinks): BAH! KID TALK! NO MAN IS POOR WHO CAN DO WHAT HE LIKES TO DO ONCE IN A WHILE!
+- [x] **E33** *(My Lucky Valentine)*, p. 10 (1952): the nephews have come home with four new ranks
+  - Donald: I WAS WONDERING WHEN THOSE CONFOUNDED JUNIOR WOODCHUCKS ARE GOING TO RUN OUT OF TITLES!
+- [x] **E34** *(The Money Stairs)*, p. 10 (1953): how he knew that it was all a dream
+  - Donald: UNCLE SCROOGE HAD FIFTEEN CENTS LEFT OVER, AND WHEN HE OFFERED TO SPEND IT FOR A SODA, I KNEW I WAS DREAMING!
+- [x] **E35** *(Bee Bumbles)*, p. 10 (1953): the nephews have saved him some of their prize honey
+  - Donald: AH! WE PARENTS! ... WHAT RICH REWARDS WE REAP!
+- [x] **E36** *(Wispy Willie)*, p. 10 (1953): Scrooge and Donald have fallen out over twenty-five cents
+  - a nephew: TENS OF MILLIONS OF DUCKS IN THE WORLD, AND WE GET THOSE TWO FOR RELATIVES!
+
+### More: The Narrator
+
+8 quotes, 7 ticked to start with.
+
+- [x] **C19** *Back to the Klondike*, p. 9 (1952): off to the Klondike on foot
+  - (the caption): THE CHILCOOT HASN'T CHANGED SINCE THE DAYS OF THE SOURDOUGHS, BUT THE SOURDOUGHS HAVE!
+- [x] **C20** **(?)** *(The Round Money Bin)*, p. 6 (1953): Scrooge's new bin was going to be safe from the Beagle Boys
+  - (the caption): SO GO THE BEST-LAID PLANS OF MICE AND DUCKS!
+- [x] **C21** *(The Secret of Atlantis)*, p. 12 (1953): Scrooge and Donald are at war with a bakery
+  - (the caption): THERE IS NO BETTER FIGHT THAN A PIE FIGHT!
+- [x] **C22** *(Tralla La)*, p. 1 (1953): how the story opens
+  - (the caption): EVERYONE SOMETIMES DREAMS OF GETTING AWAY FROM THE CARES OF LIFE, OF FINDING A PLACE WHERE HE CAN BE AT EASE! EVEN UNCLE SCROOGE WOULD HAVE SUCH A DREAM — IF HE HAD TIME TO DREAM!
+- [ ] **C23** *Hobblin' Goblins*, p. 4 (1952): the nephews are hiding, on the advice of Gyro's goblin machine
+  - (the caption): IF GOBLINS COULD BE OUTWITTED THAT EASILY, THERE'D BE NO FUN IN HAVING THEM AROUND!
+- [x] **C24** *(Some Heir Over the Rainbow)*, p. 4 (1952): enter Gladstone
+  - (the caption): AT THIS MOMENT GLADSTONE GANDER, LOAFER, BUM, CHISELER, AND CONNOISSEUR OF THE FAST BUCK, COMES ALONG!
+- [x] **C25** *(The Money Stairs)*, p. 3 (1953): Donald and Scrooge are going to race up a mountain
+  - (the caption): ONLY ONE MAN HAS EVER CLIMBED OLD DEMON TOOTH — AND HE HAS BEEN IN A REST HOME EVER SINCE!
+- [x] **C26** *(Raffle Reversal)*, p. 1 (1953): how the story opens
+  - (the caption): THE TROUBLE WITH LUCKY PEOPLE IS THAT THEY GO RIGHT ON BEING LUCKY!

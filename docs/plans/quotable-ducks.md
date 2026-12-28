@@ -1,11 +1,12 @@
 # Plan: Quotable Ducks
 
 > Status: **the trial list was marked on 2026-12-28, and 101 of its 121 quotes are kept.**
-> Stage 2 is under way: volumes 5, 7 and 8 gave 92 of 146 kept, and volumes 9, 10 and
-> 11 gave 92 of 119. That is 285 quotes so far. No code is written.
+> Stage 2 is under way: volumes 5, 7 and 8 gave 92 of 146 kept, volumes 9, 10 and 11
+> gave 92 of 119, and volumes 12, 13 and 15 gave 103 of 124. That is 388 quotes so far. No code is
+> written.
 >
 > - [x] Stage 1, the trial list: three volumes (2026-12-28)
-> - [ ] Stage 2, the other twenty-eight volumes (six done: 5 and 7 to 11)
+> - [ ] Stage 2, the other twenty-eight volumes (nine done: 5, 7 to 13 and 15)
 > - [ ] Stage 3, what the Ledger and this can share
 > - [ ] Stage 4, the table and its checks
 > - [ ] Stage 5, the chapters and the screen
@@ -136,6 +137,31 @@ Two changes to the bar:
 - **Be harder on *Rogues*.** It has kept 7 of 14 over the last two batches, the lowest share but for
   *Out of the Blue*, 16 of 34.
 
+## The fourth batch
+
+Volumes 12, 13 and 15, picked on 2026-12-28 and marked on 2026-12-29. **103 of the 124 are kept:** 91
+of the 103 that were ticked to start with, and 12 of the 21 that were not.
+
+- **The bar is right.** 91 of 103 ticks stood, the best since the trial's 95 of 103.
+- **The rate holds.** This batch has about 65,000 words, so the whole library still gives about 900.
+
+| Chapter | Kept | | Chapter | Kept |
+|---|---|---|---|---|
+| On Money | 12 of 16 | | Rogues | 5 of 6 |
+| Work, and How to Avoid It | 7 of 7 | | Words to Live By | 12 of 14 |
+| Donald on Donald | 9 of 13 | | Out of the Blue | 15 of 20 |
+| Donald Against the World | 7 of 7 | | Last Words | 5 of 5 |
+| Insults and Threats | 14 of 17 | | The Narrator | 7 of 8 |
+| The Nephews Reply | 10 of 11 | | | |
+
+What the marks say:
+
+- **Money at the harder bar is right.** All 12 ticked money lines stood, and none of the four
+  doubtful ones was rescued.
+- **Trust the insults.** All five doubtful ones were rescued, so a doubtful insult gets a tick.
+- **My doubtful picks are better than I thought.** 12 of 21 were rescued, against 8 of 19 in the
+  third batch.
+
 ## The chapters
 
 | Chapter | What is in it | In the trial |
@@ -217,7 +243,7 @@ Each stage is its own change, green on its own.
 ## Open questions
 
 1. **The name.** *Quotable Ducks* is my choice; *Well Said!* is the second.
-2. **How long?** About nine hundred at the rate of the first three batches, or fewer?
+2. **How long?** About nine hundred at the rate of the first four batches, or fewer?
 3. **The stories of 1969 to 1971.** Leave all fifteen out? I would.
 4. **A quote of the day** on the front page, once there is a table to take it from? Not planned, but
    cheap by then.
