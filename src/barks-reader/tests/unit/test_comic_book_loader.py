@@ -9,7 +9,7 @@ import threading
 import time
 import zipfile
 from collections import OrderedDict
-from concurrent.futures import CancelledError, ThreadPoolExecutor
+from concurrent.futures import CancelledError, ThreadPoolExecutor, wait
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock, patch
@@ -921,6 +921,63 @@ def test_a_volume_is_had_outside_a_comic_scanned_only_if_it_was_not_before(
             assert got is volumes.get_fantagraphics_archive.return_value
     init_data.assert_called_once_with()
     volumes.get_fantagraphics_archive.assert_called_with(7)
+
+
+def test_a_failed_scan_is_not_done_again_for_a_wall_but_is_for_a_comic(
+    loader: ComicBookLoader, mock_reader_settings: MagicMock, tmp_path: Path
+) -> None:
+    """A wall asks at every tile. A comic opened may be the reader's look at a mended folder."""
+    mock_reader_settings.use_prebuilt_archives = False
+    mock_reader_settings.fantagraphics_volumes_dir = tmp_path / "bad"
+    loader._fanta_volume_archives = None
+
+    def ask_for_a_volume() -> None:
+        with pytest.raises(VolumeScanError, match="two of volume 7"):
+            loader.get_volume_archive(7)
+
+    with patch.object(loader, "init_data", side_effect=RuntimeError("two of volume 7")) as scan:
+        for _ in range(3):
+            ask_for_a_volume()
+        scan.assert_called_once_with()
+
+        scan.reset_mock()
+        with pytest.raises(VolumeScanError, match="two of volume 7"):
+            loader.resolve_archive_for_comic(
+                _make_fanta_info(), _make_page_map(), use_fantagraphics_overrides=True
+            )
+        scan.assert_called_once_with()
+
+        scan.reset_mock()
+        mock_reader_settings.fantagraphics_volumes_dir = tmp_path / "other"
+        ask_for_a_volume()
+        scan.assert_called_once_with()
+
+
+def test_two_who_want_the_volumes_at_once_have_one_scan(
+    loader: ComicBookLoader, mock_reader_settings: MagicMock
+) -> None:
+    mock_reader_settings.use_prebuilt_archives = False
+    loader._fanta_volume_archives = None
+    volumes = MagicMock()
+    scanning, go_on = threading.Event(), threading.Event()
+
+    def read_volumes() -> None:
+        scanning.set()
+        assert go_on.wait(10)
+        loader._fanta_volume_archives = volumes
+
+    with (
+        patch.object(loader, "init_data", side_effect=read_volumes) as scan,
+        ThreadPoolExecutor(2) as pool,
+    ):
+        first = pool.submit(loader.get_volume_archive, 7)
+        assert scanning.wait(10)
+        second = pool.submit(loader.get_volume_archive, 8)
+        # Without a lock the second would be in a scan of its own by now.
+        assert not wait([second], timeout=0.2).done
+        go_on.set()
+        assert first.result(10) is second.result(10)
+    scan.assert_called_once_with()
 
 
 def test_with_prebuilt_comics_no_volume_is_had_and_none_scanned(

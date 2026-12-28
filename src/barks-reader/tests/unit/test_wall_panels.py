@@ -6,7 +6,7 @@ import json
 import zipfile
 from dataclasses import replace
 from pathlib import Path
-from threading import Thread
+from threading import Event, Thread
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
 
@@ -247,9 +247,9 @@ class _Loading:
         self.scheduler = FakeScheduler()
         self.got: list[LoadedPanel] = []
         self.workers: list[Thread] = []
-        panels = MagicMock()
-        panels.find.side_effect = lambda _tile: self.place
-        self.loader = WallPanelLoader(self.scheduler, panels)
+        self.panels = MagicMock()
+        self.panels.find.side_effect = lambda _tile: self.place
+        self.loader = WallPanelLoader(self.scheduler, self.panels)
 
     def start_thread(self, **kwargs: object) -> Thread:
         worker = Thread(**kwargs)  # ty: ignore[invalid-argument-type]
@@ -324,3 +324,26 @@ class TestLoading:
         for deliver in waiting:
             deliver()
         assert len(loading.got) == overtake
+
+    def test_a_panel_overtaken_while_its_page_is_looked_for_is_not_cut(
+        self, loading: _Loading
+    ) -> None:
+        """The volumes may be scanned to find it, and the reader has gone on by then."""
+        found = Event()
+
+        def find(_tile: object) -> PanelPlace | None:
+            assert found.wait(_WAIT_SECS)
+            return loading.place
+
+        with (
+            patch.object(loading.panels, "find", side_effect=find),
+            patch.object(
+                panels_module, "cut_panel", return_value=Image.new("RGB", (80, 40))
+            ) as cut,
+        ):
+            for _ in range(3):
+                loading.load()
+            found.set()
+            loading.finish()
+        cut.assert_called_once()
+        assert len(loading.got) == 1

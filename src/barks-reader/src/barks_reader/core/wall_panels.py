@@ -233,8 +233,9 @@ class WallPanelLoader:
                 on_loaded(panel)
 
         def work() -> None:
-            panel = self._load(wall_file, tile, within)
-            self._scheduler.schedule_once(lambda: deliver(panel))
+            panel = self._load(wall_file, tile, within, lambda: self._generation == generation)
+            if panel is not None:
+                self._scheduler.schedule_once(lambda: deliver(panel))
 
         Thread(target=work, daemon=True).start()
 
@@ -242,9 +243,18 @@ class WallPanelLoader:
         """Hand back nothing that is still being loaded."""
         self._generation += 1
 
-    def _load(self, wall_file: Path, tile: WallTile, within: tuple[int, int]) -> LoadedPanel:
+    def _load(
+        self,
+        wall_file: Path,
+        tile: WallTile,
+        within: tuple[int, int],
+        is_wanted: Callable[[], bool],
+    ) -> LoadedPanel | None:
+        """Return a tile's panel, or None if it was overtaken while its page was looked for."""
         try:
             place = self._panels.find(tile)
+            if not is_wanted():  # the volumes may have been scanned, and that is slow
+                return None
             if place is not None:
                 return LoadedPanel(convert_mode(cut_panel(place, within), "RGBA"), is_whole=True)
         except Exception:  # noqa: BLE001

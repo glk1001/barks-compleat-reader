@@ -110,6 +110,10 @@ class ComicBookLoader:
         self._fanta_volume_archives: FantagraphicsVolumeArchives | None = None
         # The folder those archives were scanned from: the setting can change after boot.
         self._volumes_dir_scanned: Path | None = None
+        # The walls scan off the UI thread, and a comic may be opened meanwhile.
+        self._scan_lock = threading.Lock()
+        # The folder whose last scan failed, and why.
+        self._failed_scan: tuple[Path, str] | None = None
         self._scheduler = scheduler
         self._cursor = cursor
 
@@ -180,7 +184,9 @@ class ComicBookLoader:
     def get_volume_archive(self, volume: int) -> FantagraphicsArchive | None:
         """Return what is known of a volume, for a page wanted outside a comic.
 
-        May scan the volumes, as opening a comic may, so not for the UI thread.
+        May scan the volumes, as opening a comic may, so not for the UI thread. A folder whose
+        scan has failed is not scanned again for this, but only for a comic: a wall asks at
+        every tile the reader rests on.
 
         Args:
             volume: The volume's number.
@@ -190,12 +196,12 @@ class ComicBookLoader:
             is set to prebuilt comics.
 
         Raises:
-            VolumeScanError: If the volumes had to be scanned here, and that failed.
+            VolumeScanError: If the volumes had to be scanned, and that failed, now or before.
 
         """
         if self._reader_settings.use_prebuilt_archives:
             return None
-        self._scan_volumes_if_needed()
+        self._scan_volumes_if_needed(retry_failed=False)
         assert self._fanta_volume_archives
         return self._fanta_volume_archives.get_fantagraphics_archive(volume)
 
@@ -433,22 +439,34 @@ class ComicBookLoader:
     # Internals
     # ------------------------------------------------------------------
 
-    def _scan_volumes_if_needed(self) -> None:
+    def _scan_volumes_if_needed(self, *, retry_failed: bool = True) -> None:
         """Scan the volumes if boot did not, or the setting's folder has changed since.
 
         Boot reports a bad library itself. Here a comic is being opened, so a volume
         missing is left to that comic's own check, and any other failure is one error
         for the caller to report.
+
+        Args:
+            retry_failed: Whether to scan a folder again whose last scan failed, or to raise
+                that failure once more.
+
         """
-        volumes_dir = self._reader_settings.fantagraphics_volumes_dir
-        if self._fanta_volume_archives and self._volumes_dir_scanned in (None, volumes_dir):
-            return
-        try:
-            self.init_data()
-        except MissingArchiveFilesError as e:
-            logger.warning(e)
-        except Exception as e:
-            raise VolumeScanError(str(e)) from e
+        with self._scan_lock:
+            volumes_dir = self._reader_settings.fantagraphics_volumes_dir
+            if self._fanta_volume_archives and self._volumes_dir_scanned in (None, volumes_dir):
+                return
+            if self._failed_scan is not None and not retry_failed:
+                failed_dir, reason = self._failed_scan
+                if failed_dir == volumes_dir:
+                    raise VolumeScanError(reason)
+            self._failed_scan = None
+            try:
+                self.init_data()
+            except MissingArchiveFilesError as e:
+                logger.warning(e)
+            except Exception as e:
+                self._failed_scan = (volumes_dir, str(e))
+                raise VolumeScanError(str(e)) from e
 
     def _get_prebuilt_comic_path(self, fanta_info: FantaComicBookInfo) -> Path:
         comic_file_stem = get_dest_comic_zip_file_stem(
