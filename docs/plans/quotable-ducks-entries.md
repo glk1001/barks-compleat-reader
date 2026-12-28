@@ -11,8 +11,11 @@
 > **The third batch is marked, 2026-12-28: 92 of its 119 are kept.** Volumes 9, 10 and 11, under
 > [[#The third batch]].
 >
-> **The fourth batch is marked, 2026-12-29: 103 of its 124 are kept.** Volumes 12, 13 and 15, at the
-> end, under [[#The fourth batch]]. What follows here is about the trial.
+> **The fourth batch is marked, 2026-12-29: 103 of its 124 are kept.** Volumes 12, 13 and 15, under
+> [[#The fourth batch]].
+>
+> **The fifth batch is marked, 2026-12-29: 116 of its 139 are kept.** Volumes 16, 17 and 18, at the
+> end, under [[#The fifth batch]]. What follows here is about the trial.
 
 121 quotes from 37 stories, picked by reading everything that is said, thought or narrated in the
 three volumes, but for balloons of under four words. The 103 I would keep are ticked. The other 18
@@ -1544,3 +1547,400 @@ batch's, so M62, W33, D33 and so on are the first new ones.
   - (the caption): ONLY ONE MAN HAS EVER CLIMBED OLD DEMON TOOTH — AND HE HAS BEEN IN A REST HOME EVER SINCE!
 - [x] **C26** *(Raffle Reversal)*, p. 1 (1953): how the story opens
   - (the caption): THE TROUBLE WITH LUCKY PEOPLE IS THAT THEY GO RIGHT ON BEING LUCKY!
+
+## The fifth batch
+
+139 quotes from 42 stories in volumes 16, 17 and 18 (1954 to 1957). **Marked: 116 are kept.** I
+had ticked 114, not all the same ones, and the other 25 have **(?)**. The numbers go on from the
+fourth batch's, so M78, W40, D46 and so on are the first new ones.
+
+- **Money stays small,** 12 of the 139, although volume 16 is all Uncle Scrooge. You kept every money
+  line I had ticked last time and rescued none of the others, so I kept the bar where it was.
+- **The insults are ticked, all but one.** You rescued all five of the doubtful ones last time.
+- **There are more last words,** 16 against 5. Volumes 17 and 18 are mostly ten-page stories, and
+  those end on a joke.
+- ***Out of the Blue* is the biggest chapter again,** with 23, but I ticked only 15 of them.
+- **I left out the mock-Indian talk** in *Secret of Hondorica* and *In Kakimaw Country*. L44, from the
+  Peeweegah chief, is another matter: I left that one to you, and you kept it.
+- **Two are from one-page gags** that the index files under *The Second-Richest Duck*: I63 and O71.
+
+### More: On Money
+
+12 quotes, 11 ticked to start with.
+
+- [x] **M78** *The Lost Crown of Genghis Khan!*, p. 9 (1955): Scrooge will wait all night for his dollar watch to run down, because its ticking scares the Snowman
+  - Donald: WHAT A SOLUTION! WITH A MILLION-DOLLAR CROWN AT STAKE, HE LOSES A WHOLE NIGHT TO SAVE A BUCK!
+- [x] **M79** *Land Beneath the Ground!*, p. 9 (1955): the nephews know how to stop a runaway mine car
+  - Donald: HOW COME WE DON'T GET IDEAS LIKE THIS?
+  - Scrooge: DON'T ASK ME! I ONLY KNOW HOW TO MAKE MONEY!
+- [x] **M80** *Land Beneath the Ground!*, p. 27 (1955): Scrooge's money has poured down into their land under the ground
+  - Fermies: WE ALL KNOW HOW MUCH MONEY IS WORTH!
+  - Fermies: THEY TRY TO GIVE IT AWAY ON THEIR RADIO PROGRAMS!
+- [x] **M81** *The Second-Richest Duck*, p. 7 (1956): the two richest ducks in the world meet
+  - Flintheart Glomgold: DID YOU SEND THE CABLE C.O.D?
+  - Scrooge: YES! I NEVER PAY FOR CABLES THAT I SEND!
+  - Flintheart Glomgold: AND I NEVER PAY FOR CABLES THAT I GET! ... SO I DIDN'T KNOW YOU WERE COMING!
+- [x] **M82** *Back to Long Ago!*, p. 1 (1956): a tenant owes him ninety dollars
+  - Scrooge (thinks): SUPPOSE ALL OF MY TENANTS STOPPED PAYING THEIR RENT — IN TWO THOUSAND YEARS I'D BE BROKE!
+- [x] **M83** *Back to Long Ago!*, p. 4 (1956): he is paying for nine minutes of hypnotism
+  - Mesmer J. Spellcaster: NOW YOU ARE GROWING SLEEPY ...... SOO-O-O SLEEPY ......
+  - Scrooge: DOES THIS PART COUNT ON THE NINE MINUTES?
+- [x] **M84** *(The Colossalest Surprise Quiz Show)*, p. 3 (1956): everything has been going well
+  - the accountant: MR. McDUCK, I HAVE BAD NEWS! YOU'VE MADE TOO MUCH MONEY THIS YEAR!
+  - Scrooge: I NEVER THOUGHT I COULD MAKE ENOUGH! HOW COME TOO MUCH?
+- [ ] **M85** **(?)** *Secret of Hondorica*, p. 17 (1954): Gladstone wants half of the reward for his help
+  - Donald: I'LL EAT BEANS FOR THE REST OF MY LIFE BEFORE I CUT YOU IN!
+- [x] **M86** *(Trouble Indemnity)*, p. 2 (1955): Donald has come to sell him an insurance policy
+  - Scrooge: I'VE NEVER BOUGHT BUT ONE THING IN MY LIFE FROM A SALESMAN!
+  - Scrooge: THAT IS THIS PEDDLER-ELIMINATOR, WHICH SHOOTS SALESMEN BACK TO THE STREET SIXTEEN AND A HALF TIMES FASTER THAN THEY CAME IN!
+- [x] **M87** *(Trouble Indemnity)*, p. 4 (1955): Donald tells him he must be hurt before the policy pays
+  - Scrooge: SURE! BUT WITH THIS POLICY, I COULD AFFORD TO GET HURT!
+- [x] **M88** *(In the Swim)*, p. 3 (1955): the nephews say that they are built for swimming, not for the piano
+  - Donald: FISH ARE BUILT EVEN BETTER FOR SWIMMING!
+  - Donald: AND HOW MUCH MONEY DOES A FISH MAKE?
+- [x] **M89** *(Smoke Writer in the Sky)*, p. 5 (1955): he does not know what smog is
+  - Scrooge: NO! I HAVEN'T BOUGHT A PAPER SINCE THE PRICE JUMPED A CENT IN 1950!
+
+### More: Work, and How to Avoid It
+
+7 quotes, 7 ticked to start with.
+
+- [ ] **W40** *(The Fantastic River Race)*, p. 3 (1957): why can't they use both of the boat's boilers?
+  - Ratchet Gearloose: BECAUSE THIS ONE IS — ER — BUSY, SIR!
+  - Ratchet Gearloose: I'M BAKING A CUSTARD PIE ON THE GRATES, AND IT'LL SCORCH IF I FIRE UP TOO HOT!
+- [x] **W41** *Secret of Hondorica*, p. 5 (1954): he needs a way to see Donald's map
+  - Gladstone (thinks): I'LL TRY TO THINK, EVEN THOUGH THINKING IS A FORM OF WORK! .....
+- [x] **W42** *(Trouble Indemnity)*, p. 1 (1955): how to sell insurance
+  - Mr. Brasshorn: YOU LACK GUMPTION, DUCK! TO BE A SALESMAN, YOU HAVE TO CLIMB RIGHT UP ON PEOPLE'S CHESTS AND SCREAM YOUR SALES TALK IN THEIR FACES!
+  - Mr. Brasshorn: AND WHEN THEY COLLAPSE FROM SHOCK, YOU SHOVE A PEN IN THEIR LIMP FINGERS AND SCRAWL THEIR NAMES ON THE CONTRACT! IT'S AS SIMPLE AS THAT!
+- [x] **W43** *(Trouble Indemnity)*, p. 6 (1955): Donald has sold a policy that could ruin the company
+  - Mr. Brasshorn: I SHOULD FIRE YOU WITHOUT THE CUSTOMARY TEN SECONDS NOTICE!
+- [x] **W44** *(A Whale of a Story)*, p. 10 (1955): they must dig a way out for the whale
+  - Donald: THIS IS GOING TO BE A LONG, UNPLEASANT TASK!
+  - a nephew: WE'VE FORGOTTEN THERE'S ANY OTHER KIND!
+- [x] **W45** *(Red Apple Sap)*, p. 8 (1956): Donald is going to shoot pollen into his apple tree
+  - Gladstone (thinks): SO THOSE NOISY DUCKS ARE GOING TO DO SOME SHOOTING! AND ME TRYING TO GET IN AN HONEST DAY'S SLEEP!
+- [x] **W46** *(Special Delivery)*, p. 10 (1956): why the nephews have turned down steady work
+  - a nephew: OUR UNCA DONALD! HE SAYS HE CAN MAKE MORE MONEY BY KEEPING US IDLE THAN HE CAN BY HELPING US WORK!
+
+### More: Donald on Donald
+
+14 quotes, 9 ticked to start with.
+
+- [x] **D46** *The Lost Crown of Genghis Khan!*, p. 7 (1955): asked to climb a mountain after the Abominable Snowman
+  - Donald: WE'RE LEVEL GROUND COWARDS, NOT MOUNTAIN GOATS!
+- [ ] **D47** **(?)** *Land Beneath the Ground!*, p. 18 (1955): Scrooge has offered him for a bumping contest
+  - Terries: THE TERRIES SHOULD HAVE A CHANCE TO VOTE ON THAT!
+  - Donald: AND I SHOULD HAVE A CHANCE TO VOTE, TOO! NO! NO! NO!
+- [x] **D48** *The Second-Richest Duck*, p. 1 (1956): on what he does with his money
+  - Scrooge: I'M ASHAMED OF YOU, DONALD! YOU ARE A WASTREL AND A SPENDTHRIFT!
+  - Donald: I KNOW, BUT IT'S THE ONLY WAY I CAN GET SODAS!
+- [x] **D49** *(The Colossalest Surprise Quiz Show)*, p. 4 (1956): Scrooge must not make any more money tonight
+  - Donald: CONFIDE IN ME! I KNOW ALL THE WAYS OF NOT MAKING MONEY!
+- [ ] **D50** **(?)** *Land of the Pygmy Indians*, p. 22 (1956): riding on a giant fish
+  - Donald (thinks): IF I EVER GET BACK TO TELL THIS FISH STORY, NOT EVEN EYE WITNESSES WILL BELIEVE IT!
+- [x] **D51** *(Secret Resolutions)*, p. 6 (1955): he is about to change his New Year's resolution in secret
+  - Donald (thinks): THIS ISN'T EXACTLY HONEST, BUT IT'S BETTER THAN GOING TO A HOSPITAL WITH DYSPEPSIA!
+- [x] **D52** *(The Ice Taxis)*, p. 10 (1955): chased by a crowd of angry fishermen
+  - Donald (thinks): I'M OUTNUMBERED IN MEN, FISH, AND FURY! HERE'S WHERE THIS DUCK TURNS CHICKEN!
+- [x] **D53** *(The Olympic Hopeful)*, p. 2 (1955): the nephews doubt that he is an athlete
+  - Donald: AND DON'T BE TOO SURE THAT I'M NOT AN ATHLETE! I FINISHED FOURTH IN THE SACK RACE AT KINDERGARTEN THREE YEARS RUNNING!
+- [x] **D54** *(Camping Confusion)*, p. 7 (1955): he set out to find the nephews, and they found him
+  - Donald: SOMETIMES I FEEL DOWNRIGHT UNNECESSARY AROUND HERE!
+- [ ] **D55** **(?)** *(A Whale of a Story)*, p. 3 (1955): how do you get a whale into a pen?
+  - Donald: MAYBE THAT IS WHY OTHER PEOPLE HAVEN'T BEEN BUSY PENNING WHALES!
+- [x] **D56** *(The Runaway Train)*, p. 2 (1955): he is watching a crime show on television
+  - Donald: WHY CAN'T YOU SIT AND IMPROVE YOUR MINDS, LIKE I'M DOING?
+- [x] **D57** **(?)** *(Statues of Limitations)*, p. 9 (1955): his good deed has made the mayor angry
+  - Donald (thinks): I FEEL VERY MUCH MISUNDERSTOOD!
+- [x] **D58** *(Fearsome Flowers)*, p. 2 (1956): he could not name five flowers
+  - Donald (thinks): ALL OF A SUDDEN I FEEL SO IGNORANT I HURT!
+- [ ] **D59** **(?)** *(Losing Face)*, p. 1 (1956): he and the nephews have damaged a giant stone head
+  - Donald: BESIDES, THEY COULDN'T SUE US FOR ANYTHING THAT BIG, ANYWAY!
+
+### More: Donald Against the World
+
+7 quotes, 6 ticked to start with.
+
+- [x] **A39** *Secret of Hondorica*, p. 3 (1954): a big reward for an easy job
+  - a nephew: WE DUCKS JUST CAN'T BE THAT LUCKY WITHOUT SOMETHING GOING WRONG!
+- [x] **A40** *(Dogcatcher Duck)*, p. 1 (1954): driving out of Duckburg, very fast
+  - a nephew: DID YOU BREAK THE LAW OR SOMETHING?
+  - Donald: I DIDN'T BREAK ANY LAWS! DON'T GET ME WRONG! I WAS THE LAW!
+- [x] **A41** *(Three Un-Ducks)*, p. 7 (1955): outside the nephews' snow fort
+  - Donald: I WONDER IF OTHER PEOPLE HAVE THIS MUCH TROUBLE GETTING THEIR KIDS INTO A BATHTUB?
+- [x] **A42** *The Lost Peg Leg Mine*, p. 9 (1956): the pack rats still have his car key
+  - Donald: HOW DOES A PERSON GO ABOUT GETTING EVEN WITH A RAT?
+- [x] **A43** *(Smoke Writer in the Sky)*, p. 10 (1955): his smoke has covered the airport
+  - Donald (thinks): I FOUND THE WRENCH — BUT NOW I CAN'T FIND THE PLANE!
+- [x] **A44** *(The Day Duckburg Got Dyed)*, p. 10 (1956): first the water was red, and now it has no color at all
+  - Donald: LIFE IN DUCKBURG IS BECOMING TOO COMPLEX!
+- [x] **A45** **(?)** *(Red Apple Sap)*, p. 2 (1956): Gladstone has a fine crop of apples, and he has one
+  - Donald: I'LL SAW UP MY APPLE TREE AND MAKE A BOAT OF IT AND SAIL AWAY TO MADAGASCAR!
+
+### More: Insults and Threats
+
+14 quotes, 13 ticked to start with.
+
+- [x] **I61** *The Lost Crown of Genghis Khan!*, p. 15 (1955): on the Abominable Snowman, who has been wearing his hat
+  - Scrooge: MY HAT HAS NEVER SAT ON A SMALLER BRAIN!
+- [x] **I62** *A Cold Bargain*, p. 23 (1956): he wants to know where the bombastium is
+  - the Brutopian agent: MUST I DO A BRUTOPIAN FOLK DANCE ON YOUR THICK HEAD TO TEACH YOU THAT I AM BOSS HERE?
+- [x] **I63** *The Second-Richest Duck*, p. iii (1956): he wants a bust of himself by a great sculptor
+  - Scrooge: I'LL GIVE YOU A DOLLAR TO CHISEL MY BUST, BUFFO!
+  - Buffo: I AM INSULT! YOU ARE GREATER CHISELER THAN I, CHEAPSKATE!
+- [ ] **I64** *Back to Long Ago!*, p. 2 (1956): he cannot pay his rent
+  - Mesmer J. Spellcaster: YOU SEE, I AM A HYPNOTIST, AND THE HYPNOTIZING BUSINESS HAS BEEN OVER CROWDED LATELY!
+  - Scrooge: YOU'LL FIND PLENTY OF ELBOW ROOM IN THE PARK!
+- [x] **I65** **(?)** *(The Colossalest Surprise Quiz Show)*, p. 6 (1956): Scrooge has answered every question with "I don't know"
+  - the quizmaster: MR. McDUCK, FOR BEING THE MOST STUPID, THE MOST BLOCK-HEADED IGNORANT DOLT EVER TO APPEAR ON TELEVISION, WE PRESENT YOU OUR COLOSSALEST SURPRISE PRIZE OF $120,000!
+- [x] **I66** *Secret of Hondorica*, p. 1 (1954): Scrooge has a job for him
+  - Donald: THAT'S THE UNCIVILIZED PART OF HONDORICA YOU'RE POINTING AT!
+  - Scrooge: YES! THAT'S WHAT MADE ME THINK OF YOU!
+- [x] **I67** *Secret of Hondorica*, p. 8 (1954): Gladstone has been telling him about his luck
+  - Donald: I COULD GO ON LISTENING TO YOU FOR HOURS, BUT YOUR BRAGGING MAKES ME SICK!
+- [x] **I68** *Secret of Hondorica*, p. 19 (1954): must he really save Gladstone?
+  - Donald: BESIDES, RESCUING GLADSTONE WILL BE LIKE HITTING OUR HEADS WITH A HAMMER — AFTER HAVING BEEN CURED OF A HEADACHE!
+- [x] **I69** *(Good Canoes and Bad Canoes)*, p. 1 (1954): the canoe contest calls for great skill, says the announcer
+  - Gladstone: OR LUCK! JUST TAG ALONG, CUZ, AND WATCH ME WIN!
+  - Donald: WIN WHAT — THE ALIBI CONTEST?
+- [x] **I70** *(The Ice Taxis)*, p. 9 (1955): the mayor wouldn't pay for his ride
+  - Donald (thinks): I'LL GET EVEN WITH HIM! I WON'T VOTE FOR HIM AT THE NEXT ELECTION!
+- [x] **I71** *(The Master)*, p. 6 (1955): Donald has said that he is an expert
+  - the boss: YOU'RE NOT EVEN AN EXPERT BUNGLER!
+- [x] **I72** *(Smoke Writer in the Sky)*, p. 1 (1955): Donald's smoke-writing has made people angry
+  - Louie: AW, SOME PEOPLE WOULD GRIPE ABOUT THE SMOKE FROM A FIREFLY!
+- [ ] **I73** *(Knight in Shining Armor)*, p. 4 (1956): Donald gets on the bus in a suit of armor
+  - a bus passenger: DROP A COIN IN IT AND SEE IF IT PLAYS MAMBO!
+- [x] **I74** *(Knight in Shining Armor)*, p. 5 (1956): Donald has come to her party in a suit of armor
+  - Mrs. Van Snootley: GOODNESS! I'M GLAD THAT HAS BEEN EXPLAINED! I THOUGHT HE WAS A STOVE SOME TRADESMAN HAD DELIVERED HERE BY MISTAKE!
+
+### More: The Nephews Reply
+
+15 quotes, 14 ticked to start with.
+
+- [x] **N59** *(Faulty Fortune)*, p. 2 (1955): Scrooge is the owner of one square inch of land
+  - Dewey: IF I HAD A SQUARE INCH OF LAND, I'D BUILD A HOUSE ON IT AND RENT ROOMS TO BOLL WEEVILS!
+- [x] **N60** *(Faulty Fortune)*, p. 7 (1955): he sent the nephews around the country, buying
+  - Scrooge: YOU EAGER BEAVERS! YOU'VE SPENT TWO MILLION DOLLARS! YOU'RE FIRED!
+  - a nephew: GOLLY! AND WE WANTED TO SEE IDAHO!
+- [x] **N61** *Land of the Pygmy Indians*, p. 4 (1956): he came to the wilds to get away from factories
+  - Scrooge: I'M SORRY, BOYS! I LOOK AT ALL THESE RAW MATERIALS AND FORGET MYSELF!
+  - a nephew: WELL, REMEMBER WHAT RAW MATERIALS DID TO DUCKBURG!
+- [x] **N62** *(Three Un-Ducks)*, p. 1 (1955): they have taken their last bath
+  - Huey: DIRT IS GOOD FOR PEOPLE!
+  - Dewey: YES! LOOK AT WHAT IT DOES FOR PLANTS!
+- [x] **N63** *(Three Un-Ducks)*, p. 1 (1955): they have sworn never to wash again
+  - Huey: SHOULDN'T WE HAVE DELAYED THIS DEATHLESS VOW UNTIL AFTER CHRISTMAS?
+- [x] **N64** *(The Olympic Hopeful)*, p. 1 (1955): he wants to try out for the Olympic team
+  - Louie: YOU'RE NO GOOD AT ANYTHING — UNLESS IT'S EATING!
+  - Dewey: AND YOU'RE NOT EVEN A STAR AT THAT!
+- [ ] **N65** **(?)** *(The Olympic Hopeful)*, p. 2 (1955): the athletes have lined up in the stadium
+  - Louie: DO YOU SEE UNCA DONALD AMONG THE ATHLETES?
+  - Huey: YES! HE'S STANDING BESIDE THE THIRD MAN'S LEFT KNEE!
+- [x] **N66** *(Gopher Goof-Ups)*, p. 1 (1955): he is planting a very small tree
+  - Donald: A TREE! WHAT ELSE WOULD YOU CALL THIS SPREADING SAPLING?
+  - Louie: A HAT RACK!
+- [x] **N67** *(Gopher Goof-Ups)*, p. 4 (1955): the gophers have won again
+  - a nephew: DON'T THROW SUCH A TANTRUM, UNCA DONALD! AFTER ALL, THEY ONLY OUTSMARTED YOU BADLY!
+- [x] **N68** *(The Master)*, p. 1 (1955): he is reading a book by a great thinker
+  - Donald: LISTEN A MINUTE TO THESE WORDS OF WISDOM BY PROF. BLABAWAY UTTERBUNK!
+  - a nephew: CAN YOU MAKE IT HALF A MINUTE?
+- [x] **N69** *(Knight in Shining Armor)*, p. 3 (1956): he has rented a suit of armor
+  - Donald: A KNIGHT IN FULL REGALIA WAS A SIGHT TO RAISE MEN'S HEARTS!
+  - a nephew: IN THIS DAY AND AGE HE'D RAISE MEN'S EYEBROWS!
+- [x] **N70** *(Knight in Shining Armor)*, p. 4 (1956): he is going to a party in a suit of armor
+  - Huey: YOU'RE A METAL MISFIT IN A WORLD THAT'S GONE NYLON!
+- [x] **N71** *(Fearsome Flowers)*, p. 5 (1956): Donald has taken up gardening
+  - a nephew: THERE'S NOTHING WORSE IN A GARDEN THAN A GREENHORN WITH A GREEN THUMB!
+- [x] **N72** *(Fearsome Flowers)*, p. 10 (1956): a plant has caught him
+  - a nephew: AFTER ALL THESE YEARS OF SMELLING FLOWERS YOU'VE JUST MET A FLOWER THAT WANTS TO SMELL YOU!
+- [ ] **N73** *(Donald's Pet Service)*, p. 2 (1956): he is planning a summer of work
+  - Donald: WE'LL MAKE ENOUGH MONEY BY FALL TO TAKE THE WHOLE WINTER OFF!
+  - a nephew: SURE! WHEN WE KIDS ARE BACK IN SCHOOL!
+
+### More: Rogues
+
+10 quotes, 9 ticked to start with.
+
+- [x] **R31** *A Cold Bargain*, p. 3 (1956): bidding for the world's only bombastium
+  - the Brutopian agent: BUT I AM NOT THROUGH! MY COUNTRY, BRUTOPIA, BIDS ONE TRILLION DOLLARS AND ALL OF THE KITCHEN SINKS OF ITS HAPPY PEOPLE!
+- [x] **R32** *A Cold Bargain*, p. 13 (1956): he has come for Scrooge's bombastium
+  - the Brutopian agent: WHAT BRUTOPIA WANTS, BRUTOPIA TAKES!
+- [x] **R33** *The Second-Richest Duck*, p. 18 (1956): he is about to jiggle his rival's ball of string out of a tree
+  - Dewey: UNCA SCROOGE! DON'T YOU DARE! THAT'S CHEATING!
+  - Scrooge: I KNOW! BUT, DOGGONE IT! THIS IS FOR A TITLE!
+- [x] **R34** *(Migrating Millions)*, p. 3 (1956): a new road is to go through the land under his money bin
+  - Scrooge: OKAY! I'LL BUY DUCKBURG AND MOVE THE WHOLE CITY FORTY MILES DOWN THE CREEK!
+- [x] **R35** **(?)** *Back to Long Ago!*, p. 4 (1956): as a sea captain of Queen Elizabeth's day, with a chest to bury
+  - Scrooge: WAG A CIVIL TONGUE, BO'SN PINTAIL! HER MAJESTY'S CAPTAINS NEVER TAKE LOOT — THEY TAKE WAR PRIZES!
+- [x] **R36** *(The Secret Book)* (1956): he is selling a book with a secret in it
+  - the bookseller: WAIT! WHERE'S THE SECRET? THERE'S NOTHING IN HERE BUT BLANK PAGES!
+  - Scrooge: NATURALLY! IF I TOLD YOU ANYTHING IT WOULDN'T BE A SECRET!
+- [x] **R37** *Land of the Pygmy Indians*, p. 2 (1956): he wants to get away from the smoke of Duckburg
+  - Scrooge (thinks): I'M THROUGH WITH IT — EVEN THOUGH I AM THE GUY THAT STARTED ALL OF THOSE SMELLY INDUSTRIES!
+- [ ] **R38** *(The Fantastic River Race)*, p. 9 (1957): on a shipment of gold that they mean to steal
+  - The Beagle Boys: OURS! I LOVE THAT WORD!
+- [x] **R39** *(Smoke Writer in the Sky)*, p. 9 (1955): running for office
+  - Scrooge: AND I PROMISE, IF I'M ELECTED, TO BANISH SMOG FROM DUCKBURG, AND TO BE GOOD TO TAXPAYERS AND KIND TO LITTLE CHILDREN!
+- [x] **R40** *(In Kakimaw Country)*, p. 3 (1956): Donald is taking him there, at his expense, to meet some rain makers
+  - Scrooge: DOESN'T IT RAIN THERE WITHOUT ANY EXPERTS COAXING?
+  - Donald: I WOULDN'T BELIEVE SUCH WILD RUMORS!
+
+### More: Words to Live By
+
+16 quotes, 11 ticked to start with.
+
+- [x] **L38** *Land Beneath the Ground!*, p. 22 (1955): from the Junior Woodchucks' Guide Book
+  - Dewey: AH! HERE IT IS UNDER "DESPERATE DILEMMAS"! IT SAYS, "WHEN YOU CAN'T CLIMB OVER AN OBSTACLE, GO UNDER IT!"
+- [x] **L39** *Land Beneath the Ground!*, p. 23 (1955): crawling uphill under a blanket of moss
+  - Scrooge: I'VE JUST LEARNED WHY MOLES DON'T WEAR HIGH SILK HATS!
+- [x] **L40** *The Second-Richest Duck*, p. 1 (1956): Donald wants to spend his money on an ice-cream soda
+  - Scrooge: YOU SHOULD NEVER PUT YOUR STOMACH AHEAD OF YOUR PURSE, MY BOY!
+- [x] **L41** *The Second-Richest Duck*, p. 13 (1956): he gave his rival a cup of coffee
+  - Scrooge: SEE HOW IT HELPS TO BE NICE TO PEOPLE — EVEN TO YOUR ENEMIES!
+  - Scrooge: THAT COFFEE I GAVE OLD FLINTY WAS LOADED WITH SLEEPING POWDER!
+- [x] **L42** **(?)** *(Migrating Millions)*, p. 3 (1956): the nephews want him to move with the times
+  - Scrooge: CHANGING TIMES! PROGRESS! FUTURE PLANNING! MALARKEY! I'M SICK OF THE TERMS!
+- [x] **L43** **(?)** *(Migrating Millions)*, p. 5 (1956): will his money be safe on a mountain peak?
+  - a nephew: WE DON'T KNOW, UNCA SCROOGE! BUT WE'RE SURE THAT IN THESE CHANGING DAYS YOU CAN NEVER GUESS WHAT WILL BE ALONG TOMORROW!
+- [x] **L44** **(?)** *Land of the Pygmy Indians*, p. 18 (1956): he will not believe that Scrooge has bought the land
+  - the Peeweegah chief: DID THE WINDS THAT BEND THE PINE TREES? DID THE SNOWS THAT FALL IN WINTER? DID THE RAIN SHOWER OR THE LIGHTNING SIGN AWAY THESE FORESTS TO YOU?
+- [ ] **L45** *Land of the Pygmy Indians*, p. 26 (1956): he promises to keep the northern forests green
+  - Scrooge: I WON'T PUT UP ANY FACTORIES OR SMELTERS — AT LEAST, I THINK I CAN KEEP MYSELF FROM DOING THAT!
+  - Scrooge: FOR A WHILE, I HOPE!
+- [x] **L46** *Secret of Hondorica*, p. 19 (1954): they must give up a reward to rescue Gladstone
+  - Huey: LIFE CAN BE VERY UNKIND!
+- [ ] **L47** **(?)** *(Donald's Raucous Role)*, p. 8 (1954): the noise next door has driven his wife out of the house
+  - the author (thinks): I COME FROM A LONG LINE OF PEACEFUL MEN, BUT NONE THAT EVER RAN FROM A FIGHT!
+- [x] **L48** *(The Ice Taxis)*, p. 4 (1955): he has been spun around the ice on a sofa
+  - the mayor: IF I WERE SMART, I'D HAVE STAYED HOME IN BED!
+- [x] **L49** *(Gopher Goof-Ups)*, p. 10 (1955): on the back yard
+  - a nephew: YOU LEAVE IT ALONE, AND IT WILL TAKE CARE OF ITSELF!
+- [x] **L50** *(A Whale of a Story)*, p. 7 (1955): he has just poured a bucket of water down a whale's spout
+  - Dewey: HIGH ADVENTURE SOMETIMES HAS ITS BAD MOMENTS!
+- [x] **L51** *(Knight in Shining Armor)*, p. 10 (1956): Donald, in armor, has driven the lions back
+  - a party guest: THERE SEEMS TO BE MORE TO KNIGHTLINESS THAN JUST WEARING A SUIT OF BOILER IRON! THERE HAS TO BE SOMETHING INSIDE THE SUIT!
+- [x] **L52** *(Special Delivery)*, p. 3 (1956): advice to the nephews on their first job
+  - Donald: LET NO GRASS GROW ON YOUR SIDEWALKS, NOR MOSS BETWEEN YOUR EARS!
+- [ ] **L53** **(?)** *(The Code of Duckburg)*, p. 2 (1956): he has won a reindeer
+  - Gladstone: THERE'S SUCH A THING AS BEING TOO LUCKY!
+
+### More: Out of the Blue
+
+23 quotes, 15 ticked to start with.
+
+- [ ] **O65** **(?)** *The Lost Crown of Genghis Khan!*, p. 9 (1955): still climbing after the Snowman
+  - Donald: SOME DAY WE'LL RUN OUT OF MOUNTAIN!
+- [ ] **O66** *The Lost Crown of Genghis Khan!*, p. 13 (1955): in the Abominable Snowman's cave
+  - Scrooge: I'M SURE WE'LL LEARN A LOT ABOUT ABOMINABLE SNOWMEN BY WHAT WE SEE IN HIS CAVE!
+  - Scrooge: RIGHT AWAY WE LEARN THAT HE'S AN ABOMINABLE HOUSEKEEPER!
+- [x] **O67** *Land Beneath the Ground!*, p. 11 (1955): deep under the ground, looking at some round rocks
+  - Scrooge: OHO! .... SOMETHING'S NOT RIGHT HERE! THIS ROCK IS WEARING A NECKTIE!
+- [ ] **O68** **(?)** *A Cold Bargain*, p. 3 (1956): he has just won the bombastium at the auction
+  - Scrooge: WELL, NOW THAT I'VE BOUGHT THE ENTIRE WORLD'S SUPPLY OF BOMBASTIUM, CAN YOU TELL ME IF IT'S GOOD FOR ELECTRIC POWER — OR WHAT IT IS GOOD FOR?
+  - the auctioneer: NOBODY KNOWS!
+- [x] **O69** *A Cold Bargain*, p. 19 (1956): walking in line through an Antarctic blizzard
+  - Scrooge: WELL, IF I AM BEHIND ALL OF YOU, WHO IS THIS BEHIND ME?
+- [x] **O70** *A Cold Bargain*, p. 25 (1956): asked to remember his latitude and longitude
+  - Scrooge: REMEMBER THAT MANY FIGURES? I CAN'T EVEN REMEMBER WHICH POLE WE'RE AT!
+- [x] **O71** *The Second-Richest Duck*, p. 21 (1956): they hid among the instruments to hear a concert
+  - Donald: I HAD A WONDERFUL EXPERIENCE! I HEARD THE CONCERT FROM A SPOT INSIDE THE WINGS!
+  - Scrooge: YOU'RE LUCKY! I HEARD IT FROM INSIDE A KETTLEDRUM!
+- [x] **O72** *Land of the Pygmy Indians*, p. 27 (1956): Scrooge wakes up at home in Duckburg
+  - Scrooge: WHAT IS THAT WONDERFUL SMELL I SMELL?
+  - Donald: COULDN'T BE THE AIR!
+- [x] **O73** *Secret of Hondorica*, p. 6 (1954): setting off to find a treasure
+  - Gladstone: I DON'T KNOW WHETHER HONDORICA IS NORTH OF ALASKA OR SOUTH OF PHILADELPHIA, SO I'LL HAVE TO DEPEND ON MY SUPER GOOD LUCK TO GET ME THERE!
+- [x] **O74** *(Donald's Raucous Role)*, p. 3 (1954): the new neighbors are very quiet
+  - Donald (thinks): THAT OLD GUY UPSTAIRS MUST CHEW HIS CHEESES WITH RUBBER TEETH!
+- [x] **O75** *(Donald's Raucous Role)*, p. 10 (1954): a retired cheese-taster takes down his alpenhorn
+  - the cheese-taster (thinks): AND I MUST BLOW IT! I, WHOSE LOUDEST SOUND TO DATE WAS MADE ONCE WHEN MY TEETH CRUNCHED A CARAWAY SEED IN A BIT OF SPICED GRUYERE!
+- [ ] **O76** **(?)** *(Good Canoes and Bad Canoes)*, p. 10 (1954): at the end of the canoe contest
+  - the contest announcer: MR. DUCK WINS ONE THOUSAND DOLLARS AND A GUEST SPOT ON TV FOR HAVING THE ONLY UKULELE-PLAYING SQUIRREL IN CAPTIVITY!
+- [x] **O77** **(?)** *(The Unorthodox Ox)*, p. 10 (1955): after his borrowed bull has been through the fair
+  - Donald: WHAT I DREAMED ABOUT LAST NIGHT! ..... I DREAMED I OWNED A BULL, AND HE GOT INTO A CHINA SHOP!
+- [x] **O78** *(The Custard Gun)*, p. 2 (1955): on his new gun, which shoots custard
+  - a nephew: WHAT WOULD HAPPEN IF YOU WERE HUNTING LIONS WITH THIS CUSTARD GUN — AND YOU MISSED?
+  - Donald: THE SAME THING THAT WOULD HAPPEN IF I WERE HUNTING LIONS WITH A CANNON — AND MISSED!
+- [ ] **O79** **(?)** *(The Custard Gun)*, p. 2 (1955): they are off to hunt a turkey with a custard gun
+  - Huey: DANIEL BOONE WOULD TURN OVER IN HIS BUCKSKINS!
+- [x] **O80** **(?)** *(Gopher Goof-Ups)*, p. 8 (1955): ordering a tree by telephone
+  - Donald: HELLO! I WANT A TREE SO TOUGH THAT WORMS CAN'T BITE IT, BIRDS CAN'T BREAK IT, AND GOPHERS CAN'T CHEW IT!
+  - the tree store man: THERE'S NO SUCH TREE, SON!
+- [x] **O81** *The Lost Peg Leg Mine*, p. 2 (1956): asked what was on an old map
+  - Scrooge: T-THAT WAS FIFTY YEARS AGO! WHAT DO YOU THINK I AM — AN ELEPHANT?
+- [x] **O82** **(?)** *(The Master)*, p. 3 (1955): his first day as an expert at a salmon hatchery
+  - Donald: I'M MAKING NESTS FOR THESE POOR, BEWILDERED SALMON, OF COURSE!
+- [ ] **O83** *(The Runaway Train)*, p. 6 (1955): they need an answer from the Army's $12,000,000 electronic brain
+  - the technician: THERE'S A SCREW LOOSE IN THIS MONSTER SOMEPLACE! ALL IT DOES IS SAY "OINK"!
+- [x] **O84** *(Statues of Limitations)*, p. 7 (1955): judging a snow statue by a famous sculptor
+  - the mayor: SUCH BEAUTY! SUCH GRACE! SUCH FLOW OF LINE AND SWOOP OF RYTHM!
+  - the mayor: WHAT DO YOU SUPPOSE THE GHASTLY THING IS, ANYWAY?
+- [ ] **O85** **(?)** *(Knight in Shining Armor)*, p. 8 (1956): he came as a lion tamer, and has just met the lions
+  - Reggie de Pyster: CLOSE IT, YOURSELVES! I'M INDULGING MY OTHER SUPPRESSED DESIRE — TO BE THE WORLD'S FASTEST RUNNER!
+- [x] **O86** *(The Day Duckburg Got Dyed)*, p. 7 (1956): there is red dye in Duckburg's water
+  - the woman with the canary: I GAVE MY CANARY A BATH, AND HE TURNED INTO A CARDINAL!
+- [x] **O87** *(The Code of Duckburg)*, p. 8 (1956): there is a live reindeer behind the wall
+  - a nephew: HEE! HEE! YOU MAKE THE FUNNIEST JOKES, UNCA DONALD!
+  - Donald: WELL, MAYBE I DIDN'T HEAR IT! BUT, DOGGONE, THAT HEAD SURE LOOKED GUILTY!
+
+### More: Last Words
+
+16 quotes, 15 ticked to start with.
+
+- [x] **E37** *Land Beneath the Ground!*, p. 29 (1955): he knows that the Terries and Fermies make the earthquakes
+  - the professor: WHY, UH — GAS THAT BUILDS UP IN FISSURES AS THE EARTH SHRINKS!
+  - Scrooge: HE SHORE AIN'T BEEN AROUND, HAS HE, PODNERS?
+- [x] **E38** *The Second-Richest Duck*, p. 20 (1956): Scrooge has proved that he is the richest duck in the world
+  - Scrooge: YOU SEE, DONALD, WHAT JOYS SAVING CAN BRING TO A PERSON! WHAT POWER! WHAT SATISFACTION! WHAT STIRRING VICTORIES!
+  - Donald: MAYBE SO, UNCLE SCROOGE! BUT I'LL STILL TAKE A TALL, COOL SODA!
+- [ ] **E39** *(The Fantastic River Race)*, p. 20 (1957): the race is over, and Ratchet is still worried
+  - Ratchet Gearloose: YES! I'M AFRAID THIS NEW-FANGLED ENGINE ISN'T GOING TO BE ANY GOOD FOR BAKING CUSTARD PIES!
+- [x] **E40** *(Donald's Raucous Role)*, p. 10 (1954): after a war of noise with the neighbors
+  - Donald: I CAN'T MAKE OUT A WORD YOU'RE SAYING! THERE'S SO DOGGONED MUCH STATIC IN THIS HEARING AID!
+- [x] **E41** *(The Chickadee Challenge)*, p. 10 (1955): on "International Twelve-Star Admiral and Deputy Custodian of the Fountain of Inexhaustible Knowledge"
+  - Donald: ONE THING ABOUT THOSE JUNIOR WOODCHUCKS' TITLES ... THEY SURE MAKE A POOR, PLAIN DUCK LIKE ME FEEL LIKE NOBODY AT ALL!
+- [x] **E42** *(The Ice Taxis)*, p. 10 (1955): the nephews ask how he likes their taxi
+  - Donald: SHUT UP! FOR FIVE DOLLARS I SHOULD BE ENTITLED TO RIDE IN SILENCE!
+- [x] **E43** *(The Olympic Hopeful)*, p. 10 (1955): he will not be going to the Olympics, but the nephews have a cup for him
+  - Donald: "IT IS NOT TO WIN, BUT TO TRY THAT IS IMPORTANT!"
+  - Donald: DOGGONE! YOU KIDS MAKE ME FEEL LIKE I'M REALLY SOMEBODY!
+- [x] **E44** *(Camping Confusion)*, p. 10 (1955): a woman with no compass has led them all back to camp
+  - Louie: YES, WE LEARN THAT TO BE A WOODSMAN YOU DON'T NEED A MESS OF GADGETS!
+  - Dewey: ALL YOU NEED IS A BRAIN LIKE A PIGEON!
+- [x] **E45** *The Lost Peg Leg Mine*, p. 10 (1956): all the nuggets are lost again
+  - Donald: DO YOU SUPPOSE THAT SOUND WE HEARD AS WE DROVE AWAY WAS OLD PEG LEG'S GHOST CHUCKLING?
+  - Scrooge: NOPE! IT WAS JUST THOSE CONFOUNDED PACK RATS CRUNCHING THEIR PEANUTS!
+- [x] **E46** *(A Whale of a Story)*, p. 10 (1955): the school bell has rung, and the nephews have left him to dig
+  - Donald (thinks): THOSE LUCKY, LUCKY LITTLE BOWLEGGED DUCKS!
+- [x] **E47** *(Statues of Limitations)*, p. 10 (1955): they have been spoiling each other's good deeds
+  - Donald and the nephews: BOY! DO WE EVER NEED LESSONS ON HOW TO KEEP OUR NOSES OUT OF OTHER PEOPLE'S BUSINESS!
+- [ ] **E48** *(Borderline Hero)*, p. 10 (1956): they have earned new ice skates, by helping Donald on the desert border
+  - a nephew: WHAT ARE WE GOING TO DO WITH ICE SKATES IN THIS COUNTRY?
+- [x] **E49** *(Fearsome Flowers)*, p. 10 (1956): the nephews have some more homework
+  - Donald: LOOK IT UP IN YOUR JUNIOR WOODCHUCKS' GUIDE BOOK! I DON'T KNOW THE ANSWERS TO ANYTHING!
+  - Donald: AND I'M GOING TO KEEP IT THAT WAY!
+- [x] **E50** **(?)** *(Donald's Pet Service)*, p. 10 (1956): they have spent the day feeding other people's pets
+  - a nephew: WORSE STILL — THERE'S AN EXTRA PET NOW THAT WE HAVE TO FEED AND PAMPER!
+  - a nephew: UNCA DONALD — WHO IS THE HUNGRIEST AND CRANKIEST OF THE WHOLE PACK!
+- [x] **E51** *(Losing Face)*, p. 10 (1956): the giant stone head has lost its nose
+  - Donald: EVEN THOUGH I AM THE FIRST GUY IN HISTORY TO MAKE A MONKEY OUT OF A MOUNTAIN!
+- [x] **E52** *(Red Apple Sap)*, p. 10 (1956): the last prize at the fair
+  - Huey: HERE, GLADSTONE, IS A BLUE RIBBON AND A TEN CENT CHECK FROM THE FAIR FOR BEING THE LAZIEST CHARACTER IN DUCKBURG!
+  - Gladstone: WELL, WHAT D'YOU KNOW? I EVEN MAKE IT PAY!
+
+### More: The Narrator
+
+5 quotes, 4 ticked to start with.
+
+- [x] **C27** *(Migrating Millions)*, p. 1 (1956): as men with machines come near Scrooge's money bin
+  - (the caption): THIS IS AN AGE OF CHANGE, OF LITTLE MEN WITH BIG MACHINES MAKING OVER THE FACE OF THE EARTH! IT IS HARD FOR OLD-TIMERS TO LIKE THIS, ESPECIALLY THOSE LIKE UNCLE SCROOGE, WHO ARE "SOT" IN THEIR WAYS!
+- [x] **C28** *(Donald's Raucous Role)*, p. 1 (1954): how the story opens
+  - (the caption): AMONG LIFE'S GREATEST BLESSINGS IS A QUIET NIGHT'S SLEEP!
+- [x] **C29** *(In the Swim)*, p. 9 (1955): as Donald plans to cheat in a swimming race
+  - (the caption): BUT THE BEST LAID PLANS OF MICE AND VILLAINS GO OFT ASKEW!
+- [x] **C30** **(?)** *(A Whale of a Story)*, p. 6 (1955): his plan to catch a whale is working
+  - (the caption): AND, FOR ONCE IN HIS LIFE, DONALD IS RIGHT!
+- [x] **C31** *(Knight in Shining Armor)*, p. 9 (1956): Donald, in armor, gets up to face the lions
+  - (the caption): HE MAY BE OUT OF HIS AGE HERE — A TIN-SUITED THROWBACK IN A NYLON WORLD — BUT HE IS NEEDED!

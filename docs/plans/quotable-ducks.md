@@ -2,11 +2,11 @@
 
 > Status: **the trial list was marked on 2026-12-28, and 101 of its 121 quotes are kept.**
 > Stage 2 is under way: volumes 5, 7 and 8 gave 92 of 146 kept, volumes 9, 10 and 11
-> gave 92 of 119, and volumes 12, 13 and 15 gave 103 of 124. That is 388 quotes so far. No code is
-> written.
+> gave 92 of 119, volumes 12, 13 and 15 gave 103 of 124, and volumes 16, 17 and 18 gave 116 of 139.
+> That is 504 quotes so far. No code is written.
 >
 > - [x] Stage 1, the trial list: three volumes (2026-12-28)
-> - [ ] Stage 2, the other twenty-eight volumes (nine done: 5, 7 to 13 and 15)
+> - [ ] Stage 2, the other twenty-eight volumes (twelve done: 5, 7 to 13 and 15 to 18)
 > - [ ] Stage 3, what the Ledger and this can share
 > - [ ] Stage 4, the table and its checks
 > - [ ] Stage 5, the chapters and the screen
@@ -161,6 +161,33 @@ What the marks say:
 - **Trust the insults.** All five doubtful ones were rescued, so a doubtful insult gets a tick.
 - **My doubtful picks are better than I thought.** 12 of 21 were rescued, against 8 of 19 in the
   third batch.
+
+## The fifth batch
+
+Volumes 16, 17 and 18, picked and marked on 2026-12-29. **116 of the 139 are kept:** 104 of the 114
+that were ticked to start with, and 12 of the 25 that were not.
+
+- **The bar stays where it is.** 104 of 114 ticks stood, about as good as the trial's 95 of 103.
+- **The rate holds.** This batch has about 71,000 words, so the whole library still gives about 900.
+
+| Chapter | Kept | | Chapter | Kept |
+|---|---|---|---|---|
+| On Money | 11 of 12 | | Rogues | 9 of 10 |
+| Work, and How to Avoid It | 6 of 7 | | Words to Live By | 13 of 16 |
+| Donald on Donald | 10 of 14 | | Out of the Blue | 16 of 23 |
+| Donald Against the World | 7 of 7 | | Last Words | 14 of 16 |
+| Insults and Threats | 12 of 14 | | The Narrator | 5 of 5 |
+| The Nephews Reply | 13 of 15 | | | |
+
+What the marks say:
+
+- **Money at the harder bar is still right.** All 11 ticked money lines stood, and the one doubtful
+  one was not rescued.
+- **An insult can still be too tied to its scene.** The one doubtful insult was rescued, but two of
+  the 13 ticked ones were dropped, so the rule is good but not certain.
+- **Three of the ten dropped ticks are from *The Fantastic River Race*,** all that I had picked from it.
+- **Lines on changing times and the land are worth a tick.** All three doubtful ones were rescued: L42,
+  L43 and L44.
 
 ## The chapters
 
