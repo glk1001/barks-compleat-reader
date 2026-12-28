@@ -101,6 +101,9 @@
             x: round(wall_panel_room.x if root.pages_across > 1 else wall_panel_room.right + dp(12))
             y: round(wall_panel_room.y - dp(14) - self.height if root.pages_across > 1 else wall_aside.center_y - self.height / 2 + dp(20))
             spacing: dp(6)
+            # Blank, they are not there to be tapped. A wall that cannot be read says so in the
+            # count's place, with no name.
+            opacity: 1 if root.name_text or root.count_text else 0
             on_release: root.on_story_pressed()
 
             Label:

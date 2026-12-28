@@ -897,6 +897,34 @@ class TestOpeningAStory:
         button.opacity = 0
         assert not button.collide_point(50, 10)
 
+    @pytest.mark.parametrize(
+        ("name", "count", "shown"),
+        [
+            ("CRASH", "170 times", 1),
+            ("Zippo", "", 1),
+            ("", "It could not be read.", 1),
+            ("", "", 0),
+        ],
+        ids=["of a tile", "with no count", "no wall", "blank"],
+    )
+    def test_the_kv_file_hides_the_words_while_there_are_none(
+        self, name: str, count: str, shown: int
+    ) -> None:
+        root = SimpleNamespace(name_text=name, count_text=count)
+        assert eval(_kv_sums("wall_panel_words")["opacity"], {"root": root}) == shown  # noqa: S307
+
+    def test_opened_again_a_tap_before_the_first_panel_is_not_for_the_last_tile(
+        self, up: WallScreen
+    ) -> None:
+        _press(up, KEY_RIGHT)
+        _rest_and_hand_over(up)
+        _close(up)
+        _open(up)
+        up._lay_the_wall()
+        with patch.object(wall_screen_module, "Window"):
+            up.on_story_pressed()
+        assert up._on_open_story.call_args.args[0] == _TILES[0].title
+
     def test_opened_next_it_is_on_the_same_tile_and_says_so(
         self, up: WallScreen, loguru_sink: list[str]
     ) -> None:

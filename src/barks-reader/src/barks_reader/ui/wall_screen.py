@@ -257,6 +257,7 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         if not resumed:
             self._index = 0
             self._put_in_order(self._of.orders[0])
+        self._index_said = self._index  # no words are up: the last ones went with the wall
         self._cursor = None
         self._is_open = True
         # Not now: the screen gets its size only once it is the one shown.
