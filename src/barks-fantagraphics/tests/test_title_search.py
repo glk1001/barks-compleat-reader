@@ -91,6 +91,11 @@ class TestBarksTitleSearch:
         assert [m.label for m in matches] == ["Africa", "Central Africa", "South Africa"]
         assert [m.exact for m in matches] == [True, False, False]
 
+    def test_the_better_match_is_first_whatever_the_alphabet_says(self) -> None:
+        """Foxy Pete starts with the text; Brer Fox, before him in the alphabet, ends with it."""
+        labels = [m.label for m in self.search.get_tags_matching("fox")]
+        assert labels == ["Foxy Pete", "Brer Fox", "Mrs. De Fox"]
+
     def test_a_role_is_found_by_its_name_with_its_one_story(self) -> None:
         """Foxy Pete is Black Pete in Frozen Gold: found by name, he lists that story."""
         (match,) = [m for m in self.search.get_tags_matching("foxy") if m.label == "Foxy Pete"]

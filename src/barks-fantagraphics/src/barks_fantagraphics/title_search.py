@@ -287,10 +287,11 @@ class BarksTitleSearch:
         if not query:
             return []
         inside = len(query) >= SUBSTRING_MIN_CHARS
-        # Keyed by the match's label: a role is its tag's, under another name.
-        best: dict[str, tuple[int, Tags | TagGroups, int]] = {}
+        # Keyed by the match's label: a role is its tag's, under another name. The count is
+        # given for a role; a tag's is looked up, once it is known to be a match.
+        best: dict[str, tuple[int, Tags | TagGroups, int | None]] = {}
 
-        def consider(alias: str, label: str, item: Tags | TagGroups, count: int) -> None:
+        def consider(alias: str, label: str, item: Tags | TagGroups, count: int | None) -> None:
             if alias == query:
                 rank = _EXACT
             elif alias.startswith(query):
@@ -303,22 +304,20 @@ class BarksTitleSearch:
                 best[label] = (rank, item, count)
 
         for alias, item in (*BARKS_TAG_ALIASES.items(), *BARKS_TAG_GROUPS_ALIASES.items()):
-            consider(alias, str(item.value), item, -1)
+            consider(alias, str(item.value), item, None)
         for (tag, _title), name in BARKS_ROLE_NAMES.items():
             consider(name.lower(), name, tag, 1)
-        ranked = sorted(best, key=lambda label: (best[label][0], label))
+        ranked = sorted(best.items(), key=lambda match: (match[1][0], match[0]))
         return [
             TagMatch(
-                item=best[label][1],
+                item=item,
                 label=label,
                 title_count=(
-                    best[label][2]
-                    if best[label][2] >= 0
-                    else BarksTitleSearch.get_tag_title_count(best[label][1])
+                    BarksTitleSearch.get_tag_title_count(item) if count is None else count
                 ),
-                exact=best[label][0] == _EXACT,
+                exact=rank == _EXACT,
             )
-            for label in ranked
+            for label, (rank, item, count) in ranked
         ]
 
     @staticmethod

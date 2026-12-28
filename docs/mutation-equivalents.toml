@@ -696,6 +696,15 @@ reason = "Codec names are case-insensitive: \"UTF-8\" is \"utf-8\"."
 
 [[equivalent]]
 module = "barks_fantagraphics.title_search"
+function = "BarksTitleSearch.get_tags_matching"
+change = """
+- if label not in best or rank < best[label][0]:
++ if label not in best or rank <= best[label][0]:
+"""
+reason = "Two aliases with one label name one tag, so an equal rank puts the same match in again."
+
+[[equivalent]]
+module = "barks_fantagraphics.title_search"
 function = "BarksTitleSearch.get_direct_group_members"
 change = """
 - return list(BARKS_TAG_GROUPS.get(tag_group, []))
