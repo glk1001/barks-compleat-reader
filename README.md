@@ -23,12 +23,12 @@ navigation and a visually engaging interface.
         - **Dollars and Cents**: What a fishing rod, a fur coat or an hour's work costs in Duckburg: some three hundred
           sums of money spoken in the stories, in the words of the speech bubble, with what most of them come to in
           today's dollars. Each opens its story, with its page offered.
-        - **Sound Effects**: A wall of the noises Barks lettered, from CRASH and ZOW to those he used only once: more
-          than six hundred words, each a picture cut from a page, the most used first or from A to Z. Each opens its
-          story, with its page offered.
         - **Characters**: A wall of everyone Barks drew, from Donald to those in a single story: some four hundred
           characters, each a picture cut from a page, those in the most stories first or from A to Z. Each opens the
           story its picture is from, and a button lists the others the character is in.
+        - **Sound Effects**: A wall of the noises Barks lettered, from CRASH and ZOW to those he used only once: more
+          than six hundred words, each a picture cut from a page, the most used first or from A to Z. Each opens its
+          story, with its page offered.
 - **Search**: Quickly find titles by name, stories by specific tags, or stories by the words in their speech
   bubbles (the *Words* search) using the integrated search boxes.
 - **Rich User Interface**: A dynamic 'TreeView' provides easy navigation, while the main view displays context-aware

@@ -664,21 +664,12 @@ class _SpecBuilder:
         )
 
     def _wall_specs(self) -> tuple[NodeSpec, ...]:
-        """Return the 'Sound Effects' and 'Characters' nodes, each if its wall's file is there.
+        """Return the 'Characters' and 'Sound Effects' nodes, each if its wall's file is there.
 
         A data pack from before a wall has no such file.
         """
         sys_paths = self._reader_settings.sys_file_paths
         walls = (
-            (
-                sys_paths.get_sound_effects_file(),
-                NodeSpec(
-                    kind=NodeKind.STORY_GROUP,
-                    text=get_bold_markup_text(SOUND_EFFECTS_NODE_TEXT),
-                    destination=SoundEffectsDestination(),
-                    press_action=PressAction.OPEN_SOUND_EFFECTS,
-                ),
-            ),
             (
                 sys_paths.get_characters_file(),
                 NodeSpec(
@@ -686,6 +677,15 @@ class _SpecBuilder:
                     text=get_bold_markup_text(CHARACTERS_NODE_TEXT),
                     destination=CharactersDestination(),
                     press_action=PressAction.OPEN_CHARACTERS,
+                ),
+            ),
+            (
+                sys_paths.get_sound_effects_file(),
+                NodeSpec(
+                    kind=NodeKind.STORY_GROUP,
+                    text=get_bold_markup_text(SOUND_EFFECTS_NODE_TEXT),
+                    destination=SoundEffectsDestination(),
+                    press_action=PressAction.OPEN_SOUND_EFFECTS,
                 ),
             ),
         )

@@ -273,8 +273,8 @@ _EXPLORATIONS_SNAPSHOT = """
 STORY_GROUP text='[b]Explorations[/b]' dest=ExplorationsDestination() press=TOGGLE_ONLY register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Atlas[/b]' dest=AtlasDestination() press=OPEN_ATLAS register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Dollars and Cents[/b]' dest=LedgerDestination() press=OPEN_LEDGER register=None lazy=False repopulate=False
-  STORY_GROUP text='[b]Sound Effects[/b]' dest=SoundEffectsDestination() press=OPEN_SOUND_EFFECTS register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Characters[/b]' dest=CharactersDestination() press=OPEN_CHARACTERS register=None lazy=False repopulate=False
+  STORY_GROUP text='[b]Sound Effects[/b]' dest=SoundEffectsDestination() press=OPEN_SOUND_EFFECTS register=None lazy=False repopulate=False
 """  # noqa: E501
 
 _SEARCH_SNAPSHOT = """
@@ -429,23 +429,23 @@ class TestStoriesSubtree:
         assert ledger.children == ()
         assert ledger.lazy_children is None
 
-    def test_the_sound_effects_are_a_row_with_nothing_under_it_that_opens_its_screen(
-        self, specs: tuple[NodeSpec, ...]
-    ) -> None:
-        sound_effects = specs[1].children[3].children[2]
-        assert sound_effects.destination == SoundEffectsDestination()
-        assert sound_effects.press_action is PressAction.OPEN_SOUND_EFFECTS
-        assert sound_effects.children == ()
-        assert sound_effects.lazy_children is None
-
     def test_the_characters_are_a_row_with_nothing_under_it_that_opens_its_screen(
         self, specs: tuple[NodeSpec, ...]
     ) -> None:
-        characters = specs[1].children[3].children[3]
+        characters = specs[1].children[3].children[2]
         assert characters.destination == CharactersDestination()
         assert characters.press_action is PressAction.OPEN_CHARACTERS
         assert characters.children == ()
         assert characters.lazy_children is None
+
+    def test_the_sound_effects_are_a_row_with_nothing_under_it_that_opens_its_screen(
+        self, specs: tuple[NodeSpec, ...]
+    ) -> None:
+        sound_effects = specs[1].children[3].children[3]
+        assert sound_effects.destination == SoundEffectsDestination()
+        assert sound_effects.press_action is PressAction.OPEN_SOUND_EFFECTS
+        assert sound_effects.children == ()
+        assert sound_effects.lazy_children is None
 
     @pytest.mark.parametrize(
         ("missing", "left"),
