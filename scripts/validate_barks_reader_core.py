@@ -53,7 +53,7 @@ from barks_fantagraphics.page_classes import CleanPage
 from barks_fantagraphics.pages import get_srce_and_dest_pages_in_order
 from barks_fantagraphics.speech_groupers import join_line_breaks
 from barks_fantagraphics.speech_markup import strip_markup
-from barks_fantagraphics.speech_types import SOUND_EFFECT
+from barks_fantagraphics.speech_types import BACKGROUND, SOUND_EFFECT
 from barks_fantagraphics.splash_pages import get_panel_fractions, get_splash_pages
 from barks_fantagraphics.whoosh_search_engine import (
     ENTITY_TYPES,
@@ -82,6 +82,7 @@ from barks_reader.core.fantagraphics_volumes import (
 from barks_reader.core.image_pipeline import load_pil as reader_load_pil
 from barks_reader.core.page_info_adapters import FantagraphicsPanelSegmentsAdapter
 from barks_reader.core.reader_utils import is_blank_page, is_title_page
+from barks_reader.core.sign_wall import SignTile, read_sign_wall
 from barks_reader.core.sound_effects import SoundEffectTile, read_wall
 from barks_reader.core.speech_statistics import (
     CLOUD_GLOB,
@@ -389,6 +390,7 @@ def _check_word_clouds(phase: PhaseResult, path: Path) -> None:
 
 GENERATE_SOUND_EFFECTS = "scripts/generate_sound_effect_tiles.py"
 GENERATE_CHARACTERS = "scripts/generate_character_tiles.py"
+GENERATE_SIGNS = "scripts/generate_sign_tiles.py"
 # How far a tile's shape may be from the table's: its pixels are whole ones.
 _ASPECT_TOLERANCE = 0.01
 
@@ -411,6 +413,11 @@ CHARACTERS_FILE = WallFile(
     "characters_file",
     lambda file: [(tile.name, tile) for tile in read_characters(file)],
     GENERATE_CHARACTERS,
+)
+SIGNS_FILE = WallFile(
+    "signs_file",
+    lambda file: [(tile.name, tile) for tile in read_sign_wall(file)],
+    GENERATE_SIGNS,
 )
 
 
@@ -484,7 +491,7 @@ def _check_generated_files(phase: PhaseResult, sys_paths: SystemFilePaths) -> No
     """Check the files made from sources elsewhere are the ones recorded, and current.
 
     The how-to's pages, the introduction's page, the app's icons, the Statistics
-    screen's word table and clouds and the walls of sound effects and characters are each held to
+    screen's word table and clouds and the walls of pictures are each held to
     ``scripts/generated-files.json``: a source edited since the set was made, or files
     that are not the ones recorded, is a stale set (``scripts/generated_files.py``,
     which also records them).
@@ -574,6 +581,7 @@ def phase2_system_file_paths(
     for path, wall in (
         (sys_paths.get_sound_effects_file(), SOUND_EFFECTS_FILE),
         (sys_paths.get_characters_file(), CHARACTERS_FILE),
+        (sys_paths.get_signs_file(), SIGNS_FILE),
     ):
         _check_wall_file(phase, path, wall, segments_root_dir)
     _check_generated_files(phase, sys_paths)
@@ -2824,8 +2832,9 @@ def phase13_search_index(
     from an earlier grouping of the page tags the bubbles beside it), that every quote
     of the Ledger is said where the table says it is, that every word of the wall of
     sound effects is lettered where its tile is from, that every tile of the wall of
-    characters is from a story its character is tagged in, and that the term and speaker
-    sidecars the reader's indexes list agree with the bubbles stored.
+    characters is from a story its character is tagged in, that every sign of the wall of
+    signs is on its page, and that the term and speaker sidecars the reader's indexes list
+    agree with the bubbles stored.
 
     Args:
         collector: Aggregator for phase results.
@@ -2873,6 +2882,7 @@ def phase13_search_index(
         _check_speech_charts(phase, engine, sys_paths.get_statistics_dir())
         _check_sound_effect_words(phase, engine, sys_paths.get_sound_effects_file())
         _check_characters(phase, engine, volumes, sys_paths.get_characters_file())
+        _check_signs(phase, engine, sys_paths.get_signs_file())
 
     phase.summary_extra = (
         f"({len(volumes)} volumes, {len(indexed_titles)} titles,"
@@ -3161,18 +3171,7 @@ def _check_characters(
         return  # the System File Paths phase has said so
     phase.items_checked += len(tiles)
     characters = {character.name: character for character in wall_characters()}
-    story_pages = {
-        (fields["title"], int(fields["fanta_vol"]), fields["fanta_page"]): fields["comic_page"]
-        for fields in engine.iter_all_stored_fields()
-    }
-
-    def is_there(tile: CharacterTile) -> bool:
-        if tile.title in ONE_PAGERS:
-            # The index has it under the story it is printed beside.
-            volume, page = get_one_pager_fanta_vol_and_page(tile.title)
-            return tile.page is None and (volume, f"{page:03}") == (tile.volume, tile.fanta_page)
-        place = (ENUM_TO_STR_TITLE[tile.title], tile.volume, tile.fanta_page)
-        return tile.page is not None and tile.page == story_pages.get(place)
+    story_pages = _story_pages(engine)
 
     def is_tagged(tile: CharacterTile) -> bool:
         character = characters.get(tile.name)
@@ -3181,7 +3180,10 @@ def _check_characters(
         return not character.titles or ENUM_TO_STR_TITLE[tile.title] in character.titles
 
     for kind, wrong in (
-        ("character_not_on_page", [tile for tile in tiles if not is_there(tile)]),
+        (
+            "character_not_on_page",
+            [tile for tile in tiles if not _opens_at_its_page(tile, story_pages)],
+        ),
         ("character_not_tagged_so", [tile for tile in tiles if not is_tagged(tile)]),
     ):
         if wrong:
@@ -3207,6 +3209,59 @@ def _check_characters(
         phase.add(
             f"kind=character_without_a_tile characters={len(missing)}"
             f' first="{missing[0]}" (add to {BOXES_FILE.name}, and rerun {GENERATE_CHARACTERS})'
+        )
+
+
+def _story_pages(engine: SearchEngine) -> dict[tuple[str, int, str], str]:
+    """Return the page of the story each page of a volume is, as the index has it."""
+    return {
+        (fields["title"], int(fields["fanta_vol"]), fields["fanta_page"]): fields["comic_page"]
+        for fields in engine.iter_all_stored_fields()
+    }
+
+
+def _opens_at_its_page(tile: WallTile, story_pages: dict[tuple[str, int, str], str]) -> bool:
+    """Say whether the page a tile opens its story at is the one its picture is from."""
+    if tile.title in ONE_PAGERS:
+        # The index has it under the story it is printed beside.
+        volume, page = get_one_pager_fanta_vol_and_page(tile.title)
+        return tile.page is None and (volume, f"{page:03}") == (tile.volume, tile.fanta_page)
+    place = (ENUM_TO_STR_TITLE[tile.title], tile.volume, tile.fanta_page)
+    return tile.page is not None and tile.page == story_pages.get(place)
+
+
+def _check_signs(phase: PhaseResult, engine: SearchEngine, wall_file: Path) -> None:
+    """Check the wall of signs against the index: that each sign is on the page it is from.
+
+    Its panel is not held to the index's. A tile's is from the OCR, which is corrected between
+    one index and the next.
+
+    Args:
+        phase: The Search Index phase.
+        engine: The index.
+        wall_file: The wall's file.
+
+    """
+    try:
+        tiles = read_sign_wall(wall_file)
+    except WallFileError:
+        return  # the System File Paths phase has said so
+    phase.items_checked += len(tiles)
+    signs = [f for f in engine.iter_all_stored_fields() if f.get("type") == BACKGROUND]
+    lettered = {(bubble.page, bubble.text) for bubble in bubbles_from_stored_fields(signs)}
+    story_pages = _story_pages(engine)
+
+    def is_there(tile: SignTile) -> bool:
+        is_lettered = ((str(tile.volume), tile.fanta_page), tile.name) in lettered
+        return is_lettered and _opens_at_its_page(tile, story_pages)
+
+    gone = [tile for tile in tiles if not is_there(tile)]
+    if gone:
+        first = gone[0]
+        phase.add(
+            f"Title:{ENUM_TO_STR_TITLE[first.title]} kind=sign_not_on_page tiles={len(gone)}"
+            f' first="{first.name}" volume={first.volume} page={first.fanta_page}'
+            f" (rerun {GENERATE_SIGNS})"
         )
 
 

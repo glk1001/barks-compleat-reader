@@ -14,7 +14,7 @@ ELSEWHERE = Place(9, "157", 3)
 # A panel whose hundredths are ten pixels each.
 PANEL = Box(100, 200, 1100, 1200)
 CROP = Crop(30, 30, 60, 60)
-LINE = SignLine("KEEP OUT!", "Warnings", Picture(PLACE))
+LINE = SignLine("KEEP OUT!", "Warnings and notices", Picture(PLACE))
 
 
 def sign(words: str = "KEEP OUT!", place: Place = PLACE, **changes: object) -> Sign:
@@ -27,11 +27,11 @@ class TestReadSigns:
     def test_each_line_is_under_its_heading(self) -> None:
         text = (
             "# A note\n\n[For sale]\nPIES = 9/152/8\n\n"
-            "[Warnings]\nKEEP OUT! = 9/152/8 @ 30 30 60 60  # a head is over it"
+            "[Warnings and notices]\nKEEP OUT! = 9/152/8 @ 30 30 60 60  # a head over it"
         )
         assert read_signs(text) == [
             SignLine("PIES", "For sale", Picture(PLACE)),
-            SignLine("KEEP OUT!", "Warnings", Picture(PLACE, CROP), "a head is over it"),
+            SignLine("KEEP OUT!", "Warnings and notices", Picture(PLACE, CROP), "a head over it"),
         ]
 
     @pytest.mark.parametrize("words", ["$1 = 4 PIES", "ROOM #9", '"PIES" + CAKES'])
@@ -47,6 +47,10 @@ class TestReadSigns:
     def test_a_line_under_no_heading_is_refused(self) -> None:
         with pytest.raises(ChoicesError, match=r'Line 1 is under no "\[heading\]"'):
             read_signs("PIES = 9/152/8")
+
+    def test_a_kind_there_is_not_is_refused(self) -> None:
+        with pytest.raises(ChoicesError, match=r'Line 1 is not one of the kinds .*"\[Pies\]"'):
+            read_signs("[Pies]\nPIES = 9/152/8")
 
     def test_the_same_words_twice_are_refused(self) -> None:
         with pytest.raises(ChoicesError, match='Line 3 is a second one for "PIES"'):

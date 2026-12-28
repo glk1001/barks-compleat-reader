@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
+from barks_reader.core.sign_wall import SIGN_KINDS
 from sound_effect_tiles import Box, ChoicesError, Place, crop_box
 from wall_crops import Crop, Picture, read_picture
 
@@ -82,7 +83,7 @@ class SignLine:
 
 
 @dataclass(frozen=True, slots=True)
-class SignTile:
+class PickedSign:
     """One sign's place on the wall, and on the review page.
 
     Args:
@@ -110,7 +111,8 @@ def read_signs(text: str) -> list[SignLine]:
 
     Raises:
         ChoicesError: A line is not a sign's words, "=", and a panel with or without a box, or
-            it is under no heading, or its words are there twice.
+            it is under no heading, or its words are there twice, or a heading is not one of
+            the wall's kinds.
 
     """
     lines: dict[str, SignLine] = {}
@@ -121,6 +123,9 @@ def read_signs(text: str) -> list[SignLine]:
             continue
         if heading := _HEADING.fullmatch(entry):
             kind = heading[1]
+            if kind not in SIGN_KINDS:
+                msg = f'Line {number} is not one of the kinds of sign: "{entry}".'
+                raise ChoicesError(msg)
             continue
         found = _LINE.fullmatch(entry)
         picture = read_picture(found[2], number) if found else None
@@ -140,7 +145,7 @@ def read_signs(text: str) -> list[SignLine]:
     return list(lines.values())
 
 
-def pick_signs(lines: Iterable[SignLine], signs: Iterable[Sign]) -> list[SignTile]:
+def pick_signs(lines: Iterable[SignLine], signs: Iterable[Sign]) -> list[PickedSign]:
     """Find the sign of every line.
 
     Args:
@@ -169,7 +174,9 @@ def pick_signs(lines: Iterable[SignLine], signs: Iterable[Sign]) -> list[SignTil
             lost.append(f'"{line.words}" is not lettered at {line.picture.place}')
             continue
         tiles.append(
-            SignTile(line, sign, line.picture.crop or sign.crop, _elsewhere(sign, alike[sign.key]))
+            PickedSign(
+                line, sign, line.picture.crop or sign.crop, _elsewhere(sign, alike[sign.key])
+            )
         )
     if lost:
         raise ChoicesError("; ".join(lost) + ".")
@@ -186,7 +193,7 @@ def _elsewhere(sign: Sign, alike: Iterable[Sign]) -> tuple[Sign, ...]:
     return tuple(by_place.values())
 
 
-def left_off(signs: Iterable[Sign], tiles: Sequence[SignTile]) -> list[Sign]:
+def left_off(signs: Iterable[Sign], tiles: Sequence[PickedSign]) -> list[Sign]:
     """Return the signs that are not on the wall, for one to be asked for.
 
     Args:

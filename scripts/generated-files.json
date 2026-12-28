@@ -194,6 +194,15 @@
       "src/barks-fantagraphics/data/story-titles/Rich Tommaso - On Coloring Barks.ini": "396bae73892c82a451568519345babf4db4dce24137a4c9286fcb6794d8d755b"
     }
   },
+  "signs": {
+    "outputs": {
+      "Signs and Headlines.zip": "30fb8a756678111ba6537d4544b19331d97a53b091ddc8e97c6bbe47101d1f78"
+    },
+    "sources": {
+      "scripts/sign_choices.txt": "addcd51bbc8a95ce4667741e0440dd8b587619c3f028b3af9a8814192f46aaba",
+      "the search index": "39a98c5d970f9f53538434a89baaef7074044380f9195f49d53c622520c515fa"
+    }
+  },
   "sound-effects": {
     "outputs": {
       "Sound Effects.zip": "bfd91d969b7262135bb20e542ff2f6dfbcb5bbae9cc33be433a4e8d6aa5cde40"

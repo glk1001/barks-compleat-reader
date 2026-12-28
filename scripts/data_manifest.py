@@ -89,6 +89,7 @@ READER_FILES_ENTRIES = (
     "Fantagraphics-panel-segments",
     "Indexes",
     "Reader Icons",
+    "Signs and Headlines.zip",
     "Sound Effects.zip",
     "Statistics",
     "Various",

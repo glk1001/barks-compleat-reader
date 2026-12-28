@@ -20,6 +20,7 @@ _EXPECTED_PATHS: tuple[tuple[str, str], ...] = (
     ("get_statistics_dir", "Statistics"),
     ("get_sound_effects_file", "Sound Effects.zip"),
     ("get_characters_file", "Characters.zip"),
+    ("get_signs_file", "Signs and Headlines.zip"),
     (
         "get_barks_reader_fantagraphics_overrides_root_dir",
         "Fantagraphics Volumes Overrides",
@@ -107,6 +108,8 @@ _EXPECTED_PATHS: tuple[tuple[str, str], ...] = (
         "Reader Icons/ActionBar Icons/menu-hamburger-icon.png",
     ),
 )
+# The walls of pictures, which a data pack from before them has not got.
+_WALLS = frozenset({"Sound Effects.zip", "Characters.zip", "Signs and Headlines.zip"})
 
 
 def _build_asset_tree(root: Path) -> None:
@@ -244,6 +247,7 @@ class TestSetBarksReaderFilesDirValidation:
             "Statistics",
             "Sound Effects.zip",
             "Characters.zip",
+            "Signs and Headlines.zip",
             "Fantagraphics-panel-segments",
             "Various/documents/illustrated-history",
         ],
@@ -265,7 +269,7 @@ class TestSetBarksReaderFilesDirValidation:
         [
             relative
             for _getter, relative in _EXPECTED_PATHS
-            if Path(relative).suffix and relative not in {"Sound Effects.zip", "Characters.zip"}
+            if Path(relative).suffix and relative not in _WALLS
         ],
     )
     def test_every_file_a_getter_names_is_required(self, tmp_path: Path, missing: str) -> None:

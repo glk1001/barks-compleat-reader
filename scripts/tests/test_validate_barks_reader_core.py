@@ -53,6 +53,7 @@ from barks_reader.core.reader_settings import (
     WIKI_BUNDLE_DIR,
     WIKI_BUNDLE_SUBDIR,
 )
+from barks_reader.core.sign_wall import SignTile
 from barks_reader.core.sound_effects import SoundEffectTile
 from barks_reader.core.speech_statistics import (
     PAGE_SPEECH_CHART_FILES,
@@ -165,6 +166,17 @@ class TestWallFiles:
         ]
         assert sound.errors == []
         assert no_picture.errors == ["characters_file: no picture tiles/Zippo.jpg for Zippo"]
+
+    def test_the_wall_of_signs_is_checked_alike(self, tmp_path: Path) -> None:
+        file = tmp_path / "Signs and Headlines.zip"
+        not_there = self._run(file, core.SIGNS_FILE)
+        _write_wall(file, [_sign()])
+        sound = self._run(file, core.SIGNS_FILE)
+
+        assert not_there.errors == [
+            f"signs_file: missing {file} (run scripts/generate_sign_tiles.py)"
+        ]
+        assert sound.errors == []
 
     def test_a_tile_from_a_page_with_no_panel_segments(self, tmp_path: Path) -> None:
         """The app cannot cut its panel, and shows the tile in its place."""
@@ -1014,6 +1026,7 @@ def _index(
     sys_paths.get_statistics_dir.return_value = tmp_path / "Statistics"
     sys_paths.get_sound_effects_file.return_value = tmp_path / "Sound Effects.zip"
     sys_paths.get_characters_file.return_value = tmp_path / "Characters.zip"
+    sys_paths.get_signs_file.return_value = tmp_path / "Signs and Headlines.zip"
     return sys_paths
 
 
@@ -1032,9 +1045,16 @@ def _character(name: str = "Zippo", **changes: Any) -> CharacterTile:  # noqa: A
     return replace(tile, **changes)
 
 
+def _sign(name: str = "KEEP OUT!", **changes: Any) -> SignTile:  # noqa: ANN401
+    """Return a tile whose picture is from where ``_bubble`` has its bubbles, on page 041."""
+    title = STR_TITLE_TO_ENUM[ANDES]
+    tile = SignTile(name, "For sale", title, "1", 7, "041", 1, "tiles/001.jpg", aspect=2.0)
+    return replace(tile, **changes)
+
+
 def _write_wall(
     file: Path,
-    tiles: Sequence[SoundEffectTile | CharacterTile],
+    tiles: Sequence[SoundEffectTile | CharacterTile | SignTile],
     pictures: dict[str, bytes] | None = None,
 ) -> None:
     """Write the wall's file, with a picture twice as wide as it is tall for each tile."""
@@ -1799,3 +1819,38 @@ class TestTheWallOfCharacters:
         hassan = core.Character("Hassan", frozenset({"Hassan"}), frozenset({unpublished}), 1)
         with patch.object(type(self), "_CHARACTERS", (*self._CHARACTERS, hassan)):
             assert self._run(tmp_path, *self._wall()) == []
+
+
+class TestTheWallOfSigns:
+    """The wall is held to the index: here with one sign, on page 041."""
+
+    @staticmethod
+    def _run(tmp_path: Path, *tiles: SignTile) -> list[str]:
+        docs = [
+            _bubble(ANDES, "041", "0", "KEEP\nOUT!", kind="background"),
+            _bubble(ANDES, "041", "1", "GO AWAY!", "Donald"),
+        ]
+        sys_paths = _index(tmp_path, docs)
+        _write_wall(sys_paths.get_signs_file(), tiles)
+        return [error for error in _run_index_phase(sys_paths).errors if "sign_" in error]
+
+    def test_a_wall_whose_signs_are_on_their_pages_is_current(self, tmp_path: Path) -> None:
+        assert self._run(tmp_path, _sign(), _sign(panel=2)) == []
+
+    @pytest.mark.parametrize(
+        "changes",
+        [
+            {"name": "KEEP IN!"},
+            {"name": "GO AWAY!"},
+            {"fanta_page": "042"},
+            {"volume": 8},
+            {"page": "2"},
+            {"page": None},
+        ],
+        ids=str,
+    )
+    def test_a_sign_that_is_not_on_its_page(self, tmp_path: Path, changes: dict[str, Any]) -> None:
+        gone = _sign(**changes)
+        (error,) = self._run(tmp_path, _sign(), gone)
+        assert f"Title:{ANDES} kind=sign_not_on_page tiles=1" in error
+        assert f'first="{gone.name}"' in error

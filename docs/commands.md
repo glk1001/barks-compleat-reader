@@ -102,9 +102,12 @@ uv run scripts/generate_character_tiles.py --indexes-dir "~/opt/barks-reader/Rea
 open the file it writes in a browser, press a tile to change its crop or its panel, or to drop it,
 or press "Those left off" to add another sign. Put the lines the page gives in
 `scripts/sign_choices.txt`, under its header, and run it again. A line whose sign the index and the
-OCR do not have there is an error that names it. It takes a minute and a half:
+OCR do not have there is an error that names it. `--wall-file` writes the file the app reads,
+encrypted with `BARKS_ZIPS_KEY`: a new index or list makes that stale, and `--record signs` goes
+after it, below. It takes a minute and a half:
 ```bash
 uv run scripts/generate_sign_tiles.py --indexes-dir "~/opt/barks-reader/Reader Files/Indexes" --review-file build/sign-wall.html
+uv run scripts/generate_sign_tiles.py --indexes-dir "~/opt/barks-reader/Reader Files/Indexes" --review-file build/sign-wall.html --wall-file "~/opt/barks-reader/Reader Files/Signs and Headlines.zip"
 ```
 
 **Make the atlas's outlines** (the land in triangles, the coasts and the borders, from six
@@ -148,7 +151,7 @@ uv run scripts/generate_article_pages.py rich-tommaso --install
 
 **Check the generated files are current** (the how-to's pages, the introduction's page,
 the censorship fixes' pages, the app's icons, the Statistics screen's speech charts and word clouds,
-the walls of sound effects and characters,
+the walls of sound effects, characters and signs,
 each generated article's pages and the atlas's outlines, each held to the hashes of its sources
 and of its files in `scripts/generated-files.json`; `validate` runs the same check;
 `--list`; after regenerating a set, `--record NAME` or `--record all`, then commit the record;

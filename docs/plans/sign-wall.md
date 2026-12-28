@@ -6,7 +6,7 @@
 >
 > - [x] Stage 1, the list of signs
 > - [x] Stage 2, the tiles, and the maintainer's look through them
-> - [ ] Stage 3, the wall's file and its checks
+> - [x] Stage 3, the wall's file and its checks
 > - [ ] Stage 4, the wall, in its two orders
 > - [ ] Stage 5, finish
 
@@ -88,7 +88,7 @@ As the other walls do, in keys, taps, focus frame, the whole panel, Close and Go
 - **In the app** it is a `Wall` in a module of its own in `barks_reader.core`, with its file's
   path, its node in the tree and its log lines. The screen is the one there is.
 - **The nightly check** has the other walls' checks of the tiles, and that the index still has each
-  sign's words in its panel.
+  sign's words on its page.
 
 ## Stages
 
@@ -101,8 +101,7 @@ Each is its own change, green on its own.
      and the McDucks and the Beagle Boys.
    - *14 lines have a note* that the crop wants a hand.
    - *For stage 3:* the index is of 2026-12-25, and has two signs of `22/184` in panel 2. The OCR
-     was put right on 2026-12-28, and has them in panel 1, as the list does. The index has to be
-     rebuilt before the nightly check looks at the wall.
+     was put right on 2026-12-28, and has them in panel 1, as the list does.
 2. **The tiles.** The script and the review page. *Needs the maintainer:* the look through.
    - *The script* is `scripts/generate_sign_tiles.py`, run as `docs/commands.md` says. It writes
      the review page. The wall's file is for stage 3, with the module that reads it.
@@ -114,8 +113,15 @@ Each is its own change, green on its own.
      panels. Six keep a note, as the sign is cut off or covered in the drawing itself.
    - *Looked through on 2026-12-28:* six dropped and *Baby kills mother* added, which leaves 495
      signs from 237 stories.
-3. **The wall's file and its checks.** The table, the zip, the validator, and the entries in
-   `scripts/generated-files.json` and `scripts/data_manifest.py`.
+3. **The wall's file and its checks.** *Done on 2026-12-28.* `Signs and Headlines.zip` has a row
+   for each of the 495, by the year of its story, and 23 MB of tiles. It is one of the data pack's
+   entries and of the recorded generated files.
+   - *The nightly check* reads every tile as the app will, and that the index has each sign's
+     words on its page. It does not hold the panel to the index's: see the next point.
+   - *The index was not rebuilt*, as the OCR was still being corrected. A correction to another
+     balloon of a page renumbers its signs, so the script knows a sign by its words. One whose own
+     words are corrected is an error that names it, until the index is next rebuilt.
+   - *The kinds* are `SIGN_KINDS` in `core/sign_wall.py`, in the wall's order.
 4. **The wall**, in its two orders, with a GUI test that opens a story from it and goes back.
 5. **Finish.** GUI timing budgets, a leak test, the spread matrix, `docs/how-to-use.md` with its
    generated pages, `docs/code-walkthrough.md`, `docs/commands.md`, the README, and the backlog

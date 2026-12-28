@@ -41,6 +41,7 @@ def _dirs(root: Path) -> ReaderDirs:
         statistics=root / "Statistics",
         sound_effects=root / "Sound Effects.zip",
         characters=root / "Characters.zip",
+        signs=root / "Signs and Headlines.zip",
         indexes=root / "Indexes",
         reader_files=root,
     )
@@ -487,6 +488,17 @@ class TestTheSetsThereAre:
         } <= found["sources"].keys()
         assert list(found["outputs"]) == ["Characters.zip"]
 
+    def test_the_signs_are_made_from_the_index_and_their_list(self, tmp_path: Path) -> None:
+        root = write_tree(tmp_path / "reader", {"Indexes/a.seg": b"a"})
+        (signs,) = [s for s in GENERATED_SETS if s.name == generated_files.SIGNS]
+
+        assert signs.outputs(_dirs(root)) == []
+        write_tree(root, {"Signs and Headlines.zip": b"the wall"})
+
+        found = generated_files.current(signs, _dirs(root))
+        assert found["sources"].keys() == {INDEX_SOURCE, "scripts/sign_choices.txt"}
+        assert list(found["outputs"]) == ["Signs and Headlines.zip"]
+
     def test_a_picture_of_the_maintainer_s_own_is_a_source_where_there_is_a_folder_of_them(
         self, tmp_path: Path
     ) -> None:
@@ -589,6 +601,9 @@ class TestTheSetsThereAre:
 
             def get_characters_file(self) -> Path:
                 return tmp_path / "Characters.zip"
+
+            def get_signs_file(self) -> Path:
+                return tmp_path / "Signs and Headlines.zip"
 
             def get_barks_reader_indexes_dir(self) -> Path:
                 return tmp_path / "Indexes"

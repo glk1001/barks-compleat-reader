@@ -14,28 +14,37 @@ there shows its panel, with a frame to move the crop with, and any other panel t
 words. A sign that was left off can be asked for. The page gives the whole of the choices
 file's lines back, after which this is run again.
 
+``--wall-file`` writes the wall as the app reads it (``core/sign_wall.py``): its table, and the
+tiles, encrypted with ``BARKS_ZIPS_KEY``.
+
 Usage:
     uv run scripts/generate_sign_tiles.py \
         --indexes-dir "~/opt/barks-reader/Reader Files/Indexes" \
-        --review-file build/sign-wall.html
+        --review-file build/sign-wall.html \
+        --wall-file "~/opt/barks-reader/Reader Files/Signs and Headlines.zip"
 """
 
 from __future__ import annotations
 
 import json
+import os
 from collections import defaultdict
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Final
 
 import typer
-from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE
+from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, STR_TITLE_TO_ENUM
+from barks_fantagraphics.comic_book_info import ONE_PAGERS
 from barks_fantagraphics.comics_database import ComicsDatabase
 from barks_fantagraphics.panel_boxes import TitlePanelBoxes
 from barks_fantagraphics.speech_groupers import PRELIM_ENGINES, get_ocr_prelim_groups_json_file
 from barks_fantagraphics.speech_types import BACKGROUND
 from barks_fantagraphics.whoosh_search_engine import SearchEngine
+from barks_reader.core.sign_wall import SIGN_KINDS, SignTile
 from barks_reader.core.speech_statistics import bubbles_from_stored_fields, story_of
-from sign_tiles import CHOICES_FILE, Sign, SignTile, left_off, pick_signs, read_signs
+from barks_reader.core.wall_file import TILES_DIR
+from dotenv import load_dotenv
+from sign_tiles import CHOICES_FILE, PickedSign, Sign, left_off, pick_signs, read_signs
 from sound_effect_tiles import Box, Place
 from wall_crops import Picture
 from wall_cutting import (
@@ -47,6 +56,7 @@ from wall_cutting import (
     page_image_file,
 )
 from wall_review_page import fill_review_page
+from wall_zip import KEY_VARIABLE, write_wall_file
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
@@ -54,6 +64,7 @@ if TYPE_CHECKING:
     from barks_fantagraphics.panel_boxes import PagePanelBoxes
     from wall_cutting import CutTile
 
+REPO_ROOT: Final = Path(__file__).resolve().parent.parent
 REVIEW_TEMPLATE: Final = Path(__file__).with_name("wall_tile_review.html")
 # How many panels the review page has of a sign, its tile's included.
 _MAX_SHOWN: Final = 8
@@ -74,17 +85,21 @@ def signs_on_page(
 
     Returns:
         The signs the OCR still has as the index has them, and that are in a panel of the
-        page. The panel is the OCR's: an index is some way behind it while that is corrected.
+        page. An index is some way behind the OCR while that is corrected, so the panel is the
+        OCR's, and a sign is known by its words: a correction beside it changes its number.
 
     """
+    by_words: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
+    for group in ocr_groups.values():
+        if group["type"] == BACKGROUND:
+            by_words[group["ai_text"]].append(group)
     whole_page = Box(0, 0, page.page_width, page.page_height)
     signs = []
     for fields in fields_on_page:
-        group = ocr_groups.get(fields["content_id"])
-        if group is None or group["type"] != BACKGROUND:
+        lettered_so = by_words[fields["content_raw"]]
+        if not lettered_so:
             continue
-        if group["ai_text"] != fields["content_raw"]:
-            continue
+        group = lettered_so.pop(0)
         panel_num = int(group["panel_num"])
         if not 1 <= panel_num <= len(page.panel_boxes):
             continue
@@ -145,17 +160,54 @@ def find_signs(
     return signs
 
 
-def shown_signs(tile: SignTile) -> list[Sign]:
+def shown_signs(tile: PickedSign) -> list[Sign]:
     """Return what the review page has for a sign: its tile's panel, then the best others."""
     return [tile.sign, *tile.others][:_MAX_SHOWN]
 
 
-def cut_tiles(comics_database: ComicsDatabase, tiles: Iterable[SignTile]) -> dict[str, CutTile]:
+def cut_tiles(comics_database: ComicsDatabase, tiles: Iterable[PickedSign]) -> dict[str, CutTile]:
     """Return the tile of every sign, by its words."""
     on_page: dict[tuple[int, str], dict[str, Box]] = defaultdict(dict)
     for tile in tiles:
         on_page[tile.sign.place[:2]][tile.line.words] = tile.crop.box_in(tile.sign.panel)
     return cut_from_pages(comics_database, on_page)
+
+
+def wall_table(tiles: Iterable[PickedSign], cuts: Mapping[str, CutTile]) -> list[SignTile]:
+    """Return the wall's tiles as the app reads them.
+
+    Args:
+        tiles: The wall's tiles.
+        cuts: The tiles as cut, by their words.
+
+    Returns:
+        A row for each, by the year of its story, a year's stories in the order Barks drew them.
+        A one-pager has no page to open it at.
+
+    """
+
+    def drawn(tile: PickedSign) -> tuple[int, int, Place]:
+        # The titles are numbered as the stories were submitted.
+        title = STR_TITLE_TO_ENUM[tile.sign.title]
+        return story_of(tile.sign.title).submitted_year, title, tile.sign.place
+
+    rows = []
+    for number, tile in enumerate(sorted(tiles, key=drawn), start=1):
+        title, place = STR_TITLE_TO_ENUM[tile.sign.title], tile.sign.place
+        rows.append(
+            SignTile(
+                name=tile.line.words,
+                kind=tile.line.kind,
+                title=title,
+                page=None if title in ONE_PAGERS else tile.sign.story_page,
+                volume=place.volume,
+                fanta_page=place.page,
+                panel=place.panel,
+                image=f"{TILES_DIR}/{number:03}.jpg",
+                aspect=cuts[tile.line.words].aspect,
+            )
+        )
+    return rows
 
 
 def _said_to_be_from(sign: Sign) -> str:
@@ -164,7 +216,7 @@ def _said_to_be_from(sign: Sign) -> str:
 
 def review_page(
     template: str,
-    tiles: Sequence[SignTile],
+    tiles: Sequence[PickedSign],
     images: Mapping[Place, str],
     cuts: Mapping[str, CutTile],
     others: Iterable[Sign],
@@ -188,7 +240,7 @@ def review_page(
             "noun": "sign",
             "store": "sign-wall",
             "file": f"scripts/{CHOICES_FILE.name}",
-            "kinds": list(dict.fromkeys(tile.line.kind for tile in tiles)),
+            "kinds": SIGN_KINDS,
         },
         "kept": {tile.line.words: str(tile.line.picture) for tile in tiles},
         "images": {str(place): image for place, image in images.items()},
@@ -225,10 +277,13 @@ def main(
         Path, typer.Option(help="The Barks Reader's Indexes directory: which signs there are.")
     ],
     review_file: Annotated[
-        Path, typer.Option(help="Write the page the signs are chosen on to this file.")
-    ],
+        Path | None, typer.Option(help="Write the page the signs are chosen on to this file.")
+    ] = None,
+    wall_file: Annotated[
+        Path | None, typer.Option(help="Write the wall the app reads to this file.")
+    ] = None,
 ) -> None:
-    """Cut the tiles of the wall of signs, and write the page they are chosen on."""
+    """Find the signs, and cut the wall's tiles from their panels."""
     # A quoted "~/..." reaches us unexpanded; without this it becomes a folder named "~" here.
     stored = SearchEngine(indexes_dir.expanduser()).iter_all_stored_fields()
     in_scene = [fields for fields in stored if fields["type"] == BACKGROUND]
@@ -240,18 +295,29 @@ def main(
     print(f"{len(in_scene):,} signs in the index, {len(signs):,} of them with a picture.")
     print(f"{len(tiles)} on the wall, from {stories} stories, and {len(others):,} left off.")
 
-    shown = {sign.place: sign.panel for tile in tiles for sign in shown_signs(tile)}
-    page = review_page(
-        REVIEW_TEMPLATE.read_text(encoding="utf-8"),
-        tiles,
-        encode_panels(comics_database, shown),
-        cut_tiles(comics_database, tiles),
-        others,
-    )
-    review_file = review_file.expanduser()
-    review_file.parent.mkdir(parents=True, exist_ok=True)
-    review_file.write_text(page, encoding="utf-8")
-    print(f"Wrote {review_file}: {review_file.stat().st_size / 1e6:.0f} MB")
+    if review_file is None and wall_file is None:
+        return
+    cuts = cut_tiles(comics_database, tiles)
+    if review_file is not None:
+        shown = {sign.place: sign.panel for tile in tiles for sign in shown_signs(tile)}
+        page = review_page(
+            REVIEW_TEMPLATE.read_text(encoding="utf-8"),
+            tiles,
+            encode_panels(comics_database, shown),
+            cuts,
+            others,
+        )
+        review_file = review_file.expanduser()
+        review_file.parent.mkdir(parents=True, exist_ok=True)
+        review_file.write_text(page, encoding="utf-8")
+        print(f"Wrote {review_file}: {review_file.stat().st_size / 1e6:.0f} MB")
+    if wall_file is not None:
+        load_dotenv(REPO_ROOT / ".env.runtime")
+        wall_file = wall_file.expanduser()
+        table = wall_table(tiles, cuts)
+        pictures = {tile.image: cuts[tile.name].image for tile in table}
+        write_wall_file(wall_file, table, pictures.__getitem__, os.environ[KEY_VARIABLE])
+        print(f"Wrote {wall_file}: {wall_file.stat().st_size / 1e6:.1f} MB")
 
 
 if __name__ == "__main__":

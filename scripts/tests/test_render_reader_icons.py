@@ -236,6 +236,7 @@ class TestMain:
             statistics=tmp_path,
             sound_effects=tmp_path,
             characters=tmp_path,
+            signs=tmp_path,
             indexes=tmp_path,
             reader_files=tmp_path / "Reader Files",
         )
