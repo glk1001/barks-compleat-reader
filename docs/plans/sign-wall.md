@@ -5,7 +5,7 @@
 > Status: **agreed 2026-12-28**. The size of the tiles was agreed from a mock-up of 57 signs.
 >
 > - [x] Stage 1, the list of signs
-> - [ ] Stage 2, the tiles, and the maintainer's look through them
+> - [x] Stage 2, the tiles, and the maintainer's look through them
 > - [ ] Stage 3, the wall's file and its checks
 > - [ ] Stage 4, the wall, in its two orders
 > - [ ] Stage 5, finish
@@ -112,6 +112,8 @@ Each is its own change, green on its own.
      and *The Secret of My Billions* (`16/158`).
    - *The 14 noted crops* have boxes of their own, *313* and the *S.S. Malaria* from better
      panels. Six keep a note, as the sign is cut off or covered in the drawing itself.
+   - *Looked through on 2026-12-28:* six dropped and *Baby kills mother* added, which leaves 495
+     signs from 237 stories.
 3. **The wall's file and its checks.** The table, the zip, the validator, and the entries in
    `scripts/generated-files.json` and `scripts/data_manifest.py`.
 4. **The wall**, in its two orders, with a GUI test that opens a story from it and goes back.
