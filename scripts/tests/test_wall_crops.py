@@ -34,6 +34,19 @@ def test_a_box_of_the_page_is_the_part_of_the_panel_it_is() -> None:
     assert Crop.of(box, PANEL) == crop
 
 
+@pytest.mark.parametrize(
+    ("box", "crop"),
+    [
+        (Box(90, 190, 600, 700), Crop(0, 0, 50, 50)),
+        (Box(600, 700, 1120, 1220), Crop(50, 50, 100, 100)),
+    ],
+    ids=["left and top", "right and foot"],
+)
+def test_what_breaks_out_of_the_panel_is_no_part_of_it(box: Box, crop: Crop) -> None:
+    assert Crop.of(box, PANEL) == crop
+    assert read_picture(f"9/152/8 @ {crop}", 1) == Picture(PLACE, crop)
+
+
 def test_the_whole_panel_is_without_its_border() -> None:
     assert WHOLE_PANEL.box_in(PANEL) == inside_border(PANEL) == Box(108, 208, 1092, 1192)
 

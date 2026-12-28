@@ -54,9 +54,17 @@ class Sign:
     panel: Box
 
     @property
+    def cut_box(self) -> Box:
+        """Return the rectangle of the page it is cut with, unless a line has a box.
+
+        All of the lettering is in it, even what is on the panel's border or breaks out of it.
+        """
+        return crop_box(self.box, self.panel)
+
+    @property
     def crop(self) -> Crop:
-        """Return the part of its panel it is cut with, unless a line has a box."""
-        return Crop.of(crop_box(self.box, self.panel), self.panel)
+        """Return the part of its panel that ``cut_box`` is, for a line to start from."""
+        return Crop.of(self.cut_box, self.panel)
 
     @property
     def key(self) -> str:
@@ -89,15 +97,24 @@ class PickedSign:
     Args:
         line: Its line.
         sign: The sign.
-        crop: The part of the panel that is cut.
         others: The same words lettered in other panels, the biggest first.
 
     """
 
     line: SignLine
     sign: Sign
-    crop: Crop
     others: tuple[Sign, ...]
+
+    @property
+    def crop(self) -> Crop:
+        """Return the part of the panel it is, as the review page's frame has it."""
+        return self.line.picture.crop or self.sign.crop
+
+    @property
+    def cut_box(self) -> Box:
+        """Return the rectangle of the page that is cut."""
+        crop = self.line.picture.crop
+        return crop.box_in(self.sign.panel) if crop else self.sign.cut_box
 
 
 def read_signs(text: str) -> list[SignLine]:
@@ -173,11 +190,7 @@ def pick_signs(lines: Iterable[SignLine], signs: Iterable[Sign]) -> list[PickedS
         if sign is None:
             lost.append(f'"{line.words}" is not lettered at {line.picture.place}')
             continue
-        tiles.append(
-            PickedSign(
-                line, sign, line.picture.crop or sign.crop, _elsewhere(sign, alike[sign.key])
-            )
-        )
+        tiles.append(PickedSign(line, sign, _elsewhere(sign, alike[sign.key])))
     if lost:
         raise ChoicesError("; ".join(lost) + ".")
     return tiles

@@ -57,6 +57,27 @@ class TestTileFrom:
         assert opened(cutting.tile_from(Image.new(mode, (20, 20)))).getpixel((9, 9)) == (255,) * 3
 
 
+def test_a_tile_is_cut_from_the_big_page_by_the_small_one_s_pixels(
+    page_image: Path, tmp_path: Path
+) -> None:
+    sharp_image = tmp_path / "big.png"
+    with Image.open(page_image) as page:
+        # Twice as wide and three times as tall, so that neither scale can pass for the other.
+        page.resize((4400, 9000), Image.Resampling.NEAREST).save(sharp_image)
+    boxes = {"all red": Box(100, 100, 200, 150), "half red": Box(950, 100, 1050, 150)}
+    cuts = cutting.cut_from_page(page_image, sharp_image, boxes)
+    assert {name: opened(cut).size for name, cut in cuts.items()} == dict.fromkeys(
+        boxes, (200, 150)
+    )
+
+    def is_red(name: str, x: int) -> bool:
+        _red, green, _blue = opened(cuts[name]).getpixel((x, 75))  # ty: ignore[not-iterable]
+        return green < 50  # noqa: PLR2004
+
+    assert [is_red("all red", x) for x in (10, 190)] == [True, True]
+    assert [is_red("half red", x) for x in (10, 190)] == [True, False]
+
+
 def test_the_big_page_is_used_where_there_is_one(tmp_path: Path) -> None:
     database = MagicMock()
     database.get_fantagraphics_restored_volume_image_dir.return_value = tmp_path / "page"

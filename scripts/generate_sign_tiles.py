@@ -169,7 +169,7 @@ def cut_tiles(comics_database: ComicsDatabase, tiles: Iterable[PickedSign]) -> d
     """Return the tile of every sign, by its words."""
     on_page: dict[tuple[int, str], dict[str, Box]] = defaultdict(dict)
     for tile in tiles:
-        on_page[tile.sign.place[:2]][tile.line.words] = tile.crop.box_in(tile.sign.panel)
+        on_page[tile.sign.place[:2]][tile.line.words] = tile.cut_box
     return cut_from_pages(comics_database, on_page)
 
 

@@ -43,7 +43,11 @@ class Crop(NamedTuple):
 
     @classmethod
     def of(cls, box: Box, panel: Box) -> Self:
-        """Return the part of a panel that a rectangle of the page is."""
+        """Return the part of a panel that a rectangle of the page is.
+
+        What breaks out of the panel is left off, as no line of the walls' files can say it.
+        """
+        box = box.overlap(panel)
         return cls(
             round((box.x0 - panel.x0) * _WHOLE / panel.width),
             round((box.y0 - panel.y0) * _WHOLE / panel.height),

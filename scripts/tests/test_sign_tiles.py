@@ -14,6 +14,14 @@ ELSEWHERE = Place(9, "157", 3)
 # A panel whose hundredths are ten pixels each.
 PANEL = Box(100, 200, 1100, 1200)
 CROP = Crop(30, 30, 60, 60)
+# Lettering on the border of its panel, or out past it, at each side.
+AT_AN_EDGE = {
+    "on the top border": Box(400, 201, 700, 300),
+    "past the left": Box(80, 600, 400, 700),
+    "past the top": Box(400, 180, 700, 300),
+    "past the right": Box(800, 600, 1120, 700),
+    "past the foot": Box(400, 1100, 700, 1220),
+}
 LINE = SignLine("KEEP OUT!", "Warnings and notices", Picture(PLACE))
 
 
@@ -64,12 +72,23 @@ class TestPickSigns:
     def test_the_lettering_s_own_box_is_cut_where_the_line_has_none(self) -> None:
         (tile,) = pick_signs([LINE], [sign()])
         assert tile.crop == sign().crop
-        box = tile.crop.box_in(PANEL)
-        assert box.overlap(sign().box) == sign().box
+        assert tile.cut_box.overlap(sign().box) == sign().box
+
+    @pytest.mark.parametrize("lettering", AT_AN_EDGE.values(), ids=AT_AN_EDGE)
+    def test_lettering_at_its_panel_s_edge_is_cut_whole(self, lettering: Box) -> None:
+        (tile,) = pick_signs([LINE], [sign(box=lettering)])
+        assert tile.cut_box.overlap(lettering) == lettering
+
+    @pytest.mark.parametrize("lettering", AT_AN_EDGE.values(), ids=AT_AN_EDGE)
+    def test_the_box_proposed_for_it_can_be_a_line_s(self, lettering: Box) -> None:
+        crop = sign(box=lettering).crop
+        (line,) = read_signs(f"[For sale]\nPIES = {PLACE} @ {crop}")
+        assert line.picture.crop == crop
 
     def test_a_line_s_box_is_cut_as_it_stands(self) -> None:
         (tile,) = pick_signs([replace(LINE, picture=Picture(PLACE, CROP))], [sign()])
         assert tile.crop == CROP
+        assert tile.cut_box == CROP.box_in(PANEL)
 
     def test_the_same_words_in_other_panels_are_there_to_choose_the_biggest_first(self) -> None:
         small = sign(place=ELSEWHERE)
