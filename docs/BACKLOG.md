@@ -478,9 +478,10 @@ Looking across the whole corpus:
       from Donald to those with one line. The tiles are cut round the character, and any can be
       fixed by hand. Planned 2026-12-27, after a trial of 30: `docs/plans/character-wall.md`.
       *Built 2026-12-28: The Stories → Explorations → Characters.*
-- [ ] **A wall of signs** — the same screen, for the signs, labels and newspapers in the
+- [x] **A wall of signs** — the same screen, for the signs, labels and newspapers in the
       scene. It needs choosing by hand: most of the 5,162 are a word or two, and about 570
-      have five words or more.
+      have five words or more. The 495 chosen: `docs/plans/sign-wall.md`.
+      *Built 2026-12-28: The Stories → Explorations → Signs and Headlines.*
 - [ ] **Donald's insults** — quotes and not pictures ("you chili-fed crook"), so a curated
       list built as *Dollars and Cents* is. Finding them is the work: a rough pattern gets
       about 50 of Donald's, some of them false, and misses many.

@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
-from barks_gui import expected, nodes, taps
+from barks_gui import expected, memory, nodes, taps
 from barks_reader.core import log_markers as markers
 from barks_reader.core.log_markers import pattern
 from barks_reader.core.main_layout import SINGLE_PAGE, TWO_PAGE_SPREAD
@@ -130,3 +130,36 @@ def test_a_story_is_opened_from_its_sign_and_go_back_returns_there(
         d.key("Return")
     with d.expect(_in_focus(first)), d.expect(SIGNS_ENTERED):
         d.key("Return")
+
+
+def test_round_trips_to_the_signs_and_a_story_leave_nothing_behind(boot: AppBoot) -> None:
+    """By kind, to a story, back to the wall, and out: again and again.
+
+    The sound effects' own such test scrolls the wall, on the spread, and the characters'
+    goes out to a list. This one goes out to a story and comes back, on one page.
+    """
+    by_year = expected.signs()
+    tile = BY_KIND.arrange(by_year)[1]
+    d = _open_the_signs_from_their_node(boot, {"main_screen_layout": SINGLE_PAGE})
+
+    def to_the_story_and_out() -> None:
+        with d.expect(_in_the_order(BY_KIND)):
+            taps.tap(d, text=BY_KIND.text)
+        d.key_then_wait(_in_focus(tile), "Right")
+        d.settle()
+        with d.expect(CLOSING), d.expect(MAIN_ENTERED):
+            d.key("Return")
+        d.key_then_wait(markers.EXITED_BOTTOM_FOCUS, "Escape")
+        with d.expect(_in_focus(tile)), d.expect(SIGNS_ENTERED):
+            d.go_back()
+        d.settle()
+        with d.expect(CLOSING), d.expect(MAIN_ENTERED):
+            taps.tap(d, text="Close")
+
+    def round_trip() -> None:
+        with d.expect(_in_focus(by_year[0])), d.expect(SIGNS_ENTERED):
+            d.key("Return")
+        to_the_story_and_out()
+
+    to_the_story_and_out()
+    memory.assert_round_trips_leave_nothing(d, round_trip)

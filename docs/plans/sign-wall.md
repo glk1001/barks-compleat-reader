@@ -2,13 +2,17 @@
 
 <!-- cspell:ignore GNEEZLES Olde -->
 
-> Status: **agreed 2026-12-28**. The size of the tiles was agreed from a mock-up of 57 signs.
+> Status: **built 2026-12-28**. The size of the tiles was agreed from a mock-up of 57 signs, and
+> the signs on them were chosen by the maintainer (`scripts/sign_choices.txt`). The wall's file
+> and the new how-to pages go out in the next data pack; with an older one the tree has no row
+> for the wall. It was made while the balloons' text was still being corrected: make it again
+> after the next index build.
 >
 > - [x] Stage 1, the list of signs
 > - [x] Stage 2, the tiles, and the maintainer's look through them
 > - [x] Stage 3, the wall's file and its checks
-> - [ ] Stage 4, the wall, in its two orders
-> - [ ] Stage 5, finish
+> - [x] Stage 4, the wall, in its two orders
+> - [x] Stage 5, finish
 
 A screen packed edge to edge with the lettering in Barks's scenes: signs, posters, headlines,
 book covers, notes and labels. One tile for each, to wander around with the arrow keys, and
@@ -125,6 +129,8 @@ Each is its own change, green on its own.
 4. **The wall** *(done 2026-12-28)*, in its two orders, with a GUI test that opens a story from
    it and goes back. A long sign's words are cut at 60 letters beside its panel, and the two
    ornaments the app's font has not got are left out of them.
-5. **Finish.** GUI timing budgets, a leak test, the spread matrix, `docs/how-to-use.md` with its
-   generated pages, `docs/code-walkthrough.md`, `docs/commands.md`, the README, and the backlog
+5. **Finish.** *Done on 2026-12-28.* GUI timing budgets, a leak test (by kind, to a story and
+   back) and the spread matrix (`scripts/run_gui_matrix.sh`); `docs/how-to-use.md` with its
+   generated pages, still ten, where Characters now comes first and has what is said of all
+   three walls; `docs/code-walkthrough.md`, `docs/commands.md`, the README, and the backlog
    item ticked.

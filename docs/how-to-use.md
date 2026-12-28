@@ -126,10 +126,12 @@ The tree on the left is the primary way to find stories. Its top-level sections 
       [The Atlas](#the-atlas) below.
     - *Dollars and Cents* — the sums of money spoken in the stories, in today's dollars: see
       [Dollars and Cents](#dollars-and-cents) below.
-    - *Sound Effects* — a wall of the noises Barks lettered, from CRASH to ZOWIE: see
-      [Sound Effects](#sound-effects) below.
     - *Characters* — a wall of everyone Barks drew, from Donald to those in a single story: see
       [Characters](#characters) below.
+    - *Sound Effects* — a wall of the noises Barks lettered, from CRASH to ZOWIE: see
+      [Sound Effects](#sound-effects) below.
+    - *Signs and Headlines* — a wall of the shop signs, newspapers and notices in Barks' scenes:
+      see [Signs and Headlines](#signs-and-headlines) below.
 - **Search** — *All* searches titles, tags, words and the wiki at once; or find stories by
   *Titles*, by *Tags*, or by *Words* (speech-bubble text). Words and tags can be combined,
   narrowed to an era, and a word search to who says it or to a tag's stories: see
@@ -340,38 +342,51 @@ fur coat costs in Duckburg. It is a choice of the best of them, not every sum th
 
 ---
 
+## Characters
+
+**The Stories → Explorations → Characters** is a wall of everyone Barks drew, full window: some four hundred
+characters, each with one picture of them cut from a page. Scroll down for the rest.
+
+- **Donald, Scrooge and the nephews are first**, then those in the most stories, and then all
+  who are in only one, by the year of it. **A to Z** in the bar puts them where the Main Index
+  files them; the button then says **Most stories**, which puts them back.
+- **Press a picture** to see who it is, in how many stories, and which story the picture is
+  from, with the whole panel it was cut from. They are under the wall on a single page, and on
+  the right page of the two-page spread.
+- **Press it again** to go to the story's title view, with the page offered by the *Goto page*
+  checkbox. Pressing the panel or the words does the same. **Go Back** there returns to the
+  picture you left.
+- **All stories**, under the words, is there for a character in more than one. It goes to the
+  character in the tree, with the stories listed. **Go Back** there returns to the wall.
+  Donald, Scrooge and the nephews have no such list: they are in nearly every story.
+- **Close** returns to the tree.
+
+---
+
 ## Sound Effects
 
-**The Stories → Explorations → Sound Effects** is a wall of the noises Barks lettered, full window: more than
-six hundred words, each with one picture of it cut from a page. Scroll down for the rest.
+**The Stories → Explorations → Sound Effects** is a wall like that of the characters, of the noises Barks
+lettered: more than six hundred words, each with one picture. It works in the same way.
 
 - **The most used are first**: CRASH, ZOW, BAM. Nearly half the words are at the foot of the
   wall, lettered only once in all the stories. **A to Z** in the bar puts them in the
   alphabet's order, to find a word or to see its relations beside it; the button then says
   **Most used**, which puts them back.
 - **Press a picture** to see how many times Barks lettered the word, and which story the
-  picture is from, with the whole panel it was cut from. They are under the wall on a single
-  page, and on the right page of the two-page spread.
-- **Press it again** to go to the story's title view, with the page offered by the *Goto page*
-  checkbox. Pressing the panel or the words does the same. **Go Back** there returns to the
-  picture you left.
-- **Close** returns to the tree.
+  picture is from, and **press it again** to go to that story.
 
 ---
 
-## Characters
+## Signs and Headlines
 
-**The Stories → Explorations → Characters** is a wall like that of the sound effects, of everyone Barks drew:
-some four hundred characters, each with one picture. It works in the same way.
+**The Stories → Explorations → Signs and Headlines** is a third such wall, of what Barks lettered in his scenes
+for the ducks to read: nearly five hundred shop signs, headlines, warnings, price lists and
+letters.
 
-- **Donald, Scrooge and the nephews are first**, then those in the most stories, and then all
-  who are in only one, by the year of it. **A to Z** in the bar puts them where the Main Index
-  files them; the button then says **Most stories**, which puts them back.
-- **Press a picture** to see who it is, in how many stories, and which story the picture is
-  from, and **press it again** to go to that story.
-- **All stories**, under the words, is there for a character in more than one. It goes to the
-  character in the tree, with the stories listed. **Go Back** there returns to the wall.
-  Donald, Scrooge and the nephews have no such list: they are in nearly every story.
+- **They are in the order of their stories**, from 1942 on. **By kind** in the bar puts like
+  with like, the shops first; the button then says **By year**, which puts them back.
+- **Press a picture** to see what kind of sign it is and which story it is from, with its
+  words, cut short if there are many, and **press it again** to go to that story.
 
 ---
 
@@ -511,8 +526,8 @@ In **Dollars and Cents**, <kbd>Up</kbd> <kbd>Down</kbd> move between the chapter
 story. <kbd>Esc</kbd> goes back to the chapters, and from there to the bar, where <kbd>Enter</kbd> on **Close**
 returns to the tree.
 
-In **Sound Effects** and **Characters**, the arrow keys move from picture to picture, and <kbd>Enter</kbd> opens
-the story of the one in focus. <kbd>Esc</kbd> lifts focus to the bar, where <kbd>Enter</kbd> on **Close** returns to the
+In **Characters**, **Sound Effects** and **Signs and Headlines**, the arrow keys move from picture to picture, and
+<kbd>Enter</kbd> opens the story of the one in focus. <kbd>Esc</kbd> lifts focus to the bar, where <kbd>Enter</kbd> on **Close** returns to the
 tree, and the button to the left of it changes the order. <kbd>Left</kbd> once more goes to **All stories**,
 for a character who has it.
 

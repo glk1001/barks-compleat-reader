@@ -155,10 +155,10 @@ BUDGETS: dict[str, float] = {
     "characters wall up": 3.0,  # 0.7s
     "characters panel up": 3.0,  # 1.0s
     "characters wallpaper up": 2.0,  # 0.2s
-    # The same work again, by the same screen.
-    "signs wall up": 3.0,
-    "signs panel up": 3.0,
-    "signs wallpaper up": 2.0,
+    # 2026-12-28: the same again, with five tests at once.
+    "signs wall up": 4.0,  # 1.1s
+    "signs panel up": 4.0,  # 1.2s
+    "signs wallpaper up": 2.0,  # 0.3s
 }
 
 _ELAPSED_RE = re.compile(r"^(\d+(?:\.\d+)?)(ms|s)$")

@@ -29,6 +29,9 @@ navigation and a visually engaging interface.
         - **Sound Effects**: A wall of the noises Barks lettered, from CRASH and ZOW to those he used only once: more
           than six hundred words, each a picture cut from a page, the most used first or from A to Z. Each opens its
           story, with its page offered.
+        - **Signs and Headlines**: A wall of what Barks lettered in his scenes for the ducks to read: nearly five
+          hundred shop signs, headlines, warnings, price lists and letters, by the year of their stories or by kind.
+          Each opens its story, with its page offered.
 - **Search**: Quickly find titles by name, stories by specific tags, or stories by the words in their speech
   bubbles (the *Words* search) using the integrated search boxes.
 - **Rich User Interface**: A dynamic 'TreeView' provides easy navigation, while the main view displays context-aware
