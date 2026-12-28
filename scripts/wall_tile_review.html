@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<!-- The page scripts/generate_character_tiles.py writes, for choosing the wall's tiles.
-     The script puts the wall in place of WALL_DATA, the panels' pictures inside it. -->
+<!-- The page a wall's tiles are chosen on: scripts/generate_character_tiles.py and
+     scripts/generate_sign_tiles.py write it. The script puts the wall in place of WALL_DATA, the
+     panels' pictures inside it. A wall with kinds is written out whole, under a heading for each
+     kind; one with none has lines only for the tiles that were chosen by hand. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Characters: the wall</title>
+<title>The wall</title>
 <style>
   body { margin: 0; background: #141414; color: #e8e8e8; font: 16px sans-serif; }
   header { position: sticky; top: 0; z-index: 1; background: #141414; padding: 10px 14px; }
@@ -40,7 +42,12 @@
   figure.on { border-color: #ffd200; }
   figure img { height: 130px; display: block; }
   figcaption { font-size: 12px; max-width: 220px; padding-top: 3px; }
-  button, input { font-size: 15px; }
+  button, input, select { font-size: 15px; }
+  h2 { width: 100%; margin: 26px 6px 4px; font-size: 20px; }
+  .tile span:empty { display: none; }
+  #rows { max-height: 60vh; overflow: auto; }
+  #rows button { display: block; margin: 3px 0; text-align: left; }
+  #rows button.on { background: #ffd200; }
   textarea { width: 100%; height: 300px; box-sizing: border-box; }
 </style>
 </head>
@@ -48,7 +55,8 @@
 <header>
   <b id="summary"></b>
   <button id="show-lines">Show the choices</button>
-  <input id="find" placeholder="Find a name" size="16">
+  <button id="show-others" hidden>Those left off</button>
+  <input id="find" placeholder="Find" size="16">
   <label><input type="checkbox" id="doubts"> Only the doubtful</label>
   <span>Press a tile to change its picture or its crop, or to drop it.</span>
 </header>
@@ -61,28 +69,34 @@
     <div id="stage"><img id="whole" alt="" draggable="false"><div id="frame"></div></div>
     <div><div id="preview" class="cut"></div></div>
   </div>
-  <button id="drop">Drop this character</button>
+  <button id="drop">Drop it</button>
   <button id="all">The whole panel</button>
   <button id="undo">As it was</button>
   <button id="proposed">As proposed</button>
   <button id="close">Close</button>
   <div id="panels"></div>
-  <label>A panel that is not here, as volume/page/panel:
+  <span id="asking"><label>A panel that is not here, as volume/page/panel:
     <input id="place" size="10" placeholder="9/152/8"></label>
-  <button id="ask">Ask for it</button> <span id="asked"></span>
+  <button id="ask">Ask for it</button></span> <span id="asked"></span>
 </dialog>
 <dialog id="lines">
-  <p>The lines for <code>scripts/character_tile_choices.txt</code>, in place of those there:</p>
+  <p>The lines for <code id="file"></code>, in place of those there:</p>
   <textarea id="text" spellcheck="false"></textarea>
   <button id="copy">Copy</button>
   <button id="read">Read the lines above back in</button>
   <button id="close-lines">Close</button> <span id="said"></span>
 </dialog>
+<dialog id="others">
+  <p><input id="find-other" placeholder="Find" size="30"> To be added under
+    <select id="kind"></select> <button id="close-others">Close</button></p>
+  <p id="found"></p>
+  <div id="rows"></div>
+</dialog>
 <script id="data" type="application/json">WALL_DATA</script>
 <script>
-const {kept, images, tiles} = JSON.parse(document.getElementById("data").textContent);
+const {wall, kept, images, tiles, others = []} = JSON.parse(document.getElementById("data").textContent);
 const $ = (id) => document.getElementById(id);
-const STORE = "character-wall", WHOLE = [0, 0, 100, 100], SMALLEST = 5;
+const STORE = wall.store, WHOLE = [0, 0, 100, 100], SMALLEST = 5;
 const PLACE = /^\d+\/\d+\/\d+$/;
 // A picture of the maintainer's own, with or without the panel it opens.
 const OWN = /^(?:(.*\S) with )?([^\/\\]+\.(?:png|jpe?g|webp))$/i;
@@ -95,11 +109,22 @@ try { changes = JSON.parse(localStorage.getItem(STORE)) || {}; } catch (error) {
 for (const name of Object.keys(changes)) {
   if (!tiles.some((tile) => tile.name === name)) delete changes[name];
 }
+// Those left off that are to be added: name -> {kind, place}. Only a wall with kinds has them.
+let added = {};
+try { added = JSON.parse(localStorage.getItem(`${STORE}-added`)) || {}; } catch (error) { /* none */ }
+for (const name of Object.keys(added)) {
+  if (tiles.some((tile) => tile.name === name)) delete added[name];
+}
 const buttons = new Map();
 let open = null;
+document.title = `${wall.title}: the wall`;
+$("file").textContent = wall.file;
 
 function save() {
-  try { localStorage.setItem(STORE, JSON.stringify(changes)); } catch (error) { /* not kept */ }
+  try {
+    localStorage.setItem(STORE, JSON.stringify(changes));
+    localStorage.setItem(`${STORE}-added`, JSON.stringify(added));
+  } catch (error) { /* not kept */ }
 }
 
 // A tile's picture now: {place, crop, panel}, with no panel if the page has not got it.
@@ -112,7 +137,7 @@ function picture(tile) {
   if (!text) return null;
   const [place, box] = text.split(" @ ");
   const panel = tile.panels.find((one) => one.place === place);
-  let crop = box ? box.split(" ").map(Number) : WHOLE;
+  let crop = box ? box.split(" ").map(Number) : (panel && panel.crop) || WHOLE;
   if (!box && tile.proposed && tile.proposed.startsWith(`${place} @ `)) {
     crop = tile.proposed.split(" @ ")[1].split(" ").map(Number);
   }
@@ -160,7 +185,21 @@ function draw(tile) {
   button.dataset.why = now ? `${now.place} next time` : dropped ? "dropped" : "no picture";
 }
 
+// A tile's line, in a wall with kinds: the panel alone for the box that is proposed.
+function lineOf(tile) {
+  const now = changes[tile.name], note = tile.note ? `  # ${tile.note}` : "";
+  if (now === undefined) return `${tile.name} = ${kept[tile.name]}${note}\n`;
+  if (now === "drop") return "";
+  return `${tile.name} = ${now === "proposed" ? tile.proposed.split(" @ ")[0] : now}\n`;
+}
+
 function linesNow() {
+  if (wall.kinds) {
+    return wall.kinds.map((kind) => `[${kind}]\n`
+      + tiles.filter((tile) => tile.kind === kind).map(lineOf).join("")
+      + Object.keys(added).filter((name) => added[name].kind === kind)
+        .map((name) => `${name} = ${added[name].place}\n`).join("")).join("\n");
+  }
   const all = {...kept};
   for (const [name, change] of Object.entries(changes)) {
     if (change === "proposed") delete all[name]; else all[name] = change;
@@ -170,7 +209,8 @@ function linesNow() {
 
 function summarise() {
   $("summary").textContent =
-    `${tiles.length} characters, ${Object.keys(changes).length} changed.`;
+    `${tiles.length} ${wall.noun}s, ${Object.keys(changes).length} changed`
+    + `${wall.kinds ? `, ${Object.keys(added).length} to be added` : ""}.`;
 }
 
 function change(value) {
@@ -281,7 +321,36 @@ $("frame").onpointerdown = (event) => {
   };
 };
 
+// The lines of a wall with kinds: a name that is not there is dropped.
+function readKinds(text) {
+  const read = {}, more = {}, bad = [];
+  let kind = "";
+  for (const line of text.split("\n").map((one) => one.trim())) {
+    if (!line || line.startsWith("#")) continue;
+    const heading = line.match(/^\[(.+)\]$/);
+    if (heading) { kind = heading[1]; continue; }
+    const parts = line.match(/^(.*\S)\s+=\s+(\d+\/\d+\/\d+(?: @ \d+ \d+ \d+ \d+)?)\s*(?:#.*)?$/);
+    const tile = parts && tiles.find((one) => one.name === parts[1]);
+    if (tile && tile.kind === kind) read[parts[1]] = parts[2];
+    else if (parts && others.some((one) => one.name === parts[1])) {
+      more[parts[1]] = {kind, place: parts[2]};
+    } else bad.push(line);
+  }
+  if (bad.length) return `Not read, for this line: ${bad[0]}`;
+  changes = {};
+  added = more;
+  for (const {name} of tiles) {
+    if (!(name in read)) changes[name] = "drop";
+    else if (read[name] !== kept[name]) changes[name] = read[name];
+  }
+  save();
+  tiles.forEach(draw);
+  summarise();
+  return `Read ${Object.keys(read).length + Object.keys(more).length} lines.`;
+}
+
 function readLines(text) {
+  if (wall.kinds) return readKinds(text);
   const read = {}, bad = [];
   for (const line of text.split("\n").map((one) => one.trim())) {
     if (!line || line.startsWith("#")) continue;
@@ -303,11 +372,51 @@ function readLines(text) {
   return `Read ${Object.keys(read).length} lines.`;
 }
 
+// The signs left off, as words: a press adds one, and another takes it off again.
+const MOST_ROWS = 200;
+function showOthers() {
+  const wanted = $("find-other").value.toLowerCase();
+  const found = others.filter((one) => one.name.toLowerCase().includes(wanted));
+  $("found").textContent = `${found.length} found`
+    + `${found.length > MOST_ROWS ? `, the first ${MOST_ROWS} shown` : ""}. Press one to add it: `
+    + "it has its picture when the script is next run.";
+  $("rows").replaceChildren(...found.slice(0, MOST_ROWS).map((one) => {
+    const row = document.createElement("button");
+    row.textContent = `${one.name} (${one.from}, ${one.place})`;
+    row.classList.toggle("on", one.name in added);
+    row.onclick = () => {
+      if (one.name in added) delete added[one.name];
+      else added[one.name] = {kind: $("kind").value, place: one.place};
+      row.classList.toggle("on", one.name in added);
+      save();
+      summarise();
+    };
+    return row;
+  }));
+}
+
+if (wall.kinds) {
+  $("asking").hidden = true;
+  $("show-others").hidden = false;
+  $("kind").append(...wall.kinds.map((kind) => new Option(kind)));
+  $("show-others").onclick = () => { showOthers(); $("others").showModal(); };
+  $("find-other").oninput = showOthers;
+  $("close-others").onclick = () => $("others").close();
+}
+
+const headings = new Map();
 for (const tile of tiles) {
+  if (tile.kind && !headings.has(tile.kind)) {
+    const heading = document.createElement("h2");
+    heading.textContent = tile.kind;
+    headings.set(tile.kind, heading);
+    $("wall").append(heading);
+  }
   const button = document.createElement("button"), label = document.createElement("span");
   const holder = document.createElement("div");
   holder.className = "cut";
-  label.textContent = tile.name;
+  // What a sign says is there to be read, so only a doubt about it is written on it.
+  label.textContent = wall.kinds ? tile.note : tile.name;
   button.className = "tile";
   button.append(holder, label);
   button.onclick = () => pick(tile);

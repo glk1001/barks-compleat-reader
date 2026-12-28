@@ -32,12 +32,9 @@ Usage:
         --review-file build/character-wall.html \
         --wall-file "~/opt/barks-reader/Reader Files/Characters.zip"
 """
-# cspell:ignore chunksize getbands
 
 from __future__ import annotations
 
-import base64
-import io
 import json
 import os
 import re
@@ -45,7 +42,7 @@ from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Any, Final, NamedTuple
+from typing import TYPE_CHECKING, Annotated, Any, Final
 
 import typer
 from barks_fantagraphics.barks_tags import get_tag_titles
@@ -57,11 +54,7 @@ from barks_fantagraphics.barks_tags_data import (
 )
 from barks_fantagraphics.barks_tags_enums import TagGroups, Tags
 from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, STR_TITLE_TO_ENUM
-from barks_fantagraphics.comic_book_info import (
-    ONE_PAGERS,
-    get_one_pager_fanta_vol_and_page,
-    get_one_pager_file,
-)
+from barks_fantagraphics.comic_book_info import ONE_PAGERS
 from barks_fantagraphics.comics_database import ComicsDatabase
 from barks_fantagraphics.panel_boxes import TitlePanelBoxes
 from barks_fantagraphics.speech_groupers import PRELIM_ENGINES, get_ocr_prelim_groups_json_file
@@ -75,8 +68,6 @@ from character_tiles import (
     BOXES_FILE,
     CHOICES_FILE,
     OWN_PICTURES_DIR,
-    WHOLE_PANEL,
-    Picture,
     Sighting,
     check_names,
     picture_of,
@@ -89,16 +80,27 @@ from character_tiles import (
 from dotenv import load_dotenv
 from PIL import Image, ImageDraw, ImageFont
 from sound_effect_tiles import Box, ChoicesError, Place
+from wall_crops import WHOLE_PANEL, Picture
+from wall_cutting import (
+    cut_from_pages,
+    cut_in_page,
+    encode_panels,
+    one_pager_at,
+    page_file,
+    page_image_file,
+    tile_from,
+)
 from wall_review_page import fill_review_page
 from wall_zip import KEY_VARIABLE, write_wall_file
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Mapping, Sequence
+    from collections.abc import Iterable, Mapping, Sequence
 
     from barks_fantagraphics.panel_boxes import PagePanelBoxes
+    from wall_cutting import CutTile
 
 REPO_ROOT: Final = Path(__file__).resolve().parent.parent
-REVIEW_TEMPLATE: Final = Path(__file__).with_name("character_tile_review.html")
+REVIEW_TEMPLATE: Final = Path(__file__).with_name("wall_tile_review.html")
 
 # The wall's names for the three with no tag, in the order they open it.
 UNTAGGED: Final = {
@@ -117,25 +119,10 @@ _MAX_SHOWN_OF_MANY: Final = 24
 _MAX_ON_SHEET: Final = 4
 _MAX_ON_SHEET_OF_MANY: Final = 12
 
-# The one-pagers by their page. The index has one under the story it is printed beside.
-_ONE_PAGER_AT: Final = {
-    (volume, f"{page:03}"): title
-    for title in ONE_PAGERS
-    for volume, page in [get_one_pager_fanta_vol_and_page(title)]
-    if volume and page
-}
-
 _WORDLESS_TYPES: Final = frozenset({SOUND_EFFECT, BACKGROUND, TITLE})
 _OFF_PANEL: Final = "off-panel"
 _PLACING_CUES: Final = frozenset({"balloon-tail", "sole-figure"})
 
-# A tile's height in pixels: a row of the wall on a page as tall as a 4K screen. It is lower
-# where there is less of the drawing than that.
-TILE_HEIGHT: Final = 400
-_TILE_QUALITY: Final = 88
-
-_PANEL_HEIGHT: Final = 340
-_PANEL_QUALITY: Final = 62
 _SHEET_COLUMNS: Final = 4
 _SHEET_ROWS: Final = 4
 _CELL: Final = (470, 410)
@@ -184,13 +171,6 @@ class WallTile:
     picture: Picture | None
     proposed: Picture | None
     shown: tuple[Sighting, ...]
-
-
-class CutTile(NamedTuple):
-    """A tile as the app has it: a JPEG, and its width over its height."""
-
-    image: bytes
-    aspect: float
 
 
 def wall_characters() -> list[Character]:
@@ -324,7 +304,7 @@ def find_sightings(
     panel_boxes = TitlePanelBoxes(comics_database)
     found: dict[str, list[Sighting]] = defaultdict(list)
     for (volume, page_num), indexed_stories in sorted(stories_on.items()):
-        segments_file = _page_file(
+        segments_file = page_file(
             volume,
             page_num,
             comics_database.get_fantagraphics_panel_segments_volume_dir,
@@ -337,7 +317,7 @@ def find_sightings(
         if not (segments_file.is_file() and ocr_file.is_file() and page_image.is_file()):
             continue
         stories = indexed_stories
-        if one_pager := _ONE_PAGER_AT.get((volume, page_num)):
+        if one_pager := one_pager_at(volume, page_num):
             stories = dict.fromkeys(stories, (ENUM_TO_STR_TITLE[one_pager], page_num))
         on_page = sightings_on_page(
             stories,
@@ -348,27 +328,6 @@ def find_sightings(
         for speaker, sightings in on_page.items():
             found[speaker] += sightings
     return found
-
-
-def page_image_file(comics_database: ComicsDatabase, volume: int, page: str) -> Path:
-    """Return where a volume's restored page is, whether or not it is there."""
-    get_dir = comics_database.get_fantagraphics_restored_volume_image_dir
-    return _page_file(volume, page, get_dir, ".png")
-
-
-def _page_file(volume: int, page: str, get_dir: Callable[[int], Path], suffix: str) -> Path:
-    """Return a page's file in one of the volumes' trees: a one-pager's may be elsewhere."""
-    one_pager = _ONE_PAGER_AT.get((volume, page))
-    if one_pager is not None:
-        return get_one_pager_file(one_pager, get_dir, suffix)
-    return get_dir(volume) / f"{page}{suffix}"
-
-
-def sharp_page_image_file(comics_database: ComicsDatabase, volume: int, page: str) -> Path:
-    """Return where a volume's restored page is, four times the size if it has been made so."""
-    get_dir = comics_database.get_fantagraphics_restored_upscayled_volume_image_dir
-    file = _page_file(volume, page, get_dir, ".png")
-    return file if file.is_file() else page_image_file(comics_database, volume, page)
 
 
 def panels_of(character: Character, found: Mapping[str, Sequence[Sighting]]) -> list[Sighting]:
@@ -443,55 +402,6 @@ def wall_tile(
     return WallTile(character, picture, proposed, tuple(shown.values())[:most])
 
 
-def tile_from(picture: Image.Image) -> CutTile:
-    """Return a picture as a tile, no bigger than it was."""
-    if "A" in picture.getbands() or "transparency" in picture.info:
-        whole = picture.convert("RGBA")
-        picture = Image.alpha_composite(Image.new("RGBA", whole.size, "white"), whole)
-    picture = picture.convert("RGB")
-    if picture.height > TILE_HEIGHT:
-        width = max(round(TILE_HEIGHT * picture.width / picture.height), 1)
-        picture = picture.resize((width, TILE_HEIGHT), Image.Resampling.LANCZOS)
-    data = io.BytesIO()
-    picture.save(data, "JPEG", quality=_TILE_QUALITY)
-    return CutTile(data.getvalue(), round(picture.width / picture.height, 4))
-
-
-def cut_from_page(
-    page_image: Path, sharp_image: Path, boxes: Mapping[str, Box]
-) -> dict[str, CutTile]:
-    """Cut one page's tiles.
-
-    Args:
-        page_image: The restored page, whose pixels the boxes are in.
-        sharp_image: The same page at another size, to cut from.
-        boxes: The rectangle of each character on it.
-
-    Returns:
-        Each character's tile.
-
-    """
-    # An upscaled page has more pixels than Pillow takes for a safe picture's.
-    Image.MAX_IMAGE_PIXELS = None
-    with Image.open(page_image) as opened:
-        width, height = opened.size
-    with Image.open(sharp_image) as page:
-        across, down = page.width / width, page.height / height
-        return {
-            name: tile_from(
-                page.crop(
-                    (
-                        round(box.x0 * across),
-                        round(box.y0 * down),
-                        round(box.x1 * across),
-                        round(box.y1 * down),
-                    )
-                )
-            )
-            for name, box in boxes.items()
-        }
-
-
 def own_tile(name: str, tile: WallTile, file_name: str, pictures_dir: Path) -> CutTile:
     """Return a tile made of a picture of the maintainer's own.
 
@@ -549,13 +459,7 @@ def cut_tiles(
             crop = tile.picture.crop or WHOLE_PANEL
             box = crop.box_in(by_place[tile.picture.place].panel)
             on_page[tile.picture.place[:2]][name] = box
-    page_images = [page_image_file(comics_database, *place) for place in on_page]
-    sharp_images = [sharp_page_image_file(comics_database, *place) for place in on_page]
-    # Half the processors: the decoding is most of the work, and a page is some 300 MB then.
-    with ProcessPoolExecutor(max_workers=max((os.cpu_count() or 2) // 2, 1)) as pool:
-        for on_one in pool.map(cut_from_page, page_images, sharp_images, on_page.values()):
-            cuts |= on_one
-    return cuts
+    return cuts | cut_from_pages(comics_database, on_page)
 
 
 def image_name(name: str) -> str:
@@ -599,39 +503,10 @@ def wall_table(
     return rows
 
 
-def encoded_panels(page_image: Path, panels: Mapping[Place, Box]) -> dict[Place, str]:
-    """Return a page's panels as pictures that go inside an HTML page.
-
-    Args:
-        page_image: The restored page.
-        panels: The panels to have, and the rectangle of each.
-
-    Returns:
-        Each, as a data URI.
-
-    """
-    with Image.open(page_image) as opened:
-        page = opened.convert("RGB")
-    encoded = {}
-    for place, box in panels.items():
-        size = (round(_PANEL_HEIGHT * box.width / box.height), _PANEL_HEIGHT)
-        picture = page.crop(box).resize(size, Image.Resampling.LANCZOS)
-        data = io.BytesIO()
-        picture.save(data, "WEBP", quality=_PANEL_QUALITY)
-        encoded[place] = "data:image/webp;base64," + base64.b64encode(data.getvalue()).decode()
-    return encoded
-
-
 def encode_shown(comics_database: ComicsDatabase, tiles: Iterable[WallTile]) -> dict[Place, str]:
-    """Return every panel the review page shows, as ``encoded_panels``."""
-    on_page: dict[Path, dict[Place, Box]] = defaultdict(dict)
-    for tile in tiles:
-        for one in tile.shown:
-            on_page[page_image_file(comics_database, *one.place[:2])][one.place] = one.panel
-    # Half the processors: the decoding is most of the work, and a page is some 20 MB.
-    with ProcessPoolExecutor(max_workers=max((os.cpu_count() or 2) // 2, 1)) as pool:
-        pages = pool.map(encoded_panels, on_page.keys(), on_page.values(), chunksize=8)
-        return {place: data for page in pages for place, data in page.items()}
+    """Return every panel the review page shows, as ``encode_panels``."""
+    shown = {one.place: one.panel for tile in tiles for one in tile.shown}
+    return encode_panels(comics_database, shown)
 
 
 def review_page(
@@ -664,6 +539,12 @@ def review_page(
         for name, file_name in own.items()
     }
     data = {
+        "wall": {
+            "title": "Characters",
+            "noun": "character",
+            "store": "character-wall",
+            "file": f"scripts/{CHOICES_FILE.name}",
+        },
         "kept": kept,
         "images": {str(place): image for place, image in images.items()},
         "tiles": [
@@ -674,7 +555,7 @@ def review_page(
                 "proposed": str(tile.proposed) if tile.proposed else None,
                 "note": notes.get(tile.character.name, ""),
                 "own": own.get(tile.character.name, ""),
-                "cut": _cut_in_page(cuts.get(tile.character.name)),
+                "cut": cut_in_page(cuts.get(tile.character.name)),
                 "panels": [
                     {
                         "place": str(one.place),
@@ -688,14 +569,6 @@ def review_page(
         ],
     }
     return fill_review_page(template, data)
-
-
-def _cut_in_page(cut: CutTile | None) -> dict[str, Any] | None:
-    """Return a tile as the review page has it, inside the page."""
-    if cut is None:
-        return None
-    image = "data:image/jpeg;base64," + base64.b64encode(cut.image).decode()
-    return {"image": image, "aspect": cut.aspect}
 
 
 def write_sheets(

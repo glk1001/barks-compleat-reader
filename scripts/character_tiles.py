@@ -18,28 +18,24 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Final, NamedTuple
+from typing import TYPE_CHECKING, Final
 
 from barks_fantagraphics.comics_consts import BARKS_ROOT_DIR
-from sound_effect_tiles import Box, ChoicesError, Place
+from sound_effect_tiles import Box, ChoicesError
+from wall_crops import WHOLE_PANEL, Crop, Picture, entries, inside_border, read_picture
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator, Mapping
+    from collections.abc import Iterable, Mapping
+
+    from sound_effect_tiles import Place
 
 BOXES_FILE: Final = Path(__file__).with_name("character_tile_boxes.txt")
 CHOICES_FILE: Final = Path(__file__).with_name("character_tile_choices.txt")
 # Where the maintainer's own pictures are, beside the volumes' trees.
 OWN_PICTURES_DIR: Final = BARKS_ROOT_DIR / "Character Tiles"
 _DROP: Final = "drop"
-_NOTE: Final = "#"
-_LINE: Final = re.compile(
-    r"(\d+)/(\d+)/(\d+)(?:\s*@\s*(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})\s+(\d{1,3}))?"
-)
 _OWN: Final = re.compile(r"(?:(.*\S)\s+with\s+)?([^/\\]+\.(?:png|jpe?g|webp))", re.IGNORECASE)
 
-_WHOLE: Final = 100
-# No box is narrower or lower than this many hundredths of its panel.
-_MIN_SIDE: Final = 5
 # A tile's width over its height: a proposed box is widened, or made taller, to be in these.
 MIN_ASPECT: Final = 0.7
 MAX_ASPECT: Final = 1.5
@@ -47,49 +43,10 @@ MAX_ASPECT: Final = 1.5
 _MARGIN: Final = 0.05
 # A balloon is this much bigger all round than its words, in the pixels of a page 2200 wide.
 _BALLOON: Final = 24
-# How far inside its panel's box a tile stays, clear of the border's line.
-_BORDER: Final = 8
 
 # A panel with this many pixels is big enough: more is a long shot as often as not.
 _BIG_ENOUGH: Final = 700_000
 _WIDE: Final = 1.9
-
-
-class Crop(NamedTuple):
-    """The part of a panel a tile is cut from, in hundredths of the panel."""
-
-    left: int
-    top: int
-    right: int
-    foot: int
-
-    def __str__(self) -> str:
-        """Return it as the two files write it."""
-        return f"{self.left} {self.top} {self.right} {self.foot}"
-
-    def box_in(self, panel: Box) -> Box:
-        """Return the rectangle of the page it is, inside the panel's border."""
-        inside = _inside(panel)
-        return Box(
-            panel.x0 + round(self.left * panel.width / _WHOLE),
-            panel.y0 + round(self.top * panel.height / _WHOLE),
-            panel.x0 + round(self.right * panel.width / _WHOLE),
-            panel.y0 + round(self.foot * panel.height / _WHOLE),
-        ).overlap(inside)
-
-
-WHOLE_PANEL: Final = Crop(0, 0, _WHOLE, _WHOLE)
-
-
-class Picture(NamedTuple):
-    """The panel a character's tile is from, and its box: None where none is given."""
-
-    place: Place
-    crop: Crop | None = None
-
-    def __str__(self) -> str:
-        """Return it as the two files write it."""
-        return f"{self.place} @ {self.crop}" if self.crop else str(self.place)
 
 
 @dataclass(frozen=True, slots=True)
@@ -171,12 +128,12 @@ def read_pictures(text: str) -> dict[str, Picture | None]:
     """
     pictures: dict[str, Picture | None] = {}
     names = set()
-    for number, entry in _entries(text):
+    for number, entry, _note in entries(text):
         name, _, value = (part.strip() for part in entry.partition("="))
         own = _OWN.fullmatch(value)
         panel = own[1] if own else value
-        found = _LINE.fullmatch(panel or "")
-        if not name or not (found or value == _DROP or (own and panel is None)):
+        picture = read_picture(panel or "", number)
+        if not name or not (picture or value == _DROP or (own and panel is None)):
             msg = (
                 f'Line {number} is not "NAME = volume/page/panel", with or without '
                 f'"@ left top right foot" and "with picture.png", "NAME = picture.png" or '
@@ -187,8 +144,8 @@ def read_pictures(text: str) -> dict[str, Picture | None]:
             msg = f'Line {number} is a second one for "{name}".'
             raise ChoicesError(msg)
         names.add(name)
-        if found:
-            pictures[name] = _picture(found, number)
+        if picture:
+            pictures[name] = picture
         elif value == _DROP:
             pictures[name] = None
     return pictures
@@ -205,18 +162,11 @@ def read_own_pictures(text: str) -> dict[str, str]:
 
     """
     own = {}
-    for _number, entry in _entries(text):
+    for _number, entry, _note in entries(text):
         name, _, value = (part.strip() for part in entry.partition("="))
         if found := _OWN.fullmatch(value):
             own[name] = found[2]
     return own
-
-
-def _entries(text: str) -> Iterator[tuple[int, str]]:
-    """Yield the lines that say something, by their number and with no note."""
-    for number, line in enumerate(text.splitlines(), start=1):
-        if entry := line.partition(_NOTE)[0].strip():
-            yield number, entry
 
 
 def read_notes(text: str) -> dict[str, str]:
@@ -229,26 +179,7 @@ def read_notes(text: str) -> dict[str, str]:
         Each character with a doubt, and the doubt.
 
     """
-    notes = {}
-    for line in text.splitlines():
-        entry, _, note = line.partition(_NOTE)
-        if entry.strip() and note.strip():
-            notes[entry.partition("=")[0].strip()] = note.strip()
-    return notes
-
-
-def _picture(found: re.Match[str], number: int) -> Picture:
-    """Return the picture of a line, whose box has to be a box."""
-    place = Place(int(found[1]), found[2], int(found[3]))
-    if found[4] is None:
-        return Picture(place)
-    crop = Crop(*(int(found[part]) for part in range(4, 8)))
-    is_wide = crop.left + _MIN_SIDE <= crop.right <= _WHOLE
-    is_tall = crop.top + _MIN_SIDE <= crop.foot <= _WHOLE
-    if not (is_wide and is_tall):
-        msg = f"Line {number} has a box that is too small, or not in its panel: {crop}."
-        raise ChoicesError(msg)
-    return Picture(place, crop)
+    return {entry.partition("=")[0].strip(): note for _number, entry, note in entries(text) if note}
 
 
 def check_names(pictures: Mapping[str, object], names: Iterable[str], file: Path) -> None:
@@ -307,7 +238,7 @@ def tile_crop(crop: Crop, panel: Box, texts: Iterable[Box]) -> Crop:
         has to.
 
     """
-    inside = _inside(panel)
+    inside = inside_border(panel)
     balloons = [
         Box(text.x0 - _BALLOON, text.y0 - _BALLOON, text.x1 + _BALLOON, text.y1 + _BALLOON)
         for text in texts
@@ -324,17 +255,7 @@ def tile_crop(crop: Crop, panel: Box, texts: Iterable[Box]) -> Crop:
         ):
             box = _stretched(box, sides, short, inside, clear_of)
 
-    return Crop(
-        round((box.x0 - panel.x0) * _WHOLE / panel.width),
-        round((box.y0 - panel.y0) * _WHOLE / panel.height),
-        round((box.x1 - panel.x0) * _WHOLE / panel.width),
-        round((box.y1 - panel.y0) * _WHOLE / panel.height),
-    )
-
-
-def _inside(panel: Box) -> Box:
-    """Return a panel's rectangle without its border."""
-    return Box(panel.x0 + _BORDER, panel.y0 + _BORDER, panel.x1 - _BORDER, panel.y1 - _BORDER)
+    return Crop.of(box, panel)
 
 
 def _stretched(

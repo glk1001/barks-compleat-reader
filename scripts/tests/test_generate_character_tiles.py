@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import base64
 import io
 import json
 import re
@@ -13,15 +12,18 @@ from unittest.mock import MagicMock, patch
 
 import generate_character_tiles as gen
 import pytest
+import wall_cutting as cutting
 from barks_fantagraphics.barks_tags_data import BARKS_HEARD_ONLY
 from barks_fantagraphics.barks_tags_enums import Tags
 from barks_fantagraphics.barks_titles import Titles
 from barks_fantagraphics.panel_boxes import PagePanelBoxes, PanelBox
 from barks_reader.core.character_wall import CharacterTile, read_characters
-from character_tiles import Crop, Picture, Sighting
+from character_tiles import Sighting
 from cryptography.fernet import Fernet
 from PIL import Image
 from sound_effect_tiles import Box, ChoicesError, Place
+from wall_crops import Crop, Picture
+from wall_cutting import CutTile
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -139,11 +141,11 @@ class TestFindSightings:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         one_pager = gen.ONE_PAGERS[0]
-        monkeypatch.setattr(gen, "_ONE_PAGER_AT", {(7, "042"): one_pager})
+        monkeypatch.setattr(cutting, "_ONE_PAGER_AT", {(7, "042"): one_pager})
         for name in ("042.json", "042.png"):
             (tmp_path / name).write_text(json.dumps({"groups": {"1": ocr_group()}}))
         monkeypatch.setattr(
-            gen, "get_one_pager_file", lambda _title, _dir, end: tmp_path / f"042{end}"
+            cutting, "get_one_pager_file", lambda _title, _dir, end: tmp_path / f"042{end}"
         )
         monkeypatch.setattr(
             gen, "get_ocr_prelim_groups_json_file", lambda *_args: tmp_path / "042.json"
@@ -230,48 +232,22 @@ def page_image(tmp_path: Path) -> Path:
     return file
 
 
-def test_a_panel_is_put_inside_the_page(page_image: Path) -> None:
-    place = Place(7, "042", 1)
-    encoded = gen.encoded_panels(page_image, {place: Box(100, 100, 1000, 700)})[place]
-    kind, _, data = encoded.partition(",")
-    assert kind == "data:image/webp;base64"
-    with Image.open(io.BytesIO(base64.b64decode(data))) as image:
-        assert image.size == (510, 340)
-        red, green, _blue = image.convert("RGB").getpixel((250, 170))  # ty: ignore[not-iterable]
-    assert red > 200  # noqa: PLR2004
-    assert green < 50  # noqa: PLR2004
-
-
 WHOLE = gen.WallTile(ZIPPO, Picture(Place(7, "042", 1), Crop(0, 0, 50, 100)), None, ())
 BY_PLACE = MappingProxyType({Place(7, "042", 1): sighting()})
 
 
-def opened(cut: gen.CutTile) -> Image.Image:
+def opened(cut: CutTile) -> Image.Image:
     """Return a tile's picture."""
     return Image.open(io.BytesIO(cut.image))
 
 
-class TestTileFrom:
-    def test_a_big_picture_is_made_a_tile_s_height(self) -> None:
-        cut = gen.tile_from(Image.new("RGB", (1200, 800)))
-        assert (opened(cut).size, cut.aspect) == ((600, gen.TILE_HEIGHT), 1.5)
-
-    def test_a_small_one_is_not_enlarged(self) -> None:
-        cut = gen.tile_from(Image.new("RGB", (90, 60)))
-        assert (opened(cut).size, cut.aspect) == ((90, 60), 1.5)
-
-    @pytest.mark.parametrize("mode", ["RGBA", "LA"])
-    def test_what_is_transparent_is_white(self, mode: str) -> None:
-        assert opened(gen.tile_from(Image.new(mode, (20, 20)))).getpixel((9, 9)) == (255,) * 3
-
-
 class TestCutTiles:
     @staticmethod
-    def _cut(tmp_path: Path, tile: gen.WallTile = WHOLE, **own: str) -> dict[str, gen.CutTile]:
+    def _cut(tmp_path: Path, tile: gen.WallTile = WHOLE, **own: str) -> dict[str, CutTile]:
         with (
-            patch.object(gen, "page_image_file", return_value=tmp_path / "042.png"),
-            patch.object(gen, "sharp_page_image_file", return_value=tmp_path / "big.png"),
-            patch.object(gen.os, "cpu_count", return_value=1),
+            patch.object(cutting, "page_image_file", return_value=tmp_path / "042.png"),
+            patch.object(cutting, "sharp_page_image_file", return_value=tmp_path / "big.png"),
+            patch.object(cutting.os, "cpu_count", return_value=1),
         ):
             return gen.cut_tiles(MagicMock(), [tile], BY_PLACE, own, tmp_path)
 
@@ -282,7 +258,7 @@ class TestCutTiles:
             page.resize((4400, 6000)).save(tmp_path / "big.png")
         # Half the panel, inside its border: 442 by 584 of the page, and twice that here.
         cut = self._cut(tmp_path)["Zippo"]
-        assert opened(cut).size == (303, gen.TILE_HEIGHT)
+        assert opened(cut).size == (303, cutting.TILE_HEIGHT)
         red, green, _blue = opened(cut).getpixel((1, 1))  # ty: ignore[not-iterable]
         assert red > 200  # noqa: PLR2004
         assert green < 50  # noqa: PLR2004
@@ -305,15 +281,6 @@ class TestCutTiles:
             self._cut(tmp_path, replace(WHOLE, picture=None), Zippo="zippo.png")
 
 
-def test_the_big_page_is_used_where_there_is_one(tmp_path: Path) -> None:
-    database = MagicMock()
-    database.get_fantagraphics_restored_volume_image_dir.return_value = tmp_path / "page"
-    database.get_fantagraphics_restored_upscayled_volume_image_dir.return_value = tmp_path
-    assert gen.sharp_page_image_file(database, 7, "042") == tmp_path / "page" / "042.png"
-    (tmp_path / "042.png").touch()
-    assert gen.sharp_page_image_file(database, 7, "042") == tmp_path / "042.png"
-
-
 def test_no_two_characters_have_pictures_of_one_name() -> None:
     names = [gen.image_name(character.name) for character in gen.wall_characters()]
     assert len(set(names)) == len(names)
@@ -321,7 +288,7 @@ def test_no_two_characters_have_pictures_of_one_name() -> None:
 
 
 class TestWallTable:
-    cuts = MappingProxyType({"Zippo": gen.CutTile(b"", 0.75)})
+    cuts = MappingProxyType({"Zippo": CutTile(b"", 0.75)})
 
     def test_a_row_says_who_it_is_and_where_the_picture_is_from(self) -> None:
         dropped = replace(WHOLE, picture=None)
@@ -359,8 +326,8 @@ def test_main_writes_what_is_asked_for(
         patch.object(gen, "ComicsDatabase"),
         patch.object(gen, "find_sightings", return_value={"": [sighting()]}),
         patch.object(gen, "wall_characters", return_value=[ZIPPO]),
-        patch.object(gen, "page_image_file", return_value=page_image),
-        patch.object(gen, "sharp_page_image_file", return_value=page_image),
+        patch.object(cutting, "page_image_file", return_value=page_image),
+        patch.object(cutting, "sharp_page_image_file", return_value=page_image),
         patch.object(gen, "BOXES_FILE", tmp_path / "boxes.txt"),
         patch.object(gen, "CHOICES_FILE", tmp_path / "choices.txt"),
         patch.object(gen.os, "cpu_count", return_value=1),
@@ -386,13 +353,14 @@ def test_the_review_page_has_the_wall_and_the_choices() -> None:
         {"Zippo": picture, "Sharky": None},
         {picture.place: "data:</script>"},
         {"Zippo": "one of three"},
-        {"Zippo": gen.CutTile(b"a tile", 0.8)},
+        {"Zippo": CutTile(b"a tile", 0.8)},
         {"Zippo": "zippo.png", "Annie": "annie.png"},
     )
     found = re.fullmatch(r'<script type="application/json">(.*)</script>', page)
     assert found
     assert "</" not in found[1]
     data = json.loads(found[1])
+    assert data["wall"]["file"] == "scripts/character_tile_choices.txt"
     assert data["kept"] == {
         "Zippo": "7/042/1 @ 1 2 50 60 with zippo.png",
         "Sharky": "drop",

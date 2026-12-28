@@ -11,9 +11,6 @@ from character_tiles import (
     CHOICES_FILE,
     MAX_ASPECT,
     MIN_ASPECT,
-    WHOLE_PANEL,
-    Crop,
-    Picture,
     Sighting,
     check_names,
     picture_of,
@@ -24,6 +21,7 @@ from character_tiles import (
     tile_crop,
 )
 from sound_effect_tiles import Box, ChoicesError, Place
+from wall_crops import WHOLE_PANEL, Crop, Picture
 
 if TYPE_CHECKING:
     from pathlib import Path
