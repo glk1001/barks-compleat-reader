@@ -330,8 +330,12 @@ class PopupKeyboardNav:
 
     @property
     def is_open(self) -> bool:
-        """Whether the popup is on the window."""
-        return self._popup.parent is not None
+        """Whether the popup has the keys: on the window, and not fading out of it.
+
+        One fading out let them go when it was dismissed. An Enter pressed in that tenth
+        of a second is for the row behind, and not for the bubble the ring was on.
+        """
+        return self._popup.parent is not None and not self._popup.is_closing
 
     def handle_key(self, key: int) -> bool:
         """Act on a key pressed while the popup is open.

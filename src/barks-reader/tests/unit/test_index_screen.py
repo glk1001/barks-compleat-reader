@@ -1908,10 +1908,14 @@ class TestTheBubblesPopupsPages:
 
 
 class TestThePopupsNavState:
-    def test_the_popup_is_open_while_it_is_in_the_window(self) -> None:
-        nav = PopupKeyboardNav(MagicMock())
+    def test_the_popup_is_open_until_it_is_dismissed_not_until_it_has_faded(self) -> None:
+        """Enter straight after Escape opened the comic of the bubble the ring had been on."""
+        popup = MagicMock(is_closing=False)
+        nav = PopupKeyboardNav(popup)
         assert nav.is_open is True
-        nav._popup.parent = None
+        popup.is_closing = True  # in the window still
+        assert nav.is_open is False
+        popup.is_closing, popup.parent = False, None
         assert nav.is_open is False
 
     def test_enter_presses_the_focused_bubble(self) -> None:
