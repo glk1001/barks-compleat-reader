@@ -1,0 +1,105 @@
+# Plan: the wall of signs and headlines
+
+<!-- cspell:ignore GNEEZLES -->
+
+> Status: **agreed 2026-12-28**. The size of the tiles was agreed from a mock-up of 57 signs.
+>
+> - [ ] Stage 1, the list of signs
+> - [ ] Stage 2, the tiles, and the maintainer's look through them
+> - [ ] Stage 3, the wall's file and its checks
+> - [ ] Stage 4, the wall, in its two orders
+> - [ ] Stage 5, finish
+
+A screen packed edge to edge with the lettering in Barks's scenes: signs, posters, headlines,
+book covers, notes and labels. One tile for each, to wander around with the arrow keys, and
+choosing one opens its story. It is the third wall, after the sound effects
+(`docs/plans/sound-effects-wall.md`) and the characters (`docs/plans/character-wall.md`), and
+the last of the backlog's *Walls of small things*.
+
+## Decided (2026-12-28)
+
+- **The signs are chosen by hand**, some 400 to 500 of them. Claude reads every text and proposes
+  the list, and the maintainer drops, adds and crops again.
+- **One tile for each sign.** The same sign seen again, or seen in part, is not another. One
+  Beagle Boys' jersey and one 313 plate stand for all the rest.
+- **It opens by the year of the story**, and the bar's button gives *By kind*. There is no A to Z:
+  too many begin "For sale".
+- **The tiles are about 22 to a page.** `rows_across` is 4.8, between the sound effects' 6.1 and
+  the characters' 3.6.
+- **In the tree** it is under *Explorations*, beside the other two.
+- **The wall's name** is *Signs and Headlines*: *Signs* alone does not say that the newspapers,
+  books and notes are there. The code name is "signs".
+
+Everything else is proposed.
+
+## What the data says
+
+Counted on 2026-12-28, from the search index and the preliminary OCR.
+
+- 5,161 of the index's speech groups are lettering in the scene (`BACKGROUND` in
+  `speech_types.py`), in 470 titles. They have 2,839 different texts, once capitals and
+  punctuation are set aside.
+- 3,478 of the groups have two words or more. All but 54 can be placed on their page: 52 are on a
+  page with no restored image, panels or OCR file, one has other words in the OCR than in the
+  index, and one is outside its panel.
+- **Length is no guide.** 552 texts have five words or more, but that leaves out GHOUL DROOL,
+  OGRE BALM and BEWARE OF THE GNEEZLES, and lets in depth gauges and price sums.
+- The same few are lettered most: a dollar sign, the 313, and the Beagle Boys' numbers. So *most
+  used first*, the sound effects' order, would open on the dullest.
+
+## What the mock-up showed
+
+57 signs were cut with the sound effects' own `crop_box`, from the big pages, and laid by
+`lay_the_wall` at two sizes.
+
+- **They can be read** at 4.8 rows across, small print and all. At the characters' 3.6 only about
+  ten are on a page, and nothing more can be read for it.
+- **Most crops are good as they fall.** Some need a hand: a head is over half of a painters' notice,
+  and the balloons under the Raw Deal Laundry are in its tile.
+- **A sign can need another.** "And darn well going to stay that way!" is the second of a pair, so
+  its box has to take in both.
+
+## How it works for the reader
+
+As the other walls do, in keys, taps, focus frame, the whole panel, Close and Go Back, except:
+
+- **What is said of a tile** is the sign's words, its kind, and the story and year. The longest
+  signs are over 30 words, so the words are cut short in the caption: the panel has them all.
+- **By kind** goes through the kinds in turn, each by year: shops and sales; warnings and notices;
+  newspapers; books; letters and notes; labels and prices; and the rest. The kinds are settled in
+  stage 1, by what is there.
+
+## How it is built
+
+- **The list** is a file kept by hand, `scripts/sign_choices.txt`, <!-- docs-refs: ok -->
+  under a heading for each kind. A line is the sign's words and its place as
+  volume/page/panel, with a box in hundredths of the panel where the proposed crop will not do. It
+  is the characters' choices file in form, and shares its reading of a box. Unlike the other
+  walls' files it is the whole wall, and not the exceptions to a rule.
+- **The script**, `scripts/generate_sign_tiles.py`, <!-- docs-refs: ok -->
+  finds each line's sign in the index and the OCR, cuts it from the big page, and writes the
+  review page and the wall's file. A line whose sign is not found is an error that names it.
+  What the two scripts before it have that this one needs is moved to where all three can use it,
+  in a change of its own.
+- **The review page** has the characters' crop frame. It can also show the signs that were left
+  off, as words, so that one can be asked for.
+- **In the data pack** it is one zip in `Reader Files`, a plain table and encrypted tiles, as the
+  others are. A reader with an older pack has no row in the tree.
+- **In the app** it is a `Wall` in a module of its own in `barks_reader.core`, with its file's
+  path, its node in the tree and its log lines. The screen is the one there is.
+- **The nightly check** has the other walls' checks of the tiles, and that the index still has each
+  sign's words in its panel.
+
+## Stages
+
+Each is its own change, green on its own.
+
+1. **The list of signs.** All the texts read, repeats and partial views put together, the kinds
+   settled, and the list proposed.
+2. **The tiles.** The script and the review page. *Needs the maintainer:* the look through.
+3. **The wall's file and its checks.** The table, the zip, the validator, and the entries in
+   `scripts/generated-files.json` and `scripts/data_manifest.py`.
+4. **The wall**, in its two orders, with a GUI test that opens a story from it and goes back.
+5. **Finish.** GUI timing budgets, a leak test, the spread matrix, `docs/how-to-use.md` with its
+   generated pages, `docs/code-walkthrough.md`, `docs/commands.md`, the README, and the backlog
+   item ticked.
