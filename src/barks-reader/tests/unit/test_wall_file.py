@@ -6,6 +6,7 @@ import json
 import zipfile
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
+from unittest.mock import patch
 
 import pytest
 from barks_fantagraphics.barks_titles import Titles
@@ -31,6 +32,8 @@ class Tile:
 
 EGG = Tile("Egg", Titles.LOST_IN_THE_ANDES)
 HAT = Tile("Hat", Titles.IF_THE_HAT_FITS)
+# The bytes a zip has before a member's name, which its packed bytes follow.
+_ZIP_MEMBER_HEADER = 30
 
 
 def test_a_table_is_read_as_it_was_written() -> None:
@@ -84,3 +87,32 @@ class TestReadTable:
 
         with pytest.raises(WallFileError, match=WALL_TABLE):
             read_table(tmp_path / "wall.zip", Tile)
+
+    def test_a_zip_whose_table_is_damaged_is_refused(self, tmp_path: Path) -> None:
+        """Its directory is whole, but not the packed bytes: a bad copy."""
+        file = tmp_path / "wall.zip"
+        with zipfile.ZipFile(file, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr(WALL_TABLE, table_to_json([EGG, HAT] * 50))
+        data = bytearray(file.read_bytes())
+        packed_at = _ZIP_MEMBER_HEADER + len(WALL_TABLE)
+        data[packed_at : packed_at + 8] = b"\xff" * 8
+        file.write_bytes(data)
+
+        with pytest.raises(WallFileError, match="Cannot read the wall"):
+            read_table(file, Tile)
+
+    @pytest.mark.parametrize(
+        "error",
+        [EOFError(), RuntimeError("encrypted"), NotImplementedError("compression type 9")],
+        ids=["cut short", "encrypted", "compression"],
+    )
+    def test_zipfiles_other_errors_are_refused_too(self, tmp_path: Path, error: Exception) -> None:
+        file = tmp_path / "wall.zip"
+        with zipfile.ZipFile(file, "w") as archive:
+            archive.writestr(WALL_TABLE, table_to_json([EGG]))
+
+        with (
+            patch.object(zipfile.ZipFile, zipfile.ZipFile.read.__name__, side_effect=error),
+            pytest.raises(WallFileError, match="Cannot read the wall"),
+        ):
+            read_table(file, Tile)

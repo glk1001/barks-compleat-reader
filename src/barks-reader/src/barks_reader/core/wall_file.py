@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import zipfile
+import zlib
 from dataclasses import asdict
 from typing import TYPE_CHECKING, Any, ClassVar, Final, Protocol
 
@@ -89,7 +90,17 @@ def read_table[Tile](file: Path, make_tile: Callable[..., Tile]) -> tuple[Tile, 
     try:
         with zipfile.ZipFile(file) as opened:
             text = opened.read(WALL_TABLE).decode("utf-8")
-    except (OSError, KeyError, zipfile.BadZipFile, UnicodeDecodeError) as exc:
+    except (
+        OSError,
+        KeyError,
+        UnicodeDecodeError,
+        zipfile.BadZipFile,
+        # What `zipfile` lets by when a member is damaged, cut short, encrypted, or packed in
+        # a way it does not know (`NotImplementedError`, a RuntimeError).
+        zlib.error,
+        EOFError,
+        RuntimeError,
+    ) as exc:
         msg = f'Cannot read the wall in "{file}": {exc}.'
         raise WallFileError(msg) from exc
     return table_from_json(text, make_tile)
