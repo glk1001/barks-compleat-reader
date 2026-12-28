@@ -2,11 +2,11 @@
 
 > Status: **the trial list was marked on 2026-12-28, and 101 of its 121 quotes are kept.**
 > Stage 2 is under way: volumes 5, 7 and 8 gave 92 of 146 kept, volumes 9, 10 and 11
-> gave 92 of 119, volumes 12, 13 and 15 gave 103 of 124, and volumes 16, 17 and 18 gave 116 of 139.
-> That is 504 quotes so far. No code is written.
+> gave 92 of 119, volumes 12, 13 and 15 gave 103 of 124, volumes 16, 17 and 18 gave 116 of 139,
+> and volumes 19, 20 and 21 gave 89 of 113. That is 593 quotes so far. No code is written.
 >
 > - [x] Stage 1, the trial list: three volumes (2026-12-28)
-> - [ ] Stage 2, the other twenty-eight volumes (twelve done: 5, 7 to 13 and 15 to 18)
+> - [ ] Stage 2, the other twenty-eight volumes (fifteen done: 5, 7 to 13 and 15 to 21)
 > - [ ] Stage 3, what the Ledger and this can share
 > - [ ] Stage 4, the table and its checks
 > - [ ] Stage 5, the chapters and the screen
@@ -188,6 +188,32 @@ What the marks say:
 - **Three of the ten dropped ticks are from *The Fantastic River Race*,** all that I had picked from it.
 - **Lines on changing times and the land are worth a tick.** All three doubtful ones were rescued: L42,
   L43 and L44.
+
+## The sixth batch
+
+Volumes 19, 20 and 21, picked and marked on 2026-12-29. **89 of the 113 are kept:** 80 of the 87
+that were ticked to start with, and 9 of the 26 that were not.
+
+- **The bar stays where it is.** 80 of 87 ticks stood, as good a share as the trial's 95 of 103.
+- **The rate holds.** This batch has about 52,000 words, so the whole library still gives about 900.
+
+| Chapter | Kept | | Chapter | Kept |
+|---|---|---|---|---|
+| On Money | 16 of 24 | | Rogues | 4 of 7 |
+| Work, and How to Avoid It | 19 of 22 | | Words to Live By | 12 of 16 |
+| Donald on Donald | 5 of 8 | | Out of the Blue | 7 of 8 |
+| Donald Against the World | 4 of 5 | | Last Words | 8 of 8 |
+| Insults and Threats | 3 of 4 | | The Narrator | 5 of 5 |
+| The Nephews Reply | 6 of 6 | | | |
+
+What the marks say:
+
+- **Exchanges are still the risk.** Five of the seven dropped ticks are of two or three balloons: W55,
+  W65, R46, L64 and L69.
+- **Money at the harder bar is still right.** 13 of the 14 ticked money lines stood. The three
+  doubtful ones that were rescued, M100, M104 and M110, are all about how Uncle Scrooge lives.
+- **A doubtful line on work is worth a tick.** Two of the three were rescued, W62 and W63, both from
+  Gyro's day off on the farm.
 
 ## The chapters
 

@@ -14,8 +14,11 @@
 > **The fourth batch is marked, 2026-12-29: 103 of its 124 are kept.** Volumes 12, 13 and 15, under
 > [[#The fourth batch]].
 >
-> **The fifth batch is marked, 2026-12-29: 116 of its 139 are kept.** Volumes 16, 17 and 18, at the
-> end, under [[#The fifth batch]]. What follows here is about the trial.
+> **The fifth batch is marked, 2026-12-29: 116 of its 139 are kept.** Volumes 16, 17 and 18, under
+> [[#The fifth batch]].
+>
+> **The sixth batch is marked, 2026-12-29: 89 of its 113 are kept.** Volumes 19, 20 and 21, at the
+> end, under [[#The sixth batch]]. What follows here is about the trial.
 
 121 quotes from 37 stories, picked by reading everything that is said, thought or narrated in the
 three volumes, but for balloons of under four words. The 103 I would keep are ticked. The other 18
@@ -1944,3 +1947,366 @@ fourth batch's, so M78, W40, D46 and so on are the first new ones.
   - (the caption): AND, FOR ONCE IN HIS LIFE, DONALD IS RIGHT!
 - [x] **C31** *(Knight in Shining Armor)*, p. 9 (1956): Donald, in armor, gets up to face the lions
   - (the caption): HE MAY BE OUT OF HIS AGE HERE — A TIN-SUITED THROWBACK IN A NYLON WORLD — BUT HE IS NEEDED!
+
+## The sixth batch
+
+113 quotes from 34 stories in volumes 19, 20 and 21 (1955 to 1958). **Marked: 89 are kept.** I had
+ticked 87, not all the same ones, and the other 26 have **(?)**. The numbers go on from the fifth
+batch's, so M90, W47, D60 and so on are the first new ones.
+
+- **Money is back,** 24 of the 113. *The Money Well* and *The Golden River* are about little else. I
+  kept the bar hard, so 10 of the 24 are only doubtful.
+- **Work is the other big chapter,** with 22. These are the years when Donald has one new job after
+  another, and Uncle Scrooge goes looking for one in *City of Golden Roofs*.
+- **Gyro has his own stories in volume 20,** and they end well: five of the eight last words are his.
+- **I left out the broken-English talk** of the jungle and island people in *Forbidden Valley*,
+  *Wishing Stone Island* and *City of Golden Roofs*.
+- **Not here:** six stories in volume 21 that Barks drew from another's script.
+- **Two are from one-page gags** that the index files under the story before them: M95, under *The
+  Mines of King Solomon*, and M108, under *The Golden River*.
+
+### More: On Money
+
+24 quotes, 14 ticked to start with.
+
+- [x] **M90** *(The Tenderfoot Trap)*, p. 1 (1957): he hears that Uncle Scrooge means to catch wild burros
+  - Donald: YOU MUST BE BADLY OUT OF PRACTICE! HAVE YOU DONE ANYTHING EXCEPT COUNT MONEY FOR THE LAST FIFTY YEARS?
+  - Scrooge: NOPE! BUT I STILL REMEMBER HOW TO CATCH BURROS!
+- [x] **M91** *(The Tenderfoot Trap)*, p. 2 (1957): why the old prospectors will not compete for a uranium mine
+  - an old prospector: WE MAKE SO MUCH MONEY POSING FOR PICTURES, WE DON'T NEED URANIUM MINES ANYMORE!
+- [ ] **M92** **(?)** *(Wishing Stone Island)*, p. 6 (1957): he hires a schooner in Fiji
+  - Donald: I'LL PAY YOU FIVE FINS TO TAKE US TO TUKU TIVA, SKIPPER!
+  - the schooner skipper: YOU'LL STAY HERE, THEN! I ONLY SAIL FOR MONEY!
+- [x] **M93** *(The Persistent Postman)*, p. 4 (1957): he sees a helicopter that would make his mail route easy
+  - Donald (thinks): AND IT'S CHEAP! WHY, IT WOULD ONLY COST ME THREE YEARS' SALARY!
+- [ ] **M94** *(Mocking Bird Ridge)*, p. 1 (1957): their uncle is looking for land with the right kind of echoes
+  - a nephew: DEPEND ON UNCLE SCROOGE TO MAKE MONEY OUT OF ANYTHING — EVEN ECHOES!
+- [x] **M95** *The Mines of King Solomon*, p. 28 (1957): he cannot resist a bargain sale
+  - Donald: NOW, LOOK AT THIS EASTER EGG POLISHER I BOUGHT JUST BECAUSE IT WAS CHEAP! I DIDN'T NEED THAT ANYMORE THAN I NEEDED MEASLES!
+- [x] **M96** *City of Golden Roofs*, p. 1 (1957): why Uncle Scrooge could not get rich nowadays
+  - Donald: BECAUSE THE CHANCES ARE FEWER! THE WORLD IS FULL OF PEOPLE WHO ARE JUST AS SMART AS YOU ARE!
+- [ ] **M97** **(?)** *City of Golden Roofs*, p. 24 (1957): Uncle Scrooge has cleared the palace of dancers, for a price
+  - the King of Tangkor Wat: I SHALL BE FOREVER INDEBTED TO YOU, MR. McDUCK!
+  - the King of Tangkor Wat: UH, OH! I'M AFRAID I MUST MEAN THAT LITERALLY!
+- [x] **M98** *The Money Well*, p. 2 (1957): Uncle Scrooge will not pay ten dollars for new glasses
+  - Donald: WELL, WHAT'S TEN DOLLARS TO A DUCK WITH TEN TRAINLOADS OF MONEY?
+  - Scrooge: IT'S THE PRINCIPLE OF THE THING!
+- [x] **M99** *The Money Well*, p. 2 (1957): he needs new glasses
+  - Scrooge: I PAID ONLY ONE DOLLAR FOR THESE GLASSES IN SCOTLAND IN 1885! WHY SHOULD I PAY TEN DOLLARS NOW?
+  - Donald: TIMES HAVE CHANGED! THAT'S WHY!
+  - Scrooge: BUT I HAVEN'T CHANGED!
+- [x] **M100** **(?)** *The Money Well*, p. 4 (1957): Uncle Scrooge's electronic brain is at work
+  - Donald: NOW I SUPPOSE IT IS PONDERING THE ANSWER!
+  - Scrooge: YES! AND EVERY TIME IT GOES CA-RANK IT USES $298 WORTH OF ELECTRICITY!
+- [x] **M101** *The Money Well*, p. 22 (1957): the Beagle Boys have his fortune, and ask why he wants to be their valet
+  - Scrooge: NO GAME! I JUST WANT TO BE NEAR THE SMELL OF MONEY! JUST TO BE ABLE TO OGLE PILES OF CASH — EVEN THOUGH IT ISN'T MINE!
+- [x] **M102** *The Golden River*, p. 1 (1957): he wants some economy in the office
+  - Scrooge: STOP DRINKING SO MUCH OF THAT COSTLY WATER, YOU WASTEFUL CLERKS! ARE YOU TRYING TO PUT ME IN THE POORHOUSE?
+  - Scrooge: AND DON'T THROW AWAY PAPER THAT'S BEEN USED ON ONLY ONE SIDE! USE BOTH SIDES — AND THE EDGES, TOO!
+- [x] **M103** *The Golden River*, p. 2 (1957): on the pencils and erasers his clerks use up
+  - Scrooge: I RAN A BANK IN THE KLONDIKE FOR THREE YEARS WITHOUT USING ONE ERASER OR ONE PENCIL!
+  - a McDuck clerk: THAT WAS WHEN HE DID HIS FIGURING WITH A WALRUS TUSK ON A BLOCK OF ICE!
+- [x] **M104** **(?)** *The Golden River*, p. 3 (1957): how he made his fortune
+  - Scrooge: ME, WHO NEVER HAS ANY FUN! ME, WHO DOESN'T GO DANCING AND GOLFING AND FISHING!
+  - Scrooge: THAT'S HOW I GOT THAT MONEY IN THERE!
+- [x] **M105** *The Golden River*, p. 4 (1957): he means to shame Uncle Scrooge into giving five dollars
+  - Donald: THIS BALLOON WILL FLOAT HERE TELLING PEOPLE WHAT A TIGHTWAD YOU ARE!
+  - Scrooge: WHY KEEP IT HERE?
+  - Scrooge: SEND IT UP WHERE EVERYBODY CAN SEE IT! I WANT PEOPLE TO KNOW I'M A TIGHTWAD!
+- [ ] **M106** **(?)** *The Golden River*, p. 13 (1957): a waterfall is running with gold
+  - Huey: GOLLY, UNCA SCROOGE! WITH ALL THIS WEALTH POURING IN, PERHAPS YOU COULD SPARE THAT FIVE DOLLARS FOR THE WOODCHUCKS!
+  - Scrooge: I — I CAN'T HEAR YOU IN ALL THIS ROARING — AND, BESIDES, I HAVEN'T GOT THIS MONEY YET!
+- [x] **M107** *The Golden River*, p. 21 (1957): he is dressed as a beggar, to get five dollars out of Uncle Scrooge
+  - Donald: OH, KIND SIR, I OWE MONEY FOR MY DANCING LESSONS, AND I HAD TO HOCK MY GOLF CLUBS TO PAY FOR MY NEW BOWLING BALL!
+  - Scrooge: YOU SURE HAVE IT TOUGH!
+- [ ] **M108** **(?)** *The Golden River*, p. 28 (1957): the bill for hiring a horse
+  - the stableman: BUT YOU HAD THE HORSE OUT AN HOUR! THIS IS ONLY ONE-THIRD ENOUGH RENT!
+  - Scrooge: IT'S ENOUGH FOR MY RIDE!
+  - Scrooge: I WAS ON THE HORSE ONLY ONE-THIRD OF THE TIME!
+- [ ] **M109** **(?)** *(Noble Porpoises)*, p. 2 (1958): he is selling a strange fish to the aquarium
+  - Donald: BUT I NEED TWENTY DOLLARS!
+  - the aquarium keeper: CAN'T HELP WHAT YOU NEED! THIS FISH IS ONLY WORTH A DOLLAR TO US!
+- [x] **M110** **(?)** *(Tracking Sandy)*, p. 1 (1958): why bother to ask Uncle Scrooge for a donation
+  - a nephew: HE'S AGAINST EVERYTHING THAT COSTS ANYTHING!
+- [x] **M111** *(The Floating Island)*, p. 2 (1958): Donald wants Uncle Scrooge to come and watch television
+  - Donald: COME ON, COME ON, UNCLE SCROOGE! YOU'RE NOT GOING TO MOULDER IN THIS OLD MONEY BIN TONIGHT!
+  - Scrooge: BUT I LIKE TO MOULDER, DONALD!
+- [ ] **M112** **(?)** *(The Floating Island)*, p. 2 (1958): Donald wants Uncle Scrooge to see a television show
+  - Donald: YOU'RE GOING TO SEE A SHOW THAT WILL MAKE YOUR EYES POP!
+  - Scrooge: I DON'T WANT MY EYES POPPED! I WANT THEM STRONG AND SHARP FOR COUNTING MONEY!
+- [ ] **M113** **(?)** *(The Floating Island)*, p. 6 (1958): Uncle Scrooge has claimed a new island
+  - a tax collector: FOR SOME STRANGE REASON I'VE NEVER SEEN THIS ISLAND HERE BEFORE! ARE YOU THE OWNER, SIR?
+  - Scrooge: YES! I'M KING, MAYOR, AND BOTH HOUSES OF CONGRESS!
+
+### More: Work, and How to Avoid It
+
+22 quotes, 19 ticked to start with.
+
+- [x] **W47** *(Sagmore Springs Hotel)*, p. 1 (1957): he asks Uncle Scrooge for something better than peeling the hotel's potatoes
+  - Donald: I'VE GONE TO NIGHT SCHOOL THREE NIGHTS NOW LEARNING THE HOTEL BUSINESS! I DESERVE A BETTER BREAK!
+- [x] **W48** *(The Tenderfoot Trap)*, p. 4 (1957): handed a pick, in a prospecting contest
+  - Gladstone: HAVE I GOT TO USE ONE OF THESE THINGS?
+  - Gladstone: PHOOEY! THAT WOULD BE TOO MUCH LIKE WORK!
+- [x] **W49** *(Rocket Race Around the World)*, p. 10 (1957): their rocket has lost the race
+  - Gyro: WHAT SHALL WE DO, PROFESSOR? WE'RE BROKE, YOU KNOW!
+  - Professor Sliderule: I'LL ASK OUR 2,000,000 TUBE ELECTRONIC COMPUTER!
+  - Professor Sliderule: IT SUGGESTS WE GET A JOB FOR A FEW DAYS, GYRO!
+- [x] **W50** *(The Persistent Postman)*, p. 1 (1957): on Donald's mail route
+  - a fisherman: CONFOUND IT! YOU BRING NOTHING BUT BILLS, BILLS, BILLS!
+  - Donald: BILLS — AND JOY TO LONELY LIVES! AND MAIL-ORDER HATS TO RUSTIC WIVES!
+- [x] **W51** *(The Half-Baked Baker)*, p. 1 (1957): the nephews, on Donald
+  - Huey: I WONDER IF HE STILL HAS HIS JOB SKIMMING SCUM OFF THE VATS AT THE VINEGAR WORKS?
+  - Louie: HE SHOULD! HE ONLY WENT TO WORK THERE THIS MORNING!
+  - Huey: WELL, FOUR HOURS IS ABOUT AS LONG AS HE EVER LASTS ON ANY JOB!
+- [x] **W52** *(The Half-Baked Baker)*, p. 4 (1957): he is in charge of a bakery, and a customer wants a chiffon layer cake
+  - Donald (thinks): ANY HALF-BAKED BAKER WOULD KNOW THAT CHIFFON LAYER CAKES SHOULD BE TALL AND FLUFFY! ... LET'S SEE! WHAT IS A CHIFFON LAYER CAKE?
+- [x] **W53** *(The Milkman)*, p. 7 (1957): he is a milkman, and a customer has it in for him
+  - Donald (thinks): SOMETIMES IT'S HARD TO AGREE THAT THE CUSTOMER IS ALWAYS RIGHT!
+- [x] **W54** *The Mines of King Solomon*, p. 8 (1957): how he can talk to the villagers by the Red Sea
+  - Scrooge: I LEARNED THE LANGUAGE WHEN I SOLD LAWN MOWERS IN THE SAHARA!
+- [ ] **W55** *City of Golden Roofs*, p. 3 (1957): a long line of men wants the same job
+  - Scrooge: ONE SIDE! ONE SIDE! I MUST ASK THE MANAGER ABOUT THESE WINDOWS!
+  - a man in the job line: GET IN LINE WITH THE REST OF US, OLD TIMER!
+  - a man in the job line: WE'RE PHONY WINDOW CLEANERS, TOO!
+- [x] **W56** *City of Golden Roofs*, p. 5 (1957): he has waited hours for the last selling job
+  - Scrooge: AFTER ALL THIS TROUBLE, I'D SELL SALT IN A SALT MINE!
+- [x] **W57** *City of Golden Roofs*, p. 6 (1957): he has just heard bongo music on a tape recorder
+  - Scrooge (thinks): I-I HAVE GOTTEN OUT OF TUNE WITH THE TIMES! THINGS ARE DIFFERENT THAN WHEN I SOLD CONCERTINAS TO THE CZAR'S CAVALRY!
+- [ ] **W58** **(?)** *City of Golden Roofs*, p. 11 (1957): he and Donald see their first customer in the jungle
+  - Scrooge: ALL'S FAIR IN WAR AND SALESMANSHIP!
+- [x] **W59** *City of Golden Roofs*, p. 19 (1957): how he can talk to the people of a hidden city
+  - Scrooge: IT'S ANCIENT BENGALI! I LEARNED IT WHEN I SOLD ROAD MAPS TO MARCO POLO!
+- [x] **W60** *The Golden River*, p. 10 (1957): Uncle Scrooge is sent to the mountains for a rest
+  - Dewey: I'LL READ YOU A STORY, UNCA SCROOGE! TO HELP YOU PASS THE TIME!
+  - Scrooge: TO HELP ME WASTE MY TIME, YOU MEAN!
+- [x] **W61** *Grandma's Present*, p. 3 (1956): he sees how much work a cow is
+  - Gyro: WOULDN'T IT BE SIMPLER TO MAKE THE MILK DIRECTLY FROM THE HAY?
+  - Gus Goose: YOU MEAN WITHOUT HAVING A COW BETWEEN?
+  - Gyro: YES! ELIMINATE THE COW ALTOGETHER — AND ALL THAT WORK OF MILKING!
+- [x] **W62** **(?)** *Grandma's Present*, p. 3 (1956): he is on Grandma's farm for a rest from inventing
+  - Gyro: SO I WAS! DOGGONED IF I'M NOT LIKE AN OLD FIRE HORSE THAT CAN'T HELP RUNNING TO FIRES!
+- [x] **W63** **(?)** *Grandma's Present*, p. 5 (1956): he is inventing a machine to do the work of Grandma's farm
+  - Gyro: BUT I HAD NO IDEA THERE WAS SO MUCH NEEDLESS WORK DONE ON A FARM!
+  - Gus Goose: YOU LEAVE THAT NEEDLESS WORK BE, OR YOU'LL INVENT ME RIGHT OUT OF A JOB!
+- [x] **W64** *(The Know-It-All Machine)*, p. 1 (1957): he has built a machine that can answer any question
+  - Gyro: I DIDN'T WORK A WEEK TO INVENT A MACHINE THAT ANSWERS MAYBE! I WANT TO KNOW EXACTLY WHY THAT BIRD SINGS!
+- [ ] **W65** *(Noble Porpoises)*, p. 5 (1958): they are pulling the boat off a reef
+  - Donald: HEAVE, HO! HEAVE, HO!
+  - Dewey: I'VE GOT ONLY ABOUT ONE MORE 'HO' LEFT IN ME!
+- [x] **W66** *(The Master Mover)*, p. 2 (1958): the one thing the moving men could not move
+  - the moving customer: THERE! IT'S MY TEEN-AGE DAUGHTER! SHE'S ON THE PHONE AND CAN'T BE BUDGED!
+  - Donald: NOW SHE CAN KEEP RIGHT ON TALKING, EVEN IF WE MOVE HER TO CHINA!
+- [x] **W67** *(Spring Fever)*, p. 9 (1958): he is running from a game warden
+  - Donald (thinks): THAT WARDEN MUST BE WORKING FOR GLORY! NOBODY WOULD WORK THAT HARD FOR WAGES!
+- [x] **W68** *(The Lovelorn Fireman)*, p. 2 (1958): the neighbors look after the people whose house burned
+  - Donald: BUT NOBODY PAMPERS THE VOLUNTEER FIREMEN!
+  - Donald: THEY DRIVE AWAY TIRED AND UNTHANKED AND FORGOTTEN!
+
+### More: Donald on Donald
+
+8 quotes, 6 ticked to start with.
+
+- [x] **D60** *Forbidden Valley*, p. 1 (1956): he bumps into his nephew, with his head in the newspaper
+  - Donald: HEY! WHY DON'T YOU LOOK WHERE I'M GOING?
+- [ ] **D61** *Forbidden Valley*, p. 9 (1956): their jungle guide quits, because he is scared
+  - Donald: HEY! YOU CAN'T DESERT US LIKE THIS! WE'RE SCARED, TOO!
+- [x] **D62** *(The Half-Baked Baker)*, p. 5 (1957): his nephews ask if the hot biscuits are ready
+  - Donald: I'M NOT ANSWERING ANY QUESTIONS WITHOUT FIRST CONSULTING MY LAWYER!
+- [ ] **D63** **(?)** *(The Littlest Chicken Thief)*, p. 4 (1958): to the coyote pup he wants to tame
+  - Donald: SO YOU WON'T BE A GENTLEMAN, EH? THEN, NEITHER WILL I!
+- [x] **D64** *(The Littlest Chicken Thief)*, p. 6 (1958): he is going to hypnotize a coyote
+  - Donald: I KNOW ALL ABOUT HYPNOSIS! I SAW IT DONE ON T.V. ONE TIME!
+- [x] **D65** *(Rocket-Roasted Christmas Turkey)*, p. 5 (1958): he has mixed an explosive out of a chemistry set
+  - Donald: I MUST REPORT THIS INVENTION TO THE ARMY! NO DUCK CAN BE TRUSTED WITH SUCH A POWERFUL EXPLOSIVE — NOT EVEN I!
+- [ ] **D66** **(?)** *(Spring Fever)*, p. 8 (1958): a game warden is after him, and he has run into some telephone wires
+  - Donald (thinks): I COULD HAVE JUMPED THESE WIRES IF I'D ONLY BEEN A LITTLE MORE SCARED!
+- [x] **D67** *(The Lovelorn Fireman)*, p. 8 (1958): Daisy wonders if he would save her from the flames
+  - Donald: I'D BATTLE THROUGH BLAZING BRIMSTONE TO SAVE YOU, DAISY! .... UH, OH!
+  - Donald: YOU HAVE AN OPEN WASTEBASKET HERE FILLED WITH INFLAMMABLE MATERIAL IN VIOLATION OF SECTION 23 OF THE DUCKBURG FIRE LAWS!
+
+### More: Donald Against the World
+
+5 quotes, 4 ticked to start with.
+
+- [x] **A46** *(Rocket Race Around the World)*, p. 7 (1957): in a rocket race against his lucky cousin
+  - Donald: GLADSTONE'S GOOD LUCK ISN'T HIS ONLY POWER! THE BAD LUCK HE CAUSES OTHERS IS EVEN MORE POWERFUL!
+- [x] **A47** *(Dramatic Donald)*, p. 6 (1957): Gladstone has won the part of the prince
+  - Donald: NEVER HAS THE THEATER SUNK SO LOW!
+- [x] **A48** *(Tracking Sandy)*, p. 2 (1958): Uncle Scrooge will pay for a science hall, if they find a secret gold mine
+  - Donald: I KNEW THERE'D BE AN IMPOSSIBLE CATCH IN THIS DEAL SOMEWHERE!
+- [ ] **A49** **(?)** *(The Beachcombers' Picnic)*, p. 5 (1958): he saves Daisy from a crab
+  - Gladstone: BESIDES BEING HANDSOME AND LUCKY, I AM ALSO HEROIC!
+- [x] **A50** *(The Master Mover)*, p. 4 (1958): he has a box of animals to move
+  - Donald: A BEAR! NATURALLY THERE'D BE A BEAR!
+
+### More: Insults and Threats
+
+4 quotes, 3 ticked to start with.
+
+- [ ] **I75** **(?)** *(Rocket Race Around the World)*, p. 4 (1957): to the makers of the rival rocket
+  - Professor Missilebug: BAH ON YOUR BANKROLL! BAH ON YOUR ROCKET! I HATE ALL BOTH OF YOU!
+- [x] **I76** *City of Golden Roofs*, p. 7 (1957): Uncle Scrooge wants a salesman's job
+  - the factory manager: JUST WHO DO YOU THINK YOU ARE, GRANDPA?
+  - Scrooge: I'M SCROOGE McDUCK! AND IF YOU DON'T LET ME HAVE THE JOB, I'LL BUY THIS FACTORY AND FIRE YOU!
+- [x] **I77** *(The Master Mover)*, p. 5 (1958): a talking mynah bird offers his advice, for a price
+  - Donald: ANY TIME I NEED THE ADVICE OF A COMMON BIRD, I'LL SEND YOU A WIRE!
+  - the mynah bird: I CAN READ IT, BUSTER!
+- [x] **I78** *(Rocket-Roasted Christmas Turkey)*, p. 6 (1958): Donald has called him an admiral
+  - the general: I'M A GENERAL! WRITE THAT IN YOUR LITTLE BOOK, SIR!
+  - Donald: AND I'M A TAXPAYER!
+
+### More: The Nephews Reply
+
+6 quotes, 4 ticked to start with.
+
+- [x] **N74** **(?)** *Forbidden Valley*, p. 11 (1956): Donald will not turn back from the jungle, with the pickle crop to save
+  - a nephew: YOU WON'T BE ALONE, UNCA DONALD! WE'RE WITH YOU TO THE LAST CUCUMBER!
+- [x] **N75** *(The Tenderfoot Trap)*, p. 1 (1957): he means to win a contest for catching wild burros
+  - Donald: THEY HAVEN'T A CHANCE! I'VE BEEN READING EXPERT ADVICE ON HOW TO CATCH BURROS!
+  - Louie: WHILE YOU'VE BEEN READING, THE DESERT RATS HAVE BEEN PRACTICING!
+- [x] **N76** **(?)** *(Wishing Stone Island)*, p. 5 (1957): their April Fool joke has led Donald to sell the house
+  - a nephew: LET'S JUST STAND HERE A MINUTE AND LET THE CALAMITY SINK IN!
+- [x] **N77** *(The Half-Baked Baker)*, p. 2 (1957): they see smoke coming out of the bakery
+  - Huey: I'LL SAVE THE CHOCOLATE ECLAIRS!
+  - Dewey: I'LL SAVE THE BANANA CREAM PIES!
+  - Louie: HOLD ON! ISN'T ANY OF US GOING TO SAVE THE PEOPLE?
+- [x] **N78** *(Dramatic Donald)*, p. 1 (1957): he wants to go on the stage
+  - Donald: ALL I NEED IS A CHANCE TO PROVE THAT I CAN ACT!
+  - a nephew: YOU COULD HIRE A HALL!
+- [x] **N79** *(Noble Porpoises)*, p. 9 (1958): during a day's fishing for porpoises
+  - a nephew: I NEVER KNEW ONE DUCK COULD CAUSE SO MUCH TROUBLE!
+
+### More: Rogues
+
+7 quotes, 5 ticked to start with.
+
+- [ ] **R41** **(?)** *Forbidden Valley*, p. 4 (1956): the pickle baron explains why he is out to ruin the cucumber crop
+  - P.J. McBrine (thinks): MY 23,000,000 QUARTS OF PICKLED RUTABAGAS, WHICH I CANNED BACK IN 1927 AND HAVEN'T BEEN ABLE TO GIVE AWAY SINCE!
+- [x] **R42** *The Mines of King Solomon*, p. 23 (1957): Uncle Scrooge is held up in the desert
+  - Scrooge: YOU ROUGHNECK HOBOES! WHAT DO YOU NEED MONEY FOR? WHAT WOULD YOU DO WITH IT?
+  - El Jackal: HA! HE THINKS WE HAVE NO TASTES!
+  - a Bedouin: ME — I'VE GOT EXPENSIVE TASTES! I'D TRAVEL! I'VE ALWAYS WANTED TO SEE THE CHICAGO STOCKYARDS!
+- [x] **R43** *The Mines of King Solomon*, p. 24 (1957): the bandit chief's men have all left him, to see the world
+  - El Jackal: THAT'S WHAT COMES OF KEEPING BAD COMPANY!
+- [ ] **R44** **(?)** *The Money Well*, p. 16 (1957): Uncle Scrooge has made fools of them
+  - The Beagle Boys: WHERE SHALL WE GO, FELLOW WORMS?
+  - The Beagle Boys: TO THE COUNTRY, WHERE THE GOPHER HOLES ARE BIG ENOUGH TO CRAWL INTO AND HIDE!
+- [x] **R45** *The Money Well*, p. 17 (1957): they think there is oil under their land
+  - The Beagle Boys: WOULDN'T IT SHOCK GRANDPA IF WE BEAGLES GOT RICHER AT HONEST WORK THAN WE EVER DID AT OUR REGULAR TRADE?
+- [ ] **R46** *The Money Well*, p. 22 (1957): he is the Beagle Boys' valet, and wants to know where their grandpa is
+  - Scrooge: IF YOU'D LIKE TO SEND YOUR GRANDPA A CAKE, I'LL BAKE HIM ONE!
+  - The Beagle Boys: HAW! ANY CAKE WE SEND GRANDPA WOULD HAVE TO HAVE A SAW IN IT!
+- [x] **R47** *The Money Well*, p. 24 (1957): the Beagle Boys have found a fortune on their grandpa's land
+  - Grandpa Beagle: I NEVER OWNED IT! I JUST SQUATTED HERE AND RAN EVERYBODY ELSE AWAY!
+  - The Beagle Boys: OH, NO! NO! JUST FOR ONCE, GRANDPA, WE WISH YOU'D BEEN HONEST!
+
+### More: Words to Live By
+
+16 quotes, 13 ticked to start with.
+
+- [ ] **L54** **(?)** *(The Black Pearls of Tabu Yama)*, p. 18 (1957): on a South Sea island, on Christmas Eve
+  - Scrooge: WELL, THIS JUST GOES TO SHOW THAT CHRISTMAS CAN BE ANYWHERE!
+- [ ] **L55** **(?)** *The Titanic Ants!*, p. 16 (1957): giant ants have chased the billionaires up the trees
+  - Donald: WE MUST DO WHAT WE CAN TO SAVE THOSE PEOPLE'S DIGNITY!
+- [x] **L56** *The Titanic Ants!*, p. 18 (1957): the nephews have read out what a giant mole's greatest strength is
+  - Donald: NEVER MIND HIS GREATEST STRENGTH! WHAT'S HIS GREATEST WEAKNESS?
+- [x] **L57** *(The Persistent Postman)*, p. 4 (1957): a miner has had the first letter of his life, an advertisement
+  - Mr. Rockdust: I HEV NEVER USED SOAP, BUT, SEEIN' AS THEY WERE GOOD ENOUGH TO WRITE, I'LL ORDER SOME!
+- [x] **L58** *(The Milkman)*, p. 3 (1957): a poor widow on his milk route cannot pay
+  - Donald (thinks): BUT LITTLE SICK DAUGHTERS NEED LOTS OF MILK — SO I GUESS THE TREATS ARE ON ME!
+- [x] **L59** *(Old Froggie Catapult)*, p. 2 (1957): somebody is knocking at the door, in the storm
+  - Donald: BUT THIS IS A HURRICANE NIGHT, BOYS, AND EVERY HOUSE IS A PLACE OF REFUGE!
+- [x] **L60** *City of Golden Roofs*, p. 3 (1957): he wants to be first in line for a job
+  - Scrooge: THERE'S MORE WAYS OF GETTING TO THE HEAD OF A LINE THAN STARTING AT THE TAIL!
+- [x] **L61** *The Money Well*, p. 20 (1957): the Beagle Boys have struck Uncle Scrooge's money, which he buried in the wrong place for want of new glasses
+  - The Beagle Boys: WHO SAID THAT HONESTY DOESN'T PAY?
+  - Donald: AND WHO SAID THAT STINGINESS DOES PAY? ... COME ON, UNCLE SCROOGE! ARE YOU WILLING TO BUY THOSE NEW GLASSES NOW?
+- [x] **L62** *The Golden River*, p. 3 (1957): the nephews want five dollars for a playground
+  - Scrooge: THAT'S WHAT'S WRONG WITH THE WORLD TODAY! TOO MANY PEOPLE SPEND ALL THEIR TIME HAVING FUN!
+  - Donald: FUN IS GOOD FOR KIDS!
+  - Scrooge: AND BESIDES THAT, THEY SPEND ALL THEIR MONEY HAVING FUN!
+- [x] **L63** *The Golden River*, p. 12 (1957): on a fairy tale about an unselfish boy
+  - Scrooge: IN REAL LIFE, BEING UNSELFISH IS THE FASTEST WAY TO GO BROKE!
+- [ ] **L64** *Grandma's Present*, p. 8 (1956): a machine that makes all the farm's products out of dirt
+  - Gus Goose: AND YOU'D HAVE IT EVEN EASIER, GRANDMA! YOU'D HAVE NOTHING TO DO!
+  - Grandma Duck: SO I SEE! I'D HAVE NOTHING TO DO!
+  - Grandma Duck: AND NEITHER WOULD THE COW, NOR THE CHICKENS, NOR THE PIGS! THIS WOULDN'T BE LIKE A FARM ANY MORE, IT'D BE LIKE A CLANKING FACTORY!
+- [x] **L65** *Picnic*, p. 2 (1956): his first picnic
+  - Gyro (thinks): THE FIRST THING PICNICKERS DO, I SUPPOSE, IS SPREAD A CLOTH FOR THE PICNIC LUNCH!
+  - Gyro (thinks): NOPE! THE FIRST THING TO DO IS CLEAN UP THE MESS LEFT BY THE LAST PICNICKERS!
+- [x] **L66** *(The Littlest Chicken Thief)*, p. 2 (1958): he wants to tame a coyote pup
+  - Donald: PLEASE, GRANDMA! I WANT TO SEE IF SWEETNESS AND PATIENCE WON'T DO WHAT THE BOOKS SAY THEY WILL DO!
+  - Grandma Duck: THE BOOK WRITERS NEVER TRIED THEIR IDEAS ON A COYOTE!
+- [x] **L67** **(?)** *(The Master Mover)*, p. 10 (1958): a mynah bird has picked a fight with some eagles
+  - the mynah bird: I GUESS I HAD ONE PRUNE TOO MANY!
+- [x] **L68** *(The Floating Island)*, p. 1 (1958): a satellite is going to show the world on television
+  - a nephew: WHAT A TREAT TO BE ABLE TO SEE THINGS LIKE THAT FROM OUR EASY CHAIRS!
+  - a nephew: WE'RE LUCKY, LUCKY DUCKS TO BE LIVING IN 1959!
+- [ ] **L69** *(The Floating Island)*, p. 2 (1958): the television show goes around the world
+  - Donald: SIT DOWN HERE AND WATCH SOMETHING WONDERFUL FOR A CHANGE!
+  - Scrooge: WHAT'S WONDERFUL ABOUT GOING AROUND THE WORLD? I'VE BEEN AROUND IT!
+
+### More: Out of the Blue
+
+8 quotes, 7 ticked to start with.
+
+- [x] **O88** *The Titanic Ants!*, p. 5 (1957): he has borrowed some salt and pepper, at a house on the hill
+  - Scrooge: VERY CHARMING ANT THAT HANDED ME THESE SHAKERS!
+- [x] **O89** *The Titanic Ants!*, p. 16 (1957): giant ants have overrun the billionaires' picnic
+  - a picnic guest: DON'T BE MAD AT ME, ANTS! I NEVER STEPPED ON ONE OF YOUR LITTLE BROTHERS IN MY LIFE!
+- [x] **O90** *(The Persistent Postman)*, p. 3 (1957): a naturalist explains why he lives upside down, among the eagles
+  - Donald: BUT THE GIANT EAGLES THAT LIVE IN THESE MOUNTAINS NEVER COME CLOSE UP TO ANYBODY!
+  - Mr. Birdmind: OH, BUT THEY DO! I MAKE THEM SO CURIOUS THAT THEY COME CLOSE TO STUDY ME!
+- [ ] **O91** **(?)** *(The Half-Baked Baker)*, p. 6 (1957): the cookies were made with popcorn, by mistake
+  - the biscuit customer: I'VE GONE AFTER COOKIES MANY A TIME, BUT THIS IS THE FIRST TIME COOKIES HAVE EVER GONE AFTER ME!
+- [x] **O92** *City of Golden Roofs*, p. 6 (1957): Donald shows Uncle Scrooge his tape recorder
+  - Donald: AND MUSIC COMES OUT HERE!
+  - Scrooge: ODD STATIC! WHEN DOES THE MUSIC START?
+- [x] **O93** *City of Golden Roofs*, p. 9 (1957): he gets off the boat in Indo-China
+  - Donald: IS IT ALWAYS THIS HOT HERE, MISTER?
+  - the dock porter: HOT? MAN! WE'RE HAVING A COLD WAVE!
+- [x] **O94** *(The Cat Box)*, p. 3 (1956): he listens to two tomcats quarrel over a girl, through a translating machine
+  - Gyro (thinks): GRACIOUS! THEY HAVE NO MORE COURTLINESS THAN HUMAN SWAINS!
+- [x] **O95** *(The Master Mover)*, p. 5 (1958): a naturalist sets his tame animals free
+  - the naturalist: I'M FREEING THESE GENTLE CREATURES WITH A SUPPLY OF FOOD ON THE MESA TOP TO SEE HOW LONG IT TAKES THEM TO LOSE THEIR ESTEEM FOR PEOPLE!
+  - a nephew: IT TOOK THE BEAR THREE SECONDS!
+
+### More: Last Words
+
+8 quotes, 8 ticked to start with.
+
+- [x] **E53** *(Sagmore Springs Hotel)*, p. 10 (1957): his career as a hotel manager is over
+  - Donald: NOPE! NOT THE ONE PEELING POTATOES! UNCLE SCROOGE GAVE ME A JOB HE SAID BETTER SUITED MY ABILITIES!
+  - Donald: I'M TRAMPING THE PEELINGS INTO THE TRASH CANS!
+- [x] **E54** *(The Cat Box)*, p. 4 (1956): he has translated his own singing for some cats, and they have fled
+  - Gyro (thinks): THAT FIXED 'EM! .... BUT GOLLY! I HAD NO IDEA MY SINGING WAS THAT BAD!
+- [x] **E55** *(Forecasting Follies)*, p. 4 (1956): to a fortune teller, after some trouble with a machine that predicts
+  - Gyro: YOU MAY KNOW ALL THE ANSWERS, SONNY, BUT I'VE JUST DISCOVERED I COULD NEVER THINK OF ALL THE QUESTIONS!
+- [x] **E56** *Picnic*, p. 6 (1956): he has taken his inventing shop on a picnic
+  - Gyro: I'VE INVENTED A STORM-PROOF LITTLE HOUSE —
+  - Gyro (thinks): BUT HOUSES ARE WHAT PEOPLE MOST WANT TO GET AWAY FROM WHEN THEY GO OPEN-AIR PICNICKING!
+- [x] **E57** *(The Sure-Fire Gold Finder)*, p. 4 (1956): his gold finder has found some gold, on the other side of the earth
+  - Gyro (thinks): WHICH PROVES CONFUCIUS WAS RIGHT WHEN HE SAID "NOBODY CAN MAKE A MACHINE SO SMART THAT SOME JERK WON'T BE TOO DUMB TO RUN IT!"
+- [x] **E58** *(Gyro Builds a Better House)*, p. 4 (1957): the soft house he made is as hard as flint
+  - Gyro: I DON'T UNDERSTAND IT! BUT I GUESS EVERY INVENTOR IS ENTITLED TO A BOO-BOO ONCE IN A WHILE!
+- [x] **E59** *(Spring Fever)*, p. 10 (1958): the first day of spring has worn them out
+  - a nephew: I'M DREAMING ABOUT ANOTHER DAY NOW — A RESTFUL, WONDERFUL DAY!
+  - a nephew: WHAT DAY IS THAT?
+  - a nephew: WHAT DAY COULD IT BE, BROTHER, BUT THE FIRST DAY OF WINTER?
+- [x] **E60** *(The Lovelorn Fireman)*, p. 10 (1958): Donald has missed his chance to be Daisy's hero
+  - a nephew: UNCA DONALD MAY NOT SEEM ROMANTIC TO SOME PEOPLE, BUT DARNED IF THIS TOWN WOULDN'T BURN DOWN WITHOUT GUYS LIKE HIM!
+
+### More: The Narrator
+
+5 quotes, 4 ticked to start with.
+
+- [x] **C32** **(?)** *Forbidden Valley*, p. 1 (1956): the opening line
+  - (the caption): BY FAR THE FIERCEST BATTLE EVER WAGED IS MAN'S BATTLE WITH THE BUGS!
+- [x] **C33** *(The Persistent Postman)*, p. 1 (1957): the opening line, of a story about a postman
+  - (the caption): OF ALL THE WORLD'S UNSUNG HEROES, NONE IS MORE UNSUNG THAN THE MAILMAN!
+- [x] **C34** *(The Half-Baked Baker)*, p. 1 (1957): the opening line
+  - (the caption): SOMETIMES HUEY, LOUIE, AND DEWEY DUCK WONDER IF THEIR UNCLE DONALD WILL EVER AMOUNT TO MUCH!
+- [x] **C35** *(Dodging Miss Daisy)*, p. 10 (1957): Daisy has caught Donald, for her spring cleaning
+  - (the caption): AND SO THE MOST DREADFUL DAY OF THE YEAR ENDS, AS USUAL, IN MAN'S INGLORIOUS DEFEAT!
+- [x] **C36** *The Golden River*, p. 9 (1957): after Uncle Scrooge's money bin bursts
+  - (the caption): WELL, THE DUCK MIND CAN TAKE ONLY SO MUCH!
