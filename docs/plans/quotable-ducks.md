@@ -3,10 +3,11 @@
 > Status: **the trial list was marked on 2026-12-28, and 101 of its 121 quotes are kept.**
 > Stage 2 is under way: volumes 5, 7 and 8 gave 92 of 146 kept, volumes 9, 10 and 11
 > gave 92 of 119, volumes 12, 13 and 15 gave 103 of 124, volumes 16, 17 and 18 gave 116 of 139,
-> and volumes 19, 20 and 21 gave 89 of 113. That is 593 quotes so far. No code is written.
+> volumes 19, 20 and 21 gave 89 of 113, and volumes 22, 23 and 24 gave 93 of 114.
+> That is 686 quotes so far. No code is written.
 >
 > - [x] Stage 1, the trial list: three volumes (2026-12-28)
-> - [ ] Stage 2, the other twenty-eight volumes (fifteen done: 5, 7 to 13 and 15 to 21)
+> - [ ] Stage 2, the other twenty-eight volumes (eighteen done: 5, 7 to 13 and 15 to 24)
 > - [ ] Stage 3, what the Ledger and this can share
 > - [ ] Stage 4, the table and its checks
 > - [ ] Stage 5, the chapters and the screen
@@ -214,6 +215,33 @@ What the marks say:
   doubtful ones that were rescued, M100, M104 and M110, are all about how Uncle Scrooge lives.
 - **A doubtful line on work is worth a tick.** Two of the three were rescued, W62 and W63, both from
   Gyro's day off on the farm.
+
+## The seventh batch
+
+Volumes 22, 23 and 24, picked and marked on 2026-12-29. **93 of the 114 are kept:** 86 of the 90
+that were ticked to start with, and 7 of the 24 that were not. *The Pied Piper of Duckburg* is left
+out whole: Barks never finished it, and the words are not all his.
+
+- **The bar stays where it is.** 86 of 90 ticks stood, the best share of any batch.
+- **The rate holds.** This batch has about 52,000 words, like the sixth, and gives four more. So the
+  whole library still gives about 900.
+
+| Chapter | Kept | | Chapter | Kept |
+|---|---|---|---|---|
+| On Money | 18 of 22 | | Rogues | 9 of 11 |
+| Work, and How to Avoid It | 6 of 10 | | Words to Live By | 16 of 18 |
+| Donald on Donald | 9 of 10 | | Out of the Blue | 10 of 13 |
+| Donald Against the World | 3 of 3 | | Last Words | 5 of 9 |
+| Insults and Threats | 9 of 10 | | The Narrator | 4 of 4 |
+| The Nephews Reply | 4 of 4 | | | |
+
+What the marks say:
+
+- **Exchanges are still the risk.** Three of the four dropped ticks are of two or three balloons:
+  M129, W75 and L74.
+- **Trimming hard first pays.** The first draft had 129 ticks, and I cut it to 90 before showing it.
+- **A doubtful line on work is not always worth a tick.** None of the three was rescued this time,
+  W71, W72 and W74, nor any of the four doubtful last words.
 
 ## The chapters
 

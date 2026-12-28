@@ -17,8 +17,11 @@
 > **The fifth batch is marked, 2026-12-29: 116 of its 139 are kept.** Volumes 16, 17 and 18, under
 > [[#The fifth batch]].
 >
-> **The sixth batch is marked, 2026-12-29: 89 of its 113 are kept.** Volumes 19, 20 and 21, at the
-> end, under [[#The sixth batch]]. What follows here is about the trial.
+> **The sixth batch is marked, 2026-12-29: 89 of its 113 are kept.** Volumes 19, 20 and 21, under
+> [[#The sixth batch]].
+>
+> **The seventh batch is marked, 2026-12-29: 93 of its 114 are kept.** Volumes 22, 23 and 24, at the
+> end, under [[#The seventh batch]]. What follows here is about the trial.
 
 121 quotes from 37 stories, picked by reading everything that is said, thought or narrated in the
 three volumes, but for balloons of under four words. The 103 I would keep are ticked. The other 18
@@ -2310,3 +2313,379 @@ batch's, so M90, W47, D60 and so on are the first new ones.
   - (the caption): AND SO THE MOST DREADFUL DAY OF THE YEAR ENDS, AS USUAL, IN MAN'S INGLORIOUS DEFEAT!
 - [x] **C36** *The Golden River*, p. 9 (1957): after Uncle Scrooge's money bin bursts
   - (the caption): WELL, THE DUCK MIND CAN TAKE ONLY SO MUCH!
+
+## The seventh batch
+
+114 quotes from 34 stories in volumes 22, 23 and 24 (1957 to 1960). **Marked: 93 are kept.** I had
+ticked 90, not all the same ones, and the other 24 have **(?)**. The numbers go on from the sixth
+batch's, so M114, W69, D68 and so on are the first new ones.
+
+- **Money leads again,** with 22 of the 114, and Words to Live By comes next, with 18.
+- **Two chapters are thin here:** Donald Against the World has only 3, and The Nephews Reply only 4.
+  Volume 23 is the short one, since Barks only drew many of its stories.
+- **I left out the mock-Indian talk** of *Black Wednesday*, *Riding the Pony Express* and *War Paint*.
+  The first two still have other lines here.
+- **Not here:** 17 stories that Barks drew from another's script, and all of *The Pied Piper of
+  Duckburg*, which he left unfinished and another hand completed.
+- **Two are single pages** that the index files under a long story: M121, a gag under *The Flying
+  Dutchman*, and M122, under *The Money Champ*.
+
+### More: On Money
+
+22 quotes, 18 ticked to start with.
+
+- [x] **M114** *The Twenty-four Carat Moon*, p. 1 (1958): he visits his nephew to hear the free news on TV
+  - Scrooge: AS I LEFT MY MONEY BIN, I HEARD PEOPLE SHOUTING ABOUT A GREAT EVENT THAT TOOK PLACE TODAY! I WAS SO CURIOUS I ALMOST BOUGHT A PAPER!
+- [x] **M115** *The Twenty-four Carat Moon*, p. 11 (1958): the Texas cattle king spots some gold nuggets in space
+  - the Texas cattle king: WAL! ... SOME SCRUBBY LITTLE NUGGETS UP HERE IN THE SKY! BACK IN TEXAS WE'D CALL SUCH STUFF COARSE DUST!
+- [x] **M116** *The Twenty-four Carat Moon*, p. 14 (1958): on the bare moon of solid gold
+  - Donald: OF COURSE! HOW COULD PLANTS OR ANIMALS LIVE ON NOTHING BUT GOLD!
+  - Scrooge: I COULD! I'M THAT CRAZY ABOUT THE STUFF!
+- [x] **M117** *(Thumbs Up)* (1957): they have just been to the butcher's
+  - Donald: WHILE YOU WERE RUBBERING AT THE WEIGHT NEEDLE, THAT BUTCHER WAS HOLDING HIS THUMB ON THE SCALES!
+  - Scrooge: I STILL THINK I DIDN'T DO BADLY!
+  - Scrooge: I WAS HOLDING MY THUMB UNDER THE SCALES!
+- [x] **M118** *The Fabulous Tycoon*, p. 5 (1958): a boastful tycoon has just shown him around his ranch
+  - Scrooge: I'M THE OLD DUCK WHO LOANED YOU THE MONEY TO BUY THIS EMPIRE OF YOURS!
+  - Scrooge: AND, SEEING THAT YOU'VE HAD A GOOD YEAR, MR. TALLGRASS, I'M HERE TO COLLECT THE FIRST INSTALLMENT!
+- [x] **M119** *(The Forbidium Money Bin)*, p. 16 (1958): his money bin has burst, and it is raining money
+  - Scrooge: OH, OH! I RECOGNIZE THAT DIME! IT'S ONE I DIDN'T SPEND AT THE WORLD'S FAIR IN 1907!
+- [x] **M120** *The Magic Ink*, p. 5 (1958): he has just made Donald pay a debt
+  - Scrooge (thinks): I FEEL SO GOOD THIS MORNING THAT I THINK I'LL BUY A PEANUT AND GO FEED THE ELEPHANTS AT THE ZOO!
+- [x] **M121** *The Flying Dutchman*, p. iii (1958): Uncle Scrooge would not get off a park bench that was to be moved downtown
+  - the truck driver: THERE, OLD-TIMER! SEE WHERE YOUR STUBBORNNESS GOT YOU?
+  - Scrooge: YES! HEH! HEH! DOWNTOWN WITHOUT PAYING A TAXI FARE!
+- [x] **M122** **(?)** *The Money Champ*, p. 23 (1958): the only words on the page
+  - Scrooge (thinks): I KNEW I HEARD A PENNY DROP!
+- [ ] **M123** **(?)** *The Money Champ*, p. 7 (1958): he has been swindled out of 800 million dollars
+  - Scrooge: I'VE BEEN TOO TRUSTING WITH MY FELLOW DUCKS!
+- [ ] **M124** *The Prize of Pizarro*, p. 1 (1958): he has given the city an old Spanish galleon
+  - Scrooge: YES, IN ONE OF MY RARE MOMENTS OF GENEROSITY! COST ME A MERCILESS NUMBER OF PESETAS, TOO!
+- [x] **M125** *Black Wednesday*, p. 2 (1958): everybody else has left town for fear of a jinx
+  - Scrooge: I NEVER LEAVE TOWN ON BLACK WEDNESDAY, BOYS!
+  - Scrooge: IT'S THE ONE DAY OF THE YEAR THAT I CAN SAFELY OPEN THE WINDOWS OF MY MONEY BIN AND AIR THE PLACE OUT!
+- [x] **M126** *The Paul Bunyan Machine*, p. 1 (1958): he is asked if his aches come from the damp weather
+  - Scrooge: I DON'T GET RHEUMATISM FROM WEATHER, DONALD! I GET IT FROM BURGLARS!
+- [x] **M127** *The Paul Bunyan Machine*, p. 6 (1958): he has brought one more double handful to the bank
+  - the bank cashier: TAKE IT AWAY, McDUCK! WE HAVE SO MUCH OF YOUR MONEY HERE NOW WE CAN'T CLOSE THE SAFE!
+- [x] **M128** *Fun? What's That?*, p. 1 (1959): they meet at the doctor's
+  - Gyro: BUT WEREN'T YOU WAITING HERE FIRST, UNCLE SCROOGE?
+  - Scrooge: I WAS WAITING FOR SOMEONE WITH MY AILMENTS TO COME ALONG!
+  - Scrooge: NOW I CAN SAVE THREE DOLLARS BY SEEING WHAT THE DOCTOR PRESCRIBES FOR YOU!
+- [ ] **M129** *Fun? What's That?*, pp. 2–3 (1959): he reads out what the doctor has told Gyro to do
+  - Scrooge: "STOP WORKING IMMEDIATELY! GO AWAY OFF AND HAVE FUN!"
+  - Scrooge: NOW I'M STRICKEN, TOO! GOING AWAY OFF COSTS MONEY!
+  - Gyro: AND HAVING FUN ISN'T CHEAP, EITHER!
+- [x] **M130** *Island in the Sky*, p. 5 (1959): on a trip into space, with cans of fuel packed even in the beds
+  - a nephew: YE CATS! ANY OTHER EXPLORER WOULD HAVE HIRED A TANKER ROCKET TO GO ALONG IF HE WERE SO SCARED OF RUNNING OUT OF GAS!
+  - a nephew: BUT NOT UNCA SCROOGE! HE IS MORE SCARED OF RUNNING OUT OF MONEY!
+- [x] **M131** *Island in the Sky*, p. 10 (1959): Uncle Scrooge wants to hide his money on an asteroid
+  - Donald (thinks): SEEMS TO ME THAT MONEY ISN'T WORTH THAT MUCH TROUBLE!
+- [x] **M132** *Hound of the Whiskervilles*, p. 1 (1959): he wonders why rich people never invite him to their parties
+  - Scrooge: I HAVE MONEY, A SILK HAT, AND I CARRY A CANE — BUT STILL THEY DON'T THINK I'M FIRST-CLASS!
+- [x] **M133** **(?)** *Hound of the Whiskervilles*, p. 1 (1959): Uncle Scrooge wonders why rich people never invite him to their parties
+  - a nephew: YES, AND BACKGROUND! PEOPLE WANT TO KNOW IF YOUR GRANDFATHER ALSO WORE A SILK HAT!
+  - Scrooge: MY GRANDFATHER WORE A MINER'S CAP!
+- [ ] **M134** **(?)** *The Stubborn Stork*, p. 3 (1959): Gyro has a flying bicycle to sell, for four dollars
+  - Scrooge: DOES THAT INCLUDE TWO WEEKS FREE TRIAL?
+  - Gyro: WELL, I HADN'T — BUT OKAY! IF YOU INSIST!
+  - Gyro (thinks): I WONDER HOW LONG I'LL BE ABLE TO STAY IN BUSINESS?
+- [x] **M135** *All at Sea*, p. 16 (1960): he is watching the Beagle Boys steal it
+  - Scrooge: I CAN'T HELP IT, DONALD! COMING OR GOING, I LIKE TO LOOK AT GOLD!
+
+### More: Work, and How to Avoid It
+
+10 quotes, 7 ticked to start with.
+
+- [x] **W69** *The Flying Dutchman*, p. 2 (1958): he can read some old Dutch records
+  - Scrooge: WHICH ISN'T DUTCH TO ME! I LEARNED THE LANGUAGE WHEN I SOLD WIND TO THE WINDMILL MAKERS ALONG THE ZUYDER ZEE!
+- [x] **W70** *The Prize of Pizarro*, p. 9 (1958): the Inca guards are still waiting for the Spaniards to come back
+  - the Royal Guardian: YOU'LL STAND READY UNTIL THE EMPEROR SENDS WORD THAT THE ALERT IS OVER!
+  - a mine guard: BAH! IT'S FOUR HUNDRED YEARS SINCE THE EMPEROR SENT EVEN A GREETING CARD TO THESE DIGGINGS!
+- [ ] **W71** **(?)** *The Prize of Pizarro*, p. 20 (1958): the gold that he guarded has washed down the river
+  - the Royal Guardian: PAN 400 YEARS BACK WAGES OUT OF THIS SAND, GUARDSMEN, AND TAKE TO THE HILLS! I'VE GOT A STRONG HUNCH WE'RE OUT OF A JOB!
+- [ ] **W72** **(?)** *Under the Polar Ice*, p. 6 (1959): he has stowed away on a submarine to get out of peeling potatoes
+  - Donald: H-HOW DOES A GUY JUMP OVERBOARD FROM THIS SCOW?
+  - a sailor: HE DOESN'T, STOWAWAY! HE JUST PEELS POTATOES!
+- [x] **W73** *The Wax Museum*, p. 1 (1958): he has just been fired three times
+  - Donald (thinks): OH, ME! I'M A FAILURE! EVERY JOB I FIND IS TOO HARD OR TOO SCIENTIFIC OR TOO SOMETHING!
+- [ ] **W74** **(?)** *Fun? What's That?*, p. 10 (1959): they have both had enough of having fun
+  - Gyro: IT SURE WASN'T AS BAD AS HAVING FUN!
+  - Gyro: PHOOEY ON PUCKERITIS! I'M GOING BACK TO WORK AGAIN — INVENTING THINGS!
+  - Scrooge: AND I'M GOING BACK TO WORK COUNTING MONEY!
+- [ ] **W75** *Milktime Melodies*, p. 1 (1959): the telephone has rung at four in the morning
+  - Gyro: HELLO! ... OH, IT'S GRANDMA DUCK! WHAT'S YOUR TROUBLE AT THIS EARLY HOUR, GRANDMA?
+  - Grandma Duck: LAND SAKES, GYRO! IT'S LATE ON THE FARM! I'VE BEEN DOING CHORES FOR AN HOUR!
+- [x] **W76** *All at Sea*, p. 1 (1960): he pays Donald to do his griping for him
+  - Scrooge: WHEN I HIRE YOU TO GRIPE FOR ME, I EXPECT YOU TO PUT ON A SHOW!
+  - Scrooge (thinks): SINCE I'VE GOTTEN OLD I CAN'T DO MY OWN GRIPING! HAVE TO HIRE HELPERS WHO DON'T PUT SPIRIT INTO IT!
+- [x] **W77** *All at Sea*, p. 8 (1960): Uncle Scrooge, dressed as an old lady, wants to buy his corn
+  - a bargeman: OUI, MADAM! WE ARE DEALERS IN PRODUCE WHEN WE ARE NOT HIDING UNDER PIERS FROM PIRATES!
+- [x] **W78** *The Gab-Muffer*, p. 1 (1959): he has had no customers for a week
+  - Gyro (thinks): IT ISN'T TRUE THAT IF YOU INVENT BETTER INVENTIONS, THE WORLD WILL BEAT A PATH TO YOUR DOOR!
+
+### More: Donald on Donald
+
+10 quotes, 8 ticked to start with.
+
+- [x] **D68** *The Prize of Pizarro*, p. 14 (1958): he looks over an old Inca mine
+  - Scrooge: JUST AS I SUSPECTED! THE GOLD IS IN SAND FISSURES LACED THROUGH THIS VERTICAL STRATIFICATION!
+  - Donald: I WOULDN'T KNOW! I LEFT MY DICTIONARY AT HOME!
+- [x] **D69** *Under the Polar Ice*, p. 4 (1959): he has ten sacks of potatoes to peel, and the nephews are off to the North Pole
+  - Donald (thinks): I WONDER WHAT'S WRONG WITH ME! DON'T I LIVE RIGHT?
+- [x] **D70** **(?)** *(The Watchful Parents)*, p. 5 (1958): Donald has just been pulled out of a river
+  - a nephew: AND WE'RE TOO TIRED TO SWIM!
+  - Donald: LUCKY YOU KIDS HAVE ME WITH YOU!
+- [x] **D71** *The Good Deeds*, p. 1 (1958): Donald is asked what he has against the man next door
+  - a nephew: WHY ARE YOU THROWING THOSE LEAVES INTO MR. PUPP'S YARD, UNCA DONALD?
+  - Donald: BECAUSE I LIKE TO SEE HOW VIOLENT HE CAN GET WHEN HE'S MAD, BOYS!
+- [x] **D72** *The Good Deeds*, p. 5 (1958): he has spent the day trying to be good
+  - Donald: DOING BAD DEEDS GOT ME SHOT WITH A CANNON! DOING GOOD DEEDS NEARLY GOT ME DROWNED! I'M A LONE WOLF DUCK FROM NOW ON!
+- [x] **D73** *Knights of the Flying Sleds*, p. 3 (1959): his nephews have been reading about the knights of the Round Table
+  - Donald: I'LL HAVE TO LOOK INTO THIS AND SEE IF IT'S THE SORT OF READING THAT IS GOOD FOR LITTLE BOYS!
+  - Donald: WOW! RUN ALONG AND PLAY, BOYS! I THINK I'M GOING TO LIKE THIS KNIGHTLY DERRING-DO, MYSELF!
+- [ ] **D74** **(?)** *Riding the Pony Express*, p. 2 (1959): the dude ranch wants somebody to play a Pony Express rider
+  - Donald: I GET THE ROLE! I'M THE ONLY ONE THAT ASKED!
+- [x] **D75** *Want to Buy an Island?*, p. 3 (1959): he dreams at home in his chair
+  - Donald (thinks): I'M TIRED OF CITIES AND NOISES AND PEOPLE AND GARDENS! I WISH I LIVED ON AN ISLAND!
+  - Donald (thinks): I'D HAVE NO LAWN TO MOW, NO GAS BILLS TO PAY —
+- [x] **D76** *Want to Buy an Island?*, p. 4 (1959): he has bought an island that he has never seen
+  - Donald: NOW, LOOK HERE, SQUARES! NOBODY CAN GO WRONG BUYING AN ISLAND FOR TEN DOLLARS — NOT EVEN IF IT'S INFESTED WITH CANNIBALS!
+- [x] **D77** *Island in the Sky*, p. 11 (1959): he is told not to show fear
+  - Donald: I CAN LOOK BRAVE WITH MY FACE, BUT MY KNEES KNOCK!
+
+### More: Donald Against the World
+
+3 quotes, 3 ticked to start with.
+
+- [x] **A51** *The Strange Shipwrecks*, p. 5 (1957): his best detective has quit
+  - Scrooge: ALL RIGHT, BY THUNDER! I'M DESPERATE ENOUGH TO HIRE EVEN DONALD! THAT MYSTERY MUST BE SOLVED!
+- [x] **A52** *Under the Polar Ice*, p. 2 (1959): he has a punishment to work off for his lodge, and the nephews have tests to take for theirs
+  - Donald (thinks): THIS DUCK FAMILY BELONGS TO TOO MANY LODGES!
+- [x] **A53** *Yoicks! The Fox!*, p. 2 (1959): Uncle Scrooge is going to risk his neck on a horse
+  - Donald: WE CAN'T AFFORD TO LOSE OUR RICH UNCLE!
+
+### More: Insults and Threats
+
+10 quotes, 9 ticked to start with.
+
+- [x] **I79** *The Magic Ink*, p. 1 (1958): a salesman says that his magic ink makes people pay their bills
+  - the ink salesman: WHY, THIS INK COULD GET MONEY OUT OF A TURNIP!
+  - Scrooge: I'LL TRY IT! I HAVE A NEPHEW WHO IS SOMETHING OF A TURNIP!
+- [x] **I80** *The Flying Dutchman*, p. 7 (1958): he was told not to fish, and has hooked a whale
+  - Donald: SEE, UNCLE SCROOGE, IT WASN'T A FISH! IT WAS A MAMMAL!
+  - Scrooge: A SWIFT KICK ISN'T A FISH, EITHER, BUT IT'S WHAT YOU'RE GOING TO CATCH NEXT!
+- [x] **I81** *The Flying Dutchman*, p. 13 (1958): they are lost at sea in a fog, with no compass
+  - Donald: I MIGHT CATCH A MACKEREL AND SEE WHAT DIRECTION HE'S SWIMMING!
+  - Scrooge: YOU DO ANY MORE FISHING ON THIS BOAT, AND THE MACKEREL WILL HAVE A CHANCE TO SEE WHAT DIRECTION YOU'RE SWIMMING!
+- [x] **I82** *The Money Champ*, p. 2 (1958): he has just slapped Uncle Scrooge with a glove
+  - Flintheart Glomgold: YOU SHOULD KNOW THAT WHEN ONE GENTLEMAN SMACKS ANOTHER GENTLEMAN WITH A GLOVE, IT IS A CHALLENGE!
+  - Scrooge: I'D NEVER GUESS YOU WERE A GENTLEMAN!
+- [x] **I83** *The Money Champ*, p. 3 (1958): a prisoner says that he had no time to explain
+  - the judge: I'LL GIVE YOU TIME, SIR — MAYBE TEN DAYS IF I DON'T LIKE YOUR STORY!
+- [ ] **I84** **(?)** *The Money Champ*, p. 4 (1958): two rich ducks boast to each other in court
+  - Flintheart Glomgold: AND I'VE DEVELOPED TEN NEW GOLD MINES!
+  - Scrooge: I'VE DEVELOPED TEN GOLD MINES, TOO!
+  - the judge: AND I'VE DEVELOPED TEN PAINS IN THE NECK FROM LISTENING TO YOU BIRDS! I FINE YOU EACH FIVE GOLD MINES!
+- [x] **I85** *The Money Champ*, p. 13 (1958): he and Uncle Scrooge have piled up all their money, to see who is richer
+  - Flintheart Glomgold: WHY, SCROOGE, WHY? ANYBODY CAN SEE THAT MY PILE IS TWICE AS BIG AS YOURS!
+  - Scrooge: YES, BUT NOT ANYBODY CAN SEE HOW MUCH OF YOUR PILE IS HOT AIR!
+- [x] **I86** *The Good Deeds*, p. 1 (1958): Donald has just shoveled leaves into his yard
+  - Old Pupp: YOU MALICIOUS MALLARD! YOU SHOVEL-NOSED SEA-GOING SCORPION, I'LL GET EVEN WITH YOU!
+  - Donald: HE MAKES SUCH BEAUTIFUL SPEECHES!
+- [x] **I87** *Pipeline to Danger*, p. 12 (1959): he has been taken prisoner by some tiny people in the desert
+  - Scrooge: YOU HAVE MY WORD! I AM FAMED IN EVERY CAPITAL OF THE WORLD AS HONORABLE SCROOGE McDUCK!
+  - the sheik: NEVER HEARD OF YOU IN THIS CAPITAL!
+- [x] **I88** *All at Sea*, p. 14 (1960): the Beagle Boys want to know where his gold is
+  - Scrooge: I WOULDN'T SHOW YOU SCURVY SCUM WHERE I'VE HIDDEN A TOOTHPICK!
+
+### More: The Nephews Reply
+
+4 quotes, 3 ticked to start with.
+
+- [x] **N80** *The Prize of Pizarro*, p. 2 (1958): the mayor and the councilmen all want to climb aboard an old Spanish galleon
+  - a nephew: IF KIDS ARE EVER GOING TO SEE THIS GALLEON, THEY'LL HAVE TO FENCE IT OFF FROM THE GROWNUPS!
+- [x] **N81** **(?)** *The Wax Museum*, p. 2 (1958): Donald has found a job as a night watchman
+  - Huey: WHO IS THE OTHER WATCHMAN, UNCA DONALD?
+  - Donald: NO OTHER! WHY WOULD THERE BE ANOTHER WATCHMAN?
+  - a nephew: TO KEEP YOU AWAKE! HA! HA! HA! HA!
+- [x] **N82** *The Wax Museum*, p. 4 (1958): Donald reports for work as a night watchman
+  - the museum manager: YOU DON'T LOOK VERY ALERT TO ME, DUCK!
+  - a nephew: THAT'S JUST HIS MANNER, SIR! HE ISN'T THE NERVOUS TYPE!
+- [x] **N83** *The Paul Bunyan Machine*, p. 12 (1958): he has hidden his money inside some trees
+  - Scrooge: I'VE GOT TO PIN A MEDAL ON MYSELF! THIS TREE-BORING IDEA IS THE CLEVEREST STUNT SINCE THE INVENTION OF BANKING!
+  - Louie: WOODPECKERS THOUGHT OF IT THOUSANDS OF YEARS AGO!
+
+### More: Rogues
+
+11 quotes, 8 ticked to start with.
+
+- [x] **R48** *The Twenty-four Carat Moon*, p. 3 (1958): they mean to be first to a moon made of solid gold
+  - The Beagle Boys: THERE WON'T BE ANY COPS IN OUTER SPACE!
+- [x] **R49** *The Strange Shipwrecks*, p. 12 (1957): they have taken over a lighthouse, to wreck ships
+  - The Beagle Boys: FIRST LEGAL JOB WE EVER HAD!
+  - The Beagle Boys: YESSIR! AND WE'RE JUST ABOUT TO MAKE IT PAY!
+- [x] **R50** **(?)** *The Strange Shipwrecks*, p. 15 (1957): they plan how to spend the gold they are about to steal
+  - The Beagle Boys: I'M GOING TO BUILD A GOLD CHAIR WITH MINE! ONE I CAN FINISH MY DAYS IN — WARM AND COMFY!
+  - The Beagle Boys: YOU'LL FINISH YOUR DAYS IN A WARM CHAIR, ALL RIGHT — WITH A BUILT-IN HEATING SYSTEM!
+- [x] **R51** *The Money Champ*, p. 16 (1958): he has cheated, and may still lose
+  - Flintheart Glomgold (thinks): I'VE BETRAYED MY DEAR OLD MOTHER'S FONDEST HOPES! I'VE TURNED MYSELF INTO A SCOUNDREL — ALL TO WIN THE TITLE OF WORLD'S RICHEST DUCK! I'VE GOT TO WIN!
+- [x] **R52** *His Handy Andy*, p. 1 (1958): a millionaire at the start of a yacht race
+  - Commodore Leadpipe J. Cinch: I CAN'T MISS! EVERY MEMBER OF THE TIMING COMMITTEE OWES A NOTE AT MY BANK!
+- [ ] **R53** **(?)** *Want to Buy an Island?*, p. 3 (1959): he is offered an island by a stranger
+  - Donald: YOU'RE OFFERING ME THIS BEAUTIFUL ISLAND FOR ONLY TEN DOLLARS? IT SOUNDS TOO GOOD TO BE TRUE, LORD FATWALLET!
+  - the tramp: I AM TEMPORARILY OUT OF FUNDS, ELSE I WOULDN'T LET YOU CLIP ME!
+- [ ] **R54** **(?)** *The Paul Bunyan Machine*, p. 3 (1958): they are building a giant ax, to chop a money bin in half
+  - The Beagle Boys: SO WHAT? THERE'S NOTHING UNLAWFUL ABOUT MAKING A "PAUL BUNYAN" MACHINE!
+  - The Beagle Boys: YES! BUT WHAT WE'RE GOING TO USE IT FOR IS AWFUL UNLAWFUL!
+- [x] **R55** *The Paul Bunyan Machine*, p. 13 (1958): they have a machine that can turn trees into anything
+  - The Beagle Boys: AND WITH THE MACHINERY IN THE AFTER SECTION WE COULD MAKE THE LUMBER INTO THINGS WE NEED!
+  - The Beagle Boys: YES! THINGS LIKE COOPS FOR STEALING CHICKENS!
+  - The Beagle Boys: AND PRY BARS FOR TIPPING OVER JAILS!
+- [x] **R56** *The Paul Bunyan Machine*, p. 21 (1958): they are off to jail again
+  - The Beagle Boys: OH, ME! I HOPE WE GET OUR OLD CELLS BACK AGAIN!
+- [x] **R57** *Hound of the Whiskervilles*, p. 7 (1959): the last of an old Scottish family tells how he got on
+  - Angus McWhisker: THE WHISKERVILLES HAD ALWAYS BEEN POACHERS AND SHEEP THIEVES, SO I CHANGED MY NAME TO McWHISKER, AND BECAME A GENTLEMAN!
+- [x] **R58** *All at Sea*, p. 7 (1960): he is in disguise, and has run into a Beagle Boy in the dark
+  - Scrooge: (GULP!) I — I MEAN A — A POLICEMAN!
+  - The Beagle Boys: THERE'S ONE TIED UP IN THE ALLEY BACK THERE! BUT HE AIN'T RECEIVING VISITORS!
+
+### More: Words to Live By
+
+18 quotes, 16 ticked to start with.
+
+- [x] **L70** *(The Forbidium Money Bin)*, p. 4 (1958): he is locked out of his money bin, and Gyro has only a guess to offer
+  - Scrooge: A GUESS TO A MAN IN MY MESS IS AS GOOD AS A ROAD MAP!
+- [x] **L71** *The Magic Ink*, p. 1 (1958): a salesman calls with some magic ink
+  - the ink salesman: BESIDES, I'M GOING TO LET YOU HAVE A FREE SAMPLE ON TRIAL!
+  - Scrooge: THERE'S A CATCH IN IT! THERE ALWAYS IS!
+- [x] **L72** **(?)** *The Flying Dutchman*, p. 20 (1958): they have found out how the Flying Dutchman sails against the wind
+  - Huey: SORT OF TAKES THE GLAMOR OUT OF AN OLD LEGEND, DOESN'T IT?
+- [x] **L73** *The Money Champ*, p. 16 (1958): he has been offered a way to shrink his rival's money
+  - Scrooge: I'LL WIN THE MONEY CHAMPIONSHIP FAIR, OR I WON'T WIN IT AT ALL!
+- [ ] **L74** *The Prize of Pizarro*, p. 11 (1958): he waits for an enemy that nobody has ever seen
+  - the Royal Guardian: I'M ASHAMED OF US! WE'VE BEEN BUILDING UP THESE INVADERS IN OUR MINDS UNTIL THEY HAVE BECOME TERRIFYING!
+  - a mine guard: LAST RUMOR I HEARD THEY WERE TEN FEET TALL!
+- [x] **L75** *Krankenstein Gyro*, p. 2 (1958): he is trying to make a living thing out of chemicals
+  - Gyro (thinks): FUNNY HOW MANY OF THE THINGS THAT MAKE PEOPLE ALSO MAKE PLANTS AND INSECTS AND EVEN POTLIDS!
+  - Gyro (thinks): IT'S JUST A MATTER OF THE WAY THOSE THINGS ARE PUT TOGETHER!
+- [x] **L76** *The Firefly Tracker*, p. 3 (1958): nobody liked his latest invention
+  - Gyro (thinks): I'M BURNED OUT — LIKE THAT METEOR SHOOTING PAST IN THE SKY!
+  - Gyro (thinks): I WONDER WHERE OLD METEORS GO WHEN THEY'RE ALL BURNED OUT?
+- [x] **L77** *The Good Deeds*, p. 2 (1958): Donald hopes for a favor in return
+  - a nephew: YOU MUSTN'T THINK OF PAYMENT WHEN YOU DO GOOD DEEDS, UNCA DONALD! THAT MAKES THE DEEDS LOANS!
+- [x] **L78** *The Good Deeds*, p. 4 (1958): he helped an old man across a bridge who did not want to cross it
+  - Donald: WELL, WE LIVE AND LEARN — TO MIND OUR OWN BUSINESS!
+- [x] **L79** *Knights of the Flying Sleds*, p. 2 (1959): they are playing at knights, and Donald is being blamed for something they did
+  - a nephew: NO! IF WE'RE GOING TO BE KNIGHTS PART OF THE TIME, WE'VE GOT TO BE KNIGHTS ALL OF THE TIME!
+- [x] **L80** *Knights of the Flying Sleds*, p. 6 (1959): the nephews, as knights, are running away
+  - Huey: ISN'T THIS COWARDLY FLEEING A LITTLE UNKNIGHTLY?
+  - Louie: OF COURSE! BUT EVEN KNIGHTS HAVE TO DRAW THE LINE SOMEWHERE!
+- [x] **L81** *Want to Buy an Island?*, p. 2 (1959): a kindergarten teacher, on how to be a big business man
+  - the teacher: AND THAT IS THE LESSON YOU MUST REMEMBER AS YOU BECOME BIG BUSINESS MEN — NEVER BUY ANYTHING YOU CAN'T SEE FROM SOMEONE YOU DON'T KNOW!
+- [x] **L82** *Fun? What's That?*, p. 6 (1959): he and Uncle Scrooge are trying to have fun
+  - Gyro: IS THAT ALL THERE IS TO FISHING?
+  - Scrooge: NO! AFTER CATCHING THE FISH, YOU HAVE THE FUN OF CLEANING THEM!
+- [x] **L83** *Fun? What's That?*, p. 6 (1959): the country air has cured him
+  - Scrooge: SO ARE MINE, GYRO! WE MUST BE HAVING FUN WITHOUT KNOWING IT!
+- [ ] **L84** **(?)** *Fun? What's That?*, p. 9 (1959): a night in a tent, on a trip to have fun
+  - Scrooge: I COULD SLEEP BETTER IF I DIDN'T KNOW WE'LL HAVE MORE OF THIS FUN TOMORROW!
+- [x] **L85** *Hound of the Whiskervilles*, p. 1 (1959): Uncle Scrooge wants to get into society
+  - Donald: TALK WINDILY ABOUT MODERN ART, AND PEOPLE THINK YOU HAVE CULTURE!
+- [x] **L86** *Two-Way Luck*, p. 1 (1960): he drops in on his uncle
+  - Donald: HI, UNCLE SCROOGE! DID YOU READ THE PAPER THIS MORNING?
+  - Scrooge: NO, NEPHEWS — ONLY THE DATE LINE AND THE HOROSCOPE!
+- [x] **L87** *The Gab-Muffer*, p. 2 (1959): Gyro offers him a lawn mower that pushes itself
+  - the grouch: I DON'T WANT A LAWN MOWER, MISTER! A HAND SICKLE WAS GOOD ENOUGH FOR MY GRANDFATHER — IT'S GOOD ENOUGH FOR ME!
+  - Gyro: MAYBE I COULD INVENT A LONGER HANDLE, SIR, SO YOU WOULDN'T GET A BACKACHE STOOPING OVER!
+  - the grouch: A BACKACHE WAS GOOD ENOUGH FOR MY GRANDFATHER — IT'S GOOD ENOUGH FOR ME!
+
+### More: Out of the Blue
+
+13 quotes, 10 ticked to start with.
+
+- [x] **O96** *The Twenty-four Carat Moon*, p. 17 (1958): a man from Venus, on what he misses most
+  - Muchkale: ON VENUS, SKUNK CABBAGE IS THE SUPREME DISH OF THE MOST ELEGANT GOURMETS!
+  - a nephew: EVERY PLANET TO ITS TASTE!
+- [x] **O97** *The Fabulous Tycoon*, p. 2 (1958): he shows off his ranch
+  - Longhorn Tallgrass: SEE THAT OLD MAN, THERE? HE JUST GOT IN FROM RIDING AROUND MY OUTSIDE FENCE!
+  - Donald: GREAT SCOTT! DID HE START WHEN HE WAS A BOY?
+  - Longhorn Tallgrass: NO! BUT HIS GRANDFATHER DID!
+- [x] **O98** *The Prize of Pizarro*, p. 5 (1958): they look down from a high trail in the Andes
+  - Scrooge: YES! IT'S "THE RIVER OF NO RETURN"!
+  - Donald: GOOD NAME! I'D NEVER RETURN TO IT, EITHER!
+- [x] **O99** *The Good Deeds*, p. 4 (1958): a man has brought her on a picnic to talk, and she will not turn off the radio
+  - Gwendolyn: QUIET! ALVIS LESSLY IS SINGING A BALLAD!
+  - a picnicker: ALVIS LESSLY IS ALWAYS SINGING BALLADS — AND I HATE EVERY ONE OF THEM!
+- [x] **O100** *The Paul Bunyan Machine*, p. 15 (1958): Uncle Scrooge walks into the sheriff's office
+  - the sheriff: SAY! YOU MUST BE THE MISSING SCROOGE McDUCK!
+  - Scrooge: I AM, BUT I'M NOT MISSING!
+- [x] **O101** *Fun? What's That?*, p. 5 (1959): they are trying to find out what people do for fun
+  - Gyro: YOU MEAN TO SAY THAT'S ALL THERE IS TO BOWLING?
+  - Scrooge: YOU ROLL A BALL DOWN A SIDEWALK AND KNOCK OVER SOME WOODEN VASES?
+- [ ] **O102** **(?)** *Island in the Sky*, p. 7 (1959): he looks out of a rocket at the asteroids
+  - Louie: IT'S PLAIN NO CREATURES COULD LIVE ON THEM!
+  - an asteroid native: AN ASTEROID THAT MOVES!
+  - an asteroid native: AND MOST FANTASTIC — FOR IT'S PLAIN THAT NO CREATURES COULD LIVE ON IT!
+- [x] **O103** *Hound of the Whiskervilles*, p. 6 (1959): they hear the hound that haunted Uncle Scrooge's ancestors
+  - Huey: NOW, WAIT A MINUTE, UNCA SCROOGE! THIS CAN'T BE THE SAME HOUND THAT RIPPED THE SHIRTTAILS OF YOUR ANCESTORS HUNDREDS OF YEARS AGO!
+  - Scrooge: I-I WON'T ASK TO SEE HIS BIRTH CERTIFICATE!
+- [x] **O104** *Yoicks! The Fox!*, p. 2 (1959): Uncle Scrooge says that he is to ride to the hounds
+  - Donald: DOES THAT MEAN A STYLISH WAY OF GOING TO THE DOGS?
+  - Scrooge: NO! IT'S SOMETHING EVEN SILLIER — IT'S FOX-HUNTING!
+- [ ] **O105** **(?)** *Yoicks! The Fox!*, p. 3 (1959): the millionaires meet for a fox hunt
+  - a millionaire: I HAVE FORTY FOX TAILS IN MY TROPHY ROOM AT THE MANSE!
+  - Scrooge: YOU GUYS SAVE FOXTAILS? I HAVE A HUNDRED IN MY SPATS, AND THEY'RE DRIVING ME CRAZY!
+- [x] **O106** *Milktime Melodies*, p. 8 (1959): Gyro has ordered a flashlight battery with his steak
+  - the waiter: GUY OUT THERE ORDERED A FLASHLIGHT BATTERY, AND HE ORDERED IT LIKE IT WAS SOMETHING TO EAT!
+  - the chef: WELL, IF HE'S THE KIND OF GUY THAT EATS FLASHLIGHT BATTERIES, SERVE IT TO HIM!
+- [x] **O107** *Two-Way Luck*, pp. 2–3 (1960): he has lost a contest for the biggest emerald
+  - Scrooge: ON FRIDAY, THE THIRTEENTH? HA!
+  - Scrooge: BUT AGAINST THAT EMERALD I COULDN'T HAVE WON ON FRIDAY, THE FOURTEENTH!
+- [ ] **O108** **(?)** *Two-Way Luck*, p. 6 (1960): he has looked himself up in his astrology book
+  - Scrooge: MY ASTROLOGY BOOK SAYS SATURN IS IN COLLUSION WITH MARS WHICH IS BAD NEWS FOR DUCKS WITH SEVEN LETTERS IN THEIR NAMES!
+
+### More: Last Words
+
+9 quotes, 5 ticked to start with.
+
+- [x] **E61** *The Twenty-four Carat Moon*, p. 20 (1958): he has traded a handful of dirt for a moon made of gold
+  - Scrooge: HE GOT THE DIRT, AND I GOT THIS FABULOUS TWENTY-FOUR CARAT MOON!
+  - Scrooge: FIVE HUNDRED MILES THICK! OF SOLID GOLD!
+  - Scrooge: BUT DOGGONED IF I DON'T THINK HE GOT THE BEST OF THE BARGAIN!
+- [x] **E62** *(Pyramid Scheme)*, p. 6 (1958): he has dug up a pyramid, and reads what the king left in it
+  - Scrooge: IT SAYS, "KING NUTMOST THE RASH REGRETS THAT HE HAS NO TREASURE TO LEAVE IN THIS TREASURE ROOM! HE SPENT ALL OF HIS FORTUNE BUILDING THIS PYRAMID!"
+  - Scrooge: LIKE I'VE ALWAYS SAID, A COBBLER SHOULD STICK TO HIS LAST!
+- [ ] **E63** **(?)** *The Prize of Pizarro*, p. 20 (1958): he found an old letter, and it led him to a mine and a flood
+  - Scrooge: A WHOLE MOUNTAIN FULL OF GOLD — AND I MIGHT GET SUED FOR FINDING IT!
+  - Scrooge: WHEN WILL I EVER LEARN TO LEAVE OTHER PEOPLE'S MAIL ALONE?
+- [x] **E64** *(Gyro Goes for a Dip)*, p. 4 (1958): he cannot swim, and did not want the neighbors to know
+  - Gyro (thinks): AT LAST IT DAWNS ON ME WHAT IS THE BEST WAY OF ALL TO SWIM IN MY POOL!
+  - Gyro (thinks): IT'S TO USE A DERRICK AND CABLE AND WATER WINGS, AND PHOOEY ON WHAT THE NEIGHBORS THINK!
+- [ ] **E65** **(?)** *Knights of the Flying Sleds*, p. 10 (1959): the end of a day spent as knights, on flying sleds
+  - Dewey: WE DIDN'T EVEN PROVE THAT KNIGHTS ARE NEEDED IN THE ORDERLY MODERN WORLD!
+  - Donald: THAT'S RIGHT! YOU MIGHT SAY THAT KNIGHT-ERRANTRY — LIKE MY SLED — JUST SORT OF RAN OUT OF WIND!
+- [ ] **E66** **(?)** *Island in the Sky*, p. 18 (1959): a trip into space has cost a fortune in fuel
+  - Donald: WELL, UNCLE SCROOGE, DO YOU STILL WANT TO MOVE YOUR MONEY TO AN ASTEROID?
+  - Scrooge: DONALD! AFTER PAYING FOR THIS TRIP THERE WON'T BE ENOUGH LEFT TO BOTHER ABOUT!
+- [ ] **E67** **(?)** *Hound of the Whiskervilles*, p. 8 (1959): they are getting rich by painting tartans and calling them modern art
+  - Scrooge: I THINK I'LL CALL THIS ONE THE "HOUND OF THE WHISKERVILLES"!
+  - Angus McWhisker: GREAT! WITH A NAME AS PUZZLING AS THAT, IT WILL BE A SENSATION!
+- [x] **E68** *The Gab-Muffer*, p. 10 (1959): his latest invention has burned up his cart
+  - Gyro: SOME DAYS AN INVENTOR SHOULD JUST STAY IN BED!
+- [x] **E69** *The Lost Rabbit Foot*, p. 7 (1959): a false rabbit's foot has led Gladstone to a box of coins
+  - Gyro (thinks): BUT I DID PROVE SOMETHING!
+  - Gyro (thinks): THAT ANY OLD RABBIT'S FOOT IS LUCKY IF GLADSTONE IS CARRYING IT!
+
+### More: The Narrator
+
+4 quotes, 3 ticked to start with.
+
+- [x] **C37** **(?)** *His Handy Andy*, p. 4 (1958): the end of a yacht race
+  - (the caption): THE GUY WHO GOES HOME WITH THE WHOLE POT IS UNCLE SCROOGE McDUCK, PEDDLER, SALVAGER, FINAGLER — SKIPPER OF THAT STURDY CRAFT, THE HANDY ANDY!
+- [x] **C38** *Black Wednesday*, p. 1 (1958): the opening line
+  - (the caption): THE THIRD WEDNESDAY AFTER RED MONDAY IS ALWAYS BLACK WEDNESDAY IN DUCKBURG!
+- [x] **C39** *The Wax Museum*, p. 1 (1958): the opening line
+  - (the caption): THERE ARE JOBS AND JOBS IN THE WORLD, BUT DONALD NEVER SEEMS TO FIND ONE THAT HE CAN DO!
+- [x] **C40** *All at Sea*, p. 1 (1960): the opening line
+  - (the caption): UNCLE SCROOGE HAS JUST MADE TEN MILLION DOLLARS — AND HE'S FUMING ABOUT IT!
