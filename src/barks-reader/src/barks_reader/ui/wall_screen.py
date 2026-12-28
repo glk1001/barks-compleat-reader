@@ -1,10 +1,10 @@
 """The screen a wall of pictures is on: the sound effects', and the characters'.
 
 A full-window screen opened from its row under The Stories > Explorations, as the Ledger is
-from its own: a bar with a Close button over a box shaped like a comic page. The box is where
-the wall is, with a line under it that says what the tile in focus is. On the two-page spread
-the wall is the left page, and the right page is the whole panel that tile is from
-(``core/wall_panels.py``), with the words under it, over a dimmed picture from the same story.
+from its own: a bar with a Close button over a box shaped like a comic page. The wall
+has the top two thirds of it. The foot has the whole panel that the tile in focus is from
+(``core/wall_panels.py``), with what is said of it beside it, over a dimmed picture from the
+same story. On the two-page spread the wall is the left page, and those are the right one.
 
 The reader moves about the wall with the remote's six keys, or by taps. Where each key goes
 is ``core.wall_layout``'s, and ``ui/wall_view.py`` draws the tiles. What one wall has that
@@ -96,10 +96,7 @@ _REST_SECS = 0.15
 
 
 class _StoryButton(ButtonBehavior, Widget):
-    """Something that opens the story it is about. Hidden, it is not there to be pressed.
-
-    One page and the spread each hide the other's, which lie over the wall or beside it.
-    """
+    """Something that opens the story it is about. Hidden, it is not there to be pressed."""
 
     def collide_point(self, x: float, y: float) -> bool:
         return self.opacity > 0 and super().collide_point(x, y)
@@ -140,11 +137,13 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
     ASPECT_RATIO = COMIC_PAGE_ASPECT_RATIO
     # The spread's width in pages: the wall is one, and the panel the other.
     SPREAD_WIDTH_IN_PAGES = SPREAD_WIDTH_IN_PAGES
-    # The picture behind the spread's right page is dimmed as the Ledger's is, and as faint
+    # How much of one page, from its foot, the panel and its words have. The wall has the rest.
+    ASIDE_SHARE = 1 / 3
+    # The picture behind the panel and its words is dimmed as the Ledger's is, and as faint
     # as that is behind its sums, since there are words over it.
     WALLPAPER_COLOR = SCRIM_TOP_VIEW
     WALLPAPER_OPACITY = 0.25
-    # None until the first is loaded, while shut, and always on one page.
+    # None until the first is loaded, and while shut.
     wallpaper_texture = ObjectProperty(None, allownone=True)
     action_bar_title = StringProperty()
     # The bar's button is named by the order it puts the tiles in, which is not the one they
@@ -156,10 +155,13 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
     layout_mode = StringProperty(MainLayoutMode.SINGLE.value)
     pages_across = NumericProperty(1)
     page_width = NumericProperty(0)
-    # The spread's right page: the panel, already the size it is drawn.
+    # Of the name, and of the rest of the words with it.
+    name_font_size = NumericProperty(0)
+    words_font_size = NumericProperty(0)
+    # The panel, already the size it is drawn.
     panel_texture = ObjectProperty(None, allownone=True)
-    # Under the wall, or under the panel on the spread: what the tile is of, how often that
-    # is met, and its story.
+    # Beside the panel, or under it on the spread: what the tile is of, how often that is met,
+    # and its story.
     name_text = StringProperty()
     count_text = StringProperty()
     story_text = StringProperty()
@@ -199,7 +201,7 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         # The tile in focus. Kept when the wall closes for a story, or a list of them, so that
         # it opens there again; back to the first after any other close.
         self._index = 0
-        # The tile the words are of: on the spread they follow the focus once it rests.
+        # The tile the words are of: they follow the focus once it rests.
         self._index_said = 0
         self._was_left_for_a_story = False
         # Where the keys go from there; None until the wall is laid, and while shut.
@@ -220,6 +222,9 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         # A new width lays the wall anew, once however many times it changes in a frame.
         self._lay_soon = Clock.create_trigger(self._lay_the_wall)
         self._wall.bind(width=self._lay_soon)
+        # So with the panel and the room there is for it.
+        self._fit_the_panel_soon = Clock.create_trigger(self._fit_the_panel)
+        self.ids.wall_panel_room.bind(size=self._fit_the_panel_soon)
 
     def _log(self, marker: str, **fields: object) -> None:
         logger.info(marker.format(wall=self._of.log_name, **fields))
@@ -318,8 +323,8 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         self._put_in_order(self._of.order_after(self._order))
         self._log(log_markers.WALL_ORDER_CHANGED, order=self._order.text)
         self._index = 0
-        # Tiles go by their place on the wall, which is now another's. On the spread the words
-        # stay on the page until the first tile's panel comes: a tap on them is still theirs.
+        # Tiles go by their place on the wall, which is now another's. The words stay on the
+        # page until the first tile's panel comes: a tap on them is still theirs.
         self._index_said = self._tiles.index(said)
         self._load_the_panel_soon.cancel()
         self._panel_loader.cancel()
@@ -355,14 +360,11 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         self._show_the_focus()
 
     def _show_the_focus(self) -> None:
-        """Frame the tile in focus, unless the keys are on the bar, and say what it is."""
+        """Frame the tile in focus, unless the keys are on the bar, and show its panel."""
         if self._cursor is None:
             return
         self._wall.focus_tile(None if self._menu_mode else self._index)
-        if self.layout_mode == MainLayoutMode.SPREAD.value:
-            self._want_the_panel()  # and its words with it
-        else:
-            self._say_what_it_is(self._index)
+        self._want_the_panel()  # and its words with it
 
     def _say_what_it_is(self, index: int) -> None:
         self._index_said = index
@@ -372,13 +374,16 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         self.story_text = caption.story
         self._offer_the_stories(wanted=self._of.tag_of(self._tiles[index]) is not None)
 
-    # --- The panel, on the spread ----------------------------------------
+    # --- The panel -------------------------------------------------------
 
-    def on_layout_mode(self, _instance: Widget, mode: str) -> None:
-        """Put the panel up on the spread, and take it down on one page."""
-        if mode != MainLayoutMode.SPREAD.value:
-            self._take_the_panel_down()
+    def on_layout_mode(self, _instance: Widget, _mode: str) -> None:
+        """Take down the panel, which is the size for the other layout, and load it anew."""
+        self._take_the_panel_down()
         self._show_the_focus()
+
+    def _fit_the_panel(self, *_args: object) -> None:
+        if self._cursor is not None:
+            self._want_the_panel()
 
     def _want_the_panel(self) -> None:
         """Load the panel of the tile in focus, once the focus has rested on it.
@@ -443,7 +448,7 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         self.wallpaper_texture = texture
 
     def _take_the_panel_down(self) -> None:
-        """Take down all there is on the spread's right page but the words."""
+        """Take down the panel and the picture behind it, and leave the words."""
         self._load_the_panel_soon.cancel()
         self._panel_loader.cancel()
         self._panel_wanted = None

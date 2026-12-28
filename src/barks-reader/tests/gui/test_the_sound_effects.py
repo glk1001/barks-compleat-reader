@@ -3,9 +3,8 @@
 The reader moves about it with the remote's six keys (``docs/plans/sound-effects-wall.md``):
 the arrows from tile to tile, Return onto the tile's own story, and Escape to the bar. The
 first tap on a tile puts the focus on it, and the next opens its story, as does a tap on the
-words that say what it is. A story opened from
-a tile is left by Go Back, which opens the wall again on that tile. On the two-page spread the
-right page is the panel of the tile the focus rests on.
+panel it is from or the words that say what it is. A story opened from a tile is left by Go
+Back, which opens the wall again on that tile.
 """
 
 from __future__ import annotations
@@ -220,11 +219,12 @@ def test_a_tap_goes_to_a_tile_and_the_next_opens_its_story(boot: AppBoot) -> Non
         d.go_back()
 
 
-def test_on_the_spread_the_panel_of_the_tile_the_focus_rests_on_is_shown(boot: AppBoot) -> None:
+@pytest.mark.parametrize("layout", [SINGLE_PAGE, TWO_PAGE_SPREAD])
+def test_the_panel_of_the_tile_the_focus_rests_on_is_shown(boot: AppBoot, layout: str) -> None:
     """The first tile's at the open, and the next one's a step later, from the reader's volumes."""
     first, second = expected.sound_effects()[:2]
     d = _open_the_sound_effects_from_its_node(
-        boot, {"main_screen_layout": TWO_PAGE_SPREAD, "use_prebuilt_comics": "0"}
+        boot, {"main_screen_layout": layout, "use_prebuilt_comics": "0"}
     )
     d.wait_for(_panel_up(first, "the whole panel"))
     # Behind it, a picture from the same story.
@@ -285,10 +285,11 @@ def _tap_opens_the_story(d: Driver, tile: SoundEffectTile, kv_id: str) -> None:
         taps.tap(d, kv_id=kv_id)
 
 
-def test_on_the_spread_a_tap_on_the_panel_or_its_words_opens_the_story(boot: AppBoot) -> None:
+@pytest.mark.parametrize("layout", [SINGLE_PAGE, TWO_PAGE_SPREAD])
+def test_a_tap_on_the_panel_or_its_words_opens_the_story(boot: AppBoot, layout: str) -> None:
     """Go Back from either is the wall again, on that tile and its panel."""
     tile = expected.sound_effects()[0]
-    d = _open_the_sound_effects_from_its_node(boot, {"main_screen_layout": TWO_PAGE_SPREAD})
+    d = _open_the_sound_effects_from_its_node(boot, {"main_screen_layout": layout})
     d.wait_for(_panel_up(tile, ANY_SOURCE))
     _tap_opens_the_story(d, tile, "wall_panel_words")
     with (
@@ -300,16 +301,10 @@ def test_on_the_spread_a_tap_on_the_panel_or_its_words_opens_the_story(boot: App
     _tap_opens_the_story(d, tile, "wall_panel")
 
 
-def test_on_one_page_a_tap_on_the_line_under_the_wall_opens_the_story(boot: AppBoot) -> None:
-    """The line says what the tile in focus is, and its story is that tile's."""
-    d = _open_the_sound_effects_from_its_node(boot, {"main_screen_layout": SINGLE_PAGE})
-    _tap_opens_the_story(d, expected.sound_effects()[0], "wall_caption")
-
-
 def test_round_trips_to_the_wall_leave_no_tiles_behind(boot: AppBoot) -> None:
     """Scroll, change the order, close: again and again, and the wall keeps no old pictures.
 
-    On the spread, so that the panels and the picture behind them are in it too.
+    On the spread, where the panels and the picture behind them are the largest.
     """
     d = _open_the_sound_effects_from_its_node(boot, {"main_screen_layout": TWO_PAGE_SPREAD})
     first_by_word = A_TO_Z.arrange(expected.sound_effects())[0]

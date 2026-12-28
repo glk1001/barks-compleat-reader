@@ -73,7 +73,7 @@ lettered it, and the story and year the tile is from.
 | Layout | The wall | The tile in focus |
 |---|---|---|
 | Two-page spread | the left page | the right page: its whole panel, with the words under it |
-| Single page | the page, less a line | one line at the foot of the page |
+| Single page | the top two thirds of the page | the foot of the page: its whole panel, with the words beside it |
 
 **The six keys:**
 
@@ -123,7 +123,7 @@ with an older data pack has no such file, so the app must do without it.
 word, its count, the title, the page, the panel, and the tile's picture and shape. The shapes let
 the rows be worked out before any picture is loaded.
 
-**The whole panel** on the spread is cut from the page in the reader's own volume, by the
+**The whole panel** is cut from the page in the reader's own volume, by the
 panel-segments file the app already has. That is one page decoded, about 45 ms on the main PC,
 off the UI thread, and only once the focus has rested. With the volume missing, the tile is
 shown enlarged instead.
@@ -131,10 +131,14 @@ shown enlarged instead.
 Checked on 2026-12-25 for all 666 tiles: the boxes fit the volumes' own pages exactly, the 12
 on a bundled override page among them. A scan of another size has its boxes scaled to it. The
 panel and its words change together, once the focus has rested for 0.15 seconds, so the
-right page never says one word and shows another. A reader with prebuilt comics has no
-volumes, and gets the tile. A tap on the panel or its words opens the story, and so does one
-on the line under the wall on one page. Behind the panel is a faint picture from its story, as
-behind the Ledger's sums; the wall leaves no room for one on its own page.
+page never says one word and shows another. A reader with prebuilt comics has no
+volumes, and gets the tile. A tap on the panel or its words opens the story. Behind the panel
+is a faint picture from its story, as behind the Ledger's sums; the wall leaves no room for one
+on its own part.
+
+On one page there was at first only a line under the wall, with no panel. The foot of the page
+was given to the panel on 2026-12-28, for this wall and the characters' alike: a third of it,
+as half would leave the characters' wall two rows and part of a third.
 
 **The rows and the focus** (new, in `core`): the packing of the tiles into rows for a width,
 and where each arrow goes. Pure functions, tested without Kivy.

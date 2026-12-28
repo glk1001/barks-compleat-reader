@@ -232,11 +232,14 @@ Each is its own change, green on its own.
      tree lists those in the volumes published so far: Daisy is in 90 and her list has 84. The
      two differ for 10 of the 25 characters.
    - *It is beside the character's name*, and not in the bar, by the maintainer's wish: under the
-     words on the spread, and after the count on one page. The arrows are all the wall's, so the
-     remote reaches it from the bar: Escape is on Close, and it is two to the left.
+     words. The arrows are all the wall's, so the remote reaches it from the bar: Escape is on
+     Close, and it is two to the left.
    - *The list opens in the tree* at the character's row, with the keys on it, and Go Back returns
      to the tile. A story chosen from it is offered at the pages marked for the character, as from
      that row always.
+   - *On one page the panel is shown too*, since 2026-12-28, in the bottom third of the page with
+     the words beside it, where there was only a line under the wall. The sound effects' wall has
+     it as well (`docs/plans/sound-effects-wall.md`).
 7. **Finish.** GUI tests, timing budgets, a leak test and the spread matrix; the how-to and its
    generated pages, the code walkthrough and the README.
 

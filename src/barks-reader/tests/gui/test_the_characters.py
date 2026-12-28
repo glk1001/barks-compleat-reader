@@ -138,7 +138,7 @@ def test_a_story_is_opened_from_its_character_and_go_back_returns_there(boot: Ap
 
 
 def test_a_tap_goes_to_a_character_and_the_next_opens_the_story(boot: AppBoot) -> None:
-    """The first tap says who it is; the line under the wall opens the story as well."""
+    """The first tap says who it is; the words beside the panel open the story as well."""
     first, tile = expected.characters()[:2]
     d = _open_the_characters_from_its_node(boot, {"main_screen_layout": SINGLE_PAGE})
     d.settle()
@@ -152,7 +152,7 @@ def test_a_tap_goes_to_a_character_and_the_next_opens_the_story(boot: AppBoot) -
         d.go_back()
     d.key_then_wait(_in_focus(first), "Left")
     with d.expect(_opening(first)), d.expect(MAIN_ENTERED):
-        taps.tap(d, kv_id="wall_caption")
+        taps.tap(d, kv_id="wall_panel_words")
 
 
 @pytest.mark.parametrize("layout", [SINGLE_PAGE, TWO_PAGE_SPREAD])
@@ -167,7 +167,7 @@ def test_a_characters_stories_are_listed_in_the_tree_and_go_back_returns(
     assert not [each for each in shown if each.text == ALL_STORIES]
     for step in by_stories[1 : index + 1]:
         d.key_then_wait(_in_focus(step), "Right")
-    d.settle()  # on the spread the button comes with the words, once the panel is loaded
+    d.settle()  # the button comes with the words, once the panel is loaded
 
     # Escape is on Close, and the button is the first of those the keys reach from the bar.
     d.key_then_wait(d.MENU_ENTERED, "Escape")

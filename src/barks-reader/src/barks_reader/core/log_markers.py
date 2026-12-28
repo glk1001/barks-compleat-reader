@@ -418,12 +418,12 @@ WALL_UP: Final = (
     "{wall}: the wall is up: {tiles} tiles in {rows} rows, {width} pixels wide, "
     "the pictures in view loaded in {elapsed}."
 )
-# The two-page spread's right page: the panel of the tile the focus rested on, and its words.
+# The panel of the tile the focus rested on, and its words.
 # `source` is "the whole panel", or "its tile" where the reader has not got the page.
 WALL_PANEL_UP: Final = (
     '{wall}: the panel of "{name}" is up: {source}, {width} x {height} pixels, loaded in {elapsed}.'
 )
-# The picture behind that page, from the panel's story. Up once it is loaded.
+# The picture behind them, from the panel's story. Up once it is loaded.
 WALL_WALLPAPER_PICKED: Final = '{wall}: the wallpaper for "{name}" is "{image}" from "{title}".'
 WALL_WALLPAPER_UP: Final = (
     '{wall}: the wallpaper for "{name}" is up: "{image}", loaded in {elapsed}.'

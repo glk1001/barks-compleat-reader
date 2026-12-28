@@ -115,19 +115,11 @@ def screen() -> Iterator[WallScreen]:
 
 @pytest.fixture
 def up(screen: WallScreen) -> WallScreen:
-    """Return the screen opened, with its wall laid."""
+    """Return the screen opened, with its wall laid and its first tile's panel up."""
     _open(screen)
     screen._lay_the_wall()
+    _rest_and_hand_over(screen)
     return screen
-
-
-@pytest.fixture
-def spread(up: WallScreen) -> WallScreen:
-    """Return the screen opened on the two-page spread, its first tile's panel up."""
-    _lay_out(up, MainLayoutMode.SPREAD)
-    _rest(up)
-    _hand_over(up)
-    return up
 
 
 def _lay_out(screen: WallScreen, mode: MainLayoutMode) -> None:
@@ -146,6 +138,11 @@ def _hand_over(
 ) -> None:
     """Hand the panel last asked for back, as the loader would."""
     screen._panel_loader.load.call_args.args[3](LoadedPanel(picture, is_whole=is_whole))
+
+
+def _rest_and_hand_over(screen: WallScreen) -> None:
+    _rest(screen)
+    _hand_over(screen)
 
 
 def _press(screen: WallScreen, *keys: int) -> None:
@@ -206,6 +203,7 @@ class TestThePages:
             height=height,
             ASPECT_RATIO=WallScreen.ASPECT_RATIO,
             SPREAD_WIDTH_IN_PAGES=WallScreen.SPREAD_WIDTH_IN_PAGES,
+            ASIDE_SHARE=WallScreen.ASIDE_SHARE,
         )
         names: dict[str, object] = {
             "root": root,
@@ -224,27 +222,43 @@ class TestThePages:
             for each in rule.properties.values()
         }
         work_out(root, of_the_screen, "pages_across", "page_width")
+        work_out(root, of_the_screen, "name_font_size", "words_font_size")
         page = names["wall_page"] = SimpleNamespace(x=0.0, y=0.0)
         work_out(page, _kv_sums("wall_page"), "width", "height")
         page.right, page.top = page.width, page.height
         page.pos = (page.x, page.y)
 
-        caption = names["wall_caption"] = SimpleNamespace()
-        work_out(caption, _kv_sums("wall_caption"), "width", "height", "opacity")
-        caption.top = page.y + caption.height
+        def has_edges(box: SimpleNamespace) -> SimpleNamespace:
+            box.right, box.top = box.x + box.width, box.y + box.height
+            box.center_x, box.center_y = box.x + box.width / 2, box.y + box.height / 2
+            return box
+
+        aside = names["wall_aside"] = SimpleNamespace()
+        work_out(aside, _kv_sums("wall_aside"), "width", "height", "x", "y")
+        has_edges(aside)
         wall = SimpleNamespace()
         work_out(wall, _kv_sums("wall"), "x", "y", "width", "height")
         room = names["wall_panel_room"] = SimpleNamespace()
         work_out(room, _kv_sums("wall_panel_room"), "width", "x", "y", "height")
-        room.center_x = room.x + room.width / 2
-        words = SimpleNamespace(minimum_height=100.0)
-        work_out(words, _kv_sums("wall_panel_words"), "width", "height", "x", "y")
-        work_out(words, _kv_sums("wall_panel_words"), "opacity")
+        has_edges(room)
+        words = names["wall_panel_words"] = SimpleNamespace(minimum_height=100.0)
+        work_out(words, _kv_sums("wall_panel_words"), "x", "width", "height", "y")
+        has_edges(words)
+        button = SimpleNamespace(width=90.0, height=26.0)
+        work_out(button, _kv_sums("stories_button"), "x", "y")
+        # As wide or as tall as its room lets it be.
         root.panel_texture = "a texture"
-        panel = SimpleNamespace(texture_size=(600, 400), width=600, height=400)
+        panel = SimpleNamespace(width=room.width, height=room.height)
         work_out(panel, _kv_sums("wall_panel"), "x", "y", "opacity")
         return SimpleNamespace(
-            page=page, caption=caption, wall=wall, room=room, words=words, panel=panel
+            page=page,
+            font_sizes=(root.name_font_size, root.words_font_size),
+            aside=aside,
+            wall=has_edges(wall),
+            room=room,
+            words=words,
+            button=has_edges(button),
+            panel=has_edges(panel),
         )
 
     def _on_one_page(self) -> SimpleNamespace:
@@ -253,31 +267,54 @@ class TestThePages:
     def _on_the_spread(self) -> SimpleNamespace:
         return self._boxes("spread", 2 * self.PAGE_WIDTH, self.PAGE_HEIGHT + self.BAR)
 
-    def test_on_one_page_there_is_the_wall_with_a_line_under_it(self) -> None:
+    def test_on_one_page_the_wall_has_the_top_two_thirds(self) -> None:
         boxes = self._on_one_page()
         assert boxes.page.width == self.PAGE_WIDTH
-        assert boxes.wall.x + boxes.wall.width == boxes.page.right
-        assert boxes.caption.opacity == 1
-        assert boxes.wall.y == boxes.caption.top > boxes.page.y
-        assert boxes.wall.y + boxes.wall.height == self.PAGE_HEIGHT
-        assert boxes.panel.opacity == boxes.words.opacity == 0
+        assert boxes.wall.right == boxes.page.right
+        assert boxes.wall.top == self.PAGE_HEIGHT
+        assert boxes.wall.height == pytest.approx(self.PAGE_HEIGHT * 2 / 3)
+
+    def test_on_one_page_the_panel_is_at_the_foot_with_its_words_beside_it(self) -> None:
+        boxes = self._on_one_page()
+        assert (boxes.aside.x, boxes.aside.y) == (boxes.page.x, boxes.page.y)
+        assert boxes.aside.top == boxes.wall.y
+        assert boxes.page.x < boxes.panel.x
+        assert boxes.panel.right < boxes.words.x
+        assert boxes.words.right < boxes.page.right
+        assert boxes.page.y < boxes.panel.y
+        assert boxes.panel.top < boxes.wall.y
+        # The words and the button under them are in the middle, together.
+        assert boxes.button.top < boxes.words.y
+        below, above = boxes.button.y - boxes.aside.y, boxes.aside.top - boxes.words.top
+        assert below == pytest.approx(above, abs=1)
+        assert boxes.button.center_x == pytest.approx(boxes.words.center_x, abs=1)
 
     def test_on_the_spread_the_wall_has_the_left_page_from_top_to_foot(self) -> None:
         boxes = self._on_the_spread()
         assert boxes.page.width == SPREAD_WIDTH_IN_PAGES * self.PAGE_WIDTH
-        assert boxes.wall.x + boxes.wall.width == self.PAGE_WIDTH
+        assert boxes.wall.right == self.PAGE_WIDTH == boxes.aside.x
         assert (boxes.wall.y, boxes.wall.height) == (boxes.page.y, self.PAGE_HEIGHT)
-        assert boxes.caption.opacity == boxes.caption.height == 0
 
     def test_on_the_spread_the_panel_has_the_right_page_and_its_words_are_under_it(self) -> None:
         boxes = self._on_the_spread()
-        assert boxes.panel.opacity == boxes.words.opacity == 1
+        assert boxes.panel.opacity == 1
+        assert (boxes.aside.right, boxes.aside.top) == (boxes.page.right, self.PAGE_HEIGHT)
         assert boxes.room.x > self.PAGE_WIDTH
-        assert boxes.room.x + boxes.room.width < boxes.page.right
-        assert boxes.room.y + boxes.room.height < self.PAGE_HEIGHT
-        assert boxes.panel.x + 300 == round(boxes.room.center_x)
-        assert boxes.page.y < boxes.words.y
-        assert boxes.words.y + boxes.words.height < boxes.panel.y
+        assert boxes.room.right < boxes.page.right
+        assert boxes.room.top < self.PAGE_HEIGHT
+        assert boxes.panel.center_x == pytest.approx(boxes.room.center_x, abs=1)
+        assert boxes.words.top < boxes.panel.y
+        assert boxes.page.y < boxes.button.y
+        assert boxes.button.top < boxes.words.y
+
+    def test_on_one_page_the_words_shrink_with_the_page_down_to_what_can_be_read(self) -> None:
+        def font_sizes(width: float, layout: str = "single") -> tuple[float, float]:
+            return self._boxes(layout, width, 2 * self.PAGE_HEIGHT).font_sizes
+
+        assert font_sizes(900) == (30, 18)
+        assert font_sizes(700) == pytest.approx((24.5, 15.4))
+        assert font_sizes(300) == (16, 13)
+        assert font_sizes(900, "spread") == (34, 18)
 
     def test_a_pair_wider_than_the_window_is_made_to_fit_it(self) -> None:
         boxes = self._boxes("spread", self.PAGE_WIDTH, 2 * self.PAGE_HEIGHT)
@@ -309,7 +346,6 @@ class TestTheBar:
             "wall_page",
             "wall_action_bar",
             "wall",
-            "wall_caption",
             "wall_panel_room",
             "stories_button",
             "order_button",
@@ -429,27 +465,29 @@ class TestTheOrder:
         _press(up, KEY_RIGHT, KEY_RIGHT, KEY_RIGHT)
         up.on_order_pressed()
         up.ids["wall"].bring_into_view.assert_called_with(0, at_once=True)
+        _rest_and_hand_over(up)
         assert up.name_text == "BAM"
         _press(up, KEY_RIGHT)
+        _rest_and_hand_over(up)
         assert up.name_text == "CRASH"
 
-    def test_on_the_spread_the_first_tiles_panel_is_loaded(self, spread: WallScreen) -> None:
+    def test_the_first_tiles_panel_is_loaded(self, up: WallScreen) -> None:
         """Though it is wanted at the place the one now up was."""
-        spread.on_order_pressed()
-        spread._panel_loader.cancel.assert_called()
-        _rest(spread)
-        assert spread._panel_loader.load.call_args.args[1].word == "BAM"
-        _hand_over(spread)
-        assert spread.name_text == "BAM"
+        up.on_order_pressed()
+        up._panel_loader.cancel.assert_called()
+        _rest(up)
+        assert up._panel_loader.load.call_args.args[1].word == "BAM"
+        _hand_over(up)
+        assert up.name_text == "BAM"
 
     def test_a_tap_before_that_panel_comes_opens_the_story_still_on_the_page(
-        self, spread: WallScreen
+        self, up: WallScreen
     ) -> None:
-        spread.on_order_pressed()
-        assert spread.name_text == "CRASH"
+        up.on_order_pressed()
+        assert up.name_text == "CRASH"
         with patch.object(wall_screen_module, "Window"):
-            spread.on_story_pressed()
-        assert spread._on_open_story.call_args.args[0] == Titles.LOST_IN_THE_ANDES
+            up.on_story_pressed()
+        assert up._on_open_story.call_args.args[0] == Titles.LOST_IN_THE_ANDES
 
     def test_opened_after_a_story_it_is_in_the_order_it_was_left_in(self, up: WallScreen) -> None:
         up.on_order_pressed()
@@ -545,10 +583,11 @@ class TestTheWall:
 
 
 class TestTheFocus:
-    def test_the_line_under_the_wall_says_what_is_in_focus(self, up: WallScreen) -> None:
+    def test_the_words_say_what_the_focus_rests_on(self, up: WallScreen) -> None:
         assert (up.name_text, up.count_text) == ("CRASH", "lettered 170 times")
         assert up.story_text == "Lost in the Andes!, 1948"
         _press(up, KEY_RIGHT)
+        _rest_and_hand_over(up)
         assert up.name_text == "ZOW"
 
     def test_a_step_brings_the_tile_into_view_and_frames_it(self, up: WallScreen) -> None:
@@ -581,20 +620,20 @@ class TestTheFocus:
 
 
 class TestThePanel:
-    """The spread's right page."""
+    """The panel of the tile in focus, at the foot of one page and on the spread's right."""
 
     def test_it_is_the_panel_of_the_tile_in_focus_in_the_room_there_is(
-        self, spread: WallScreen
+        self, up: WallScreen
     ) -> None:
-        file, tile, room, _ = spread._panel_loader.load.call_args.args
+        file, tile, room, _ = up._panel_loader.load.call_args.args
         assert (file, tile, room) == (_WALL_FILE, _TILES[0], _PANEL_ROOM)
-        assert spread.panel_texture == "t(600, 400)"
-        assert spread.name_text == "CRASH"
+        assert up.panel_texture == "t(600, 400)"
+        assert up.name_text == "CRASH"
 
-    def test_when_it_is_up_it_says_so(self, spread: WallScreen, loguru_sink: list[str]) -> None:
-        _press(spread, KEY_RIGHT)
-        _rest(spread)
-        _hand_over(spread)
+    def test_when_it_is_up_it_says_so(self, up: WallScreen, loguru_sink: list[str]) -> None:
+        _press(up, KEY_RIGHT)
+        _rest(up)
+        _hand_over(up)
         line = log_markers.pattern(
             log_markers.WALL_PANEL_UP,
             wall="Sound effects",
@@ -605,102 +644,106 @@ class TestThePanel:
         )
         assert any(re.search(line, each) for each in loguru_sink)
 
-    def test_the_last_one_and_its_words_stay_until_the_next_is_there(
-        self, spread: WallScreen
-    ) -> None:
-        _press(spread, KEY_RIGHT)
-        _rest(spread)
-        assert (spread.name_text, spread.panel_texture) == ("CRASH", "t(600, 400)")
-        _hand_over(spread, Image.new("RGBA", (300, 200)))
-        assert (spread.name_text, spread.panel_texture) == ("ZOW", "t(300, 200)")
+    def test_the_last_one_and_its_words_stay_until_the_next_is_there(self, up: WallScreen) -> None:
+        _press(up, KEY_RIGHT)
+        _rest(up)
+        assert (up.name_text, up.panel_texture) == ("CRASH", "t(600, 400)")
+        _hand_over(up, Image.new("RGBA", (300, 200)))
+        assert (up.name_text, up.panel_texture) == ("ZOW", "t(300, 200)")
 
-    def test_each_step_waits_anew_and_calls_off_the_one_before(self, spread: WallScreen) -> None:
+    def test_each_step_waits_anew_and_calls_off_the_one_before(self, up: WallScreen) -> None:
         soon = MagicMock()
-        spread._load_the_panel_soon = soon
-        spread._panel_loader.reset_mock()
-        _press(spread, KEY_RIGHT, KEY_RIGHT)
+        up._load_the_panel_soon = soon
+        up._panel_loader.reset_mock()
+        _press(up, KEY_RIGHT, KEY_RIGHT)
         assert [call[0] for call in soon.mock_calls] == ["cancel", "", "cancel", ""]
-        assert spread._panel_loader.cancel.call_count == 2
-        spread._panel_loader.load.assert_not_called()
-        _rest(spread)
-        assert spread._panel_loader.load.call_args.args[1] is _TILES[2]
+        assert up._panel_loader.cancel.call_count == 2
+        up._panel_loader.load.assert_not_called()
+        _rest(up)
+        assert up._panel_loader.load.call_args.args[1] is _TILES[2]
 
-    def test_it_is_not_loaded_again_for_a_trip_to_the_bar(self, spread: WallScreen) -> None:
+    def test_it_is_not_loaded_again_for_a_trip_to_the_bar(self, up: WallScreen) -> None:
         soon = MagicMock()
-        spread._load_the_panel_soon = soon
-        spread._show_the_focus()
+        up._load_the_panel_soon = soon
+        up._show_the_focus()
         soon.assert_not_called()
 
-    def test_it_is_loaded_again_for_another_room(self, spread: WallScreen) -> None:
-        spread.ids["wall_panel_room"].width = 900.4
-        spread._lay_the_wall()
-        _rest(spread)
-        assert spread._panel_loader.load.call_args.args[2] == (900, 500)
+    def test_it_is_loaded_again_for_another_room(self, up: WallScreen) -> None:
+        up.ids["wall_panel_room"].width = 900.4
+        up._lay_the_wall()
+        _rest(up)
+        assert up._panel_loader.load.call_args.args[2] == (900, 500)
 
-    def test_with_no_room_nothing_is_loaded(self, spread: WallScreen) -> None:
-        spread._panel_loader.load.reset_mock()
-        spread.ids["wall_panel_room"].height = 0
-        spread._lay_the_wall()
-        _rest(spread)
-        spread._panel_loader.load.assert_not_called()
+    def test_with_no_room_nothing_is_loaded(self, up: WallScreen) -> None:
+        up._panel_loader.load.reset_mock()
+        up.ids["wall_panel_room"].height = 0
+        up._lay_the_wall()
+        _rest(up)
+        up._panel_loader.load.assert_not_called()
 
     def test_the_tile_in_its_stead_is_said_to_be_that(
-        self, spread: WallScreen, loguru_sink: list[str]
+        self, up: WallScreen, loguru_sink: list[str]
     ) -> None:
-        _press(spread, KEY_RIGHT)
-        _rest(spread)
-        _hand_over(spread, is_whole=False)
+        _press(up, KEY_RIGHT)
+        _rest(up)
+        _hand_over(up, is_whole=False)
         line = log_markers.pattern(
             log_markers.WALL_PANEL_UP, wall="Sound effects", name="ZOW", source="its tile"
         )
         assert any(re.search(line, each) for each in loguru_sink)
 
     def test_with_no_picture_at_all_there_are_still_the_words(
-        self, spread: WallScreen, loguru_sink: list[str]
+        self, up: WallScreen, loguru_sink: list[str]
     ) -> None:
-        _press(spread, KEY_RIGHT)
-        _rest(spread)
-        _hand_over(spread, None, is_whole=False)
-        assert (spread.name_text, spread.panel_texture) == ("ZOW", None)
+        _press(up, KEY_RIGHT)
+        _rest(up)
+        _hand_over(up, None, is_whole=False)
+        assert (up.name_text, up.panel_texture) == ("ZOW", None)
         assert not any('panel of "ZOW" is up' in line for line in loguru_sink)
 
-    def test_on_one_page_there_is_none(self, up: WallScreen) -> None:
+    def test_a_change_of_layout_loads_it_anew_for_the_room_there_is_then(
+        self, up: WallScreen
+    ) -> None:
+        room = up.ids["wall_panel_room"]
+        room.bind.assert_called_once_with(size=up._fit_the_panel_soon)
         _press(up, KEY_RIGHT)
+        _rest_and_hand_over(up)
+        _lay_out(up, MainLayoutMode.SPREAD)
+        assert (up.name_text, up.panel_texture) == ("ZOW", None)
+        room.width, room.height = 850, 900  # Kivy sizes it after the screen has heard
+        up._fit_the_panel()
+        _rest(up)
+        assert up._panel_loader.load.call_args.args[1:3] == (_TILES[1], (850, 900))
+
+    def test_a_room_sized_before_there_is_a_wall_loads_none(self, screen: WallScreen) -> None:
+        screen._fit_the_panel()
+        _rest(screen)
+        screen._panel_loader.load.assert_not_called()
+
+    def test_it_is_taken_down_with_the_wall(self, up: WallScreen) -> None:
+        _press(up, KEY_RIGHT)
+        _close(up)
+        assert up.panel_texture is not None  # still drawn while the screens change over
+        up._panel_loader.reset_mock()
+        with patch.object(ReaderScreen, "on_leave", create=True):
+            up.on_leave()
+        up._panel_loader.cancel.assert_called_once_with()
+        assert (up.name_text, up.story_text, up.panel_texture) == ("", "", None)
         _rest(up)
         up._panel_loader.load.assert_not_called()
 
-    def test_the_layout_can_change_under_an_open_wall(self, spread: WallScreen) -> None:
-        _press(spread, KEY_RIGHT)
-        _lay_out(spread, MainLayoutMode.SINGLE)
-        assert (spread.name_text, spread.panel_texture) == ("ZOW", None)
-        _lay_out(spread, MainLayoutMode.SPREAD)
-        _rest(spread)
-        assert spread._panel_loader.load.call_args.args[1] is _TILES[1]
-
-    def test_it_is_taken_down_with_the_wall(self, spread: WallScreen) -> None:
-        _press(spread, KEY_RIGHT)
-        _close(spread)
-        assert spread.panel_texture is not None  # still drawn while the screens change over
-        spread._panel_loader.reset_mock()
-        with patch.object(ReaderScreen, "on_leave", create=True):
-            spread.on_leave()
-        spread._panel_loader.cancel.assert_called_once_with()
-        assert (spread.name_text, spread.story_text, spread.panel_texture) == ("", "", None)
-        _rest(spread)
-        spread._panel_loader.load.assert_not_called()
-
 
 class TestTheWallpaper:
-    """The picture behind the spread's right page."""
+    """The picture behind the panel and its words."""
 
     @pytest.fixture
-    def hung(self, up: WallScreen) -> WallScreen:
-        """Return the screen on the spread, its first panel up and that one's picture asked for."""
-        self._picks(up).return_value = _WALLPAPER
-        _lay_out(up, MainLayoutMode.SPREAD)
-        _rest(up)
-        _hand_over(up)
-        return up
+    def hung(self, screen: WallScreen) -> WallScreen:
+        """Return the screen opened, its first panel up and that one's picture asked for."""
+        self._picks(screen).return_value = _WALLPAPER
+        _open(screen)
+        screen._lay_the_wall()
+        _rest_and_hand_over(screen)
+        return screen
 
     @staticmethod
     def _picks(screen: WallScreen) -> MagicMock:
@@ -716,23 +759,14 @@ class TestTheWallpaper:
         _rest(screen)
         _hand_over(screen)
 
-    def test_the_kv_file_hangs_it_under_all_else_on_the_right_page_of_the_spread_alone(
-        self,
-    ) -> None:
-        assert _kv_rule("wall_page").children[0].id == "wall_wallpaper"
+    def test_the_kv_file_hangs_it_under_all_else_where_the_panel_is(self) -> None:
+        ids = [rule.id for rule in _kv_rule("wall_page").children]
+        assert ids[:2] == ["wall_aside", "wall_wallpaper"]  # the first is only a place
         sums = _kv_sums("wall_wallpaper")
-        names = {
-            "root": SimpleNamespace(page_width=900.0),
-            "wall_page": SimpleNamespace(right=1800.0, y=0.0, height=1444.0),
-            "wall_action_bar": SimpleNamespace(height=44.0),
-        }
-        assert eval(sums["pos"], names) == (900.0, 0.0)  # noqa: S307
-        assert eval(sums["size"], names) == (900.0, 1400.0)  # noqa: S307
+        assert (sums["pos"], sums["size"]) == ("wall_aside.pos", "wall_aside.size")
         faint = WallScreen.WALLPAPER_OPACITY
-        for texture, pages, shown in ((object(), 2, faint), (None, 2, 0), (object(), 1, 0)):
-            root = SimpleNamespace(
-                wallpaper_texture=texture, pages_across=pages, WALLPAPER_OPACITY=faint
-            )
+        for texture, shown in ((object(), faint), (None, 0)):
+            root = SimpleNamespace(wallpaper_texture=texture, WALLPAPER_OPACITY=faint)
             assert eval(sums["opacity"], {"root": root}) == shown  # noqa: S307
 
     def test_it_is_from_the_story_of_the_panel_and_comes_with_it(
@@ -764,13 +798,11 @@ class TestTheWallpaper:
         self._step(hung)
         assert self._picks(hung).call_count == picked
 
-    def test_one_page_has_none_and_the_spread_again_has_one(self, hung: WallScreen) -> None:
+    def test_a_change_of_layout_picks_another(self, hung: WallScreen) -> None:
         self._put_up(hung, "first")
-        _lay_out(hung, MainLayoutMode.SINGLE)
-        assert hung.wallpaper_texture is None
         _lay_out(hung, MainLayoutMode.SPREAD)
-        _rest(hung)
-        _hand_over(hung)
+        assert hung.wallpaper_texture is None
+        _rest_and_hand_over(hung)
         assert self._picks(hung).call_count == 2
 
     def test_a_picture_that_cannot_be_loaded_leaves_the_one_that_is_up(
@@ -818,6 +850,7 @@ class TestOpeningAStory:
     def test_a_tap_is_the_focus_and_the_next_the_story(self, up: WallScreen) -> None:
         on_tile = up.ids["wall"].hang.call_args.args[3]
         on_tile(1)
+        _rest_and_hand_over(up)
         assert up.name_text == "ZOW"
         up._on_open_story.assert_not_called()
         with patch.object(wall_screen_module, "Window"):
@@ -830,6 +863,7 @@ class TestOpeningAStory:
 
     def test_a_tap_on_the_words_opens_their_story(self, up: WallScreen) -> None:
         _press(up, KEY_RIGHT)
+        _rest_and_hand_over(up)
         with patch.object(wall_screen_module, "Window"):
             up.on_story_pressed()
         up._on_open_story.assert_called_once_with(
@@ -839,19 +873,19 @@ class TestOpeningAStory:
         up._on_open_story.assert_called_once()
 
     def test_a_tap_on_the_panel_opens_its_story_though_the_focus_has_moved_on(
-        self, spread: WallScreen
+        self, up: WallScreen
     ) -> None:
-        _press(spread, KEY_RIGHT)
+        _press(up, KEY_RIGHT)
         with patch.object(wall_screen_module, "Window"):
-            spread.on_story_pressed()
-        spread._on_open_story.assert_called_once_with(
+            up.on_story_pressed()
+        up._on_open_story.assert_called_once_with(
             Titles.LOST_IN_THE_ANDES, ("7",), keyboard_initiated=False
         )
-        _open(spread)
-        spread._lay_the_wall()
-        spread.ids["wall"].focus_tile.assert_called_with(0)
+        _open(up)
+        up._lay_the_wall()
+        up.ids["wall"].focus_tile.assert_called_with(0)
 
-    @pytest.mark.parametrize("rule_id", ["wall_panel", "wall_panel_words", "wall_caption"])
+    @pytest.mark.parametrize("rule_id", ["wall_panel", "wall_panel_words"])
     def test_the_panel_and_the_words_are_wired_to_open_it(self, rule_id: str) -> None:
         (handler,) = _kv_rule(rule_id).handlers
         assert (handler.name, handler.value) == ("on_release", "root.on_story_pressed()")
@@ -870,6 +904,7 @@ class TestOpeningAStory:
             _press(up, KEY_RIGHT, KEY_ENTER)
         _open(up)
         up._lay_the_wall()
+        _rest_and_hand_over(up)
         assert up.name_text == "ZOW"
         assert log_markers.WALL_RESUMED.format(wall="Sound effects", name="ZOW") in loguru_sink
         up.ids["wall"].bring_into_view.assert_called_with(1, at_once=True)
@@ -902,21 +937,26 @@ class TestTheStoriesButton:
         assert screen.has_stories is ("stories" in reached)
         return reached
 
+    @staticmethod
+    def _step(screen: WallScreen) -> None:
+        _press(screen, KEY_RIGHT)
+        _rest_and_hand_over(screen)
+
     def test_a_wall_with_no_lists_never_has_it(self, up: WallScreen) -> None:
         assert self._bar(up) == ["order", "close"]
-        _press(up, KEY_RIGHT)
+        self._step(up)
         assert self._bar(up) == ["order", "close"]
 
     def test_it_comes_with_a_tile_that_has_a_list_and_goes_with_it(
         self, listed: WallScreen
     ) -> None:
-        _press(listed, KEY_RIGHT)
+        self._step(listed)
         assert self._bar(listed) == ["stories", "order", "close"]
-        _press(listed, KEY_RIGHT)
+        self._step(listed)
         assert self._bar(listed) == ["order", "close"]
 
     def test_the_keys_still_land_on_close(self, listed: WallScreen) -> None:
-        _press(listed, KEY_RIGHT)
+        self._step(listed)
         with patch.object(listed, "_update_menu_focus"):
             _press(listed, KEY_ESCAPE)
         assert listed._menu_buttons[listed._focused_btn_idx] is listed.ids["close_button"]
@@ -924,7 +964,7 @@ class TestTheStoriesButton:
     def test_it_closes_the_wall_and_goes_to_the_list(
         self, listed: WallScreen, loguru_sink: list[str]
     ) -> None:
-        _press(listed, KEY_RIGHT)
+        self._step(listed)
         with patch.object(wall_screen_module, "Window"):
             listed.on_stories_pressed()
         listed._on_close_screen.assert_called_once_with()
@@ -935,10 +975,7 @@ class TestTheStoriesButton:
         listed.on_stories_pressed()  # on its way off the window
         listed._on_open_tag.assert_called_once()
 
-    def test_on_the_spread_it_goes_with_the_words_and_is_for_their_tile(
-        self, listed: WallScreen
-    ) -> None:
-        _lay_out(listed, MainLayoutMode.SPREAD)
+    def test_it_goes_with_the_words_and_is_for_their_tile(self, listed: WallScreen) -> None:
         _press(listed, KEY_RIGHT)
         assert self._bar(listed) == ["order", "close"]
         _rest(listed)
@@ -953,7 +990,7 @@ class TestTheStoriesButton:
         assert listed._index == 1
 
     def test_it_goes_with_the_wall_once_that_is_off_the_window(self, listed: WallScreen) -> None:
-        _press(listed, KEY_RIGHT)
+        self._step(listed)
         _close(listed)
         assert self._bar(listed) == ["stories", "order", "close"]
         with patch.object(ReaderScreen, "on_leave"):
@@ -977,7 +1014,7 @@ class TestTheStoriesButton:
     def test_opened_next_it_is_on_the_same_tile_and_the_keys_land_on_close(
         self, listed: WallScreen
     ) -> None:
-        _press(listed, KEY_RIGHT)
+        self._step(listed)
         listed._last_used_btn_idx = 0  # as the keys leave it on the button they pressed
         with patch.object(wall_screen_module, "Window"):
             listed.on_stories_pressed()

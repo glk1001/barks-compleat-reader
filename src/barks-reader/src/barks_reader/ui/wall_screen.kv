@@ -1,15 +1,19 @@
 #: import reader_palette barks_reader.core.reader_palette
 
 # The page box is the document reader's and By the Numbers': a comic page, centred,
-# with the action bar reserved out of the top. On one page the wall fills it, but for a line
-# at the foot that says what the tile in focus is. On the two-page spread the box is the
-# pair: the wall has the left page, and the right has the panel that tile is from, with the
-# words under it.
+# with the action bar reserved out of the top. On one page the wall has it but for the foot,
+# where the panel is that the tile in focus is from, with the words beside it. On the two-page
+# spread the box is the pair: the wall has the left page, and the right has the panel, with
+# the words under it.
 <WallScreen>:
     pos_hint: {"center_x": 0.5, "center_y": 0.5}
     pages_across: self.SPREAD_WIDTH_IN_PAGES if self.layout_mode == 'spread' else 1
     # A page as wide as the height under the bar allows, or as the window has room for.
     page_width: min((self.height - wall_action_bar.height) / self.ASPECT_RATIO, self.width / self.pages_across)
+    # On one page the words have a third of its width, so they are smaller in a small window: a
+    # long name on many lines would push the button under it off the page.
+    name_font_size: dp(34) if self.pages_across > 1 else max(dp(16), min(dp(30), 0.035 * self.page_width))
+    words_font_size: dp(18) if self.pages_across > 1 else max(dp(13), min(dp(18), 0.022 * self.page_width))
 
     canvas.before:
         Color:
@@ -33,17 +37,27 @@
                 pos: self.pos
                 size: self.size
 
-        # On the spread, a picture from the panel's story behind the right page, dimmed as the
-        # Ledger's is. The wall leaves none of its own page to show one. Declared before the
-        # panel and its words, so that they are drawn over it.
+        # Where the panel is, and what is said of it: the foot of the page, or the spread's
+        # right page.
+        Widget:
+            id: wall_aside
+            size_hint: None, None
+            width: root.page_width
+            height: root.page_width * root.ASPECT_RATIO * (1 if root.pages_across > 1 else root.ASIDE_SHARE)
+            x: wall_page.right - self.width
+            y: wall_page.y
+
+        # A picture from the panel's story behind it, dimmed as the Ledger's is. The wall leaves
+        # none of its own part to show one. Declared before the panel and its words, so that
+        # they are drawn over it.
         Image:
             id: wall_wallpaper
             size_hint: None, None
-            pos: wall_page.right - root.page_width, wall_page.y
-            size: root.page_width, wall_page.height - wall_action_bar.height
+            pos: wall_aside.pos
+            size: wall_aside.size
             texture: root.wallpaper_texture
             color: root.WALLPAPER_COLOR
-            opacity: root.WALLPAPER_OPACITY if root.wallpaper_texture and root.pages_across > 1 else 0
+            opacity: root.WALLPAPER_OPACITY if root.wallpaper_texture else 0
             fit_mode: "cover"
             mipmap: True
 
@@ -51,42 +65,42 @@
             id: wall
             size_hint: None, None
             x: wall_page.x + dp(4)
-            y: wall_caption.top
+            y: wall_page.y if root.pages_across > 1 else wall_aside.top
             width: root.page_width - dp(4)
-            height: max(wall_page.height - wall_action_bar.height - wall_caption.height, 0)
+            height: max(wall_page.top - wall_action_bar.height - self.y, 0)
 
-        # The spread's right page. The words begin at the same height for every panel, and
-        # the panel stands on them, so that a step does not send them up and down. This is
-        # the most of the page a panel may take.
+        # The most that a panel may take. On the spread the words begin at the same height for
+        # every panel, and the panel stands on them, so that a step does not send them up and
+        # down. On one page they are beside it, and begin as far across for every panel.
         Widget:
             id: wall_panel_room
             size_hint: None, None
-            width: max(root.page_width - dp(48), 0)
-            x: wall_page.right - root.page_width + dp(24)
-            y: wall_page.y + 0.28 * root.page_width * root.ASPECT_RATIO
-            height: max(wall_page.top - wall_action_bar.height - dp(24) - self.y, 0)
+            width: max(root.page_width - dp(48) if root.pages_across > 1 else 0.6 * root.page_width - dp(12), 0)
+            x: wall_aside.x + (dp(24) if root.pages_across > 1 else dp(12))
+            y: wall_aside.y + (0.28 * wall_aside.height if root.pages_across > 1 else dp(12))
+            height: max(wall_aside.top - (dp(24) if root.pages_across > 1 else dp(12)) - self.y, 0)
 
-        # It and the words under it open the story, as a second tap on the tile does.
+        # It and its words open the story, as a second tap on the tile does.
         WallPanelButton:
             id: wall_panel
             size_hint: None, None
             size: self.texture_size
             x: round(wall_panel_room.center_x - self.width / 2)
-            y: round(wall_panel_room.y)
+            y: round(wall_panel_room.y if root.pages_across > 1 else wall_panel_room.center_y - self.height / 2)
             texture: root.panel_texture
-            opacity: 1 if root.panel_texture and root.pages_across > 1 else 0
+            opacity: 1 if root.panel_texture else 0
             on_release: root.on_story_pressed()
 
+        # On one page they are in the middle with the button under them, there or not.
         WallWordsButton:
             id: wall_panel_words
             orientation: "vertical"
             size_hint: None, None
-            width: wall_panel_room.width
+            width: wall_panel_room.width if root.pages_across > 1 else max(wall_aside.right - dp(12) - self.x, 0)
             height: self.minimum_height
-            x: wall_panel_room.x
-            y: wall_panel_room.y - dp(14) - self.height
+            x: round(wall_panel_room.x if root.pages_across > 1 else wall_panel_room.right + dp(12))
+            y: round(wall_panel_room.y - dp(14) - self.height if root.pages_across > 1 else wall_aside.center_y - self.height / 2 + dp(20))
             spacing: dp(6)
-            opacity: 1 if root.pages_across > 1 else 0
             on_release: root.on_story_pressed()
 
             Label:
@@ -96,7 +110,7 @@
                 halign: "center"
                 text: root.name_text
                 bold: True
-                font_size: dp(34)
+                font_size: root.name_font_size
                 color: reader_palette.theme().text_title
 
             Label:
@@ -105,7 +119,7 @@
                 text_size: self.width, None
                 halign: "center"
                 text: root.count_text
-                font_size: dp(18)
+                font_size: root.words_font_size
                 color: reader_palette.theme().text_secondary
 
             Label:
@@ -114,65 +128,19 @@
                 text_size: self.width, None
                 halign: "center"
                 text: root.story_text
-                font_size: dp(18)
+                font_size: root.words_font_size
                 color: reader_palette.theme().search_heading
 
-        # What the tile in focus is: its name and its count at the left, and its story at
-        # the right. A long title is cut short, and not the name. Not on the spread, where
-        # the words are under the panel.
-        WallWordsButton:
-            id: wall_caption
-            size_hint: None, None
-            pos: wall_page.pos
-            width: wall_page.width
-            height: dp(34) if root.pages_across == 1 else 0
-            opacity: 1 if root.pages_across == 1 else 0
-            on_release: root.on_story_pressed()
-            padding: dp(12), 0
-            spacing: dp(10)
-
-            Label:
-                size_hint_x: None
-                width: self.texture_size[0]
-                text: root.name_text
-                bold: True
-                font_size: dp(18)
-                color: reader_palette.theme().text_title
-
-            Label:
-                size_hint_x: None
-                width: self.texture_size[0]
-                text: root.count_text
-                font_size: dp(15)
-                color: reader_palette.theme().text_secondary
-
-            # Kept clear for the button that lies over it here on one page.
-            Widget:
-                id: wall_stories_room
-                size_hint_x: None
-                width: stories_button.width if root.has_stories else 0
-
-            Label:
-                text: root.story_text
-                text_size: self.size
-                halign: "right"
-                valign: "middle"
-                shorten: True
-                shorten_from: "right"
-                font_size: dp(15)
-                color: reader_palette.theme().search_heading
-
-        # The tree's list of the stories the tile stands for, beside what is said of it: under
-        # the words on the spread, where it moves none of them as it comes and goes, and after
-        # the count on one page. It has no number, as the tile's count is of all Barks did and
-        # the list of those published. Declared after the words, so that a tap on it is its own.
+        # The tree's list of the stories the tile stands for, under the words, so that it moves
+        # none of them as it comes and goes. It has no number, as the tile's count is of all
+        # Barks did and the list of those published.
         WallStoriesButton:
             id: stories_button
             text: "All stories"
             size_hint: None, None
             size: self.texture_size[0] + dp(24), dp(26)
-            x: round(wall_panel_room.center_x - self.width / 2) if root.pages_across > 1 else wall_stories_room.x
-            y: wall_panel_words.y - dp(14) - self.height if root.pages_across > 1 else round(wall_caption.center_y - self.height / 2)
+            x: round(wall_panel_words.center_x - self.width / 2)
+            y: wall_panel_words.y - dp(14) - self.height
             opacity: 1 if root.has_stories else 0
             font_size: dp(15)
             color: reader_palette.theme().icon_tint
