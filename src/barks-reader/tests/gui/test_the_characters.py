@@ -12,7 +12,7 @@ import contextlib
 from typing import TYPE_CHECKING
 
 import pytest
-from barks_gui import expected, nodes, taps
+from barks_gui import expected, memory, nodes, taps
 from barks_reader.core import log_markers as markers
 from barks_reader.core.character_wall import A_TO_Z, CHARACTERS_WALL, MOST_STORIES
 from barks_reader.core.log_markers import pattern
@@ -200,3 +200,34 @@ def test_a_characters_stories_are_listed_in_the_tree_and_go_back_returns(
         for line in list_opens:
             stack.enter_context(d.expect(line))
         taps.tap(d, text=ALL_STORIES)
+
+
+def test_round_trips_to_the_characters_and_a_list_leave_nothing_behind(boot: AppBoot) -> None:
+    """To a character's stories in the tree, back to the wall, and out: again and again.
+
+    The sound effects' own such test goes about the wall, on the spread. This one is on one
+    page, and by the way out that only this wall has.
+    """
+    by_stories = expected.characters()
+    index, tile = next((i, t) for i, t in enumerate(by_stories) if t.stories > 1)
+    d = _open_the_characters_from_its_node(boot, {"main_screen_layout": SINGLE_PAGE})
+
+    def to_the_list_and_out() -> None:
+        for step in by_stories[1 : index + 1]:
+            d.key_then_wait(_in_focus(step), "Right")
+        d.settle()
+        with d.expect(pattern(markers.GOTO_TAG, tag=tile.name)), d.expect(MAIN_ENTERED):
+            taps.tap(d, text=ALL_STORIES)
+        with d.expect(_in_focus(tile)), d.expect(CHARACTERS_ENTERED):
+            d.go_back()
+        d.settle()
+        with d.expect(CLOSING), d.expect(MAIN_ENTERED):
+            taps.tap(d, text="Close")
+
+    def round_trip() -> None:
+        with d.expect(_in_focus(by_stories[0])), d.expect(CHARACTERS_ENTERED):
+            d.key("Return")
+        to_the_list_and_out()
+
+    to_the_list_and_out()
+    memory.assert_round_trips_leave_nothing(d, round_trip)

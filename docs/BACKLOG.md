@@ -474,9 +474,10 @@ Looking across the whole corpus:
       Layout agreed 2026-12-24: `docs/plans/sound-effects-wall.md`.
       *Built 2026-12-25: The Stories → Sound Effects; the plan records each stage, and what is
       left for later.*
-- [ ] **A wall of characters** — the same screen, with a face for each of some 400 characters,
+- [x] **A wall of characters** — the same screen, with a face for each of some 400 characters,
       from Donald to those with one line. The tiles are cut round the character, and any can be
       fixed by hand. Planned 2026-12-27, after a trial of 30: `docs/plans/character-wall.md`.
+      *Built 2026-12-28: The Stories → Explorations → Characters.*
 - [ ] **A wall of signs** — the same screen, for the signs, labels and newspapers in the
       scene. It needs choosing by hand: most of the 5,162 are a word or two, and about 570
       have five words or more.

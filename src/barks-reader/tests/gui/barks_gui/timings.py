@@ -145,12 +145,13 @@ BUDGETS: dict[str, float] = {
     "ledger wallpaper up": 2.0,  # the same work as the atlas's
     # 2026-12-25: from the open, with the switch of screens in it.
     "sound effects wall up": 3.0,  # 0.8s
-    "sound effects panel up": 1.5,  # 0.3s; a page of a volume decoded, and cut
+    # A page of a volume decoded, and cut. Seen again on 2026-12-28, now on one page as well.
+    "sound effects panel up": 3.0,  # 0.7s
     "sound effects wallpaper up": 2.0,  # 0.2s; the same work as the atlas's
-    # The same work as the sound effects', by the same screen.
-    "characters wall up": 3.0,
-    "characters panel up": 1.5,
-    "characters wallpaper up": 2.0,
+    # 2026-12-28: the same work as the sound effects', by the same screen.
+    "characters wall up": 3.0,  # 0.7s
+    "characters panel up": 3.0,  # 1.0s
+    "characters wallpaper up": 2.0,  # 0.2s
 }
 
 _ELAPSED_RE = re.compile(r"^(\d+(?:\.\d+)?)(ms|s)$")

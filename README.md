@@ -26,6 +26,9 @@ navigation and a visually engaging interface.
         - **Sound Effects**: A wall of the noises Barks lettered, from CRASH and ZOW to those he used only once: more
           than six hundred words, each a picture cut from a page, the most used first or from A to Z. Each opens its
           story, with its page offered.
+        - **Characters**: A wall of everyone Barks drew, from Donald to those in a single story: some four hundred
+          characters, each a picture cut from a page, those in the most stories first or from A to Z. Each opens the
+          story its picture is from, and a button lists the others the character is in.
 - **Search**: Quickly find titles by name, stories by specific tags, or stories by the words in their speech
   bubbles (the *Words* search) using the integrated search boxes.
 - **Rich User Interface**: A dynamic 'TreeView' provides easy navigation, while the main view displays context-aware

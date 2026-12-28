@@ -1,8 +1,9 @@
 # Plan: the wall of characters
 
-> Status: **draft, 2026-12-27.** Agreed so far: the tiles are cropped to the character, from
-> a trial of 30, and any tile can be fixed or moved to another panel by hand. The rest is
-> proposed, and "To decide" lists what still needs the maintainer's word.
+> Status: **built 2026-12-28**, the day after it was proposed. The tiles are cropped to the
+> character, as was agreed from a trial of 30, and any of them can be fixed or moved to another
+> panel by hand (`scripts/character_tile_choices.txt`). The wall's file and the new how-to pages
+> go out in the next data pack; with an older one the tree has no row for the wall.
 >
 > - [x] Stage 1, the list of characters
 > - [x] Stage 2, the tiles, and the maintainer's look through them
@@ -10,7 +11,7 @@
 > - [x] Stage 4, the screen, with the two-page spread
 > - [x] Stage 5, the second order, and a look through the spread's panels
 > - [x] Stage 6, the button for a character's stories
-> - [ ] Stage 7, finish
+> - [x] Stage 7, finish
 
 A screen packed edge to edge with the characters Barks drew, one tile for each, to wander
 around with the arrow keys. Choosing a tile opens the story its picture is from. It is the
@@ -29,10 +30,7 @@ wall of sound effects (`docs/plans/sound-effects-wall.md`) with faces for noises
 - **The tiles are cut from the big pages**: the restored pages at four times their size, which
   the library has of every one.
 - **The maintainer can supply a picture** in place of any tile, whenever one is wanted.
-
-## To decide
-
-- **The wall's name.** *Proposed: Characters.*
+- **The wall's name** is *Characters*, as proposed, and in use since stage 4.
 
 ## What the data says
 
@@ -240,8 +238,9 @@ Each is its own change, green on its own.
    - *On one page the panel is shown too*, since 2026-12-28, in the bottom third of the page with
      the words beside it, where there was only a line under the wall. The sound effects' wall has
      it as well (`docs/plans/sound-effects-wall.md`).
-7. **Finish.** GUI tests, timing budgets, a leak test and the spread matrix; the how-to and its
-   generated pages, the code walkthrough and the README.
+7. **Finish.** *Done on 2026-12-28.* GUI timing budgets, a leak test and the spread matrix
+   (`scripts/run_gui_matrix.sh`), `docs/how-to-use.md` with its generated pages, now ten,
+   `docs/code-walkthrough.md`, the README, the backlog item ticked.
 
 ## Left for later
 

@@ -38,6 +38,7 @@ HOW_TO_BACKGROUNDS: Backgrounds = (
     (9, "216.jpg"),
     (7, "247.jpg"),
     (8, "248.jpg"),
+    (12, "251.jpg"),
 )
 
 CENSORSHIP_BACKGROUNDS_DIR = Path(__file__).resolve().parent.parent / "docs/censorship-backgrounds"
