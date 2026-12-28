@@ -10,7 +10,9 @@ from .panel_segmentation import (
     KUMIKO_LTR_NUMBERING,
     KumikoPanelSegmentation,
     apply_panel_order_override,
+    expand_panels_to_typical_gutter,
     get_min_max_panel_values,
+    has_tight_gap,
     order_panel_outlines,
     read_panel_order_override,
     read_panel_outlines,
@@ -24,6 +26,12 @@ class BoundingBoxProcessor:
         self, work_dir: Path, comic_building_dir: Path, no_panel_expansion: bool = False
     ) -> None:
         self._kumiko = KumikoPanelSegmentation(work_dir, comic_building_dir, no_panel_expansion)
+        # Asked only about a page whose expanded boxes have closed up.
+        self._unexpanded_kumiko = (
+            None
+            if no_panel_expansion
+            else KumikoPanelSegmentation(work_dir, comic_building_dir, no_panel_expansion=True)
+        )
 
     def get_panels_segment_info_from_kumiko(
         self,
@@ -97,6 +105,7 @@ class BoundingBoxProcessor:
         srce_bounded_image = srce_bounded_image.convert("RGB")
 
         segment_info = self._kumiko.get_panels_segment_info(srce_bounded_image, srce_file)
+        self._loosen_tight_panels(segment_info, srce_bounded_image, srce_file)
 
         # The panel index is the public panel number, so we own the order - kumiko's is
         # only a heuristic and reads jogged tiers column-wise.
@@ -109,6 +118,25 @@ class BoundingBoxProcessor:
         segment_info["overall_bounds"] = get_min_max_panel_values(segment_info)
 
         return segment_info
+
+    def _loosen_tight_panels(
+        self, segment_info: dict[str, Any], srce_bounded_image: Image, srce_file: Path
+    ) -> None:
+        """Expand the boxes again, less far, if kumiko's expansion has closed up their gaps."""
+        if self._unexpanded_kumiko is None or not has_tight_gap(segment_info["panels"]):
+            return
+
+        found = self._unexpanded_kumiko.get_panels_segment_info(srce_bounded_image, srce_file)
+        num_panels, num_found = len(segment_info["panels"]), len(found["panels"])
+        if num_found != num_panels:
+            logger.warning(
+                f'The panel boxes of "{srce_file}" are tight, but there are {num_found} of them'
+                f" without kumiko's expansion and {num_panels} with it: keeping the {num_panels}."
+            )
+            return
+
+        logger.info(f'The panel boxes of "{srce_file}" are tight: using its typical gutter.')
+        segment_info["panels"] = expand_panels_to_typical_gutter(found["panels"])
 
     @staticmethod
     def _get_segment_info_from_outlines(

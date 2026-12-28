@@ -14,10 +14,12 @@ import pytest
 from comic_utils.panel_segmentation import (
     KumikoBound,
     KumikoPanelSegmentation,
+    PanelGaps,
     PanelMatch,
     PanelSegmentsFault,
     PanelSegmentsFinding,
     apply_panel_order_override,
+    expand_panels_to_typical_gutter,
     find_absorbing_panels,
     get_distance_outside_outline,
     get_enclosing_panel,
@@ -25,11 +27,13 @@ from comic_utils.panel_segmentation import (
     get_min_max_panel_values,
     get_outline_box,
     get_outline_pixel_area,
+    get_panel_gaps,
     get_panel_order,
     get_panel_outlines,
     get_panel_segments_finding_msg,
     get_reading_order,
     get_rect_area_in_outline,
+    has_tight_gap,
     is_point_in_outline,
     is_rect_in_outline,
     match_panels,
@@ -175,6 +179,80 @@ TALL_LEFT_PANEL = [  # Vol 10 p065, tiers 3-4: panel 1 is tall, 2 and 3 stack be
     [923, 1534, 1075, 651],
     [923, 2212, 1075, 644],
 ]
+
+
+# Three tiers of two panels, 25 pixels apart, but for a caption drawn 2 pixels from its picture.
+EVEN_PANELS = [
+    [100, 100, 400, 300],
+    [525, 100, 475, 300],
+    [100, 425, 500, 300],
+    [625, 425, 375, 300],
+    [100, 750, 200, 300],
+    [302, 750, 698, 300],
+]
+
+
+class TestGetPanelGaps:
+    def test_only_a_box_next_to_another_has_a_gap(self) -> None:
+        gaps = get_panel_gaps(EVEN_PANELS)
+
+        assert gaps.across == [25, 25, 2]
+        # One for each pair that share enough of their width, and none that skips a tier.
+        assert set(gaps.down) == {25}
+
+    def test_a_panel_beside_the_upper_one_does_not_hide_the_lower_one(self) -> None:
+        """The right-hand panel starts a little higher than the left, and reaches less far."""
+        panels = [[100, 103, 400, 297], [525, 100, 475, 308], [100, 416, 600, 300]]
+
+        assert sorted(get_panel_gaps(panels).down) == [8, 16]
+
+    def test_boxes_that_overlap_have_a_negative_gap(self) -> None:
+        assert get_panel_gaps([[0, 0, 100, 100], [95, 0, 100, 100]]).across == [-5]
+
+    def test_a_single_panel_has_none(self) -> None:
+        gaps = get_panel_gaps([[0, 0, 100, 100]])
+
+        assert gaps == PanelGaps([], [])
+        assert gaps.get_smallest() is None
+
+
+class TestHasTightGap:
+    @pytest.mark.parametrize(("gap", "is_tight"), [(-5, True), (10, True), (11, False)])
+    def test_ten_pixels_is_tight(self, gap: int, is_tight: bool) -> None:
+        assert has_tight_gap([[0, 0, 100, 100], [100 + gap, 0, 100, 100]]) is is_tight
+        assert has_tight_gap([[0, 0, 100, 100], [0, 100 + gap, 100, 100]]) is is_tight
+
+    @pytest.mark.parametrize("panels", [[], [[0, 0, 100, 100]]])
+    def test_boxes_on_their_own_are_not_tight(self, panels: list[list[int]]) -> None:
+        assert has_tight_gap(panels) is False
+
+
+class TestExpandPanelsToTypicalGutter:
+    def test_one_tight_gap_does_not_close_up_the_others(self) -> None:
+        assert expand_panels_to_typical_gutter(EVEN_PANELS) == EVEN_PANELS
+
+    def test_a_title_is_filled_out_to_the_typical_gutter(self) -> None:
+        panels = [list(p) for p in EVEN_PANELS]
+        panels[0] = [150, 140, 300, 220]
+
+        assert expand_panels_to_typical_gutter(panels) == EVEN_PANELS
+
+    def test_no_side_is_moved_inwards(self) -> None:
+        """A box already closer than the typical gutter, or overlapping, stays as found."""
+        panels = [list(p) for p in EVEN_PANELS]
+        panels[4] = [100, 750, 207, 300]
+
+        assert expand_panels_to_typical_gutter(panels) == panels
+
+    def test_the_panels_given_are_not_changed(self) -> None:
+        panels = [[0, 0, 100, 100], [150, 10, 100, 80], [0, 125, 250, 100]]
+
+        assert expand_panels_to_typical_gutter(panels) != panels
+        assert panels == [[0, 0, 100, 100], [150, 10, 100, 80], [0, 125, 250, 100]]
+
+    @pytest.mark.parametrize("panels", [[], [[5, 6, 100, 200]]])
+    def test_a_box_on_its_own_is_unchanged(self, panels: list[list[int]]) -> None:
+        assert expand_panels_to_typical_gutter(panels) == panels
 
 
 def _order(panels: list[list[int]]) -> list[int]:

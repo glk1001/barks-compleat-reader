@@ -43,6 +43,22 @@ MIN_PANEL_MATCH_OVERLAP = 0.3
 # not to the pixel: the new box comes from another drawing of the same border.
 MIN_ABSORBED_PANEL_INSIDE = 0.85
 
+# Kumiko pushes every box outwards until its gap is the page's smallest gutter, so one hairline
+# gutter, or one box reaching into its neighbour's gutter, closes up every gap on the page. A
+# gap of this many pixels or less says that has happened: a drawn gutter is usually 20 or more.
+MAX_TIGHT_GAP = 10
+
+# Boxes are side by side when they share more than this much of the shorter one's height, and
+# one above the other when they share more than this much of the narrower one's width.
+MIN_SHARED_HEIGHT_FRACTION = 0.5
+MIN_SHARED_WIDTH_FRACTION = 0.3
+
+# When a box is pushed outwards, another box is in its way if the two overlap by more than
+# MIN_IN_THE_WAY pixels along the side being pushed. A box that already reaches this side by up
+# to MAX_REACH_PAST_SIDE pixels is still beyond it: a slightly skewed pair of boxes overlaps.
+MIN_IN_THE_WAY = 8
+MAX_REACH_PAST_SIDE = 12
+
 RawPanel = Sequence[int]
 RawOutline = Sequence[Sequence[int]]
 
@@ -106,6 +122,126 @@ def get_min_max_panel_values(segment_info: dict[str, Any]) -> tuple[int, int, in
         raise ValueError(msg)
 
     return x_min, y_min, x_max, y_max
+
+
+@dataclass(frozen=True, slots=True)
+class PanelGaps:
+    """The gaps between the neighbouring boxes of a page; negative where two boxes overlap."""
+
+    across: list[int]
+    down: list[int]
+
+    def get_smallest(self) -> int | None:
+        """Return the page's smallest gap, or None if no box is next to another."""
+        return min([*self.across, *self.down], default=None)
+
+
+def _get_edges(panel: RawPanel) -> list[int]:
+    """Return a box's left, top, right and bottom."""
+    x, y, w, h = panel
+    return [x, y, x + w, y + h]
+
+
+def _are_in_line(a: Sequence[int], b: Sequence[int], axis: int) -> bool:
+    """Say if two boxes, given by their edges, are side by side (axis 0) or stacked (axis 1)."""
+    other = 1 - axis
+    shared = min(a[other + 2], b[other + 2]) - max(a[other], b[other])
+    shorter = min(a[other + 2] - a[other], b[other + 2] - b[other])
+    fraction = MIN_SHARED_HEIGHT_FRACTION if axis == 0 else MIN_SHARED_WIDTH_FRACTION
+    return shared > fraction * shorter
+
+
+def get_panel_gaps(panels: Sequence[RawPanel]) -> PanelGaps:
+    """Return the gaps between each box and the next ones to its right and below it.
+
+    Args:
+        panels: ``[x, y, w, h]`` panels in any order.
+
+    Returns:
+        The gaps in pixels, across and down the page.
+
+    """
+    boxes = [_get_edges(p) for p in panels]
+    gaps: tuple[list[int], list[int]] = ([], [])
+    for axis in (0, 1):
+        for a in boxes:
+            after = [b for b in boxes if b[axis] > a[axis] and _are_in_line(a, b, axis)]
+            for b in after:
+                has_box_between = any(
+                    c[axis] >= a[axis + 2] - MAX_REACH_PAST_SIDE
+                    and c[axis + 2] <= b[axis] + MAX_REACH_PAST_SIDE
+                    and (_are_in_line(a, c, axis) or _are_in_line(c, b, axis))
+                    for c in boxes
+                    if c is not b
+                )
+                if not has_box_between:
+                    gaps[axis].append(b[axis] - a[axis + 2])
+    return PanelGaps(*gaps)
+
+
+def has_tight_gap(panels: Sequence[RawPanel]) -> bool:
+    """Say if any two neighbouring boxes are ``MAX_TIGHT_GAP`` pixels apart or less.
+
+    Args:
+        panels: ``[x, y, w, h]`` panels in any order.
+
+    Returns:
+        True if there is such a gap.
+
+    """
+    smallest = get_panel_gaps(panels).get_smallest()
+    return smallest is not None and smallest <= MAX_TIGHT_GAP
+
+
+def expand_panels_to_typical_gutter(panels: Sequence[RawPanel]) -> list[list[int]]:
+    """Push each box outwards until it is the page's typical gutter from the next box.
+
+    This is kumiko's panel expansion, which fills out a borderless panel or a title, but
+    going by the median gutter and not the smallest. A side with no neighbour goes out to
+    the edge of the area the boxes cover. No side is ever moved inwards, so a gap that is
+    drawn tight stays as it was found.
+
+    Args:
+        panels: ``[x, y, w, h]`` panels found without kumiko's expansion, in any order.
+
+    Returns:
+        The expanded panels, in the order given.
+
+    """
+    boxes = [_get_edges(p) for p in panels]
+    if not boxes:
+        return []
+
+    found = get_panel_gaps(panels)
+    # The higher middle one: with two gutters across, the mean of a hairline and a normal one
+    # is neither.
+    gutters = [
+        max(0, statistics.median_high(gaps)) if gaps else 0 for gaps in (found.across, found.down)
+    ]
+    limits = [f(b[side] for b in boxes) for side, f in enumerate((min, min, max, max))]
+
+    for i, box in enumerate(boxes):
+        for side in range(NUM_PANEL_COORDS):
+            axis = side % 2
+            other = 1 - axis
+            in_the_way = [
+                b
+                for j, b in enumerate(boxes)
+                if j != i
+                and min(box[other + 2], b[other + 2]) - max(box[other], b[other]) > MIN_IN_THE_WAY
+            ]
+            if side == axis:
+                ends = [
+                    b[axis + 2]
+                    for b in in_the_way
+                    if b[axis + 2] <= box[side] + MAX_REACH_PAST_SIDE
+                ]
+                box[side] = min(box[side], max(ends) + gutters[axis] if ends else limits[side])
+            else:
+                starts = [b[axis] for b in in_the_way if b[axis] >= box[side] - MAX_REACH_PAST_SIDE]
+                box[side] = max(box[side], min(starts) - gutters[axis] if starts else limits[side])
+
+    return [[x0, y0, x1 - x0, y1 - y0] for x0, y0, x1, y1 in boxes]
 
 
 def _is_int(value: object) -> bool:

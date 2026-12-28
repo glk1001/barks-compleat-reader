@@ -66,22 +66,28 @@ def _page(
     return srce, override_dir
 
 
-class TestTheSegmenterItBuilds:
+class TestTheSegmentationItBuilds:
     @pytest.mark.parametrize(
-        ("kwargs", "no_panel_expansion"),
+        ("kwargs", "expansion_choices"),
         [
-            pytest.param({}, False, id="expansion left on by default"),
-            pytest.param({"no_panel_expansion": True}, True, id="expansion turned off"),
+            pytest.param({}, [False, True], id="one of each by default"),
+            pytest.param({"no_panel_expansion": True}, [True], id="expansion turned off"),
         ],
     )
-    def test_it_is_given_the_directories_and_the_expansion_choice(
-        self, tmp_path: Path, kwargs: dict[str, bool], no_panel_expansion: bool
+    def test_they_are_given_the_directories_and_the_expansion_choice(
+        self, tmp_path: Path, kwargs: dict[str, bool], expansion_choices: list[bool]
     ) -> None:
         work_dir, building_dir = tmp_path / "work", tmp_path / "building"
-        with patch.object(processor_module, "KumikoPanelSegmentation") as kumiko:
+        with patch.object(processor_module, "KumikoPanelSegmentation", autospec=True) as kumiko:
             BoundingBoxProcessor(work_dir, building_dir, **kwargs)
 
-        kumiko.assert_called_once_with(work_dir, building_dir, no_panel_expansion)
+        assert [_bound(c) for c in kumiko.call_args_list] == [
+            (work_dir, building_dir, no_expansion) for no_expansion in expansion_choices
+        ]
+
+
+def _bound(built: Any) -> tuple[Any, ...]:  # noqa: ANN401 - a mock's call
+    return (*built.args, *built.kwargs.values())
 
 
 class TestGetPanelsSegmentInfoFromKumiko:
@@ -359,3 +365,57 @@ class TestPanelOrdering:
         override_files = PanelOverrideFiles(tmp_path, "020")
 
         assert BoundingBoxProcessor.get_panel_order_override(override_files) is None
+
+
+# What kumiko finds, and what its expansion makes of it: the caption's hairline gutter, 2
+# pixels, becomes the gutter of the whole page.
+CAPTION_TIER = [[100, 425, 200, 300], [302, 425, 698, 300]]
+FOUND_PANELS = [[100, 100, 400, 300], [525, 100, 475, 300], *CAPTION_TIER]
+CLOSED_UP_PANELS = [[100, 100, 423, 323], [525, 100, 475, 323], *CAPTION_TIER]
+ROOMY_PANELS = FOUND_PANELS[:2]
+
+
+class TestAPageWhoseBoxesHaveClosedUp:
+    @staticmethod
+    def _get_panels(
+        tmp_path: Path, expanded: list[list[int]], found: list[list[int]], **kwargs: bool
+    ) -> tuple[list[list[int]], list[int]]:
+        """Return the page's panels, and how often each segmenter was asked for them."""
+        fakes = [FakeKumiko(), FakeKumiko()]
+        fakes[0].answer, fakes[1].answer = {"panels": expanded}, {"panels": found}
+        with patch.object(processor_module, "KumikoPanelSegmentation", side_effect=fakes):
+            processor = BoundingBoxProcessor(tmp_path / "work", tmp_path / "building", **kwargs)
+        srce, override_dir = _page(tmp_path)
+
+        info = processor.get_panels_segment_info_from_kumiko(
+            srce, PanelOverrideFiles(override_dir, srce.stem)
+        )
+        return info["panels"], [len(f.images) for f in fakes]
+
+    def test_its_boxes_are_expanded_to_its_typical_gutter(self, tmp_path: Path) -> None:
+        panels, asked = self._get_panels(tmp_path, CLOSED_UP_PANELS, FOUND_PANELS)
+
+        assert panels == FOUND_PANELS
+        assert asked == [1, 1]
+
+    def test_a_page_with_room_keeps_the_boxes_kumiko_gave(self, tmp_path: Path) -> None:
+        panels, asked = self._get_panels(tmp_path, ROOMY_PANELS, FOUND_PANELS)
+
+        assert panels == ROOMY_PANELS
+        assert asked == [1, 0]
+
+    def test_it_keeps_the_boxes_kumiko_gave_if_the_others_are_not_the_same_panels(
+        self, tmp_path: Path
+    ) -> None:
+        panels, asked = self._get_panels(tmp_path, CLOSED_UP_PANELS, FOUND_PANELS[:3])
+
+        assert panels == CLOSED_UP_PANELS
+        assert asked == [1, 1]
+
+    def test_turning_expansion_off_leaves_the_boxes_as_found(self, tmp_path: Path) -> None:
+        panels, asked = self._get_panels(
+            tmp_path, FOUND_PANELS, CLOSED_UP_PANELS, no_panel_expansion=True
+        )
+
+        assert panels == FOUND_PANELS
+        assert asked == [1, 0]
