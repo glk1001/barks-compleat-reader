@@ -38,10 +38,10 @@
   },
   "characters": {
     "outputs": {
-      "Characters.zip": "a5a0726f95461cea9478ba7b3b286a90f8e2cca5b866fa5ead36476ad2f7f078"
+      "Characters.zip": "63805cd29423f8e41b4a8ae0b2e03d8fe279b754bb42c28de7ac6a07abec7cb4"
     },
     "sources": {
-      "scripts/character_tile_boxes.txt": "70a32094f0e61a57ec30ddc9df749d594270ecdcf482989e627a346b0e154770",
+      "scripts/character_tile_boxes.txt": "a7341576aee8ea7663ad80cc896aa43675032b2478167269ba0bf98e9be57972",
       "scripts/character_tile_choices.txt": "4d7cabfc0c90655f6d9f5a10960b74d9d9383c5183531f1c2f5fea5b1527cddb",
       "the search index": "39a98c5d970f9f53538434a89baaef7074044380f9195f49d53c622520c515fa"
     }

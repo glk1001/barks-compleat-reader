@@ -451,6 +451,7 @@ BARKS_TAG_GROUPS = {
     ],
     TagGroups.ONE_OFF_D_F: [
         Tags.MRS_DE_FOX,
+        Tags.MISS_DE_WAK,
         Tags.DELTOID_BICEPPA,
         Tags.DIAMOND_DICK,
         Tags.DIGGER,
@@ -754,7 +755,6 @@ BARKS_TAG_GROUPS = {
         Tags.MRS_VAN_SNOOTLEY,
         Tags.VON_BRAWN,
         Tags.VULCAN,
-        Tags.MISS_DE_WAK,
         Tags.WEASEL,
         Tags.WHIRLMAN_DERVISH,
         Tags.WHITEWATER_DUCK,

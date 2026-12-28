@@ -330,7 +330,7 @@ class Tags(Enum):
     MINNIE_MUDHEN = "Minnie Mudhen"
     MISSISSIPPI = "Mississippi"
     MISS_CHALKDUST = "Miss Chalkdust"
-    MISS_DE_WAK = "Miss de Wak"
+    MISS_DE_WAK = "Miss De Wak"
     MISS_HAWG = "Miss Hawg"
     MISS_LILY_DE_LA_FIELD = "Miss Lily de la Field"
     MISS_MOOSEY = "Miss Moosey"
