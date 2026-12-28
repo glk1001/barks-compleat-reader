@@ -18,7 +18,7 @@ from barks_reader.core.character_wall import (
     read_characters,
 )
 from barks_reader.core.wall import WallCaption
-from barks_reader.core.wall_file import WALL_TABLE, table_to_json
+from barks_reader.core.wall_file import WALL_TABLE, WallFileError, table_to_json
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -44,6 +44,19 @@ def test_the_wall_is_read_from_its_file(tmp_path: Path) -> None:
         archive.writestr(WALL_TABLE, table_to_json(tiles))
 
     assert read_characters(file) == tiles
+
+
+def test_a_wall_with_a_tag_there_is_not_is_refused(tmp_path: Path) -> None:
+    """One made for another version of the app: Donald has no tag, and is not counted."""
+    donald = CharacterTile("Donald", 0, Titles.IF_THE_HAT_FITS, None, 7, "112", 1, "d.jpg", 1.0)
+    file = tmp_path / "Characters.zip"
+    with zipfile.ZipFile(file, "w") as archive:
+        archive.writestr(
+            WALL_TABLE, table_to_json([donald, _MAGICA, replace(_MAGICA, name="Magica the Late")])
+        )
+
+    with pytest.raises(WallFileError, match=r"no tag: Magica the Late\.$"):
+        read_characters(file)
 
 
 _MAGICA = CharacterTile(

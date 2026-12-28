@@ -18,7 +18,7 @@ from .index_headings import index_sort_key, tag_heading
 from .reader_consts_and_types import CHARACTERS_NODE_TEXT
 from .reader_formatter import get_display_title_str
 from .wall import Wall, WallCaption, WallOrder
-from .wall_file import read_table
+from .wall_file import WallFileError, read_table
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -91,10 +91,16 @@ def read_characters(file: Path) -> tuple[CharacterTile, ...]:
         The tiles, in the order the wall opens in.
 
     Raises:
-        WallFileError: The file cannot be read, or has no table that can.
+        WallFileError: The file cannot be read, or has no table that can, or names a tag
+            there is not: it was made for another version of the app.
 
     """
-    return read_table(file, CharacterTile)
+    tiles = read_table(file, CharacterTile)
+    tags = {tag.value for tag in Tags}
+    if unknown := [tile.name for tile in tiles if tile.stories and tile.name not in tags]:
+        msg = f'"{file}" has characters with no tag: {", ".join(unknown)}.'
+        raise WallFileError(msg)
+    return tiles
 
 
 def _tag_with_a_list(tile: CharacterTile) -> Tags | None:

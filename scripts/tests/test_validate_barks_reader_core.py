@@ -1775,7 +1775,7 @@ class TestTheWallOfCharacters:
         assert "kind=character_not_on_page" in error
 
     def test_a_tag_that_is_no_longer_so(self, tmp_path: Path) -> None:
-        gone = _character("Bruto")
+        gone = _character("Magica De Spell")
         (error,) = self._run(tmp_path, *self._wall(stories=2), gone)
         assert "kind=character_not_tagged_so tiles=2" in error
         assert 'first="Zippo" stories=2' in error
