@@ -89,6 +89,7 @@ from character_tiles import (
 from dotenv import load_dotenv
 from PIL import Image, ImageDraw, ImageFont
 from sound_effect_tiles import Box, ChoicesError, Place
+from wall_review_page import fill_review_page
 from wall_zip import KEY_VARIABLE, write_wall_file
 
 if TYPE_CHECKING:
@@ -272,7 +273,7 @@ def sightings_on_page(
             story_page=story_page,
             place=Place(volume, page.page_num, number),
             panel=Box(panel.x0, panel.y0, panel.x1 + 1, panel.y1 + 1),
-            texts=tuple(_box_round(group["text_box"]) for _id, group in groups),
+            texts=tuple(Box.around(group["text_box"]) for _id, group in groups),
         )
         found[""].append(base)
         seen: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
@@ -299,13 +300,6 @@ def sightings_on_page(
                 )
             )
     return found
-
-
-def _box_round(corners: Sequence[Sequence[float]]) -> Box:
-    """Return the upright rectangle round some lettering."""
-    xs = [round(corner[0]) for corner in corners]
-    ys = [round(corner[1]) for corner in corners]
-    return Box(min(xs), min(ys), max(xs), max(ys))
 
 
 def find_sightings(
@@ -693,8 +687,7 @@ def review_page(
             for tile in tiles
         ],
     }
-    # In a script element, only "</script" could end the data early.
-    return template.replace(">WALL_DATA<", f">{json.dumps(data).replace('</', '<\\/')}<")
+    return fill_review_page(template, data)
 
 
 def _cut_in_page(cut: CutTile | None) -> dict[str, Any] | None:

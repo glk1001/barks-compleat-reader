@@ -58,11 +58,12 @@ from sound_effect_tiles import (
     wall_counts,
     wall_words,
 )
+from wall_review_page import fill_review_page
 from wall_zip import KEY_VARIABLE, write_wall_file
 from word_cloud_weights import sound_words
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping, Sequence
+    from collections.abc import Iterable, Mapping
 
     from barks_fantagraphics.panel_boxes import PagePanelBoxes
     from sound_effect_tiles import Tile
@@ -94,6 +95,7 @@ def letterings_on_page(
         the page. An index is some way behind the OCR while that is being corrected.
 
     """
+    whole_page = Box(0, 0, page.page_width, page.page_height)
     letterings = []
     for fields in fields_on_page:
         group = ocr_groups.get(fields["content_id"])
@@ -113,20 +115,12 @@ def letterings_on_page(
             group_id=fields["content_id"],
             words=wall_words(bubble.text),
             num_lettered=len(sound_words(bubble.text)),
-            box=_box_round(group["text_box"], page),
+            box=Box.around(group["text_box"]).overlap(whole_page),
             panel=Box(panel.x0, panel.y0, panel.x1 + 1, panel.y1 + 1),
         )
         if lettering.words and lettering.is_in_its_panel:
             letterings.append(lettering)
     return letterings
-
-
-def _box_round(corners: Sequence[Sequence[float]], page: PagePanelBoxes) -> Box:
-    """Return the upright rectangle round some lettering, none of it off the page."""
-    xs = [round(corner[0]) for corner in corners]
-    ys = [round(corner[1]) for corner in corners]
-    whole_page = Box(0, 0, page.page_width, page.page_height)
-    return Box(min(xs), min(ys), max(xs), max(ys)).overlap(whole_page)
 
 
 def find_letterings(
@@ -229,8 +223,7 @@ def review_page(template: str, tiles: Iterable[Tile], choices: Mapping[str, Plac
             for tile in tiles
         ],
     }
-    # In a script element, only "</script" could end the data early.
-    return template.replace(">WALL_DATA<", f">{json.dumps(data).replace('</', '<\\/')}<")
+    return fill_review_page(template, data)
 
 
 def wall_table(tiles: Iterable[Tile]) -> list[SoundEffectTile]:

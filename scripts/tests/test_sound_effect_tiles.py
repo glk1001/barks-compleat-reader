@@ -42,6 +42,12 @@ def lettered(
     return Lettering("A Story", "3", place, group_id, words, num_lettered, box, PANEL)
 
 
+def test_the_box_around_some_lettering_is_upright_and_in_whole_pixels() -> None:
+    """The OCR has four corners, which lean as the lettering does."""
+    leaning = [[110.4, 52.0], [300.6, 40.2], [310.0, 98.7], [120.0, 111.0]]
+    assert Box.around(leaning) == Box(110, 40, 310, 111)
+
+
 class TestWallWords:
     def test_a_letter_drawn_out_is_cut_to_two(self) -> None:
         assert wall_words("BZZZZZ") == wall_words("Bzzz!") == ("BZZ",)

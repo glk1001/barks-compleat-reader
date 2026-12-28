@@ -22,7 +22,7 @@ import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Final, NamedTuple
+from typing import TYPE_CHECKING, Final, NamedTuple, Self
 
 from word_cloud_weights import sound_words
 
@@ -60,6 +60,12 @@ class Box(NamedTuple):
     y0: int
     x1: int
     y1: int
+
+    @classmethod
+    def around(cls, corners: Iterable[Sequence[float]]) -> Self:
+        """Return the upright rectangle round some lettering, from the corners the OCR gives it."""
+        xs, ys = zip(*((round(x), round(y)) for x, y in corners), strict=True)
+        return cls(min(xs), min(ys), max(xs), max(ys))
 
     @property
     def width(self) -> int:
