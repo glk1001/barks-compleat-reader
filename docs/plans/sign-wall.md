@@ -122,7 +122,9 @@ Each is its own change, green on its own.
      balloon of a page renumbers its signs, so the script knows a sign by its words. One whose own
      words are corrected is an error that names it, until the index is next rebuilt.
    - *The kinds* are `SIGN_KINDS` in `core/sign_wall.py`, in the wall's order.
-4. **The wall**, in its two orders, with a GUI test that opens a story from it and goes back.
+4. **The wall** *(done 2026-12-28)*, in its two orders, with a GUI test that opens a story from
+   it and goes back. A long sign's words are cut at 60 letters beside its panel, and the two
+   ornaments the app's font has not got are left out of them.
 5. **Finish.** GUI timing budgets, a leak test, the spread matrix, `docs/how-to-use.md` with its
    generated pages, `docs/code-walkthrough.md`, `docs/commands.md`, the README, and the backlog
    item ticked.

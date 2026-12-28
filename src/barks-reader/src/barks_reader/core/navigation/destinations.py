@@ -88,7 +88,7 @@ class CategoriesDestination(Destination):
 
 @dataclass(frozen=True, slots=True)
 class ExplorationsDestination(Destination):
-    """The 'Explorations' container under Stories: the atlas, the Ledger, the sound effects."""
+    """The 'Explorations' container under Stories: the atlas, the Ledger, the walls."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,6 +109,11 @@ class SoundEffectsDestination(Destination):
 @dataclass(frozen=True, slots=True)
 class CharactersDestination(Destination):
     """'Characters' node under Explorations: the wall of the characters Barks drew."""
+
+
+@dataclass(frozen=True, slots=True)
+class SignsDestination(Destination):
+    """'Signs and Headlines' node under Explorations: the wall of what Barks lettered in a scene."""
 
 
 @dataclass(frozen=True, slots=True)

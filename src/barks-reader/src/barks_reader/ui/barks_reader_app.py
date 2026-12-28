@@ -49,6 +49,7 @@ from barks_reader.core.reader_setup import bootstrap_reader_environment
 from barks_reader.core.reader_utils import COMIC_PAGE_ASPECT_RATIO
 from barks_reader.core.screen_metrics import SCREEN_METRICS
 from barks_reader.core.settings_notifier import settings_notifier
+from barks_reader.core.sign_wall import SIGNS_WALL
 from barks_reader.core.sound_effects import SOUND_EFFECTS_WALL
 from barks_reader.core.system_info import log_system_info
 from barks_reader.core.wall_panels import WallPanels
@@ -92,6 +93,7 @@ from .reader_screens import (
     DOCUMENT_READER_SCREEN,
     LEDGER_SCREEN,
     MAIN_READER_SCREEN,
+    SIGNS_SCREEN,
     SOUND_EFFECTS_SCREEN,
     WIKI_READER_SCREEN,
     ReaderScreenManager,
@@ -132,6 +134,7 @@ if TYPE_CHECKING:
 
     from barks_reader.core.config_info import ConfigInfo
     from barks_reader.core.fantagraphics_volumes import FantagraphicsArchive
+    from barks_reader.core.wall import Wall
 
 
 WINDOW_SHOW_DELAY = 2.0
@@ -170,6 +173,7 @@ class BarksReaderApp(App):
         self._ledger_screen: LedgerScreen | None = None
         self._sound_effects_screen: WallScreen | None = None
         self._characters_screen: WallScreen | None = None
+        self._signs_screen: WallScreen | None = None
         self._window_manager: WindowManager | None = None
         self._on_stop_done = False
 
@@ -507,7 +511,7 @@ class BarksReaderApp(App):
         )
         self._ledger_screen = ledger_screen
 
-        self._sound_effects_screen, self._characters_screen = self._build_walls(
+        self._sound_effects_screen, self._characters_screen, self._signs_screen = self._build_walls(
             comic_reader_screen.comic_book_reader.get_volume_archive
         )
 
@@ -521,14 +525,15 @@ class BarksReaderApp(App):
             ledger_screen,
             self._sound_effects_screen,
             self._characters_screen,
+            self._signs_screen,
         )
 
         return self._reader_screen_manager.add_screens(reader_screens)
 
     def _build_walls(
         self, get_volume_archive: Callable[[int], FantagraphicsArchive | None]
-    ) -> tuple[WallScreen, WallScreen]:
-        """Return the screens of the two walls of pictures: the sound effects, the characters.
+    ) -> tuple[WallScreen, WallScreen, WallScreen]:
+        """Return the screens of the walls of pictures: sound effects, characters, signs.
 
         Args:
             get_volume_archive: Returns what is known of a volume, which the walls cut the
@@ -536,35 +541,47 @@ class BarksReaderApp(App):
 
         """
         assert self._main_screen is not None
+        main_screen = self._main_screen
         sys_paths = self.reader_settings.sys_file_paths
         panels = WallPanels(
             get_volume_archive, sys_paths.get_barks_reader_fantagraphics_panel_segments_root_dir
         )
-        logger.debug("Instantiating the sound effects screen...")
-        sound_effects_screen = get_wall_screen(
-            SOUND_EFFECTS_SCREEN,
-            SOUND_EFFECTS_WALL,
-            self.font_manager,
-            self._main_screen.image_selector,
-            sys_paths.get_sound_effects_file,
-            panels,
-            self._screen_switchers.close_sound_effects,
-            self._main_screen.goto_title_with_pages,
-            self._main_screen.goto_tag,
+
+        def build(
+            screen_name: str,
+            wall: Wall[Any],
+            get_wall_file: Callable[[], Path],
+            on_close_screen: Callable[[], None],
+        ) -> WallScreen:
+            logger.debug(f"Instantiating the {wall.title.lower()} screen...")
+            return get_wall_screen(
+                screen_name,
+                wall,
+                self.font_manager,
+                main_screen.image_selector,
+                get_wall_file,
+                panels,
+                on_close_screen,
+                main_screen.goto_title_with_pages,
+                main_screen.goto_tag,
+            )
+
+        switchers = self._screen_switchers
+        return (
+            build(
+                SOUND_EFFECTS_SCREEN,
+                SOUND_EFFECTS_WALL,
+                sys_paths.get_sound_effects_file,
+                switchers.close_sound_effects,
+            ),
+            build(
+                CHARACTERS_SCREEN,
+                CHARACTERS_WALL,
+                sys_paths.get_characters_file,
+                switchers.close_characters,
+            ),
+            build(SIGNS_SCREEN, SIGNS_WALL, sys_paths.get_signs_file, switchers.close_signs),
         )
-        logger.debug("Instantiating the characters screen...")
-        characters_screen = get_wall_screen(
-            CHARACTERS_SCREEN,
-            CHARACTERS_WALL,
-            self.font_manager,
-            self._main_screen.image_selector,
-            sys_paths.get_characters_file,
-            panels,
-            self._screen_switchers.close_characters,
-            self._main_screen.goto_title_with_pages,
-            self._main_screen.goto_tag,
-        )
-        return sound_effects_screen, characters_screen
 
     def _set_layout_mode(self, mode: MainLayoutMode) -> None:
         """Lay the main screen and the full-window readers out for the layout.
@@ -583,6 +600,7 @@ class BarksReaderApp(App):
         assert self._ledger_screen is not None
         assert self._sound_effects_screen is not None
         assert self._characters_screen is not None
+        assert self._signs_screen is not None
         self._main_screen.set_layout_mode(mode)
         self._comic_reader_screen.layout_mode = mode.value
         self._document_reader_screen.layout_mode = mode.value
@@ -592,6 +610,7 @@ class BarksReaderApp(App):
         self._ledger_screen.layout_mode = mode.value
         self._sound_effects_screen.layout_mode = mode.value
         self._characters_screen.layout_mode = mode.value
+        self._signs_screen.layout_mode = mode.value
 
     def _set_custom_title_bar(self) -> None:
         assert self._main_screen is not None

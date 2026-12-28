@@ -90,6 +90,7 @@ from barks_reader.core.reader_consts_and_types import (
     READING_NODE_TEXT,
     SEARCH_NODE_TEXT,
     SERIES_NODE_TEXT,
+    SIGNS_NODE_TEXT,
     SOUND_EFFECTS_NODE_TEXT,
     SURPRISE_ME_NODE_TEXT,
     TAG_SEARCH_NODE_TEXT,
@@ -154,6 +155,7 @@ from .destinations import (
     ReadingDestination,
     SearchDestination,
     SeriesDestination,
+    SignsDestination,
     SoundEffectsDestination,
     SpeechIndexDestination,
     SpeechWordsDestination,
@@ -216,6 +218,7 @@ class PressAction(Enum):
     OPEN_LEDGER = auto()
     OPEN_SOUND_EFFECTS = auto()
     OPEN_CHARACTERS = auto()
+    OPEN_SIGNS = auto()
     TICK_ONLY_UNREAD = auto()
 
 
@@ -664,7 +667,7 @@ class _SpecBuilder:
         )
 
     def _wall_specs(self) -> tuple[NodeSpec, ...]:
-        """Return the 'Characters' and 'Sound Effects' nodes, each if its wall's file is there.
+        """Return the nodes of the walls of pictures, each if its wall's file is there.
 
         A data pack from before a wall has no such file.
         """
@@ -686,6 +689,15 @@ class _SpecBuilder:
                     text=get_bold_markup_text(SOUND_EFFECTS_NODE_TEXT),
                     destination=SoundEffectsDestination(),
                     press_action=PressAction.OPEN_SOUND_EFFECTS,
+                ),
+            ),
+            (
+                sys_paths.get_signs_file(),
+                NodeSpec(
+                    kind=NodeKind.STORY_GROUP,
+                    text=get_bold_markup_text(SIGNS_NODE_TEXT),
+                    destination=SignsDestination(),
+                    press_action=PressAction.OPEN_SIGNS,
                 ),
             ),
         )

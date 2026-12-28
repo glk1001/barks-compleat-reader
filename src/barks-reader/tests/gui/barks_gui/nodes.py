@@ -16,8 +16,8 @@ YEAR_RANGE_NODE = re.compile(r"19\d\d-19\d\d")
 
 # --- group nodes ---------------------------------------------------------------
 THE_STORIES = ["The Stories", "root"]
-# Booted onto, it lies open on the Atlas, Dollars and Cents, Sound Effects and
-# Characters rows.
+# Booted onto, it lies open on the Atlas, Dollars and Cents, Characters, Sound Effects, and
+# Signs and Headlines rows.
 EXPLORATIONS = ["Explorations", "The Stories", "root"]
 SERIES = ["Series", "The Stories", "root"]
 CHRONO_RANGE = ["1947-1950", "Chronological", "The Stories", "root"]
@@ -41,7 +41,7 @@ WORD_SEARCH = ["Words", "Search", "root"]
 INTRODUCTION = ["Introduction", "root"]
 ONE_PAGERS = ["One Pagers", "Series", "The Stories", "root"]
 APPENDIX = ["Appendix", "root"]
-# Full-screen leaves (documents, By the Numbers, the atlas, the Ledger, the two walls, the
+# Full-screen leaves (documents, By the Numbers, the atlas, the Ledger, the walls, the
 # wiki) are not boot nodes: a restore opens them straight away, so a test selects them from
 # their parent.
 INTRO_DOCUMENT = "The Compleat Barks Disney Reader"
@@ -53,9 +53,11 @@ ATLAS = "Atlas"
 # Under Explorations, after the Atlas.
 LEDGER = "Dollars and Cents"
 # Under Explorations, after Dollars and Cents; there only when Reader Files holds the wall.
+CHARACTERS = "Characters"
+# Under Explorations, after Characters, on the same terms.
 SOUND_EFFECTS = "Sound Effects"
 # Under Explorations, after Sound Effects, on the same terms.
-CHARACTERS = "Characters"
+SIGNS = "Signs and Headlines"
 # Under Introduction, before By the Numbers; there only when Reader Files holds chapters.
 ILLUSTRATED_HISTORY = "A Short Illustrated History"
 WIKI_NODE = "Carl Barks Wiki"

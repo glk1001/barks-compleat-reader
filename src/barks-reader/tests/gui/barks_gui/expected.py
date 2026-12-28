@@ -39,6 +39,7 @@ from barks_reader.core.document_chapters import (
 from barks_reader.core.document_links import StoryLink, load_story_links
 from barks_reader.core.filtered_title_lists import FilteredTitleLists
 from barks_reader.core.page_info_adapters import FantagraphicsPanelSegmentsAdapter
+from barks_reader.core.sign_wall import read_sign_wall
 from barks_reader.core.sound_effects import read_wall
 from barks_reader.core.speech_hits import MAX_WORD_SEARCH_TITLE_AND_PAGES_LEN, speech_hit_rows
 from barks_reader.core.system_file_paths import SystemFilePaths
@@ -52,6 +53,7 @@ if TYPE_CHECKING:
     from barks_fantagraphics.tag_query import TagMatch
     from barks_reader.core.character_wall import CharacterTile
     from barks_reader.core.comic_book_page_info import ComicLayout
+    from barks_reader.core.sign_wall import SignTile
     from barks_reader.core.sound_effects import SoundEffectTile
 
 # The page image types the document reader shows.
@@ -193,6 +195,17 @@ def characters() -> tuple[CharacterTile, ...]:
     """Return the wall's tiles, in the order it shows them; skip the test if there is no wall."""
     _skip_without(characters_file())
     return read_characters(characters_file())
+
+
+def signs_file() -> Path:
+    """Return the file of the signs' wall, which an older data pack has not got."""
+    return system_paths().get_signs_file()
+
+
+def signs() -> tuple[SignTile, ...]:
+    """Return the wall's tiles, in the order it shows them; skip the test if there is no wall."""
+    _skip_without(signs_file())
+    return read_sign_wall(signs_file())
 
 
 def _skip_without(wall_file: Path) -> None:

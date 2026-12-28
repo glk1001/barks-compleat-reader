@@ -1,10 +1,10 @@
 """The file a wall of pictures comes in: its table, and the tiles the table names. Kivy-free.
 
-A wall (the sound effects', the characters') is one zip in Reader Files. Its table is JSON,
-a row for each tile in the order the wall shows them, and the tiles are pictures encrypted as
-the panels zip's are. What a row says is the wall's own affair, but that it has the story its
-picture is from, which is written by its title and not its number. ``scripts/wall_zip.py``
-writes the file, and nothing here changes it.
+A wall (the sound effects', the characters', the signs') is one zip in Reader Files. Its table
+is JSON, a row for each tile in the order the wall shows them, and the tiles are pictures
+encrypted as the panels zip's are. What a row says is the wall's own affair, but that it has
+the story its picture is from, which is written by its title and not its number.
+``scripts/wall_zip.py`` writes the file, and nothing here changes it.
 """
 
 from __future__ import annotations

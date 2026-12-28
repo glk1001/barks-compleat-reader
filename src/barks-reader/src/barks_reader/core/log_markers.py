@@ -293,6 +293,7 @@ FROM_ATLAS: Final = "atlas"
 FROM_LEDGER: Final = "ledger"
 FROM_SOUND_EFFECTS: Final = "sound effects"
 FROM_CHARACTERS: Final = "characters"
+FROM_SIGNS: Final = "signs and headlines"
 SWITCHING_TO_DOCUMENT_READER: Final = 'Switching to document reader for "{title}"...'
 DOCUMENT_READER_ACTIVE: Final = 'Document reader screen is active: "{title}".'
 SWITCHING_TO_BY_THE_NUMBERS: Final = "Switching to the By the Numbers page..."
@@ -305,7 +306,9 @@ LEDGER_ACTIVE: Final = "Ledger screen is active."
 SWITCHING_TO_SOUND_EFFECTS: Final = "Switching to the sound effects..."
 SOUND_EFFECTS_ACTIVE: Final = "Sound effects screen is active."
 SWITCHING_TO_CHARACTERS: Final = "Switching to the characters..."
+SWITCHING_TO_SIGNS: Final = "Switching to the signs and headlines..."
 CHARACTERS_ACTIVE: Final = "Characters screen is active."
+SIGNS_ACTIVE: Final = "Signs and headlines screen is active."
 
 # --------------------------------------------------- the document reader --
 DOCUMENT_OPENED: Final = 'Document reader opened "{title}" with {pages} pages.'
@@ -402,12 +405,13 @@ LEDGER_WALLPAPER_UP: Final = (
     'Ledger: the wallpaper for "{name}" is up: "{image}", loaded in {elapsed}.'
 )
 
-# ------------------------------------------ the sound effects, the characters --
+# ------------------------------------------ the walls of pictures --------------
 SOUND_EFFECTS_NODE_PRESSED: Final = "Sound effects node pressed."
 CHARACTERS_NODE_PRESSED: Final = "Characters node pressed."
+SIGNS_NODE_PRESSED: Final = "Signs and headlines node pressed."
 
 # ------------------------------------------------------- a wall of pictures --
-# The sound effects' and the characters'. `wall` is `Wall.log_name`: "Sound effects".
+# Those of every wall. `wall` is `Wall.log_name`: "Sound effects".
 WALL_OPENED: Final = "{wall}: opened."
 WALL_CLOSING: Final = "{wall}: closing."
 # The reader changed the order the tiles are in, by the bar's button; the wall is laid again.

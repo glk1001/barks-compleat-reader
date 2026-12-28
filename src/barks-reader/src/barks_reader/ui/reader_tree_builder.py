@@ -112,6 +112,7 @@ class ReaderTreeBuilder:
             PressAction.OPEN_LEDGER: tree_view_manager.on_ledger_node_pressed,
             PressAction.OPEN_SOUND_EFFECTS: tree_view_manager.on_sound_effects_node_pressed,
             PressAction.OPEN_CHARACTERS: tree_view_manager.on_characters_node_pressed,
+            PressAction.OPEN_SIGNS: tree_view_manager.on_signs_node_pressed,
             PressAction.TICK_ONLY_UNREAD: self._on_only_unread_pressed,
         }
         assert set(self._press_handlers) == set(PressAction), (

@@ -50,6 +50,7 @@ ATLAS_SCREEN = "atlas"
 LEDGER_SCREEN = "ledger"
 SOUND_EFFECTS_SCREEN = "sound_effects"
 CHARACTERS_SCREEN = "characters"
+SIGNS_SCREEN = "signs"
 
 
 class _ReleasesFrameBuffers(ShaderTransition):
@@ -149,6 +150,9 @@ class ReaderScreen(Screen):
     def on_characters_closed(self) -> None:
         pass
 
+    def on_signs_closed(self) -> None:
+        pass
+
 
 @dataclass(frozen=True, slots=True)
 class ReaderScreens:
@@ -161,6 +165,7 @@ class ReaderScreens:
     ledger_screen: LedgerScreen
     sound_effects_screen: WallScreen
     characters_screen: WallScreen
+    signs_screen: WallScreen
 
 
 @dataclass(frozen=True, slots=True)
@@ -189,7 +194,9 @@ class ScreenSwitchers:
     close_sound_effects: Callable[[], None]
 
     switch_to_characters: Callable[[], None]
+    switch_to_signs: Callable[[], None]
     close_characters: Callable[[], None]
+    close_signs: Callable[[], None]
 
 
 class ReaderScreenManager:
@@ -235,7 +242,9 @@ class ReaderScreenManager:
             switch_to_sound_effects=self._switch_to_sound_effects,
             close_sound_effects=self._close_sound_effects,
             switch_to_characters=self._switch_to_characters,
+            switch_to_signs=self._switch_to_signs,
             close_characters=self._close_characters,
+            close_signs=self._close_signs,
         )
 
     def add_screens(self, reader_screens: ReaderScreens) -> ScreenManager:
@@ -253,6 +262,7 @@ class ReaderScreenManager:
         root.add_widget(self._reader_screens.ledger_screen)
         root.add_widget(self._reader_screens.sound_effects_screen)
         root.add_widget(self._reader_screens.characters_screen)
+        root.add_widget(self._reader_screens.signs_screen)
 
         root.current = MAIN_READER_SCREEN
 
@@ -498,12 +508,32 @@ class ReaderScreenManager:
         self._screen_manager.current = CHARACTERS_SCREEN
         logger.info(log_markers.CHARACTERS_ACTIVE)
 
+    def _switch_to_signs(self) -> None:
+        logger.debug(log_markers.SWITCHING_TO_SIGNS)
+        assert self._reader_screens
+        self._finish_running_transition("signs")
+        self._reader_screens.signs_screen.app_icon_filepath = (
+            self._reader_screens.main_screen.app_icon_filepath
+        )
+        self._reader_screens.signs_screen.open()
+        self._hand_window_drag_to(self._reader_screens.signs_screen)
+        self._screen_manager.current = SIGNS_SCREEN
+        logger.info(log_markers.SIGNS_ACTIVE)
+
     def _close_characters(self) -> None:
         logger.debug("Closing the wall of characters and switching back to main screen...")
         assert self._reader_screens
         self._return_to_main(
             self._reader_screens.main_screen.on_characters_closed,
             log_markers.FROM_CHARACTERS,
+        )
+
+    def _close_signs(self) -> None:
+        logger.debug("Closing the wall of signs and switching back to main screen...")
+        assert self._reader_screens
+        self._return_to_main(
+            self._reader_screens.main_screen.on_signs_closed,
+            log_markers.FROM_SIGNS,
         )
 
     def _switch_to_wiki_reader(
