@@ -117,7 +117,11 @@ jobs:
       matrix:
         include:
           - os: ubuntu-24.04
-          - os: macos-latest
+          # TEMPORARY, look again from 2027-01-25: this was macos-latest (Apple silicon),
+          # which GitHub is short of. From 22 to 28 December 2026, 48 of our 116 jobs on it
+          # were cancelled after 15 minutes without a machine, and none of 56 on Intel.
+          # How to tell that it is over: docs/BACKLOG.md, "Continuous integration".
+          - os: macos-15-intel
           - os: windows-latest
     runs-on: ${{ matrix.os }}
     steps:

@@ -3,7 +3,7 @@
 Enhancement ideas grouped by area. Checkboxes track status. This is a living
 document; add items as they surface and tick them off as they land.
 
-Last updated: 2026-12-25.
+Last updated: 2026-12-28.
 
 **Other to-do lists** (counts as of 2026-11-12; each list is the source of truth):
 
@@ -783,6 +783,31 @@ Looking across the whole corpus:
       `TestJustifiedLinesInTheRealFont` in `test_hyphen_label.py` says which way it went:
       if Kivy alone keeps its lines inside, delete the repair and those tests; if the
       label overruns, the repair no longer finds the split runs, so fix that.
+
+---
+
+## Continuous integration
+
+- [ ] **Put the Mac test job back on Apple silicon: look again from 2027-01-25.** Since
+      2026-12-28 `ci.yml`'s test job runs on `macos-15-intel`, not `macos-latest`, so no
+      unit test runs on Apple silicon until it is put back. GitHub had too few of those
+      machines: a job that gets none in 15 minutes is cancelled, and the run fails with
+      "The job was not acquired by Runner of type hosted". GitHub said on 2026-12-13 that
+      more would come in January and that public projects should be back to normal over
+      January and February
+      (https://github.com/orgs/community/discussions/211885; the issue is
+      https://github.com/actions/runner-images/issues/15291).
+      - **Is it over?** `build.yml` still builds on `macos-latest`, so its last runs say:
+
+        ```bash
+        gh run list --workflow build.yml -L 20 --json databaseId -q '.[].databaseId' |
+          xargs -I{} gh api 'repos/{owner}/{repo}/actions/runs/{}/jobs?filter=all' \
+            -q '.jobs[] | select(.name == "Build (macos-latest)") | "\(.created_at) \(.conclusion)"'
+        ```
+
+        `cancelled` is a job that got no machine. With none, or one, in the twenty runs,
+        change the line in `ci.yml` back to `macos-latest`, take its comment out, and
+        watch that run to its end. Otherwise move the date here and there on by a month.
 
 ---
 
