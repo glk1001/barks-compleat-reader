@@ -193,6 +193,21 @@ class TestThePictures:
         hung._on_picture(WantedPicture(0, "tiles/0.jpg", (10, 10)), MagicMock())
         assert not hung.shown[0].has_picture
 
+    def test_a_picture_on_its_way_when_the_order_changed_is_let_go(
+        self, hung: WallView, layout: WallLayout, on_tile: MagicMock, on_up: MagicMock
+    ) -> None:
+        """The tile now at its place is of the same size, but is another."""
+        late = _asked_for(hung)[0]
+        hung.hang(_FILE, _TILES[::-1], layout, on_tile, on_up)
+        hung.bring_into_view(0, at_once=True)
+        now = next(each for each in _asked_for(hung) if each.index == late.index)
+        assert now.size == late.size
+
+        hung._on_picture(late, MagicMock())
+        assert not hung.shown[late.index].has_picture
+        hung._on_picture(now, MagicMock())
+        assert hung.shown[late.index].has_picture
+
     def test_it_says_once_that_it_is_up_when_every_tile_in_view_has_its_picture(
         self, hung: WallView, layout: WallLayout, on_up: MagicMock
     ) -> None:

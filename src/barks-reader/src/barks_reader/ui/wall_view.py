@@ -278,9 +278,15 @@ class WallView(ReaderScrollView):
         )
 
     def _on_picture(self, wanted: WantedPicture, picture: Image.Image | None) -> None:
-        """Put a picture on its tile, unless the tile has gone, or changed its size."""
+        """Put a picture on its tile, unless the tile has gone, or changed its size.
+
+        One still on its way when the wall was hung in another order is for the tile that was
+        at its place before.
+        """
         tile = self._shown.get(wanted.index)
         if tile is None or tuple(tile.size) != wanted.size:
+            return
+        if self._tiles[wanted.index].image != wanted.image:
             return
         tile.put_up(picture)
         if self._on_up is not None and self._view_is_full():
