@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import zipfile
+from dataclasses import replace
 from pathlib import Path
 from threading import Thread
 from typing import TYPE_CHECKING
@@ -11,6 +12,12 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from barks_fantagraphics.barks_titles import Titles
+from barks_fantagraphics.comic_book_info import (
+    ONE_PAGER_COLLECTION_PAGE_BASE,
+    ONE_PAGER_COLLECTION_VOLUME,
+    get_one_pager_collection_page_num,
+    get_one_pager_fanta_vol_and_page,
+)
 from barks_fantagraphics.comics_database import get_fanta_title_for_volume
 from barks_reader.core import wall_panels as panels_module
 from barks_reader.core.fantagraphics_volumes import (
@@ -102,6 +109,33 @@ class TestFinding:
         assert _finder(None).find(_TILE) is None
         cannot = MagicMock(side_effect=VolumeScanError("two of volume 7"))
         assert WallPanels(cannot, lambda: _SEGMENTS_DIR).find(_TILE) is None
+
+    @pytest.mark.parametrize("at_home", [True, False], ids=["at home", "in the collection"])
+    def test_a_one_pagers_panels_may_be_in_the_collection_alone(
+        self, tmp_path: Path, at_home: bool
+    ) -> None:
+        """One that belongs to no story has no segments under its own page of its volume."""
+        title = Titles.FASHION_IN_FLIGHT
+        volume, page = get_one_pager_fanta_vol_and_page(title)
+        number = get_one_pager_collection_page_num(title)
+        assert volume is not None
+        assert page is not None
+        assert number is not None
+        tile = replace(_TILE, title=title, page=None, volume=volume, fanta_page=f"{page:03}")
+        in_collection = f"{ONE_PAGER_COLLECTION_PAGE_BASE + number - 1:03}.json"
+        folder, name = (
+            (volume, f"{page:03}.json") if at_home else (ONE_PAGER_COLLECTION_VOLUME, in_collection)
+        )
+        file = tmp_path / get_fanta_title_for_volume(folder) / name
+        file.parent.mkdir()
+        file.touch()
+
+        pages = {tile.fanta_page: Path("images/x.jpg")}
+        archive = _volume(archive_images_page_map=pages)
+        place = WallPanels(lambda _volume: archive, lambda: tmp_path).find(tile)
+
+        assert place is not None
+        assert place.segments_file == file
 
 
 def _place(tmp_path: Path, scale: int = 1) -> PanelPlace:

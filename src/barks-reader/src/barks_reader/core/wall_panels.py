@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from threading import Thread
 from typing import TYPE_CHECKING
 
+from barks_fantagraphics.comic_book_info import ONE_PAGERS, get_one_pager_file
 from barks_fantagraphics.comics_database import get_fanta_title_for_volume
 from comic_utils.comic_consts import JSON_FILE_EXT
 from comic_utils.panel_segmentation import get_panel_outlines
@@ -61,6 +62,26 @@ class PanelPlace:
     panel: int
 
 
+def get_segments_file(segments_root_dir: Path, tile: WallTile) -> Path:
+    """Return the panel-segments file of the page a tile is from, whether or not it is there.
+
+    A one-pager that belongs to no story has none under its own page, only under its page of
+    the one-pagers' collection.
+
+    Args:
+        segments_root_dir: The folder of the volumes' panel-segments files.
+        tile: The tile.
+
+    """
+
+    def volume_dir(volume: int) -> Path:
+        return segments_root_dir / get_fanta_title_for_volume(volume)
+
+    if tile.title in ONE_PAGERS:
+        return get_one_pager_file(tile.title, volume_dir, JSON_FILE_EXT)
+    return volume_dir(tile.volume) / (tile.fanta_page + JSON_FILE_EXT)
+
+
 class WallPanels:
     """Finds the panel a tile was cut from.
 
@@ -93,12 +114,11 @@ class WallPanels:
         archive = volume.archive_filename if is_in_the_volume else volume.override_archive_filename
         if source.path is None or archive is None:
             return None
-        volume_dir = self._get_segments_root_dir() / get_fanta_title_for_volume(tile.volume)
         return PanelPlace(
             archive=archive,
             page=source.path.as_posix(),
             is_encrypted=not is_in_the_volume,
-            segments_file=volume_dir / (tile.fanta_page + JSON_FILE_EXT),
+            segments_file=get_segments_file(self._get_segments_root_dir(), tile),
             panel=tile.panel,
         )
 

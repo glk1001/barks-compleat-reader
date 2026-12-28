@@ -70,6 +70,7 @@ from barks_reader.core.statistics_series import (
 )
 from barks_reader.core.system_file_paths import SystemFilePaths
 from barks_reader.core.wall_file import WALL_TABLE, table_to_json
+from barks_reader.core.wall_panels import get_segments_file
 from comic_utils import get_panel_bytes
 from PIL import Image
 from script_test_helpers import write_tree
@@ -103,9 +104,13 @@ class TestWallFiles:
             yield
 
     @staticmethod
-    def _run(file: Path) -> core.PhaseResult:
+    def _run(file: Path, wall: core.WallFile = core.SOUND_EFFECTS_FILE) -> core.PhaseResult:
+        """Check the file, with the panel segments of the tiles' page there."""
+        segments_file = get_segments_file(file.parent, _tile())
+        segments_file.parent.mkdir(exist_ok=True)
+        segments_file.touch()
         phase = core.PhaseResult("System File Paths")
-        core._check_wall_file(phase, file, core.SOUND_EFFECTS_FILE)  # noqa: SLF001
+        core._check_wall_file(phase, file, wall, file.parent)  # noqa: SLF001
         return phase
 
     def test_a_sound_file_passes(self, tmp_path: Path) -> None:
@@ -149,16 +154,25 @@ class TestWallFiles:
 
     def test_the_wall_of_characters_is_checked_alike(self, tmp_path: Path) -> None:
         file = tmp_path / "Characters.zip"
-        phase = core.PhaseResult("System File Paths")
-        core._check_wall_file(phase, file, core.CHARACTERS_FILE)  # noqa: SLF001
+        not_there = self._run(file, core.CHARACTERS_FILE)
         _write_wall(file, [_character()])
-        core._check_wall_file(phase, file, core.CHARACTERS_FILE)  # noqa: SLF001
+        sound = self._run(file, core.CHARACTERS_FILE)
         _write_wall(file, [_character()], {})
-        core._check_wall_file(phase, file, core.CHARACTERS_FILE)  # noqa: SLF001
+        no_picture = self._run(file, core.CHARACTERS_FILE)
 
-        assert phase.errors == [
-            f"characters_file: missing {file} (run scripts/generate_character_tiles.py)",
-            "characters_file: no picture tiles/Zippo.jpg for Zippo",
+        assert not_there.errors == [
+            f"characters_file: missing {file} (run scripts/generate_character_tiles.py)"
+        ]
+        assert sound.errors == []
+        assert no_picture.errors == ["characters_file: no picture tiles/Zippo.jpg for Zippo"]
+
+    def test_a_tile_from_a_page_with_no_panel_segments(self, tmp_path: Path) -> None:
+        """The app cannot cut its panel, and shows the tile in its place."""
+        tile = _tile("POW", fanta_page="042")
+        _write_wall(tmp_path / "wall.zip", [_tile("CRASH"), tile])
+
+        assert self._run(tmp_path / "wall.zip").errors == [
+            f"sound_effects_file: no panel segments for POW: {get_segments_file(tmp_path, tile)}"
         ]
 
 

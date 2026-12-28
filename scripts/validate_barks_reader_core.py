@@ -18,7 +18,6 @@ from configparser import ConfigParser
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path, PurePath
-from typing import Protocol
 
 import generated_files
 from barks_fantagraphics.barks_ledger import BARKS_LEDGER, LedgerEntry
@@ -103,7 +102,9 @@ from barks_reader.core.statistics_series import (
     page_chart_file,
 )
 from barks_reader.core.system_file_paths import SystemFilePaths
+from barks_reader.core.wall import WallTile
 from barks_reader.core.wall_file import WALL_TABLE, WallFileError
+from barks_reader.core.wall_panels import get_segments_file
 from barks_reader.core.wiki_integration import (
     SERIES_TO_STORY_DIRS,
     canonical_title,
@@ -392,24 +393,12 @@ GENERATE_CHARACTERS = "scripts/generate_character_tiles.py"
 _ASPECT_TOLERANCE = 0.01
 
 
-class _TileInFile(Protocol):
-    """What there is to check of a tile, whatever its wall is of."""
-
-    @property
-    def image(self) -> str:
-        """The name of its picture in the file."""
-
-    @property
-    def aspect(self) -> float:
-        """The picture's width over its height."""
-
-
 @dataclass(frozen=True, slots=True)
 class WallFile:
     """A wall whose file is checked: its label in the errors, and how its file is read and made."""
 
     label: str
-    read: Callable[[Path], Iterable[tuple[str, _TileInFile]]]
+    read: Callable[[Path], Iterable[tuple[str, WallTile]]]
     made_by: str
 
 
@@ -425,8 +414,10 @@ CHARACTERS_FILE = WallFile(
 )
 
 
-def _check_wall_file(phase: PhaseResult, path: Path, wall: WallFile) -> None:
-    """Check a wall has every tile its table names, and no other.
+def _check_wall_file(
+    phase: PhaseResult, path: Path, wall: WallFile, segments_root_dir: Path
+) -> None:
+    """Check a wall has every tile its table names, and no other, and each tile's page its panels.
 
     Each tile is read as the reader reads it, so one the app could not decrypt or decode
     is found here, and so is one of another shape than the table lays the wall out by.
@@ -445,6 +436,9 @@ def _check_wall_file(phase: PhaseResult, path: Path, wall: WallFile) -> None:
         there = set(opened.namelist()) - {WALL_TABLE}
         for name, tile in tiles:
             phase.items_checked += 1
+            segments_file = get_segments_file(segments_root_dir, tile)
+            if not segments_file.is_file():
+                phase.add(f"{wall.label}: no panel segments for {name}: {segments_file}")
             if tile.image not in there:
                 phase.add(f"{wall.label}: no picture {tile.image} for {name}")
                 continue
@@ -576,8 +570,12 @@ def phase2_system_file_paths(
         sys_paths.get_barks_reader_fantagraphics_panel_segments_root_dir(),
     )
     _check_statistics_dir(phase, sys_paths.get_statistics_dir())
-    _check_wall_file(phase, sys_paths.get_sound_effects_file(), SOUND_EFFECTS_FILE)
-    _check_wall_file(phase, sys_paths.get_characters_file(), CHARACTERS_FILE)
+    segments_root_dir = sys_paths.get_barks_reader_fantagraphics_panel_segments_root_dir()
+    for path, wall in (
+        (sys_paths.get_sound_effects_file(), SOUND_EFFECTS_FILE),
+        (sys_paths.get_characters_file(), CHARACTERS_FILE),
+    ):
+        _check_wall_file(phase, path, wall, segments_root_dir)
     _check_generated_files(phase, sys_paths)
     _check_no_unnamed_files(phase, sys_paths)
 
