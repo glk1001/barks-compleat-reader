@@ -64,8 +64,8 @@ _WAVER = 0.95
 # How many of the lines on the border must show how thick its ink is, to go by them.
 _MIN_WIDTHS = 0.1
 
-# A traced outline with this many corners is a rectangle, and the look at the pixels does
-# better than the trace.
+# A traced outline with this many corners, and no side that leans more than a border does, is
+# a rectangle, and the look at the pixels does better than the trace.
 _RECTANGLE_CORNERS = 4
 
 _OPAQUE = 255
@@ -87,7 +87,12 @@ _EDGES: tuple[tuple[tuple[Image.Transpose, ...], tuple[Image.Transpose, ...]], .
 
 def is_rectangle(outline: RawOutline) -> bool:
     """Return whether a panel is better trimmed by its pixels than by its traced outline."""
-    return len(outline) == _RECTANGLE_CORNERS
+    if len(outline) != _RECTANGLE_CORNERS:
+        return False
+    return all(
+        min(abs(x2 - x1), abs(y2 - y1)) <= _MOST_LEAN * max(abs(x2 - x1), abs(y2 - y1))
+        for (x1, y1), (x2, y2) in zip(outline, (*outline[1:], outline[0]), strict=True)
+    )
 
 
 def art_mask(box: Image.Image, scale: float = 1.0) -> Image.Image:

@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import pytest
 from barks_reader.core.panel_trim import art_mask, is_rectangle, outline_art_mask, trimmed
 from PIL import Image, ImageDraw
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 _CREAM = (247, 240, 225)
 _RED = (230, 30, 40)
@@ -158,10 +163,23 @@ class TestTheOutline:
         assert _alpha(mask, (150, 150)) == _OPAQUE
 
     @pytest.mark.parametrize(
-        ("corners", "expected"), [(4, True), (3, False), (6, False)]
-    )  # fmt: skip
-    def test_one_with_four_corners_is_a_rectangle(self, corners: int, expected: bool) -> None:
-        assert is_rectangle([(n, n) for n in range(corners)]) is expected
+        ("outline", "expected"),
+        [
+            pytest.param([(0, 0), (500, 0), (500, 500), (0, 500)], True, id="square"),
+            pytest.param([(0, 0), (500, 9), (491, 500), (9, 491)], True, id="by hand"),
+            pytest.param([(0, 0), (500, 0), (500, 500)], False, id="triangle"),
+            pytest.param(_L_SHAPE, False, id="L"),
+            # KA-RASH's own, of volume 9: its left side leans by a half.
+            pytest.param(
+                [(864, 1509), (1973, 1515), (1972, 878), (1200, 875)], False, id="leaning side"
+            ),
+            pytest.param([(0, 0), (500, 50), (500, 500), (0, 500)], False, id="leaning top"),
+        ],
+    )
+    def test_a_rectangle_has_four_corners_and_no_leaning_side(
+        self, outline: Sequence[tuple[int, int]], expected: bool
+    ) -> None:
+        assert is_rectangle(outline) is expected
 
 
 class TestTrimmed:
