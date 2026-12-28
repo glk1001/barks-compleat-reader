@@ -53,8 +53,6 @@ def _opening(tile: CharacterTile) -> str:
 
 def _open_the_characters_from_its_node(boot: AppBoot, ini: dict[str, str] | None = None) -> Driver:
     """Boot on Explorations, walk down to its row and press it."""
-    if not expected.characters_file().is_file():
-        pytest.skip(f"no characters wall here: {expected.characters_file()}")
     tiles = expected.characters()
     d = boot(nodes.EXPLORATIONS, ini=ini)
     d.select_node(nodes.CHARACTERS)

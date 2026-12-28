@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from functools import cache
 from typing import TYPE_CHECKING
 
+import pytest
 from barks_fantagraphics.barks_tags import TagGroups
 from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, Titles
 from barks_fantagraphics.comic_book_info import BARKS_TITLE_INFO
@@ -178,7 +179,8 @@ def sound_effects_file() -> Path:
 
 
 def sound_effects() -> tuple[SoundEffectTile, ...]:
-    """Return the wall's tiles, in the order it shows them."""
+    """Return the wall's tiles, in the order it shows them; skip the test if there is no wall."""
+    _skip_without(sound_effects_file())
     return read_wall(sound_effects_file())
 
 
@@ -188,8 +190,19 @@ def characters_file() -> Path:
 
 
 def characters() -> tuple[CharacterTile, ...]:
-    """Return the wall's tiles, in the order it shows them."""
+    """Return the wall's tiles, in the order it shows them; skip the test if there is no wall."""
+    _skip_without(characters_file())
     return read_characters(characters_file())
+
+
+def _skip_without(wall_file: Path) -> None:
+    """Skip the running test if its wall's file is not here: the tree then has no row for it.
+
+    Only a missing file. One that cannot be read fails the test, and the overnight
+    validator reports either.
+    """
+    if not wall_file.is_file():
+        pytest.skip(f"no wall here: {wall_file}")
 
 
 @dataclass(frozen=True, slots=True)

@@ -55,8 +55,7 @@ def _open_the_sound_effects_from_its_node(
     boot: AppBoot, ini: dict[str, str] | None = None
 ) -> Driver:
     """Boot on Explorations, walk down to its row and press it."""
-    if not expected.sound_effects_file().is_file():
-        pytest.skip(f"no sound effects wall here: {expected.sound_effects_file()}")
+    first = expected.sound_effects()[0]
     d = boot(nodes.EXPLORATIONS, ini=ini)
     d.select_node(nodes.SOUND_EFFECTS)
     with (
@@ -64,7 +63,7 @@ def _open_the_sound_effects_from_its_node(
         d.expect(markers.SOUND_EFFECTS_ACTIVE),
         d.expect(OPENED),
         d.expect(SOUND_EFFECTS_ENTERED),
-        d.expect(_in_focus(expected.sound_effects()[0])),
+        d.expect(_in_focus(first)),
         d.expect(_up()),
     ):
         d.key("Return")
