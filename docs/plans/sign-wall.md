@@ -108,6 +108,10 @@ Each is its own change, green on its own.
      the review page. The wall's file is for stage 3, with the module that reads it.
    - *A one-pager's page* may be in the volume of the one-pagers, so its signs are looked for
      there too.
+   - *500 signs:* that found three more, the Olde Swami (`20/125`), *Give an old pin* (`28/035`)
+     and *The Secret of My Billions* (`16/158`).
+   - *The 14 noted crops* have boxes of their own, *313* and the *S.S. Malaria* from better
+     panels. Six keep a note, as the sign is cut off or covered in the drawing itself.
 3. **The wall's file and its checks.** The table, the zip, the validator, and the entries in
    `scripts/generated-files.json` and `scripts/data_manifest.py`.
 4. **The wall**, in its two orders, with a GUI test that opens a story from it and goes back.
