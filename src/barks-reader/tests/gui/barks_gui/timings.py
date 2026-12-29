@@ -149,7 +149,8 @@ BUDGETS: dict[str, float] = {
     "ledger chapter shown": 1.0,  # 0.2s
     "ledger wallpaper up": 2.0,  # the same work as the atlas's
     # 2026-12-29: the same work, for the 148 quotes on money.
-    "quotes chapter shown": 1.0,  # 0.3s
+    # 0.3s; and in the leak test 0.7s, 0.4s of it the collector's, soon after a census.
+    "quotes chapter shown": 2.0,
     "quotes wallpaper up": 2.0,
     # 2026-12-25: from the open, with the switch of screens in it.
     "sound effects wall up": 3.0,  # 0.8s

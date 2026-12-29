@@ -10,7 +10,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
-from barks_gui import nodes, taps
+from barks_gui import memory, nodes, taps
 from barks_reader.core import log_markers as markers
 from barks_reader.core.log_markers import pattern
 from barks_reader.core.main_layout import SINGLE_PAGE, TWO_PAGE_SPREAD
@@ -158,3 +158,35 @@ def test_go_back_to_a_tapped_quote_far_down_shows_it_where_it_was(
         d.go_back()
     d.settle()
     assert _quotes_shown(d) == before
+
+
+def test_round_trips_to_the_quotes_and_a_story_leave_nothing_behind(boot: AppBoot) -> None:
+    """Into a chapter, to a quote's story, back to the quote, and out: again and again."""
+    row = CHAPTERS[WORK].rows[1]
+    d = _open_the_quotes_from_their_node(boot, ini={"main_screen_layout": TWO_PAGE_SPREAD})
+
+    def to_the_story_and_out() -> None:
+        d.key_then_wait(_chapter_in_focus(WORK), "Down")
+        d.key_then_wait(_quote_in_focus(WORK, 0), "Return")
+        d.key_then_wait(_quote_in_focus(WORK, 1), "Down")
+        d.settle()
+        with (
+            d.expect(pattern(markers.NEW_SELECTED_NODE, name=row.title.name)),
+            d.expect(CLOSING),
+            d.expect(MAIN_ENTERED),
+        ):
+            d.key("Return")
+        d.key_then_wait(markers.EXITED_BOTTOM_FOCUS, "Escape")
+        with d.expect(_quote_in_focus(WORK, 1)), d.expect(QUOTES_ENTERED):
+            d.go_back()
+        d.settle()
+        with d.expect(CLOSING), d.expect(MAIN_ENTERED):
+            taps.tap(d, text="Close")
+
+    def round_trip() -> None:
+        with d.expect(_chapter_in_focus(MONEY)), d.expect(QUOTES_ENTERED):
+            d.key("Return")
+        to_the_story_and_out()
+
+    to_the_story_and_out()
+    memory.assert_round_trips_leave_nothing(d, round_trip)

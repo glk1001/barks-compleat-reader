@@ -23,6 +23,9 @@ navigation and a visually engaging interface.
         - **Dollars and Cents**: What a fishing rod, a fur coat or an hour's work costs in Duckburg: some three hundred
           sums of money spoken in the stories, in the words of the speech bubble, with what most of them come to in
           today's dollars. Each opens its story, with its page offered.
+        - **Quotable Barks**: The best lines of the stories, on money, work, rogues and much else: nearly a thousand
+          quotes in eleven chapters, spoken, thought or narrated, each with what is going on and who says it. Each opens
+          its story, with its page offered.
         - **Characters**: A wall of everyone Barks drew, from Donald to those in a single story: some four hundred
           characters, each a picture cut from a page, those in the most stories first or from A to Z. Each opens the
           story its picture is from, and a button lists the others the character is in.

@@ -126,6 +126,8 @@ The tree on the left is the primary way to find stories. Its top-level sections 
       [The Atlas](#the-atlas) below.
     - *Dollars and Cents* — the sums of money spoken in the stories, in today's dollars: see
       [Dollars and Cents](#dollars-and-cents) below.
+    - *Quotable Barks* — the best lines of the stories, spoken, thought and narrated: see
+      [Quotable Barks](#quotable-barks) below.
     - *Characters* — a wall of everyone Barks drew, from Donald to those in a single story: see
       [Characters](#characters) below.
     - *Sound Effects* — a wall of the noises Barks lettered, from CRASH to ZOWIE: see
@@ -342,6 +344,23 @@ fur coat costs in Duckburg. It is a choice of the best of them, not every sum th
 
 ---
 
+## Quotable Barks
+
+**The Stories → Explorations → Quotable Barks** lists nearly a thousand of the best lines in the stories,
+full window: what the ducks say, what they think, and what the narrator says about them. It
+works as *Dollars and Cents* does.
+
+- **Eleven chapters**, from *On Money* to *The Narrator*, each with the number of quotes it
+  holds. **Press a chapter** to show its quotes, in the order Barks sent the stories in.
+- **Each quote** has a few words on what is going on, then the words as they are in the story,
+  with who says them at the left, and under them the story and its year. Some are two or
+  three speech bubbles, one after another. A **thought** is in a cloud, and what the
+  **narrator** says is in a square box.
+- **Press a quote** to go to its story's title view, with its page offered by the *Goto page*
+  checkbox. **Go Back** there returns to the quote you left.
+
+---
+
 ## Characters
 
 **The Stories → Explorations → Characters** is a wall of everyone Barks drew, full window: some four hundred
@@ -521,8 +540,8 @@ list of stories, where <kbd>Up</kbd> <kbd>Down</kbd> move along the list and <kb
 back out one level at a time, and from the map of the world lifts focus to the bar, where
 <kbd>Enter</kbd> on **Close** returns to the tree.
 
-In **Dollars and Cents**, <kbd>Up</kbd> <kbd>Down</kbd> move between the chapters, and the sums change with them.
-<kbd>Enter</kbd> goes into a chapter's sums, where <kbd>Up</kbd> <kbd>Down</kbd> move along them and <kbd>Enter</kbd> opens the
+In **Dollars and Cents** and **Quotable Barks**, <kbd>Up</kbd> <kbd>Down</kbd> move between the chapters, and what is
+listed changes with them. <kbd>Enter</kbd> goes into a chapter's sums or quotes, where <kbd>Up</kbd> <kbd>Down</kbd> move along them and <kbd>Enter</kbd> opens the
 story. <kbd>Esc</kbd> goes back to the chapters, and from there to the bar, where <kbd>Enter</kbd> on **Close**
 returns to the tree.
 

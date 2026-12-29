@@ -8,13 +8,14 @@
 > of 141. That is 984 quotes, the whole list. The last read of the kept rows is done, and its 66
 > corrections are made. The Ledger's screen is made common, and the table is
 > written and checked. The screen is built, and shows in the app as *Quotable Barks*.
+> The how-to has it, and its pages wait for the next data pack.
 >
 > - [x] Stage 1, the trial list: three volumes (2026-12-28)
 > - [x] Stage 2, the other twenty-eight volumes (2026-12-29)
 > - [x] Stage 3, what the Ledger and this can share (2026-12-29)
 > - [x] Stage 4, the table and its checks (2026-12-29)
 > - [x] Stage 5, the chapters and the screen (2026-12-29)
-> - [ ] Stage 6, finish
+> - [x] Stage 6, finish (2026-12-29)
 
 A screen of the best lines in Barks's stories: what the ducks say, what they think, and what the
 narrator says about them, each in the words of the balloon. Choosing one opens the story at its

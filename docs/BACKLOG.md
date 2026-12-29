@@ -482,9 +482,12 @@ Looking across the whole corpus:
       scene. It needs choosing by hand: most of the 5,162 are a word or two, and about 570
       have five words or more. The 495 chosen: `docs/plans/sign-wall.md`.
       *Built 2026-12-28: The Stories → Explorations → Signs and Headlines.*
-- [ ] **Donald's insults** — quotes and not pictures ("you chili-fed crook"), so a curated
+- [x] **Donald's insults** — quotes and not pictures ("you chili-fed crook"), so a curated
       list built as *Dollars and Cents* is. Finding them is the work: a rough pattern gets
-      about 50 of Donald's, some of them false, and misses many.
+      about 50 of Donald's, some of them false, and misses many. Planned 2026-12-28 as one
+      chapter of a list of the best lines of all the stories: `docs/plans/quotable-ducks.md`.
+      *Built 2026-12-29: The Stories → Explorations → Quotable Barks, whose chapter "Insults
+      and Threats" has them.*
 - [ ] **A story's score** — a strip for each story: panels a page, who speaks when, how
       dense the talk is, so the rhythm of a ten-pager can be seen.
 - [ ] **Lineage** — for each story, what it led to: Don Rosa's sequels, the *DuckTales*
