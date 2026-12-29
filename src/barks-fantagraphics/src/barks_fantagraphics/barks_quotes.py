@@ -43,7 +43,8 @@ class QuoteBalloon:
 
     Attributes:
         speaker: Who says it, as the index stores a speaker: "narrator" is a caption.
-            ``speaker_display_name`` gives the name to show.
+            ``speaker_display_name`` gives the name to show. A character with a role in the
+            story (``BARKS_ROLE_NAMES``) is stored under its own name, as the index has it.
         text: The words, as lettered; sometimes cut to the sentences that matter.
         type: What kind of lettering it is: dialogue, a thought or narration.
         page: Its page, when that is not the entry's: an entry can go on over the page.
@@ -90,7 +91,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.RIVAL_BOATMEN, page="1",
             setting="a millionaire, on a boat at fifty cents an hour",
             balloons=(
-                QuoteBalloon("other:J.P. Diamondtubs", "I WOULDN'T RIDE IN ANYTHING SO CHEAP! THIS OTHER BOAT IS MORE MY STYLE!"),
+                QuoteBalloon("Black Pete", "I WOULDN'T RIDE IN ANYTHING SO CHEAP! THIS OTHER BOAT IS MORE MY STYLE!"),
             ),
         ),
         QuoteEntry(
@@ -360,8 +361,8 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.BILLIONS_TO_SNEEZE_AT, page="8",
             setting="the second payment on his television set is due",
             balloons=(
-                QuoteBalloon("other:Mr. O'Dope", "I BOUGHT THE SET SO I COULD QUIT MY JOB AN' TRY TO WIN ONE OF THEM QUIZ SHOW PRIZES!"),
-                QuoteBalloon("other:Mr. O'Dope", "I CAN'T PAY FER THE SET UNLESS I WIN A PRIZE — AN' I CAN'T WIN A PRIZE IF YOU TAKE THE SET!"),
+                QuoteBalloon("Mr. O'Dope", "I BOUGHT THE SET SO I COULD QUIT MY JOB AN' TRY TO WIN ONE OF THEM QUIZ SHOW PRIZES!"),
+                QuoteBalloon("Mr. O'Dope", "I CAN'T PAY FER THE SET UNLESS I WIN A PRIZE — AN' I CAN'T WIN A PRIZE IF YOU TAKE THE SET!"),
             ),
         ),
         QuoteEntry(
@@ -655,7 +656,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.GOLDEN_FLEECING_THE, page="4",
             setting="how a harpy tracked Scrooge down",
             balloons=(
-                QuoteBalloon("other:Eiprah Ali", "LET US SAY THAT I HAVE A KEEN SENSE OF SMELL, AND YOU, MR. McDUCK, HAVE A STRONG AROMA OF MONEY!"),
+                QuoteBalloon("Harpie Ila", "LET US SAY THAT I HAVE A KEEN SENSE OF SMELL, AND YOU, MR. McDUCK, HAVE A STRONG AROMA OF MONEY!"),
             ),
         ),
         QuoteEntry(
@@ -716,7 +717,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.BACK_TO_LONG_AGO, page="4",
             setting="Scrooge is paying for nine minutes of hypnotism",
             balloons=(
-                QuoteBalloon("other:Mesmer J. Spellcaster", "NOW YOU ARE GROWING SLEEPY ...... SOO-O-O SLEEPY ......"),
+                QuoteBalloon("Mesmer J. Spellcaster", "NOW YOU ARE GROWING SLEEPY ...... SOO-O-O SLEEPY ......"),
                 QuoteBalloon("Scrooge", "DOES THIS PART COUNT ON THE NINE MINUTES?"),
             ),
         ),
@@ -1000,7 +1001,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.MISSILE_FIZZLE, page="2",
             setting="Donald sweeps up after the rockets that blow up at the missile base",
             balloons=(
-                QuoteBalloon("other:General Bragg", "YOU'LL HAVE TO MAKE THOSE BROOMS LAST LONGER, DUCK! CONGRESS IS YELLING THAT WE'RE WASTING MONEY HERE!"),
+                QuoteBalloon("General Bragg", "YOU'LL HAVE TO MAKE THOSE BROOMS LAST LONGER, DUCK! CONGRESS IS YELLING THAT WE'RE WASTING MONEY HERE!"),
             ),
         ),
         QuoteEntry(
@@ -1285,15 +1286,15 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.ROCKET_RACE_TO_THE_MOON, page="2",
             setting="a professor needs a pilot for a moon rocket",
             balloons=(
-                QuoteBalloon("other:Professor Cosmic", "YES! AND I DON'T HATE ANY MAN ENOUGH TO ASK HIM TO TAKE THE PILOT JOB!"),
+                QuoteBalloon("Professor Cosmic", "YES! AND I DON'T HATE ANY MAN ENOUGH TO ASK HIM TO TAKE THE PILOT JOB!"),
             ),
         ),
         QuoteEntry(
             title=Titles.ROCKET_RACE_TO_THE_MOON, page="10",
             setting="two rocket scientists whose rocket has blown up",
             balloons=(
-                QuoteBalloon("other:Professor Cosmic", "AND NOW WE ARE BROKE, PROF. GAMMA! HAVE YOU ANY SUGGESTIONS?"),
-                QuoteBalloon("other:Professor Gamma", "YES! GET A JOB, PROF. COSMIC!"),
+                QuoteBalloon("Professor Cosmic", "AND NOW WE ARE BROKE, PROF. GAMMA! HAVE YOU ANY SUGGESTIONS?"),
+                QuoteBalloon("Professor Gamma", "YES! GET A JOB, PROF. COSMIC!"),
             ),
         ),
         QuoteEntry(
@@ -1461,15 +1462,15 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.TROUBLE_INDEMNITY, page="1",
             setting="how to sell insurance",
             balloons=(
-                QuoteBalloon("other:Mr. Brasshorn", "YOU LACK GUMPTION, DUCK! TO BE A SALESMAN, YOU HAVE TO CLIMB RIGHT UP ON PEOPLE'S CHESTS AND SCREAM YOUR SALES TALK IN THEIR FACES!"),
-                QuoteBalloon("other:Mr. Brasshorn", "AND WHEN THEY COLLAPSE FROM SHOCK, YOU SHOVE A PEN IN THEIR LIMP FINGERS AND SCRAWL THEIR NAMES ON THE CONTRACT! IT'S AS SIMPLE AS THAT!"),
+                QuoteBalloon("Mr. Brasshorn", "YOU LACK GUMPTION, DUCK! TO BE A SALESMAN, YOU HAVE TO CLIMB RIGHT UP ON PEOPLE'S CHESTS AND SCREAM YOUR SALES TALK IN THEIR FACES!"),
+                QuoteBalloon("Mr. Brasshorn", "AND WHEN THEY COLLAPSE FROM SHOCK, YOU SHOVE A PEN IN THEIR LIMP FINGERS AND SCRAWL THEIR NAMES ON THE CONTRACT! IT'S AS SIMPLE AS THAT!"),
             ),
         ),
         QuoteEntry(
             title=Titles.TROUBLE_INDEMNITY, page="6",
             setting="Donald has sold a policy that could ruin the company",
             balloons=(
-                QuoteBalloon("other:Mr. Brasshorn", "I SHOULD FIRE YOU WITHOUT THE CUSTOMARY TEN SECONDS NOTICE!"),
+                QuoteBalloon("Mr. Brasshorn", "I SHOULD FIRE YOU WITHOUT THE CUSTOMARY TEN SECONDS NOTICE!"),
             ),
         ),
         QuoteEntry(
@@ -1485,7 +1486,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             setting="he sees how much work a cow is",
             balloons=(
                 QuoteBalloon("Gyro", "WOULDN'T IT BE SIMPLER TO MAKE THE MILK DIRECTLY FROM THE HAY?"),
-                QuoteBalloon("other:Gus Goose", "YOU MEAN WITHOUT HAVING A COW BETWEEN?"),
+                QuoteBalloon("Gus Goose", "YOU MEAN WITHOUT HAVING A COW BETWEEN?"),
                 QuoteBalloon("Gyro", "YES! ELIMINATE THE COW ALTOGETHER — AND ALL THAT WORK OF MILKING!"),
             ),
         ),
@@ -1501,7 +1502,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             setting="he is inventing a machine to do the work of Grandma's farm",
             balloons=(
                 QuoteBalloon("Gyro", "BUT I HAD NO IDEA THERE WAS SO MUCH NEEDLESS WORK DONE ON A FARM!"),
-                QuoteBalloon("other:Gus Goose", "YOU LEAVE THAT NEEDLESS WORK BE, OR YOU'LL INVENT ME RIGHT OUT OF A JOB!"),
+                QuoteBalloon("Gus Goose", "YOU LEAVE THAT NEEDLESS WORK BE, OR YOU'LL INVENT ME RIGHT OUT OF A JOB!"),
             ),
         ),
         QuoteEntry(
@@ -1545,8 +1546,8 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             setting="their rocket has lost the race",
             balloons=(
                 QuoteBalloon("Gyro", "WHAT SHALL WE DO, PROFESSOR? WE'RE BROKE, YOU KNOW!"),
-                QuoteBalloon("other:Professor Sliderule", "I'LL ASK OUR 2,000,000 TUBE ELECTRONIC COMPUTER!"),
-                QuoteBalloon("other:Professor Sliderule", "IT SUGGESTS WE GET A JOB FOR A FEW DAYS, GYRO!"),
+                QuoteBalloon("Professor Sliderule", "I'LL ASK OUR 2,000,000 TUBE ELECTRONIC COMPUTER!"),
+                QuoteBalloon("Professor Sliderule", "IT SUGGESTS WE GET A JOB FOR A FEW DAYS, GYRO!"),
             ),
         ),
         QuoteEntry(
@@ -1650,8 +1651,8 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.LOVELORN_FIREMAN_THE, page="2",
             setting="the neighbors look after the people whose house burned",
             balloons=(
-                QuoteBalloon("Donald", "BUT NOBODY PAMPERS THE VOLUNTEER FIREMEN!"),
-                QuoteBalloon("Donald", "THEY DRIVE AWAY TIRED AND UNTHANKED AND FORGOTTEN!"),
+                QuoteBalloon("nephews", "BUT NOBODY PAMPERS THE VOLUNTEER FIREMEN!"),
+                QuoteBalloon("nephews", "THEY DRIVE AWAY TIRED AND UNTHANKED AND FORGOTTEN!"),
             ),
         ),
         QuoteEntry(
@@ -1783,7 +1784,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             setting="he has passed an aptitude test",
             balloons=(
                 QuoteBalloon("Donald", "WHAT JOB DO I GET, SIR?"),
-                QuoteBalloon("other:Mr. Stumble", "JOB, MY DEAR DUCK — YOU WILL GET A POSITION!"),
+                QuoteBalloon("Mr. Stumble", "JOB, MY DEAR DUCK — YOU WILL GET A POSITION!"),
             ),
         ),
         QuoteEntry(
@@ -1842,7 +1843,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.CROWN_OF_THE_MAYAS, page="5",
             setting="he and his partner need some real relics",
             balloons=(
-                QuoteBalloon("other:Foulcrook", "THAT MEANS WE MAY HAVE TO DIG WITH OUR OWN LILY-WHITE HANDS, SLYVIPER!"),
+                QuoteBalloon("Foulcrook", "THAT MEANS WE MAY HAVE TO DIG WITH OUR OWN LILY-WHITE HANDS, SLYVIPER!"),
             ),
         ),
         QuoteEntry(
@@ -2087,7 +2088,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.OLD_CASTLES_SECRET_THE, page="32",
             setting="the nephews have cracked the case",
             balloons=(
-                QuoteBalloon("other:Diamond Dick", "YES! COISES! IT TOOK ME SIX MONTHS TO FIND THAT MOLE HOLE, AND YOU KIDS FOUND IT IN SIX MINUTES!"),
+                QuoteBalloon("Diamond Dick", "YES! COISES! IT TOOK ME SIX MONTHS TO FIND THAT MOLE HOLE, AND YOU KIDS FOUND IT IN SIX MINUTES!"),
                 QuoteBalloon("Donald", "I WASN'T AROUND — THAT'S WHAT TOOK THEM SO LONG!"),
             ),
         ),
@@ -2615,7 +2616,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             setting="Donald picks a horse at his cousin's ranch",
             balloons=(
                 QuoteBalloon("Donald", "I LIKE TO TAKE TOUGH PONIES AND BREAK THEIR SPIRITS!"),
-                QuoteBalloon("other:Cousin Coot", "OL' RATTLESNAKE, THERE, LIKES TO TAKE TOUGH COWPUNCHERS AN' BREAK THEIR BONES!"),
+                QuoteBalloon("Cousin Coot", "OL' RATTLESNAKE, THERE, LIKES TO TAKE TOUGH COWPUNCHERS AN' BREAK THEIR BONES!"),
             ),
         ),
         QuoteEntry(
@@ -3060,14 +3061,14 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.GREAT_SKI_RACE_THE, page="6",
             setting="Donald has run into an old man while water-skiing",
             balloons=(
-                QuoteBalloon("other:Pappy", "YOUNG FELLER, I'M THE PARK COMMISSIONER IN CHARGE OF THIS LAKE! SO I MIGHT ASK WHAT YOU'RE DOIN' HERE THAT A PIG COULDN'T DO BETTER?"),
+                QuoteBalloon("Pappy", "YOUNG FELLER, I'M THE PARK COMMISSIONER IN CHARGE OF THIS LAKE! SO I MIGHT ASK WHAT YOU'RE DOIN' HERE THAT A PIG COULDN'T DO BETTER?"),
             ),
         ),
         QuoteEntry(
             title=Titles.GREAT_SKI_RACE_THE, page="9",
             setting="an old man, judging a race that Donald is in",
             balloons=(
-                QuoteBalloon("other:Pappy", "WHAT I THINK OF THAT LOVABLE DUCK WOULD FILL LIBRARIES!"),
+                QuoteBalloon("Pappy", "WHAT I THINK OF THAT LOVABLE DUCK WOULD FILL LIBRARIES!"),
             ),
         ),
         QuoteEntry(
@@ -3103,8 +3104,8 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.VOLCANO_VALLEY, page="21",
             setting="the one juror awake",
             balloons=(
-                QuoteBalloon("other:Texas Tex", "IS YOU-ALL FRUM TEXAS, PODNER?"),
-                QuoteBalloon("other:Texas Tex", "HE AIN'T FRUM TEXAS, SUH! SO I'D SAY THE VARMINT COULD BE GUILTY OF ANYTHING!"),
+                QuoteBalloon("Texas Tex", "IS YOU-ALL FRUM TEXAS, PODNER?"),
+                QuoteBalloon("Texas Tex", "HE AIN'T FRUM TEXAS, SUH! SO I'D SAY THE VARMINT COULD BE GUILTY OF ANYTHING!"),
             ),
         ),
         QuoteEntry(
@@ -3135,7 +3136,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.WIRED, page="6",
             setting="to a boy with a singing telegram for somebody else",
             balloons=(
-                QuoteBalloon("other:Angina Arthritis", "MY NAME IS ANGINA ARTHRITIS, AND NOBODY SENDS ME TELEGRAMS! GET OUT OF MY YARD!"),
+                QuoteBalloon("Angina Arthritis", "MY NAME IS ANGINA ARTHRITIS, AND NOBODY SENDS ME TELEGRAMS! GET OUT OF MY YARD!"),
             ),
         ),
         QuoteEntry(
@@ -3156,7 +3157,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.SHERIFF_OF_BULLET_VALLEY, page="30",
             setting="a gunfight",
             balloons=(
-                QuoteBalloon("other:Blacksnake McQuirt", "STAND STILL SO I CAN HIT YOU!"),
+                QuoteBalloon("Black Pete", "STAND STILL SO I CAN HIT YOU!"),
                 QuoteBalloon("Donald", "MOVE AROUND SO YOU'LL GET IN THE WAY OF MY BULLETS!"),
             ),
         ),
@@ -3195,7 +3196,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.RACE_TO_THE_SOUTH_SEAS, page="2",
             setting="the lawyer reads out why Scrooge is giving Gladstone a sailboat",
             balloons=(
-                QuoteBalloon("other:Sylvester Shyster", '"WHEREAS THE SAID GLADSTONE GANDER IS SO FULL OF WIND HE CAN SAIL A BOAT ON A STILL DAY, I AM PRESENTING HIM THIS TWENTY-FOOT SAILING CRAFT!"'),
+                QuoteBalloon("Sylvester Shyster", '"WHEREAS THE SAID GLADSTONE GANDER IS SO FULL OF WIND HE CAN SAIL A BOAT ON A STILL DAY, I AM PRESENTING HIM THIS TWENTY-FOOT SAILING CRAFT!"'),
             ),
         ),
         QuoteEntry(
@@ -3301,7 +3302,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.OMELET, page="5",
             setting="Donald's chickens have tarred and feathered the town",
             balloons=(
-                QuoteBalloon("other:Mr. Kolb", "THE ONLY THING YOU CAN BUY IN PLEASANT VALLEY IS A TICKET OUT!"),
+                QuoteBalloon("Mr. Kolb", "THE ONLY THING YOU CAN BUY IN PLEASANT VALLEY IS A TICKET OUT!"),
             ),
         ),
         QuoteEntry(
@@ -3467,14 +3468,14 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             setting="he wants a bust of himself by a great sculptor",
             balloons=(
                 QuoteBalloon("Scrooge", "I'LL GIVE YOU A DOLLAR TO CHISEL MY BUST, BUFFO!"),
-                QuoteBalloon("other:Buffo", "I AM INSULT! YOU ARE GREATER CHISELER THAN I, CHEAPSKATE!"),
+                QuoteBalloon("Buffo", "I AM INSULT! YOU ARE GREATER CHISELER THAN I, CHEAPSKATE!"),
             ),
         ),
         QuoteEntry(
             title=Titles.KNIGHT_IN_SHINING_ARMOR, page="5",
             setting="Donald has come to her party in a suit of armor",
             balloons=(
-                QuoteBalloon("other:Mrs. Van Snootley", "GOODNESS! I'M GLAD THAT HAS BEEN EXPLAINED! I THOUGHT HE WAS A STOVE SOME TRADESMAN HAD DELIVERED HERE BY MISTAKE!"),
+                QuoteBalloon("Mrs. Van Snootley", "GOODNESS! I'M GLAD THAT HAS BEEN EXPLAINED! I THOUGHT HE WAS A STOVE SOME TRADESMAN HAD DELIVERED HERE BY MISTAKE!"),
             ),
         ),
         QuoteEntry(
@@ -3566,7 +3567,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.GOOD_DEEDS_THE, page="1",
             setting="Donald has just shoveled leaves into his yard",
             balloons=(
-                QuoteBalloon("other:Old Pupp", "YOU MALICIOUS MALLARD! YOU SHOVEL-NOSED SEA-GOING SCORPION, I'LL GET EVEN WITH YOU!"),
+                QuoteBalloon("Old Pupp", "YOU MALICIOUS MALLARD! YOU SHOVEL-NOSED SEA-GOING SCORPION, I'LL GET EVEN WITH YOU!"),
                 QuoteBalloon("Donald", "HE MAKES SUCH BEAUTIFUL SPEECHES!"),
             ),
         ),
@@ -3725,7 +3726,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.WEBFOOTED_WRANGLER, page="5",
             setting="at a ranch, where Donald is showing how to rope a calf",
             balloons=(
-                QuoteBalloon("other:Cousin Coot", "HOW'S YOUR UNCLE DONALD DOIN', BOYS?"),
+                QuoteBalloon("Cousin Coot", "HOW'S YOUR UNCLE DONALD DOIN', BOYS?"),
                 QuoteBalloon("nephews", "SO FAR HE HAS ONLY ROPED AND THROWN HIS OWN HORSE!"),
                 QuoteBalloon("nephews", "BUT GIVE HIM TIME!"),
                 QuoteBalloon("nephews", "HE'LL DO SOMETHING REALLY BAD!"),
@@ -4376,7 +4377,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.FROZEN_GOLD, page="10",
             setting="a claim jumper leaves Donald tied to a tree in the Alaskan snow",
             balloons=(
-                QuoteBalloon("other:Foxy Pete", "GOOD LUCK, BRIGHT EYES! I HOPE YOU DON'T FROSTBITE BADLY — OR DO I?"),
+                QuoteBalloon("Black Pete", "GOOD LUCK, BRIGHT EYES! I HOPE YOU DON'T FROSTBITE BADLY — OR DO I?"),
             ),
         ),
         QuoteEntry(
@@ -4390,14 +4391,14 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.SWIMMING_SWINDLERS, page="1",
             setting="his advice to the nephews on winning a race",
             balloons=(
-                QuoteBalloon("other:Butch", "CHEATIN'! DAT'S WHAT DUMB JOES CALL IT!"),
+                QuoteBalloon("Butch (Swimming Swindlers)", "CHEATIN'! DAT'S WHAT DUMB JOES CALL IT!"),
             ),
         ),
         QuoteEntry(
             title=Titles.SWIMMING_SWINDLERS, page="6",
             setting="the nephews have tried cheating, and lost",
             balloons=(
-                QuoteBalloon("other:Butch", "DA TROUBLE WIT YOUSE JOES IS DAT YUH AIN'T MEAN ENOUGH!"),
+                QuoteBalloon("Butch (Swimming Swindlers)", "DA TROUBLE WIT YOUSE JOES IS DAT YUH AIN'T MEAN ENOUGH!"),
             ),
         ),
         QuoteEntry(
@@ -4412,7 +4413,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.SHERIFF_OF_BULLET_VALLEY, page="5",
             setting="a rustler, on the lawmen sent after him",
             balloons=(
-                QuoteBalloon("other:Blacksnake McQuirt", "THERE'S SOMETHING FUNNY ABOUT THE DEPUTIES THAT SHERIFF APPOINTS! I'VE CAUGHT EVERY ONE OF 'EM STEALIN' MY CALVES!"),
+                QuoteBalloon("Black Pete", "THERE'S SOMETHING FUNNY ABOUT THE DEPUTIES THAT SHERIFF APPOINTS! I'VE CAUGHT EVERY ONE OF 'EM STEALIN' MY CALVES!"),
             ),
         ),
         QuoteEntry(
@@ -4455,14 +4456,14 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.GOLDEN_HELMET_THE, page="7",
             setting="his client has just claimed North America",
             balloons=(
-                QuoteBalloon("other:Sharky", 'HOCUS, LOCUS, JOCUS! WHICH MEANS, "TO THE LANDLORD BELONG THE DOORKNOBS!"'),
+                QuoteBalloon("Sharky", 'HOCUS, LOCUS, JOCUS! WHICH MEANS, "TO THE LANDLORD BELONG THE DOORKNOBS!"'),
             ),
         ),
         QuoteEntry(
             title=Titles.GOLDEN_HELMET_THE, page="19",
             setting="his client can't find the Golden Helmet",
             balloons=(
-                QuoteBalloon("other:Sharky", "I SUGGEST THAT YOU SUE SOMEBODY — ANYBODY — FOR MILLIONS OF DOLLARS DAMAGES FOR YOUR DISAPPOINTMENT, SIR!"),
+                QuoteBalloon("Sharky", "I SUGGEST THAT YOU SUE SOMEBODY — ANYBODY — FOR MILLIONS OF DOLLARS DAMAGES FOR YOUR DISAPPOINTMENT, SIR!"),
             ),
         ),
         QuoteEntry(
@@ -4471,7 +4472,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             balloons=(
                 QuoteBalloon("Donald", "THE AIR! I'LL OWN THE ONE THING THAT NOBODY CAN DO WITHOUT!"),
                 QuoteBalloon("Donald", "I'LL MAKE PEOPLE WEAR METERS ON THEIR CHESTS! AND EVERY BREATH THEY TAKE WILL COST 'EM MONEY!", page="28"),
-                QuoteBalloon("other:Sharky", "AN EXCELLENT IDEA, SIR! A SIGH COULD COST A NICKEL — A GASP, A DIME!", page="28"),
+                QuoteBalloon("Sharky", "AN EXCELLENT IDEA, SIR! A SIGH COULD COST A NICKEL — A GASP, A DIME!", page="28"),
             ),
         ),
         QuoteEntry(
@@ -4616,7 +4617,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             setting="Uncle Scrooge is held up in the desert",
             balloons=(
                 QuoteBalloon("Scrooge", "YOU ROUGHNECK HOBOES! WHAT DO YOU NEED MONEY FOR? WHAT WOULD YOU DO WITH IT?"),
-                QuoteBalloon("other:El Jackal", "HA! HE THINKS WE HAVE NO TASTES!"),
+                QuoteBalloon("El Jackal", "HA! HE THINKS WE HAVE NO TASTES!"),
                 QuoteBalloon("other:a Bedouin", "ME — I'VE GOT EXPENSIVE TASTES! I'D TRAVEL! I'VE ALWAYS WANTED TO SEE THE CHICAGO STOCKYARDS!"),
             ),
         ),
@@ -4624,7 +4625,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.MINES_OF_KING_SOLOMON_THE, page="24",
             setting="the bandit chief's men have all left him, to see the world",
             balloons=(
-                QuoteBalloon("other:El Jackal", "THAT'S WHAT COMES OF KEEPING BAD COMPANY!"),
+                QuoteBalloon("El Jackal", "THAT'S WHAT COMES OF KEEPING BAD COMPANY!"),
             ),
         ),
         QuoteEntry(
@@ -4638,7 +4639,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.MONEY_WELL_THE, page="24",
             setting="the Beagle Boys have found a fortune on their grandpa's land",
             balloons=(
-                QuoteBalloon("other:Grandpa Beagle", "I NEVER OWNED IT! I JUST SQUATTED HERE AND RAN EVERYBODY ELSE AWAY!"),
+                QuoteBalloon("Blackheart Beagle", "I NEVER OWNED IT! I JUST SQUATTED HERE AND RAN EVERYBODY ELSE AWAY!"),
                 QuoteBalloon("The Beagle Boys", "OH, NO! NO! JUST FOR ONCE, GRANDPA, WE WISH YOU'D BEEN HONEST!"),
             ),
         ),
@@ -4676,7 +4677,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.HIS_HANDY_ANDY, page="1",
             setting="a millionaire at the start of a yacht race",
             balloons=(
-                QuoteBalloon("other:Commodore Leadpipe J. Cinch", "I CAN'T MISS! EVERY MEMBER OF THE TIMING COMMITTEE OWES A NOTE AT MY BANK!"),
+                QuoteBalloon("Commodore Leadpipe J. Cinch", "I CAN'T MISS! EVERY MEMBER OF THE TIMING COMMITTEE OWES A NOTE AT MY BANK!"),
             ),
         ),
         QuoteEntry(
@@ -4699,7 +4700,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.HOUND_OF_THE_WHISKERVILLES, page="7",
             setting="the last of an old Scottish family tells how he got on",
             balloons=(
-                QuoteBalloon("other:Angus McWhisker", "THE WHISKERVILLES HAD ALWAYS BEEN POACHERS AND SHEEP THIEVES, SO I CHANGED MY NAME TO McWHISKER, AND BECAME A GENTLEMAN!"),
+                QuoteBalloon("Angus McWhisker", "THE WHISKERVILLES HAD ALWAYS BEEN POACHERS AND SHEEP THIEVES, SO I CHANGED MY NAME TO McWHISKER, AND BECAME A GENTLEMAN!"),
             ),
         ),
         QuoteEntry(
@@ -4715,7 +4716,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             setting="he wants cheap land in Florida, to build a city on",
             balloons=(
                 QuoteBalloon("Scrooge", "IN A SWAMP! FORTY MILES FROM THE NEAREST ROAD!"),
-                QuoteBalloon("other:J. Slick", "SURE! BUT WHO WANTS ROADS? IN FLORIDA PEOPLE USE BOATS!", page="3"),
+                QuoteBalloon("J. Slick", "SURE! BUT WHO WANTS ROADS? IN FLORIDA PEOPLE USE BOATS!", page="3"),
             ),
         ),
         QuoteEntry(
@@ -4782,7 +4783,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.UNSAFE_SAFE_THE, page="7",
             setting="they have been told to stop blowing up Uncle Scrooge's safe",
             balloons=(
-                QuoteBalloon("other:Chief O'Teal", "BECAUSE A LITTLE OLD LADY ACROSS THE STREET HAS COMPLAINED ABOUT THE NOISE!"),
+                QuoteBalloon("Chief O'Teal", "BECAUSE A LITTLE OLD LADY ACROSS THE STREET HAS COMPLAINED ABOUT THE NOISE!"),
                 QuoteBalloon("The Beagle Boys", "OUR UNION RULES WON'T LET US DISTURB LITTLE OLD LADIES!"),
             ),
         ),
@@ -4849,7 +4850,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.CROWN_OF_THE_MAYAS, page="5",
             setting="they have been thrown out of a club after two weeks",
             balloons=(
-                QuoteBalloon("other:Slyviper", "EVEN A SHORT FLING IN HIGH SOCIETY BEATS NOTHING, FOULCROOK!"),
+                QuoteBalloon("Slyviper", "EVEN A SHORT FLING IN HIGH SOCIETY BEATS NOTHING, FOULCROOK!"),
             ),
         ),
         QuoteEntry(
@@ -4971,7 +4972,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.DONALD_DUCKS_ATOM_BOMB, page="10",
             setting="Donald has had enough of atom bombs",
             balloons=(
-                QuoteBalloon("other:Professor Mollicule", "SURELY YOU'RE JOKING, PROF. DUCK! ... YOU CAN'T QUIT NOW! ALL MANKIND IS WAITING FOR YOUR NEXT BOMB!"),
+                QuoteBalloon("Professor Mollicule", "SURELY YOU'RE JOKING, PROF. DUCK! ... YOU CAN'T QUIT NOW! ALL MANKIND IS WAITING FOR YOUR NEXT BOMB!"),
                 QuoteBalloon("Donald", "LET 'EM WAIT! IT'S A DANGEROUS BUSINESS!"),
             ),
         ),
@@ -5054,7 +5055,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             setting="adrift and starving, with the deed to North America",
             balloons=(
                 QuoteBalloon("Donald", "SHARKY, I WONDER IF THERE ISN'T SUCH A THING AS PUNISHMENT!"),
-                QuoteBalloon("other:Sharky", "NOT WITH A SMART LAWYER, SIR!"),
+                QuoteBalloon("Sharky", "NOT WITH A SMART LAWYER, SIR!"),
             ),
         ),
         QuoteEntry(
@@ -5304,7 +5305,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.PERSISTENT_POSTMAN_THE, page="4",
             setting="a miner has had the first letter of his life, an advertisement",
             balloons=(
-                QuoteBalloon("other:Mr. Rockdust", "I HEV NEVER USED SOAP, BUT, SEEIN' AS THEY WERE GOOD ENOUGH TO WRITE, I'LL ORDER SOME!"),
+                QuoteBalloon("Mr. Rockdust", "I HEV NEVER USED SOAP, BUT, SEEIN' AS THEY WERE GOOD ENOUGH TO WRITE, I'LL ORDER SOME!"),
             ),
         ),
         QuoteEntry(
@@ -5514,7 +5515,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.SITTING_HIGH, page="7",
             setting="he got his start as a flagpole sitter",
             balloons=(
-                QuoteBalloon("other:Gasmore Gravytrain", "PEOPLE ELECTED ME TO THE SENATE! THEY FIGURED I WAS USED TO SITTING IN HIGH PLACES!"),
+                QuoteBalloon("Gasmore Gravytrain", "PEOPLE ELECTED ME TO THE SENATE! THEY FIGURED I WAS USED TO SITTING IN HIGH PLACES!"),
             ),
         ),
         QuoteEntry(
@@ -5529,8 +5530,8 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.MYTHTIC_MYSTERY, page="13",
             setting="two strangers from a quiet little planet are shown Duckburg",
             balloons=(
-                QuoteBalloon("other:Vulcan", "WHAT NOISE! WHAT SMOKE! WHAT CONFUSION!"),
-                QuoteBalloon("other:Thor", "ADZOOKS! WHAT TRAFFIC JAMS! IS IT LIKE THIS ALL THE TIME?"),
+                QuoteBalloon("Vulcan", "WHAT NOISE! WHAT SMOKE! WHAT CONFUSION!"),
+                QuoteBalloon("Thor", "ADZOOKS! WHAT TRAFFIC JAMS! IS IT LIKE THIS ALL THE TIME?"),
             ),
         ),
         QuoteEntry(
@@ -5715,7 +5716,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.TEN_CENTS_WORTH_OF_TROUBLE, page="3",
             setting="a doctor X-rays a boy who has swallowed a coin",
             balloons=(
-                QuoteBalloon("other:Dr. Peek", "I SEE A MARBLE, SOME BUTTONS, A DIME, AND A VERY BAD SCHOOL REPORT CARD!"),
+                QuoteBalloon("Dr. Peek", "I SEE A MARBLE, SOME BUTTONS, A DIME, AND A VERY BAD SCHOOL REPORT CARD!"),
             ),
         ),
         QuoteEntry(
@@ -5817,14 +5818,14 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.GOING_APE, page="9",
             setting="the screams are the nephews, in a cave next to the buffet",
             balloons=(
-                QuoteBalloon("other:Mayor Stiff-Shirt", "UM! HORS D'OEUVRES AND CAKES! NEVER MIND THE SCREAMS! LET'S EAT!"),
+                QuoteBalloon("Mayor Stiff-Shirt", "UM! HORS D'OEUVRES AND CAKES! NEVER MIND THE SCREAMS! LET'S EAT!"),
             ),
         ),
         QuoteEntry(
             title=Titles.GOING_APE, page="10",
             setting="the mayor, at Donald's society party",
             balloons=(
-                QuoteBalloon("other:Mayor Stiff-Shirt", "IF I, THE MAYOR, MUST BE HIT WITH A BOWL OF JELLY, WHY CAN'T IT BE ORANGE?"),
+                QuoteBalloon("Mayor Stiff-Shirt", "IF I, THE MAYOR, MUST BE HIT WITH A BOWL OF JELLY, WHY CAN'T IT BE ORANGE?"),
             ),
         ),
         QuoteEntry(
@@ -5839,7 +5840,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             setting="the sheriff's prisoner is shown the view",
             balloons=(
                 QuoteBalloon("Donald", "LOOK AT THAT SUNSET, BLACKSNAKE! ROSE! VIOLET! RED, YELLOW, BRONZE, BRASS, ORANGE, AND POMEGRANATE!"),
-                QuoteBalloon("other:Blacksnake McQuirt", "BAH! EVERYTHING LOOKS MAGENTA TO ME!"),
+                QuoteBalloon("Black Pete", "BAH! EVERYTHING LOOKS MAGENTA TO ME!"),
             ),
         ),
         QuoteEntry(
@@ -5875,7 +5876,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.IN_ANCIENT_PERSIA, page="15",
             setting="Donald is being married to a princess against his will",
             balloons=(
-                QuoteBalloon("other:King Nevvawaza", "ANYBODY BESIDES THE GROOM HAVE ANY OBJECTIONS TO THIS WEDDING?"),
+                QuoteBalloon("King Nevvawaza", "ANYBODY BESIDES THE GROOM HAVE ANY OBJECTIONS TO THIS WEDDING?"),
             ),
         ),
         QuoteEntry(
@@ -5925,7 +5926,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.TRICK_OR_TREAT, page="5",
             setting="Donald has just played a mean trick on his nephews",
             balloons=(
-                QuoteBalloon("other:Witch Hazel", "OH, BLESS THEIR LITTLE BLACK HEARTS!", THOUGHT),
+                QuoteBalloon("Witch Hazel", "OH, BLESS THEIR LITTLE BLACK HEARTS!", THOUGHT),
             ),
         ),
         QuoteEntry(
@@ -5990,14 +5991,14 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.MASTER_RAINMAKER_THE, page="5",
             setting="is the rain that Donald made slow enough?",
             balloons=(
-                QuoteBalloon("other:Farmer Pumpkindew", "YEP! THEM DROPS EVEN STOP AND LOOK AROUND BEFORE LANDING!"),
+                QuoteBalloon("Farmer Pumpkindew", "YEP! THEM DROPS EVEN STOP AND LOOK AROUND BEFORE LANDING!"),
             ),
         ),
         QuoteEntry(
             title=Titles.HORSERADISH_STORY_THE, page="2",
             setting="Captain Seafoam McDuck signs a contract, in 1753",
             balloons=(
-                QuoteBalloon("other:Captain Seafoam McDuck", "I MISPLACED MY SPECTACLES! WHAT DOES THAT SMALL PRINT SAY? ... OH, WELL, NEVER MIND!"),
+                QuoteBalloon("Captain Seafoam McDuck", "I MISPLACED MY SPECTACLES! WHAT DOES THAT SMALL PRINT SAY? ... OH, WELL, NEVER MIND!"),
             ),
         ),
         QuoteEntry(
@@ -6205,7 +6206,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             setting="a naturalist explains why he lives upside down, among the eagles",
             balloons=(
                 QuoteBalloon("Donald", "BUT THE GIANT EAGLES THAT LIVE IN THESE MOUNTAINS NEVER COME CLOSE UP TO ANYBODY!"),
-                QuoteBalloon("other:Mr. Birdmind", "OH, BUT THEY DO! I MAKE THEM SO CURIOUS THAT THEY COME CLOSE TO STUDY ME!"),
+                QuoteBalloon("Mr. Birdmind", "OH, BUT THEY DO! I MAKE THEM SO CURIOUS THAT THEY COME CLOSE TO STUDY ME!"),
             ),
         ),
         QuoteEntry(
@@ -6221,7 +6222,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.TWENTY_FOUR_CARAT_MOON_THE, page="17",
             setting="a man from Venus, on what he misses most",
             balloons=(
-                QuoteBalloon("other:Muchkale", "ON VENUS, SKUNK CABBAGE IS THE SUPREME DISH OF THE MOST ELEGANT GOURMETS!"),
+                QuoteBalloon("Muchkale", "ON VENUS, SKUNK CABBAGE IS THE SUPREME DISH OF THE MOST ELEGANT GOURMETS!"),
                 QuoteBalloon("nephews", "EVERY PLANET TO ITS TASTE!"),
             ),
         ),
@@ -6245,7 +6246,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.GOOD_DEEDS_THE, page="4",
             setting="a man has brought her on a picnic to talk, and she will not turn off the radio",
             balloons=(
-                QuoteBalloon("other:Gwendolyn", "QUIET! ALVIS LESSLY IS SINGING A BALLAD!"),
+                QuoteBalloon("Gwendolyn", "QUIET! ALVIS LESSLY IS SINGING A BALLAD!"),
                 QuoteBalloon("other:a picnicker", "ALVIS LESSLY IS ALWAYS SINGING BALLADS — AND I HATE EVERY ONE OF THEM!"),
             ),
         ),
@@ -6882,8 +6883,8 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.FROGGY_FARMER, page="10",
             setting="he runs a café, and has just caught Donald, who was wearing a frog suit",
             balloons=(
-                QuoteBalloon("other:Buck", "WHAT YOU NEED IS A GOOD FEED, DONALD — SOMETHING NOURISHING!"),
-                QuoteBalloon("other:Buck", "HOW ABOUT DEEP-FRIED FROG LEGS?"),
+                QuoteBalloon("Buck", "WHAT YOU NEED IS A GOOD FEED, DONALD — SOMETHING NOURISHING!"),
+                QuoteBalloon("Buck", "HOW ABOUT DEEP-FRIED FROG LEGS?"),
             ),
         ),
         QuoteEntry(
@@ -6997,8 +6998,8 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.ISLE_OF_GOLDEN_GEESE, page="23",
             setting="she has sold some yellow geese to Uncle Scrooge",
             balloons=(
-                QuoteBalloon("other:Fanny Featherbrain", "AND WHY? .. THE STRINGY GEESE WERE TOO TOUGH TO BAKE, THEIR FEATHERS WERE TOO HARD TO MAKE PILLOWS,"),
-                QuoteBalloon("other:Fanny Featherbrain", "AND THEIR YELLOW EGGS TOO GRITTY TO EAT! ... I GUESS PEOPLE OUT IN THE MAIN WORLD ARE JUST PLAIN DUMB!"),
+                QuoteBalloon("Fanny Featherbrain", "AND WHY? .. THE STRINGY GEESE WERE TOO TOUGH TO BAKE, THEIR FEATHERS WERE TOO HARD TO MAKE PILLOWS,"),
+                QuoteBalloon("Fanny Featherbrain", "AND THEIR YELLOW EGGS TOO GRITTY TO EAT! ... I GUESS PEOPLE OUT IN THE MAIN WORLD ARE JUST PLAIN DUMB!"),
             ),
         ),
         QuoteEntry(

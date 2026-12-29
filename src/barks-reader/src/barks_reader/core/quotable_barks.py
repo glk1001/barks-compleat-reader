@@ -11,10 +11,9 @@ from typing import TYPE_CHECKING
 
 from barks_fantagraphics.barks_quotes import BARKS_QUOTES, QuoteTheme
 from barks_fantagraphics.comic_book_info import BARKS_TITLE_INFO
-from barks_fantagraphics.speech_speakers import speaker_display_name
 from barks_fantagraphics.speech_types import NARRATION
 
-from .quote_book import QuoteBook, QuoteChapter
+from .quote_book import QuoteBook, QuoteChapter, speaker_in_story
 from .reader_consts_and_types import QUOTES_NODE_TEXT
 from .reader_formatter import get_display_title_str
 
@@ -147,17 +146,17 @@ def _row(entry: QuoteEntry) -> QuotableRow:
         story=get_display_title_str(entry.title),
         year=BARKS_TITLE_INFO[entry.title].submitted_year,
         setting=entry.setting[:1].upper() + entry.setting[1:],
-        balloons=tuple(_balloon(each) for each in entry.balloons),
+        balloons=tuple(_balloon(each, entry.title) for each in entry.balloons),
     )
 
 
-def _balloon(balloon: QuoteBalloon) -> QuotableBalloon:
+def _balloon(balloon: QuoteBalloon, title: Titles) -> QuotableBalloon:
     return QuotableBalloon(
-        speaker="" if balloon.type == NARRATION else _speaker_text(balloon.speaker),
+        speaker="" if balloon.type == NARRATION else _speaker_text(balloon.speaker, title),
         words=balloon.text,
         kind=balloon.type,
     )
 
 
-def _speaker_text(speaker: str) -> str:
-    return _ONE_OF_THEM.get(speaker) or speaker_display_name(speaker) or speaker
+def _speaker_text(speaker: str, title: Titles) -> str:
+    return _ONE_OF_THEM.get(speaker) or speaker_in_story(speaker, title)

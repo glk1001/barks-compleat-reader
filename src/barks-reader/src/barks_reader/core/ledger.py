@@ -13,10 +13,10 @@ from typing import TYPE_CHECKING
 
 from barks_fantagraphics.barks_ledger import BARKS_LEDGER, LedgerChapter, SumKind
 from barks_fantagraphics.comic_book_info import BARKS_TITLE_INFO
-from barks_fantagraphics.speech_speakers import NO_SPEAKER, speaker_display_name
+from barks_fantagraphics.speech_speakers import NO_SPEAKER
 from comic_utils.cpi_calculator import get_adjusted_usd
 
-from .quote_book import QuoteBook, QuoteChapter
+from .quote_book import QuoteBook, QuoteChapter, speaker_in_story
 from .reader_consts_and_types import LEDGER_NODE_TEXT
 from .reader_formatter import get_display_title_str
 
@@ -201,7 +201,7 @@ def _row(entry: LedgerEntry, to_year: int | None) -> LedgerRow:
         page=entry.page,
         story=get_display_title_str(entry.title),
         year=year,
-        speaker=_speaker_text(entry.speaker),
+        speaker=_speaker_text(entry.speaker, entry.title),
         quote=entry.quote,
         thing=entry.thing,
         then=then,
@@ -209,7 +209,5 @@ def _row(entry: LedgerEntry, to_year: int | None) -> LedgerRow:
     )
 
 
-def _speaker_text(speaker: str) -> str:
-    if speaker == NO_SPEAKER:
-        return SIGN
-    return speaker_display_name(speaker) or speaker
+def _speaker_text(speaker: str, title: Titles) -> str:
+    return SIGN if speaker == NO_SPEAKER else speaker_in_story(speaker, title)

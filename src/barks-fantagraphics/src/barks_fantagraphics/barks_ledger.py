@@ -56,6 +56,8 @@ class LedgerEntry:
             None for a one-pager, which the index numbers by the volume.
         speaker: Who says it, as the index stores a speaker: "none" is a sign and
             "narrator" a caption. ``speaker_display_name`` gives the name to show.
+            A character with a role in the story (``BARKS_ROLE_NAMES``) is stored under its
+            own name, as the index has it.
         quote: The bubble's words, cut to the sentences with the sum.
         thing: What the sum is for, in a few words.
         kind: Whether the sum can be put into today's dollars.
@@ -589,7 +591,7 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
             thing="a houseboat, bought by sneezing", amount=30, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.TERROR_OF_THE_RIVER_THE, page="5", speaker="other:Hogan",
+            title=Titles.TERROR_OF_THE_RIVER_THE, page="5", speaker="Hogan",
             quote="DON'T FORGET THE $102.10 DOCK RENT!",
             thing="five years' dock rent", amount=102.10, kind=SumKind.CONVERT,
         ),
@@ -604,7 +606,7 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
             thing="a model plane, sent full size", amount=2.50, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.VOLCANO_VALLEY, page="3", speaker="other:Pablo Mañana",
+            title=Titles.VOLCANO_VALLEY, page="3", speaker="Pablo Mañana",
             quote="EEF YOU NO LIKE EET, SEÑOR, I WEEL GEEF YOU $3.00 FOR EET!",
             thing="a four-engine bomber", amount=3, kind=SumKind.CONVERT,
         ),
@@ -729,7 +731,7 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
             thing="a dime stamped upside down", amount=20_000, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.GOLDEN_HELMET_THE, page="28", speaker="other:Sharky",
+            title=Titles.GOLDEN_HELMET_THE, page="28", speaker="Sharky",
             quote="A SIGH COULD COST A NICKEL — A GASP, A DIME!",
             thing="breathing", amount=0.05, per="a sigh", kind=SumKind.CONVERT,
         ),
@@ -764,7 +766,7 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
             thing="eggs, to break even", amount=1, per="a dozen", kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.FLIP_DECISION, page="1", speaker="other:Professor Batty",
+            title=Titles.FLIP_DECISION, page="1", speaker="Professor Batty",
             quote="MY FRIEND, FOR ONE DOLLAR — ONLY ONE DOLLAR — I WILL SELL YOU THIS BRILLIANT BOOK EXPLAINING THE METHODS AND BENEFITS OF FLIPISM!",
             thing="a book on Flipism", amount=1, kind=SumKind.CONVERT,
         ),
@@ -784,7 +786,7 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
             thing="elixir of youth", amount=1_000, per="an ounce", kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.HORSERADISH_STORY_THE, page="2", speaker="other:Captain Seafoam McDuck",
+            title=Titles.HORSERADISH_STORY_THE, page="2", speaker="Captain Seafoam McDuck",
             quote="FOR THE FEE OF TWO SHILLINGS, YES!",
             thing="two shillings to carry a case of horseradish, in 1753", kind=SumKind.NOT_DOLLARS,
         ),
@@ -894,7 +896,7 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
             thing="a big gully washer", amount=4.98, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.RUNAWAY_TRAIN_THE, page="6", speaker="other:Prof. Brainwhiz",
+            title=Titles.RUNAWAY_TRAIN_THE, page="6", speaker="Professor Brainwhiz",
             quote="WHY DON'T THEY FEED IT TO THE $12,000,000 ELECTRONIC BRAIN AT THE ARMY BASE?",
             thing="an electronic brain", amount=12_000_000, kind=SumKind.CONVERT,
         ),
@@ -1076,7 +1078,7 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
             thing="returning a ten-dollar bill", amount=1, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.TEN_DOLLAR_DITHER, page="8", speaker="other:Butch",
+            title=Titles.TEN_DOLLAR_DITHER, page="8", speaker="Butch (Ten-Dollar Dither)",
             quote="HERE'S A DIME FER YER TROUBLE!",
             thing="what returning it paid", amount=0.10, kind=SumKind.CONVERT,
         ),
@@ -1318,7 +1320,7 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
             thing="Grandma's grocery bill", amount=23.95, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.LIBRARIAN_THE, page="1", speaker="other:Miss De Wak",
+            title=Titles.LIBRARIAN_THE, page="1", speaker="Miss De Wak",
             quote="CALL SCROOGE McDUCK AND TELL HIM IT'S GOING TO COST HIM TWO CENTS FOR BEING A DAY LATE!",
             thing="a library book, a day late", amount=0.02, kind=SumKind.CONVERT,
         ),
@@ -1350,7 +1352,7 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
             thing="the doorknobs on a yacht", amount=1_000_000_000, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.RACE_TO_THE_SOUTH_SEAS, page="2", speaker="other:Sylvester Shyster",
+            title=Titles.RACE_TO_THE_SOUTH_SEAS, page="2", speaker="Sylvester Shyster",
             quote='"MY REASON FOR MAKING THIS GIFT IS THAT UNDER CODE 6-A-77 OF THE TAX LAWS I CAN SAVE $3,876,943.85 IN INCOME TAXES! (SIGNED) SCROOGE McDUCK."',
             thing="a saving in income tax", amount=3_876_943.85, kind=SumKind.CONVERT,
         ),
@@ -1465,7 +1467,7 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
             thing="a deal missed, and a plane wrecked", amount=1_000_000, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.THATS_NO_FABLE, page="3", speaker="other:J. Slick",
+            title=Titles.THATS_NO_FABLE, page="3", speaker="J. Slick",
             quote="THEN YOU SELL THE FORTY ACRES THAT COST YOU FORTY DOLLARS FOR FORTY MILLION!",
             thing="forty acres of swamp, resold", amount=40_000_000, kind=SumKind.CONVERT,
         ),
