@@ -133,6 +133,7 @@ if TYPE_CHECKING:
     from barks_reader.core.wiki_search import WikiSearch
 
     from .font_manager import FontManager
+    from .index_screen import BubbleTitleShown
 
 SEARCH_SCREEN_KV_FILE = Path(__file__).with_suffix(".kv")
 
@@ -178,7 +179,7 @@ class SearchScreen(FloatLayout):
         ObjectProperty(None, allownone=True)
     )
     # Called once a pressed bubble's story is on the title view: its comic is opened.
-    on_bubble_title_shown: Callable[[], None] | None = ObjectProperty(None, allownone=True)
+    on_bubble_title_shown: BubbleTitleShown | None = ObjectProperty(None, allownone=True)
 
     # Per-mode widget ID mapping: mode -> (input, clear_button, scroll_view, results_layout)
     _MODE_WIDGETS: ClassVar[dict[SearchScreenMode, tuple[str, str, str, str]]] = {
@@ -1835,11 +1836,12 @@ class SearchScreen(FloatLayout):
         )
         self._speech_bubble_popup.dismiss()
         pages = self._bubble_title_pages
+        by_keyboard = self._popup_nav.is_pressing_bubble  # read now: the press is over by then
 
         def goto_title() -> None:
             shown = self._goto_title_with_page(title_str, page_to_goto, pages)
             if shown and self.on_bubble_title_shown:
-                self.on_bubble_title_shown()
+                self.on_bubble_title_shown(keyboard_initiated=by_keyboard)
 
         Clock.schedule_once(lambda _dt: goto_title(), 0.01)
 

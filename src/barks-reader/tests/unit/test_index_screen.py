@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, cast
@@ -1927,6 +1928,30 @@ class TestThePopupsNavState:
 
         entries[1].ids.the_text_id.trigger_action.assert_called_once_with(duration=0)
         entries[0].ids.the_text_id.trigger_action.assert_not_called()
+
+    @pytest.mark.parametrize("fails", [False, True])
+    def test_a_press_is_the_keys_only_while_enter_makes_it(self, fails: bool) -> None:
+        """The mouse's next press must not pass for Enter's, though Enter's handler raised."""
+        nav = PopupKeyboardNav(MagicMock())
+        seen: list[bool] = []
+
+        def press(*, duration: float) -> None:
+            assert duration == 0  # over on return: a timed one is released after the flag is down
+            seen.append(nav.is_pressing_bubble)
+            if fails:
+                raise RuntimeError
+
+        entry = MagicMock()
+        entry.ids.the_text_id.trigger_action.side_effect = press
+        assert nav.is_pressing_bubble is False
+        with (
+            patch.object(PopupKeyboardNav, "_get_entries", return_value=[entry]),
+            pytest.raises(RuntimeError) if fails else contextlib.nullcontext(),
+        ):
+            nav.handle_key(_module.KEY_ENTER)
+
+        assert seen == [True]
+        assert nav.is_pressing_bubble is False
 
     def test_a_focus_past_the_last_entry_is_brought_back_to_it(self) -> None:
         nav = PopupKeyboardNav(MagicMock())

@@ -927,19 +927,29 @@ class TestBubbleOpensTheComic:
     """A pressed speech bubble names one page: its comic opens there, with no picture pressed."""
 
     @staticmethod
-    def _press(main_screen: MainScreen, screen: Any) -> None:  # noqa: ANN401
+    def _press(
+        main_screen: MainScreen,
+        screen: Any,  # noqa: ANN401
+        *,
+        keyboard_initiated: bool = True,
+    ) -> None:
         """Tell the main screen a bubble's story is on the title view, and run what it defers."""
         main_screen._nav_coord.current_fanta_info = MagicMock()
         with patch.object(barks_reader.ui.main_screen, "Clock") as clock:
-            screen.on_bubble_title_shown()
+            screen.on_bubble_title_shown(keyboard_initiated=keyboard_initiated)
             main_screen._nav_coord.read_comic.assert_not_called()  # the portal has the keys first
-            main_screen._nav.focus_title_portal_after_popup_goto.assert_called_once_with(screen)
+            main_screen._nav.focus_title_portal_after_popup_goto.assert_called_once_with(
+                screen, keyboard_initiated=keyboard_initiated
+            )
             clock.schedule_once.call_args.args[0](0)
 
-    def test_from_the_word_search(self, main_screen: MainScreen) -> None:
+    @pytest.mark.parametrize("keyboard_initiated", [True, False])
+    def test_from_the_word_search(self, main_screen: MainScreen, keyboard_initiated: bool) -> None:
         main_screen._app_initializer.is_fanta_volumes_state_ok.return_value = (True, "")
         with patch.object(main_screen, "_count_comic_opened_from_portal") as count_opened:
-            self._press(main_screen, main_screen._search_screen)
+            self._press(
+                main_screen, main_screen._search_screen, keyboard_initiated=keyboard_initiated
+            )
         main_screen._nav.save_focus_before_reader.assert_called_once_with()
         main_screen._nav_coord.read_comic.assert_called_once_with()
         count_opened.assert_not_called()  # the caption teaches the picture's press

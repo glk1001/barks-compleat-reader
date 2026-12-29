@@ -765,6 +765,40 @@ def test_a_tapped_word_stays_marked_and_its_speaker_list_is_picked_by_tap(boot: 
     assert not [t for t in shown if t.kind == "_SaidByItem"], "the list closes on a pick"
 
 
+def _word_listed(boot: AppBoot) -> Driver:
+    """Type a word into the box, which gives the search the keys, and tap the word's chip."""
+    word = expected.words_matching(SAID_BY_QUERY)[0]
+    d = _boot(boot, nodes.WORD_SEARCH, cues=nodes.NO_CUES)
+    search.type_query(d, SAID_BY_QUERY)
+    d.key_then_wait(d.FOCUS_MOVED, "Down")  # out of the box
+    d.settle()
+    with d.expect(pattern(markers.SEARCH_WORD_RESULTS)):
+        taps.tap_then_wait(
+            d, pattern(markers.WORD_SELECTED_CHIP, word=word), kind="_SearchResultButton", text=word
+        )
+    d.settle()
+    return d
+
+
+def _assert_no_keys_focus_after_the_comic(d: Driver) -> None:
+    d.close_reader()
+    d.wait_title_fade()
+    assert d.match_count(pattern(markers.TITLE_VIEW_ENTERED_NAV)) == 0, (
+        "the comic's close drew a ring"
+    )
+    assert d.match_count(d.ENTERED_AT_PORTAL) == 0, "a tap gave the portal the keys"
+
+
+def test_a_bubble_tapped_after_a_typed_search_leaves_no_focus_ring(boot: AppBoot) -> None:
+    """The box's keys are not the tap's: closed, the comic a bubble opened leaves no ring."""
+    d = _word_listed(boot)
+    with d.expect(markers.BUBBLES_POPUP_OPENED):
+        taps.tap(d, kind="TitleShowSpeechButton")
+    with d.expect(d.ALL_IMAGES_LOADED, timeout=30):
+        taps.tap(d, kv_id="the_text_id")
+    _assert_no_keys_focus_after_the_comic(d)
+
+
 NESTING_GROUP = "chemistry"
 SUBGROUP = "chemical names"
 

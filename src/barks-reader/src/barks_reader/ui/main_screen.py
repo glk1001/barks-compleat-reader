@@ -1269,18 +1269,24 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         if self._open_selected_comic("Title portal image pressed"):
             self._count_comic_opened_from_portal()
 
-    def _open_comic_from_bubble(self, screen: IndexScreen | SearchScreen) -> None:
+    def _open_comic_from_bubble(
+        self, screen: IndexScreen | SearchScreen, *, keyboard_initiated: bool
+    ) -> None:
         """Open the comic at a pressed speech bubble's page, which the title view now offers.
 
         The bubble named one page, so the comic opens without a press of the picture: it
         is not counted against the picture's caption, which is there to teach that press.
-        The title portal takes the keys first, so the comic's close gives them back there.
+        For a bubble pressed by the keys, the title portal takes them first, so the comic's
+        close gives them back there; one pressed by the mouse leaves no focus ring.
 
         Args:
             screen: The search or index screen whose bubble was pressed.
+            keyboard_initiated: Whether Enter pressed the bubble, not the mouse or a touch.
 
         """
-        self._nav.focus_title_portal_after_popup_goto(screen)  # done a frame from now
+        self._nav.focus_title_portal_after_popup_goto(  # by the keys, done a frame from now
+            screen, keyboard_initiated=keyboard_initiated
+        )
         Clock.schedule_once(lambda _dt: self._open_selected_comic("Speech bubble pressed"), 0)
 
     def _open_selected_comic(self, asked_by: str) -> bool:

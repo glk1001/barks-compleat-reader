@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, cast
 from unittest.mock import MagicMock, patch
 
 import pytest
+from barks_reader.core import log_markers
 from barks_reader.core.keys import (
     KEY_DOWN,
     KEY_ENTER,
@@ -1279,12 +1280,41 @@ class TestTitleViewFocusHandoff:
         index_screen = MagicMock()
 
         with patch.object(nav_module, "Clock") as mock_clock:
-            nav.focus_title_portal_after_popup_goto(index_screen)
+            nav.focus_title_portal_after_popup_goto(index_screen, keyboard_initiated=True)
             index_screen.exit_nav_focus.assert_not_called()
             mock_clock.schedule_once.call_args[0][0](0)
 
         index_screen.exit_nav_focus.assert_called_once_with()
         nav._bottom_title_view_screen.enter_nav_focus_at_portal.assert_called_once()  # ty: ignore[missing-attribute]
+
+    def test_a_bubble_pressed_by_mouse_drops_the_focus_the_search_box_took(
+        self, nav: MainScreenNavigation
+    ) -> None:
+        """Opening the search puts the keys in its box; the comic's close then drew a ring."""
+        self._in_bottom_focus(nav)
+        search = cast("MagicMock", nav._search_screen)
+        search.is_visible = False  # the title view has taken its place
+        nav._bottom_title_view_screen.is_visible = True
+
+        with patch.object(nav_module, "Clock") as mock_clock:
+            nav.focus_title_portal_after_popup_goto(search, keyboard_initiated=False)
+
+        mock_clock.schedule_once.assert_not_called()
+        search.exit_nav_focus.assert_called_once_with()  # hidden, it is not the region's to clear
+        assert nav.is_in_bottom_focus is False
+
+        nav.save_focus_before_reader()
+        nav.restore_focus_after_reader()
+        assert nav.is_in_bottom_focus is False
+        nav._bottom_title_view_screen.enter_nav_focus.assert_not_called()  # ty: ignore[missing-attribute]
+
+    def test_a_bubble_pressed_by_mouse_with_the_keys_on_the_tree_leaves_them(
+        self, nav: MainScreenNavigation, loguru_sink: list[str]
+    ) -> None:
+        screen = MagicMock()
+        nav.focus_title_portal_after_popup_goto(screen, keyboard_initiated=False)
+        screen.exit_nav_focus.assert_not_called()
+        assert log_markers.EXITED_BOTTOM_FOCUS not in loguru_sink
 
 
 class TestWikiGotoTitleFocus:

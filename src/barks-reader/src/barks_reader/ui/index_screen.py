@@ -4,7 +4,7 @@ import string
 from abc import abstractmethod
 from enum import Enum, auto
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Self, cast
+from typing import TYPE_CHECKING, Any, Protocol, Self, cast
 
 from barks_fantagraphics.barks_titles import Titles
 from barks_fantagraphics.speech_markup import escape_markup
@@ -308,6 +308,18 @@ def show_speech_bubbles_popup(
 POPUP_NAV_FOCUS_GROUP = "popup_nav_focus"
 
 
+class BubbleTitleShown(Protocol):
+    """What a screen calls once a pressed bubble's story is on the title view."""
+
+    def __call__(self, *, keyboard_initiated: bool) -> None:
+        """Open the story's comic at the bubble's page.
+
+        Args:
+            keyboard_initiated: Whether Enter pressed the bubble, not the mouse or a touch.
+
+        """
+
+
 class PopupKeyboardNav:
     """Keyboard navigation helper for SpeechBubblesPopup.
 
@@ -324,6 +336,7 @@ class PopupKeyboardNav:
     def __init__(self, popup: SpeechBubblesPopup) -> None:
         self._popup = popup
         self._focused_idx: int = 0
+        self._pressing_focused = False
         popup.key_handler = self.handle_key
         popup.bind(on_open=self._on_opened)
         popup.bind(on_dismiss=self._on_dismissed)
@@ -336,6 +349,15 @@ class PopupKeyboardNav:
         of a second is for the row behind, and not for the bubble the ring was on.
         """
         return self._popup.parent is not None and not self._popup.is_closing
+
+    @property
+    def is_pressing_bubble(self) -> bool:
+        """Whether the bubble being pressed is pressed by Enter, not by mouse or touch.
+
+        A bubble's press looks the same to its handler either way, and only one by the
+        keys leaves a focus ring where it goes.
+        """
+        return self._pressing_focused
 
     def handle_key(self, key: int) -> bool:
         """Act on a key pressed while the popup is open.
@@ -387,7 +409,12 @@ class PopupKeyboardNav:
     def _activate_focused(self) -> None:
         entries = self._get_entries()
         if entries and self._focused_idx < len(entries):
-            entries[self._focused_idx].ids.the_text_id.trigger_action(duration=0)
+            self._pressing_focused = True
+            try:
+                # With no duration the press is over, its handler run, on return.
+                entries[self._focused_idx].ids.the_text_id.trigger_action(duration=0)
+            finally:
+                self._pressing_focused = False
 
     def _draw_focus(self) -> None:
         entries = self._get_entries()
@@ -520,7 +547,7 @@ class IndexScreen(NavExitMixin, FloatLayout):
         self.on_goto_title: Callable[[ImageInfo, str, tuple[str, ...]], bool] | None = None
         # Called once the story of a pressed speech bubble is on the title view, with the
         # bubble's page offered: the main screen opens its comic there.
-        self.on_bubble_title_shown: Callable[[], None] | None = None
+        self.on_bubble_title_shown: BubbleTitleShown | None = None
 
         self.treeview_index_node: MainTreeViewNode | None = None
 

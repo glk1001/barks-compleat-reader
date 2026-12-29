@@ -1254,6 +1254,23 @@ def test_a_bubble_goto_with_nothing_to_open_the_comic_still_goes_to_the_title(
     goto.assert_called_once()
 
 
+@pytest.mark.parametrize("by_keyboard", [True, False])
+def test_how_a_bubble_was_pressed_is_read_at_the_press(
+    speech_index_screen: SpeechIndexScreen, by_keyboard: bool
+) -> None:
+    """The story is gone to a moment later, with Enter's press over by then."""
+    popup_nav = cast("MagicMock", speech_index_screen._popup_nav)
+    popup_nav.is_pressing_bubble = by_keyboard
+    speech_index_screen.on_goto_title = MagicMock(return_value=True)
+    title_shown = MagicMock()
+    speech_index_screen.on_bubble_title_shown = title_shown
+    with patch.object(Clock, "schedule_once") as schedule:
+        speech_index_screen._handle_title_from_bubble_press("Donald Duck Finds Pirate Gold", "5")
+    popup_nav.is_pressing_bubble = not by_keyboard
+    run_last_scheduled(schedule)
+    title_shown.assert_called_once_with(keyboard_initiated=by_keyboard)
+
+
 def test_a_bubble_goto_to_a_title_the_app_does_not_have_is_reported_and_goes_nowhere(
     speech_index_screen: SpeechIndexScreen, loguru_sink: list[str]
 ) -> None:

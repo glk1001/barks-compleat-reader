@@ -3776,6 +3776,7 @@ class TestBackgroundAndGoto:
             bare.on_goto_background_title_func = MagicMock()
             bare.on_goto_title_with_page = MagicMock()
             bare.on_bubble_title_shown = MagicMock()
+            bare._popup_nav = MagicMock(is_pressing_bubble=False)
             bare._selected_result_buttons = {}
             yield bare
 
@@ -4073,6 +4074,22 @@ class TestBackgroundAndGoto:
         with patch.object(search_screen.Clock, "schedule_once", side_effect=run_at_once):
             screen._handle_bubble_title_press(ENUM_TO_STR_TITLE[HELMET], "3")
         assert cast("MagicMock", screen.on_bubble_title_shown).call_count == int(shown)
+
+    @pytest.mark.parametrize("by_keyboard", [True, False])
+    def test_how_a_bubble_was_pressed_is_read_at_the_press(
+        self, screen: SearchScreen, by_keyboard: bool
+    ) -> None:
+        """The story is gone to a moment later, with Enter's press over by then."""
+        screen._speech_bubble_popup = MagicMock()
+        screen._popup_nav = MagicMock(is_pressing_bubble=by_keyboard)
+        screen._bubble_title_pages = ("3",)
+        with patch.object(search_screen.Clock, "schedule_once") as schedule:
+            screen._handle_bubble_title_press(ENUM_TO_STR_TITLE[HELMET], "3")
+        screen._popup_nav.is_pressing_bubble = not by_keyboard
+        schedule.call_args.args[0](0)
+        cast("MagicMock", screen.on_bubble_title_shown).assert_called_once_with(
+            keyboard_initiated=by_keyboard
+        )
 
     def test_a_row_picked_opens_no_comic(self, screen: SearchScreen) -> None:
         """A row may list several pages: the title view is where one is chosen."""

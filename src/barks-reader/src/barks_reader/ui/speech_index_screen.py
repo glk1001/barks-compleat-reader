@@ -468,12 +468,13 @@ class SpeechSubItemsIndexScreen(IndexScreen):
             return
         image_info = ImageInfo(from_title=title, filename=None)
         pages = self._bubble_title_pages
+        by_keyboard = self._popup_nav.is_pressing_bubble  # read now: the press is over by then
 
         def goto_title() -> None:
             if not self._goto_title_or_notice(image_info, page_to_goto, pages):
                 return
             if self.on_bubble_title_shown is not None:
-                self.on_bubble_title_shown()
+                self.on_bubble_title_shown(keyboard_initiated=by_keyboard)
 
         Clock.schedule_once(lambda _dt: goto_title(), 0.01)
 
