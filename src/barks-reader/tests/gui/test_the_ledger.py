@@ -226,11 +226,11 @@ def test_taps_show_a_chapter_and_open_a_story_at_its_page(boot: AppBoot) -> None
         d.expect(MAIN_ENTERED),
     ):
         taps.tap(d, kind="LedgerSumRow", text=row.thing)
-    # A tap leaves the keys with the tree, so Go Back needs no Escape first.
+    # A tap leaves the keys with the tree, so Go Back needs no Escape first. The ring is on
+    # the sum, though the keys never were: it is how the reader finds it again.
     with (
         d.expect(_line(markers.QUOTE_BOOK_RESUMED, row="2", name=WAGES)),
-        d.expect(_chapter_in_focus(WAGES)),
+        d.expect(_sum_in_focus(WAGES, 1)),
         d.expect(LEDGER_ENTERED),
     ):
         d.go_back()
-    assert d.match_count(_sum_in_focus(WAGES, 1)) == 0

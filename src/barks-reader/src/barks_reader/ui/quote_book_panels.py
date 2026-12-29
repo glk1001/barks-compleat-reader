@@ -17,9 +17,11 @@ the same few chapters.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, override
 
 from barks_kivy_ui.scrolling import ReaderScrollView
+from kivy.animation import Animation
+from kivy.clock import Clock
 from kivy.graphics import Color, Rectangle, RoundedRectangle
 from kivy.metrics import dp
 from kivy.properties import StringProperty  # ty: ignore[import-not-found]
@@ -29,6 +31,7 @@ from kivy.uix.gridlayout import GridLayout
 from kivy.uix.label import Label
 
 from barks_reader.core.reader_palette import theme
+from barks_reader.core.scroll_reveal import scroll_y_keeping_row
 
 from .font_manager import SPEECH_FONT
 from .reader_keyboard_nav import clear_focus_in_list, update_focus_in_list
@@ -281,15 +284,28 @@ class QuoteChaptersPanel(BoxLayout):
 
 
 class QuoteRowsPanel(BoxLayout):
-    """The chapter that is shown: its opening lines, and its rows."""
+    """The chapter that is shown: its opening lines, and under them its rows, which scroll."""
 
     def __init__(self, **kwargs: object) -> None:
         super().__init__(orientation="vertical", padding=(dp(14), 0, dp(14), dp(8)), **kwargs)
         self._scroll = ReaderScrollView(do_scroll_x=False)
+        self._clear_of_the_bar = self._scroll.bar_width + dp(_BAR_GAP)
+        self._opening = wrapped_text("", _OPENING_FONT_SIZE, theme().text_secondary)
+        self._opening.line_height = _OPENING_LINE_HEIGHT
+        self._opening.italic = True
+        side, end = dp(ROW_PADDING[0]), dp(ROW_PADDING[1])
+        self._opening.padding = (side, end, side + self._clear_of_the_bar, end)
+        self.add_widget(self._opening)
         self.add_widget(self._scroll)
         # Every chapter laid out so far, by its name.
         self._lists: dict[str, tuple[GridLayout, list[QuoteBookRow]]] = {}
         self._rows: list[QuoteBookRow] = []
+        # The row kept where it is in the view while the list is laid out, and how far its
+        # top is below the view's; None once the reader has moved, or when none is kept.
+        self._kept: tuple[QuoteBookRow, float] | None = None
+        # After a layout, and before the frame is drawn.
+        self._keep_soon = Clock.create_trigger(self._keep_the_row, -1)
+        self._scroll.bind(size=self._keep_soon)
 
     @property
     def rows(self) -> list[QuoteBookRow]:
@@ -311,6 +327,7 @@ class QuoteRowsPanel(BoxLayout):
         if chapter.name not in self._lists:
             self._lists[chapter.name] = self._lay_out(chapter, make_row, on_row)
         listed, self._rows = self._lists[chapter.name]
+        self._opening.text = chapter.opening
         self._scroll.clear_widgets()
         self._scroll.add_widget(listed)
         self._scroll.scroll_y = 1.0
@@ -318,53 +335,87 @@ class QuoteRowsPanel(BoxLayout):
     def clear(self) -> None:
         """Show nothing, and let every chapter's rows go."""
         self.focus_row(None)
+        self._opening.text = ""
         self._scroll.clear_widgets()
         self._lists = {}
         self._rows = []
 
-    def focus_row(self, index: int | None) -> None:
-        """Put the keyboard's ring on a row and bring it into view.
-
-        Args:
-            index: The row's place in the chapter; None to take the ring off the list.
-
-        """
-        if index is None:
-            clear_focus_in_list(self._rows, _ROW_FOCUS_GROUP)
-            return
-        update_focus_in_list(self._rows, index, _ROW_FOCUS_GROUP)
-        if index == 0:
-            # The opening lines come back into view with the first row.
-            self._scroll.scroll_y = 1.0
-            return
-        self._scroll.scroll_into_view(self._rows[index])
-
-    def bring_into_view(self, index: int) -> None:
-        """Scroll to a row, with no ring put on it.
+    def place_in_view(self, index: int) -> float:
+        """Return how far a row's top is below the top of the view, in pixels.
 
         Args:
             index: The row's place in the chapter.
 
         """
+        (listed,) = self._scroll.children
+        scrolled = (1.0 - self._scroll.scroll_y) * max(0.0, listed.height - self._scroll.height)
+        return listed.top - self._rows[index].top - scrolled
+
+    def focus_row(self, index: int | None, place: float | None = None) -> None:
+        """Put the keyboard's ring on a row and bring it into view.
+
+        Args:
+            index: The row's place in the chapter; None to take the ring off the list.
+            place: Where in the view to show it, from `place_in_view`; None to scroll no
+                further than brings it into view.
+
+        """
+        self._kept = None
+        if index is None:
+            clear_focus_in_list(self._rows, _ROW_FOCUS_GROUP)
+            return
+        update_focus_in_list(self._rows, index, _ROW_FOCUS_GROUP)
+        if place is not None:
+            Animation.stop_all(self._scroll, "scroll_y")
+            self._kept = (self._rows[index], place)
+            self._keep_soon()
+            return
+        if index == 0:
+            # All the way up, and not only until the row is in view.
+            self._scroll.scroll_y = 1.0
+            return
         self._scroll.scroll_into_view(self._rows[index])
+
+    @override
+    def on_touch_down(self, touch: object) -> bool:
+        """Let go of a row that is kept in its place: the reader may be about to scroll."""
+        self._kept = None
+        return bool(super().on_touch_down(touch))
+
+    def _keep_the_row(self, *_args: object) -> None:
+        """Scroll the list so that the row kept is at its place in the view.
+
+        Run after each layout, and not once: a list just made gets its height, and its
+        rows their places, over several. A row that was partly out of view is shown whole.
+        """
+        if self._kept is None:
+            return
+        row, place = self._kept
+        (listed,) = self._scroll.children
+        lowest = max(0.0, self._scroll.height - row.height)
+        scroll_y = scroll_y_keeping_row(
+            row_from_content_top=listed.top - row.top,
+            row_from_view_top=min(max(place, 0.0), lowest),
+            content_height=listed.height,
+            view_height=self._scroll.height,
+        )
+        self._scroll.scroll_y = 1.0 if scroll_y is None else scroll_y
 
     def _lay_out(
         self, chapter: QuoteChapter[Any], make_row: MakeRow, on_row: Callable[[int], None]
     ) -> tuple[GridLayout, list[QuoteBookRow]]:
-        clear_of_the_bar = self._scroll.bar_width + dp(_BAR_GAP)
         listed = GridLayout(
-            cols=1, size_hint_y=None, spacing=dp(3), padding=(0, dp(4), clear_of_the_bar, dp(4))
+            cols=1,
+            size_hint_y=None,
+            spacing=dp(3),
+            padding=(0, dp(4), self._clear_of_the_bar, dp(4)),
         )
-        listed.bind(minimum_height=listed.setter("height"))
-        opening = wrapped_text(chapter.opening, _OPENING_FONT_SIZE, theme().text_secondary)
-        opening.line_height = _OPENING_LINE_HEIGHT
-        opening.italic = True
-        opening.padding = (dp(ROW_PADDING[0]), dp(ROW_PADDING[1]))
-        listed.add_widget(opening)
+        listed.bind(minimum_height=listed.setter("height"), size=self._keep_soon)
         rows: list[QuoteBookRow] = []
         for index, line in enumerate(chapter.rows):
             row = make_row(line, index)
             row.bind(on_release=lambda _row, index=index: on_row(index))
+            row.bind(pos=self._keep_soon, size=self._keep_soon)
             rows.append(row)
             listed.add_widget(row)
         return listed, rows

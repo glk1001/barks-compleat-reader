@@ -144,8 +144,9 @@ class QuoteBookScreen(ReaderScreen, ActionBarNavMixin):
         # Where the reader is. Kept when the book closes for a story, so that it opens
         # there again; a new one, on the first chapter, after any other close.
         self._cursor: QuoteBookCursor[Any] | None = None
-        # The row whose story the book was left for; None when it was closed.
-        self._left_at: int | None = None
+        # The row whose story the book was left for, and its place in the view; None when
+        # it was closed.
+        self._left_at: tuple[int, float] | None = None
         self._is_open = False
 
         self._setup_action_bar_nav([self.ids.close_button])
@@ -173,7 +174,7 @@ class QuoteBookScreen(ReaderScreen, ActionBarNavMixin):
         """Show the book and take the keys.
 
         On its first chapter; or, when it was last closed to open a story, on the row it
-        was opened from.
+        was opened from, as far down the view as it was then.
         """
         self.action_bar_title = get_action_bar_title(self._font_manager, self._book.title)
         chapters = self._book.chapters()
@@ -183,11 +184,13 @@ class QuoteBookScreen(ReaderScreen, ActionBarNavMixin):
         self._is_open = True
         self._wallpaper_for = None
         self._chapters_panel.show(chapters, self._on_chapter_pressed)
-        self._show_the_chapter()
-        if left_at is not None:
+        if left_at is None:
+            self._show_the_chapter()
+        else:
+            index, place = left_at
+            self._show_the_chapter(place)
             name = self._cursor.chapter.name
-            self._log(log_markers.QUOTE_BOOK_RESUMED, row=left_at + 1, name=name)
-            self._rows_panel.bring_into_view(left_at)
+            self._log(log_markers.QUOTE_BOOK_RESUMED, row=index + 1, name=name)
 
         # Unbind first: re-opening without a close in between would double-bind.
         Window.unbind(on_key_down=self._on_key_down)
@@ -222,8 +225,13 @@ class QuoteBookScreen(ReaderScreen, ActionBarNavMixin):
 
     # --- The page --------------------------------------------------------
 
-    def _show_the_chapter(self) -> None:
-        """Show the chapter the reader is on, and what has the focus."""
+    def _show_the_chapter(self, place: float | None = None) -> None:
+        """Show the chapter the reader is on, and what has the focus.
+
+        Args:
+            place: Where in the view to show the row in focus; None for just in view.
+
+        """
         cursor = self._cursor
         assert cursor is not None  # Made at the open, before anything is shown.
         timing = Timing()
@@ -234,10 +242,15 @@ class QuoteBookScreen(ReaderScreen, ActionBarNavMixin):
             rows=len(cursor.chapter.rows),
             elapsed=timing.get_elapsed_time_with_unit(),
         )
-        self._show_the_focus()
+        self._show_the_focus(place)
 
-    def _show_the_focus(self) -> None:
-        """Put the keyboard's ring where the keys are: on a chapter, a row, or the bar's own."""
+    def _show_the_focus(self, place: float | None = None) -> None:
+        """Put the keyboard's ring where the keys are: on a chapter, a row, or the bar's own.
+
+        Args:
+            place: Where in the view to show a row; None for just in view.
+
+        """
         cursor = self._cursor
         if cursor is None:
             return
@@ -245,7 +258,7 @@ class QuoteBookScreen(ReaderScreen, ActionBarNavMixin):
         self._chapters_panel.light(
             cursor.chapter_index, has_the_keys=cursor.row_index is None and not self._menu_mode
         )
-        self._rows_panel.focus_row(cursor.row_index)
+        self._rows_panel.focus_row(cursor.row_index, place)
         self._hang_the_wallpaper()
 
     def _hang_the_wallpaper(self, *_args: object) -> None:
@@ -326,9 +339,9 @@ class QuoteBookScreen(ReaderScreen, ActionBarNavMixin):
     def _open_the_story(self, *, by_keyboard: bool) -> None:
         """Close the book and hand the story of the row in focus to the main screen.
 
-        The book opens next where it is now: with its ring on the row when the keys
-        chose it, and the row in view but no ring on it when a tap did, since the keys
-        were never on that row.
+        The book opens next where it is now, with its ring on the row: a tap's as well as
+        the keys', so that the reader can see which one it was. The list is scrolled as it
+        is now, too.
         """
         cursor = self._cursor
         assert cursor is not None
@@ -340,9 +353,9 @@ class QuoteBookScreen(ReaderScreen, ActionBarNavMixin):
             page=row.page or "",
             name=cursor.chapter.name,
         )
-        self._left_at = cursor.row_index
-        if not by_keyboard:
-            cursor.back()  # out of the rows, onto their chapter
+        index = cursor.row_index
+        assert index is not None  # As the row is.
+        self._left_at = (index, self._rows_panel.place_in_view(index))
         self.close()
         pages = () if row.page is None else (row.page,)
         self._on_open_story(row.title, pages, keyboard_initiated=by_keyboard)

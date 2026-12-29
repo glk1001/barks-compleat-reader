@@ -403,18 +403,22 @@ class TestOpeningAStory:
     def test_it_opens_next_on_that_row(
         self, screen: QuoteBookScreen, loguru_sink: list[str], by_keyboard: bool
     ) -> None:
-        """With the ring on it when the keys chose it; a tap's row is only in view."""
+        """With the ring on it, for a tap too, and as far down the view as it was."""
         _open(screen)
-        with patch.object(quote_book_screen_module, "Window"):
+        place = 123.0
+        with (
+            patch.object(quote_book_screen_module, "Window"),
+            patch.object(screen.ids["quote_book_rows"], "place_in_view", return_value=place),
+        ):
             if by_keyboard:
                 _keys(screen, KEY_ENTER, KEY_DOWN, KEY_DOWN, KEY_ENTER)
             else:
                 screen._on_row_pressed(2)
-        with patch.object(screen.ids["quote_book_rows"], "bring_into_view") as into_view:
+        with patch.object(screen.ids["quote_book_rows"], "focus_row") as focus_row:
             _open(screen)
-        into_view.assert_called_once_with(2)
+        focus_row.assert_called_with(2, place)
         assert screen._cursor is not None
-        assert screen._cursor.row_index == (2 if by_keyboard else None)
+        assert screen._cursor.row_index == 2  # noqa: PLR2004
         assert 'Ledger: back on row 3 of "Scrooge\'s Fortune".' in loguru_sink
 
     def test_closed_by_the_bar_it_opens_next_on_the_first_chapter(
