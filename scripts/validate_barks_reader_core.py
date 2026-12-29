@@ -18,10 +18,11 @@ from configparser import ConfigParser
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path, PurePath
-from typing import Protocol
+from typing import NamedTuple
 
 import generated_files
 from barks_fantagraphics.barks_ledger import BARKS_LEDGER
+from barks_fantagraphics.barks_quotes import BARKS_QUOTES
 from barks_fantagraphics.barks_tags import BARKS_TAGGED_PAGES, BARKS_TAGGED_TITLES, Tags
 from barks_fantagraphics.barks_tags_data import SPLASH_EXCEPTIONS
 from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, STR_TITLE_TO_ENUM, Titles
@@ -2876,8 +2877,8 @@ def phase13_search_index(
             f' first=page {page} group {group} {entity_type} "{name}"'
         )
 
-    ledger = itertools.chain.from_iterable(BARKS_LEDGER.values())
-    _check_quotes(phase, engine, titles_filter, "ledger", ledger)
+    _check_quotes(phase, engine, titles_filter, "ledger", _ledger_quotes())
+    _check_quotes(phase, engine, titles_filter, "quotes", _quotable_quotes())
 
     if titles_filter is None:
         _check_index_sidecars(phase, engine, contents)
@@ -3022,29 +3023,48 @@ def _read_index_bubbles(engine: SearchEngine, only_titles: set[str] | None) -> _
     return contents
 
 
-class _Quoted(Protocol):
-    """What the check of a table of quotes reads of one: the words, and who says them where."""
+@dataclass(frozen=True, slots=True)
+class TableQuote:
+    """One quote of a table of quotes: the words, and who says them where.
 
-    @property
-    def title(self) -> Titles:
-        """The story."""
+    Attributes:
+        title: The story.
+        page: The page of the story, as the index numbers it; None for a one-pager.
+        speaker: Who says it, as the index stores a speaker.
+        quote: The bubble's words, or a part of them.
+        type: What kind of lettering it is; None when the table does not say.
 
-    @property
-    def page(self) -> str | None:
-        """The page of the story, as the index numbers it; None for a one-pager."""
+    """
 
-    @property
-    def speaker(self) -> str:
-        """Who says it, as the index stores a speaker."""
+    title: Titles
+    page: str | None
+    speaker: str
+    quote: str
+    type: str | None = None
 
-    @property
-    def quote(self) -> str:
-        """The bubble's words, or a part of them."""
+
+def _ledger_quotes() -> Iterator[TableQuote]:
+    for entry in itertools.chain.from_iterable(BARKS_LEDGER.values()):
+        yield TableQuote(entry.title, entry.page, entry.speaker, entry.quote)
+
+
+def _quotable_quotes() -> Iterator[TableQuote]:
+    for entry in itertools.chain.from_iterable(BARKS_QUOTES.values()):
+        for balloon in entry.balloons:
+            page = balloon.page or entry.page
+            yield TableQuote(entry.title, page, balloon.speaker, balloon.text, balloon.type)
+
+
+class _Bubble(NamedTuple):
+    page: str  # of the story
+    speaker: str
+    type: str  # "" in an index built before the type was stored
+    text: str
 
 
 def _bubbles_by_title(
     engine: SearchEngine, titles: set[str]
-) -> tuple[dict[str, list[tuple[str, str, str]]], dict[str, list[tuple[str, str]]]]:
+) -> tuple[dict[str, list[_Bubble]], dict[str, list[tuple[str, str]]]]:
     """Read the bubbles of some titles, a one-pager's as its own and not the story's it is in.
 
     Args:
@@ -3052,12 +3072,12 @@ def _bubbles_by_title(
         titles: The titles.
 
     Returns:
-        Per title, the (page of the story, speaker, text) of each of its bubbles; and per
-        title the index has a one-pager's bubbles under, the (one-pager, text) of each.
+        Per title, its bubbles; and per title the index has a one-pager's bubbles under,
+        the (one-pager, text) of each.
 
     """
     one_pager_at = {(volume, page): title for title, volume, page in get_index_one_pagers()}
-    bubbles_of: dict[str, list[tuple[str, str, str]]] = {}
+    bubbles_of: dict[str, list[_Bubble]] = {}
     one_pagers_in: dict[str, list[tuple[str, str]]] = {}
     for fields in engine.iter_all_stored_fields():
         indexed_as = fields["title"]
@@ -3066,7 +3086,9 @@ def _bubbles_by_title(
             continue
         text = " ".join(_ai_text(fields).split())
         bubbles_of.setdefault(title_str, []).append(
-            (fields["comic_page"], fields.get("speaker") or "", text)
+            _Bubble(
+                fields["comic_page"], fields.get("speaker") or "", fields.get("type") or "", text
+            )
         )
         if title_str != indexed_as:
             one_pagers_in.setdefault(indexed_as, []).append((title_str, text))
@@ -3078,9 +3100,9 @@ def _check_quotes(
     engine: SearchEngine,
     titles_filter: list[str] | None,
     table: str,
-    quotes: Iterable[_Quoted],
+    quotes: Iterable[TableQuote],
 ) -> None:
-    """Check every quote of a table is said on its page, by its speaker.
+    """Check every quote of a table is said on its page, by its speaker, in its lettering.
 
     Such a table was copied from the index row by row, and the index is built again
     from corrected bubbles: a correction to a quoted bubble shows up here. It goes by the
@@ -3094,38 +3116,59 @@ def _check_quotes(
     Args:
         phase: The Search Index phase.
         engine: The index.
-        titles_filter: Optional subset of titles. ``None`` checks every entry.
+        titles_filter: Optional subset of titles. ``None`` checks every quote.
         table: The table's name, as the errors give it: "ledger".
         quotes: The table's quotes.
 
     """
-    entries_of: dict[str, list[_Quoted]] = {}
-    for entry in quotes:
-        title_str = ENUM_TO_STR_TITLE[entry.title]
+    quotes_of: dict[str, list[TableQuote]] = {}
+    for quote in quotes:
+        title_str = ENUM_TO_STR_TITLE[quote.title]
         if titles_filter is None or title_str in titles_filter:
-            entries_of.setdefault(title_str, []).append(entry)
+            quotes_of.setdefault(title_str, []).append(quote)
 
-    bubbles_of, one_pagers_in = _bubbles_by_title(engine, set(entries_of))
+    bubbles_of, one_pagers_in = _bubbles_by_title(engine, set(quotes_of))
     for title_str, bubbles in bubbles_of.items():
-        for entry in entries_of.get(title_str, []):
-            said = [(page, speaker) for page, speaker, text in bubbles if entry.quote in text]
-            speakers = {speaker for page, speaker in said if entry.page in {None, page}}
-            if entry.speaker in speakers:
-                continue
-            if speakers:
-                kind = f"{table}_speaker_differs"
-                found = f'{table}="{entry.speaker}" index={sorted(speakers)}'
-            else:
-                kind = f"{table}_quote_not_on_page"
-                found = f"other_pages={sorted({page for page, _speaker in said})}"
-                one_pagers = {
-                    t for t, text in one_pagers_in.get(title_str, []) if entry.quote in text
-                }
-                if one_pagers:
-                    found += f" one_pagers={sorted(one_pagers)}"
-            phase.add(
-                f'Title:{title_str} kind={kind} page={entry.page} {found} quote="{entry.quote}"'
-            )
+        for quote in quotes_of.get(title_str, []):
+            wrong = _wrong_with_quote(quote, table, bubbles, one_pagers_in.get(title_str, []))
+            if wrong is not None:
+                kind, found = wrong
+                phase.add(
+                    f"Title:{title_str} kind={table}_{kind} page={quote.page} {found}"
+                    f' quote="{quote.quote}"'
+                )
+
+
+def _wrong_with_quote(
+    quote: TableQuote, table: str, bubbles: list[_Bubble], one_pagers: list[tuple[str, str]]
+) -> tuple[str, str] | None:
+    """Return the kind of error a quote is and what was found instead, or None if it is right.
+
+    Args:
+        quote: The quote.
+        table: Its table's name.
+        bubbles: Its title's bubbles.
+        one_pagers: The (one-pager, text) of each bubble the index has under its title that
+            is a one-pager's.
+
+    """
+    said = [bubble for bubble in bubbles if quote.quote in bubble.text]
+    on_page = [bubble for bubble in said if quote.page in {None, bubble.page}]
+    if not on_page:
+        found = f"other_pages={sorted({bubble.page for bubble in said})}"
+        named = {title for title, text in one_pagers if quote.quote in text}
+        return "quote_not_on_page", found + (f" one_pagers={sorted(named)}" if named else "")
+
+    by_speaker = [bubble for bubble in on_page if bubble.speaker == quote.speaker]
+    if not by_speaker:
+        speakers = sorted({bubble.speaker for bubble in on_page})
+        return "speaker_differs", f'{table}="{quote.speaker}" index={speakers}'
+
+    # An index with no types is for the check of the speech charts to report.
+    types = {bubble.type for bubble in by_speaker}
+    if quote.type is None or types & {quote.type, ""}:
+        return None
+    return "type_differs", f'{table}="{quote.type}" index={sorted(types)}'
 
 
 def _check_speech_charts(phase: PhaseResult, engine: SearchEngine, statistics_dir: Path) -> None:

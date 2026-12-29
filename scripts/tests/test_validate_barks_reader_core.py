@@ -18,12 +18,13 @@ import zipfile
 from configparser import ConfigParser
 from dataclasses import replace
 from pathlib import Path, PureWindowsPath
-from typing import TYPE_CHECKING, Any, NamedTuple
+from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock, patch
 
 import pytest
 import validate_barks_reader_core as core
 from barks_fantagraphics.barks_ledger import LedgerChapter, LedgerEntry, SumKind
+from barks_fantagraphics.barks_quotes import QuoteBalloon, QuoteEntry, QuoteTheme
 from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, STR_TITLE_TO_ENUM, Titles
 from barks_fantagraphics.comic_book_info import (
     NON_COMIC_TITLES,
@@ -37,6 +38,7 @@ from barks_fantagraphics.comics_consts import PageType
 from barks_fantagraphics.fanta_comics_info import ALL_FANTA_COMIC_BOOK_INFO
 from barks_fantagraphics.page_classes import CleanPage, SrceAndDestPages
 from barks_fantagraphics.speech_markup import strip_markup
+from barks_fantagraphics.speech_types import DIALOGUE, THOUGHT
 from barks_fantagraphics.testing.whoosh_index import build_test_index
 from barks_reader.core import speech_statistics
 from barks_reader.core.character_wall import CharacterTile
@@ -1085,8 +1087,9 @@ def _run_index_phase(
     titles_filter: list[str] | None = None,
     one_pagers: list[tuple[str, int, str]] | None = None,
     ledger: Sequence[LedgerEntry] = (),
+    quotes: Sequence[QuoteEntry] = (),
 ) -> core.PhaseResult:
-    """Run the phase over an index, with only the given stories, one-pagers and Ledger."""
+    """Run the phase over an index, with only the stories, one-pagers and tables of quotes given."""
 
     def story_titles(titles_filter: list[str] | None = None) -> list[tuple[str, int]]:
         return [
@@ -1100,6 +1103,7 @@ def _run_index_phase(
         patch.object(core, "get_index_story_titles", side_effect=story_titles),
         patch.object(core, "get_index_one_pagers", return_value=one_pagers or []),
         patch.object(core, "BARKS_LEDGER", {LedgerChapter.PRICES: tuple(ledger)}),
+        patch.object(core, "BARKS_QUOTES", {QuoteTheme.ROGUES: tuple(quotes)}),
     ):
         core.phase13_search_index(collector, sys_paths, titles_filter)
     return _only_phase(collector)
@@ -1420,41 +1424,46 @@ class TestPhase13SearchIndex:
             )
         ]
 
-    def test_another_table_of_quotes_is_checked_the_same_way_under_its_own_name(
+    def test_every_balloon_of_a_quotable_entry_is_checked_on_its_own_page(
         self, tmp_path: Path
     ) -> None:
-        """Any rows with a title, a page, a speaker and a quote, a one-pager's page None."""
+        """A balloon over the page gives its page, and one that does not has the entry's."""
+        docs = [
+            _bubble(ANDES, "041", "0", "SQUARE EGGS!", "Donald"),
+            _bubble(ANDES, "042", "0", "OH, BOY!", "Huey", kind="thought") | {"comic_page": "2"},
+        ]
+        sys_paths = _index(tmp_path, docs)
 
-        class Quote(NamedTuple):
-            title: Titles
-            page: str | None
-            speaker: str
-            quote: str
+        def errors(*balloons: QuoteBalloon) -> list[str]:
+            entry = QuoteEntry(STR_TITLE_TO_ENUM[ANDES], "1", "in the Andes", balloons)
+            return _run_index_phase(sys_paths, quotes=[entry]).errors
 
-        andes = STR_TITLE_TO_ENUM[ANDES]
-        sys_paths = _index(tmp_path, [_bubble(ANDES, "041", "0", "SQUARE EGGS!", "Donald")])
-        phase = core.PhaseResult("Search Index")
-        core._check_quotes(  # noqa: SLF001
-            phase,
-            core.SearchEngine(sys_paths.get_barks_reader_indexes_dir()),
-            None,
-            "quotable",
-            [
-                Quote(andes, "1", "Donald", "SQUARE EGGS!"),
-                Quote(andes, None, "Huey", "SQUARE EGGS!"),
-                Quote(andes, "1", "Donald", "ROUND EGGS!"),
-            ],
-        )
-        assert phase.errors == [
+        eggs = QuoteBalloon("Donald", "SQUARE EGGS!")
+        oh_boy = QuoteBalloon("Huey", "OH, BOY!", THOUGHT, page="2")
+        assert errors(eggs, oh_boy) == []
+        assert errors(replace(eggs, speaker="Dewey"), replace(oh_boy, page=None)) == [
             (
-                f"Title:{ANDES} kind=quotable_speaker_differs page=None"
-                ' quotable="Huey" index=[\'Donald\'] quote="SQUARE EGGS!"'
+                f"Title:{ANDES} kind=quotes_speaker_differs page=1"
+                ' quotes="Dewey" index=[\'Donald\'] quote="SQUARE EGGS!"'
             ),
             (
-                f"Title:{ANDES} kind=quotable_quote_not_on_page page=1 other_pages=[]"
-                ' quote="ROUND EGGS!"'
+                f"Title:{ANDES} kind=quotes_quote_not_on_page page=1 other_pages=['2']"
+                ' quote="OH, BOY!"'
             ),
         ]
+        assert errors(replace(oh_boy, type=DIALOGUE)) == [
+            (
+                f"Title:{ANDES} kind=quotes_type_differs page=2"
+                ' quotes="dialogue" index=[\'thought\'] quote="OH, BOY!"'
+            )
+        ]
+
+    def test_a_quotes_type_is_not_judged_by_an_index_that_has_none(self, tmp_path: Path) -> None:
+        """The speech charts' check says the index is too old: not every quote as well."""
+        docs = [_bubble(ANDES, "041", "0", "SQUARE EGGS!", "Donald", kind="")]
+        balloon = QuoteBalloon("Donald", "SQUARE EGGS!", THOUGHT)
+        entry = QuoteEntry(STR_TITLE_TO_ENUM[ANDES], "1", "in the Andes", (balloon,))
+        assert _run_index_phase(_index(tmp_path, docs), quotes=[entry]).errors == []
 
     def test_speech_charts_drawn_from_this_index_are_current(self, tmp_path: Path) -> None:
         docs = list(self._SPEECH_DOCS)

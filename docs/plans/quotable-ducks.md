@@ -6,12 +6,13 @@
 > volumes 19, 20 and 21 gave 89 of 113, volumes 22, 23 and 24 gave 93 of 114, volumes 25, 26
 > and 28 gave 89 of 108, volumes 1, 2 and 3 gave 91 of 109, and volumes 4, 29, 30 and 31 gave 118
 > of 141. That is 984 quotes, the whole list. The last read of the kept rows is done, and its 66
-> corrections are made. The Ledger's screen is made common, and nothing else is written.
+> corrections are made. The Ledger's screen is made common, and the table is
+> written and checked. Nothing shows in the app yet.
 >
 > - [x] Stage 1, the trial list: three volumes (2026-12-28)
 > - [x] Stage 2, the other twenty-eight volumes (2026-12-29)
 > - [x] Stage 3, what the Ledger and this can share (2026-12-29)
-> - [ ] Stage 4, the table and its checks
+> - [x] Stage 4, the table and its checks (2026-12-29)
 > - [ ] Stage 5, the chapters and the screen
 > - [ ] Stage 6, finish
 
@@ -406,12 +407,19 @@ its own that left *Dollars and Cents* as it was. The two are quote books:
 
 Each book keeps its own row in the tree, and its own opening and closing, as each wall does.
 
-**The table** (new, in `barks_fantagraphics` beside `barks_ledger.py`). One entry a row: the title,
-the page, the balloons in order with the speaker and type of each, the setting and the chapter.
+**The table** is `barks_quotes.py`, in `barks_fantagraphics` beside `barks_ledger.py`: 984 entries of
+1,393 balloons, from 358 stories. An entry has its title, its page, its setting and its balloons in
+order, each with its speaker and its type. Six entries go on over the page, and the balloons there
+have a page of their own. Twelve are one-pagers' and have no page. A script made it from the marked
+list and the index, and is deleted: the table is kept by hand from here.
 
-**The check that it is true.** The nightly validator checks that each of the Ledger's quotes is said
-on its page by its speaker (`_check_quotes`, in `scripts/validate_barks_reader_core.py`). It takes
-any table of quotes since stage 3. Checking the type too comes with this table, in stage 4.
+One quote is shorter than it was marked. *Mystery of the Loch*, page 7 begins "I'M SORRY, BOYS!"
+and not "I-I'M SORRY, BOYS!", since the index has a stray space there ("I- I'M"). It can have its
+stammer back when the lettering is corrected and the index built again.
+
+**The check that it is true.** The nightly validator checks that each balloon is said on its page by
+its speaker, as it does for the Ledger's quotes (`_check_quotes`, in
+`scripts/validate_barks_reader_core.py`), and that it is of its type.
 
 ## Stages
 
