@@ -10,7 +10,7 @@
 >
 > - [x] Stage 1, the trial list: three volumes (2026-12-28)
 > - [x] Stage 2, the other twenty-eight volumes (2026-12-29)
-> - [ ] Stage 3, what the Ledger and this can share
+> - [x] Stage 3, what the Ledger and this can share (2026-12-29)
 > - [ ] Stage 4, the table and its checks
 > - [ ] Stage 5, the chapters and the screen
 > - [ ] Stage 6, finish
@@ -409,10 +409,9 @@ Each book keeps its own row in the tree, and its own opening and closing, as eac
 **The table** (new, in `barks_fantagraphics` beside `barks_ledger.py`). One entry a row: the title,
 the page, the balloons in order with the speaker and type of each, the setting and the chapter.
 
-**The check that it is true.** The nightly validator already checks that each of the Ledger's
-quotes is said on its page by its speaker (`_check_ledger_quotes`, in
-`scripts/validate_barks_reader_core.py`). It is made to take either table, and to check the type
-too.
+**The check that it is true.** The nightly validator checks that each of the Ledger's quotes is said
+on its page by its speaker (`_check_quotes`, in `scripts/validate_barks_reader_core.py`). It takes
+any table of quotes since stage 3. Checking the type too comes with this table, in stage 4.
 
 ## Stages
 

@@ -18,7 +18,7 @@ import zipfile
 from configparser import ConfigParser
 from dataclasses import replace
 from pathlib import Path, PureWindowsPath
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NamedTuple
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -1377,6 +1377,42 @@ class TestPhase13SearchIndex:
         filtered = _run_index_phase(sys_paths, titles_filter=[_OTHER], ledger=unasked)
         assert filtered.errors == []
         assert len(_run_index_phase(sys_paths, ledger=unasked).errors) == 1
+
+    def test_another_table_of_quotes_is_checked_the_same_way_under_its_own_name(
+        self, tmp_path: Path
+    ) -> None:
+        """Any rows with a title, a page, a speaker and a quote, a one-pager's page None."""
+
+        class Quote(NamedTuple):
+            title: Titles
+            page: str | None
+            speaker: str
+            quote: str
+
+        andes = STR_TITLE_TO_ENUM[ANDES]
+        sys_paths = _index(tmp_path, [_bubble(ANDES, "041", "0", "SQUARE EGGS!", "Donald")])
+        phase = core.PhaseResult("Search Index")
+        core._check_quotes(  # noqa: SLF001
+            phase,
+            core.SearchEngine(sys_paths.get_barks_reader_indexes_dir()),
+            None,
+            "quotable",
+            [
+                Quote(andes, "1", "Donald", "SQUARE EGGS!"),
+                Quote(andes, None, "Huey", "SQUARE EGGS!"),
+                Quote(andes, "1", "Donald", "ROUND EGGS!"),
+            ],
+        )
+        assert phase.errors == [
+            (
+                f"Title:{ANDES} kind=quotable_speaker_differs page=None"
+                ' quotable="Huey" index=[\'Donald\'] quote="SQUARE EGGS!"'
+            ),
+            (
+                f"Title:{ANDES} kind=quotable_quote_not_on_page page=1 other_pages=[]"
+                ' quote="ROUND EGGS!"'
+            ),
+        ]
 
     def test_speech_charts_drawn_from_this_index_are_current(self, tmp_path: Path) -> None:
         docs = list(self._SPEECH_DOCS)

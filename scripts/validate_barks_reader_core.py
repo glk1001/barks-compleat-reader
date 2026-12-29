@@ -18,9 +18,10 @@ from configparser import ConfigParser
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path, PurePath
+from typing import Protocol
 
 import generated_files
-from barks_fantagraphics.barks_ledger import BARKS_LEDGER, LedgerEntry
+from barks_fantagraphics.barks_ledger import BARKS_LEDGER
 from barks_fantagraphics.barks_tags import BARKS_TAGGED_PAGES, BARKS_TAGGED_TITLES, Tags
 from barks_fantagraphics.barks_tags_data import SPLASH_EXCEPTIONS
 from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, STR_TITLE_TO_ENUM, Titles
@@ -2875,7 +2876,8 @@ def phase13_search_index(
             f' first=page {page} group {group} {entity_type} "{name}"'
         )
 
-    _check_ledger_quotes(phase, engine, titles_filter)
+    ledger = itertools.chain.from_iterable(BARKS_LEDGER.values())
+    _check_quotes(phase, engine, titles_filter, "ledger", ledger)
 
     if titles_filter is None:
         _check_index_sidecars(phase, engine, contents)
@@ -3020,12 +3022,36 @@ def _read_index_bubbles(engine: SearchEngine, only_titles: set[str] | None) -> _
     return contents
 
 
-def _check_ledger_quotes(
-    phase: PhaseResult, engine: SearchEngine, titles_filter: list[str] | None
-) -> None:
-    """Check every quote of the Ledger is said on its page, by its speaker.
+class _Quoted(Protocol):
+    """What the check of a table of quotes reads of one: the words, and who says them where."""
 
-    The table was copied from the index row by row, and the index is built again
+    @property
+    def title(self) -> Titles:
+        """The story."""
+
+    @property
+    def page(self) -> str | None:
+        """The page of the story, as the index numbers it; None for a one-pager."""
+
+    @property
+    def speaker(self) -> str:
+        """Who says it, as the index stores a speaker."""
+
+    @property
+    def quote(self) -> str:
+        """The bubble's words, or a part of them."""
+
+
+def _check_quotes(
+    phase: PhaseResult,
+    engine: SearchEngine,
+    titles_filter: list[str] | None,
+    table: str,
+    quotes: Iterable[_Quoted],
+) -> None:
+    """Check every quote of a table is said on its page, by its speaker.
+
+    Such a table was copied from the index row by row, and the index is built again
     from corrected bubbles: a correction to a quoted bubble shows up here. It goes by the
     words, not the group ids, which change when a page is grouped again. A story with no
     bubble at all is for the checks of the index's titles to report.
@@ -3034,10 +3060,12 @@ def _check_ledger_quotes(
         phase: The Search Index phase.
         engine: The index.
         titles_filter: Optional subset of titles. ``None`` checks every entry.
+        table: The table's name, as the errors give it: "ledger".
+        quotes: The table's quotes.
 
     """
-    entries_of: dict[str, list[LedgerEntry]] = {}
-    for entry in itertools.chain.from_iterable(BARKS_LEDGER.values()):
+    entries_of: dict[str, list[_Quoted]] = {}
+    for entry in quotes:
         title_str = ENUM_TO_STR_TITLE[entry.title]
         if titles_filter is None or title_str in titles_filter:
             entries_of.setdefault(title_str, []).append(entry)
@@ -3058,10 +3086,10 @@ def _check_ledger_quotes(
             if entry.speaker in speakers:
                 continue
             if speakers:
-                kind = "ledger_speaker_differs"
-                found = f'ledger="{entry.speaker}" index={sorted(speakers)}'
+                kind = f"{table}_speaker_differs"
+                found = f'{table}="{entry.speaker}" index={sorted(speakers)}'
             else:
-                kind = "ledger_quote_not_on_page"
+                kind = f"{table}_quote_not_on_page"
                 found = f"other_pages={sorted({page for page, _speaker in said})}"
             phase.add(
                 f'Title:{title_str} kind={kind} page={entry.page} {found} quote="{entry.quote}"'
