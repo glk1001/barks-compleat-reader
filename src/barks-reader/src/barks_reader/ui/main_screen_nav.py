@@ -603,19 +603,20 @@ class MainScreenNavigation:
             self.drop_focus_after_mouse_goto(screen)
 
     def drop_focus_after_mouse_goto(self, screen: IndexScreen | SearchScreen) -> None:
-        """Leave bottom focus, if in it, once a click on `screen` has shown a title.
+        """Leave bottom focus, if in it, for a click on `screen` that shows a title or the wiki.
 
         The focus may be there with no key ever pressed to move it: opening the search
         puts the keys in its box, and no press inside the bottom panel takes them out.
-        The close of the title's comic then drew a ring on the portal.
+        The close of the title's comic then drew a ring on the portal, and the wiki's on
+        the row clicked.
 
         Args:
-            screen: The search or index screen clicked, whose place the title view took.
+            screen: The search or index screen clicked.
 
         """
         if self._focus_region == _FocusRegion.BOTTOM:
             # The region's exit asks the screen on show, and would leave this one, hidden
-            # by now, believing it had the keys.
+            # by now if a title took its place, believing it had the keys.
             screen.exit_nav_focus()
             self.exit_bottom_focus()
 

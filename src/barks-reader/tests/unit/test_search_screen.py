@@ -1922,6 +1922,18 @@ class TestAllWiki:
         screen._open_wiki(page, text)
         screen.on_open_wiki.assert_called_once_with(page, text)
 
+    @pytest.mark.parametrize("by_key", [True, False])
+    def test_a_clicked_wiki_row_gives_up_the_keys_before_the_wiki_opens(
+        self, screen: SearchScreen, by_key: bool
+    ) -> None:
+        """Its close puts them back where they were at the opening: a ring, for a click."""
+        done: list[str] = []
+        screen.on_open_wiki = lambda _page, text: done.append(f"wiki: {text}")
+        screen.on_clicked_away = lambda: done.append("keys given up")
+        screen._pressing_row_by_key = by_key
+        screen._open_wiki(None, "gyro")
+        assert done == (["wiki: gyro"] if by_key else ["keys given up", "wiki: gyro"])
+
     def test_with_no_wiki_to_open_a_wiki_row_does_nothing(self, screen: SearchScreen) -> None:
         """A screen not yet wired to the main screen: nothing opens, and nothing is raised."""
         screen.on_open_wiki = None
@@ -4101,7 +4113,7 @@ class TestBackgroundAndGoto:
         title = ENUM_TO_STR_TITLE[HELMET]
         screen.on_goto_title = MagicMock(return_value=shown)
         cast("MagicMock", screen.on_goto_title_with_page).return_value = shown
-        clicked = screen.on_clicked_title_shown = MagicMock()
+        clicked = screen.on_clicked_away = MagicMock()
 
         def press(*, duration: float = 0) -> None:
             assert duration == 0  # over on return, while the screen still knows whose it is

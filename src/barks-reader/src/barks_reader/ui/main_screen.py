@@ -557,7 +557,7 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         self._search_screen.on_bubble_title_shown = partial(
             self._open_comic_from_bubble, self._search_screen
         )
-        self._search_screen.on_clicked_title_shown = partial(
+        self._search_screen.on_clicked_away = partial(
             self._nav.drop_focus_after_mouse_goto, self._search_screen
         )
         self._search_screen.on_goto_background_title_func = self._nav_coord.navigate_to_chrono_title
@@ -1336,7 +1336,7 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
     def open_wiki_from_search(self, page: Path | None, search_text: str | None) -> None:
         """Open the wiki for an All search row: at its page, or searching its text.
 
-        Closed, the wiki gives the keys back to that row.
+        Closed, the wiki gives the keys back to that row, if it was the keys that pressed it.
         """
         self._nav.save_focus_before_reader(back_to_last_result=True)
         if not self._nav_coord.open_wiki_page(page, search_text):

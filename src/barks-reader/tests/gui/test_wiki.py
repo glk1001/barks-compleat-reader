@@ -467,6 +467,31 @@ def test_a_wiki_page_is_opened_from_all_and_closing_returns_to_its_row(
     assert d.current_node() == "All"
 
 
+def test_a_wiki_page_clicked_in_all_leaves_no_focus_ring_on_its_row(wiki_boot: AppBoot) -> None:
+    """The keys are in the box from the typing, not from the click: the wiki's close gives none.
+
+    Return on a row is the other way about: the test above.
+    """
+    pages = _all_wiki_pages(_wiki_bundle(wiki_boot), ALL_WIKI_STORY_QUERY)
+    title = wiki_page_display_title(pages[0].title, pages[0].path)
+    d = wiki_boot(nodes.ALL_SEARCH)
+    d.wait_for(ALL_WIKI_READY, SEARCH_INDEX_TIMEOUT)
+    search.type_query(d, ALL_WIKI_STORY_QUERY)
+    d.settle()
+    with (
+        d.expect(pattern(markers.EXITED_BOTTOM_FOCUS)),
+        d.expect(pattern(markers.ALL_SEARCH_WIKI_OPENED, title=title)),
+        d.expect(WIKI_ACTIVE, 30),
+        d.expect(WIKI_ENTERED, 30),
+    ):
+        taps.tap(d, kind="_SearchResultButton", text=title)
+    _leave_by_back_at_root(d)
+    d.settle()  # the ring was drawn two frames after the close
+    assert d.current_node() == "All"
+    assert d.match_count(pattern(markers.SEARCH_ENTERED_NAV_AT_LAST_RESULT)) == 0
+    assert d.match_count(_row_focused(title)) == 0, "the wiki's close drew a ring"
+
+
 def test_more_wiki_pages_opens_the_wiki_with_the_text_searched(wiki_boot: AppBoot) -> None:
     """The wiki opens where it was, its box searching the text; left, the row has the keys."""
     d, _ = _all_wiki_ready(wiki_boot, ALL_WIKI_QUERY)

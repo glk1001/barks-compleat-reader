@@ -923,9 +923,9 @@ class TestMainScreenQuietPaths:
         count_opened.assert_not_called()
 
 
-def test_a_story_clicked_in_the_search_drops_the_box_s_focus(main_screen: MainScreen) -> None:
+def test_a_row_clicked_in_the_search_drops_the_box_s_focus(main_screen: MainScreen) -> None:
     search: Any = main_screen._search_screen
-    search.on_clicked_title_shown()
+    search.on_clicked_away()
     nav: Any = main_screen._nav
     nav.drop_focus_after_mouse_goto.assert_called_once_with(search)
 
