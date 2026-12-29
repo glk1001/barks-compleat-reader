@@ -590,24 +590,34 @@ class MainScreenNavigation:
         just like a keyboard goto from the index grid or a search result. No-ops unless we were in
         bottom (keyboard) focus, matching every other goto-title hand-off.
 
-        A bubble pressed by the mouse is mouse mode, and drops that focus instead. It may
-        be there with no key ever pressed to move it: opening the search puts the keys in
-        its box, and no press inside the bottom panel takes them out. The comic's close
-        then drew a ring on the portal.
+        A bubble pressed by the mouse is mouse mode, and drops that focus instead.
 
         Args:
             screen: The search or index screen whose bubble was pressed.
             keyboard_initiated: Whether Enter pressed the bubble, not the mouse or a touch.
 
         """
-        if not keyboard_initiated:
-            if self._focus_region == _FocusRegion.BOTTOM:
-                # The title view has taken the screen's place, so the region's exit, which
-                # asks the screen on show, would leave this one believing it had the keys.
-                screen.exit_nav_focus()
-                self.exit_bottom_focus()
-            return
-        self._schedule_title_view_focus_handoff(screen)
+        if keyboard_initiated:
+            self._schedule_title_view_focus_handoff(screen)
+        else:
+            self.drop_focus_after_mouse_goto(screen)
+
+    def drop_focus_after_mouse_goto(self, screen: IndexScreen | SearchScreen) -> None:
+        """Leave bottom focus, if in it, once a click on `screen` has shown a title.
+
+        The focus may be there with no key ever pressed to move it: opening the search
+        puts the keys in its box, and no press inside the bottom panel takes them out.
+        The close of the title's comic then drew a ring on the portal.
+
+        Args:
+            screen: The search or index screen clicked, whose place the title view took.
+
+        """
+        if self._focus_region == _FocusRegion.BOTTOM:
+            # The region's exit asks the screen on show, and would leave this one, hidden
+            # by now, believing it had the keys.
+            screen.exit_nav_focus()
+            self.exit_bottom_focus()
 
     def _schedule_title_view_focus_handoff(
         self, prev_nav_screen: HistoryScreen | IndexScreen | StatisticsScreen | SearchScreen | None

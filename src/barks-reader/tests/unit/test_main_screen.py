@@ -923,6 +923,13 @@ class TestMainScreenQuietPaths:
         count_opened.assert_not_called()
 
 
+def test_a_story_clicked_in_the_search_drops_the_box_s_focus(main_screen: MainScreen) -> None:
+    search: Any = main_screen._search_screen
+    search.on_clicked_title_shown()
+    nav: Any = main_screen._nav
+    nav.drop_focus_after_mouse_goto.assert_called_once_with(search)
+
+
 class TestBubbleOpensTheComic:
     """A pressed speech bubble names one page: its comic opens there, with no picture pressed."""
 

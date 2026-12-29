@@ -799,6 +799,29 @@ def test_a_bubble_tapped_after_a_typed_search_leaves_no_focus_ring(boot: AppBoot
     _assert_no_keys_focus_after_the_comic(d)
 
 
+def test_a_story_tapped_after_a_typed_search_leaves_no_focus_ring(boot: AppBoot) -> None:
+    """Nor does the comic opened by a tap on the picture of a story tapped in the results."""
+    d = _word_listed(boot)
+    _, shown = taps.targets(d)
+    balloon = taps.find(shown, kind="TitleShowSpeechButton")
+    row = next(
+        t
+        for t in shown
+        if t.kind == "_SearchResultButton"
+        and t.whole
+        and t.left < balloon.left
+        and abs(t.center[1] - balloon.center[1]) < balloon.height / 2
+        and t.width > balloon.width
+    )
+    # The ring round the panel goes with the tap, not only when the comic is opened.
+    with d.expect(pattern(markers.GOTO_TITLE)), d.expect(pattern(markers.EXITED_BOTTOM_FOCUS)):
+        taps.tap(d, kind="_SearchResultButton", text=row.text)
+    d.wait_title_fade()
+    with d.expect(d.ALL_IMAGES_LOADED, timeout=30):
+        taps.tap(d, kv_id="title_portal_image_button")
+    _assert_no_keys_focus_after_the_comic(d)
+
+
 NESTING_GROUP = "chemistry"
 SUBGROUP = "chemical names"
 

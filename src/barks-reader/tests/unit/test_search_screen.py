@@ -4091,6 +4091,38 @@ class TestBackgroundAndGoto:
             keyboard_initiated=by_keyboard
         )
 
+    @pytest.mark.parametrize("shown", [True, False])
+    @pytest.mark.parametrize("by_key", [True, False])
+    @pytest.mark.parametrize("word_row", [True, False])
+    def test_only_a_clicked_row_whose_story_is_shown_gives_up_the_keys(
+        self, screen: SearchScreen, word_row: bool, by_key: bool, shown: bool
+    ) -> None:
+        """Enter's keys go on to the title view; an article is read in its place."""
+        title = ENUM_TO_STR_TITLE[HELMET]
+        screen.on_goto_title = MagicMock(return_value=shown)
+        cast("MagicMock", screen.on_goto_title_with_page).return_value = shown
+        clicked = screen.on_clicked_title_shown = MagicMock()
+
+        def press(*, duration: float = 0) -> None:
+            assert duration == 0  # over on return, while the screen still knows whose it is
+            if word_row:
+                screen._on_word_title_selected(title, "3", ("3",))
+            else:
+                screen._on_result_goto_title(title)
+
+        if by_key:
+            row = MagicMock(disabled=False)
+            row.trigger_action.side_effect = press
+            with (
+                patch.object(screen, "_get_active_result_rows", return_value=[row]),
+                patch.object(screen, "_get_focused_result_widget", return_value=row),
+            ):
+                assert screen._handle_results_key(search_screen.KEY_ENTER) is True
+        else:
+            press()
+        assert clicked.call_count == int(shown and not by_key)
+        assert screen._pressing_row_by_key is False
+
     def test_a_row_picked_opens_no_comic(self, screen: SearchScreen) -> None:
         """A row may list several pages: the title view is where one is chosen."""
         title = ENUM_TO_STR_TITLE[HELMET]

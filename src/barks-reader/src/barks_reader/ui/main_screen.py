@@ -557,6 +557,9 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         self._search_screen.on_bubble_title_shown = partial(
             self._open_comic_from_bubble, self._search_screen
         )
+        self._search_screen.on_clicked_title_shown = partial(
+            self._nav.drop_focus_after_mouse_goto, self._search_screen
+        )
         self._search_screen.on_goto_background_title_func = self._nav_coord.navigate_to_chrono_title
         self._search_screen.on_search_results_title_changed = (
             self._renderer.update_search_background

@@ -149,6 +149,8 @@ class SearchScreen(FloatLayout):
     # the focus follows the press once the list has been rebuilt. A class default: a
     # screen built bare, without __init__, presses chips too.
     _pressing_chip_by_key: bool = False
+    # A story's row likewise: pressed by the keys, they go on to the title view with it.
+    _pressing_row_by_key: bool = False
     # The scope row's stories everywhere, with the search they were found for: the row
     # is shown again on every listing, and need not search again for an unchanged one.
     _scope_found: tuple[tuple[str, str, str, SearchFilter | None], dict[str, TitleInfo]] | None = (
@@ -180,6 +182,9 @@ class SearchScreen(FloatLayout):
     )
     # Called once a pressed bubble's story is on the title view: its comic is opened.
     on_bubble_title_shown: BubbleTitleShown | None = ObjectProperty(None, allownone=True)
+    # Called once the story of a row pressed by mouse or touch is on the title view: the
+    # keys, in the search box since it was typed in, are given up.
+    on_clicked_title_shown: Callable[[], None] | None = ObjectProperty(None, allownone=True)
 
     # Per-mode widget ID mapping: mode -> (input, clear_button, scroll_view, results_layout)
     _MODE_WIDGETS: ClassVar[dict[SearchScreenMode, tuple[str, str, str, str]]] = {
@@ -505,7 +510,12 @@ class SearchScreen(FloatLayout):
     def _on_result_goto_title(self, title_str: str, tags: Sequence[Tags] = ()) -> None:
         logger.info(log_markers.SEARCH_SELECTED_TITLE.format(title=title_str))
         if self.on_goto_title:
-            self.on_goto_title(title_str, tags)
+            self._story_row_opened(shown=self.on_goto_title(title_str, tags))
+
+    def _story_row_opened(self, *, shown: bool) -> None:
+        """Say so when a click, not Enter, has put a row's story on the title view."""
+        if shown and not self._pressing_row_by_key and self.on_clicked_title_shown:
+            self.on_clicked_title_shown()
 
     def _on_tag_result_goto_title(self, title_str: str) -> None:
         self._on_result_goto_title(title_str, self._listed_tags())
@@ -1806,7 +1816,7 @@ class SearchScreen(FloatLayout):
                 title=title_str, page=page_to_goto or log_markers.NO_PAGE
             )
         )
-        self._goto_title_with_page(title_str, page_to_goto, pages)
+        self._story_row_opened(shown=self._goto_title_with_page(title_str, page_to_goto, pages))
 
     def _show_word_speech_bubbles(self, title_str: str, title_speech_info: TitleInfo) -> None:
         search_text = self._word_query or self._selected_word
@@ -2202,7 +2212,11 @@ class SearchScreen(FloatLayout):
             if focused is not None and not focused.disabled:
                 self._last_activated_result = focused
                 self._last_activated_word_sub_focus = self._focus.row_part
-                focused.trigger_action(duration=0)
+                self._pressing_row_by_key = True
+                try:
+                    focused.trigger_action(duration=0)
+                finally:
+                    self._pressing_row_by_key = False
         elif key in (KEY_LEFT, KEY_RIGHT):
             return self._handle_results_left_right(key)
         elif key == KEY_TAB:
