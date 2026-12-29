@@ -3,11 +3,12 @@
 > Status: **the trial list was marked on 2026-12-28, and 101 of its 121 quotes are kept.**
 > Stage 2 is under way: volumes 5, 7 and 8 gave 92 of 146 kept, volumes 9, 10 and 11
 > gave 92 of 119, volumes 12, 13 and 15 gave 103 of 124, volumes 16, 17 and 18 gave 116 of 139,
-> volumes 19, 20 and 21 gave 89 of 113, volumes 22, 23 and 24 gave 93 of 114, and volumes 25, 26
-> and 28 gave 89 of 108. That is 775 quotes so far. No code is written.
+> volumes 19, 20 and 21 gave 89 of 113, volumes 22, 23 and 24 gave 93 of 114, volumes 25, 26
+> and 28 gave 89 of 108, and volumes 1, 2 and 3 gave 91 of 109. That is 866 quotes so far. No code
+> is written.
 >
 > - [x] Stage 1, the trial list: three volumes (2026-12-28)
-> - [ ] Stage 2, the other twenty-eight volumes (twenty-one done: all but 1 to 4 and 29 to 31)
+> - [ ] Stage 2, the other twenty-eight volumes (twenty-four done: all but 4 and 29 to 31)
 > - [ ] Stage 3, what the Ledger and this can share
 > - [ ] Stage 4, the table and its checks
 > - [ ] Stage 5, the chapters and the screen
@@ -271,6 +272,34 @@ What the marks say:
 - **Doubtful last words are 0 of 7 over two batches.** If the end of a story is not plainly good, it
   can be left out altogether.
 - **Doubtful lines on work came back,** with W85 and W91 rescued of three. So they are worth showing.
+
+## The ninth batch
+
+Volumes 1, 2 and 3, picked and marked on 2026-12-29. **91 of the 109 are kept:** 83 of the 86 that
+were ticked to start with, and 8 of the 23 that were not. They are the years before Scrooge, so
+Donald on Donald leads. *Donald Duck Finds Pirate Gold*, *The Victory Garden* and *The Riddle of the
+Red Hat* are left out, since their words are not plainly Barks's.
+
+- **The bar stays where it is.** 83 of 86 ticks stood, much as in the eighth batch.
+- **The whole library now looks like about 980.** The four volumes that are left have about 68,000
+  words, which at the same rate is some 115 more.
+
+| Chapter | Kept | | Chapter | Kept |
+|---|---|---|---|---|
+| On Money | 10 of 11 | | Rogues | 2 of 3 |
+| Work, and How to Avoid It | 5 of 6 | | Words to Live By | 11 of 15 |
+| Donald on Donald | 21 of 24 | | Out of the Blue | 8 of 12 |
+| Donald Against the World | 8 of 9 | | Last Words | 6 of 6 |
+| Insults and Threats | 7 of 7 | | The Narrator | 3 of 3 |
+| The Nephews Reply | 10 of 13 | | | |
+
+What the marks say:
+
+- **Only three ticks were dropped:** M155, A67 and O122. A67 and O122 are two of the longest rows,
+  and M155 leans on its own plot.
+- **Doubtful lines on tempers and neighbors came back:** D92, D102, A66, A73 and L108, five of the
+  eight rescued. So they are worth a tick.
+- **All six last words were kept,** now that the doubtful ones are left out altogether.
 
 ## The chapters
 

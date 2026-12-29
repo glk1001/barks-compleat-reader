@@ -23,8 +23,11 @@
 > **The seventh batch is marked, 2026-12-29: 93 of its 114 are kept.** Volumes 22, 23 and 24, under
 > [[#The seventh batch]].
 >
-> **The eighth batch is marked, 2026-12-29: 89 of its 108 are kept.** Volumes 25, 26 and 28, at the
-> end, under [[#The eighth batch]]. What follows here is about the trial.
+> **The eighth batch is marked, 2026-12-29: 89 of its 108 are kept.** Volumes 25, 26 and 28, under
+> [[#The eighth batch]].
+>
+> **The ninth batch is marked, 2026-12-29: 91 of its 109 are kept.** Volumes 1, 2 and 3, at the
+> end, under [[#The ninth batch]]. What follows here is about the trial.
 
 121 quotes from 37 stories, picked by reading everything that is said, thought or narrated in the
 three volumes, but for balloons of under four words. The 103 I would keep are ticked. The other 18
@@ -3021,3 +3024,326 @@ batch's, so M136, W79, D78 and so on are the first new ones.
   - (the caption): THROUGHOUT THE AGES THE DREAM OF EVERY DUCK HAS BEEN TO HAVE ETERNAL YOUTH!
 - [x] **C44** *The Madball Pitcher*, p. 4 (1959): Gyro has invented a baseball bat that cannot miss
   - (the caption): LIFE WOULD BE SWEET IF ALL ITS PROBLEMS COULD BE SOLVED SO SIMPLY!
+
+## The ninth batch
+
+109 quotes from 41 stories in volumes 1, 2 and 3 (1942 to 1946). **Marked: 91 are kept.** I had
+ticked 86, not all the same ones, and the other 23 have **(?)**. The numbers go on from the eighth
+batch's, so M151, W94, D84 and so on are the first new ones.
+
+- **These are the years before Scrooge,** and it shows: Donald on Donald leads with 24, Words to Live
+  By has 15, and The Nephews Reply 13.
+- **Two are thin:** Rogues and The Narrator have only 3 each.
+- **No doubtful last words this time,** since you rescued none in the last two batches.
+- **I left out the wartime talk** in *The Icebox Robber*, what the islanders say in *Good Deeds*, and
+  the organ grinder in *Too Many Pets*. All three stories still have other lines here.
+- **Not here, since the words are not plainly Barks's:** *Donald Duck Finds Pirate Gold*; *The Victory
+  Garden*, another's script that he rewrote; and *The Riddle of the Red Hat*, his one Mickey Mouse
+  story. He drew it from a plot that was sent to him, and the wiki's sources disagree on whether he
+  or Eleanor Packer wrote the script.
+- **Two pages are only partly his.** The top half of the first page of *Silent Night* is new, so O131
+  comes from the half that is Barks's. The ending of *The Firebug* is not his, and I took nothing from
+  that story.
+
+### More: On Money
+
+11 quotes, 10 ticked to start with.
+
+- [x] **M151** *Donald Duck and the Mummy's Ring*, p. 2 (1943): a tramp offers him a fifty-dollar ring for a quarter
+  - Donald: I WOULDN'T PAY THAT MUCH FOR THE HOPE DIAMOND
+- [x] **M152** *Rival Boatmen*, p. 1 (1944): a millionaire, on a boat at fifty cents an hour
+  - J.P. Diamondtubs: I WOULDN'T RIDE IN ANYTHING SO CHEAP! THIS OTHER BOAT IS MORE MY STYLE!
+- [x] **M153** **(?)** *(Farragut the Falcon)*, p. 5 (1944): a neighbor's hat has been carried off by Donald's falcon
+  - the neighbour in the yellow coat: YOU OWE ME FIVE DOLLARS FOR THE HAT AND TEN DOLLARS FOR MY HUMILIATION!
+- [x] **M154** *(Ten Cents' Worth of Trouble)*, p. 1 (1944): the nephews ask him for a dime for ice cream
+  - Donald: O.K! BUT STOP BEIN' SUCH SPENDTHRIFTS! I GAVE YOU A DIME NOT OVER A WEEK AGO!
+- [ ] **M155** *(Donald's Bay Lot)*, p. 10 (1944): the agent who sold him a worthless shack wants to buy it back
+  - Donald: YES — TO THE PUBLIC THE PRICE IS $500, BUT TO YOU THE PRICE IS $1000!
+- [x] **M156** *(Taming the Rapids)*, p. 5 (1945): he is starving at the bottom of a canyon
+  - Donald: DOESN'T ANYBODY LIVE ALONG HERE? THEY COULD MAKE MONEY WITH HOT DOG STANDS!
+- [x] **M157** *(The Great Ski Race)*, p. 1 (1945): the nephews have come into some reward money
+  - Donald: I HAVE TO DO SOMETHING TO MAKE SOME BIG MONEY! THE KIDS ARE BEGINNING TO LOOK DOWN ON ME, LIKE BANKERS AT A BUM!
+- [x] **M158** *(The Great Ski Race)*, p. 4 (1945): Donald owes them the money, and has just had an accident
+  - a nephew: WAIT, HUEY! DON'T TEAR UP THAT TWO-HUNDRED-AND-FIFTY-DOLLAR NOTE! UNCA' DONALD IS STILL ALIVE!
+- [x] **M159** *(Ten-Dollar Dither)*, p. 8 (1945): he has returned ten dollars, and been given a dime for his trouble
+  - Donald: NOBODY WHO IS THAT CHEAP COULD BE HONEST!
+- [x] **M160** *(Master Ice Fisher)*, p. 4 (1945): he is fishing through a hole in the ice
+  - Donald: HERE, FISHES, IS ONE SALMON EGG! I DON'T BELIEVE IN RUNNING A FREE LUNCH!
+- [x] **M161** *(Jet Rescue)*, p. 7 (1945): how to rescue two people from the top of a rock
+  - a Merry Loafer: INSURE 'EM FOR TEN G'S, AND LET THE INSURANCE COMPANY SAVE 'EM!
+
+### More: Work, and How to Avoid It
+
+6 quotes, 5 ticked to start with.
+
+- [x] **W94** *Salesman Donald*, p. 2 (1943): he has just sold an eggbeater by telling an old woman how young she looks
+  - Donald: GWAN! FLATTERY IS A SALESMAN'S BEST WEAPON!
+- [x] **W95** *Salesman Donald*, p. 3 (1943): he is selling from door to door, and the next house has a savage dog
+  - Donald: THEY KEEP THE DOG TO PROTECT THEM FROM THEIR OWN WEAKNESS!
+- [x] **W96** *(Ten Cents' Worth of Trouble)*, p. 4 (1944): Donald has asked a big man for a dime for a cup of coffee
+  - the big man: WHY DON'T YOU EARN YOUR OWN MONEY?
+  - Donald: I'M TOO SICK TO WORK, SIR!
+  - the big man: TOO SICK, HUH? THEN HERE'S A NICKEL TO BUY A SPOONFUL OF CASTOR OIL!
+- [x] **W97** *(The Tramp Steamer)*, p. 1 (1944): to the nephews
+  - Donald: NEVER MIND BRINGING MY LUNCH TO THE FACTORY ANYMORE, BOYS! I'VE BEEN FIRED!
+  - Donald: THAT'S THE THIRD TIME THIS WEEK! I'LL HAVE TO GO INTO BUSINESS FOR MYSELF!
+- [ ] **W98** **(?)** *(Eyes in the Dark)*, p. 3 (1945): Dewey, on a seesaw
+  - Dewey: THIS IS TOO MUCH LIKE WORK!
+- [x] **W99** *(Eyes in the Dark)*, p. 7 (1945): he has set the nephews to trim the hedge
+  - Donald: HEY, YOU KIDS! SHOW SOME SPEED! WHY DO YOU SUPPOSE I'M PAYING YOU THREE CENTS A DAY?
+
+### More: Donald on Donald
+
+24 quotes, 19 ticked to start with.
+
+- [x] **D84** *(The Rabbit's Foot)*, p. 8 (1942): he has laughed at the nephews' lucky rabbit's foot, and now he wants to borrow it
+  - Donald: BAH! RANK SUPERSTITION! GIMME THAT!
+- [x] **D85** *(Lifeguard Daze)*, p. 1 (1943): he is a lifeguard with nobody to guard
+  - Donald: NO PRETTY GIRLS AROUND, NO CHANCE FOR A GUY TO SHOW OFF — DOGGONE SUCH A LIFE!
+- [ ] **D86** **(?)** *(Lifeguard Daze)*, p. 2 (1943): on his way to fight one
+  - Donald: SHARKS AND SARDINES ARE ALL ALIKE TO ME!
+- [x] **D87** *(The Limber W. Guest Ranch)*, p. 10 (1943): he leads the nephews proudly to the wrong ranch
+  - Donald: THERE Y'ARE, BOYS — THE LIMBER W! Y'SEE, IF IT HADN'T BEEN FOR MY SENSE OF DIRECTION, WE'D NEVER HAVE FOUND OUR WAY BACK!
+- [x] **D88** *The Mighty Trapper*, p. 1 (1943): he boasts of his days as a trapper, and the nephews point out that armadillos have no hair
+  - Donald: ONE OF MY BEST WINTERS, THO', WAS IN TEXAS, TRAPPIN' CURLY-HAIRED ARMADILLOS —
+  - Donald: CERTAINLY THEY DON'T! NOT ANYMORE — I TRAPPED ALL THE HAIRY ONES!
+- [x] **D89** *Donald Duck and the Mummy's Ring*, p. 7 (1943): in the dark of the museum's mummy room, a moment before a mummy moves
+  - Donald: WHY CAN'T YOU BE LIKE ME? I'M NOT SCARED OF ANYTHING!
+- [x] **D90** *Frozen Gold*, p. 1 (1944): the nephews want him to swap the house for an airplane
+  - Donald: WHY, NOBODY BUT A FOOL WOULD MAKE A TRADE LIKE THAT!
+  - Donald (thinks): WONDER HOW FAST THAT PLANE CAN FLY?
+- [x] **D91** *Frozen Gold*, p. 12 (1944): he is alone in the snow, and can see nothing he knows
+  - Donald: WELL, ANYWAY, I'M NOT LOST! I KNOW I'M STILL SOMEWHERE IN ALASKA!
+- [x] **D92** **(?)** *Too Many Pets*, p. 3 (1943): he has just shouted at the nephews
+  - Donald: MAYBE I WAS TOO HARD — I'M A DEMON WHEN I'M MAD!
+- [x] **D93** *Salesman Donald*, p. 4 (1943): at the door of a hermit who roars
+  - Donald: I'M NOT AFRAID OF ANYTHING I CAN'T SEE!
+- [ ] **D94** **(?)** *The Duck in the Iron Pants*, p. 2 (1943): to the nephews, before a snowball fight
+  - Donald: I WAS FIGHTING SNOW BATTLES WHILE YOU INFANTS WERE STILL IN THE EGG! TATA, BOYS!
+- [x] **D95** *The Mad Chemist*, p. 2 (1943): a bump on the head has made him a great chemist
+  - Donald: WILL YOU CHILDREN STOP TALKING? I MUST HAVE QUIET IF I AM TO USE MY VAST MENTAL POWERS!
+- [x] **D96** *The Mad Chemist*, p. 9 (1943): he is alone in a rocket, on his way to the moon
+  - Donald: I DON'T KNOW WHAT I DID TO DESERVE THIS — I'VE ALWAYS BEEN A GOOD BOY!
+- [x] **D97** *(Farragut the Falcon)*, p. 1 (1944): he has just been sent one
+  - Donald: THAT'S TO KEEP THE SUN OUT OF HIS EYES! I KNOW ALL ABOUT FALCONS — I SAW ONE IN A MOVIE ONCE!
+- [x] **D98** *(The Purloined Putty)*, p. 2 (1944): to Neighbor Jones
+  - Donald: I DON'T GET MAD OFTEN, BUT I FEEL A SPELL COMIN' ON!
+- [x] **D99** *(High-wire Daredevils)*, p. 7 (1944): he is learning to walk a tightrope
+  - Donald: I NEVER GIVE UP! I'LL LEARN HOW, EVEN IF IT TAKES A COUPLE OF HOURS!
+- [x] **D100** *(The Long Race to Pumpkinburg)*, p. 4 (1944): he is racing the nephews on ice, and has found a short cut
+  - Donald: AS LONG AS MY SKATES DON'T TOUCH GROUND, I WON'T BE BREAKING THE RULES — MUCH!
+- [ ] **D101** **(?)** *(Webfooted Wrangler)*, p. 6 (1944): he has roped a calf, and it is towing him along
+  - Donald: OH! OH! THIS ISN'T THE WAY THEY DO IT IN THE MOVIES!
+- [x] **D102** **(?)** *(Pecking Order)*, p. 6 (1945): he is waiting inside a log to photograph a woodpecker
+  - Donald (thinks): I'LL HAVE TO BE PATIENT TILL HE COMES AROUND IN FRONT! AND I HATE TO BE PATIENT!
+- [x] **D103** *(Taming the Rapids)*, p. 1 (1945): the nephews have fallen onto a ledge, and say they can climb back by themselves
+  - Donald: STAY WHERE YOU ARE! IF I SAVE YOU, I'LL BE A HERO! SO I'M GOING TO SAVE YOU!
+- [x] **D104** *(Donald Tames His Temper)*, p. 1 (1945): Daisy says he should correct his worst fault
+  - Donald: WHADDYA MEAN — MY WORST FAULT? I HAVEN'T ANY FAULTS, WOMAN!
+- [x] **D105** *(Donald Tames His Temper)*, p. 7 (1945): he has sworn never to lose his temper again, and the nephews have found out
+  - Donald: THEY DON'T RESPECT ME ANYMORE! I'M HARMLESS NOW, AND THEY KNOW IT! ...... SOB! SOB!
+- [x] **D106** *(Donald's Monster Kite)*, p. 2 (1946): the nephews have trampled his cabbage plants
+  - Donald: TO GET MAD, OR NOT GET MAD — THAT IS THE QUESTION!
+  - Donald: IT IS NO LONGER A QUESTION!
+- [x] **D107** *(Silent Night)*, p. 3 (1945): his carol singing has just been answered with a lawn sprinkler
+  - Donald: FAR FROM IT! I'M MORE DETERMINED THAN EVER TO FORCE CHEER ONTO THE WORLD!
+
+### More: Donald Against the World
+
+9 quotes, 7 ticked to start with.
+
+- [x] **A65** *(Good Deeds)*, p. 1 (1943): the nephews ask why he is throwing old cans into Neighbor Jones's yard
+  - Donald: BECAUSE I LOVE TO HEAR HIM RAVE WHEN HE THROWS THEM BACK!
+- [x] **A66** **(?)** *(Good Deeds)*, p. 1 (1943): on Neighbor Jones
+  - Huey: WHY NOT DO HIM FAVORS INSTEAD OF HURTS?
+  - Donald: WHY DON'T YOU ASK ME TO GROW WINGS?
+- [ ] **A67** *Too Many Pets*, p. 2 (1943): he is giving away all of the nephews' pets
+  - Donald: AND FROM NOW ON THERE'LL BE NO MORE OF 'EM IN THIS HOUSE! NO MORE CAT HAIRS ON THE SOFA! NO MORE FEATHERS IN THE OATMEAL!
+  - Donald: MY SLIPPERS WON'T BE CHEWED TO PIECES, AN' I CAN SLEEP AT NIGHT WITHOUT FEELIN' HORNED TOADS CRAWLIN' UP MY BACK!
+- [x] **A68** *Good Neighbors*, p. 8 (1943): Donald and Neighbor Jones, in the middle of a battle
+  - Donald: NICE LEAKY ROOF YAH GOT THERE, JONESIE, OL' SNAKE!
+  - Neighbor Jones: NO LEAKIER THAN YOURS, DUCKIE, OL' LOUSE!
+- [x] **A69** *(The Purloined Putty)*, p. 1 (1944): Neighbor Jones has a can of putty that both of them claim
+  - Donald: THAT JONES GUY! WHY DOESN'T HE RETURN THINGS WHEN HE BORROWS 'EM?
+  - Dewey: THAT'S WHAT MR. JONES SAID ABOUT YOU!
+- [x] **A70** *Mystery of the Swamp*, p. 4 (1944): to a thief who has emptied his camp and left no tracks
+  - Donald: COME OUT, WHEREVER YOU ARE, AND STEAL LIKE A MAN!
+- [x] **A71** *(Webfooted Wrangler)*, p. 2 (1944): Donald picks a horse at his cousin's ranch
+  - Donald: I LIKE TO TAKE TOUGH PONIES AND BREAK THEIR SPIRITS!
+  - Cousin Coot: OL' RATTLESNAKE, THERE, LIKES TO TAKE TOUGH COWPUNCHERS AN' BREAK THEIR BONES!
+- [x] **A72** *Donald Duck's Best Christmas*, p. 5 (1945): he is frozen stiff on Christmas Eve
+  - Donald: IF ANYBODY IS HAVING A WORSE CHRISTMAS THAN I AM, I'D LIKE TO SEE THE COLOR OF THEIR HAIR!
+- [x] **A73** **(?)** *(Donald Tames His Temper)*, p. 1 (1945): Daisy, whom Donald has called a wildcat
+  - Daisy: I'M A WILDCAT, AM I? TAKE THAT! .. AND THAT! .. HOW DARE YOU SUGGEST THAT I LOSE MY TEMPER!!!
+
+### More: Insults and Threats
+
+7 quotes, 6 ticked to start with.
+
+- [x] **I94** *(Good Deeds)*, p. 1 (1943): Neighbor Jones finds old cans in his yard, and Donald listens with pleasure
+  - Neighbor Jones: YOU MISERABLE MALLARD! YOU WEB-FOOTED, SHOVEL-NOSED, POISONOUS REPTILE! YOU PEST! YOU SNAKE! YOU — YOU SCORPION! WHY DON'T YOU FADE?
+  - Donald: BEAUTIFUL, ISN'T IT?
+- [x] **I95** *Good Neighbors*, p. 5 (1943): Neighbor Jones, after a football comes through his house
+  - Neighbor Jones: I BELIEVE THAT WEB-FOOTED DISEASE GERM WAS TRYIN' TO HURT ME!
+- [x] **I96** *The Duck in the Iron Pants*, p. 6 (1943): he comes out to a snowball fight in a suit of armor
+  - Donald: HO, VARLETS! THINKETH THY PUNY BUFFOONERY CAN STOP ME NOW?
+- [x] **I97** *(The Great Ski Race)*, p. 6 (1945): Donald has run into an old man while water-skiing
+  - Pappy: YOUNG FELLER, I'M THE PARK COMMISSIONER IN CHARGE OF THIS LAKE! SO I MIGHT ASK WHAT YOU'RE DOIN' HERE THAT A PIG COULDN'T DO BETTER?
+- [x] **I98** **(?)** *(The Great Ski Race)*, p. 9 (1945): an old man, judging a race that Donald is in
+  - Pappy: WHAT I THINK OF THAT LOVABLE DUCK WOULD FILL LIBRARIES!
+- [x] **I99** *(Singapore Joe)*, p. 8 (1945): a milkman, whose milk has been called whitewash
+  - the milkman: IF I GOT ANY MADDER, I'D MAKE YOU DRINK SOME OF IT!
+- [x] **I100** *(Donald's Monster Kite)*, p. 3 (1946): to the nephews, who have trampled his cabbage plants
+  - Donald: STOP, YOU MURDEROUS MOLECULES! I WANT TO SEPARATE YOU INTO ATOMS!
+
+### More: The Nephews Reply
+
+13 quotes, 10 ticked to start with.
+
+- [ ] **N88** **(?)** *The Mighty Trapper*, p. 1 (1943): on their uncle's stories of his days as a trapper
+  - Huey: IF HE TRAPPED FOR AS MANY WINTERS AS HE CLAIMS,
+  - Dewey: HE'D BE SIXTY-FIVE YEARS OLD — I KEPT COUNT!
+- [x] **N89** *The Mighty Trapper*, p. 1 (1943): on their uncle's stories of his days as a trapper
+  - Huey: HE'S BEGINNIN' TO BELIEVE HIS OWN STORIES!
+- [x] **N90** *The Mighty Trapper*, p. 9 (1943): their first trap has caught Donald
+  - Huey: WE ONLY FIGURED HOW TO CATCH ANIMALS,
+  - Louie: NOT HOW TO LET 'EM LOOSE!
+- [x] **N91** *Too Many Pets*, p. 6 (1943): they are bringing a monkey home to an uncle who has banned all pets
+  - Dewey: HE DIDN'T SAY WE COULDN'T HAVE A MONKEY!
+  - Louie: NO, BUT HE SORT OF HINTED IT!
+- [x] **N92** *Good Neighbors*, p. 9 (1943): on Donald and Neighbor Jones
+  - Huey: WHY BOTHER? THEY'LL QUIT WHEN THEY GET TIRED!
+  - Dewey: YEAH, AND START FIGHTIN' AGAIN AS SOON AS THEY'VE RESTED!
+- [x] **N93** *Salesman Donald*, p. 2 (1943): Donald is flattering an old woman at her door
+  - Louie: IS UNCA' DONALD SELLIN' EGG BEATERS OR PROPOSIN' MARRIAGE?
+- [ ] **N94** **(?)** *Three Dirty Little Ducks*, p. 1 (1943): Louie asks his club to swear off baths
+  - Louie: WHAT ARE WE — MICE OR MEN? ARE WE GONNA BE SOUSED IN A TUB EVERY TIME WE GET DIRT IN OUR EARS? ARE WE GONNA TAKE A BATH ONCE A WEEK — ONCE A MONTH — OR EVEN ONCE A YEAR?
+- [x] **N95** *Three Dirty Little Ducks*, p. 3 (1943): they are hiding from a bath
+  - a nephew: IT'S OUR DIRT THAT MAKES US SMART!
+  - a nephew: SOAP SOFTENS THE BRAIN!
+- [x] **N96** *(Webfooted Wrangler)*, p. 5 (1944): at a ranch, where Donald is showing how to rope a calf
+  - Cousin Coot: HOW'S YOUR UNCLE DONALD DOIN', BOYS?
+  - a nephew: SO FAR HE HAS ONLY ROPED AND THROWN HIS OWN HORSE!
+  - a nephew: BUT GIVE HIM TIME!
+  - a nephew: HE'LL DO SOMETHING REALLY BAD!
+- [x] **N97** *(The Icebox Robber)*, p. 2 (1945): one of them wonders who robbed the icebox
+  - a nephew: DON'T ASK ME! I ONLY LIVE HERE!
+- [x] **N98** *Donald Duck's Best Christmas*, p. 4 (1945): Donald has taken them out in a blizzard
+  - Donald: I'M BEGINNING TO THINK THIS SLEIGH RIDE WAS A STINKER OF AN IDEA!
+  - Louie: CHEER UP, UNCA' DONALD!
+  - a nephew: THE WORST IS STILL TO COME!
+- [ ] **N99** **(?)** *(Master Ice Fisher)*, p. 8 (1945): Donald is slipping on the ice beside a bomb
+  - a nephew: THREE MORE SECONDS OF THIS,
+  - a nephew: AND WE'LL BE SHOPPING
+  - a nephew: FOR A NEW UNCLE!
+- [x] **N100** *(Jet Rescue)*, p. 6 (1945): Donald, who is off for a walk in the woods, finds them playing with jet engines
+  - Donald: YOU LITTLE ROUGHNECKS WOULD IMPROVE YOURSELVES IF YOU WOULD HUNT COWSLIPS INSTEAD OF WASTING YOUR TIME AND MONEY WITH JET ENGINES!
+  - Dewey: SUPPOSE THE WRIGHT BROTHERS HAD SPENT THEIR TIME HUNTING COWSLIPS!
+
+### More: Rogues
+
+3 quotes, 2 ticked to start with.
+
+- [x] **R71** *Frozen Gold*, p. 10 (1944): a claim jumper leaves Donald tied to a tree in the Alaskan snow
+  - Foxy Pete: GOOD LUCK, BRIGHT EYES! I HOPE YOU DON'T FROSTBITE BADLY — OR DO I?
+- [x] **R72** *(Donald's Bay Lot)*, p. 1 (1944): he has bought a house by the sea without looking at it
+  - Donald: AW, I'M SURE THE PLACE IS EVERYTHING HE SAYS IT IS! DIDN'T YOU NOTICE THAT HIS NAME IS HONEST HAL?
+- [ ] **R73** **(?)** *(The Tramp Steamer)*, p. 1 (1944): a man with an old tramp steamer to sell
+  - the ship seller: AND THINK OF THE ROMANCE! THE TINKLING AROMA OF MUSIC FROM LANDS OF MOONLIT SPICE! THE SPRAY OF THE SALT SEA'S TANG!
+
+### More: Words to Live By
+
+15 quotes, 10 ticked to start with.
+
+- [x] **L103** *(The Rabbit's Foot)*, p. 1 (1942): he reads aloud from a book on luck
+  - Donald: "GOOD LUCK IS A GIFT — NO MAN CAN SELL IT, AND NO MAN CAN BUY IT" ..... GREAT STUFF! GREAT STUFF!
+- [x] **L104** *(The Rabbit's Foot)*, p. 9 (1942): a fireman, turning his hose on an escaped gorilla
+  - a fireman: NOTHING TAMES MAN OR BEAST LIKE A GOOD STREAM OF COLD WATER!
+- [ ] **L105** **(?)** *Donald Duck and the Mummy's Ring*, p. 5 (1943): a museum guard explains why a far-off ruler wants his mummies back
+  - the museum guard: THE BEY IS SORE AT MODERN LIFE, AND WANTS TO RESTORE EVERYTHING IN HIS PROVINCE BACK TO THE WAY IT WAS IN ANCIENT TIMES
+- [x] **L106** *(Good Deeds)*, p. 4 (1943): he has sworn to do good deeds, and the first two have gone badly
+  - Donald: LET'S GO INTO THE COUNTRY, WHERE CHANCES TO DO GOOD DEEDS WON'T COME SO CLOSE TOGETHER
+- [x] **L107** *Too Many Pets*, p. 10 (1943): to the nephews, who may keep their monkey after all
+  - Donald: NOW, DON'T THINK LIFE'S A SONG AND DANCE! GO TO THE BACK YARD AND THROW THOSE CANS INTO THE SALVAGE BOX!
+- [x] **L108** **(?)** *Good Neighbors*, p. 1 (1943): he and Neighbor Jones have just made peace
+  - Donald: IT'S A WONDERFUL FEELING TO BE ON FRIENDLY TERMS WITH ONE'S NEIGHBORS! WONDERFUL! WONDERFUL!
+- [x] **L109** *The Mad Chemist*, p. 9 (1943): he is flying past it in a rocket
+  - Donald: IF PEOPLE COULD SEE THIS VIEW OF THE MOON, THEY WOULDN'T SING SONGS ABOUT IT!
+- [ ] **L110** **(?)** *Rival Boatmen*, p. 8 (1944): a millionaire goes fishing with Donald
+  - J.P. Diamondtubs: I NEVER KNEW LIFE COULD BE SO TERRIBLE!
+- [x] **L111** *Mystery of the Swamp*, p. 2 (1944): an old fisherman, to Donald, who won't waste his time on the Everglades
+  - the old fisherman: SUIT YOURSELF, SON! BUT HOW FAR WOULD COLUMBUS HAVE GONE IF HE'D BEEN AFRAID OF WASTING HIS TIME?
+- [x] **L112** *Mystery of the Swamp*, p. 18 (1944): one of the little men of the Everglades
+  - Gneezles: MEN MAY COME AND MEN MAY GO, BUT US GNEEZLES GO ON FOREVER!
+- [ ] **L113** **(?)** *(Pecking Order)*, p. 2 (1945): he has photographed a jaybird, and he wanted a woodpecker
+  - Donald: WHY DOESN'T SOMEBODY MAKE BIRDS WEAR TAGS?
+- [x] **L114** *(Days at the Lazy K)*, p. 2 (1945): on a wild colt that has just knocked him down
+  - Donald: WELL, HE'S GOIN' TO BE SLIGHTLY SURPRISED TO LEARN THAT THERE IS SWEETNESS AND LIGHT IN THIS OLD WORLD!
+- [x] **L115** *(Ten-Dollar Dither)*, p. 4 (1945): he has found some money, and is going to ask a neighbor if it is hers
+  - Donald: PHOOEY! DOGS NEVER BITE BEARERS OF GOOD NEWS!
+- [ ] **L116** **(?)** *Donald Duck's Best Christmas*, p. 6 (1945): a poor boy, on the can of squash that is his Christmas dinner
+  - the cabin boy: IT'S GOOD! WE'LL CLOSE OUR EYES AND PRETEND IT'S TURKEY!
+- [x] **L117** *(Donald's Monster Kite)*, p. 4 (1946): he is about to shoot down the nephews' three kites with rockets
+  - Donald: REVENGE IS SWEET, BUT TRIPLE VENGEANCE IS CARAMEL SUNDAE!
+
+### More: Out of the Blue
+
+12 quotes, 8 ticked to start with.
+
+- [x] **O120** **(?)** *(The Limber W. Guest Ranch)*, p. 1 (1943): he has asked a dude ranch for its two liveliest horses
+  - Donald: ARE THOSE HORSES OR HAT RACKS?
+  - the wrangler: THEY'RE THE BEST WE HAVE, PODNER. THE ARMY DRAFTED ALL OUR MOUNTS UNDER 28 YEARS OF AGE
+- [x] **O121** *Donald Duck and the Mummy's Ring*, p. 24 (1943): the Bey of El Dagga works out that there are live people in his mummy cases
+  - the Bey: I DIDN'T ATTEND YARVARD UNIVERSITY WITHOUT LEARNING SOMETHING! MUMMIES DON'T EAT!
+- [ ] **O122** *The Hard Loser*, p. 5 (1943): the steward starts the Screwball Derby
+  - the racing steward: LADIES, GENTLEMEN, AND HORSES, ONE OF THE RULES OF THE SCREWBALL DERBY IS THAT YOU MAY RESORT TO ANY CROOKED MEANS TO BEAT THE OTHER FELLOW! FOLLOW THE SIGNS THAT MARK THE COURSE, AND MAY THE MEANEST RIDER BE THE FIRST TO FINISH!
+- [x] **O123** *Snow Fun*, p. 4 (1943): Donald has bought himself a pair of skis
+  - Donald: AH, SNOW! TO THEE AN ODE WE OWE! THY GLISTEN MAKES SPARKLES WHERE DIRT USED TO SHOW!
+  - Louie: STOP MAKING UP THAT AWFUL POETRY, AND COME ALONG!
+- [ ] **O124** **(?)** *The Mad Chemist*, p. 7 (1943): a doctor, on the bump on the head that has made Donald a genius
+  - Dr. U. Qwik: SUCH FEVERS GIVE THE BRAIN GREAT POWER! THE PATIENT CAN INVENT ANYTHING! BUT AFTER THE BUMP GOES DOWN HE'LL BE AS DU — I MEAN, AS GOOD AS EVER!
+- [x] **O125** *(The Purloined Putty)*, p. 5 (1944): Neighbor Jones sits down to his dinner
+  - Neighbor Jones: I HATE DUCKS, BUT I LOVE CHICKEN!
+- [x] **O126** *(Ten Cents' Worth of Trouble)*, p. 3 (1944): a doctor X-rays a boy who has swallowed a coin
+  - Dr. Peek: I SEE A MARBLE, SOME BUTTONS, A DIME, AND A VERY BAD SCHOOL REPORT CARD!
+- [ ] **O127** **(?)** *(Thievery Afoot)*, p. 1 (1944): his dried starfish has been stolen
+  - Donald: LIFE WON'T BE WORTH LIVING WITHOUT MY STARFISH!
+- [x] **O128** *Mystery of the Swamp*, p. 18 (1944): one of the little men of the swamp looks at Donald and the nephews
+  - Gneezles: FIRST HUMANS I'VE SEEN SINCE PONCE DE LEON WAS THROUGH HERE IN 1513! MY! HOW THEY'VE CHANGED!
+- [x] **O129** *(The Icebox Robber)*, p. 3 (1945): he is walking in his sleep, and is at his own icebox
+  - Donald: SUCH EXCELLENT FARE, HOGAN! I HAVE NEVER EATEN BETTER — EVEN IN MY WILDEST DREAMS!
+- [ ] **O130** **(?)** *(The Great Ski Race)*, p. 10 (1945): the judge of a water-ski race
+  - a race judge: RIDING A PELICAN IN A SKI RACE IS AGAINST THE RULES, GENTLEMEN!
+- [x] **O131** *(Silent Night)*, p. 1 (1945): he has been reading old books about Christmas
+  - Donald: THIS SHOULD BE THE SEASON WHEN THE VALVES OF MEN'S HEARTS FLUTTER OPEN AND DRENCH ALL KINDRED BEINGS WITH TYPHOONS OF GOOD CHEER!
+
+### More: Last Words
+
+6 quotes, 6 ticked to start with.
+
+- [x] **E80** *Camera Crazy*, p. 10 (1944): he has spent the day risking his neck for newspaper pictures
+  - Donald: I DIDN'T HAVE ANY FILM IN THE CAMERA!
+- [x] **E81** *(Farragut the Falcon)*, p. 10 (1944): he has at last thought what to do with a troublesome falcon
+  - Donald: YOU SAID IT! UNTIL I GET MAD I DON'T KNOW MY OWN BRAINS!
+- [x] **E82** *(Thievery Afoot)*, p. 10 (1944): he has won a war with a pack of rats, and there is not much left of his house
+  - Donald: WELL, ANYWAY, WE PROVED THAT MAN IS MIGHTIER THAN THE BEASTS!
+- [x] **E83** *Mystery of the Swamp*, p. 24 (1944): he has just escaped from a lost tribe, who gave him doped apples
+  - Donald: WE COMBED THOSE EVERGLADES FROM END TO END AND DIDN'T SEE ONE THING THAT WAS NEW OR ODD OR DIFFERENT —
+  - Donald: — UNLESS IT WAS SOME LITTLE THING WE'VE ALREADY FORGOTTEN!
+- [x] **E84** *(Ten-Dollar Dither)*, p. 10 (1945): they have given a little girl back her ten dollars, and won't take a reward
+  - a nephew: AND ALL OUR LIVES WE'LL REMEMBER
+  - a nephew: THAT SOMETIMES THE THINGS YOU FIND ARE WORTH MORE TO THE PERSON THAT LOST THEM
+  - a nephew: THAN THEY COULD EVER BE WORTH TO YOU!
+- [x] **E85** *(Donald Tames His Temper)*, p. 10 (1945): a policeman reports, on the night that Donald gives up holding his temper
+  - a cop: ALL QUIET ON OAK STREET, EXCEPT DONALD DUCK'S HOUSE — WHICH IS AS USUAL!
+
+### More: The Narrator
+
+3 quotes, 3 ticked to start with.
+
+- [x] **C45** *The Mighty Trapper*, p. 10 (1943): Donald and the nephews are hanging in the trees, caught in each other's traps
+  - (the caption): TIME PASSES AND OUR HEROES' PLIGHT IS DISCOVERED BY PICNICKERS, WHO NOTIFY THE POLICE, WHO NOTIFY THE FIRE DEPARTMENT, WHO BRING LADDERS AND RESCUE THE MIGHTY TRAPPERS TO THE EMBARRASSING CHEERS OF HUNDREDS OF SPECTATORS! WE PICK THEM UP AGAIN IN THEIR OWN HOME!
+- [x] **C46** *The Hard Loser*, p. 10 (1943): Donald has just learned that the last horse wins
+  - (the caption): THE NEXT TWO MINUTES ARE TOO PAINFUL TO RECORD
+- [x] **C47** *(Ten-Dollar Dither)*, p. 7 (1945): Donald has let in a mob who all claim the ten-dollar bill he found
+  - (the caption): THIS PANEL DELETED AT THE REQUEST OF THE AMERICAN ANTI-AGONY SOCIETY!
