@@ -26,8 +26,12 @@
 > **The eighth batch is marked, 2026-12-29: 89 of its 108 are kept.** Volumes 25, 26 and 28, under
 > [[#The eighth batch]].
 >
-> **The ninth batch is marked, 2026-12-29: 91 of its 109 are kept.** Volumes 1, 2 and 3, at the
-> end, under [[#The ninth batch]]. What follows here is about the trial.
+> **The ninth batch is marked, 2026-12-29: 91 of its 109 are kept.** Volumes 1, 2 and 3, under
+> [[#The ninth batch]].
+>
+> **The tenth and last batch is marked, 2026-12-29: 118 of its 141 are kept.** Volumes 4, 29, 30
+> and 31, at the end, under [[#The tenth batch]]. That makes 984 of 1,234 kept. What follows here is
+> about the trial.
 
 121 quotes from 37 stories, picked by reading everything that is said, thought or narrated in the
 three volumes, but for balloons of under four words. The 103 I would keep are ticked. The other 18
@@ -3347,3 +3351,420 @@ batch's, so M151, W94, D84 and so on are the first new ones.
   - (the caption): THE NEXT TWO MINUTES ARE TOO PAINFUL TO RECORD
 - [x] **C47** *(Ten-Dollar Dither)*, p. 7 (1945): Donald has let in a mob who all claim the ten-dollar bill he found
   - (the caption): THIS PANEL DELETED AT THE REQUEST OF THE AMERICAN ANTI-AGONY SOCIETY!
+
+## The tenth batch
+
+141 quotes from 45 stories in volumes 4, 29, 30 and 31 (1946, and 1961 to 1963). **Marked: 118
+are kept.** I had ticked 118, not all the same ones, and the other 23 have **(?)**. The numbers go on
+from the ninth batch's, so M162, W100, D108 and so on are the first new ones.
+
+- **This is the last batch.** With it, every volume has been read.
+- **Words to Live By leads** with 20, then On Money with 18 and The Nephews Reply with 16.
+- **One is thin:** Donald Against the World has only 3.
+- **No doubtful last words,** as in the ninth batch: I had ticked all 14 here.
+- **Not here, since others had a hand in the words:** *A Matter of Factory*, Bob Gregory's script,
+  and *Jet Witch*, which INDUCKS calls an outsider's script. Barks rewrote both, as he did *The
+  Victory Garden*, which the ninth batch left out.
+- **Nine more titles are skipped,** being later than 1966 or drawn by Barks from another's script:
+  *Eagle Savers*, *Storm Dancers*, *Hound of the Moaning Hills*, *The Day the Mountain Shook*, *The
+  Invisible Intruder*, *The Travel Tightwad*, *The Lemonade Fling*, *Gold of the '49ers* and
+  *Duckmade Disaster*.
+- **I left out what the islanders and other peoples say** in *Maharajah Donald*, *Jungle Bungle*,
+  *Way Out Yonder* and *The Status Seeker* where it is written as dialect or plays on a stereotype.
+  All four stories still have other lines here.
+- **Two stories gave nothing:** *The Smugsnorkle Squattie* and *A Helper's Helping Hand*.
+
+### More: On Money
+
+18 quotes, 17 ticked to start with.
+
+- [x] **M162** *Maharajah Donald*, p. 13 (1946): of a kingdom next to a maharajah's
+  - Donald: WITH YOUR WEALTH, I BET YOU COULD BUY THE WHOLE KINGDOM!
+  - the Maharajah of Hoopadoola: WHY BUY IT? I ALREADY HOLD THE MORTGAGE!
+- [x] **M163** *Seals Are So Smart!*, p. 5 (1946): planning a seal act
+  - Donald: THINK WHAT I COULD MAKE IF I HAD A BIGGER SEAL — I'D GO BROKE BUYING TRUCKS TO HAUL THE MONEY TO THE BANK!
+- [x] **M164** *(The Gold-Finder)*, p. 10 (1946): he has made Daisy a cake
+  - Donald: SURE WAS SMART OF ME TO MAKE THIS CAKE! IT'S A BETTER PRESENT THAN THAT WRIST WATCH — AND EVEN CHEAPER!
+- [ ] **M165** *(Jam Robbers)*, p. 1 (1946): there are burglars about
+  - Donald: THE WHOLE WORKS ISN'T WORTH FIVE DOLLARS! I DON'T NEED TO WORRY WITH SO LITTLE TO LOSE!
+- [x] **M166** *(The Bill Collectors)*, p. 10 (1946): the nephews have made him pay a bill
+  - Donald: YOU KIDS ARE FIENDS! AFTER ALL, THERE ARE SUCH THINGS AS DIGNITY AND ETHICS IN BUSINESS!
+- [x] **M167** *Ten-Cent Valentine*, p. 10 (1961): he thinks his first dime is gone
+  - Scrooge: I'M TOO HEARTBROKEN TO EAT CAKE, BOYS — BUT AS LONG AS IT IS FREE —
+- [x] **M168** *Raven Mad*, p. 2 (1962): he is showing his first dime at a bazaar
+  - Scrooge: DUCKBURGIANS HAVE TERRIBLE TASTE! THEY'D RATHER WATCH HULA DANCERS THAN VIEW MY DIME!
+- [x] **M169** *Raven Mad*, p. 8 (1962): a sorceress has sent Uncle Scrooge's dime into the sun
+  - Magica De Spell: HEE, HEE, HEE! THE SUN'S RAYS WILL BATHE ME WITH GOOD FORTUNE! I'LL GET EXTRA-RICH EVERY TIME I GET A SUNBURN!
+  - Scrooge (thinks): LAZIEST WAY TO MAKE MONEY I EVER HEARD OF!
+- [x] **M170** *Lost Beneath the Sea*, p. 8 (1963): he has lost his lucky dime
+  - Scrooge: I CAN'T GO ON LOSING MONEY LIKE THIS! IN TWO HUNDRED YEARS I'LL BE BROKE!
+- [x] **M171** *The Case of the Sticky Money*, p. 3 (1962): the nephews have made a very strong glue
+  - Scrooge: THERE'S ONLY ONE CURE FOR WASTRELS LIKE YOU — SOMETHING THAT'LL MAKE MONEY STICK TO YOUR FINGERS!
+- [x] **M172** *The Status Seeker*, p. 1 (1962): at the door of a party for important people
+  - Porkman de Lardo: WELL, IMPORTANT PEOPLE WHO OWN THINGS — THE SORT OF THINGS THAT GIVE THEM STATUS!
+  - Scrooge: I DON'T KNOW ABOUT THE STATUS, BUT I OWN THE HOTEL!
+- [x] **M173** *Crown of the Mayas*, p. 17 (1962): he has swum back for a jeweled crown
+  - Scrooge: I WENT BACK FOR THIS CROWN, BOYS! I GUESS I JUST CAN'T STOP BEING GREEDY!
+- [x] **M174** *Isle of Golden Geese*, p. 4 (1963): he has found a gold one, and is not saying so
+  - Scrooge: I'LL BUY ALL THE GOOSE EGGS YOU'VE GOT, GROCER! I FIND THAT I LOVE THEM VERY MUCH!
+  - the grocer: THEN, THE PRICE IS TWO DOLLARS A DOZEN! LOVE, OLD CHAP, IS EXPENSIVE!
+- [x] **M175** **(?)** *The Thrifty Spendthrift*, p. 1 (1963): his Christmas shopping list
+  - Scrooge: FOR MY NEPHEW, DONALD DUCK, ONE GOLF BALL! FOR MY GRANDNEPHEWS HUEY, LOUIE, AND DEWEY, ONE MARBLE EACH!
+- [x] **M176** *The Thrifty Spendthrift*, p. 13 (1963): he has found a partridge in a pear tree
+  - Scrooge (thinks): I'M ALWAYS SUSPICIOUS OF BARGAINS THAT GROW IN TREES, BUT I NEVER QUARREL WITH THAT WORD "FREE"!
+- [x] **M177** *Christmas Cheers*, p. 2 (1962): the mayor wishes someone would pay for paving a street
+  - a city councilman: BUT PEOPLE DON'T GIVE MONEY TO CITIES, MAYOR! NOT EVEN SANTA CLAUS DOES THAT!
+- [x] **M178** *Christmas Cheers*, p. 2 (1962): looking out at the season
+  - Scrooge (thinks): CHRISTMAS! BAH! THE SEASON WHEN EVERYBODY HAS THEIR HOPES UP AND THEIR HANDS OUT!
+- [ ] **M179** *Christmas Cheers*, p. 7 (1962): Uncle Scrooge needs his gold hauled in secret
+  - a nephew: ALL HE NEEDS IS A TRUCK!
+  - Scrooge: OW-OOOOO! I GET A PAIN IN THE PURSE JUST FROM THE WAY YOU SAID THAT!
+
+### More: Work, and How to Avoid It
+
+13 quotes, 12 ticked to start with.
+
+- [x] **W100** *Maharajah Donald*, p. 1 (1946): of the nephews, who are cleaning out his garage
+  - Donald: THEY WORK REAL HARD WHEN THEY THINK THEY'RE GOING TO GET PAID!
+- [x] **W101** *Maharajah Donald*, p. 19 (1946): he has just been made a maharajah
+  - Donald: DUTIES? THEY BETTER BE LIGHT! I DIDN'T TAKE THIS JOB TO WORK!
+- [ ] **W102** **(?)** *(The Gold-Finder)*, p. 7 (1946): before digging, and after
+  - Huey: TWENTY FEET ISN'T DEEP!
+  - Huey: GOSH! MAYBE TWENTY FEET IS PRETTY DEEP!
+- [x] **W103** *(The Bill Collectors)*, p. 1 (1946): Donald has a new job, and they are to help
+  - Louie: BILL COLLECTORS DIE YOUNG!
+  - Huey: THEY'RE NOTHING BUT BULLDOG BAIT!
+- [x] **W104** *Hound Hounder*, p. 3 (1961): he is one
+  - Donald (thinks): AH, ME! I SUPPOSE THE WORLD WILL NEVER LOVE A DOGCATCHER!
+- [x] **W105** *The Candy Kid*, p. 3 (1961): he has passed an aptitude test
+  - Donald: WHAT JOB DO I GET, SIR?
+  - Mr. Stumble: JOB, MY DEAR DUCK — YOU WILL GET A POSITION!
+- [ ] **W106** *Lost Beneath the Sea*, p. 2 (1963): he has made up a news story about Martians
+  - Donald: ER-YES — BUT THE READERS WON'T KNOW THE DIFFERENCE, BOSS!
+  - the editor: I KNOW THAT, BUT COULDN'T YOU MAKE UP A STORY ABOUT SOMETHING NEW? MARTIANS ARE OLD HAT!
+- [x] **W107** *Lost Beneath the Sea*, p. 15 (1963): watching a workman with four arms
+  - Scrooge: IMAGINE A SHOP STEWARD LETTING A WORKMAN USE FOUR WRENCHES AT ONCE!
+- [x] **W108** *The Status Seeker*, p. 13 (1962): the Beagle Boys want better pay
+  - The Beagle Boys: WE'RE UNION PIRATES! WE DEMAND THE UNION SCALE!
+- [x] **W109** *Crown of the Mayas*, p. 5 (1962): he and his partner need some real relics
+  - Foulcrook: THAT MEANS WE MAY HAVE TO DIG WITH OUR OWN LILY-WHITE HANDS, SLYVIPER!
+- [x] **W110** *Crown of the Mayas*, p. 15 (1962): stuck at the bottom of a well
+  - Scrooge: OH, ME! I SHOULD HAVE STAYED IN THE BANKING BUSINESS!
+- [x] **W111** *Stalwart Ranger*, p. 1 (1962): a young man who wants to be a forest ranger
+  - the chief ranger: WHAT'S THE HARDEST WORK YOU GUYS EVER DID?
+  - the old beatnik: I SAT THROUGH THREE WHOLE MOVIES ONCE!
+- [x] **W112** *The Jinxed Jalopy Race*, p. 6 (1962): the man who gave him a flat tire is up before him
+  - the justice of the peace: NEVER, NEVER HAVE I SO MUCH ENJOYED BEING A JUDGE BEFORE!
+
+### More: Donald on Donald
+
+15 quotes, 11 ticked to start with.
+
+- [x] **D108** *Maharajah Donald*, p. 14 (1946): at the palace, waiting to hear what the Maharajah wants of them
+  - a nephew: HIGH ADVENTURE, UNCA' DONALD! CAN'T YOU FEEL A TINGLE ALONG YOUR SPINE?
+  - Donald: YEAH! THE SAME KIND OF TINGLE THAT COMES JUST BEFORE MY HAIR STANDS ON END!
+- [x] **D109** *The Terror of the River!!*, p. 9 (1946): one nephew to another, on the houseboat
+  - a nephew: UNCA' DONALD LEARNS THE HARD WAY, BUT WHAT HE LEARNS IS LEARNED!
+- [ ] **D110** **(?)** *The Terror of the River!!*, p. 14 (1946): a sea serpent has hold of the boat
+  - Donald: GANGWAY! THE CAPTAIN IS GOING TO HIS CABIN!
+- [x] **D111** *The Terror of the River!!*, p. 15 (1946): the sea serpent turns out to be rubber
+  - Donald: I KNEW ALL THE TIME THERE WAS NO SUCH FISH IN THE WHOLE ANIMAL KINGDOM!
+- [x] **D112** *(Biceps Blues)*, p. 8 (1946): Daisy thinks he has moved a piano
+  - Donald: STOP, DAISY! DON'T ASK ME TO SEIZE YOU IN MY ARMS — I'M AFRAID I MIGHT CRUSH YOU LIKE AN EGG!
+- [x] **D113** **(?)** *(Biceps Blues)*, p. 8 (1946): out walking with Daisy
+  - Donald: PEOPLE WOULD NEVER GUESS THAT I AM STRONGER THAN A POWERHOUSE! THEY NOTICE ME ONLY BECAUSE I AM HANDSOME!
+- [x] **D114** *Boat Buster*, p. 5 (1961): the map has blown into his face
+  - Donald (thinks): THEY SHOULD PRINT MAPS ON GLASS SO A GUY COULD SEE THROUGH THEM!
+- [x] **D115** *Ten-Cent Valentine*, p. 6 (1961): he has just been drawn into a race with a stranger
+  - Huey: UNCA DONALD GOES THROUGH LIFE WITH A CHIP ON HIS SHOULDER!
+  - Louie: SOMEDAY HE'LL GET HIS BLOCK KNOCKED OFF!
+- [x] **D116** *Jungle Bungle*, p. 1 (1961): with a bow and arrow
+  - Donald: WILLIAM TELL AND ROBIN HOOD WERE JUST LUCKY THAT THEY DIDN'T HAVE ME TO BEAT!
+- [ ] **D117** **(?)** *Medaling Around*, p. 7 (1961): he has come face to face with one
+  - Donald (thinks): A REAL LION! HOW DID HE GET THERE? ... WHO PUT HIM THERE? THIS IS NO TIME TO BE USING UP MY STRENGTH WONDERING!
+- [x] **D118** *Way Out Yonder*, p. 1 (1961): looking for something to sell
+  - Dewey: WE'VE TRIED THESE WILD WEST FORTUNE HUNTS BEFORE, UNCA DONALD, AND HAVEN'T MADE A PROFIT YET!
+  - Donald: THAT'S BECAUSE WE NEVER GOT FAR ENOUGH INTO THE WILDS!
+- [x] **D119** *Way Out Yonder*, p. 7 (1961): after a bad fall in a motorbike race
+  - Donald: I'VE GOT THIS RACE WON! I CAN FEEL VICTORY IN EVERY BONE I HAVE LEFT!
+- [x] **D120** *Lost Beneath the Sea*, p. 16 (1963): about to be melted down
+  - Donald: WE'RE NOT SCRAP IRON! WE'RE ONLY BUNDLES OF FUSS AND FEATHERS!
+- [x] **D121** *Crown of the Mayas*, p. 11 (1962): at the edge of a dark, deep well
+  - Donald: UNCLE SCROOGE, YOU, AS DISCOVERER OF THIS CITY, SHALL HAVE THE HONOR OF DIVING FIRST!
+  - Scrooge: I'LL BE UNSELFISH, DONALD, YOU GO FIRST!
+- [ ] **D122** **(?)** *A Stone's Throw from Ghost Town*, p. 6 (1962): he has been swindled
+  - Donald (thinks): AND I THINK THE ONLY WAY TO GET MY MONEY BACK IS TO SELL THAT RANCH TO SOME OTHER SUCKER!
+
+### More: Donald Against the World
+
+3 quotes, 2 ticked to start with.
+
+- [x] **A74** *The Peaceful Hills*, p. 2 (1946): up a tree, with a bear below
+  - Donald: WHAT A CHOICE! JUMP AND BREAK A LEG, OR STAY UP HERE AND HAVE IT CHEWED OFF!
+- [x] **A75** **(?)** *The Thrifty Spendthrift*, p. 19 (1963): disguised as a partridge, and about to be cooked
+  - Donald (thinks): OH, MY MISSPENT LIFE!
+- [x] **A76** *Stalwart Ranger*, p. 5 (1962): waiting in the desert for some sheep to count
+  - Donald (thinks): OH, ME! BOILING IN MY OWN STEAM! EATEN BY BUGS! DEAFENED BY SILENCE! WHAT A PRICE TO PAY FOR A CHANCE TO BE A RANGER!
+
+### More: Insults and Threats
+
+9 quotes, 6 ticked to start with.
+
+- [x] **I101** *Maharajah Donald*, p. 28 (1946): the crowd, when the tigers walk past Donald
+  - the crowd: TIGERS WON'T EVEN EAT HIM!
+  - the crowd: HE'S THE WORST WE EVER HAD!
+- [x] **I102** **(?)** *Seals Are So Smart!*, p. 6 (1946): the zoo keeper, of a seal
+  - the zoo keeper: HE'S SMARTER THAN HOUDINI ... AND MEANER THAN A TARANTULA'S MOTHER-IN-LAW!
+- [x] **I103** *Northeaster on Cape Quack*, p. 1 (1961): of a lighthouse
+  - a nephew: SOME PEOPLE SAY THE OLD LIGHT ISN'T NEEDED ANYMORE!
+  - Donald: SOME PEOPLE'S HEADS ARE FULL OF ROCKS!
+- [x] **I104** *Hound Hounder*, p. 8 (1961): to a dog that he cannot catch
+  - Donald: THE TROUBLE WITH YOU, HOUND, IS YOU'VE HAD TOO MUCH EDUCATION!
+- [ ] **I105** **(?)** *The Case of the Sticky Money*, p. 2 (1962): the Beagle Boys have offered him a quarter
+  - Scrooge: I COULDN'T SWALLOW A SODA THAT WAS BOUGHT WITH YOUR CROOKED MONEY, YOU ROBBERS, YOU THIEVES, YOU SAFE-CRACKERS!
+- [ ] **I106** *The Thrifty Spendthrift*, p. 20 (1963): the cook does not know that the partridge is a duck
+  - the cook: WHAT SORT OF STUFFING GOES BEST WITH YOU PARTRIDGES — APPLES OR NUTS?
+  - Donald: NUTS TO YOU, COOKIE!
+- [x] **I107** *The Many Faces of Magica De Spell*, p. 17 (1963): to a sorceress who has him cornered
+  - Scrooge: I WOULDN'T DARE TALK RIGHT NOW, LADY!
+  - Scrooge: THERE AREN'T WORDS HOT ENOUGH TO SAY WHAT I'M THINKING!
+- [x] **I108** *Stalwart Ranger*, p. 1 (1962): looking over some new recruits
+  - the chief ranger: LOOK AT THAT CROP OF FLABBY-MUSCLED, WEAK-BONED, SLACK-JAWED SKINFULS OF NOTHING!
+- [ ] **I109** **(?)** *Log Jockey*, p. 6 (1962): on the river, to a rival logger
+  - Donald: STOP! STOP! CAN'T WE HAVE A PEACE CONFERENCE?
+  - Black Pierre: WE'VE JUST HAD ONE, DUCK ... RIVER DRIVERS' STYLE!
+
+### More: The Nephews Reply
+
+16 quotes, 13 ticked to start with.
+
+- [x] **N101** *Maharajah Donald*, p. 2 (1946): the nephews' pay for clearing out his garage
+  - Donald: WELL, THERE'S ONLY THIS OLD STUB OF A PENCIL LEFT! IT'S NOT WORTH A THING! YOU CAN HAVE IT!
+  - Louie: DON'T ROB YOURSELF, UNCA' DONALD!
+- [ ] **N102** **(?)** *Maharajah Donald*, p. 21 (1946): left outside the palace
+  - Louie: WE WERE HIS PALS WHEN HE WAS A NOBODY!
+  - a nephew: BUT HE'S A MAHARAJAH NOW!
+- [x] **N103** *The Terror of the River!!*, p. 11 (1946): on the houseboat
+  - Donald: THERE ARE NO SUCH THINGS AS SEA SERPENTS, ANYWHERE! THEY ARE FIGMENTS OF THE IMAGINATION!
+  - a nephew: UNCA' DONALD, LOOK AT THE BIG FIGMENT BEHIND YOU!
+- [x] **N104** *(Biceps Blues)*, p. 10 (1946): their help has ended badly, again
+  - a nephew: WHEN WILL WE EVER LEARN
+  - a nephew: TO MIND OUR OWN BUSINESS?
+- [x] **N105** *(Playin' Hookey)*, p. 5 (1946): playing hookey in a boxcar
+  - Huey: IF YOU LOOK REAL HARD, YOU CAN SEE THE SCHOOLHOUSE BACK THERE ON THE HILL!
+  - Louie: WHO WANTS TO SEE IT?
+  - Dewey: NOT ME — I'VE GRADUATED!
+- [x] **N106** *(Turkey Raffle)*, p. 6 (1946): Donald asks if he hit a target
+  - Huey: NO, BUT SEVERAL PEOPLE
+  - Dewey: ON THAT GOLF COURSE
+  - Louie: DOVE INTO A SAND TRAP!
+- [x] **N107** *(The Cantankerous Cat)*, p. 7 (1946): a stray cat is keeping them all awake
+  - Donald: ANYONE WHO'D CHASE A CAT IS A CRUEL, INHUMAN MONSTER ... A BLACK-HEARTED WRETCH OF THE FOULEST VINTAGE!
+  - a nephew: YEAH, BUT HE'D GET SOME SLEEP!
+- [x] **N108** *(Picnic Tricks)*, p. 1 (1946): their uncle is composing out loud
+  - a nephew: EVERY SPRING UNCA' DONALD WRITES POETRY!
+  - a nephew: AND EVERY SPRING IT GETS WORSE!
+- [x] **N109** *(The Bill Collectors)*, p. 8 (1946): a stout stranger has come out of their uncle's house
+  - Huey: THAT GUY IS TOO ROUND TO BE ON THE SQUARE!
+- [x] **N110** *Boat Buster*, p. 1 (1961): Uncle Scrooge and a rival are shouting at each other
+  - Donald: I LIKE THE SPIRITED WAY THESE OIL BILLIONAIRES ARGUE THEIR DIFFERENCES!
+  - Huey: LIKE GENTLEMEN OF THE OLD SCHOOL — THE PRE-STONE AGE SCHOOL!
+- [x] **N111** *Movie Mad*, p. 3 (1961): their uncle and his movie camera
+  - a nephew: HE WOULDN'T FILM US WHEN WE LOOKED GOOD! BUT THE MINUTE WE'RE DISGRACED, HE'S AFTER US, GRINDING FILM BY THE YARD!
+- [x] **N112** *Lost Beneath the Sea*, p. 13 (1963): they cannot make the ship's radio work
+  - a nephew: I BEGIN TO SEE WHY RADIO OPERATORS GO TO SCHOOL FOR TWO YEARS!
+- [ ] **N113** **(?)** *The Case of the Sticky Money*, p. 5 (1962): he has just paid for some sodas
+  - Scrooge: OH, NO! OH, MY! THIS IS A TRAGEDY!
+  - a nephew: DOES SPENDING A DOLLAR ALWAYS AFFECT YOU THIS WAY?
+- [ ] **N114** **(?)** *For Old Dime's Sake*, p. 10 (1962): they are guarding his first dime
+  - a nephew: HELPING YOU GUARD THAT MUSTY COIN IS MAKING US OLD BEFORE OUR TIME!
+- [x] **N115** *Isle of Golden Geese*, p. 23 (1963): he has a flock of golden geese
+  - Scrooge: I'LL HAVE QUITE A PROBLEM STORING ALL THE MONEY I'LL MAKE WITH THESE GEESE!
+  - a nephew: YOU SURE HAVE AWFUL TROUBLES, UNCA SCROOGE!
+- [x] **N116** *Log Jockey*, p. 3 (1962): Donald is doing a cousin a favor
+  - Donald: I-I GUESS MAYBE COUSIN WHITEWATER WOULD HELP ME IF I WAS IN A JAM!
+  - Huey: SOMEHOW, YOUR COUSINS ARE NEVER AROUND AT SUCH TIMES!
+
+### More: Rogues
+
+14 quotes, 11 ticked to start with.
+
+- [x] **R74** *The Terror of the River!!*, p. 22 (1946): asked why he frightens people off the river
+  - the man in the submarine: WHY? .. WHY DO PEOPLE DANCE? BECAUSE THEY LIKE TO! IT AMUSES THEM! ... I LIKE TO SCARE PEOPLE!
+- [x] **R75** *(Swimming Swindlers)*, p. 1 (1946): his advice to the nephews on winning a race
+  - Butch: CHEATIN'! DAT'S WHAT DUMB JOES CALL IT!
+- [x] **R76** **(?)** *(Swimming Swindlers)*, p. 6 (1946): the nephews have tried cheating, and lost
+  - Butch: DA TROUBLE WIT YOUSE JOES IS DAT YUH AIN'T MEAN ENOUGH!
+- [x] **R77** *Northeaster on Cape Quack*, p. 2 (1961): he wants to pull a lighthouse down
+  - the chief: WHAT NAVIGATORS? THE FEW OLD SALTHEADS WHO STILL STEER BY SHORE LIGHTS DESERVE TO GET WRECKED!
+- [ ] **R78** **(?)** *Ten-Cent Valentine*, p. 7 (1961): the nephews have kept the dime from her
+  - Magica De Spell (thinks): I, MAGICA DE SPELL, SORCERESS, HAVE BEEN HORNSWOGGLED!
+- [ ] **R79** **(?)** *The Case of the Sticky Money*, p. 7 (1962): Uncle Scrooge has seen them spending
+  - Scrooge: WHERE HAVE YOU BEEN STEALING YOUR MONEY?
+  - The Beagle Boys: MUST WE ALWAYS STEAL OUR MONEY?
+- [x] **R80** *The Case of the Sticky Money*, p. 18 (1962): their supply of money has just been cut off
+  - The Beagle Boys: I WISH WE HADN'T SPENT SO MUCH OF WHAT WE'VE STOLEN!
+  - The Beagle Boys: I WISH WE HADN'T SPENT SO MUCH MORE THAN WE'VE STOLEN!
+- [x] **R81** *The Case of the Sticky Money*, p. 20 (1962): the Beagle Boys are caught
+  - The Beagle Boys: (BOO, HOO, HOO!) NOW WE'LL BE SENT BACK TO PRISON TO BE REHABILITATED AGAIN! (BOO, HOO, HOO!)
+- [x] **R82** *The Status Seeker*, p. 5 (1962): he wants a ruby that Uncle Scrooge is after
+  - Porkman de Lardo (thinks): IN THE CUTTHROAT GAME OF STATUS SEEKING, THERE ARE NO RULES! THAT OLD DUCK IS BUYING HIMSELF TROUBLE!
+- [x] **R83** *For Old Dime's Sake*, p. 5 (1962): trying out her new weapon
+  - Magica De Spell: I, MAGICA DE SPELL, HAVE BECOME SO ORNERY THE WORLD WILL TREMBLE AT MY SLIGHTEST SCOWL!
+- [x] **R84** *For Old Dime's Sake*, p. 15 (1962): she has turned herself into Uncle Scrooge
+  - Magica De Spell (thinks): POOF! LIKE THAT, I BECOME MY OWN WORST ENEMY! WHAT A GAG!
+- [x] **R85** *Crown of the Mayas*, p. 5 (1962): they have been thrown out of a club after two weeks
+  - Slyviper: EVEN A SHORT FLING IN HIGH SOCIETY BEATS NOTHING, FOULCROOK!
+- [x] **R86** *Isle of Golden Geese*, p. 10 (1963): to her crew
+  - Magica De Spell: AND WHEN WE GET THERE WE'LL DIVIDE THE LOOT EVENLY! SEE?
+  - Magica De Spell: ONE GOLDEN EGG FOR YOU SWABS, AND SIX GOLDEN EGGS FOR ME! HEE! HEE! HEE!
+- [ ] **R87** *A Stone's Throw from Ghost Town*, p. 5 (1962): the "fine soil" of his new ranch
+  - Donald: A BAG OF DIRT!
+  - Boaregard Swinely: NOTHING IN THE DEED SAID IT WASN'T IN A BAG!
+
+### More: Words to Live By
+
+20 quotes, 17 ticked to start with.
+
+- [x] **L118** *The Terror of the River!!*, p. 12 (1946): told of a sea serpent in his county
+  - the sheriff: OH, SURE! I RECKON YOU DID SEE A SEA SERPENT! BUT JUST SUPPOSE I SPENT THE TAXPAYERS' MONEY LOOKIN' FER HIM — AND I DIDN'T SEE HIM!
+- [x] **L119** *(Biceps Blues)*, p. 2 (1946): Daisy has been admiring a weight lifter
+  - Donald: YOU'D THINK BRAINS DON'T MEAN A THING! ALL WOMEN WANT IS A MAN WITH THE STRENGTH OF A TRUCK!
+- [x] **L120** *Santa's Stormy Visit*, p. 7 (1946): a ship's captain has found the nephews' letter to Santa
+  - the ship's captain: COME ABOUT AND HEAD FOR LONELY ROCK LIGHTHOUSE! WE CAN'T LET SANTA CLAUS DOWN ON A NIGHT LIKE THIS!
+- [x] **L121** *Donald Duck's Atom Bomb*, p. 10 (1946): Donald has had enough of atom bombs
+  - Professor Mollicule: SURELY YOU'RE JOKING, PROF. DUCK! ... YOU CAN'T QUIT NOW! ALL MANKIND IS WAITING FOR YOUR NEXT BOMB!
+  - Donald: LET 'EM WAIT! IT'S A DANGEROUS BUSINESS!
+- [x] **L122** *The Peaceful Hills*, p. 1 (1946): the nephews want to see a western
+  - Donald: BLOOD AND THUNDER MOVIES! BLAZING SIXGUNS! THUNDERING HOOVES! JUST ANOTHER REASON WHY PADDED CELLS ARE FULL OF NERVOUS WRECKS!
+- [x] **L123** **(?)** *(The Bill Collectors)*, p. 2 (1946): a bill collector, on his way to a gangster's door
+  - Donald (thinks): THE WAY TO DEAL WITH TOUGH GUYS IS TO BE JUST AS TOUGH AS THEY ARE!
+- [x] **L124** *Merry Ferry*, p. 2 (1961): the skipper of a small ferry
+  - Donald: MOTORBOATS! LIKE AUTOMOBILES PUT STREETCARS OUT OF BUSINESS, SO MOTORBOATS ARE PUTTING FERRIES IN THE JUNKYARD!
+- [ ] **L125** *Way Out Yonder*, p. 3 (1961): far out in the wilds
+  - Donald: SAY, HOW DID ALL YOU PEOPLE GET AWAY OUT HERE IN THE WILDS?
+  - the cavalry officer: HERE'S A GUY WALKING, FELLAS — AND HE ASKS HOW WE GOT HERE!
+- [x] **L126** *Way Out Yonder*, p. 4 (1961): everyone else is on a motorbike
+  - Dewey: THE DAYS OF FOOT-POWER PROSPECTING ARE GONE WITH THE DODOES!
+- [x] **L127** *Lost Beneath the Sea*, p. 9 (1963): a reporter with a story about his uncle
+  - Huey: UNCA DONALD, UNCA SCROOGE MAY NOT WANT HIS STORY BALLYHOOED IN THE NEWSPAPERS!
+  - Donald: THAT'S JUST THE KIND OF STORIES THE READERS LIKE!
+- [x] **L128** *The Status Seeker*, p. 2 (1962): of a guest in rags who owns a famous painting
+  - Porkman de Lardo: SOLD HIS MOTHER'S GOLD TEETH TO BUY THE PAINTING!
+  - Scrooge: AND NOW HE'S A PAUPER WITH A PAINTING — WHICH MAKES HIM IMPORTANT!
+- [ ] **L129** *The Status Seeker*, p. 14 (1962): he has just seen the sea explode
+  - Porkman de Lardo: I'LL BE CALLED THE CHAMPION LIAR OF DUCKBURG IF I EVER TELL THE TRUTH ABOUT THIS!
+- [x] **L130** *Crown of the Mayas*, p. 9 (1962): to two rivals he has just forced down
+  - Scrooge: LET THAT BE A WARNING TO YOU CHISELERS — ALL'S FAIR IN LOVE AND ARCHEOLOGY!
+- [x] **L131** *The Many Faces of Magica De Spell*, p. 1 (1963): his money bin has stood up to an earthquake
+  - Scrooge: IT ISN'T THE NATURAL MENACES THAT I FEAR, DONALD!
+  - Scrooge: IT'S THE SUPERNATURAL THAT GIVES ME DUCK PIMPLES!
+- [x] **L132** **(?)** *The Many Faces of Magica De Spell*, p. 6 (1963): told that a sorceress is robbing birds' nests
+  - Scrooge: FROM ROBBING BIRDS' NESTS TO ROBBING MONEY BINS IS ONLY A STEP!
+- [x] **L133** *Man Versus Machine*, p. 1 (1963): an inventor who has had enough
+  - Gyro: MAN WAS MUCH BETTER OFF BEFORE HE HAD MECHANICAL HELPERS! I'M GOING TO ZOOM AWAY AND LIVE THE SIMPLE LIFE!
+- [x] **L134** *Man Versus Machine*, p. 4 (1963): he has two robots to help him
+  - the prospector: I'M A SCIENTIST WHO CAME TO THE DESERT TO ESCAPE FROM MACHINES!
+  - the prospector: BUT I FOUND THE SIMPLE LIFE IS TOO HARD TO HANDLE!
+- [x] **L135** *Log Jockey*, p. 1 (1962): Donald wants to look up a cousin
+  - a nephew: AND, REMEMBER, WHEN MOST RELATIVES GREET YOU WITH THEIR HAND OUT, THEY EXPECT YOU TO PUT SOMETHING IN IT!
+- [x] **L136** *The Jinxed Jalopy Race*, p. 6 (1962): he has a flat tire, and has fallen among the cans
+  - the justice of the peace (thinks): WIRE, CANS, BOTTLES, OLD TIRES, SHOES, JUNK! I NEVER REALIZED BEFORE HOW MUCH LITTER PEOPLE TOSS OUT ON THE HIGHWAY!
+- [ ] **L137** **(?)** *A Stone's Throw from Ghost Town*, p. 9 (1962): he has sold a worthless ranch to somebody else
+  - Donald (thinks): I GUESS MY DEALING DIDN'T MAKE ANYBODY HAPPY — EXCEPT THAT SWINDLER, SWINELY!
+
+### More: Out of the Blue
+
+9 quotes, 5 ticked to start with.
+
+- [x] **O132** *Maharajah Donald*, p. 12 (1946): he shows his guests around the palace
+  - the Maharajah of Hoopadoola: THIS IS THE "GOLD ROOM"! I SLEEP MY ENEMIES HERE! EVERYTHING IS SOLID GOLD ... EVEN THE MATTRESS! THEY SPEND A HARD NIGHT!
+- [x] **O133** *(The Gold-Finder)*, p. 1 (1946): how he knows that his gold-finder works
+  - Louie: WELL, YOU SEE IT WON'T POINT TO IRON OR SILVER OR LEAD OR COPPER, SO THERE'S ONLY GOLD LEFT FOR IT TO POINT AT!
+  - Huey: STICK YOUR HEAD UP THERE AND SEE IF IT'LL POINT TO BONE!
+- [x] **O134** **(?)** *Donald Duck's Atom Bomb*, p. 1 (1946): mixing an atom bomb in his workshop
+  - Donald: ONE JIGGER OF MASHED METEORS ... TWO SPOONS OF COMET DUST ... JUICE OF ONE LIGHTNING BOLT .... STIR IN TEN CAT HAIRS ...
+- [ ] **O135** **(?)** *Donald Duck's Atom Bomb*, p. 9 (1946): to a spy who stole a bomb that dissolves hair
+  - the policeman: SAVE THE GAB! WE'RE PINCHING YOU FOR CUTTING HAIR WITHOUT A LICENSE!
+- [x] **O136** **(?)** *(Going Buggy)*, p. 4 (1946): he has called out the press to see giant bugs
+  - Donald: GONE! THE BUGS ARE GONE!
+  - a reporter: PROBABLY GREW SO BIG THEY HAD TO MOVE TO TEXAS!
+- [ ] **O137** **(?)** *Northeaster on Cape Quack*, p. 9 (1961): climbing a lighthouse to get above the waves
+  - Donald (thinks): I'M GOING TO HAVE TO BE HIGH ENOUGH HERE! .. THERE ISN'T ANYMORE UP!
+- [x] **O138** *Lost Beneath the Sea*, p. 11 (1963): Uncle Scrooge, on the sea bed, finds where ships were dragged away
+  - Scrooge: ALL GO TOWARD A POINT IN THE SOUTHEAST!
+  - the captain: THEN, WE'RE GOING NORTHWEST!
+- [x] **O139** *The Thrifty Spendthrift*, p. 12 (1963): he is shopping for three of them
+  - Scrooge: HEY, MISTER, CAN YOU TELL ME WHAT ARE FRENCH HENS?
+  - a snow shoveler: WHY, HENS THAT CACKLE IN FRENCH, OF COURSE!
+- [x] **O140** *The Many Faces of Magica De Spell*, p. 12 (1963): hiding in an unknown valley
+  - Scrooge: HERE WHERE MAN'S EYES HAVE NEVER SET FOOT THERE ARE NO TELEGRAPHS, NEWSPAPERS, OR GOSSIPY, TWO-FACED PEOPLE TO TATTLE ON MY BEING HERE!
+
+### More: Last Words
+
+14 quotes, 14 ticked to start with.
+
+- [x] **E86** *(Swimming Swindlers)*, p. 10 (1946): the nephews, sorry for cheating, make some promises
+  - Louie: WE'LL BE SO GOOD WE WON'T EVEN FIGHT!
+  - Huey: IT'S A LITTLE EARLY FOR THAT LAST PROMISE!
+  - Donald: DUCKS WILL BE DUCKS!
+- [x] **E87** *(Turkey Raffle)*, p. 10 (1946): two turkeys have just been at the table
+  - Donald: SO THAT'S THE STORY! WE GOT THESE TURKS FOR THANKSGIVING DINNER, AND INSTEAD THEY EAT OURS!
+- [x] **E88** *Hound Hounder*, p. 10 (1961): to keep their medal they must round up thirty dogs
+  - a nephew: OH, WELL, HONORS NEVER COME CHEAP!
+- [x] **E89** *Boat Buster*, p. 10 (1961): Donald's boat came in first, with the other man's motor
+  - Scrooge: YOU FEATHER-BRAIN! I KNEW YOU'D LOSE THE RACE THE MINUTE MY PEBBLE HIT YOU BACK THERE IN DUCKBURG! BUT I NEVER GUESSED YOU'D LOSE IT BY WINNING IT!
+- [x] **E90** *Merry Ferry*, p. 10 (1961): of a cow, to a boatload of bankers
+  - Donald: MY STEADIEST AND MOST VALUED CUSTOMER, SIRS!
+  - Donald: AND YOU SOMETIMES CUSTOMERS WILL JUST HAVE TO WAIT WHILE SHE PAYS HER FARE!
+- [x] **E91** *Way Out Yonder*, p. 10 (1961): of a vacation that their uncle meant to make pay
+  - a nephew: UNCA DONALD'S HAPPY! HE MADE A PROFIT ON OUR VACATION!
+  - a nephew: AFTER PAYING FOR THE WRECKED BIKES AND THE DOCTORS AND THE FREIGHT BILL —
+  - a nephew: HE SOLD THAT DINOSAUR BONE FOR ENOUGH TO CLEAR FIVE CENTS!
+- [x] **E92** *The Status Seeker*, p. 20 (1962): society people, of Uncle Scrooge
+  - a society lady: TOO OFTEN! HE'S STINGY, DOWDY, AND DREADFULLY BORING!
+  - a society lady: BUT HE OWNS THE CANDY-STRIPED RUBY — THE MOST FABULOUS STATUS SYMBOL IN EXISTENCE!
+  - a society lady: SO WE HAVE TO INVITE HIM TO ALL THE PARTIES — AND I MEAN ALL!
+- [x] **E93** *Crown of the Mayas*, p. 21 (1962): on the way home from finding a lost city
+  - Louie: WE WERE SUPPOSED TO HAVE AN ADVENTURE TO TELL ABOUT AT THE MEETING!
+  - a nephew: BUT WE WON'T HAVE TIME NOW TO DO ANYTHING INTERESTING, SO WE'LL JUST SIT AND LISTEN! (SIGH!)
+- [x] **E94** *Isle of Golden Geese*, p. 23 (1963): she has sold some yellow geese to Uncle Scrooge
+  - Fanny Featherbrain: AND WHY? .. THE STRINGY GEESE WERE TOO TOUGH TO BAKE, THEIR FEATHERS WERE TOO HARD TO MAKE PILLOWS,
+  - Fanny Featherbrain: AND THEIR YELLOW EGGS TOO GRITTY TO EAT! ... I GUESS PEOPLE OUT IN THE MAIN WORLD ARE JUST PLAIN DUMB!
+- [ ] **E95** *Snow Duster*, p. 4 (1962): two birds, at a football game
+  - a snowbird: SPEAKING OF THAT FOOTBALL GAME GOING ON DOWN THERE — DON'T YOU THINK IT'S THE CRAZIEST?
+  - a snowbird: MAN! IT'S STRICTLY FOR THE BIRDS!
+- [x] **E96** *Jonah Gyro*, p. 4 (1963): he has been inside a whale
+  - Gyro: NO! YOU GUYS CAN HAVE 'EM ALL! IN THE LAST TEN MINUTES I'VE SORT OF LOST MY TASTE FOR FISH!
+- [x] **E97** *Christmas Cheers*, p. 10 (1962): the wrong rock went to the crusher
+  - Donald: WE'D BETTER BE FAR, FAR OUT OF SIGHT WHEN KIND, GENEROUS, OLD UNCLE SCROOGE FINDS HE'S PAVED QUACK STREET WITH GOLD!
+- [x] **E98** *Stalwart Ranger*, p. 10 (1962): he has got the job
+  - Donald (thinks): I'VE BEEN MADE A RANGER! I GET PAID TO STROLL AROUND THIS GIRL-INFESTED PARK LOOKING STALWART! HOW SUCCESSFUL CAN A GUY GET?
+- [ ] **E99** *The Jinxed Jalopy Race*, p. 10 (1962): a policeman watches him and Daisy picking up litter
+  - the police guard: COME ON, YOU TWO! CAN'T YOU PICK UP LITTER FASTER THAN THAT?
+  - Donald: WHO WANTS TO, OFFICER? TIME DOESN'T MEAN A THING TO ME ANYMORE!
+
+### More: The Narrator
+
+10 quotes, 10 ticked to start with.
+
+- [x] **C48** *Maharajah Donald*, p. 14 (1946): a maharajah has given Donald new silks to wear
+  - (the caption): MORNING CLOTHES MAKE THE MAN — BUT DONALD IN A TURBAN IS STILL SOMETHING OUT OF THE FUNNY PAPERS!
+- [x] **C49** *(Swimming Swindlers)*, p. 4 (1946): a race in which both sides are cheating
+  - (the caption): SO, WITH CHEATERS BEING CHEATED BY A WORSE CHEATER, THE RACE IS OFF TO A CROOKED START! MAY THE WORST MAN WIN!
+- [x] **C50** *(The Cantankerous Cat)*, p. 7 (1946): after a night with a howling cat
+  - (the caption): MORNING COMES, AS IT SOMETIMES DOES!
+- [x] **C51** *Northeaster on Cape Quack*, p. 8 (1961): a storm has come up, and the light is out
+  - (the caption): SOON IT DAWNS ON DUCKBURG THAT OLD LIGHTHOUSES ARE SORT OF NECESSARY, AFTER ALL!
+- [x] **C52** *Boat Buster*, p. 2 (1961): Uncle Scrooge has bet on a boat race
+  - (the caption): SO IT GOES WHEN HOT WORDS SHAPE HOT DEALS!
+- [x] **C53** *Master Wrecker*, p. 1 (1962): Donald is a wrecker
+  - (the caption): BOOKS ARE WRITTEN ABOUT THE MIGHT OF MEN WHO BUILD HOUSES, BUT, CONSIDER THE MIGHT OF THOSE WHO WRECK THEM!
+- [x] **C54** *Master Wrecker*, p. 10 (1962): Donald, the wrecker, has misread an address
+  - (the caption): SO, THE MIGHTIEST CITIZEN OF DUCKBURG IS HUMBLED BY THE FEEBLEST — A TINY GNAT!
+- [x] **C55** *The Thrifty Spendthrift*, p. 1 (1963): the start of a Christmas story
+  - (the caption): EVERY YEAR ABOUT THIS TIME UNCLE SCROOGE HAS TO BUILD UP HIS COURAGE FOR THE TERRORS OF CHRISTMAS SHOPPING!
+- [x] **C56** *A Stone's Throw from Ghost Town*, p. 1 (1962): a man is selling ranches on the radio
+  - (the caption): WHO, BUT WHO, DOESN'T YEARN TO OWN A LITTLE BIT OF THIS EARTH'S SURFACE?
+- [x] **C57** *Spare That Hair*, p. 1 (1962): Donald has a barbershop
+  - (the caption): WHERE WOULD MANKIND BE WITHOUT BARBERS? ... STILL BACK IN THE BUSHES — THAT'S WHERE!

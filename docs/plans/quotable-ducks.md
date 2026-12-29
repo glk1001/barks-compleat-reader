@@ -1,14 +1,15 @@
 # Plan: Quotable Ducks
 
 > Status: **the trial list was marked on 2026-12-28, and 101 of its 121 quotes are kept.**
-> Stage 2 is under way: volumes 5, 7 and 8 gave 92 of 146 kept, volumes 9, 10 and 11
+> Stage 2 is all picked and marked: volumes 5, 7 and 8 gave 92 of 146 kept, volumes 9, 10 and 11
 > gave 92 of 119, volumes 12, 13 and 15 gave 103 of 124, volumes 16, 17 and 18 gave 116 of 139,
 > volumes 19, 20 and 21 gave 89 of 113, volumes 22, 23 and 24 gave 93 of 114, volumes 25, 26
-> and 28 gave 89 of 108, and volumes 1, 2 and 3 gave 91 of 109. That is 866 quotes so far. No code
-> is written.
+> and 28 gave 89 of 108, volumes 1, 2 and 3 gave 91 of 109, and volumes 4, 29, 30 and 31 gave 118
+> of 141. That is 984 quotes, the whole list. The kept
+> rows are still to be read once more against the balloons around them. No code is written.
 >
 > - [x] Stage 1, the trial list: three volumes (2026-12-28)
-> - [ ] Stage 2, the other twenty-eight volumes (twenty-four done: all but 4 and 29 to 31)
+> - [ ] Stage 2, the other twenty-eight volumes (picked and marked 2026-12-29; the last read is left)
 > - [ ] Stage 3, what the Ledger and this can share
 > - [ ] Stage 4, the table and its checks
 > - [ ] Stage 5, the chapters and the screen
@@ -301,6 +302,42 @@ What the marks say:
   eight rescued. So they are worth a tick.
 - **All six last words were kept,** now that the doubtful ones are left out altogether.
 
+## The tenth batch
+
+Volumes 4, 29, 30 and 31, picked and marked on 2026-12-29. **118 of the 141 are kept:** 109 of the
+118 that were ticked to start with, and 9 of the 23 that were not. They are the last. *A Matter of
+Factory* and *Jet Witch* are left out, since Barks rewrote them from other people's scripts.
+
+| Chapter | Kept | | Chapter | Kept |
+|---|---|---|---|---|
+| On Money | 16 of 18 | | Rogues | 11 of 14 |
+| Work, and How to Avoid It | 11 of 13 | | Words to Live By | 17 of 20 |
+| Donald on Donald | 12 of 15 | | Out of the Blue | 7 of 9 |
+| Donald Against the World | 3 of 3 | | Last Words | 12 of 14 |
+| Insults and Threats | 6 of 9 | | The Narrator | 10 of 10 |
+| The Nephews Reply | 13 of 16 | | | |
+
+What the marks say:
+
+- **Nine ticks were dropped:** M165, M179, W106, I106, R87, L125, L129, E95 and E99. Seven of them
+  are exchanges, which is still where most of the doubt is.
+- **Every caption was kept.**
+
+## The whole list
+
+**984 of the 1,234 quotes picked are kept,** from all thirty-one volumes.
+
+| Chapter | Kept | | Chapter | Kept |
+|---|---|---|---|---|
+| On Money | 148 | | Rogues | 66 |
+| Work, and How to Avoid It | 91 | | Words to Live By | 112 |
+| Donald on Donald | 98 | | Out of the Blue | 93 |
+| Donald Against the World | 63 | | Last Words | 83 |
+| Insults and Threats | 86 | | The Narrator | 55 |
+| The Nephews Reply | 89 | | | |
+
+No chapter is thin any more, so none needs to merge into another for lack of lines.
+
 ## The chapters
 
 | Chapter | What is in it | In the trial |
@@ -319,9 +356,9 @@ What the marks say:
 
 - *Rogues* was to be *Rogues and Lawyers*. The three volumes have no lawyer worth quoting; the
   other volumes do, such as the one in *The Golden Helmet*.
-- *The Narrator* is thin. If it stays so, its lines go to the other chapters.
-- Eleven chapters is more than the seven of *Dollars and Cents*. If the list stays short,
-  some should merge.
+- *The Narrator* was thin in the trial, but the whole list gives it 55, so it stays.
+- Eleven chapters is more than the seven of *Dollars and Cents*. The list is long enough for all of
+  them.
 
 ## How it works for the reader
 
@@ -382,7 +419,7 @@ Each stage is its own change, green on its own.
 ## Open questions
 
 1. **The name.** *Quotable Ducks* is my choice; *Well Said!* is the second.
-2. **How long?** About nine hundred at the rate of the first four batches, or fewer?
+2. **How long?** The marks came to 984. All of them, or fewer?
 3. **The stories of 1969 to 1971.** Leave all fifteen out? I would.
 4. **A quote of the day** on the front page, once there is a table to take it from? Not planned, but
    cheap by then.
