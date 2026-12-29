@@ -103,6 +103,19 @@ def test_the_ledger_opens_and_closes_both_ways(boot: AppBoot) -> None:
     assert d.match_count(OPENED) == d.match_count(CLOSING)
 
 
+@pytest.mark.parametrize("layout", [SINGLE_PAGE, TWO_PAGE_SPREAD])
+def test_the_chapters_are_on_the_page_under_the_bar(boot: AppBoot, layout: str) -> None:
+    """They could be laid out over the top of the window, out of sight, the sums in place."""
+    d = _open_the_ledger_from_its_node(boot, ini={"main_screen_layout": layout})
+    d.settle()
+    _, shown = taps.targets(d)
+    rows = [each for each in shown if each.kind == "QuoteChapterRow" and each.whole]
+    chapters = sorted(rows, key=lambda row: row.top)
+    assert [each.text for each in chapters] == list(CHAPTERS), "chapters are out of sight"
+    bar = taps.find(shown, text="Close")
+    assert chapters[0].top >= bar.top + bar.height
+
+
 def test_escape_in_the_bar_goes_back_to_the_ledger(boot: AppBoot) -> None:
     """A second Escape leaves the bar and not the screen: only Close closes."""
     d = _open_the_ledger_from_its_node(boot)

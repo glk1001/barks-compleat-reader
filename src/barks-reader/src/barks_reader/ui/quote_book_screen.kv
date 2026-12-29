@@ -59,13 +59,15 @@
                     pos: self.pos
                     size: self.size
 
-        # The chapters, as tall as their rows, under the bar.
+        # The chapters, as tall as their rows, under the bar. Placed by `y` and not by `top`,
+        # which Kivy turns into a `y` for the height of the moment: when the rows came after
+        # the page had its size, the panel grew up from there, off the top of the window.
         QuoteChaptersPanel:
             id: quote_book_chapters
             size_hint_x: None
             width: root.page_width
             x: quote_book_page.x
-            top: quote_book_page.top - quote_book_action_bar.height
+            y: quote_book_page.top - quote_book_action_bar.height - self.height
 
         # The chapter that is shown: from there to the foot of the page, or the whole of
         # the page beside them.

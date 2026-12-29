@@ -35,6 +35,7 @@ from barks_reader.ui.quote_book_panels import QuoteBookRow, QuoteChaptersPanel, 
 from barks_reader.ui.quote_book_screen import QuoteBookScreen, get_quote_book_screen
 from barks_reader.ui.reader_keyboard_nav import ActionBarNavMixin
 from barks_reader.ui.reader_screens import ReaderScreen
+from kivy.lang import Builder
 from kivy.lang.parser import Parser
 
 if TYPE_CHECKING:
@@ -138,9 +139,9 @@ class TestThePages:
         page.right, page.top = page.width, page.height
 
         chapters = SimpleNamespace(height=self.CHAPTERS_HIGH)
-        for name in ("width", "x", "top"):
-            setattr(chapters, name, work_out(_kv_sums("quote_book_chapters")[name], **names))
-        chapters.y = chapters.top - chapters.height
+        for name in ("width", "x", "y"):
+            value = work_out(_kv_sums("quote_book_chapters")[name], self=chapters, **names)
+            setattr(chapters, name, value)
 
         rows = SimpleNamespace()
         names |= {"self": rows, "quote_book_chapters": chapters}
@@ -165,6 +166,36 @@ class TestThePages:
         assert boxes.rows.x >= boxes.chapters.x + boxes.chapters.width
         assert boxes.rows.y == boxes.page.y
         assert boxes.rows.height == self.PAGE_HEIGHT
+
+    @pytest.mark.parametrize("page_first", [True, False])
+    def test_the_chapters_hang_from_the_bar_whichever_is_laid_out_first(
+        self, page_first: bool
+    ) -> None:
+        """Laid out after the page had its size, they went off the top of the window."""
+        placed = "\n".join(
+            f"            {name}: {value}"
+            for name, value in _kv_sums("quote_book_chapters").items()
+            if name in ("y", "top")
+        )
+        root = Builder.load_string(f"""
+FloatLayout:
+    Widget:
+        id: quote_book_page
+        size_hint: None, None
+        Widget:
+            id: quote_book_chapters
+            size_hint: None, None
+{placed}
+    Widget:
+        id: quote_book_action_bar
+        size_hint: None, None
+        height: {self.BAR}
+""")
+        page, chapters = root.ids.quote_book_page, root.ids.quote_book_chapters
+        steps = [(page, self.PAGE_HEIGHT), (chapters, self.CHAPTERS_HIGH)]
+        for widget, height in steps if page_first else reversed(steps):
+            widget.height = height
+        assert chapters.top == page.top - self.BAR
 
     def test_a_pair_wider_than_the_window_is_made_to_fit_it(self) -> None:
         boxes = self._boxes("spread", self.PAGE_WIDTH, 2 * self.PAGE_HEIGHT)
