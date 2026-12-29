@@ -27,6 +27,7 @@ from barks_reader.core.keys import (
     keycode_from_setting,
     set_alt_escape_key,
 )
+from barks_reader.core.ledger import LEDGER_BOOK
 from barks_reader.core.linux_desktop_entry import write_linux_desktop_entry
 from barks_reader.core.main_layout import MATCH_THE_SCREEN, MainLayoutMode
 from barks_reader.core.platform_info import PLATFORM, Platform
@@ -79,12 +80,13 @@ from .fun_image_view_screen import FUN_IMAGE_VIEW_SCREEN_KV_FILE, FunImageViewSc
 from .goto_title_overlay import GotoTitleOverlay  # noqa: F401
 from .history_screen import HISTORY_SCREEN_KV_FILE, HistoryScreen
 from .index_screen import INDEX_SCREEN_KV_FILE
-from .ledger_screen import LedgerScreen, get_ledger_screen
+from .ledger_rows import LedgerSumRow
 from .main_index_screen import MainIndexScreen
 from .main_screen import MAIN_SCREEN_KV_FILE, MainScreen  # can take ~4s on VM Window
 from .memory_census import install_memory_census_service
 from .platform_window_utils import WindowManager, log_screen_metrics, log_window_geometry
 from .popup_frame import PopupFrame
+from .quote_book_screen import QuoteBookScreen, get_quote_book_screen
 from .reader_screens import (
     ATLAS_SCREEN,
     CHARACTERS_SCREEN,
@@ -170,7 +172,7 @@ class BarksReaderApp(App):
         self._wiki_reader_screen: WikiReaderScreen | None = None
         self._corpus_stats_screen: CorpusStatsScreen | None = None
         self._atlas_screen: AtlasScreen | None = None
-        self._ledger_screen: LedgerScreen | None = None
+        self._ledger_screen: QuoteBookScreen | None = None
         self._sound_effects_screen: WallScreen | None = None
         self._characters_screen: WallScreen | None = None
         self._signs_screen: WallScreen | None = None
@@ -502,8 +504,10 @@ class BarksReaderApp(App):
         self._atlas_screen = atlas_screen
 
         logger.debug("Instantiating the ledger screen...")
-        ledger_screen = get_ledger_screen(
+        ledger_screen = get_quote_book_screen(
             LEDGER_SCREEN,
+            LEDGER_BOOK,
+            LedgerSumRow,
             self.font_manager,
             self._main_screen.image_selector,
             self._screen_switchers.close_ledger,

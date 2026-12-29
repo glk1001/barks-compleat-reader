@@ -143,8 +143,8 @@ as half would leave the characters' wall two rows and part of a third.
 **The rows and the focus** (new, in `core`): the packing of the tiles into rows for a width,
 and where each arrow goes. Pure functions, tested without Kivy.
 
-**The screen** (new, in `ui`), modelled on `ui/ledger_screen.py`. Only the rows in view and a
-few either side have their pictures loaded.
+**The screen** (new, in `ui`), modelled on the Ledger's, now `ui/quote_book_screen.py`. Only
+the rows in view and a few either side have their pictures loaded.
 
 **Opening a story** is `MainScreen.goto_title_with_pages`, as for the Atlas and the Ledger.
 

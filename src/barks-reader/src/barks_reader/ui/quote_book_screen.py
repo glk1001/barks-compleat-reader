@@ -1,26 +1,28 @@
-"""The Ledger's screen, Dollars and Cents: the sums of money spoken in the stories.
+"""The screen of a quote book: chapters of quotes, each of which opens its story.
 
-A full-window screen opened from The Stories > Dollars and Cents, as the atlas is from its
-own row: a bar with a Close button over a box shaped like a comic page. The box has the
-chapters at the top and the sums of the one shown under them. On the two-page spread the box
-is two pages, over a picture from the story in focus: the chapters on the left one, and the
-sums on the right, where only a little of the picture comes through.
+A full-window screen opened from the book's row under The Stories > Explorations, as the
+atlas is from its own: a bar with a Close button over a box shaped like a comic page. The
+box has the chapters at the top and the rows of the one shown under them. On the two-page
+spread the box is two pages, over a picture from the story in focus: the chapters on the
+left one, and the rows on the right, where only a little of the picture comes through.
 
 The reader moves about it with the remote's six keys, or by taps: from chapter to chapter,
-into a chapter's sums, and out again by Escape or the bar's Back. Where the reader is and
-what a key does there are ``core.ledger_cursor``'s; what the chapters say is
-``core.ledger``'s, and ``ui/ledger_panels.py`` draws them.
+into a chapter's rows, and out again by Escape or the bar's Back. Where the reader is and
+what a key does there are ``core.quote_book_cursor``'s; ``ui/quote_book_panels.py`` draws
+the chapters and the list. What the book is, its title and its chapters, is its
+``core.quote_book.QuoteBook``, and the screen is given with it the widget its rows are. The
+Ledger, *Dollars and Cents*, is one: ``core.ledger`` and ``ui/ledger_rows.py``.
 
-Opening a sum's story closes the Ledger and hands the story to the main screen, with the
-sum's page offered. The Ledger opened next, by Go Back or from its row, is where it was
-left. Closed by its Close button, it starts on the first chapter again. The plan is
+Opening a row's story closes the book and hands the story to the main screen, with the
+row's page offered. The book opened next, by Go Back or from its row in the tree, is where
+it was left. Closed by its Close button, it starts on the first chapter again. The plan is
 ``docs/plans/ledger.md``.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING, override
+from typing import TYPE_CHECKING, Any, override
 
 from comic_utils.timing import Timing
 from kivy.core.window import Window
@@ -43,20 +45,18 @@ from barks_reader.core.keys import (
     KEY_UP,
     is_escape_key,
 )
-from barks_reader.core.ledger import ledger_chapters
-from barks_reader.core.ledger_cursor import LedgerCursor, Outcome
 from barks_reader.core.main_layout import SPREAD_WIDTH_IN_PAGES, MainLayoutMode
-from barks_reader.core.reader_consts_and_types import LEDGER_NODE_TEXT
+from barks_reader.core.quote_book_cursor import Outcome, QuoteBookCursor
 from barks_reader.core.reader_formatter import get_action_bar_title
 from barks_reader.core.reader_palette import SCRIM_TOP_VIEW
 from barks_reader.core.reader_utils import COMIC_PAGE_ASPECT_RATIO
 from barks_reader.core.story_wallpaper import pick_from_stories
 
 from .action_bar_helpers import ACTION_BAR_SIZE_Y
+from .panel_texture_loader import PanelTextureLoader
 
 # The kv file places the panels by their class names, which this import registers with Kivy.
-from .ledger_panels import LedgerChaptersPanel, LedgerSumsPanel  # noqa: TC001
-from .panel_texture_loader import PanelTextureLoader
+from .quote_book_panels import QuoteChaptersPanel, QuoteRowsPanel  # noqa: TC001
 from .reader_keyboard_nav import ActionBarNavMixin
 from .reader_screens import ReaderScreen
 from .wallpaper_loader import load_wallpaper
@@ -69,23 +69,27 @@ if TYPE_CHECKING:
     from kivy.uix.widget import Widget
 
     from barks_reader.core.image_selector import ImageSelector
+    from barks_reader.core.quote_book import QuoteBook
 
     from .atlas_screen import OpenStory
     from .font_manager import FontManager
+    from .quote_book_panels import MakeRow
 
-LEDGER_SCREEN_KV_FILE = Path(__file__).with_suffix(".kv")
+QUOTE_BOOK_SCREEN_KV_FILE = Path(__file__).with_suffix(".kv")
 
 _PAGE_KEYS = (KEY_ENTER, KEY_NUMPAD_ENTER, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT)
 
 
-class LedgerScreen(ReaderScreen, ActionBarNavMixin):
-    """Full-window screen for the Ledger: a bar over the page its chapters are listed on.
+class QuoteBookScreen(ReaderScreen, ActionBarNavMixin):
+    """Full-window screen for a quote book: a bar over the page its chapters are listed on.
 
     Args:
+        book: The book.
+        make_row: Makes the widget of one of its rows.
         font_manager: Supplies the action bar's title size.
         image_selector: The app's image selector, which picks the wallpaper.
         on_close_screen: Called to hand the window back to the main screen.
-        on_open_story: Called, once the Ledger has closed, to select the story of a sum
+        on_open_story: Called, once the book has closed, to select the story of a row
             chosen from it.
 
     """
@@ -98,25 +102,27 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
     # The spread's width in pages.
     SPREAD_WIDTH_IN_PAGES = SPREAD_WIDTH_IN_PAGES
     # The picture behind the spread is dimmed as the atlas's and the tree's are; and behind
-    # the sums there is a veil over it, this solid, since they are small type to read.
+    # the rows there is a veil over it, this solid, since they are small type to read.
     WALLPAPER_COLOR = SCRIM_TOP_VIEW
     WALLPAPER_OPACITY = 0.5
-    SUMS_VEIL_OPACITY = 0.55
+    ROWS_VEIL_OPACITY = 0.55
     # None until the first is loaded, while shut, and always on one page.
     wallpaper_texture = ObjectProperty(None, allownone=True)
     action_bar_title = StringProperty()
     app_icon_filepath = StringProperty()
     # The main screen's layout ("single" or "spread"); the app sets it. On the spread the
-    # kv file gives the chapters the left page of a pair and the sums the right.
+    # kv file gives the chapters the left page of a pair and the rows the right.
     layout_mode = StringProperty(MainLayoutMode.SINGLE.value)
     # How many pages wide the box is, and how wide a page: worked out by the kv file.
     pages_across = NumericProperty(1)
     page_width = NumericProperty(0)
-    # Whether the reader is in a chapter's sums. The bar's Back button is greyed if not.
+    # Whether the reader is in a chapter's rows. The bar's Back button is greyed if not.
     can_go_back = BooleanProperty(defaultvalue=False)
 
     def __init__(
         self,
+        book: QuoteBook[Any],
+        make_row: MakeRow,
         font_manager: FontManager,
         image_selector: ImageSelector,
         on_close_screen: Callable[[], None],
@@ -125,18 +131,20 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
     ) -> None:
         super().__init__(**kwargs)
 
+        self._book = book
+        self._make_row = make_row
         self._font_manager = font_manager
         self._image_selector = image_selector
         self._wallpaper_loader = PanelTextureLoader()
         # The chapter the wallpaper now up, or on its way, was picked for, and the story,
-        # if the keys were on a sum.
+        # if the keys were on a row.
         self._wallpaper_for: tuple[int, Titles | None] | None = None
         self._on_close_screen = on_close_screen
         self._on_open_story = on_open_story
-        # Where the reader is. Kept when the Ledger closes for a story, so that it opens
+        # Where the reader is. Kept when the book closes for a story, so that it opens
         # there again; a new one, on the first chapter, after any other close.
-        self._cursor: LedgerCursor | None = None
-        # The sum whose story the Ledger was left for; None when it was closed.
+        self._cursor: QuoteBookCursor[Any] | None = None
+        # The row whose story the book was left for; None when it was closed.
         self._left_at: int | None = None
         self._is_open = False
 
@@ -151,44 +159,44 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
     def drag_region(self) -> Widget | None:
         # The bar is as wide as the page or the pair, centred: it takes the window-drag
         # hit test over.
-        return self.ids.ledger_action_bar.drag_region
+        return self.ids.quote_book_action_bar.drag_region
 
     @property
-    def _chapters_panel(self) -> LedgerChaptersPanel:
-        return self.ids.ledger_chapters
+    def _chapters_panel(self) -> QuoteChaptersPanel:
+        return self.ids.quote_book_chapters
 
     @property
-    def _sums_panel(self) -> LedgerSumsPanel:
-        return self.ids.ledger_sums
+    def _rows_panel(self) -> QuoteRowsPanel:
+        return self.ids.quote_book_rows
 
     def open(self) -> None:
-        """Show the Ledger and take the keys.
+        """Show the book and take the keys.
 
-        On its first chapter; or, when it was last closed to open a story, on the sum it
+        On its first chapter; or, when it was last closed to open a story, on the row it
         was opened from.
         """
-        self.action_bar_title = get_action_bar_title(self._font_manager, LEDGER_NODE_TEXT)
-        chapters = ledger_chapters()
+        self.action_bar_title = get_action_bar_title(self._font_manager, self._book.title)
+        chapters = self._book.chapters()
         left_at, self._left_at = self._left_at, None
         if self._cursor is None or left_at is None:
-            self._cursor = LedgerCursor(chapters)
+            self._cursor = QuoteBookCursor(chapters)
         self._is_open = True
         self._wallpaper_for = None
         self._chapters_panel.show(chapters, self._on_chapter_pressed)
         self._show_the_chapter()
         if left_at is not None:
             name = self._cursor.chapter.name
-            logger.info(log_markers.LEDGER_RESUMED.format(sum=left_at + 1, name=name))
-            self._sums_panel.bring_into_view(left_at)
+            self._log(log_markers.QUOTE_BOOK_RESUMED, row=left_at + 1, name=name)
+            self._rows_panel.bring_into_view(left_at)
 
         # Unbind first: re-opening without a close in between would double-bind.
         Window.unbind(on_key_down=self._on_key_down)
         Window.bind(on_key_down=self._on_key_down)
-        logger.info(log_markers.LEDGER_OPENED)
+        self._log(log_markers.QUOTE_BOOK_OPENED)
 
     def close(self) -> None:
         """Hand the window back to the main screen."""
-        logger.info(log_markers.LEDGER_CLOSING)
+        self._log(log_markers.QUOTE_BOOK_CLOSING)
         if self._menu_mode:
             self._exit_menu_mode()
         Window.unbind(on_key_down=self._on_key_down)
@@ -205,8 +213,12 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
         """
         super().on_leave(*args)
         if not self._is_open:
-            self._sums_panel.clear()
+            self._rows_panel.clear()
             self.wallpaper_texture = None
+
+    def _log(self, marker: str, **fields: object) -> None:
+        """Log one of the quote books' lines, as this book's."""
+        logger.info(marker.format(book=self._book.log_name, **fields))
 
     # --- The page --------------------------------------------------------
 
@@ -215,34 +227,33 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
         cursor = self._cursor
         assert cursor is not None  # Made at the open, before anything is shown.
         timing = Timing()
-        self._sums_panel.show(cursor.chapter, self._on_sum_pressed)
-        logger.info(
-            log_markers.LEDGER_CHAPTER_SHOWN.format(
-                name=cursor.chapter.name,
-                sums=len(cursor.chapter.rows),
-                elapsed=timing.get_elapsed_time_with_unit(),
-            )
+        self._rows_panel.show(cursor.chapter, self._make_row, self._on_row_pressed)
+        self._log(
+            log_markers.QUOTE_BOOK_CHAPTER_SHOWN,
+            name=cursor.chapter.name,
+            rows=len(cursor.chapter.rows),
+            elapsed=timing.get_elapsed_time_with_unit(),
         )
         self._show_the_focus()
 
     def _show_the_focus(self) -> None:
-        """Put the keyboard's ring where the keys are: on a chapter, a sum, or the bar's own."""
+        """Put the keyboard's ring where the keys are: on a chapter, a row, or the bar's own."""
         cursor = self._cursor
         if cursor is None:
             return
-        self.can_go_back = cursor.sum_index is not None
+        self.can_go_back = cursor.row_index is not None
         self._chapters_panel.light(
-            cursor.chapter_index, has_the_keys=cursor.sum_index is None and not self._menu_mode
+            cursor.chapter_index, has_the_keys=cursor.row_index is None and not self._menu_mode
         )
-        self._sums_panel.focus_sum(cursor.sum_index)
+        self._rows_panel.focus_row(cursor.row_index)
         self._hang_the_wallpaper()
 
     def _hang_the_wallpaper(self, *_args: object) -> None:
         """On the spread, pick a picture for what is in focus and put it up once loaded.
 
-        On a sum, one from the sum's story; on a chapter, one from any story of its own.
+        On a row, one from the row's story; on a chapter, one from any story of its own.
         The one up stays until then, and for as long as the story does. It stays too when
-        the reader comes out of the sums: it is from one of the chapter's stories.
+        the reader comes out of the rows: it is from one of the chapter's stories.
         """
         cursor = self._cursor
         if not self._is_open or cursor is None:
@@ -256,8 +267,8 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
         wanted = (cursor.chapter_index, None if row is None else row.title)
         if self._wallpaper_for is not None:
             chapter_index, _story = self._wallpaper_for
-            out_of_its_sums = row is None and chapter_index == cursor.chapter_index
-            if out_of_its_sums or wanted == self._wallpaper_for:
+            out_of_its_rows = row is None and chapter_index == cursor.chapter_index
+            if out_of_its_rows or wanted == self._wallpaper_for:
                 return
         self._wallpaper_for = wanted
         if row is None:
@@ -269,7 +280,10 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
             pick_from_stories(titles, self._image_selector),
             name,
             self._wallpaper_loader,
-            (log_markers.LEDGER_WALLPAPER_PICKED, log_markers.LEDGER_WALLPAPER_UP),
+            (
+                log_markers.for_book(log_markers.QUOTE_BOOK_WALLPAPER_PICKED, self._book.log_name),
+                log_markers.for_book(log_markers.QUOTE_BOOK_WALLPAPER_UP, self._book.log_name),
+            ),
             self._put_up_the_wallpaper,
         )
 
@@ -291,7 +305,7 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
     def _act_on(self, outcome: Outcome, *, by_keyboard: bool) -> None:
         """Draw what a key or a tap did, and log it."""
         cursor = self._cursor
-        assert cursor is not None  # A key or a tap reaches an open Ledger only.
+        assert cursor is not None  # A key or a tap reaches an open book only.
         if outcome is Outcome.TO_THE_BAR:
             self._enter_menu_mode()
         elif outcome is Outcome.OPEN_STORY:
@@ -299,33 +313,36 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
         elif outcome is Outcome.CHAPTER:
             self._show_the_chapter()
         elif outcome is not Outcome.NOTHING:
-            if outcome is not Outcome.SUM:
-                entered = outcome is Outcome.INTO_SUMS
-                marker = (
-                    log_markers.LEDGER_SUMS_ENTERED if entered else log_markers.LEDGER_SUMS_LEFT
+            if outcome is not Outcome.ROW:
+                entered = outcome is Outcome.INTO_ROWS
+                self._log(
+                    log_markers.QUOTE_BOOK_ROWS_ENTERED
+                    if entered
+                    else log_markers.QUOTE_BOOK_ROWS_LEFT,
+                    name=cursor.chapter.name,
                 )
-                logger.info(marker.format(name=cursor.chapter.name))
             self._show_the_focus()
 
     def _open_the_story(self, *, by_keyboard: bool) -> None:
-        """Close the Ledger and hand the story of the sum in focus to the main screen.
+        """Close the book and hand the story of the row in focus to the main screen.
 
-        The Ledger opens next where it is now: with its ring on the sum when the keys
-        chose it, and the sum in view but no ring on it when a tap did, since the keys
+        The book opens next where it is now: with its ring on the row when the keys
+        chose it, and the row in view but no ring on it when a tap did, since the keys
         were never on that row.
         """
         cursor = self._cursor
         assert cursor is not None
         row = cursor.row
         assert row is not None  # A key or a tap has just put the focus on it.
-        logger.info(
-            log_markers.LEDGER_STORY_OPENING.format(
-                title=row.title.name, page=row.page or "", name=cursor.chapter.name
-            )
+        self._log(
+            log_markers.QUOTE_BOOK_STORY_OPENING,
+            title=row.title.name,
+            page=row.page or "",
+            name=cursor.chapter.name,
         )
-        self._left_at = cursor.sum_index
+        self._left_at = cursor.row_index
         if not by_keyboard:
-            cursor.back()  # out of the sums, onto their chapter
+            cursor.back()  # out of the rows, onto their chapter
         self.close()
         pages = () if row.page is None else (row.page,)
         self._on_open_story(row.title, pages, keyboard_initiated=by_keyboard)
@@ -337,15 +354,15 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
         if self._cursor is not None:
             self._act_on(self._cursor.choose_chapter(index), by_keyboard=False)
 
-    def _on_sum_pressed(self, index: int) -> None:
-        """Take a tap on a sum's row."""
+    def _on_row_pressed(self, index: int) -> None:
+        """Take a tap on a row."""
         if self._cursor is not None:
-            self._act_on(self._cursor.choose_sum(index), by_keyboard=False)
+            self._act_on(self._cursor.choose_row(index), by_keyboard=False)
 
     def go_back(self) -> None:
-        """Do what the bar's Back button does: leave the sums for their chapter."""
+        """Do what the bar's Back button does: leave the rows for their chapter."""
         # On the chapters there is nothing to go back out of: the button is greyed.
-        if self._cursor is not None and self._cursor.sum_index is not None:
+        if self._cursor is not None and self._cursor.row_index is not None:
             self._act_on(self._cursor.back(), by_keyboard=False)
 
     # --- Keyboard --------------------------------------------------------
@@ -359,7 +376,7 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
     def _handle_reading_key(self, key: int) -> bool:
         """Handle a key while not in the action bar.
 
-        The arrows, Return and Escape are the cursor's (``core.ledger_cursor``). Escape
+        The arrows, Return and Escape are the cursor's (``core.quote_book_cursor``). Escape
         on the chapters lands the keys on the bar's Close button, and Return there
         closes: one rule for every screen with an X. Unlike By the Numbers, no arrow
         closes or reaches the bar.
@@ -375,29 +392,41 @@ class LedgerScreen(ReaderScreen, ActionBarNavMixin):
         return bool(super().on_touch_down(touch))
 
 
-def get_ledger_screen(
+def get_quote_book_screen(
     screen_name: str,
+    book: QuoteBook[Any],
+    make_row: MakeRow,
     font_manager: FontManager,
     image_selector: ImageSelector,
     on_close_screen: Callable[[], None],
     on_open_story: OpenStory,
-) -> LedgerScreen:
-    """Load the Ledger's kv and build the screen.
+) -> QuoteBookScreen:
+    """Load the quote books' kv, the first time, and build a book's screen.
 
     Args:
         screen_name: The name the screen manager knows the screen by.
+        book: The book.
+        make_row: Makes the widget of one of its rows.
         font_manager: Supplies the action bar's title size.
         image_selector: The app's image selector, which picks the wallpaper.
         on_close_screen: Called to hand the window back to the main screen.
-        on_open_story: Called, once the Ledger has closed, to select the story of a sum
+        on_open_story: Called, once the book has closed, to select the story of a row
             chosen from it.
 
     Returns:
-        The Ledger screen, not yet opened.
+        The screen, not yet opened.
 
     """
-    Builder.load_file(str(LEDGER_SCREEN_KV_FILE))
+    kv_file = str(QUOTE_BOOK_SCREEN_KV_FILE)
+    if kv_file not in Builder.files:  # loaded twice, its widgets would be there twice
+        Builder.load_file(kv_file)
 
-    return LedgerScreen(
-        font_manager, image_selector, on_close_screen, on_open_story, name=screen_name
+    return QuoteBookScreen(
+        book,
+        make_row,
+        font_manager,
+        image_selector,
+        on_close_screen,
+        on_open_story,
+        name=screen_name,
     )

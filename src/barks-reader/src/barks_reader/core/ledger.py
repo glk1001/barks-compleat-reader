@@ -16,6 +16,8 @@ from barks_fantagraphics.comic_book_info import BARKS_TITLE_INFO
 from barks_fantagraphics.speech_speakers import NO_SPEAKER, speaker_display_name
 from comic_utils.cpi_calculator import get_adjusted_usd
 
+from .quote_book import QuoteBook, QuoteChapter
+from .reader_consts_and_types import LEDGER_NODE_TEXT
 from .reader_formatter import get_display_title_str
 
 if TYPE_CHECKING:
@@ -106,37 +108,26 @@ class LedgerRow:
     today: str
 
 
-@dataclass(frozen=True, slots=True)
-class ChapterShown:
-    """A chapter of the Ledger, as the screen shows it.
-
-    Attributes:
-        name: The chapter's name.
-        opening: The sentences it opens with.
-        rows: Its sums, in the order Barks sent the stories in.
-
-    """
-
-    name: str
-    opening: str
-    rows: tuple[LedgerRow, ...]
-
-
-def ledger_chapters(to_year: int | None = None) -> tuple[ChapterShown, ...]:
+def ledger_chapters(to_year: int | None = None) -> tuple[QuoteChapter[LedgerRow], ...]:
     """Return the chapters of the Ledger, in the order they are shown.
+
+    The sums of each are in the order Barks sent the stories in.
 
     Args:
         to_year: The year "today" is for the sums; the price table's latest when None.
 
     """
     return tuple(
-        ChapterShown(
+        QuoteChapter(
             name=chapter.value,
             opening=chapter_opening(chapter, to_year),
             rows=tuple(_row(entry, to_year) for entry in entries),
         )
         for chapter, entries in BARKS_LEDGER.items()
     )
+
+
+LEDGER_BOOK = QuoteBook(title=LEDGER_NODE_TEXT, log_name="Ledger", chapters=ledger_chapters)
 
 
 def chapter_opening(chapter: LedgerChapter, to_year: int | None = None) -> str:

@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING
 import pytest
 from barks_gui import nodes, taps
 from barks_reader.core import log_markers as markers
-from barks_reader.core.ledger import ledger_chapters
+from barks_reader.core.ledger import LEDGER_BOOK, ledger_chapters
 from barks_reader.core.log_markers import pattern
 from barks_reader.core.main_layout import SINGLE_PAGE, TWO_PAGE_SPREAD
 from barks_reader.core.nav_focus import logged_text
@@ -25,19 +25,28 @@ if TYPE_CHECKING:
 LEDGER_ENTERED = pattern(markers.SCREEN_ENTERED, name="ledger")
 MAIN_FROM_LEDGER = pattern(markers.MAIN_SCREEN_ACTIVE, origin=markers.FROM_LEDGER)
 MAIN_ENTERED = pattern(markers.SCREEN_ENTERED, name="main_screen")
-RESUMED = pattern(markers.LEDGER_RESUMED)
 CHAPTERS = {chapter.name: chapter for chapter in ledger_chapters()}
 FORTUNE, WAGES, *_ = CHAPTERS
 
 
+def _line(marker: str, **fields: object) -> str:
+    """Return the pattern of a quote book's log line, as the Ledger's."""
+    return pattern(marker, book=LEDGER_BOOK.log_name, **fields)
+
+
+OPENED = _line(markers.QUOTE_BOOK_OPENED)
+CLOSING = _line(markers.QUOTE_BOOK_CLOSING)
+RESUMED = _line(markers.QUOTE_BOOK_RESUMED)
+
+
 def _showing(chapter: str) -> str:
-    return pattern(
-        markers.LEDGER_CHAPTER_SHOWN, name=chapter, sums=str(len(CHAPTERS[chapter].rows))
+    return _line(
+        markers.QUOTE_BOOK_CHAPTER_SHOWN, name=chapter, rows=str(len(CHAPTERS[chapter].rows))
     )
 
 
 def _chapter_in_focus(chapter: str) -> str:
-    return pattern(markers.NAV_FOCUS, widget=f'LedgerChapterRow "{chapter}"')
+    return pattern(markers.NAV_FOCUS, widget=f'QuoteChapterRow "{chapter}"')
 
 
 def _sum_in_focus(chapter: str, index: int) -> str:
@@ -54,7 +63,7 @@ def _open_the_ledger_from_its_node(boot: AppBoot, ini: dict[str, str] | None = N
         d.expect(markers.LEDGER_ACTIVE),
         d.expect(_showing(FORTUNE)),
         d.expect(_chapter_in_focus(FORTUNE)),
-        d.expect(markers.LEDGER_OPENED),
+        d.expect(OPENED),
         d.expect(LEDGER_ENTERED),
     ):
         d.key("Return")
@@ -68,7 +77,7 @@ def test_the_ledger_opens_and_closes_both_ways(boot: AppBoot) -> None:
     for arrow in ("Left", "Up", "Right", "Down"):
         d.key(arrow)
     d.settle()
-    assert d.match_count(markers.LEDGER_CLOSING) == 0
+    assert d.match_count(CLOSING) == 0
     assert not d.in_menu_mode()
 
     # MAIN_FROM_LEDGER is logged as the transition starts; the main screen's entered
@@ -76,22 +85,22 @@ def test_the_ledger_opens_and_closes_both_ways(boot: AppBoot) -> None:
     # one counts.
     d.key_then_wait(d.MENU_ENTERED, "Escape")
     with (
-        d.expect(markers.LEDGER_CLOSING),
+        d.expect(CLOSING),
         d.expect(MAIN_FROM_LEDGER),
         d.expect(MAIN_ENTERED),
     ):
         d.key("Return")
     assert d.current_node() == nodes.LEDGER
 
-    with d.expect(markers.LEDGER_OPENED), d.expect(LEDGER_ENTERED):
+    with d.expect(OPENED), d.expect(LEDGER_ENTERED):
         d.key("Return")  # the node is still selected
     with (
-        d.expect(markers.LEDGER_CLOSING),
+        d.expect(CLOSING),
         d.expect(MAIN_FROM_LEDGER),
         d.expect(MAIN_ENTERED),
     ):
         taps.tap(d, text="Close")
-    assert d.match_count(markers.LEDGER_OPENED) == d.match_count(markers.LEDGER_CLOSING)
+    assert d.match_count(OPENED) == d.match_count(CLOSING)
 
 
 def test_escape_in_the_bar_goes_back_to_the_ledger(boot: AppBoot) -> None:
@@ -99,10 +108,10 @@ def test_escape_in_the_bar_goes_back_to_the_ledger(boot: AppBoot) -> None:
     d = _open_the_ledger_from_its_node(boot)
     d.key_then_wait(d.MENU_ENTERED, "Escape")
     d.key_then_wait(d.MENU_EXITED, "Escape")
-    assert d.match_count(markers.LEDGER_CLOSING) == 0
+    assert d.match_count(CLOSING) == 0
 
     d.key_then_wait(d.MENU_ENTERED, "Escape")
-    with d.expect(markers.LEDGER_CLOSING), d.expect(MAIN_FROM_LEDGER), d.expect(MAIN_ENTERED):
+    with d.expect(CLOSING), d.expect(MAIN_FROM_LEDGER), d.expect(MAIN_ENTERED):
         d.key("Return")
 
 
@@ -113,7 +122,7 @@ def test_a_story_is_opened_from_its_sum_and_go_back_returns_to_it(boot: AppBoot)
     with d.expect(_showing(WAGES)), d.expect(_chapter_in_focus(WAGES)):
         d.key("Down")
     with (
-        d.expect(pattern(markers.LEDGER_SUMS_ENTERED, name=WAGES)),
+        d.expect(_line(markers.QUOTE_BOOK_ROWS_ENTERED, name=WAGES)),
         d.expect(_sum_in_focus(WAGES, 0)),
     ):
         d.key("Return")
@@ -121,8 +130,8 @@ def test_a_story_is_opened_from_its_sum_and_go_back_returns_to_it(boot: AppBoot)
     d.key_then_wait(_sum_in_focus(WAGES, 2), "Down")
 
     with (
-        d.expect(pattern(markers.LEDGER_STORY_OPENING, title=row.title.name, name=WAGES)),
-        d.expect(markers.LEDGER_CLOSING),
+        d.expect(_line(markers.QUOTE_BOOK_STORY_OPENING, title=row.title.name, name=WAGES)),
+        d.expect(CLOSING),
         d.expect(MAIN_FROM_LEDGER),
         d.expect(pattern(markers.NEW_SELECTED_NODE, name=row.title.name, previous=nodes.LEDGER)),
         d.expect(pattern(markers.GOTO_PAGE_OFFERED, page=row.page)),
@@ -137,7 +146,7 @@ def test_a_story_is_opened_from_its_sum_and_go_back_returns_to_it(boot: AppBoot)
         d.expect(pattern(markers.GOING_BACK_TO_NODE, name=nodes.LEDGER)),
         d.expect(_showing(WAGES)),
         d.expect(_sum_in_focus(WAGES, 2)),
-        d.expect(pattern(markers.LEDGER_RESUMED, sum="3", name=WAGES)),
+        d.expect(_line(markers.QUOTE_BOOK_RESUMED, row="3", name=WAGES)),
         d.expect(LEDGER_ENTERED),
     ):
         d.go_back()
@@ -145,12 +154,12 @@ def test_a_story_is_opened_from_its_sum_and_go_back_returns_to_it(boot: AppBoot)
     # The keys are where they were: Up is the row above, and Escape goes out a step at a time.
     d.key_then_wait(_sum_in_focus(WAGES, 1), "Up")
     with (
-        d.expect(pattern(markers.LEDGER_SUMS_LEFT, name=WAGES)),
+        d.expect(_line(markers.QUOTE_BOOK_ROWS_LEFT, name=WAGES)),
         d.expect(_chapter_in_focus(WAGES)),
     ):
         d.key("Escape")
     d.key_then_wait(d.MENU_ENTERED, "Escape")
-    with d.expect(markers.LEDGER_CLOSING), d.expect(MAIN_FROM_LEDGER), d.expect(MAIN_ENTERED):
+    with d.expect(CLOSING), d.expect(MAIN_FROM_LEDGER), d.expect(MAIN_ENTERED):
         d.key("Return")
     # Closed by the bar, it opens on its first chapter.
     with d.expect(_showing(FORTUNE)), d.expect(LEDGER_ENTERED):
@@ -166,7 +175,7 @@ def test_the_sums_are_under_the_chapters_on_one_page_and_beside_them_on_the_spre
     d = _open_the_ledger_from_its_node(boot, ini={"main_screen_layout": layout})
     d.settle()
     (width, _), shown = taps.targets(d)
-    chapters = [each for each in shown if each.kind == "LedgerChapterRow"]
+    chapters = [each for each in shown if each.kind == "QuoteChapterRow"]
     sums = [each for each in shown if each.kind == "LedgerSumRow"]
     assert len(chapters) == len(CHAPTERS)
     assert len(sums) > 1
@@ -187,14 +196,14 @@ def test_the_sums_are_under_the_chapters_on_one_page_and_beside_them_on_the_spre
         with (
             d.expect(_sum_in_focus(FORTUNE, 0)),
             d.expect(
-                pattern(markers.LEDGER_WALLPAPER_PICKED, name=first.story, title=first.title.name)
+                _line(markers.QUOTE_BOOK_WALLPAPER_PICKED, name=first.story, title=first.title.name)
             ),
-            d.expect(pattern(markers.LEDGER_WALLPAPER_UP, name=first.story)),
+            d.expect(_line(markers.QUOTE_BOOK_WALLPAPER_UP, name=first.story)),
         ):
             d.key("Return")
     else:
         d.key_then_wait(_sum_in_focus(FORTUNE, 0), "Return")
-        assert d.match_count(pattern(markers.LEDGER_WALLPAPER_PICKED)) == 0
+        assert d.match_count(_line(markers.QUOTE_BOOK_WALLPAPER_PICKED)) == 0
     d.key_then_wait(_chapter_in_focus(FORTUNE), "Escape")
 
 
@@ -204,14 +213,14 @@ def test_taps_show_a_chapter_and_open_a_story_at_its_page(boot: AppBoot) -> None
     d = _open_the_ledger_from_its_node(boot)
     taps.tap(d, text="Back")  # greyed: nothing to go back out of
     with d.expect(_showing(WAGES)), d.expect(_chapter_in_focus(WAGES)):
-        taps.tap(d, kind="LedgerChapterRow", text=WAGES)
+        taps.tap(d, kind="QuoteChapterRow", text=WAGES)
     d.key_then_wait(_sum_in_focus(WAGES, 0), "Return")
-    taps.tap_then_wait(d, pattern(markers.LEDGER_SUMS_LEFT, name=WAGES), text="Back")
-    assert d.match_count(pattern(markers.LEDGER_SUMS_LEFT)) == 1
+    taps.tap_then_wait(d, _line(markers.QUOTE_BOOK_ROWS_LEFT, name=WAGES), text="Back")
+    assert d.match_count(_line(markers.QUOTE_BOOK_ROWS_LEFT)) == 1
     d.settle()
 
     with (
-        d.expect(pattern(markers.LEDGER_STORY_OPENING, title=row.title.name, name=WAGES)),
+        d.expect(_line(markers.QUOTE_BOOK_STORY_OPENING, title=row.title.name, name=WAGES)),
         d.expect(pattern(markers.NEW_SELECTED_NODE, name=row.title.name, previous=nodes.LEDGER)),
         d.expect(pattern(markers.GOTO_PAGE_OFFERED, page=row.page)),
         d.expect(MAIN_ENTERED),
@@ -219,7 +228,7 @@ def test_taps_show_a_chapter_and_open_a_story_at_its_page(boot: AppBoot) -> None
         taps.tap(d, kind="LedgerSumRow", text=row.thing)
     # A tap leaves the keys with the tree, so Go Back needs no Escape first.
     with (
-        d.expect(pattern(markers.LEDGER_RESUMED, sum="2", name=WAGES)),
+        d.expect(_line(markers.QUOTE_BOOK_RESUMED, row="2", name=WAGES)),
         d.expect(_chapter_in_focus(WAGES)),
         d.expect(LEDGER_ENTERED),
     ):

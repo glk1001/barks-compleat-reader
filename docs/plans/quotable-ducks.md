@@ -6,7 +6,7 @@
 > volumes 19, 20 and 21 gave 89 of 113, volumes 22, 23 and 24 gave 93 of 114, volumes 25, 26
 > and 28 gave 89 of 108, volumes 1, 2 and 3 gave 91 of 109, and volumes 4, 29, 30 and 31 gave 118
 > of 141. That is 984 quotes, the whole list. The last read of the kept rows is done, and its 66
-> corrections are made. No code is written.
+> corrections are made. The Ledger's screen is made common, and nothing else is written.
 >
 > - [x] Stage 1, the trial list: three volumes (2026-12-28)
 > - [x] Stage 2, the other twenty-eight volumes (2026-12-29)
@@ -392,10 +392,19 @@ What differs is the row:
 
 ## How it is built
 
-**Shared, not copied.** The Ledger's screen is about 1,300 lines in five files: `core/ledger.py`,
-`core/ledger_cursor.py`, `ui/ledger_screen.py` with its `.kv`, and `ui/ledger_panels.py`. Most of
-that is chapters, rows, focus and Go Back, and knows nothing of money. It is made common first, as
-was done for the walls, in a change of its own that leaves *Dollars and Cents* as it is.
+**Shared, not copied.** Most of the Ledger's screen was chapters, rows, focus and Go Back, and knew
+nothing of money. It was made common first (2026-12-29), as was done for the walls, in a change of
+its own that left *Dollars and Cents* as it was. The two are quote books:
+
+- `core/quote_book.py` says what a book is: its title, the name its log lines begin with, and its
+  chapters.
+- `core/quote_book_cursor.py` is where the reader is and what each key does.
+- `ui/quote_book_screen.py` with its `.kv`, and `ui/quote_book_panels.py`, are the screen, its
+  chapters, its list and the balloon.
+- A book has its own rows, and the widget each is drawn by. The Ledger's are in `core/ledger.py` and
+  `ui/ledger_rows.py`.
+
+Each book keeps its own row in the tree, and its own opening and closing, as each wall does.
 
 **The table** (new, in `barks_fantagraphics` beside `barks_ledger.py`). One entry a row: the title,
 the page, the balloons in order with the speaker and type of each, the setting and the chapter.

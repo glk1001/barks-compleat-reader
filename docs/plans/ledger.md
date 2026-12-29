@@ -161,7 +161,8 @@ index's group ids, which change when a page is grouped again.
 and the chapter's opening lines. Where the focus is, and where it returns to, is a second small
 module.
 
-**The screen** (new, `ui/ledger_screen.py` and its `.kv`), modelled on `ui/atlas_screen.py`.
+**The screen** (new; since 2026-12-29 every quote book's, `ui/quote_book_screen.py` and its `.kv`,
+with the Ledger's own rows in `ui/ledger_rows.py`), modelled on `ui/atlas_screen.py`.
 Rows are built as `ui/atlas_place_panel.py` builds its story rows, but two lines tall or more,
 since a quote wraps.
 

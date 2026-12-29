@@ -37,7 +37,7 @@ if TYPE_CHECKING:
     from .atlas_screen import AtlasScreen
     from .corpus_stats_screen import CorpusStatsScreen
     from .document_reader import DocumentReaderScreen
-    from .ledger_screen import LedgerScreen
+    from .quote_book_screen import QuoteBookScreen
     from .wall_screen import WallScreen
     from .wiki_reader import WikiReaderScreen
 
@@ -162,7 +162,7 @@ class ReaderScreens:
     wiki_reader_screen: WikiReaderScreen
     corpus_stats_screen: CorpusStatsScreen
     atlas_screen: AtlasScreen
-    ledger_screen: LedgerScreen
+    ledger_screen: QuoteBookScreen
     sound_effects_screen: WallScreen
     characters_screen: WallScreen
     signs_screen: WallScreen

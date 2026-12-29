@@ -1,6 +1,7 @@
-"""Tests for the Ledger's rows: what each says, and that every one fits what it says.
+"""Tests for a quote book's panels and rows: what each says, and that it all fits.
 
-The widgets are real ones, laid out in no window; what they show is the real Ledger.
+The widgets are real ones, laid out in no window; what they show is the Ledger,
+*Dollars and Cents*, and its own rows (``ui/ledger_rows.py``) are tested here too.
 """
 # ruff: noqa: SLF001
 
@@ -11,12 +12,8 @@ from unittest.mock import MagicMock
 import pytest
 from barks_reader.core.ledger import LedgerRow, ledger_chapters
 from barks_reader.core.reader_palette import theme
-from barks_reader.ui.ledger_panels import (
-    LedgerBalloon,
-    LedgerChaptersPanel,
-    LedgerSumRow,
-    LedgerSumsPanel,
-)
+from barks_reader.ui.ledger_rows import LedgerSumRow
+from barks_reader.ui.quote_book_panels import QuoteBalloon, QuoteChaptersPanel, QuoteRowsPanel
 from kivy.uix.label import Label
 
 CHAPTERS = {chapter.name: chapter for chapter in ledger_chapters()}
@@ -74,14 +71,14 @@ class TestASum:
 
 class TestABalloon:
     def test_it_is_no_wider_than_its_words(self) -> None:
-        balloon = LedgerBalloon("I SCATTED CATS FOR FIFTY CENTS!")
+        balloon = QuoteBalloon("I SCATTED CATS FOR FIFTY CENTS!")
         balloon.fit(None, 2000)
         one_line = balloon.width
         assert 0 < one_line < 2000  # noqa: PLR2004
         assert tuple(balloon.text_size) == (one_line, None)
 
     def test_words_too_long_for_the_row_wrap_to_its_width(self) -> None:
-        balloon = LedgerBalloon("I SCATTED CATS FOR FIFTY CENTS!")
+        balloon = QuoteBalloon("I SCATTED CATS FOR FIFTY CENTS!")
         balloon.fit(None, 2000)
         balloon.texture_update()
         one_line_high = balloon.height
@@ -96,57 +93,57 @@ class TestABalloon:
 
 class TestTheChapters:
     @pytest.fixture
-    def panel(self) -> LedgerChaptersPanel:
-        panel = LedgerChaptersPanel()
+    def panel(self) -> QuoteChaptersPanel:
+        panel = QuoteChaptersPanel()
         panel.show(tuple(CHAPTERS.values()), MagicMock())
         return panel
 
-    def test_each_has_its_name_and_its_count(self, panel: LedgerChaptersPanel) -> None:
+    def test_each_has_its_name_and_its_count(self, panel: QuoteChaptersPanel) -> None:
         said = [[label.text for label in reversed(row.children)] for row in panel.rows]
         assert said == [[c.name, str(len(c.rows))] for c in CHAPTERS.values()]
 
-    def test_the_one_shown_is_lit_and_no_other(self, panel: LedgerChaptersPanel) -> None:
+    def test_the_one_shown_is_lit_and_no_other(self, panel: QuoteChaptersPanel) -> None:
         panel.light(1, has_the_keys=True)
         panel.light(2, has_the_keys=False)
         lit = [tuple(row._ground_color.rgba) == theme().accent_selection for row in panel.rows]
         assert lit == [index == 2 for index in range(len(CHAPTERS))]  # noqa: PLR2004
 
     def test_a_press_says_which(self) -> None:
-        panel, on_chapter = LedgerChaptersPanel(), MagicMock()
+        panel, on_chapter = QuoteChaptersPanel(), MagicMock()
         panel.show(tuple(CHAPTERS.values()), on_chapter)
         panel.rows[4].dispatch("on_release")
         on_chapter.assert_called_once_with(4)
 
-    def test_shown_again_the_old_rows_go(self, panel: LedgerChaptersPanel) -> None:
+    def test_shown_again_the_old_rows_go(self, panel: QuoteChaptersPanel) -> None:
         panel.show(tuple(CHAPTERS.values()), MagicMock())
         assert len(panel.children) == len(panel.rows) == len(CHAPTERS)
 
 
-class TestTheSums:
+class TestTheRows:
     def test_the_opening_lines_are_above_them(self) -> None:
-        panel = LedgerSumsPanel()
-        panel.show(WAGES, MagicMock())
+        panel = QuoteRowsPanel()
+        panel.show(WAGES, LedgerSumRow, MagicMock())
         (listed,) = panel._scroll.children
         first, *rows = reversed(listed.children)
         assert first.text == WAGES.opening
         assert rows == panel.rows
 
     def test_a_press_says_which(self) -> None:
-        panel, on_sum = LedgerSumsPanel(), MagicMock()
-        panel.show(WAGES, on_sum)
+        panel, on_row = QuoteRowsPanel(), MagicMock()
+        panel.show(WAGES, LedgerSumRow, on_row)
         panel.rows[7].dispatch("on_release")
-        on_sum.assert_called_once_with(7)
+        on_row.assert_called_once_with(7)
 
-    def test_the_first_sum_brings_the_opening_lines_back(self) -> None:
-        panel = LedgerSumsPanel()
-        panel.show(WAGES, MagicMock())
+    def test_the_first_row_brings_the_opening_lines_back(self) -> None:
+        panel = QuoteRowsPanel()
+        panel.show(WAGES, LedgerSumRow, MagicMock())
         panel._scroll.scroll_y = 0.0
-        panel.focus_sum(0)
+        panel.focus_row(0)
         assert panel._scroll.scroll_y == 1.0
 
     def test_cleared_it_keeps_nothing(self) -> None:
-        panel = LedgerSumsPanel()
-        panel.show(WAGES, MagicMock())
+        panel = QuoteRowsPanel()
+        panel.show(WAGES, LedgerSumRow, MagicMock())
         panel.clear()
         assert panel.rows == []
         assert panel._lists == {}

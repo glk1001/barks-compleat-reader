@@ -385,24 +385,29 @@ ATLAS_RESUMED: Final = 'Atlas: back on "{name}" at "{place}".'
 
 # ------------------------------------------------------------- the ledger --
 LEDGER_NODE_PRESSED: Final = "Ledger node pressed."
-LEDGER_OPENED: Final = "Ledger: opened."
-LEDGER_CLOSING: Final = "Ledger: closing."
+
+# ------------------------------------------------------------ a quote book --
+# Those of every quote book. `book` is `QuoteBook.log_name`: "Ledger".
+QUOTE_BOOK_OPENED: Final = "{book}: opened."
+QUOTE_BOOK_CLOSING: Final = "{book}: closing."
 # A chapter shown: at the open, and at each step to another chapter. `elapsed` is what its
 # rows took to make, next to nothing for one already shown since the open. The ring on a
-# chapter or a sum logs itself, as every ring does (`NAV_FOCUS`).
-LEDGER_CHAPTER_SHOWN: Final = 'Ledger: showing "{name}", {sums} sums, made in {elapsed}.'
-LEDGER_SUMS_ENTERED: Final = 'Ledger: into the sums of "{name}".'
-LEDGER_SUMS_LEFT: Final = 'Ledger: out of the sums of "{name}".'
-# A sum chosen: the Ledger closes and the main screen selects its story. `title` is the
+# chapter or a row logs itself, as every ring does (`NAV_FOCUS`).
+QUOTE_BOOK_CHAPTER_SHOWN: Final = '{book}: showing "{name}", {rows} rows, made in {elapsed}.'
+QUOTE_BOOK_ROWS_ENTERED: Final = '{book}: into the rows of "{name}".'
+QUOTE_BOOK_ROWS_LEFT: Final = '{book}: out of the rows of "{name}".'
+# A row chosen: the book closes and the main screen selects its story. `title` is the
 # title's enum name, `page` is empty for a one-pager.
-LEDGER_STORY_OPENING: Final = 'Ledger: opening "{title}" at page "{page}" from "{name}".'
-# The Ledger opened where it was left for a story: `sum` is the row's place, from 1.
-LEDGER_RESUMED: Final = 'Ledger: back on sum {sum} of "{name}".'
+QUOTE_BOOK_STORY_OPENING: Final = '{book}: opening "{title}" at page "{page}" from "{name}".'
+# The book opened where it was left for a story: `row` is the row's place, from 1.
+QUOTE_BOOK_RESUMED: Final = '{book}: back on row {row} of "{name}".'
 # On the two-page spread, the picture behind both pages: `name` is the chapter's, or the
-# story's when the keys are on a sum. Up once it is loaded.
-LEDGER_WALLPAPER_PICKED: Final = 'Ledger: the wallpaper for "{name}" is "{image}" from "{title}".'
-LEDGER_WALLPAPER_UP: Final = (
-    'Ledger: the wallpaper for "{name}" is up: "{image}", loaded in {elapsed}.'
+# story's when the keys are on a row. Up once it is loaded.
+QUOTE_BOOK_WALLPAPER_PICKED: Final = (
+    '{book}: the wallpaper for "{name}" is "{image}" from "{title}".'
+)
+QUOTE_BOOK_WALLPAPER_UP: Final = (
+    '{book}: the wallpaper for "{name}" is up: "{image}", loaded in {elapsed}.'
 )
 
 # ------------------------------------------ the walls of pictures --------------
@@ -679,6 +684,17 @@ def for_wall(template: str, wall: str) -> str:
 
     """
     return template.replace("{wall}", wall)
+
+
+def for_book(template: str, book: str) -> str:
+    """Return one quote book's own marker, the rest of its fields still to be given.
+
+    Args:
+        template: A marker of `a quote book`.
+        book: The book's name in the log.
+
+    """
+    return template.replace("{book}", book)
 
 
 def pattern(template: str, **fields: object) -> str:

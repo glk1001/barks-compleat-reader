@@ -1,19 +1,23 @@
-"""The two parts of the Ledger's page: its chapters, and the sums of the one shown.
+"""The two parts of a quote book's page: its chapters, and the rows of the one shown.
 
-A chapter is a row with its name and how many sums it has; the one shown stays lit while
-the reader is in among its sums. The sums are under the chapter's opening lines, each a
-row: what the money is for, the words as lettered in a balloon, who says them and where; and at the
-right the sum as it was named, over what it comes to today. Every row is a button, and the
-keyboard's focus is shown on it by the app's ring. What to show is ``core.ledger``'s.
+A chapter is a row with its name and how many rows it has; the one shown stays lit while
+the reader is in among them. They are under the chapter's opening lines. Every row is a
+button, and the keyboard's focus is shown on it by the app's ring. What to show is
+``core.quote_book``'s.
 
-Built here and not in a kv rule, as the atlas's rows are: the sums are made as a chapter is
-first shown. They are kept until the Ledger closes, since the focus goes up and down past
-the same seven chapters.
+What a row says is its book's own, so a book makes its rows, from the parts here: the row
+that is a button (`QuoteBookRow`), the words as lettered in a balloon (`QuoteBalloon`), and
+texts that wrap (`wrapped_text`) one under another (`text_column`). The Ledger's are in
+``ui/ledger_rows.py``.
+
+Built here and not in a kv rule, as the atlas's rows are: a chapter's are made as it is
+first shown. They are kept until the book closes, since the focus goes up and down past
+the same few chapters.
 """
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from barks_kivy_ui.scrolling import ReaderScrollView
 from kivy.graphics import Color, Rectangle, RoundedRectangle
@@ -32,30 +36,28 @@ from .reader_keyboard_nav import clear_focus_in_list, update_focus_in_list
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from barks_reader.core.ledger import ChapterShown, LedgerRow
+    from barks_reader.core.quote_book import QuoteChapter
+
+# Makes the widget of a book's row, given its place in the chapter, for the stripe behind it.
+type MakeRow = Callable[[Any, int], QuoteBookRow]
 
 _CHAPTER_FONT_SIZE = 18  # dp
 _COUNT_FONT_SIZE = 14  # dp
 _CHAPTER_HEIGHT = 32  # dp
 _OPENING_FONT_SIZE = 15  # dp
 _OPENING_LINE_HEIGHT = 1.2
-_THING_FONT_SIZE = 16  # dp
 _QUOTE_FONT_SIZE = 14  # dp
-_SOURCE_FONT_SIZE = 13  # dp
-_SUM_FONT_SIZE = 18  # dp
-_TODAY_FONT_SIZE = 15  # dp
-_SUMS_COLUMN_WIDTH = 170  # dp
-_ROW_PADDING = (10, 7)  # dp
+ROW_PADDING = (10, 7)  # dp
 _LINE_GAP = 3  # dp
 # Between the rows and the scroll bar, which is drawn over the list's right edge.
 _BAR_GAP = 4  # dp
 
-_CHAPTER_FOCUS_GROUP = "ledger_chapter_focus"
-_SUM_FOCUS_GROUP = "ledger_sum_focus"
+_CHAPTER_FOCUS_GROUP = "quote_chapter_focus"
+_ROW_FOCUS_GROUP = "quote_row_focus"
 
 _NO_COLOR = (0, 0, 0, 0)
 # The balloon a quote is in: old newsprint and not the page's white, so that a screenful of
-# them does not outshine the sums. The same under every theme, as a comic's is.
+# them does not outshine the rest of the row. The same under every theme, as a comic's is.
 _BALLOON_COLOR = (0.76, 0.70, 0.58, 1.0)
 _BALLOON_INK = (0.07, 0.05, 0.03, 1.0)
 _BALLOON_PADDING = (9, 4)  # dp
@@ -64,10 +66,15 @@ _BALLOON_RADIUS = 9  # dp
 _NO_BREAK = "\u00a0"
 
 
-class _Row(ButtonBehavior, BoxLayout):
-    """A row that is a button, with a colored ground behind it."""
+class QuoteBookRow(ButtonBehavior, BoxLayout):
+    """A row that is a button, with a colored ground behind it.
 
-    # What the log's focus line and a GUI test's tap name the row by.
+    Args:
+        text: What the log and a GUI test name the row by.
+        ground: The color behind it.
+
+    """
+
     text = StringProperty()
 
     def __init__(self, text: str, ground: tuple[float, ...], **kwargs: object) -> None:
@@ -84,8 +91,8 @@ class _Row(ButtonBehavior, BoxLayout):
         self._ground.size = self.size
 
 
-class LedgerBalloon(Label):
-    """The words of a sum in a speech balloon, no wider than they need.
+class QuoteBalloon(Label):
+    """The words of a quote in a speech balloon, no wider than they need.
 
     In the font the speech index sets speech in.
 
@@ -129,17 +136,17 @@ class LedgerBalloon(Label):
         self._balloon.size = self.size
 
 
-class LedgerChapterRow(_Row):
-    """One chapter: its name, and how many sums it has.
+class QuoteChapterRow(QuoteBookRow):
+    """One chapter: its name, and how many rows it has.
 
     Args:
         chapter: The chapter.
 
     """
 
-    def __init__(self, chapter: ChapterShown) -> None:
+    def __init__(self, chapter: QuoteChapter[Any]) -> None:
         super().__init__(
-            chapter.name, _NO_COLOR, height=dp(_CHAPTER_HEIGHT), padding=(dp(_ROW_PADDING[0]), 0)
+            chapter.name, _NO_COLOR, height=dp(_CHAPTER_HEIGHT), padding=(dp(ROW_PADDING[0]), 0)
         )
         palette = theme()
         name = _line(chapter.name, _CHAPTER_FONT_SIZE, palette.text_title, bold=True)
@@ -154,65 +161,19 @@ class LedgerChapterRow(_Row):
         self._ground_color.rgba = theme().accent_selection if is_shown else _NO_COLOR
 
 
-class LedgerSumRow(_Row):
-    """One sum: the whole row is the button.
+def text_column(*lines: Label) -> BoxLayout:
+    """Return some wrapped texts and balloons one under another, at the top of the row.
 
     Args:
-        row: The sum as the row shows it.
-        row_index: Its place in the chapter, for the stripe behind it.
+        lines: The texts, from `wrapped_text`, and the balloons.
 
     """
-
-    def __init__(self, row: LedgerRow, row_index: int) -> None:
-        palette = theme()
-        super().__init__(
-            row.thing,
-            palette.row_stripe_even if row_index % 2 == 0 else palette.row_stripe_odd,
-            padding=(dp(_ROW_PADDING[0]), dp(_ROW_PADDING[1])),
-            spacing=dp(_ROW_PADDING[0]),
-        )
-        self._words = _column(
-            _wrapped(
-                row.thing[:1].upper() + row.thing[1:],
-                _THING_FONT_SIZE,
-                palette.text_title,
-                bold=True,
-            ),
-            LedgerBalloon(row.quote),
-            _wrapped(
-                f"{row.speaker}  ·  {row.story}, {row.year}",
-                _SOURCE_FONT_SIZE,
-                palette.search_heading,
-            ),
-        )
-        self.add_widget(self._words)
-        self._columns = [self._words]
-        if row.then:
-            sums = [_wrapped(row.then, _SUM_FONT_SIZE, palette.text_display, bold=True)]
-            if row.today:
-                sums.append(_wrapped(f"{row.today} today", _TODAY_FONT_SIZE, palette.text_title))
-            for each in sums:
-                each.halign = "right"
-            column = _column(*sums)
-            column.size_hint_x = None
-            column.width = dp(_SUMS_COLUMN_WIDTH)
-            self.add_widget(column)
-            self._columns.append(column)
-        for column in self._columns:
-            column.bind(minimum_height=self._grow)
-
-    def _grow(self, *_args: object) -> None:
-        self.height = max(c.minimum_height for c in self._columns) + 2 * dp(_ROW_PADDING[1])
-
-
-def _column(*lines: Label) -> BoxLayout:
-    """Return some wrapped texts one under another, at the top of the row."""
     column = BoxLayout(
         orientation="vertical", size_hint_y=None, spacing=dp(_LINE_GAP), pos_hint={"top": 1}
     )
     column.bind(minimum_height=column.setter("height"))
     for line in lines:
-        if isinstance(line, LedgerBalloon):
+        if isinstance(line, QuoteBalloon):
             column.bind(width=line.fit)
         column.add_widget(line)
     return column
@@ -234,8 +195,18 @@ def _line(text: str, font_size: float, color: tuple[float, ...], *, bold: bool =
     return label
 
 
-def _wrapped(text: str, font_size: float, color: tuple[float, ...], *, bold: bool = False) -> Label:
-    """Return a text that wraps to the width it is given, and is as tall as it needs."""
+def wrapped_text(
+    text: str, font_size: float, color: tuple[float, ...], *, bold: bool = False
+) -> Label:
+    """Return a text that wraps to the width it is given, and is as tall as it needs.
+
+    Args:
+        text: The text.
+        font_size: Its size, in dp.
+        color: Its color.
+        bold: Whether it is bold.
+
+    """
     label = Label(
         text=text,
         font_size=dp(font_size),
@@ -257,8 +228,8 @@ def _wrapped(text: str, font_size: float, color: tuple[float, ...], *, bold: boo
     return label
 
 
-class LedgerChaptersPanel(BoxLayout):
-    """The chapters of the Ledger, one of them lit."""
+class QuoteChaptersPanel(BoxLayout):
+    """The chapters of a quote book, one of them lit."""
 
     def __init__(self, **kwargs: object) -> None:
         super().__init__(
@@ -267,14 +238,16 @@ class LedgerChaptersPanel(BoxLayout):
         self.bind(minimum_height=self.setter("height"))
         for name, value in kwargs.items():
             setattr(self, name, value)
-        self._rows: list[LedgerChapterRow] = []
+        self._rows: list[QuoteChapterRow] = []
 
     @property
-    def rows(self) -> list[LedgerChapterRow]:
+    def rows(self) -> list[QuoteChapterRow]:
         """The chapters' rows, first to last."""
         return self._rows
 
-    def show(self, chapters: tuple[ChapterShown, ...], on_chapter: Callable[[int], None]) -> None:
+    def show(
+        self, chapters: tuple[QuoteChapter[Any], ...], on_chapter: Callable[[int], None]
+    ) -> None:
         """List the chapters.
 
         Args:
@@ -285,7 +258,7 @@ class LedgerChaptersPanel(BoxLayout):
         self.clear_widgets()
         self._rows = []
         for index, chapter in enumerate(chapters):
-            row = LedgerChapterRow(chapter)
+            row = QuoteChapterRow(chapter)
             row.bind(on_release=lambda _row, index=index: on_chapter(index))
             self._rows.append(row)
             self.add_widget(row)
@@ -295,7 +268,7 @@ class LedgerChaptersPanel(BoxLayout):
 
         Args:
             shown: The chapter's place in the list.
-            has_the_keys: Whether the keys are on the chapters, and not in the sums or
+            has_the_keys: Whether the keys are on the chapters, and not in the rows or
                 the bar.
 
         """
@@ -307,33 +280,36 @@ class LedgerChaptersPanel(BoxLayout):
             clear_focus_in_list(self._rows, _CHAPTER_FOCUS_GROUP)
 
 
-class LedgerSumsPanel(BoxLayout):
-    """The chapter that is shown: its opening lines, and its sums."""
+class QuoteRowsPanel(BoxLayout):
+    """The chapter that is shown: its opening lines, and its rows."""
 
     def __init__(self, **kwargs: object) -> None:
         super().__init__(orientation="vertical", padding=(dp(14), 0, dp(14), dp(8)), **kwargs)
         self._scroll = ReaderScrollView(do_scroll_x=False)
         self.add_widget(self._scroll)
         # Every chapter laid out so far, by its name.
-        self._lists: dict[str, tuple[GridLayout, list[LedgerSumRow]]] = {}
-        self._rows: list[LedgerSumRow] = []
+        self._lists: dict[str, tuple[GridLayout, list[QuoteBookRow]]] = {}
+        self._rows: list[QuoteBookRow] = []
 
     @property
-    def rows(self) -> list[LedgerSumRow]:
+    def rows(self) -> list[QuoteBookRow]:
         """The rows of the chapter shown, first to last."""
         return self._rows
 
-    def show(self, chapter: ChapterShown, on_sum: Callable[[int], None]) -> None:
+    def show(
+        self, chapter: QuoteChapter[Any], make_row: MakeRow, on_row: Callable[[int], None]
+    ) -> None:
         """Show a chapter from its top, laying it out if it has not been shown yet.
 
         Args:
             chapter: The chapter.
-            on_sum: Called with a sum's place in the chapter when its row is pressed.
+            make_row: Makes the widget of one of its rows.
+            on_row: Called with a row's place in the chapter when it is pressed.
 
         """
-        self.focus_sum(None)
+        self.focus_row(None)
         if chapter.name not in self._lists:
-            self._lists[chapter.name] = self._lay_out(chapter, on_sum)
+            self._lists[chapter.name] = self._lay_out(chapter, make_row, on_row)
         listed, self._rows = self._lists[chapter.name]
         self._scroll.clear_widgets()
         self._scroll.add_widget(listed)
@@ -341,54 +317,54 @@ class LedgerSumsPanel(BoxLayout):
 
     def clear(self) -> None:
         """Show nothing, and let every chapter's rows go."""
-        self.focus_sum(None)
+        self.focus_row(None)
         self._scroll.clear_widgets()
         self._lists = {}
         self._rows = []
 
-    def focus_sum(self, index: int | None) -> None:
-        """Put the keyboard's ring on a sum's row and bring the row into view.
+    def focus_row(self, index: int | None) -> None:
+        """Put the keyboard's ring on a row and bring it into view.
 
         Args:
-            index: The sum's place in the chapter; None to take the ring off the list.
+            index: The row's place in the chapter; None to take the ring off the list.
 
         """
         if index is None:
-            clear_focus_in_list(self._rows, _SUM_FOCUS_GROUP)
+            clear_focus_in_list(self._rows, _ROW_FOCUS_GROUP)
             return
-        update_focus_in_list(self._rows, index, _SUM_FOCUS_GROUP)
+        update_focus_in_list(self._rows, index, _ROW_FOCUS_GROUP)
         if index == 0:
-            # The opening lines come back into view with the first sum.
+            # The opening lines come back into view with the first row.
             self._scroll.scroll_y = 1.0
             return
         self._scroll.scroll_into_view(self._rows[index])
 
     def bring_into_view(self, index: int) -> None:
-        """Scroll to a sum, with no ring put on it.
+        """Scroll to a row, with no ring put on it.
 
         Args:
-            index: The sum's place in the chapter.
+            index: The row's place in the chapter.
 
         """
         self._scroll.scroll_into_view(self._rows[index])
 
     def _lay_out(
-        self, chapter: ChapterShown, on_sum: Callable[[int], None]
-    ) -> tuple[GridLayout, list[LedgerSumRow]]:
+        self, chapter: QuoteChapter[Any], make_row: MakeRow, on_row: Callable[[int], None]
+    ) -> tuple[GridLayout, list[QuoteBookRow]]:
         clear_of_the_bar = self._scroll.bar_width + dp(_BAR_GAP)
         listed = GridLayout(
             cols=1, size_hint_y=None, spacing=dp(3), padding=(0, dp(4), clear_of_the_bar, dp(4))
         )
         listed.bind(minimum_height=listed.setter("height"))
-        opening = _wrapped(chapter.opening, _OPENING_FONT_SIZE, theme().text_secondary)
+        opening = wrapped_text(chapter.opening, _OPENING_FONT_SIZE, theme().text_secondary)
         opening.line_height = _OPENING_LINE_HEIGHT
         opening.italic = True
-        opening.padding = (dp(_ROW_PADDING[0]), dp(_ROW_PADDING[1]))
+        opening.padding = (dp(ROW_PADDING[0]), dp(ROW_PADDING[1]))
         listed.add_widget(opening)
-        rows: list[LedgerSumRow] = []
+        rows: list[QuoteBookRow] = []
         for index, line in enumerate(chapter.rows):
-            row = LedgerSumRow(line, index)
-            row.bind(on_release=lambda _row, index=index: on_sum(index))
+            row = make_row(line, index)
+            row.bind(on_release=lambda _row, index=index: on_row(index))
             rows.append(row)
             listed.add_widget(row)
         return listed, rows
