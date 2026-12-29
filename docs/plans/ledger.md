@@ -157,6 +157,10 @@ correction that changes a quote then shows up overnight. The comparison ignores 
 soft hyphens and emphasis, and a quote may be a part of its bubble. It goes by the words, not by the
 index's group ids, which change when a page is grouped again.
 
+A one-pager's bubbles are looked up by its volume and page, since the index has most of them under
+the story they are printed with. Until 2026-12-29 they passed as that story's, and 14 rows gave a
+story's title to a one-pager's quote. Such a row is now an error that names the one-pager.
+
 **The chapters** (new, `core/ledger.py`): the rows in order, the sums then and now as text,
 and the chapter's opening lines. Where the focus is, and where it returns to, is a second small
 module.

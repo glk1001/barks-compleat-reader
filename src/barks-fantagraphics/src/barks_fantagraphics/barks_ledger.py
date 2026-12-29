@@ -739,7 +739,7 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
             thing="forty acres of worthless rocks", amount=50, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.GILDED_MAN_THE, page="iv", speaker="Donald",
+            title=Titles.STABLE_PRICES, page=None, speaker="Donald",
             quote="THAT'LL BE A DOLLAR AN HOUR, UNCLE SCROOGE!",
             thing="a horse", amount=1, per="an hour", kind=SumKind.CONVERT,
         ),
@@ -784,14 +784,14 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
             thing="elixir of youth", amount=1_000, per="an ounce", kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.HORSERADISH_STORY_THE, page="iii", speaker="other:the barber",
-            quote="THE PRICE FOR TRIMMING YOUR SIDEBURNS WILL BE A DOLLAR, MR. McDUCK!",
-            thing="trimming Scrooge's sideburns", amount=1, kind=SumKind.CONVERT,
-        ),
-        LedgerEntry(
             title=Titles.HORSERADISH_STORY_THE, page="2", speaker="other:Captain Seafoam McDuck",
             quote="FOR THE FEE OF TWO SHILLINGS, YES!",
             thing="two shillings to carry a case of horseradish, in 1753", kind=SumKind.NOT_DOLLARS,
+        ),
+        LedgerEntry(
+            title=Titles.BARBER_COLLEGE, page=None, speaker="other:the barber",
+            quote="THE PRICE FOR TRIMMING YOUR SIDEBURNS WILL BE A DOLLAR, MR. McDUCK!",
+            thing="trimming Scrooge's sideburns", amount=1, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
             title=Titles.WISPY_WILLIE, page="1", speaker="Scrooge",
@@ -844,7 +844,7 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
             thing="a brick factory for a bottle cap", kind=SumKind.NOT_DOLLARS,
         ),
         LedgerEntry(
-            title=Titles.TRALLA_LA, page="iv", speaker="other:a newsboy",
+            title=Titles.OIL_THE_NEWS, page=None, speaker="other:a newsboy",
             quote="BUY A PAPER — ONLY FIVE CENTS! READ ALL ABOUT THE BIG OIL STRIKE!",
             thing="a newspaper", amount=0.05, kind=SumKind.CONVERT,
         ),
@@ -859,7 +859,7 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
             thing="two tons of cabbage", amount=0.02, per="a pound", kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.LEMMING_WITH_THE_LOCKET_THE, page="23", speaker="other:the skier in green",
+            title=Titles.SKI_LIFT_LETDOWN, page=None, speaker="other:the skier in green",
             quote="THREE DOLLARS TO RIDE DOWN!",
             thing="a ski lift, going down", amount=3, kind=SumKind.CONVERT,
         ),
@@ -1547,27 +1547,27 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
             thing="a tow to Jamaica", amount=20, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.MENEHUNE_MYSTERY_THE, page="34", speaker="Scrooge",
+            title=Titles.BUM_STEER, page=None, speaker="Scrooge",
             quote="NOW, MY GOOD MAN, IF YOU CAN CARRY THOSE BAGS TO THE BANK FOR ME, I'LL GIVE YOU A DIME!",
             thing="carrying the money to the bank", amount=0.10, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.SECRET_OF_ATLANTIS_THE, page="v", speaker="Scrooge",
+            title=Titles.HOSPITALITY_WEEK, page=None, speaker="Scrooge",
             quote="BUT A GUEST MIGHT EAT UP A WHOLE DOLLAR'S WORTH OF FOOD!",
             thing="the trouble with guests", amount=1, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.SEVEN_CITIES_OF_CIBOLA_THE, page="iv", speaker="other:the clerk",
+            title=Titles.TEMPER_TAMPERING, page=None, speaker="other:the clerk",
             quote="BUT WOULDN'T IT HAVE BEEN A TERROR IF WE HADN'T PUT THAT NICKEL OUT THERE WHERE HE'D FIND IT?",
             thing="the clerks' precaution", amount=0.05, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.SEVEN_CITIES_OF_CIBOLA_THE, page="30", speaker="Scrooge",
+            title=Titles.DINER_DILEMMA, page=None, speaker="Scrooge",
             quote="WOULD YOU SELL ME HALF A CUP FOR A NICKEL?",
             thing="half a cup of coffee", amount=0.05, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.SEVEN_CITIES_OF_CIBOLA_THE, page="30", speaker="Scrooge",
+            title=Titles.DINER_DILEMMA, page=None, speaker="Scrooge",
             quote="HERE Y'ARE, COOKIE! MY THREE CENTS AND MY CUP! FILL 'ER HALF FULL!",
             thing="half a cup, in his own cup", amount=0.03, kind=SumKind.CONVERT,
         ),
@@ -1577,14 +1577,14 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
             thing="why there is no flour", amount=2, per="a sack", kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.FABULOUS_PHILOSOPHERS_STONE_THE, page="iv", speaker="Scrooge",
-            quote="WOULD YOU BE WILLING TO SELL ME A SMALL CUP OF COFFEE FOR A NICKEL?",
-            thing="a small cup of coffee", amount=0.05, kind=SumKind.CONVERT,
-        ),
-        LedgerEntry(
             title=Titles.HEIRLOOM_WATCH, page="6", speaker="Scrooge",
             quote="I EVEN PAID TEN CENTS TO HAVE IT OILED IN 1915!",
             thing="oiling a watch in 1915", amount=0.10, kind=SumKind.PAST,
+        ),
+        LedgerEntry(
+            title=Titles.DEEP_DECISION, page=None, speaker="Scrooge",
+            quote="WOULD YOU BE WILLING TO SELL ME A SMALL CUP OF COFFEE FOR A NICKEL?",
+            thing="a small cup of coffee", amount=0.05, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
             title=Titles.GREAT_STEAMBOAT_RACE_THE, page="14", speaker="Scrooge",
@@ -1597,12 +1597,12 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
             thing="fingerprints on a hat", amount=1, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.GOLDEN_FLEECING_THE, page="33", speaker="Scrooge",
+            title=Titles.DOUGHNUT_DARE, page=None, speaker="Scrooge",
             quote="I'D GLADLY PAY YOU 10 CENTS FOR A CUP OF COFFEE IF YOUR CUPS WEREN'T SO SMALL!",
             thing="a cup that is too small", amount=0.10, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.LAND_BENEATH_THE_GROUND, page="iv", speaker="Scrooge",
+            title=Titles.ART_OF_SECURITY_THE, page=None, speaker="Scrooge",
             quote="HOW I WISH I HADN'T SOLD MY WATCHDOG JUST BECAUSE HIS DOG BISCUITS WENT UP A CENT A POUND!",
             thing="why he sold the watchdog", amount=0.01, per="a pound", kind=SumKind.CONVERT,
         ),
@@ -1622,12 +1622,12 @@ BARKS_LEDGER: dict[LedgerChapter, tuple[LedgerEntry, ...]] = {
             thing="a newspaper", amount=0.07, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.SECOND_RICHEST_DUCK_THE, page="iii", speaker="Scrooge",
+            title=Titles.BUFFO_OR_BUST, page=None, speaker="Scrooge",
             quote="I POUR TEN CENTS' WORTH OF PLASTER INTO MY IMPRESSION IN THE MUD!",
             thing="a bust of Scrooge, homemade", amount=0.10, kind=SumKind.CONVERT,
         ),
         LedgerEntry(
-            title=Titles.SECOND_RICHEST_DUCK_THE, page="21", speaker="Scrooge",
+            title=Titles.POUND_FOR_SOUND, page=None, speaker="Scrooge",
             quote="I'D LOVE TO HEAR THE CONCERT, BUT DOGGONED IF I WILL PAY FIVE DOLLARS FOR A SEAT!",
             thing="a seat at a concert", amount=5, kind=SumKind.CONVERT,
         ),

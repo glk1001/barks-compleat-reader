@@ -3042,6 +3042,37 @@ class _Quoted(Protocol):
         """The bubble's words, or a part of them."""
 
 
+def _bubbles_by_title(
+    engine: SearchEngine, titles: set[str]
+) -> tuple[dict[str, list[tuple[str, str, str]]], dict[str, list[tuple[str, str]]]]:
+    """Read the bubbles of some titles, a one-pager's as its own and not the story's it is in.
+
+    Args:
+        engine: The index.
+        titles: The titles.
+
+    Returns:
+        Per title, the (page of the story, speaker, text) of each of its bubbles; and per
+        title the index has a one-pager's bubbles under, the (one-pager, text) of each.
+
+    """
+    one_pager_at = {(volume, page): title for title, volume, page in get_index_one_pagers()}
+    bubbles_of: dict[str, list[tuple[str, str, str]]] = {}
+    one_pagers_in: dict[str, list[tuple[str, str]]] = {}
+    for fields in engine.iter_all_stored_fields():
+        indexed_as = fields["title"]
+        title_str = one_pager_at.get((int(fields["fanta_vol"]), fields["fanta_page"]), indexed_as)
+        if titles.isdisjoint({title_str, indexed_as}):
+            continue
+        text = " ".join(_ai_text(fields).split())
+        bubbles_of.setdefault(title_str, []).append(
+            (fields["comic_page"], fields.get("speaker") or "", text)
+        )
+        if title_str != indexed_as:
+            one_pagers_in.setdefault(indexed_as, []).append((title_str, text))
+    return bubbles_of, one_pagers_in
+
+
 def _check_quotes(
     phase: PhaseResult,
     engine: SearchEngine,
@@ -3055,6 +3086,10 @@ def _check_quotes(
     from corrected bubbles: a correction to a quoted bubble shows up here. It goes by the
     words, not the group ids, which change when a page is grouped again. A story with no
     bubble at all is for the checks of the index's titles to report.
+
+    A one-pager's bubbles are those on its page, whichever title the index has them under:
+    most are pages of a story there. They are never that story's here, so a quote of a
+    one-pager given to the story is an error, which names the one-pager.
 
     Args:
         phase: The Search Index phase.
@@ -3070,17 +3105,9 @@ def _check_quotes(
         if titles_filter is None or title_str in titles_filter:
             entries_of.setdefault(title_str, []).append(entry)
 
-    # Per title, the (page of the story, speaker, text) of each of its bubbles.
-    bubbles_of: dict[str, list[tuple[str, str, str]]] = {}
-    for fields in engine.iter_all_stored_fields():
-        if fields["title"] in entries_of:
-            text = " ".join(_ai_text(fields).split())
-            bubbles_of.setdefault(fields["title"], []).append(
-                (fields["comic_page"], fields.get("speaker") or "", text)
-            )
-
+    bubbles_of, one_pagers_in = _bubbles_by_title(engine, set(entries_of))
     for title_str, bubbles in bubbles_of.items():
-        for entry in entries_of[title_str]:
+        for entry in entries_of.get(title_str, []):
             said = [(page, speaker) for page, speaker, text in bubbles if entry.quote in text]
             speakers = {speaker for page, speaker in said if entry.page in {None, page}}
             if entry.speaker in speakers:
@@ -3091,6 +3118,11 @@ def _check_quotes(
             else:
                 kind = f"{table}_quote_not_on_page"
                 found = f"other_pages={sorted({page for page, _speaker in said})}"
+                one_pagers = {
+                    t for t, text in one_pagers_in.get(title_str, []) if entry.quote in text
+                }
+                if one_pagers:
+                    found += f" one_pagers={sorted(one_pagers)}"
             phase.add(
                 f'Title:{title_str} kind={kind} page={entry.page} {found} quote="{entry.quote}"'
             )

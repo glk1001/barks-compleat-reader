@@ -1318,6 +1318,9 @@ class TestPhase13SearchIndex:
         title_enum = STR_TITLE_TO_ENUM[title]
         return LedgerEntry(title_enum, page, "Donald", quote, "an egg", SumKind.CONVERT, 0.22)
 
+    def _egg_entry(self) -> LedgerEntry:
+        return self._ledger_entry(quote="SQUARE EGGS!")
+
     @pytest.mark.parametrize("page", ["1", None])
     def test_a_ledger_quote_is_read_through_markup_and_lettering_breaks(
         self, tmp_path: Path, page: str | None
@@ -1377,6 +1380,45 @@ class TestPhase13SearchIndex:
         filtered = _run_index_phase(sys_paths, titles_filter=[_OTHER], ledger=unasked)
         assert filtered.errors == []
         assert len(_run_index_phase(sys_paths, ledger=unasked).errors) == 1
+
+    def test_a_one_pagers_quote_is_found_on_its_page_in_a_story(self, tmp_path: Path) -> None:
+        """The index has it as a page of the story, so its own title has no bubble there."""
+        docs = [
+            _bubble(ANDES, "041", "0", "SQUARE EGGS!", "Donald"),
+            _bubble(ANDES, "042", "0", "HALF A CUP!", "Scrooge") | {"comic_page": "2"},
+        ]
+        sys_paths = _index(tmp_path, docs)
+        one_pagers = [(_OTHER, 7, "042")]
+
+        def errors(*entries: LedgerEntry) -> list[str]:
+            return _run_index_phase(sys_paths, one_pagers=one_pagers, ledger=entries).errors
+
+        of_the_one_pager = self._ledger_entry(title=_OTHER, page=None, quote="HALF A CUP!")
+        assert errors(replace(of_the_one_pager, speaker="Scrooge"), self._egg_entry()) == []
+        assert errors(of_the_one_pager) == [
+            (
+                f"Title:{_OTHER} kind=ledger_speaker_differs page=None"
+                ' ledger="Donald" index=[\'Scrooge\'] quote="HALF A CUP!"'
+            )
+        ]
+
+    def test_a_one_pagers_quote_given_to_the_story_is_an_error_that_names_the_one_pager(
+        self, tmp_path: Path
+    ) -> None:
+        docs = [
+            _bubble(ANDES, "041", "0", "SQUARE EGGS!", "Donald"),
+            _bubble(ANDES, "042", "0", "HALF A CUP!", "Donald") | {"comic_page": "2"},
+        ]
+        entries = [self._egg_entry(), self._ledger_entry(page="2", quote="HALF A CUP!")]
+        phase = _run_index_phase(
+            _index(tmp_path, docs), one_pagers=[(_OTHER, 7, "042")], ledger=entries
+        )
+        assert phase.errors == [
+            (
+                f"Title:{ANDES} kind=ledger_quote_not_on_page page=2 other_pages=[]"
+                f" one_pagers=['{_OTHER}'] quote=\"HALF A CUP!\""
+            )
+        ]
 
     def test_another_table_of_quotes_is_checked_the_same_way_under_its_own_name(
         self, tmp_path: Path
