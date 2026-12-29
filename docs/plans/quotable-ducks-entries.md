@@ -32,6 +32,9 @@
 > **The tenth and last batch is marked, 2026-12-29: 118 of its 141 are kept.** Volumes 4, 29, 30
 > and 31, at the end, under [[#The tenth batch]]. That makes 984 of 1,234 kept. What follows here is
 > about the trial.
+>
+> **The last read is done, 2026-12-29:** 66 of the kept rows are corrected. See "The last read" in
+> `docs/plans/quotable-ducks.md`.
 
 121 quotes from 37 stories, picked by reading everything that is said, thought or narrated in the
 three volumes, but for balloons of under four words. The 103 I would keep are ticked. The other 18
@@ -52,8 +55,8 @@ Say when you are done. Nothing is applied until you have said.
 - **The quote** is under it, a line for each balloon, as the index has it, sometimes cut to the
   sentences that matter. A script copied it, so it is not mistyped, but neither it nor the speaker
   has been checked against the printed page.
-- **The page** is the story's own. Page 29 of *The Seven Cities of Cibola* and page 34 of *Sheriff
-  of Bullet Valley* are one-page gags, which the index files under the story before them.
+- **The page** is the story's own. A one-page gag has none, and is under its own title, though the
+  index files some of them under the story before them.
 - **Not here:** the stories Barks drew from another's script, since the words are not his. In
   volume 27 those are the Daisy's Diary stories.
 
@@ -76,13 +79,13 @@ Say when you are done. Nothing is applied until you have said.
   - Gladstone: DID YOU EVER HEAR OF RADIUM? YOU KNOW WHERE IT COMES FROM?
   - Donald: SURE! FROM RADIUM STATIONS!
   - Gladstone: WELL, I JUST SOLD SIX RADIUM STATIONS FOR A BILLION BUCKS!
-- [x] **M2** *(Gladstone Returns)*, p. 1 (1948): the same boasting match
+- [x] **M2** *(Gladstone Returns)*, p. 1 (1948): cousins boasting about their yachts' doorknobs
   - Gladstone: MY DOORKNOBS ARE SOLID RUBIES!
   - Donald: MINE ARE SOLID DIAMONDS! SO BIG IT TAKES TWO MEN TO TURN 'EM!
 - [x] **M3** *(The Seven Cities of Cibola)*, p. 4 (1954): off to hunt for Indian arrowheads
   - Scrooge: FOR FIFTY CENTS EACH, I'D ROOT ARROWHEADS OUT OF BADGER HOLES WITH MY BARE NOSE!
   - Donald: DON'T SOUND SO GREEDY! YOU MAY HAVE TO DO IT!
-- [x] **M4** *(The Seven Cities of Cibola)*, p. 29 (1954): after a long chat with a wrong number
+- [x] **M4** *(Wrong Number)* (1954): after a long chat with a wrong number
   - Scrooge: NEPHEW, I'D JUST PAID TEN CENTS FOR A THREE-MINUTE CALL, AND I BELIEVE IN GETTING MY MONEY'S WORTH!
 - [x] **M5** *(Million Dollar Pigeon)*, p. 4 (1954): a lost pigeon has come back with two million dollars
   - Scrooge (thinks): IT JUST GOES TO SHOW THAT BRAINS LIKE MINE CAN'T HELP MAKING MONEY!
@@ -90,14 +93,14 @@ Say when you are done. Nothing is applied until you have said.
   - Scrooge (thinks): I'LL ASK MY NEPHEWS! THEY'RE EXPERTS AT SPENDING MONEY!
 - [x] **M7** **(?)** *The Lemming with the Locket*, p. 11 (1954): it is being sailed ashore by a lemming
   - Scrooge: AND THAT HAT COST ME TWO DOLLARS IN 1910!
-- [x] **M8** *The Lemming with the Locket*, p. 19 (1954): a lemming has his safe's combination round its neck
+- [x] **M8** *The Lemming with the Locket*, p. 19 (1954): a lemming has the combination of Scrooge's safe round its neck
   - Donald: THEY'RE GONE, UNCLE SCROOGE! THE LAST OF THE MILLIONS HAS GONE OVER THE CLIFFS!
   - Scrooge: YES, AND THE LAST OF MY MILLIONS HAS GONE WITH THEM!
 - [ ] **M9** **(?)** *The Tuckered Tiger*, p. 10 (1954): he owes the rajah his weight in diamonds, and has come in floating
   - Scrooge: I WANT TO SHOW THE RAJAH THAT HE OWES ME A BUSHEL OF DIAMONDS!
   - the Maharajah of Swingingdore: A BUSHEL OF DIAMONDS? HOW CAN THAT BE?
   - Scrooge: BECAUSE THE SCALES WILL SHOW THAT I WEIGH SIXTY POUNDS LESS THAN NOTHING!
-- [x] **M10** *(Luncheon Lament)* (1955): he took her to dinner at the Ritzmore
+- [x] **M10** *(Luncheon Lament)* (1955): Scrooge took Grandma Duck to dinner at the Ritzmore
   - Donald: WHAT MADE YOU SICK? SOMETHING YOU ATE?
   - Scrooge: NO! IT WAS SOMETHING GRANDMA ATE!
   - Scrooge: THE BROILED LOBSTER AT $4.75 A PLATE!
@@ -106,7 +109,7 @@ Say when you are done. Nothing is applied until you have said.
   - Donald: ONE PERCENT! I CAN SEE THAT YOU DIDN'T MAKE ALL OF YOUR WEALTH WITH A PICK AND SHOVEL!
 - [x] **M12** *Riches, Riches, Everywhere!*, p. 15 (1955): lost in the desert, he strikes gold, diamonds and platinum but no water
   - Scrooge (thinks): AH, ME! I FIND RICHES EVERYWHERE, AND HE CALLS IT BAD LUCK! ALAS! THAT FATE SHOULD BE SO CRUEL!
-- [x] **M13** *The Golden Fleecing*, p. 4 (1955): how a harpy tracked him down
+- [x] **M13** *The Golden Fleecing*, p. 4 (1955): how a harpy tracked Scrooge down
   - Eiprah Ali: LET US SAY THAT I HAVE A KEEN SENSE OF SMELL, AND YOU, MR. McDUCK, HAVE A STRONG AROMA OF MONEY!
 - [ ] **M14** **(?)** *Saviors of the Lake*, p. 10 (1970): told to shut down his factory
   - Scrooge: NOBODY STOPS MY PROFITS WITHOUT A FIGHT, GENERAL!
@@ -124,7 +127,7 @@ Say when you are done. Nothing is applied until you have said.
 - [ ] **W3** **(?)** *(Watching the Watchman)*, p. 5 (1947): Donald reports for the night shift
   - the old watchman: OH! YOU'RE THE GUY THAT RELIEVES ME AT MIDNIGHT! YOU DON'T LOOK VERY WIDE AWAKE TO ME!
   - Huey: OH, BUT HE IS, SIR! HE JUST LOOKS DOPEY!
-- [x] **W4** *(Watching the Watchman)*, p. 6 (1947): before the shift, and an hour into it
+- [x] **W4** *(Watching the Watchman)*, p. 6 (1947): Donald is a night watchman: before the shift, and an hour into it
   - Huey: IT'LL MAKE HIM A BUNDLE OF NERVES!
   - Dewey: YOUR BUNDLE OF NERVES SOUNDS MORE LIKE A SACK OF SNORES!
 - [x] **W5** *(Wired)*, p. 3 (1947): a telegram boy riding to Millionaire Row while his nephews walk
@@ -162,7 +165,7 @@ Say when you are done. Nothing is applied until you have said.
   - Donald: I WASN'T AROUND — THAT'S WHAT TOOK THEM SO LONG!
 - [x] **D4** *Darkest Africa*, p. 3 (1947): hired to outwit every butterfly collector in the world
   - Donald: I ADMIT I'M GOOD! BUT WHAT IF THEY OUTWIT ME?
-- [x] **D5** *Sheriff of Bullet Valley*, p. 1 (1948): the new deputy
+- [x] **D5** *Sheriff of Bullet Valley*, p. 1 (1948): Donald means to be a deputy
   - a nephew: YOU ARE! WHAT DO YOU KNOW ABOUT CAPTURING RUSTLERS?
   - Donald: PLENTY! I'VE SEEN ENOUGH WESTERN MOVIES TO KNOW ALL THE ANGLES!
 - [x] **D6** *Sheriff of Bullet Valley*, p. 6 (1948): the deputy on his favorite Western
@@ -197,7 +200,7 @@ Say when you are done. Nothing is applied until you have said.
   - Donald: UNCLE SCROOGE, YOU ROPE US DUCKS INTO SOME OF THE GOSHAWFULEST DEALS!
 - [x] **A4** *Duck Luck*, p. 6 (1960): he has fallen in a swamp
   - Donald: I DON'T NEED YOUR HELP, BOYS! BUT THE GUY I'M STANDING ON COULD SURE USE IT!
-- [x] **A5** *Duck Luck*, p. 7 (1960): the grateful man gave him a car, sunk in the mud
+- [x] **A5** *Duck Luck*, p. 7 (1960): a grateful man has given Donald a car, sunk in the mud
   - Huey: OF ALL THE DUCKS IN DUCKBURG, YOU WERE THE ONLY ONE UNLUCKY ENOUGH TO DO THAT GUY A FAVOR!
 - [x] **A6** *The Madcap Mariner*, p. 7 (1960): captain of a fishing boat with no nets
   - Donald: BLINKIN' BRINE-BUNGLED, SALT PICKLED, SALT-KIPPERED LUCK!
@@ -256,18 +259,18 @@ Say when you are done. Nothing is applied until you have said.
   - a nephew: WHAT DID YOU EXPECT — AIR CONDITIONING?
 - [x] **N2** *(Wintertime Wager)*, p. 6 (1947): Donald has gone through the ice
   - Dewey: WELL, ANYWAY, WE SAVED THE TRACTOR!
-- [x] **N3** *(Watching the Watchman)*, p. 10 (1947): he has scared off a gang of thieves by talking in his sleep
+- [x] **N3** *(Watching the Watchman)*, p. 10 (1947): Donald has scared off a gang of thieves by talking in his sleep
   - a nephew: WELL, GENTS, THAT PROVES WHAT I'VE ALWAYS SAID!
   - a nephew: WHAT'S THAT?
   - a nephew: THAT WHEN THE HORSESHOES WERE BEING HANDED OUT, UNCA' DONALD WAS THERE WITH THE CAVALRY!
 - [x] **N4** **(?)** *Darkest Africa*, p. 19 (1947): on the hunt for a rare butterfly
   - a nephew: HAS UNCA' DONALD GONE LOONEY?
   - a nephew: HE HAS BUTTERFLIES IN HIS BELFRY!
-- [x] **N5** *(Rocket Race to the Moon)*, p. 3 (1948): he is off to the moon
+- [x] **N5** *(Rocket Race to the Moon)*, p. 3 (1948): Donald is off to the moon
   - Dewey: UNCA' DONALD CAN'T GET HIMSELF KILLED WITHOUT OUR HELP!
 - [x] **N6** *(Pearls of Wisdom)*, p. 5 (1948): the last one sent Donald diving for more
   - Dewey: YES! THAT THE NEXT TIME WE FIND A PEARL WE'LL GIVE IT BACK TO THE OYSTER!
-- [x] **N7** *(Pearls of Wisdom)*, p. 7 (1948): he is under water, and no air is being pumped
+- [x] **N7** *(Pearls of Wisdom)*, p. 7 (1948): Donald is under water, and no air is being pumped
   - Dewey: I'VE SEEN HIM TALK FIVE MINUTES WITHOUT TAKING A BREATH!
 - [x] **N8** *(The Mysterious Stone Ray)*, p. 7 (1954): the man has been marooned for months
   - Scrooge: WHAT DO YOU MEAN — POOR, POOR SAILOR?
@@ -281,7 +284,7 @@ Say when you are done. Nothing is applied until you have said.
   - Louie: IT SAYS TO JUMP OVERBOARD AND SWIM FOR YOUR LIFE!
 - [x] **N11** *Riches, Riches, Everywhere!*, p. 8 (1955): there are footprints at the water hole
   - Huey: IF THERE'S NOBODY BUT US HERE, SOME OF THE KANGAROOS HAVE TAKEN TO WEARING SHOES!
-- [x] **N12** *The Golden Fleecing*, p. 28 (1955): he has walked into the dragon's mouth
+- [x] **N12** *The Golden Fleecing*, p. 28 (1955): Scrooge has walked into the dragon's mouth
   - Donald: GREAT CAESAR'S GHOST! UNCLE SCROOGE DISAPPEARED INTO THIN AIR!
   - Dewey: NOPE! THAT ISN'T WHAT HE DISAPPEARED INTO!
 - [ ] **N13** *Lost Frontier*, p. 3 (1960): Donald is about to fly them over the Grand Canyon
@@ -326,7 +329,7 @@ Say when you are done. Nothing is applied until you have said.
   - a Beagle Boy: WE WILL HAVE ONE THOUSAND MANSIONS — WITH TWO THOUSAND BATHTUBS!
   - a Beagle Boy: WHY THE BATHTUBS? WE BEAGLE BOYS NEVER TAKE BATHS!
   - a Beagle Boy: THEY'RE TO HOLD OUR JEWELS, YOU UNCOUTH RUFFIAN!
-- [x] **R8** *(The Mysterious Stone Ray)*, p. 25 (1954): the same plans, a minute later
+- [x] **R8** *(The Mysterious Stone Ray)*, p. 25 (1954): they are planning to be rulers of the world
   - a Beagle Boy: AND WHEN WE WANT PRUNES FOR BREAKFAST —
   - a Beagle Boy: SHUT UP! WE HAD PRUNES FOR BREAKFAST EVERY MORNING IN PRISON! ARE YOU GETTING HOMESICK?
   - a Beagle Boy: BUT I LIKE PRUNES!
@@ -348,7 +351,7 @@ Say when you are done. Nothing is applied until you have said.
 - [x] **L3** *(The Mysterious Stone Ray)*, p. 24 (1954): an inventor who wants only to take the smell out of cabbage
   - Scrooge: YOU'RE WASTING YOUR TIME WITH SCENTLESS CABBAGE, WHEN THAT RAY WOULD MAKE YOU MASTER OF THE WORLD!
   - The Cabbage Professor: SURE! BUT THERE ARE TOO MANY MASTERS IN THE WORLD ALREADY, AND NOT ENOUGH FRIENDS!
-- [x] **L4** *The Lemming with the Locket*, p. 21 (1954): he has lost his whole fortune
+- [x] **L4** *The Lemming with the Locket*, p. 21 (1954): Scrooge has lost his whole fortune
   - Donald: CHEER UP, UNCLE SCROOGE! EVERYTHING WILL TURN OUT ALL RIGHT!
   - Scrooge: YES! IN A HUNDRED YEARS, I WON'T CARE MORE OR LESS!
 - [x] **L5** *Riches, Riches, Everywhere!*, p. 4 (1955): ninety miles from water
@@ -373,7 +376,7 @@ Say when you are done. Nothing is applied until you have said.
   - Huey: HERE'S ONE FROM 1205! SIR ROAST McDUCK! DIED FROM OVEREATING AFTER ROBBING THE KING'S PANTRY!
 - [x] **O2** *(Going Ape)*, p. 9 (1947): the screams are the nephews, in a cave next to the buffet
   - Mayor Stiff-Shirt: UM! HORS D'OEUVRES AND CAKES! NEVER MIND THE SCREAMS! LET'S EAT!
-- [x] **O3** *(Going Ape)*, p. 10 (1947): the same party
+- [x] **O3** *(Going Ape)*, p. 10 (1947): the mayor, at Donald's society party
   - Mayor Stiff-Shirt: IF I, THE MAYOR, MUST BE HIT WITH A BOWL OF JELLY, WHY CAN'T IT BE ORANGE?
 - [x] **O4** *Sheriff of Bullet Valley*, p. 32 (1948): the sheriff's prisoner is shown the view
   - Donald: LOOK AT THAT SUNSET, BLACKSNAKE! ROSE! VIOLET! RED, YELLOW, BRONZE, BRASS, ORANGE, AND POMEGRANATE!
@@ -387,7 +390,7 @@ Say when you are done. Nothing is applied until you have said.
   - Donald: ALL BIRDS HAVE FUNNY HEADS!
 - [ ] **O8** **(?)** *The Golden Fleecing*, p. 25 (1955): under attack by harpies
   - Scrooge: THEY'RE BOMBING US WITH PARSNIPS! THAT'S UNCIVILIZED WARFARE!
-- [x] **O9** *The Madcap Mariner*, p. 3 (1960): his ship has hit something in the night
+- [x] **O9** *The Madcap Mariner*, p. 3 (1960): Donald's ship has hit something in the night
   - a crewman: ICE FLOES, CAPTAIN! YOU'RE IN A FIELD OF ICEBERGS!
   - Donald: THANK OLD DAVY JONES! FOR A MINUTE THERE, I THOUGHT WE MIGHT BE IN DANGER!
 - [x] **O10** *The Madcap Mariner*, p. 4 (1960): full speed at an iceberg
@@ -398,13 +401,13 @@ Say when you are done. Nothing is applied until you have said.
 
 9 quotes, 8 ticked to start with.
 
-- [x] **E1** *(Going Ape)*, p. 10 (1947): his society party was in the newspaper
+- [x] **E1** *(Going Ape)*, p. 10 (1947): Donald's society party was in the newspaper
   - a nephew: SO WE'RE LEAVING TOWN FOR GOOD, UNCA' DONALD! WHERE ARE WE GOING?
   - Donald: TO LITTLE AMERICA, WHERE THE ONLY SOCIAL FIGURES ARE PENGUINS — AND THEY CAN'T READ!
 - [x] **E2** *Sheriff of Bullet Valley*, p. 32 (1948): Donald is the sheriff now
   - townsman: SHERIFF! SHERIFF! COME QUICK! ROBBERS ARE TAKIN' THE BANK APART!
   - a nephew: SIMMER DOWN! SIMMER DOWN! UNCA' DONALD WILL TAKE CARE OF THEM RIGHT AFTER THE SHOW!
-- [x] **E3** *Sheriff of Bullet Valley*, p. 34 (1948): a gag page
+- [x] **E3** *(The Genuine Article)* (1948): he has bought an antique
   - Donald: STOP CALLING THAT WIG CABINET A PIECE OF JUNK! IT'S A GENUINE ANTIQUE, AND THOSE WOODPECKER HOLES PROVE IT!
 - [x] **E4** *(Spoil the Rod)*, p. 10 (1947): the professor believed children should be allowed to do anything
   - Donald: BUT, PROFESSOR, YOU SAID THAT CHILDREN SHOULD BE ALLOWED —
@@ -428,11 +431,11 @@ Say when you are done. Nothing is applied until you have said.
 
 - [x] **C1** *Sheriff of Bullet Valley*, p. 26 (1948): the hero rides into rustler country
   - (the caption): THE BADLANDS! SKULKING PLACE OF BIRDS OF PREY, OF THE VICIOUS SIDEWINDER AND SNARLING COYOTE! ITS DANK CAVES THE BREEDING PLACES OF FEAR AND HATE, AND ITS UGLY ROCKS DARK WITH THE STAIN OF CRIMES FOREVER UNRECORDED!
-- [x] **C2** *(Links Hijinks)*, p. 9 (1948): Donald has bet him ten dollars on a hole-in-one
+- [x] **C2** *(Links Hijinks)*, p. 9 (1948): Donald has bet Gladstone ten dollars on a hole-in-one
   - (the caption): GLADSTONE MAY BE A DOPE SIX DAYS OF THE WEEK, BUT THIS IS MONDAY!
 - [x] **C3** **(?)** *(Foxy Relations)*, p. 3 (1948): the fox hunt
   - (the caption): AT LORD TWEEKSDALE'S, THE ELITE OF SOCIETY SET FORTH TO SEE IF ONE AMONG THEM HAS MORE ON THE BALL THAN A FOX!
-- [x] **C4** *(Foxy Relations)*, p. 3 (1948): the same hunt, at the first fence
+- [x] **C4** *(Foxy Relations)*, p. 3 (1948): a fox hunt, at the first fence
   - (the caption): THEN OVER COME THE RIDERS! PICTURES OF GRACE AND POISE AND INSOUCIANT DARING!
   - (the caption): THEN OVER COMES DONALD DUCK!
 
@@ -456,11 +459,11 @@ the trial's, so M16, W12, D15 and so on are the first new ones.
   - the ticket clerk (thinks): GRACIOUS SAKES! THAT WASN'T A KANGAROO! THAT WAS A PERSON! KANGAROOS DON'T HAVE FOUR HUNDRED DOLLARS!
 - [x] **M18** *Race to the South Seas!*, p. 4 (1948): Scrooge's secretary, when the nephews ask to see him
   - the secretary: HE FLEW TO AUSTRALIA THIS MORNING TO COUNT HIS EIGHT BILLION SHEEP! WON'T BE HOME UNTIL TOMORROW!
-- [x] **M19** *Voodoo Hoodoo*, p. 5 (1949): beginning the story of his life
+- [x] **M19** *Voodoo Hoodoo*, p. 5 (1949): how he came to be under a voodoo curse
   - Scrooge: IT ALL STARTED YEARS AGO WHEN I WAS A YOUNG MAN, STRUGGLING TO MAKE MY SECOND BILLION DOLLARS —
 - [x] **M20** *Voodoo Hoodoo*, p. 12 (1949): he is sending Donald to Africa
   - Scrooge: HERE'S THE PRICE OF ONE TICKET! GET GOING, AND DON'T ASK FOR ANY MORE! WHAT DO YOU THINK I AM — A MILLIONAIRE?
-- [x] **M21** *(The Sunken Yacht)*, p. 2 (1948): Donald has come to do business with him
+- [x] **M21** *(The Sunken Yacht)*, p. 2 (1948): Donald has come to do business with Scrooge
   - Donald: HI, YA, UNKY DUNKY! BLOW THE COBWEBS OFF YOUR BANK ROLL AND LET'S TALK BUSINESS!
   - Scrooge: MY BANK ROLL HAS NO COBWEBS! IT GROWS TOO FAST!
 - [x] **M22** *(The Sunken Yacht)*, p. 9 (1948): Donald has raised his yacht, and wants the money
@@ -552,7 +555,7 @@ the trial's, so M16, W12, D15 and so on are the first new ones.
 - [x] **A12** *(The Terrible Turkey)*, p. 1 (1947): outside a butcher's shop, before Thanksgiving
   - Donald: WHAT! SEVENTY CENTS A POUND FOR TURKEY! I WOULDN'T PAY THAT MUCH FOR DIAMONDS!
   - Donald (thinks): THE IDEA OF CHARGING SUCH PRICES! WHY DON'T BUTCHERS CARRY A BLACKJACK AND BE DONE WITH IT?
-- [x] **A13** *Lost in the Andes!*, p. 33 (1948): the nephews want to watch television
+- [x] **A13** *(Tunnel Vision)* (1948): the nephews want to watch television
   - Donald: FIGHT! SQUAWK! BEEF! GRIPE! LIFE IS JUST ONE BIG WAR AROUND HERE!
 - [x] **A14** *Race to the South Seas!*, p. 7 (1948): a boat race with Gladstone
   - Donald: ANYTHING CAN HAPPEN TO US, BUT ONLY GOOD THINGS CAN HAPPEN TO HIM!
@@ -606,7 +609,7 @@ the trial's, so M16, W12, D15 and so on are the first new ones.
   - an islander: VERILY, HE WEARS THE WELCOME MAT THIN!
 - [x] **I26** *Race to the South Seas!*, p. 22 (1948): Gladstone has tracked him to his secret island
   - Scrooge: I'LL LEAVE MY FORTUNE TO DONALD DUCK, WHO WAS KIND ENOUGH TO KEEP HIS LONG-NOSED FACE OUT OF MY SIGHT! NOW GIT!
-- [x] **I27** *Voodoo Hoodoo*, p. 4 (1949): the neighbors hear that he is under a voodoo curse
+- [x] **I27** *Voodoo Hoodoo*, p. 4 (1949): the neighbors hear that Donald is under a voodoo curse
   - the woman in the orange dress: THEY SAY DONALD DUCK IS TURNING TO BRASS!
   - the woman in the blue dress: SNIFF! HE HASN'T FAR TO GO! HE WAS ALREADY SOLID FROM THE NECK UP!
 - [x] **I28** *(Donald Duck's Worst Nightmare)*, p. 6 (1948): the nephews wake him from a nightmare with a bear skin
@@ -655,8 +658,9 @@ the trial's, so M16, W12, D15 and so on are the first new ones.
 - [ ] **N20** *Adventure Down Under*, p. 11 (1947): he had been hypnotized into thinking he was one, and now is posing as one
   - a nephew: UNCA' DONALD IS PUTTING ON A SWELL ACT!
   - a nephew: HE SHOULD! HE'S AN EXPERIENCED KANGAROO!
-- [x] **N21** *(The Masters of Melody)*, p. 1 (1947): he has been holding forth on Brahms, Schubert and Sibelius
+- [x] **N21** *(The Masters of Melody)*, p. 1 (1947): Donald has been holding forth on Brahms, Schubert and Sibelius
   - Huey: WHAT'S UNCA' DONALD TALKING ABOUT?
+  - Louie: I DON'T KNOW!
   - Dewey: DOES HE KNOW? THAT'S WHAT WORRIES ME!
 - [x] **N22** *The Ghost of the Grotto*, p. 19 (1947): a captive to his captor, a man in armor
   - Dewey: YOU SURE MADE YOURSELF A MESS OF TROUBLE WHEN YOU KIDNAPED ME, HUH, JINGLE JOINTS?
@@ -809,7 +813,7 @@ the trial's, so M16, W12, D15 and so on are the first new ones.
   - Gladstone: ULP! MUST BE AN EARLY WINTER!
 - [ ] **O32** *Land of the Totem Poles*, p. 5 (1949): asked for the road up the river
   - the fisherman: AIN'T NO ROAD, MISTER! THE ONLY WAY TO GO UP THE KICKMIQUIK RIVER IS TO GO UP THE RIVER!
-- [x] **O33** *Land of the Totem Poles*, p. 9 (1949): still selling to the hermit
+- [x] **O33** *Land of the Totem Poles*, p. 9 (1949): a salesman, to a hermit who wants nothing
   - Donald: THEN, HOW ABOUT SOME LUMINOUS EYEBROW PAINT TO MAKE YOUR SCOWL GLOW IN THE DARK?
 - [x] **O34** *(Donald's Love Letters)*, p. 6 (1949): he will be anybody, to get into Gladstone's house
   - Donald: I'M ALSO THE TERMITE INSPECTOR! LET ME IN! I MUST EXAMINE YOUR TERMITES!
@@ -824,7 +828,7 @@ the trial's, so M16, W12, D15 and so on are the first new ones.
   - Donald: I KNEW ALL THE TIME THAT OLD MAP I FOUND WOULD LEAD ME TO GOLD!
   - Donald: WELL, WHY DON'T YOU KIDS SAY SOMETHING?
   - a nephew: WE CAN'T, UNCA' DONALD! WE CAN'T THINK OF ONE SINGLE, DOGGONE THING TO SAY!
-- [x] **E12** *The Ghost of the Grotto*, p. 26 (1947): asking for the gold he found
+- [x] **E12** *The Ghost of the Grotto*, p. 26 (1947): Donald asks for the gold he found
   - the mayor: SORRY, MISTER DUCK, BUT THE LAW SAYS THAT GOLD BELONGS TO THE MAN THAT WAS GUARDING IT!
   - Donald: A RASH ON YE WHOLE BUSINESS!
 - [x] **E13** *The Ghost of the Grotto*, p. 26 (1947): the man in armor has been set free
@@ -835,7 +839,7 @@ the trial's, so M16, W12, D15 and so on are the first new ones.
 - [ ] **E15** *Three Good Little Ducks*, p. 8 (1947): the nephews spent Christmas Eve being good to him, with disastrous results
   - Louie: WHAT'S THAT, UNCA' DONALD?
   - Donald: JUST PROMISE ME THAT NEXT CHRISTMAS YOU WON'T TRY TO BE SO DOGGONE GOOD!
-- [x] **E16** *Lost in the Andes!*, p. 32 (1948): the square chickens he brought home have just crowed
+- [x] **E16** *Lost in the Andes!*, p. 32 (1948): the square chickens Donald brought home have just crowed
   - the diner cook: WHAT'LL IT BE, GENTS? HAM AND EGGS? CHEESE OMELET? ROAST CHICKEN?
   - the police dispatcher: CALLING ALL CARS! CALLING ALL CARS! ANGRY DUCK WRECKING DINING CAR AT SIXTH AND 'D' STREETS! THAT IS ALL!
 - [x] **E17** **(?)** *Voodoo Hoodoo*, p. 32 (1949): on the life of a zombie
@@ -1040,7 +1044,7 @@ D24 and so on are the first new ones.
   - Donald: YOUR BRAND OF LUCK WOULDN'T BE SO GOOD, IF MINE WASN'T SO BAD!
 - [x] **A28** *(Gladstone's Usual Very Good Year)*, p. 4 (1951): he holds forty-nine tickets in a raffle, and Gladstone has one
   - Donald (thinks): I'VE GOT TO DO SOMETHING TO WIN THAT TURKEY! FORTY-NINE-TO-ONE IS ONLY AN EVEN CHANCE AGAINST GLADSTONE!
-- [x] **A29** *(Gladstone's Usual Very Good Year)*, p. 7 (1951): he means to spoil Gladstone's ticket in a raffle
+- [x] **A29** *(Gladstone's Usual Very Good Year)*, p. 7 (1951): Donald means to spoil Gladstone's ticket in a raffle
   - Louie: SO WHAT? BEING DISHONEST AGAINST GLADSTONE IS ONLY SELF-DEFENSE!
 - [x] **A30** *(Gladstone's Terrible Secret)*, p. 5 (1951): they have followed Gladstone on a shopping trip
   - Louie: OH, WHY ARE GUYS LIKE GLADSTONE EVER BORN?
@@ -1053,7 +1057,7 @@ D24 and so on are the first new ones.
 
 4 quotes, 3 ticked to start with.
 
-- [x] **I40** *You Can't Guess!*, p. 16 (1950): he has promised to buy Donald a new car
+- [x] **I40** *You Can't Guess!*, p. 16 (1950): Gladstone has promised to buy Donald a new car
   - a nephew: THAT WINDY GLADSTONE COULDN'T BUY THE CLANK OUT OF AN OLD FENDER!
 - [x] **I41** *(Knightly Rivals)*, p. 6 (1950): Daisy has ordered the two of them to be knightly
   - Donald: NOW MAYST I PUNCH THEE IN THE EYE, SIR GLADSTONE?
@@ -1214,7 +1218,7 @@ D24 and so on are the first new ones.
   - (the caption): WELL, THERE IS SUCH A THING AS BEING TOO LUCKY!
 - [x] **C17** *(Statuesque Spendthrifts)*, p. 8 (1951): two rich men are putting up statues
   - (the caption): DUCKBURG IS BY NOW AGOG — WHATEVER THAT MEANS!
-- [x] **C18** *(Houseboat Holiday)*, p. 9 (1952): the nephews have thrown a barrel overboard, and he is in it
+- [x] **C18** *(Houseboat Holiday)*, p. 9 (1952): the nephews have thrown a barrel overboard, and Donald is in it
   - (the caption): AFTER A WHILE, DONALD COMES TO! HE PUSHES THE BUNG OUT OF THE BARREL AND LOOKS AROUND! HIS COMMENTS CANNOT BE PRINTED HERE!
 
 ## The fourth batch
@@ -1245,7 +1249,7 @@ batch's, so M62, W33, D33 and so on are the first new ones.
   - Scrooge: I KNOW! BUT WHAT'S THE USE OF HAVING MONEY, IF I CAN'T HAVE FUN WITH IT?
 - [ ] **M67** **(?)** *Only a Poor Old Man*, p. 17 (1951): his nephews' wages come to eighty dollars
   - Scrooge (thinks): THAT'S AN AWFUL LOT OF MONEY TO PART WITH ALL AT ONE TIME!
-- [x] **M68** *Back to the Klondike*, p. 7 (1952): does he still care for Goldie?
+- [x] **M68** *Back to the Klondike*, p. 7 (1952): does Scrooge still care for Goldie?
   - Donald: OH, NO? THEN WHY DO YOU GET THAT FARAWAY LOOK IN YOUR EYES WHENEVER YOU THINK ABOUT HER?
   - Scrooge: THAT FARAWAY LOOK IS MY FIGURING LOOK! THE OLD GIRL OWES ME A THOUSAND DOLLARS!
 - [x] **M69** *Back to the Klondike*, p. 8 (1952): Donald says that they could fly over the Chilcoot Pass
@@ -1286,7 +1290,7 @@ batch's, so M62, W33, D33 and so on are the first new ones.
   - Donald: AND AFTER ONLY SIXTY YEARS OF THIS, UNCLE SCROOGE WILL LET ME RETIRE ON A PENSION OF $20 A MONTH!
 - [x] **W38** *(Raffle Reversal)*, p. 5 (1953): the pearls he is after are under six feet of sand
   - Gladstone (thinks): THAT'S A LOT OF DIGGING! AND DIGGING IS WORK! AND I NEVER WORK!
-- [x] **W39** *(Rants About Ants)*, p. 1 (1954): he has found his nephews playing
+- [x] **W39** *(Rants About Ants)*, p. 1 (1954): Donald has found his nephews playing
   - a nephew: BUT, UNCA DONALD, THE WORK IS ALL DONE!
   - Donald: NEVER MIND! THERE MUST BE MORE WORK!
 
@@ -1306,12 +1310,12 @@ batch's, so M62, W33, D33 and so on are the first new ones.
   - Donald: DON'T ASK ME! I'M ONLY DRIVING THE CAR!
 - [x] **D37** *(The Hammy Camel)*, p. 2 (1953): his nephews have given him a camel for Christmas
   - Donald (thinks): WHAT DID I EVER DO TO DESERVE SUCH A GRAND GIFT? I'LL HAVE TO BE CAREFUL AFTER THIS!
-- [x] **D38** *(Fix-up Mix-up)*, p. 1 (1953): he has opened a fix-it shop
+- [x] **D38** *(Fix-up Mix-up)*, p. 1 (1953): Donald has opened a fix-it shop
   - a nephew: WHEN DID YOU LEARN HOW TO FIX THINGS?
   - Donald: YESTERDAY!
 - [x] **D39** *(Raffle Reversal)*, p. 1 (1953): the nephews tell him that he has no use for the prize, an old chair
   - Donald: I KNOW! BUT IT'D MAKE ME FEEL SO GOOD TO WIN IT — TO WIN ANYTHING!
-- [x] **D40** *(Flour Follies)*, p. 2 (1953): he is to show the world how easy Scrooge's new flour is to use
+- [x] **D40** *(Flour Follies)*, p. 2 (1953): Donald is to show the world how easy Scrooge's new flour is to use
   - Scrooge: DIRECTIONS ARE PRINTED RIGHT HERE ON THE BOX! IF YOU CAN READ THEM AND UNDERSTAND THEM, THEN ANYBODY CAN! GET IT?
   - Donald (thinks): I THINK I'VE JUST BEEN INSULTED, BUT I DON'T CARE — AS LONG AS I'VE GOT A JOB!
 - [ ] **D41** *(The Price of Fame)*, p. 1 (1953): the nephews wish that they had a famous uncle
@@ -1334,7 +1338,7 @@ batch's, so M62, W33, D33 and so on are the first new ones.
   - Donald: YOU COULD START ONE WITH MY BLOOD PRESSURE!
 - [x] **A33** *(Worm Weary)*, p. 2 (1952): he hears that the best fishermen raise their own worms
   - Donald (thinks): THE IDEA OF WORMS MASTERMINDING THE ART OF FISHING IS REPUGNANT, TO SAY THE LEAST!
-- [x] **A34** *(Some Heir Over the Rainbow)*, p. 2 (1952): he does not believe in rainbows
+- [x] **A34** *(Some Heir Over the Rainbow)*, p. 2 (1952): the nephews are talking of rainbows
   - a nephew: IF YOU FOUND A POT OF GOLD AT THE END OF THE RAINBOW, UNCA DONALD, WHAT WOULD YOU DO WITH IT?
   - Donald: I'D KEEL OVER FROM SURPRISE!
 - [x] **A35** *(Bee Bumbles)*, p. 6 (1953): the bees that stung him are for a Junior Woodchuck project
@@ -1403,15 +1407,15 @@ batch's, so M62, W33, D33 and so on are the first new ones.
   - a nephew: THEY CAN'T GET AWAY WITH THAT! LAW AND ORDER CAME TO NUGGET GULCH IN YESTERDAY'S CHAPTER!
 - [x] **N52** *(The Ghost Sheriff of Last Gasp)*, p. 5 (1954): Donald is off to look for a ghost's headquarters
   - Huey: YOU GO! WE'LL STAY HERE AND CHEER YOU ON!
-- [x] **N53** **(?)** *(The Hammy Camel)*, p. 2 (1953): they have given him a camel for Christmas
+- [x] **N53** **(?)** *(The Hammy Camel)*, p. 2 (1953): the nephews have given him a camel for Christmas
   - Donald: BUT DIDN'T HE COST A LOT OF MONEY?
   - a nephew: ONLY FIFTY CENTS! IF WE'D HAD TWO DOLLARS, WE COULD HAVE BOUGHT AN ELEPHANT!
-- [x] **N54** *(The Price of Fame)*, p. 2 (1953): they would like him to be more than a delivery boy
+- [x] **N54** *(The Price of Fame)*, p. 2 (1953): the nephews would like Donald to be more than a delivery boy
   - Dewey: WE HAVEN'T BEEN ABLE TO INSULT HIM INTO IMPROVING HIS WAY OF LIFE!
-- [x] **N55** *(The Price of Fame)*, p. 8 (1953): he has tried singing, the tuba and the drums
+- [x] **N55** *(The Price of Fame)*, p. 8 (1953): Donald has tried singing, the tuba and the drums
   - a nephew: I'M SURE UNCA DONALD HAS WHAT IT TAKES TO BE GREAT!
   - a nephew: THAT'S RIGHT — BUT WHAT AT?
-- [x] **N56** **(?)** *(Midgets Madness)*, p. 5 (1953): his first day as a racing driver
+- [x] **N56** **(?)** *(Midgets Madness)*, p. 5 (1953): Donald's first day as a racing driver
   - Dewey: IT LOOKS LIKE UNCA DONALD'S GOING TO BE THE FIRST DRIVER THAT STARTED IN MIDGETS AND WORKED DOWN!
 - [x] **N57** *(Travelling Truants)*, p. 1 (1954): school starts tomorrow
   - Louie: WHAT A WASTE OF TIME, WHEN WE ALREADY KNOW MORE THAN MOST TEACHERS!
@@ -1479,14 +1483,14 @@ batch's, so M62, W33, D33 and so on are the first new ones.
 - [x] **O45** *Only a Poor Old Man*, p. 6 (1951): the Beagle Boys have moved in next door to the money bin
   - Scrooge: OH, HOW MUCH TROUBLE CAN A MAN HAVE?
   - Donald: YOU WERE TELLING ME WHAT A COMFORT YOUR MONEY IS!
-- [x] **O46** *Back to the Klondike*, p. 3 (1952): he has started to forget things
+- [x] **O46** *Back to the Klondike*, p. 3 (1952): Scrooge has started to forget things
   - Donald: YOU OUGHT TO SEE A DOCTOR! MAYBE THERE'S A SCREW LOOSE IN YOUR HEAD!
   - Scrooge: NOT THAT LOOSE! DOCTORS COST MONEY!
 - [x] **O47** *Back to the Klondike*, p. 6 (1952): he remembers Glittering Goldie
   - Scrooge: SHE WAS SPANGLED AND FLASHY, AND HER HEART WAS AS HARD AS THE ICE ON THE TUNDRA .... THE ONLY LIVE ONE I EVER KNEW!
 - [x] **O48** *Back to the Klondike*, p. 28 (1952): Scrooge is about to meet Goldie again
   - Donald: SURE! SURE! BUT IS IT NECESSARY TO COMB YOUR WHISKERS WHEN YOU COLLECT AN I.O.U.?
-- [x] **O49** *Back to the Klondike*, p. 29 (1952): she has told him he is as handsome as ever
+- [x] **O49** *Back to the Klondike*, p. 29 (1952): Goldie has told him he is as handsome as ever
   - Scrooge: YOU AND YOUR SOFT SOAP! IF YOU WEREN'T SO PRETTY, I WOULDN'T LISTEN TO YOU!
 - [x] **O50** *(The Horseradish Story)*, p. 2 (1953): Captain Seafoam McDuck signs a contract, in 1753
   - Captain Seafoam McDuck: I MISPLACED MY SPECTACLES! WHAT DOES THAT SMALL PRINT SAY? ... OH, WELL, NEVER MIND!
@@ -1496,7 +1500,7 @@ batch's, so M62, W33, D33 and so on are the first new ones.
 - [ ] **O52** **(?)** *(The Round Money Bin)*, p. 7 (1953): the money bin is being rolled away, with the ducks inside
   - Scrooge: THIS IS A COMPOUNDED FELONY! THEY CAN'T DO THIS!
   - Donald: THEY'RE DOING IT! ALSO THEY'RE STEALING US!
-- [x] **O53** *(Tralla La)*, p. 3 (1953): overworked, he has run off to the park and up a tree
+- [x] **O53** *(Tralla La)*, p. 3 (1953): overworked, Scrooge has run off to the park and up a tree
   - Donald: COME DOWN, UNCLE SCROOGE! YOU'RE NOT A SQUIRREL!
   - Scrooge: I KNOW IT! BUT I CAN WANT TO BE ONE, CAN'T I?
 - [x] **O54** *(Tralla La)*, p. 5 (1953): in a village at the foot of the Himalayas
@@ -1598,7 +1602,7 @@ fourth batch's, so M78, W40, D46 and so on are the first new ones.
   - Flintheart Glomgold: AND I NEVER PAY FOR CABLES THAT I GET! ... SO I DIDN'T KNOW YOU WERE COMING!
 - [x] **M82** *Back to Long Ago!*, p. 1 (1956): a tenant owes him ninety dollars
   - Scrooge (thinks): SUPPOSE ALL OF MY TENANTS STOPPED PAYING THEIR RENT — IN TWO THOUSAND YEARS I'D BE BROKE!
-- [x] **M83** *Back to Long Ago!*, p. 4 (1956): he is paying for nine minutes of hypnotism
+- [x] **M83** *Back to Long Ago!*, p. 4 (1956): Scrooge is paying for nine minutes of hypnotism
   - Mesmer J. Spellcaster: NOW YOU ARE GROWING SLEEPY ...... SOO-O-O SLEEPY ......
   - Scrooge: DOES THIS PART COUNT ON THE NINE MINUTES?
 - [x] **M84** *(The Colossalest Surprise Quiz Show)*, p. 3 (1956): everything has been going well
@@ -1648,7 +1652,7 @@ fourth batch's, so M78, W40, D46 and so on are the first new ones.
 - [ ] **D47** **(?)** *Land Beneath the Ground!*, p. 18 (1955): Scrooge has offered him for a bumping contest
   - Terries: THE TERRIES SHOULD HAVE A CHANCE TO VOTE ON THAT!
   - Donald: AND I SHOULD HAVE A CHANCE TO VOTE, TOO! NO! NO! NO!
-- [x] **D48** *The Second-Richest Duck*, p. 1 (1956): on what he does with his money
+- [x] **D48** *The Second-Richest Duck*, p. 1 (1956): on what Donald does with his money
   - Scrooge: I'M ASHAMED OF YOU, DONALD! YOU ARE A WASTREL AND A SPENDTHRIFT!
   - Donald: I KNOW, BUT IT'S THE ONLY WAY I CAN GET SODAS!
 - [x] **D49** *(The Colossalest Surprise Quiz Show)*, p. 4 (1956): Scrooge must not make any more money tonight
@@ -1702,7 +1706,7 @@ fourth batch's, so M78, W40, D46 and so on are the first new ones.
   - Scrooge: MY HAT HAS NEVER SAT ON A SMALLER BRAIN!
 - [x] **I62** *A Cold Bargain*, p. 23 (1956): he wants to know where the bombastium is
   - the Brutopian agent: MUST I DO A BRUTOPIAN FOLK DANCE ON YOUR THICK HEAD TO TEACH YOU THAT I AM BOSS HERE?
-- [x] **I63** *The Second-Richest Duck*, p. iii (1956): he wants a bust of himself by a great sculptor
+- [x] **I63** *(Buffo or Bust)* (1956): he wants a bust of himself by a great sculptor
   - Scrooge: I'LL GIVE YOU A DOLLAR TO CHISEL MY BUST, BUFFO!
   - Buffo: I AM INSULT! YOU ARE GREATER CHISELER THAN I, CHEAPSKATE!
 - [ ] **I64** *Back to Long Ago!*, p. 2 (1956): he cannot pay his rent
@@ -1748,7 +1752,7 @@ fourth batch's, so M78, W40, D46 and so on are the first new ones.
   - Dewey: YES! LOOK AT WHAT IT DOES FOR PLANTS!
 - [x] **N63** *(Three Un-Ducks)*, p. 1 (1955): they have sworn never to wash again
   - Huey: SHOULDN'T WE HAVE DELAYED THIS DEATHLESS VOW UNTIL AFTER CHRISTMAS?
-- [x] **N64** *(The Olympic Hopeful)*, p. 1 (1955): he wants to try out for the Olympic team
+- [x] **N64** *(The Olympic Hopeful)*, p. 1 (1955): Donald wants to try out for the Olympic team
   - Louie: YOU'RE NO GOOD AT ANYTHING — UNLESS IT'S EATING!
   - Dewey: AND YOU'RE NOT EVEN A STAR AT THAT!
 - [ ] **N65** **(?)** *(The Olympic Hopeful)*, p. 2 (1955): the athletes have lined up in the stadium
@@ -1765,11 +1769,11 @@ fourth batch's, so M78, W40, D46 and so on are the first new ones.
 - [x] **N69** *(Knight in Shining Armor)*, p. 3 (1956): he has rented a suit of armor
   - Donald: A KNIGHT IN FULL REGALIA WAS A SIGHT TO RAISE MEN'S HEARTS!
   - a nephew: IN THIS DAY AND AGE HE'D RAISE MEN'S EYEBROWS!
-- [x] **N70** *(Knight in Shining Armor)*, p. 4 (1956): he is going to a party in a suit of armor
+- [x] **N70** *(Knight in Shining Armor)*, p. 4 (1956): Donald is going to a party in a suit of armor
   - Huey: YOU'RE A METAL MISFIT IN A WORLD THAT'S GONE NYLON!
 - [x] **N71** *(Fearsome Flowers)*, p. 5 (1956): Donald has taken up gardening
   - a nephew: THERE'S NOTHING WORSE IN A GARDEN THAN A GREENHORN WITH A GREEN THUMB!
-- [x] **N72** *(Fearsome Flowers)*, p. 10 (1956): a plant has caught him
+- [x] **N72** *(Fearsome Flowers)*, p. 10 (1956): a plant has caught Donald
   - a nephew: AFTER ALL THESE YEARS OF SMELLING FLOWERS YOU'VE JUST MET A FLOWER THAT WANTS TO SMELL YOU!
 - [ ] **N73** *(Donald's Pet Service)*, p. 2 (1956): he is planning a summer of work
   - Donald: WE'LL MAKE ENOUGH MONEY BY FALL TO TAKE THE WHOLE WINTER OFF!
@@ -1783,14 +1787,14 @@ fourth batch's, so M78, W40, D46 and so on are the first new ones.
   - the Brutopian agent: BUT I AM NOT THROUGH! MY COUNTRY, BRUTOPIA, BIDS ONE TRILLION DOLLARS AND ALL OF THE KITCHEN SINKS OF ITS HAPPY PEOPLE!
 - [x] **R32** *A Cold Bargain*, p. 13 (1956): he has come for Scrooge's bombastium
   - the Brutopian agent: WHAT BRUTOPIA WANTS, BRUTOPIA TAKES!
-- [x] **R33** *The Second-Richest Duck*, p. 18 (1956): he is about to jiggle his rival's ball of string out of a tree
+- [x] **R33** *The Second-Richest Duck*, p. 18 (1956): Scrooge is about to jiggle his rival's ball of string out of a tree
   - Dewey: UNCA SCROOGE! DON'T YOU DARE! THAT'S CHEATING!
   - Scrooge: I KNOW! BUT, DOGGONE IT! THIS IS FOR A TITLE!
 - [x] **R34** *(Migrating Millions)*, p. 3 (1956): a new road is to go through the land under his money bin
   - Scrooge: OKAY! I'LL BUY DUCKBURG AND MOVE THE WHOLE CITY FORTY MILES DOWN THE CREEK!
 - [x] **R35** **(?)** *Back to Long Ago!*, p. 4 (1956): as a sea captain of Queen Elizabeth's day, with a chest to bury
   - Scrooge: WAG A CIVIL TONGUE, BO'SN PINTAIL! HER MAJESTY'S CAPTAINS NEVER TAKE LOOT — THEY TAKE WAR PRIZES!
-- [x] **R36** *(The Secret Book)* (1956): he is selling a book with a secret in it
+- [x] **R36** *(The Secret Book)* (1956): Scrooge is selling a book with a secret in it
   - the bookseller: WAIT! WHERE'S THE SECRET? THERE'S NOTHING IN HERE BUT BLANK PAGES!
   - Scrooge: NATURALLY! IF I TOLD YOU ANYTHING IT WOULDN'T BE A SECRET!
 - [x] **R37** *Land of the Pygmy Indians*, p. 2 (1956): he wants to get away from the smoke of Duckburg
@@ -1799,7 +1803,7 @@ fourth batch's, so M78, W40, D46 and so on are the first new ones.
   - The Beagle Boys: OURS! I LOVE THAT WORD!
 - [x] **R39** *(Smoke Writer in the Sky)*, p. 9 (1955): running for office
   - Scrooge: AND I PROMISE, IF I'M ELECTED, TO BANISH SMOG FROM DUCKBURG, AND TO BE GOOD TO TAXPAYERS AND KIND TO LITTLE CHILDREN!
-- [x] **R40** *(In Kakimaw Country)*, p. 3 (1956): Donald is taking him there, at his expense, to meet some rain makers
+- [x] **R40** *(In Kakimaw Country)*, p. 3 (1956): Donald is taking him, at his expense, to meet some rain makers
   - Scrooge: DOESN'T IT RAIN THERE WITHOUT ANY EXPERTS COAXING?
   - Donald: I WOULDN'T BELIEVE SUCH WILD RUMORS!
 
@@ -1818,7 +1822,7 @@ fourth batch's, so M78, W40, D46 and so on are the first new ones.
   - Scrooge: THAT COFFEE I GAVE OLD FLINTY WAS LOADED WITH SLEEPING POWDER!
 - [x] **L42** **(?)** *(Migrating Millions)*, p. 3 (1956): the nephews want him to move with the times
   - Scrooge: CHANGING TIMES! PROGRESS! FUTURE PLANNING! MALARKEY! I'M SICK OF THE TERMS!
-- [x] **L43** **(?)** *(Migrating Millions)*, p. 5 (1956): will his money be safe on a mountain peak?
+- [x] **L43** **(?)** *(Migrating Millions)*, p. 5 (1956): will Scrooge's money be safe on a mountain peak?
   - a nephew: WE DON'T KNOW, UNCA SCROOGE! BUT WE'RE SURE THAT IN THESE CHANGING DAYS YOU CAN NEVER GUESS WHAT WILL BE ALONG TOMORROW!
 - [x] **L44** **(?)** *Land of the Pygmy Indians*, p. 18 (1956): he will not believe that Scrooge has bought the land
   - the Peeweegah chief: DID THE WINDS THAT BEND THE PINE TREES? DID THE SNOWS THAT FALL IN WINTER? DID THE RAIN SHOWER OR THE LIGHTNING SIGN AWAY THESE FORESTS TO YOU?
@@ -1860,7 +1864,7 @@ fourth batch's, so M78, W40, D46 and so on are the first new ones.
   - Scrooge: WELL, IF I AM BEHIND ALL OF YOU, WHO IS THIS BEHIND ME?
 - [x] **O70** *A Cold Bargain*, p. 25 (1956): asked to remember his latitude and longitude
   - Scrooge: REMEMBER THAT MANY FIGURES? I CAN'T EVEN REMEMBER WHICH POLE WE'RE AT!
-- [x] **O71** *The Second-Richest Duck*, p. 21 (1956): they hid among the instruments to hear a concert
+- [x] **O71** *(Pound for Sound)* (1956): they hid among the instruments to hear a concert
   - Donald: I HAD A WONDERFUL EXPERIENCE! I HEARD THE CONCERT FROM A SPOT INSIDE THE WINGS!
   - Scrooge: YOU'RE LUCKY! I HEARD IT FROM INSIDE A KETTLEDRUM!
 - [x] **O72** *Land of the Pygmy Indians*, p. 27 (1956): Scrooge wakes up at home in Duckburg
@@ -1876,12 +1880,12 @@ fourth batch's, so M78, W40, D46 and so on are the first new ones.
   - the contest announcer: MR. DUCK WINS ONE THOUSAND DOLLARS AND A GUEST SPOT ON TV FOR HAVING THE ONLY UKULELE-PLAYING SQUIRREL IN CAPTIVITY!
 - [x] **O77** **(?)** *(The Unorthodox Ox)*, p. 10 (1955): after his borrowed bull has been through the fair
   - Donald: WHAT I DREAMED ABOUT LAST NIGHT! ..... I DREAMED I OWNED A BULL, AND HE GOT INTO A CHINA SHOP!
-- [x] **O78** *(The Custard Gun)*, p. 2 (1955): on his new gun, which shoots custard
+- [x] **O78** *(The Custard Gun)*, p. 2 (1955): on Donald's new gun, which shoots custard
   - a nephew: WHAT WOULD HAPPEN IF YOU WERE HUNTING LIONS WITH THIS CUSTARD GUN — AND YOU MISSED?
   - Donald: THE SAME THING THAT WOULD HAPPEN IF I WERE HUNTING LIONS WITH A CANNON — AND MISSED!
 - [ ] **O79** **(?)** *(The Custard Gun)*, p. 2 (1955): they are off to hunt a turkey with a custard gun
   - Huey: DANIEL BOONE WOULD TURN OVER IN HIS BUCKSKINS!
-- [x] **O80** **(?)** *(Gopher Goof-Ups)*, p. 8 (1955): ordering a tree by telephone
+- [x] **O80** **(?)** *(Gopher Goof-Ups)*, p. 8 (1955): shopping for a tree
   - Donald: HELLO! I WANT A TREE SO TOUGH THAT WORMS CAN'T BITE IT, BIRDS CAN'T BREAK IT, AND GOPHERS CAN'T CHEW IT!
   - the tree store man: THERE'S NO SUCH TREE, SON!
 - [x] **O81** *The Lost Peg Leg Mine*, p. 2 (1956): asked what was on an old map
@@ -1905,7 +1909,7 @@ fourth batch's, so M78, W40, D46 and so on are the first new ones.
 
 16 quotes, 15 ticked to start with.
 
-- [x] **E37** *Land Beneath the Ground!*, p. 29 (1955): he knows that the Terries and Fermies make the earthquakes
+- [x] **E37** *Land Beneath the Ground!*, p. 29 (1955): Scrooge knows that the Terries and Fermies make the earthquakes
   - the professor: WHY, UH — GAS THAT BUILDS UP IN FISSURES AS THE EARTH SHRINKS!
   - Scrooge: HE SHORE AIN'T BEEN AROUND, HAS HE, PODNERS?
 - [x] **E38** *The Second-Richest Duck*, p. 20 (1956): Scrooge has proved that he is the richest duck in the world
@@ -1956,7 +1960,7 @@ fourth batch's, so M78, W40, D46 and so on are the first new ones.
   - (the caption): AMONG LIFE'S GREATEST BLESSINGS IS A QUIET NIGHT'S SLEEP!
 - [x] **C29** *(In the Swim)*, p. 9 (1955): as Donald plans to cheat in a swimming race
   - (the caption): BUT THE BEST LAID PLANS OF MICE AND VILLAINS GO OFT ASKEW!
-- [x] **C30** **(?)** *(A Whale of a Story)*, p. 6 (1955): his plan to catch a whale is working
+- [x] **C30** **(?)** *(A Whale of a Story)*, p. 6 (1955): Donald's plan to catch a whale is working
   - (the caption): AND, FOR ONCE IN HIS LIFE, DONALD IS RIGHT!
 - [x] **C31** *(Knight in Shining Armor)*, p. 9 (1956): Donald, in armor, gets up to face the lions
   - (the caption): HE MAY BE OUT OF HIS AGE HERE — A TIN-SUITED THROWBACK IN A NYLON WORLD — BUT HE IS NEEDED!
@@ -2362,10 +2366,10 @@ batch's, so M114, W69, D68 and so on are the first new ones.
   - Scrooge: OH, OH! I RECOGNIZE THAT DIME! IT'S ONE I DIDN'T SPEND AT THE WORLD'S FAIR IN 1907!
 - [x] **M120** *The Magic Ink*, p. 5 (1958): he has just made Donald pay a debt
   - Scrooge (thinks): I FEEL SO GOOD THIS MORNING THAT I THINK I'LL BUY A PEANUT AND GO FEED THE ELEPHANTS AT THE ZOO!
-- [x] **M121** *The Flying Dutchman*, p. iii (1958): Uncle Scrooge would not get off a park bench that was to be moved downtown
+- [x] **M121** *(Immovable Miser)* (1958): Uncle Scrooge would not get off a park bench that was to be moved downtown
   - the truck driver: THERE, OLD-TIMER! SEE WHERE YOUR STUBBORNNESS GOT YOU?
   - Scrooge: YES! HEH! HEH! DOWNTOWN WITHOUT PAYING A TAXI FARE!
-- [x] **M122** **(?)** *The Money Champ*, p. 23 (1958): the only words on the page
+- [x] **M122** **(?)** *(Crawls for Cash)* (1958): the only words on the page
   - Scrooge (thinks): I KNEW I HEARD A PENNY DROP!
 - [ ] **M123** **(?)** *The Money Champ*, p. 7 (1958): he has been swindled out of 800 million dollars
   - Scrooge: I'VE BEEN TOO TRUSTING WITH MY FELLOW DUCKS!
@@ -2376,7 +2380,7 @@ batch's, so M114, W69, D68 and so on are the first new ones.
   - Scrooge: IT'S THE ONE DAY OF THE YEAR THAT I CAN SAFELY OPEN THE WINDOWS OF MY MONEY BIN AND AIR THE PLACE OUT!
 - [x] **M126** *The Paul Bunyan Machine*, p. 1 (1958): he is asked if his aches come from the damp weather
   - Scrooge: I DON'T GET RHEUMATISM FROM WEATHER, DONALD! I GET IT FROM BURGLARS!
-- [x] **M127** *The Paul Bunyan Machine*, p. 6 (1958): he has brought one more double handful to the bank
+- [x] **M127** *The Paul Bunyan Machine*, p. 6 (1958): Scrooge has brought one more double handful to the bank
   - the bank cashier: TAKE IT AWAY, McDUCK! WE HAVE SO MUCH OF YOUR MONEY HERE NOW WE CAN'T CLOSE THE SAFE!
 - [x] **M128** *Fun? What's That?*, p. 1 (1959): they meet at the doctor's
   - Gyro: BUT WEREN'T YOU WAITING HERE FIRST, UNCLE SCROOGE?
@@ -2646,7 +2650,7 @@ batch's, so M114, W69, D68 and so on are the first new ones.
 - [ ] **O105** **(?)** *Yoicks! The Fox!*, p. 3 (1959): the millionaires meet for a fox hunt
   - a millionaire: I HAVE FORTY FOX TAILS IN MY TROPHY ROOM AT THE MANSE!
   - Scrooge: YOU GUYS SAVE FOXTAILS? I HAVE A HUNDRED IN MY SPATS, AND THEY'RE DRIVING ME CRAZY!
-- [x] **O106** *Milktime Melodies*, p. 8 (1959): Gyro has ordered a flashlight battery with his steak
+- [x] **O106** *The Odd Order* (1959): Gyro has ordered a flashlight battery with his steak
   - the waiter: GUY OUT THERE ORDERED A FLASHLIGHT BATTERY, AND HE ORDERED IT LIKE IT WAS SOMETHING TO EAT!
   - the chef: WELL, IF HE'S THE KIND OF GUY THAT EATS FLASHLIGHT BATTERIES, SERVE IT TO HIM!
 - [x] **O107** *Two-Way Luck*, pp. 2–3 (1960): he has lost a contest for the biggest emerald
@@ -2891,7 +2895,7 @@ batch's, so M136, W79, D78 and so on are the first new ones.
   - J. Slick: SURE! BUT WHO WANTS ROADS? IN FLORIDA PEOPLE USE BOATS!
 - [x] **R61** *Billions in the Hole*, p. 3 (1960): there is a new janitor at his satellite factory
   - Scrooge: WHY, HE HAS PAROLE PAPERS FROM FIVE DIFFERENT PRISONS SAYING HE'S JUST A WONDERFULLY GOOD BOY!
-- [x] **R62** *Billions in the Hole*, p. 14 (1960): to the ants that are about to eat him
+- [x] **R62** *Billions in the Hole*, p. 14 (1960): to the ants that are about to eat them
   - The Beagle Boys: WE'VE GOT TO REPORT TO OUR PROBATION OFFICER TOMORROW!
 - [x] **R63** *Gift Lion*, p. 2 (1961): they have tapped the telephone at the money bin
   - The Beagle Boys: AFTER TEN YEARS OF LISTENING TO SCROOGE'S PHONE CALLS WE FINALLY HEAR SOMETHING USEFUL!
@@ -3450,7 +3454,7 @@ from the ninth batch's, so M162, W100, D108 and so on are the first new ones.
   - Foulcrook: THAT MEANS WE MAY HAVE TO DIG WITH OUR OWN LILY-WHITE HANDS, SLYVIPER!
 - [x] **W110** *Crown of the Mayas*, p. 15 (1962): stuck at the bottom of a well
   - Scrooge: OH, ME! I SHOULD HAVE STAYED IN THE BANKING BUSINESS!
-- [x] **W111** *Stalwart Ranger*, p. 1 (1962): a young man who wants to be a forest ranger
+- [x] **W111** *Stalwart Ranger*, p. 1 (1962): some beatniks want to be forest rangers
   - the chief ranger: WHAT'S THE HARDEST WORK YOU GUYS EVER DID?
   - the old beatnik: I SAT THROUGH THREE WHOLE MOVIES ONCE!
 - [x] **W112** *The Jinxed Jalopy Race*, p. 6 (1962): the man who gave him a flat tire is up before him
@@ -3475,7 +3479,7 @@ from the ninth batch's, so M162, W100, D108 and so on are the first new ones.
   - Donald: PEOPLE WOULD NEVER GUESS THAT I AM STRONGER THAN A POWERHOUSE! THEY NOTICE ME ONLY BECAUSE I AM HANDSOME!
 - [x] **D114** *Boat Buster*, p. 5 (1961): the map has blown into his face
   - Donald (thinks): THEY SHOULD PRINT MAPS ON GLASS SO A GUY COULD SEE THROUGH THEM!
-- [x] **D115** *Ten-Cent Valentine*, p. 6 (1961): he has just been drawn into a race with a stranger
+- [x] **D115** *Ten-Cent Valentine*, p. 6 (1961): Donald has just been drawn into a race with a stranger
   - Huey: UNCA DONALD GOES THROUGH LIFE WITH A CHIP ON HIS SHOULDER!
   - Louie: SOMEDAY HE'LL GET HIS BLOCK KNOCKED OFF!
 - [x] **D116** *Jungle Bungle*, p. 1 (1961): with a bow and arrow
@@ -3646,7 +3650,7 @@ from the ninth batch's, so M162, W100, D108 and so on are the first new ones.
   - the cavalry officer: HERE'S A GUY WALKING, FELLAS — AND HE ASKS HOW WE GOT HERE!
 - [x] **L126** *Way Out Yonder*, p. 4 (1961): everyone else is on a motorbike
   - Dewey: THE DAYS OF FOOT-POWER PROSPECTING ARE GONE WITH THE DODOES!
-- [x] **L127** *Lost Beneath the Sea*, p. 9 (1963): a reporter with a story about his uncle
+- [x] **L127** *Lost Beneath the Sea*, p. 9 (1963): Donald is a reporter, with a story about Uncle Scrooge
   - Huey: UNCA DONALD, UNCA SCROOGE MAY NOT WANT HIS STORY BALLYHOOED IN THE NEWSPAPERS!
   - Donald: THAT'S JUST THE KIND OF STORIES THE READERS LIKE!
 - [x] **L128** *The Status Seeker*, p. 2 (1962): of a guest in rags who owns a famous painting

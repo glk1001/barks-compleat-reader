@@ -5,11 +5,11 @@
 > gave 92 of 119, volumes 12, 13 and 15 gave 103 of 124, volumes 16, 17 and 18 gave 116 of 139,
 > volumes 19, 20 and 21 gave 89 of 113, volumes 22, 23 and 24 gave 93 of 114, volumes 25, 26
 > and 28 gave 89 of 108, volumes 1, 2 and 3 gave 91 of 109, and volumes 4, 29, 30 and 31 gave 118
-> of 141. That is 984 quotes, the whole list. The kept
-> rows are still to be read once more against the balloons around them. No code is written.
+> of 141. That is 984 quotes, the whole list. The last read of the kept rows is done, and its 66
+> corrections are made. No code is written.
 >
 > - [x] Stage 1, the trial list: three volumes (2026-12-28)
-> - [ ] Stage 2, the other twenty-eight volumes (picked and marked 2026-12-29; the last read is left)
+> - [x] Stage 2, the other twenty-eight volumes (2026-12-29)
 > - [ ] Stage 3, what the Ledger and this can share
 > - [ ] Stage 4, the table and its checks
 > - [ ] Stage 5, the chapters and the screen
@@ -338,6 +338,23 @@ What the marks say:
 
 No chapter is thin any more, so none needs to merge into another for lack of lines.
 
+## The last read
+
+Every kept row was read once more against the balloons around it, and 66 of the 984 were corrected.
+The marks did not change.
+
+- **No speaker was wrong, and no balloons were out of order.** The drawn panel was looked at for 160
+  of the 163 quotes that have two or more speakers in one panel, and for 48 rows picked at random.
+  The other speakers were checked from the text alone.
+- **48 settings had a "he", "she" or "they" that pointed at the wrong person.** In a setting, "he" is
+  the first to speak in the quote. Anyone else is named.
+- **5 settings leaned on the row before** ("the same party"). A row has to stand by itself.
+- **6 settings were wrong, or said too little.**
+- **8 one-page gags had the title of the story before them,** where the index files them: E3, A13,
+  M4, I63, O71, M121, M122 and O106. They have their own titles now, and the check in stage 4 has to
+  look those up by volume and page, since the index has the words under the other title.
+- **N21 has one more balloon,** the "I DON'T KNOW!" that its last line answers.
+
 ## The chapters
 
 | Chapter | What is in it | In the trial |
@@ -412,7 +429,8 @@ Each stage is its own change, green on its own.
   recommend them. This is why there is a trial.
 - **The words can change.** Corrections to the lettering go on, and one to a quoted balloon makes the
   quote wrong. The nightly check finds it, but only after the index is built again.
-- **The speakers are the vision pass's call.** Every kept row wants its speaker checked.
+- **The speakers are the vision pass's call.** The last read found none wrong, but most rows were
+  checked from the text and not the drawing.
 - **The past.** Some stories have dialogue for natives and other peoples that is not fit to quote for
   fun. None of it is picked.
 
