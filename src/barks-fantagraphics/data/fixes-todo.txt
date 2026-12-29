@@ -47,6 +47,7 @@ Vol 24, 042, panel 2 Colorist error: should be green cap
 Vol 24, 032, panel 4 Wisenik
 Vol 23, 170, panel 5 Color continuity error
 Vol 23, 086, panel 7 Check note at bottom
+Vol 23, 065, panel 2 Colorist error: should be Louie
 Vol 23, 021, panel 8 '!' glitch
 Vol 22, 137: panel 5 Colorist error - no cap color
 Vol 22, 128: panel 2 Here's the colorist error - need to swap colors
@@ -65,6 +66,7 @@ Vol 20, 026, panel 6 Colorist error: should be green cap
 Vol 20, 020, panel 2 Colorist error: should be blue cap
 Vol 19, 165, panel 3 Colorist error: red cap should be green for Louie
 Vol 19, 154, panel 7 Colorist error: blue and green caps should be swapped
+Vol 19, 127, panel 1 Colorist error: Should be Louie
 Vol 19, 127, panel 6 Colorist error: should be blue cap
 Vol 19, 098, panel 4 two red caps
 Vol 19, 082, panel 4 'S' glitch
