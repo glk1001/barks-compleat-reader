@@ -88,7 +88,7 @@ class CategoriesDestination(Destination):
 
 @dataclass(frozen=True, slots=True)
 class ExplorationsDestination(Destination):
-    """The 'Explorations' container under Stories: the atlas, the Ledger, the walls."""
+    """The 'Explorations' container under Stories: the atlas, the quote books, the walls."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -99,6 +99,11 @@ class AtlasDestination(Destination):
 @dataclass(frozen=True, slots=True)
 class LedgerDestination(Destination):
     """'Dollars and Cents' node under Explorations: the sums of money the stories speak of."""
+
+
+@dataclass(frozen=True, slots=True)
+class QuotesDestination(Destination):
+    """'Quotable Barks' node under Explorations: the best lines of the stories."""
 
 
 @dataclass(frozen=True, slots=True)

@@ -86,6 +86,7 @@ from barks_reader.core.reader_consts_and_types import (
     ONE_PAGER_YEAR_RANGES,
     ONLY_NOT_YET_READ_NODE_TEXT,
     PLAYLISTS_NODE_TEXT,
+    QUOTES_NODE_TEXT,
     RANDOM_TITLE_YEAR_RANGES,
     READING_NODE_TEXT,
     SEARCH_NODE_TEXT,
@@ -151,6 +152,7 @@ from .destinations import (
     OnlyUnreadDestination,
     PlaylistDestination,
     PlaylistsDestination,
+    QuotesDestination,
     RandomTitlesDestination,
     ReadingDestination,
     SearchDestination,
@@ -216,6 +218,7 @@ class PressAction(Enum):
     OPEN_DOCUMENT = auto()
     OPEN_ATLAS = auto()
     OPEN_LEDGER = auto()
+    OPEN_QUOTES = auto()
     OPEN_SOUND_EFFECTS = auto()
     OPEN_CHARACTERS = auto()
     OPEN_SIGNS = auto()
@@ -643,7 +646,7 @@ class _SpecBuilder:
         """Return the 'Explorations' node: the ways through the stories that are no list.
 
         Each row under it opens a screen of its own, as By the Numbers' does, that looks
-        across every story at one thing: where they go, their money, their noises.
+        across every story at one thing: where they go, their money, their best lines, their noises.
         """
         return NodeSpec(
             kind=NodeKind.STORY_GROUP,
@@ -661,6 +664,12 @@ class _SpecBuilder:
                     text=get_bold_markup_text(LEDGER_NODE_TEXT),
                     destination=LedgerDestination(),
                     press_action=PressAction.OPEN_LEDGER,
+                ),
+                NodeSpec(
+                    kind=NodeKind.STORY_GROUP,
+                    text=get_bold_markup_text(QUOTES_NODE_TEXT),
+                    destination=QuotesDestination(),
+                    press_action=PressAction.OPEN_QUOTES,
                 ),
                 *self._wall_specs(),
             ),

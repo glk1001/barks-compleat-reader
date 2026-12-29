@@ -86,9 +86,9 @@ organized around them:
   visibility.
 - **The comic reader** (section 6): open a title → load its pages off-thread →
   paint textures. This is a separate top-level screen pushed over the main one.
-- **The screen manager** (section 7): a fixed registry of nine top-level screens
-  (main, comic reader, document reader, wiki, *By the Numbers*, the atlas, the Ledger, the
-  sound effects, the characters) with named switch/close callbacks.
+- **The screen manager** (section 7): a fixed registry of eleven top-level screens
+  (main, comic reader, document reader, wiki, *By the Numbers*, the atlas, the Ledger,
+  *Quotable Barks*, the sound effects, the characters, the signs) with named switch/close callbacks.
 
 ---
 
@@ -180,8 +180,8 @@ Numbered, in the order it actually happens:
    `_finalize_window_setup()`; return the root `ScreenManager`.
 9. **`_build_screens()`** (`ui/barks_reader_app.py`) instantiates the
    `MainScreen` and all its sub-screens plus the comic/document/wiki reader
-   *By the Numbers*, atlas, Ledger, sound effects and characters screens, and registers the nine
-   top-level screens with the `ReaderScreenManager`.
+   *By the Numbers*, atlas, Ledger, *Quotable Barks*, sound effects, characters and signs screens, and
+   registers the eleven top-level screens with the `ReaderScreenManager`.
 10. **`build_tree_view()`** (`ui/main_screen.py`) builds a `ReaderTreeBuilder`
     and hands off to `AppInitializer.start` (`ui/app_initializer.py`), which
     **defers** the actual tree construction to the next frame with
@@ -768,7 +768,7 @@ switching is an animated push/pop:
 | `WikiReaderScreen` | `ui/wiki_reader.py` | Embedded Carl Barks Wiki (OKF viewer). |
 | `CorpusStatsScreen` | `ui/corpus_stats_screen.py` | The Introduction's full-window *By the Numbers* page (§7.7). |
 | `AtlasScreen` | `ui/atlas_screen.py` | *Atlas* under The Stories → Explorations, full window: a map of the world and of its regions, with the stories pinned where they go (§7.11). |
-| `QuoteBookScreen` | `ui/quote_book_screen.py` | The screen a quote book is on: chapters of quotes, each of which opens its story. On the two-page spread the chapters have the left page and the rows the right, over a picture from the story in focus. One is under The Stories → Explorations: *Dollars and Cents*, the Ledger in the code, the sums of money spoken in the stories, in today's dollars. What a book has of its own is its `QuoteBook` (`core/quote_book.py`), its title and its chapters, and the widget its rows are: the Ledger's are in `core/ledger.py` and `ui/ledger_rows.py`. The keys are `core/quote_book_cursor.py`'s, the chapters and the list `ui/quote_book_panels.py`'s; the plan is `docs/plans/ledger.md`. |
+| `QuoteBookScreen` | `ui/quote_book_screen.py` | The screen a quote book is on: chapters of quotes, each of which opens its story. On the two-page spread the chapters have the left page and the rows the right, over a picture from the story in focus. Two are under The Stories → Explorations: *Dollars and Cents*, the Ledger in the code, the sums of money spoken in the stories, in today's dollars; and *Quotable Barks*, the best lines of the stories, spoken, thought and narrated. What a book has of its own is its `QuoteBook` (`core/quote_book.py`), its title and its chapters, and the widget its rows are: the Ledger's are in `core/ledger.py` and `ui/ledger_rows.py`, those of *Quotable Barks* in `core/quotable_barks.py` and `ui/quotable_rows.py`, with the shapes of a thought and a caption in `ui/quote_shapes.py`. The keys are `core/quote_book_cursor.py`'s, the chapters and the list `ui/quote_book_panels.py`'s; the plans are `docs/plans/ledger.md` and `docs/plans/quotable-ducks.md`. |
 | `WallScreen` | `ui/wall_screen.py` | The screen a wall of pictures is on: tiles in rows, with the panel that the tile in focus is from. Three are under The Stories → Explorations: *Characters*, one tile for each character Barks drew; *Sound Effects*, one for each noise he lettered; and *Signs and Headlines*, one for each of the signs, newspapers and letters chosen from his scenes. What a wall has of its own is its `Wall` (`core/wall.py`): its tiles, their size and orders, and what is said of each. How the tiles are laid and where each key goes are `core/wall_layout.py`'s; `ui/wall_view.py` draws the rows near the view, whose pictures `core/wall_pictures.py` loads off the UI thread. The wall is the top two thirds of the page, and the foot is the whole panel with the words beside it, over a faint picture from the story; on the two-page spread they are the left page and the right, with the words under the panel. `core/wall_panels.py` cuts the panel from the reader's own volume, or enlarges the tile where there is none. The panel is trimmed to its art as the hand-cropped panels elsewhere are, inside its border and with no gutter, by `core/panel_trim.py`: it fits a line to where each edge's border begins and cuts past it, keeps a sound effect that breaks out over the border, and makes what it cuts transparent. A panel with a traced outline that is not a rectangle is cut to the outline. Choosing a tile opens its story at the page, and Go Back is the same tile. A wall opens in the order of its file, and a button in the bar gives its second (`WallOrder`). The sound effects open with the most used words, and the characters with those of the most stories; the second order of both is the alphabet's, which files a character as the Main Index does. The signs open by the year of the story, and their second order is by kind (`SIGN_KINDS`). A tile that stands for a tag of several stories (`Wall.tag_of`), as those of the 25 characters met more than once do, has a button beside what is said of it, *All stories*, which goes to the tag's row in the tree (`NavigationCoordinator.navigate_to_tag`). The tree has a wall's row only when the data pack has its file. Plans: `docs/plans/sound-effects-wall.md`, `docs/plans/character-wall.md` and `docs/plans/sign-wall.md`. |
 
 **Sub-screens** are plain layouts stacked inside the `MainScreen` bottom pane,

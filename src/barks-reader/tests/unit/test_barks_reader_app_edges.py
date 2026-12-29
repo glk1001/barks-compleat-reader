@@ -44,6 +44,7 @@ def test_the_layout_mode_reaches_every_full_window_screen() -> None:
         _corpus_stats_screen=MagicMock(),
         _atlas_screen=MagicMock(),
         _ledger_screen=MagicMock(),
+        _quotes_screen=MagicMock(),
         _sound_effects_screen=MagicMock(),
         _characters_screen=MagicMock(),
         _signs_screen=MagicMock(),
@@ -56,6 +57,7 @@ def test_the_layout_mode_reaches_every_full_window_screen() -> None:
     assert app._corpus_stats_screen.layout_mode == "spread"
     assert app._atlas_screen.layout_mode == "spread"
     assert app._ledger_screen.layout_mode == "spread"
+    assert app._quotes_screen.layout_mode == "spread"
     assert app._sound_effects_screen.layout_mode == "spread"
     assert app._characters_screen.layout_mode == "spread"
     assert app._signs_screen.layout_mode == "spread"

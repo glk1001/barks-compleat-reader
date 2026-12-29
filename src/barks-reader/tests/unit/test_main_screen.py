@@ -1772,6 +1772,7 @@ class TestWhatTheMainScreenHandsOn:
             "on_corpus_stats_closed",
             "on_atlas_closed",
             "on_ledger_closed",
+            "on_quotes_closed",
             "on_sound_effects_closed",
             "on_characters_closed",
             "on_signs_closed",

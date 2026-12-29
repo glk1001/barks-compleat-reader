@@ -48,6 +48,7 @@ WIKI_READER_SCREEN = "wiki_reader"
 CORPUS_STATS_SCREEN = "corpus_stats"
 ATLAS_SCREEN = "atlas"
 LEDGER_SCREEN = "ledger"
+QUOTES_SCREEN = "quotes"
 SOUND_EFFECTS_SCREEN = "sound_effects"
 CHARACTERS_SCREEN = "characters"
 SIGNS_SCREEN = "signs"
@@ -144,6 +145,9 @@ class ReaderScreen(Screen):
     def on_ledger_closed(self) -> None:
         pass
 
+    def on_quotes_closed(self) -> None:
+        pass
+
     def on_sound_effects_closed(self) -> None:
         pass
 
@@ -163,6 +167,7 @@ class ReaderScreens:
     corpus_stats_screen: CorpusStatsScreen
     atlas_screen: AtlasScreen
     ledger_screen: QuoteBookScreen
+    quotes_screen: QuoteBookScreen
     sound_effects_screen: WallScreen
     characters_screen: WallScreen
     signs_screen: WallScreen
@@ -189,6 +194,9 @@ class ScreenSwitchers:
 
     switch_to_ledger: Callable[[], None]
     close_ledger: Callable[[], None]
+
+    switch_to_quotes: Callable[[], None]
+    close_quotes: Callable[[], None]
 
     switch_to_sound_effects: Callable[[], None]
     close_sound_effects: Callable[[], None]
@@ -239,6 +247,8 @@ class ReaderScreenManager:
             close_atlas=self._close_atlas,
             switch_to_ledger=self._switch_to_ledger,
             close_ledger=self._close_ledger,
+            switch_to_quotes=self._switch_to_quotes,
+            close_quotes=self._close_quotes,
             switch_to_sound_effects=self._switch_to_sound_effects,
             close_sound_effects=self._close_sound_effects,
             switch_to_characters=self._switch_to_characters,
@@ -260,6 +270,7 @@ class ReaderScreenManager:
         root.add_widget(self._reader_screens.corpus_stats_screen)
         root.add_widget(self._reader_screens.atlas_screen)
         root.add_widget(self._reader_screens.ledger_screen)
+        root.add_widget(self._reader_screens.quotes_screen)
         root.add_widget(self._reader_screens.sound_effects_screen)
         root.add_widget(self._reader_screens.characters_screen)
         root.add_widget(self._reader_screens.signs_screen)
@@ -285,7 +296,7 @@ class ReaderScreenManager:
         Every switch goes through here, before it opens or tells any screen anything
         (a screen opened first was set up as the outgoing screen, then pulled from the
         window by the stop), including those that keep the transition they find (the
-        document reader, By the Numbers, the atlas, the Ledger, the sound effects): Kivy's
+        document reader, By the Numbers, the atlas, the quote books, the walls): Kivy's
         own stop() at the switch fires neither screen's enter/leave, and an overnight soak's walk,
         reopening the document reader within its closing slide, left the log with
         one 'main_screen' left more than entered.
@@ -474,6 +485,26 @@ class ReaderScreenManager:
         self._return_to_main(
             self._reader_screens.main_screen.on_ledger_closed,
             log_markers.FROM_LEDGER,
+        )
+
+    def _switch_to_quotes(self) -> None:
+        logger.debug(log_markers.SWITCHING_TO_QUOTES)
+        assert self._reader_screens
+        self._finish_running_transition("Quotable Barks")
+        self._reader_screens.quotes_screen.app_icon_filepath = (
+            self._reader_screens.main_screen.app_icon_filepath
+        )
+        self._reader_screens.quotes_screen.open()
+        self._hand_window_drag_to(self._reader_screens.quotes_screen)
+        self._screen_manager.current = QUOTES_SCREEN
+        logger.info(log_markers.QUOTES_ACTIVE)
+
+    def _close_quotes(self) -> None:
+        logger.debug("Closing Quotable Barks and switching back to main screen...")
+        assert self._reader_screens
+        self._return_to_main(
+            self._reader_screens.main_screen.on_quotes_closed,
+            log_markers.FROM_QUOTES,
         )
 
     def _switch_to_sound_effects(self) -> None:

@@ -19,6 +19,7 @@ from barks_reader.ui.reader_screens import (
     DOCUMENT_READER_SCREEN,
     LEDGER_SCREEN,
     MAIN_READER_SCREEN,
+    QUOTES_SCREEN,
     SIGNS_SCREEN,
     SOUND_EFFECTS_SCREEN,
     WIKI_READER_SCREEN,
@@ -56,6 +57,7 @@ def mock_reader_screens() -> ReaderScreens:
     corpus_stats_screen = MagicMock()
     atlas_screen = MagicMock()
     ledger_screen = MagicMock()
+    quotes_screen = MagicMock()
     sound_effects_screen = MagicMock()
     characters_screen = MagicMock()
     signs_screen = MagicMock()
@@ -68,6 +70,7 @@ def mock_reader_screens() -> ReaderScreens:
         corpus_stats_screen=corpus_stats_screen,
         atlas_screen=atlas_screen,
         ledger_screen=ledger_screen,
+        quotes_screen=quotes_screen,
         sound_effects_screen=sound_effects_screen,
         characters_screen=characters_screen,
         signs_screen=signs_screen,
@@ -93,7 +96,7 @@ class TestReaderScreenManager:
 
         mock_sm = reader_screen_manager._screen_manager
 
-        assert mock_sm.add_widget.call_count == 10  # noqa: PLR2004
+        assert mock_sm.add_widget.call_count == 11  # noqa: PLR2004
         mock_sm.add_widget.assert_any_call(mock_reader_screens.main_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.comic_reader_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.document_reader_screen)
@@ -101,6 +104,7 @@ class TestReaderScreenManager:
         mock_sm.add_widget.assert_any_call(mock_reader_screens.corpus_stats_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.atlas_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.ledger_screen)
+        mock_sm.add_widget.assert_any_call(mock_reader_screens.quotes_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.sound_effects_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.characters_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.signs_screen)
@@ -224,6 +228,7 @@ class TestReaderScreenManager:
             lambda manager: manager._switch_to_corpus_stats(),
             lambda manager: manager._switch_to_atlas(),
             lambda manager: manager._switch_to_ledger(),
+            lambda manager: manager._switch_to_quotes(),
             lambda manager: manager._switch_to_sound_effects(),
             lambda manager: manager._switch_to_characters(),
             lambda manager: manager._switch_to_signs(),
@@ -233,6 +238,7 @@ class TestReaderScreenManager:
             "corpus-stats",
             "atlas",
             "ledger",
+            "quotes",
             "sound-effects",
             "characters",
             "signs",
@@ -278,6 +284,10 @@ class TestReaderScreenManager:
                 lambda screens: screens.ledger_screen.open,
             ),
             (
+                lambda manager: manager._switch_to_quotes(),
+                lambda screens: screens.quotes_screen.open,
+            ),
+            (
                 lambda manager: manager._switch_to_sound_effects(),
                 lambda screens: screens.sound_effects_screen.open,
             ),
@@ -314,6 +324,10 @@ class TestReaderScreenManager:
                 lambda screens: screens.main_screen.on_ledger_closed,
             ),
             (
+                lambda manager: manager._close_quotes(),
+                lambda screens: screens.main_screen.on_quotes_closed,
+            ),
+            (
                 lambda manager: manager._close_sound_effects(),
                 lambda screens: screens.main_screen.on_sound_effects_closed,
             ),
@@ -335,6 +349,7 @@ class TestReaderScreenManager:
             "corpus-stats",
             "atlas",
             "ledger",
+            "quotes",
             "sound-effects",
             "characters",
             "signs",
@@ -344,6 +359,7 @@ class TestReaderScreenManager:
             "close-corpus-stats",
             "close-atlas",
             "close-ledger",
+            "close-quotes",
             "close-sound-effects",
             "close-characters",
             "close-signs",
@@ -503,6 +519,7 @@ class TestReaderScreenManager:
         reader_screen_manager._close_corpus_stats()
         reader_screen_manager._close_atlas()
         reader_screen_manager._close_ledger()
+        reader_screen_manager._close_quotes()
         reader_screen_manager._close_sound_effects()
         reader_screen_manager._close_characters()
         reader_screen_manager._close_signs()
@@ -514,6 +531,7 @@ class TestReaderScreenManager:
             "By the Numbers",
             "atlas",
             "ledger",
+            "Quotable Barks",
             "sound effects",
             "characters",
             "signs and headlines",
@@ -529,6 +547,7 @@ class TestReaderScreenManager:
             ("corpus_stats_screen", "_switch_to_corpus_stats", "_close_corpus_stats"),
             ("atlas_screen", "_switch_to_atlas", "_close_atlas"),
             ("ledger_screen", "_switch_to_ledger", "_close_ledger"),
+            ("quotes_screen", "_switch_to_quotes", "_close_quotes"),
             ("sound_effects_screen", "_switch_to_sound_effects", "_close_sound_effects"),
             ("characters_screen", "_switch_to_characters", "_close_characters"),
             ("signs_screen", "_switch_to_signs", "_close_signs"),
@@ -667,6 +686,45 @@ class TestReaderScreenManager:
         switchers = reader_screen_manager.screen_switchers
         assert switchers.switch_to_ledger == reader_screen_manager._switch_to_ledger
         assert switchers.close_ledger == reader_screen_manager._close_ledger
+
+    def test_switching_to_the_quotes_opens_it_and_announces_it(
+        self,
+        reader_screen_manager: ReaderScreenManager,
+        mock_reader_screens: ReaderScreens,
+        loguru_sink: list[str],
+    ) -> None:
+        reader_screen_manager.add_screens(mock_reader_screens)
+
+        reader_screen_manager._switch_to_quotes()
+
+        quotes_screen = cast("MagicMock", mock_reader_screens.quotes_screen)
+        quotes_screen.open.assert_called_once_with()
+        assert quotes_screen.app_icon_filepath == "icon.png"
+        assert reader_screen_manager._screen_manager.current == QUOTES_SCREEN
+        assert "Switching to Quotable Barks..." in loguru_sink
+        assert "Quotable Barks screen is active." in loguru_sink
+
+    def test_closing_the_quotes_tells_the_main_screen_and_shows_it(
+        self,
+        reader_screen_manager: ReaderScreenManager,
+        mock_reader_screens: ReaderScreens,
+    ) -> None:
+        reader_screen_manager.add_screens(mock_reader_screens)
+        reader_screen_manager._switch_to_quotes()
+
+        reader_screen_manager._close_quotes()
+
+        cast(
+            "MagicMock", mock_reader_screens.main_screen.on_quotes_closed
+        ).assert_called_once_with()
+        assert reader_screen_manager._screen_manager.current == MAIN_READER_SCREEN
+
+    def test_the_screen_switchers_open_and_close_the_quotes(
+        self, reader_screen_manager: ReaderScreenManager
+    ) -> None:
+        switchers = reader_screen_manager.screen_switchers
+        assert switchers.switch_to_quotes == reader_screen_manager._switch_to_quotes
+        assert switchers.close_quotes == reader_screen_manager._close_quotes
 
     def test_switching_to_the_sound_effects_opens_and_announces_them(
         self,
@@ -819,6 +877,7 @@ class TestReaderScreen:
             "on_corpus_stats_closed",
             "on_atlas_closed",
             "on_ledger_closed",
+            "on_quotes_closed",
             "on_sound_effects_closed",
             "on_characters_closed",
             "on_signs_closed",

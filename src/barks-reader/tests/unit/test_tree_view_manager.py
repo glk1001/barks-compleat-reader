@@ -24,6 +24,7 @@ from barks_reader.core.navigation import (
     IntroDestination,
     LedgerDestination,
     MainIndexDestination,
+    QuotesDestination,
     RandomTitlesDestination,
     ReopenKind,
     SearchDestination,
@@ -349,6 +350,25 @@ class TestTreeViewManager:
 
         screen_mocks["tree_view"].select_node.assert_called_with(ledger_node)
         tree_view_manager_deps["nav_coordinator"].open_ledger.assert_called_once_with()
+        tree_view_manager_deps["nav_coordinator"].open_corpus_stats.assert_not_called()
+        mock_setup.assert_not_called()
+
+    def test_go_back_to_the_quotes_reopens_it(
+        self,
+        tree_view_manager: TreeViewManager,
+        tree_view_manager_deps: dict[str, MagicMock],
+        screen_mocks: dict[str, MagicMock],
+    ) -> None:
+        mock_tree = screen_mocks["tree_view"].ids.reader_tree_view
+        quotes_node = MagicMock(spec=ButtonTreeViewNode)
+        quotes_node.destination = QuotesDestination()
+        _remember(mock_tree, quotes_node)
+
+        with patch.object(tree_view_manager, "setup_and_select_node") as mock_setup:
+            tree_view_manager.go_back_to_previous_node()
+
+        screen_mocks["tree_view"].select_node.assert_called_with(quotes_node)
+        tree_view_manager_deps["nav_coordinator"].open_quotes.assert_called_once_with()
         tree_view_manager_deps["nav_coordinator"].open_corpus_stats.assert_not_called()
         mock_setup.assert_not_called()
 
@@ -1517,6 +1537,19 @@ class TestWhatOnlyTheGuiTestsRan:
         nav.open_ledger.assert_called_once_with()
         nav.open_corpus_stats.assert_not_called()
         assert "Ledger node pressed." in loguru_sink
+
+    def test_the_quotes_node_opens_the_quotes(
+        self,
+        tree_view_manager: TreeViewManager,
+        tree_view_manager_deps: dict[str, Any],
+        loguru_sink: list[str],
+    ) -> None:
+        tree_view_manager.on_quotes_node_pressed(MagicMock())
+
+        nav = tree_view_manager_deps["nav_coordinator"]
+        nav.open_quotes.assert_called_once_with()
+        nav.open_corpus_stats.assert_not_called()
+        assert "Quotable Barks node pressed." in loguru_sink
 
     def test_the_sound_effects_node_opens_the_sound_effects(
         self,

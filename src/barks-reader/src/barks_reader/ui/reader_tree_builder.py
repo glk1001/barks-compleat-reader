@@ -110,6 +110,7 @@ class ReaderTreeBuilder:
             PressAction.OPEN_DOCUMENT: tree_view_manager.on_document_node_pressed,
             PressAction.OPEN_ATLAS: tree_view_manager.on_atlas_node_pressed,
             PressAction.OPEN_LEDGER: tree_view_manager.on_ledger_node_pressed,
+            PressAction.OPEN_QUOTES: tree_view_manager.on_quotes_node_pressed,
             PressAction.OPEN_SOUND_EFFECTS: tree_view_manager.on_sound_effects_node_pressed,
             PressAction.OPEN_CHARACTERS: tree_view_manager.on_characters_node_pressed,
             PressAction.OPEN_SIGNS: tree_view_manager.on_signs_node_pressed,

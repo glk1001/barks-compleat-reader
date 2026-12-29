@@ -57,6 +57,7 @@ from .destinations import (
     OnlyUnreadDestination,
     PlaylistDestination,
     PlaylistsDestination,
+    QuotesDestination,
     RandomTitlesDestination,
     ReadingDestination,
     SearchDestination,
@@ -111,6 +112,7 @@ _SIMPLE_DESTINATION_TO_VIEW_STATE: dict[type[Destination], ViewStates] = {
     ExplorationsDestination: ViewStates.ON_EXPLORATIONS_NODE,
     AtlasDestination: ViewStates.ON_ATLAS_NODE,
     LedgerDestination: ViewStates.ON_LEDGER_NODE,
+    QuotesDestination: ViewStates.ON_QUOTES_NODE,
     SoundEffectsDestination: ViewStates.ON_SOUND_EFFECTS_NODE,
     CharactersDestination: ViewStates.ON_CHARACTERS_NODE,
     SignsDestination: ViewStates.ON_SIGNS_NODE,
@@ -179,6 +181,7 @@ class ReopenKind(Enum):
     DOCUMENT = auto()
     ATLAS = auto()
     LEDGER = auto()
+    QUOTES = auto()
     SOUND_EFFECTS = auto()
     CHARACTERS = auto()
     SIGNS = auto()
@@ -204,6 +207,7 @@ _DESTINATION_TO_REOPEN_KIND: dict[type[Destination], ReopenKind] = {
     DocumentDestination: ReopenKind.DOCUMENT,
     AtlasDestination: ReopenKind.ATLAS,
     LedgerDestination: ReopenKind.LEDGER,
+    QuotesDestination: ReopenKind.QUOTES,
     SoundEffectsDestination: ReopenKind.SOUND_EFFECTS,
     CharactersDestination: ReopenKind.CHARACTERS,
     SignsDestination: ReopenKind.SIGNS,

@@ -164,6 +164,11 @@ class ScreenSwitcherPort(Protocol):
         ...
 
     @property
+    def switch_to_quotes(self) -> Callable[[], None]:
+        """Open Quotable Barks."""
+        ...
+
+    @property
     def switch_to_sound_effects(self) -> Callable[[], None]:
         """Open the wall of sound effects."""
         ...

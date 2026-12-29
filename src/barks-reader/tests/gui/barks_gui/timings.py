@@ -111,6 +111,8 @@ TIMED: dict[str, str] = {
     "atlas map wallpaper up": markers.ATLAS_MAP_WALLPAPER_UP,
     "ledger chapter shown": markers.for_book(markers.QUOTE_BOOK_CHAPTER_SHOWN, "Ledger"),
     "ledger wallpaper up": markers.for_book(markers.QUOTE_BOOK_WALLPAPER_UP, "Ledger"),
+    "quotes chapter shown": markers.for_book(markers.QUOTE_BOOK_CHAPTER_SHOWN, "Quotable Barks"),
+    "quotes wallpaper up": markers.for_book(markers.QUOTE_BOOK_WALLPAPER_UP, "Quotable Barks"),
     "sound effects wall up": markers.for_wall(markers.WALL_UP, "Sound effects"),
     "sound effects panel up": markers.for_wall(markers.WALL_PANEL_UP, "Sound effects"),
     "sound effects wallpaper up": markers.for_wall(markers.WALL_WALLPAPER_UP, "Sound effects"),
@@ -146,6 +148,9 @@ BUDGETS: dict[str, float] = {
     # 2026-12-24: the rows of the longest chapter made, the 107 prices.
     "ledger chapter shown": 1.0,  # 0.2s
     "ledger wallpaper up": 2.0,  # the same work as the atlas's
+    # 2026-12-29: the same work, for the 148 quotes on money.
+    "quotes chapter shown": 1.0,  # 0.3s
+    "quotes wallpaper up": 2.0,
     # 2026-12-25: from the open, with the switch of screens in it.
     "sound effects wall up": 3.0,  # 0.8s
     # A page of a volume decoded, and cut. Seen again on 2026-12-28, now on one page as well.

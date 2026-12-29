@@ -141,6 +141,7 @@ _EXPECTED_TOP_VIEW_IMAGE: dict[ViewStates, ImageInfo] = {
     ViewStates.ON_EXPLORATIONS_NODE: _random_from(f"list:{ALL_LISTS}"),
     ViewStates.ON_ATLAS_NODE: _random_from(f"list:{ALL_LISTS}"),
     ViewStates.ON_LEDGER_NODE: _random_from(f"list:{ALL_LISTS}"),
+    ViewStates.ON_QUOTES_NODE: _random_from(f"list:{ALL_LISTS}"),
     ViewStates.ON_SOUND_EFFECTS_NODE: _random_from(f"list:{ALL_LISTS}"),
     ViewStates.ON_CHARACTERS_NODE: _random_from(f"list:{ALL_LISTS}"),
     ViewStates.ON_SIGNS_NODE: _random_from(f"list:{ALL_LISTS}"),

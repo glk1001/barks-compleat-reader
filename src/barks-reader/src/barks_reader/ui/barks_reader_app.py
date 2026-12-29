@@ -32,6 +32,7 @@ from barks_reader.core.linux_desktop_entry import write_linux_desktop_entry
 from barks_reader.core.main_layout import MATCH_THE_SCREEN, MainLayoutMode
 from barks_reader.core.platform_info import PLATFORM, Platform
 from barks_reader.core.popup_gallery import POPUP_GALLERY_ENV_VAR
+from barks_reader.core.quotable_barks import QUOTABLE_BARKS_BOOK
 from barks_reader.core.reader_consts_and_types import (
     ALT_ESCAPE_KEY_SETTING,
     APP_TITLE,
@@ -86,6 +87,7 @@ from .main_screen import MAIN_SCREEN_KV_FILE, MainScreen  # can take ~4s on VM W
 from .memory_census import install_memory_census_service
 from .platform_window_utils import WindowManager, log_screen_metrics, log_window_geometry
 from .popup_frame import PopupFrame
+from .quotable_rows import QuotableBarksRow
 from .quote_book_screen import QuoteBookScreen, get_quote_book_screen
 from .reader_screens import (
     ATLAS_SCREEN,
@@ -95,6 +97,7 @@ from .reader_screens import (
     DOCUMENT_READER_SCREEN,
     LEDGER_SCREEN,
     MAIN_READER_SCREEN,
+    QUOTES_SCREEN,
     SIGNS_SCREEN,
     SOUND_EFFECTS_SCREEN,
     WIKI_READER_SCREEN,
@@ -173,6 +176,7 @@ class BarksReaderApp(App):
         self._corpus_stats_screen: CorpusStatsScreen | None = None
         self._atlas_screen: AtlasScreen | None = None
         self._ledger_screen: QuoteBookScreen | None = None
+        self._quotes_screen: QuoteBookScreen | None = None
         self._sound_effects_screen: WallScreen | None = None
         self._characters_screen: WallScreen | None = None
         self._signs_screen: WallScreen | None = None
@@ -503,17 +507,7 @@ class BarksReaderApp(App):
         )
         self._atlas_screen = atlas_screen
 
-        logger.debug("Instantiating the ledger screen...")
-        ledger_screen = get_quote_book_screen(
-            LEDGER_SCREEN,
-            LEDGER_BOOK,
-            LedgerSumRow,
-            self.font_manager,
-            self._main_screen.image_selector,
-            self._screen_switchers.close_ledger,
-            self._main_screen.goto_title_with_pages,
-        )
-        self._ledger_screen = ledger_screen
+        self._ledger_screen, self._quotes_screen = self._build_quote_books()
 
         self._sound_effects_screen, self._characters_screen, self._signs_screen = self._build_walls(
             comic_reader_screen.comic_book_reader.get_volume_archive
@@ -526,13 +520,39 @@ class BarksReaderApp(App):
             wiki_reader_screen,
             corpus_stats_screen,
             atlas_screen,
-            ledger_screen,
+            self._ledger_screen,
+            self._quotes_screen,
             self._sound_effects_screen,
             self._characters_screen,
             self._signs_screen,
         )
 
         return self._reader_screen_manager.add_screens(reader_screens)
+
+    def _build_quote_books(self) -> tuple[QuoteBookScreen, QuoteBookScreen]:
+        """Return the screens of the quote books: Dollars and Cents, and Quotable Barks."""
+        assert self._main_screen is not None
+        logger.debug("Instantiating the ledger screen...")
+        ledger_screen = get_quote_book_screen(
+            LEDGER_SCREEN,
+            LEDGER_BOOK,
+            LedgerSumRow,
+            self.font_manager,
+            self._main_screen.image_selector,
+            self._screen_switchers.close_ledger,
+            self._main_screen.goto_title_with_pages,
+        )
+        logger.debug("Instantiating the Quotable Barks screen...")
+        quotes_screen = get_quote_book_screen(
+            QUOTES_SCREEN,
+            QUOTABLE_BARKS_BOOK,
+            QuotableBarksRow,
+            self.font_manager,
+            self._main_screen.image_selector,
+            self._screen_switchers.close_quotes,
+            self._main_screen.goto_title_with_pages,
+        )
+        return ledger_screen, quotes_screen
 
     def _build_walls(
         self, get_volume_archive: Callable[[int], FantagraphicsArchive | None]
@@ -602,6 +622,7 @@ class BarksReaderApp(App):
         assert self._corpus_stats_screen is not None
         assert self._atlas_screen is not None
         assert self._ledger_screen is not None
+        assert self._quotes_screen is not None
         assert self._sound_effects_screen is not None
         assert self._characters_screen is not None
         assert self._signs_screen is not None
@@ -612,6 +633,7 @@ class BarksReaderApp(App):
         self._corpus_stats_screen.layout_mode = mode.value
         self._atlas_screen.layout_mode = mode.value
         self._ledger_screen.layout_mode = mode.value
+        self._quotes_screen.layout_mode = mode.value
         self._sound_effects_screen.layout_mode = mode.value
         self._characters_screen.layout_mode = mode.value
         self._signs_screen.layout_mode = mode.value

@@ -291,6 +291,7 @@ FROM_BY_THE_NUMBERS: Final = "By the Numbers"
 FROM_WIKI_READER: Final = "wiki reader"
 FROM_ATLAS: Final = "atlas"
 FROM_LEDGER: Final = "ledger"
+FROM_QUOTES: Final = "Quotable Barks"
 FROM_SOUND_EFFECTS: Final = "sound effects"
 FROM_CHARACTERS: Final = "characters"
 FROM_SIGNS: Final = "signs and headlines"
@@ -303,6 +304,8 @@ SWITCHING_TO_ATLAS: Final = "Switching to the atlas..."
 ATLAS_ACTIVE: Final = "Atlas screen is active."
 SWITCHING_TO_LEDGER: Final = "Switching to the ledger..."
 LEDGER_ACTIVE: Final = "Ledger screen is active."
+SWITCHING_TO_QUOTES: Final = "Switching to Quotable Barks..."
+QUOTES_ACTIVE: Final = "Quotable Barks screen is active."
 SWITCHING_TO_SOUND_EFFECTS: Final = "Switching to the sound effects..."
 SOUND_EFFECTS_ACTIVE: Final = "Sound effects screen is active."
 SWITCHING_TO_CHARACTERS: Final = "Switching to the characters..."
@@ -386,8 +389,12 @@ ATLAS_RESUMED: Final = 'Atlas: back on "{name}" at "{place}".'
 # ------------------------------------------------------------- the ledger --
 LEDGER_NODE_PRESSED: Final = "Ledger node pressed."
 
+# ---------------------------------------------------------- Quotable Barks --
+QUOTES_NODE_PRESSED: Final = "Quotable Barks node pressed."
+
 # ------------------------------------------------------------ a quote book --
-# Those of every quote book. `book` is `QuoteBook.log_name`: "Ledger".
+# Those of every quote book. `book` is `QuoteBook.log_name`: "Ledger" or
+# "Quotable Barks".
 QUOTE_BOOK_OPENED: Final = "{book}: opened."
 QUOTE_BOOK_CLOSING: Final = "{book}: closing."
 # A chapter shown: at the open, and at each step to another chapter. `elapsed` is what its

@@ -52,7 +52,9 @@ BY_THE_NUMBERS = "By the Numbers"
 ATLAS = "Atlas"
 # Under Explorations, after the Atlas.
 LEDGER = "Dollars and Cents"
-# Under Explorations, after Dollars and Cents; there only when Reader Files holds the wall.
+# Under Explorations, after Dollars and Cents.
+QUOTES = "Quotable Barks"
+# Under Explorations, after Quotable Barks; there only when Reader Files holds the wall.
 CHARACTERS = "Characters"
 # Under Explorations, after Characters, on the same terms.
 SOUND_EFFECTS = "Sound Effects"

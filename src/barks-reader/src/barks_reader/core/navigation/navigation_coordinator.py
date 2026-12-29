@@ -569,6 +569,11 @@ class NavigationCoordinator:
         self._on_active_changed(False)  # noqa: FBT003
         self._screen_switchers.switch_to_ledger()
 
+    def open_quotes(self) -> None:
+        """Open Quotable Barks, the best lines of the stories, as a full-window screen."""
+        self._on_active_changed(False)  # noqa: FBT003
+        self._screen_switchers.switch_to_quotes()
+
     def open_sound_effects(self) -> None:
         """Open the wall of sound effects as a full-window screen."""
         self._on_active_changed(False)  # noqa: FBT003

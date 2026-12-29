@@ -61,6 +61,7 @@ from barks_reader.core.navigation import (
     PlaylistDestination,
     PlaylistsDestination,
     PressAction,
+    QuotesDestination,
     RandomTitlesDestination,
     ReadingDestination,
     SignsDestination,
@@ -275,6 +276,7 @@ _EXPLORATIONS_SNAPSHOT = """
 STORY_GROUP text='[b]Explorations[/b]' dest=ExplorationsDestination() press=TOGGLE_ONLY register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Atlas[/b]' dest=AtlasDestination() press=OPEN_ATLAS register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Dollars and Cents[/b]' dest=LedgerDestination() press=OPEN_LEDGER register=None lazy=False repopulate=False
+  STORY_GROUP text='[b]Quotable Barks[/b]' dest=QuotesDestination() press=OPEN_QUOTES register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Characters[/b]' dest=CharactersDestination() press=OPEN_CHARACTERS register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Sound Effects[/b]' dest=SoundEffectsDestination() press=OPEN_SOUND_EFFECTS register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Signs and Headlines[/b]' dest=SignsDestination() press=OPEN_SIGNS register=None lazy=False repopulate=False
@@ -411,7 +413,7 @@ class TestStoriesSubtree:
         assert all(child.kind is NodeKind.STORY_GROUP for child in stories.children)
         assert stories.children[-1].destination == ExplorationsDestination()
 
-    def test_the_explorations_hold_the_five_screens(self, specs: tuple[NodeSpec, ...]) -> None:
+    def test_the_explorations_hold_the_six_screens(self, specs: tuple[NodeSpec, ...]) -> None:
         _assert_snapshot(specs[1].children[3], _EXPLORATIONS_SNAPSHOT)
 
     def test_the_atlas_is_a_row_with_nothing_under_it_that_opens_its_screen(
@@ -432,10 +434,19 @@ class TestStoriesSubtree:
         assert ledger.children == ()
         assert ledger.lazy_children is None
 
+    def test_the_quotes_are_a_row_with_nothing_under_it_that_opens_its_screen(
+        self, specs: tuple[NodeSpec, ...]
+    ) -> None:
+        quotes = specs[1].children[3].children[2]
+        assert quotes.destination == QuotesDestination()
+        assert quotes.press_action is PressAction.OPEN_QUOTES
+        assert quotes.children == ()
+        assert quotes.lazy_children is None
+
     def test_the_characters_are_a_row_with_nothing_under_it_that_opens_its_screen(
         self, specs: tuple[NodeSpec, ...]
     ) -> None:
-        characters = specs[1].children[3].children[2]
+        characters = specs[1].children[3].children[3]
         assert characters.destination == CharactersDestination()
         assert characters.press_action is PressAction.OPEN_CHARACTERS
         assert characters.children == ()
@@ -444,7 +455,7 @@ class TestStoriesSubtree:
     def test_the_sound_effects_are_a_row_with_nothing_under_it_that_opens_its_screen(
         self, specs: tuple[NodeSpec, ...]
     ) -> None:
-        sound_effects = specs[1].children[3].children[3]
+        sound_effects = specs[1].children[3].children[4]
         assert sound_effects.destination == SoundEffectsDestination()
         assert sound_effects.press_action is PressAction.OPEN_SOUND_EFFECTS
         assert sound_effects.children == ()
@@ -453,7 +464,7 @@ class TestStoriesSubtree:
     def test_the_signs_are_a_row_with_nothing_under_it_that_opens_its_screen(
         self, specs: tuple[NodeSpec, ...]
     ) -> None:
-        signs = specs[1].children[3].children[4]
+        signs = specs[1].children[3].children[5]
         assert signs.destination == SignsDestination()
         assert signs.press_action is PressAction.OPEN_SIGNS
         assert signs.children == ()
@@ -480,6 +491,7 @@ class TestStoriesSubtree:
         assert [each.destination for each in explorations.children] == [
             AtlasDestination(),
             LedgerDestination(),
+            QuotesDestination(),
             *left,
         ]
 

@@ -69,6 +69,7 @@ _REOPEN_ON_BACK: dict[ReopenKind, Callable[[NavigationCoordinator, Destination |
     ReopenKind.DOCUMENT: _open_chapter,
     ReopenKind.ATLAS: lambda nav, _destination: nav.open_atlas(),
     ReopenKind.LEDGER: lambda nav, _destination: nav.open_ledger(),
+    ReopenKind.QUOTES: lambda nav, _destination: nav.open_quotes(),
     ReopenKind.SOUND_EFFECTS: lambda nav, _destination: nav.open_sound_effects(),
     ReopenKind.CHARACTERS: lambda nav, _destination: nav.open_characters(),
     ReopenKind.SIGNS: lambda nav, _destination: nav.open_signs(),
@@ -657,6 +658,11 @@ class TreeViewManager:
         """Open the Ledger."""
         logger.info(log_markers.LEDGER_NODE_PRESSED)
         self._nav.open_ledger()
+
+    def on_quotes_node_pressed(self, _node: ButtonTreeViewNode) -> None:
+        """Open Quotable Barks."""
+        logger.info(log_markers.QUOTES_NODE_PRESSED)
+        self._nav.open_quotes()
 
     def on_sound_effects_node_pressed(self, _node: ButtonTreeViewNode) -> None:
         """Open the wall of sound effects."""

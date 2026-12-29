@@ -7,13 +7,13 @@
 > and 28 gave 89 of 108, volumes 1, 2 and 3 gave 91 of 109, and volumes 4, 29, 30 and 31 gave 118
 > of 141. That is 984 quotes, the whole list. The last read of the kept rows is done, and its 66
 > corrections are made. The Ledger's screen is made common, and the table is
-> written and checked. Nothing shows in the app yet.
+> written and checked. The screen is built, and shows in the app as *Quotable Barks*.
 >
 > - [x] Stage 1, the trial list: three volumes (2026-12-28)
 > - [x] Stage 2, the other twenty-eight volumes (2026-12-29)
 > - [x] Stage 3, what the Ledger and this can share (2026-12-29)
 > - [x] Stage 4, the table and its checks (2026-12-29)
-> - [ ] Stage 5, the chapters and the screen
+> - [x] Stage 5, the chapters and the screen (2026-12-29)
 > - [ ] Stage 6, finish
 
 A screen of the best lines in Barks's stories: what the ducks say, what they think, and what the
@@ -452,7 +452,7 @@ Each stage is its own change, green on its own.
 
 ## Open questions
 
-1. **The name.** *Quotable Ducks* is my choice; *Well Said!* is the second.
+1. **The name.** Settled 2026-12-29: readers see *Quotable Barks*. This file keeps its first name.
 2. **How long?** The marks came to 984. All of them, or fewer?
 3. **The stories of 1969 to 1971.** Leave all fifteen out? I would.
 4. **A quote of the day** on the front page, once there is a table to take it from? Not planned, but

@@ -8,7 +8,7 @@ button, and the keyboard's focus is shown on it by the app's ring. What to show 
 What a row says is its book's own, so a book makes its rows, from the parts here: the row
 that is a button (`QuoteBookRow`), the words as lettered in a balloon (`QuoteBalloon`), and
 texts that wrap (`wrapped_text`) one under another (`text_column`). The Ledger's are in
-``ui/ledger_rows.py``.
+``ui/ledger_rows.py`` and Quotable Barks' in ``ui/quotable_rows.py``.
 
 Built here and not in a kv rule, as the atlas's rows are: a chapter's are made as it is
 first shown. They are kept until the book closes, since the focus goes up and down past
@@ -17,7 +17,7 @@ the same few chapters.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, override
+from typing import TYPE_CHECKING, Any, ClassVar, override
 
 from barks_kivy_ui.scrolling import ReaderScrollView
 from kivy.animation import Animation
@@ -39,6 +39,8 @@ from .reader_keyboard_nav import clear_focus_in_list, update_focus_in_list
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from kivy.uix.widget import Widget
+
     from barks_reader.core.quote_book import QuoteChapter
 
 # Makes the widget of a book's row, given its place in the chapter, for the stripe behind it.
@@ -59,11 +61,7 @@ _CHAPTER_FOCUS_GROUP = "quote_chapter_focus"
 _ROW_FOCUS_GROUP = "quote_row_focus"
 
 _NO_COLOR = (0, 0, 0, 0)
-# The balloon a quote is in: old newsprint and not the page's white, so that a screenful of
-# them does not outshine the rest of the row. The same under every theme, as a comic's is.
-_BALLOON_COLOR = (0.76, 0.70, 0.58, 1.0)
 _BALLOON_INK = (0.07, 0.05, 0.03, 1.0)
-_BALLOON_PADDING = (9, 4)  # dp
 _BALLOON_RADIUS = 9  # dp
 # A space a line does not break at.
 _NO_BREAK = "\u00a0"
@@ -104,6 +102,11 @@ class QuoteBalloon(Label):
 
     """
 
+    # Old newsprint and not the page's white, so that a screenful of balloons does not
+    # outshine the rest of the row. The same under every theme, as a comic's is.
+    COLOR: ClassVar[tuple[float, float, float, float]] = (0.76, 0.70, 0.58, 1.0)
+    PADDING: ClassVar[tuple[float, float]] = (9, 4)  # dp
+
     def __init__(self, quote: str) -> None:
         super().__init__(
             # No dash is left alone at the start of a line.
@@ -112,7 +115,7 @@ class QuoteBalloon(Label):
             font_size=dp(_QUOTE_FONT_SIZE),
             color=_BALLOON_INK,
             halign="left",
-            padding=(dp(_BALLOON_PADDING[0]), dp(_BALLOON_PADDING[1])),
+            padding=(dp(self.PADDING[0]), dp(self.PADDING[1])),
             size_hint=(None, None),
         )
         # How wide the words are on one line, with the padding.
@@ -120,8 +123,8 @@ class QuoteBalloon(Label):
         self._on_one_line = self.texture_size[0]
         # pyrefly: ignore[missing-attribute]  # Kivy sets `canvas` in Widget.__init__.
         with self.canvas.before:  # ty: ignore[missing-union-attribute]
-            Color(*_BALLOON_COLOR)
-            self._balloon = RoundedRectangle(radius=[dp(_BALLOON_RADIUS)])
+            Color(*self.COLOR)
+            self._draw_the_ground()
         self.bind(pos=self._blow_up, size=self._blow_up, texture_size=self._grow)
         # Its texture is made already: words that fit on a line may never change its size.
         self._grow()
@@ -133,6 +136,10 @@ class QuoteBalloon(Label):
 
     def _grow(self, *_args: object) -> None:
         self.height = self.texture_size[1]
+
+    def _draw_the_ground(self) -> None:
+        """Draw what is behind the words, in its color; `_blow_up` gives it its size."""
+        self._balloon: Rectangle = RoundedRectangle(radius=[dp(_BALLOON_RADIUS)])
 
     def _blow_up(self, *_args: object) -> None:
         self._balloon.pos = self.pos
@@ -164,11 +171,12 @@ class QuoteChapterRow(QuoteBookRow):
         self._ground_color.rgba = theme().accent_selection if is_shown else _NO_COLOR
 
 
-def text_column(*lines: Label) -> BoxLayout:
+def text_column(*lines: Widget) -> BoxLayout:
     """Return some wrapped texts and balloons one under another, at the top of the row.
 
     Args:
-        lines: The texts, from `wrapped_text`, and the balloons.
+        lines: The texts, from `wrapped_text`, and the balloons, or whatever else takes the
+            width it is given and is as tall as it needs.
 
     """
     column = BoxLayout(

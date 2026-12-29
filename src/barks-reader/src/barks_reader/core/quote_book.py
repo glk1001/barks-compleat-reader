@@ -5,7 +5,8 @@ work alike, so all of that is shared: where the reader is and what each key does
 (``quote_book_cursor.py``), the screen (``ui/quote_book_screen.py``), and its chapters,
 lists and balloons (``ui/quote_book_panels.py``). A `QuoteBook` is what is left: what one
 book has that another has not. How its rows are drawn is the screen's to be told, since a
-row is a widget: the Ledger's, *Dollars and Cents*, are in ``ui/ledger_rows.py``.
+row is a widget: the Ledger's, *Dollars and Cents*, are in ``ui/ledger_rows.py``, and
+Quotable Barks' in ``ui/quotable_rows.py``.
 """
 
 from __future__ import annotations

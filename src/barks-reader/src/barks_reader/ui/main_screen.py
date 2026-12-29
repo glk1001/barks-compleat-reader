@@ -1360,6 +1360,11 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         self._nav.restore_focus_after_reader()
 
     @override
+    def on_quotes_closed(self) -> None:
+        self._is_active(active=True)
+        self._nav.restore_focus_after_reader()
+
+    @override
     def on_sound_effects_closed(self) -> None:
         self._is_active(active=True)
         self._nav.restore_focus_after_reader()
