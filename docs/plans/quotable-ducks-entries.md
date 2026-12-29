@@ -20,8 +20,11 @@
 > **The sixth batch is marked, 2026-12-29: 89 of its 113 are kept.** Volumes 19, 20 and 21, under
 > [[#The sixth batch]].
 >
-> **The seventh batch is marked, 2026-12-29: 93 of its 114 are kept.** Volumes 22, 23 and 24, at the
-> end, under [[#The seventh batch]]. What follows here is about the trial.
+> **The seventh batch is marked, 2026-12-29: 93 of its 114 are kept.** Volumes 22, 23 and 24, under
+> [[#The seventh batch]].
+>
+> **The eighth batch is marked, 2026-12-29: 89 of its 108 are kept.** Volumes 25, 26 and 28, at the
+> end, under [[#The eighth batch]]. What follows here is about the trial.
 
 121 quotes from 37 stories, picked by reading everything that is said, thought or narrated in the
 three volumes, but for balloons of under four words. The 103 I would keep are ticked. The other 18
@@ -2689,3 +2692,332 @@ batch's, so M114, W69, D68 and so on are the first new ones.
   - (the caption): THERE ARE JOBS AND JOBS IN THE WORLD, BUT DONALD NEVER SEEMS TO FIND ONE THAT HE CAN DO!
 - [x] **C40** *All at Sea*, p. 1 (1960): the opening line
   - (the caption): UNCLE SCROOGE HAS JUST MADE TEN MILLION DOLLARS — AND HE'S FUMING ABOUT IT!
+
+## The eighth batch
+
+108 quotes from 37 stories in volumes 25, 26 and 28 (1959 to 1962). **Marked: 89 are kept.** I had
+ticked 84, not all the same ones, and the other 24 have **(?)**. The numbers go on from the seventh
+batch's, so M136, W79, D78 and so on are the first new ones.
+
+- **Three chapters share the lead,** with 15 each: On Money, Work, and Words to Live By.
+- **Three are thin:** The Nephews Reply and The Narrator have only 4, and Insults and Threats only 5.
+- **I left out the mock-Indian talk** of *The Golden Nugget Boat*, what the Amazon Indians say in *A
+  Spicy Tale*, the witch doctor of *That Small Feeling*, and the remarks about Persia in *Cave of Ali
+  Baba*. The first two and the last still have other lines here.
+- **Not here:** 17 stories that Barks drew from another's script, or that are later than 1966, and
+  volume 28's *Pied Piper of Duckburg*, for the same reason as volume 24's.
+
+### More: On Money
+
+15 quotes, 13 ticked to start with.
+
+- [x] **M136** *Turkey Trouble*, p. 9 (1960): Gladstone has paid Donald fifty dollars to hunt turkeys on his land, and caught chickens
+  - Donald: I NEVER SAID THEY WERE TURKEYS!
+  - Gladstone: AND I DIDN'T ASK! YOU CHEATED ME FAIR AND SQUARE!
+- [x] **M137** *Missile Fizzle*, p. 2 (1960): Donald sweeps up after the rockets that blow up at the missile base
+  - General Bragg: YOU'LL HAVE TO MAKE THOSE BROOMS LAST LONGER, DUCK! CONGRESS IS YELLING THAT WE'RE WASTING MONEY HERE!
+- [x] **M138** *That's No Fable!*, p. 2 (1960): Uncle Scrooge could have had the Fountain of Youth for forty dollars
+  - Grandma Duck: WHY, LANDS O' GOSHEN! THE FOUNTAIN OF YOUTH WOULD BE THE MOST VALUABLE PIECE OF PROPERTY ON EARTH! WHY DIDN'T HE BUY IT?
+  - Scrooge: BECAUSE THE PRICE WAS TOO HIGH! AND THAT'S NO FABLE!
+- [x] **M139** *Clothes Make the Duck*, p. 1 (1960): he is hoping that nobody invites him out
+  - Scrooge (thinks): ONE THING I HATE ABOUT THIS SEASON OF THE YEAR IS THE CONFOUNDED PARTIES PEOPLE FEEL THEY MUST GIVE!
+  - Scrooge (thinks): PARTIES WHICH REQUIRE INVITED GUESTS TO WEAR COSTLY NEW CLOTHES!
+- [x] **M140** *Billions in the Hole*, p. 12 (1960): a ray has shrunk him, and he is about to be eaten by ants
+  - Scrooge: OH, WELL! I'M SITTING HERE ON THE FIRST DIME I EVER OWNED AND HOLDING MY MONEY BIN BESIDE ME! WHAT COULD BE A BETTER TIME TO GO?
+- [x] **M141** *Chugwagon Derby*, p. 3 (1960): why he hid his horseless carriage away in a barn
+  - Scrooge (thinks): YES, THERE IT IS, JUST AS I LEFT IT WHEN I DISCOVERED I COULD WALK PLACES CHEAPER THAN THIS CAR COULD HAUL ME!
+  - Scrooge (thinks): ALSO I COULD WALK PLACES FASTER!
+- [x] **M142** *Gift Lion*, p. 1 (1961): the lock on his money bin is broken
+  - Scrooge: I CAN'T AFFORD TO HIRE GUARDS — AND, BESIDES, I DON'T TRUST GUARDS!
+- [x] **M143** *The Midas Touch*, p. 1 (1961): Donald says that some people think his first dime is a lucky charm
+  - Scrooge: BAH! MERE SUPERSTITION! THRIFTINESS IS THE SECRET OF MY WEALTH!
+- [ ] **M144** **(?)** *Cave of Ali Baba*, p. 9 (1961): an archaeologist says that giant birds must live near the treasure
+  - Scrooge: SO WHAT? IT ISN'T ROCS WE'RE AFTER — IT'S ROCKS!
+- [x] **M145** *The Unsafe Safe*, p. 5 (1961): Uncle Scrooge has shown them the first dime he ever owned
+  - Donald: YOU'VE TOLD US ABOUT THAT DIME TWELVE HUNDRED AND ELEVEN TIMES, UNCLE SCROOGE!
+  - a nephew: NO, UNCA DONALD — TWELVE HUNDRED AND TWELVE TIMES!
+- [x] **M146** *The Unsafe Safe*, p. 9 (1961): he is watching kangaroos, with his money bin locked up behind a new safe door
+  - Scrooge: PHOOEY! THEY CAN'T JUMP HALF AS HIGH AS I CAN! I'M SO HAPPY ABOUT MY MONEY BEING SAFE!
+- [x] **M147** *Much Luck McDuck*, p. 1 (1961): he is eating at Donald's house
+  - Scrooge: NO DOUBT YOU LADS HAVE OFTEN WONDERED HOW I BECAME SO RICH!
+  - Donald (thinks): BY EATING AT MY HOUSE IS ONE WAY!
+- [x] **M148** *Much Luck McDuck*, p. 1 (1961): his nephews suppose that he has always been lucky
+  - Scrooge: I GOT RICH BECAUSE I ALWAYS MADE MY OWN LUCKY BREAKS!
+- [x] **M149** **(?)** *A Spicy Tale*, p. 10 (1962): he is teaching a class in how to get rich
+  - Scrooge: THE FIRST STEP TOWARD GETTING RICH IS TO SAVE A FEW DOLLARS!
+  - Scrooge: YOUR SAVINGS WILL PLEASE THE BANKERS! THE BANKERS WILL LEND YOU MORE DOLLARS!
+  - Scrooge: WITH THE BORROWED MONEY, YOU BUY SOMETHING LOW AND SELL IT HIGH!
+- [x] **M150** *Nest Egg Collector* (1962): a guest at a party for famous collectors has asked what he collects
+  - Scrooge: I'M AFRAID I'M JUST A NOBODY!
+  - Scrooge: ALL I COLLECT IS SOME DIRTY OLD MONEY!
+
+### More: Work, and How to Avoid It
+
+15 quotes, 12 ticked to start with.
+
+- [x] **W79** *Balloonatics*, p. 3 (1960): the nephews' games keep scattering the leaves he has raked
+  - Donald (thinks): I WISH KIDS COULD MAKE UP GAMES AT CLEANING LAWNS!
+- [x] **W80** *The Village Blacksmith*, p. 2 (1960): he is the village blacksmith
+  - Donald: BUSINESS HAS BEEN TERRIBLE! EVER SINCE I GOT THE SHOES BACKWARD ON THE MAYOR'S HORSE, PEOPLE HAVE SHUNNED MY SHOP LIKE A PLAGUE!
+- [x] **W81** *The Village Blacksmith*, p. 4 (1960): Donald has taken a water pump apart to mend it
+  - Huey: AND, BESIDES, UNCA DONALD, DO YOU KNOW HOW TO PUT ALL THIS STUFF BACK TOGETHER?
+  - Donald: OF COURSE, I KNOW! I KNEW HOW TO TAKE IT APART, DIDN'T I?
+- [x] **W82** *The Golden Nugget Boat*, p. 1 (1961): he has called them in to tell them to work hard and get rich
+  - Scrooge: NOW, DONALD AND GLADSTONE, I'VE TOLD YOU MANY TIMES THAT YOU SHOULD HAVE SOCKED AWAY A FAT FORTUNE AT YOUR AGE! AND WHAT HAVE YOU GOT?
+  - Donald: I'VE GOT THREE WEEKS COMING ON MY JOBLESS PAY!
+- [x] **W83** *The Golden Nugget Boat*, p. 3 (1961): he has a pass to a television quiz, with a tour of Alaska for a prize
+  - Gladstone: PHOOEY! I WON'T EVEN TRY! ANSWERING QUESTIONS IS A FORM OF WORK — AND I NEVER WORK!
+- [x] **W84** *The Golden Nugget Boat*, p. 3 (1961): asked on a television quiz whether he found gold in Alaska
+  - Scrooge: TONS OF IT! AND I WORKED TO FIND IT! I WORKED SIX MONTHS EVERY DAY AND SIX MONTHS EVERY NIGHT!
+- [x] **W85** **(?)** *The Golden Nugget Boat*, p. 10 (1961): he has three days to find the biggest gold nugget
+  - Gladstone: I'M NOT GOING PROSPECTING TILL SOME HOUR WHEN THE SUNSHINE IS SINGING LOVESONGS TO THE BUTTERCUPS!
+- [x] **W86** *The Golden Nugget Boat*, p. 12 (1961): he is digging for gold in Alaska
+  - Scrooge: PULL THOSE WOLVES OFF MY BACK SO I CAN DIG! TIME IS GETTING SHORT!
+- [x] **W87** *Bongo on the Congo*, p. 1 (1960): he is chasing Donald, to make him his heir
+  - Scrooge: THERE'S REALLY NO WORK TO BEING A TYCOON! THE DUTIES ARE FUN ALL THE TIME! DONALD, DO YOU HEAR ME?
+- [ ] **W88** **(?)** *Bongo on the Congo*, p. 7 (1960): they are on their way to see about a small problem at one of Uncle Scrooge's mines
+  - Dewey: WHAT A NIGHT — STUMBLING THROUGH BOGS AND BRAMBLES AND VIPER NESTS!
+  - Donald: QUIET, BOYS! THIS IS THE WAY TYCOONS HAVE FUN!
+- [x] **W89** *You Can't Win*, p. 1 (1960): she has met Gyro on his way to go fishing
+  - a lady: LAND SAKES! AN INVENTIVE GENIUS LIKE YOU WASTING HIS TIME FISHING — IT'S SCANDALOUS!
+- [x] **W90** *A Spicy Tale*, p. 1 (1962): he is about to have a cup of tea, and then go on counting
+  - Scrooge (thinks): AFTER SIXTEEN HOURS OF COUNTING MONEY, I'M BEAT! WE BILLIONAIRES SURE HAVE A HARD LIFE!
+- [x] **W91** **(?)** *A Spicy Tale*, p. 4 (1962): Donald has volunteered for a job, and found out why nobody else did
+  - Scrooge: YOU'RE STUCK WITH THE JOB! MAKE YOURSELF LAST AT LEAST ONE PAYDAY!
+- [x] **W92** *Oddball Odyssey*, p. 1 (1962): Uncle Scrooge wants them to sail to Italy with him
+  - Donald: WE'D RATHER FISH, UNCLE SCROOGE!
+  - Scrooge: THIS TREASURE IS THE LOOT THAT ULYSSES TOOK WITH HIM FROM THE RUINS OF TROY!
+  - Donald: NOW WE'RE SURE WE'D RATHER FISH!
+- [x] **W93** *Posthasty Postman*, p. 1 (1962): he has just been made a postman
+  - Gyro: NOT DOGS, RAIN, MUD, BOOGERMEN, NOR DARK OF NIGHT CAN KEEP ME FROM MY APPOINTED ROUNDS!
+
+### More: Donald on Donald
+
+6 quotes, 6 ticked to start with.
+
+- [x] **D78** *Balloonatics*, p. 10 (1960): the balloon that Donald was riding in has burst
+  - a nephew: ARE YOU HURT, UNCA DONALD?
+  - Donald: YES! ... TO THE BOTTOM OF MY SOUL!
+- [x] **D79** *Mystery of the Loch*, p. 7 (1960): he ran from the sea serpent he had come to photograph
+  - Donald: I-I'M SORRY, BOYS! I MADE A MISTAKE ABOUT MY BRAVERY!
+- [x] **D80** *Mystery of the Loch*, p. 8 (1960): the nephews have bought him a haggis
+  - Donald: IS THIS SOMETHING I'M SUPPOSED TO EAT, OR JUST VIEW FROM A DISTANCE?
+- [x] **D81** *Rocks to Riches*, p. 3 (1960): he is hunting for gems in the desert
+  - Donald (thinks): TO A GREENHORN, THAT ROCK WOULD LOOK LIKE ANY OTHER ROCK, BUT TO MY TRAINED EYE, IT REVEALS ITS HIDDEN SPLENDOR!
+  - Donald (thinks): I WENT TO NIGHT SCHOOL TWO NIGHTS TO LEARN ALL ABOUT ROCKS!
+- [x] **D82** *Missile Fizzle*, p. 2 (1960): he thinks there is a spy at the missile base
+  - Donald: THE GENERAL IS ONE OF THE SEVEN HUNDRED MEN ON THE BASE I THINK COULD BE THE SPY!
+  - Huey: HOW MANY MEN WORK ON THE BASE, UNCA DONALD?
+  - Donald: SEVEN HUNDRED AND TWO!
+- [x] **D83** *Mythtic Mystery*, p. 8 (1960): a damsel of Valhalla has called him a handsome duck
+  - Donald: AW, I'M NOT REALLY HANDSOME! I JUST LOOK THAT WAY!
+
+### More: Donald Against the World
+
+11 quotes, 8 ticked to start with.
+
+- [x] **A54** *The Dog-sitter*, p. 6 (1960): he is out after dark, chasing a dog that he was meant to be minding
+  - Donald: THERE'S NO USE TRYING TO ESCAPE ME! I'M SO MAD I CAN SEE IN THE DARK!
+- [x] **A55** *Mystery of the Loch*, p. 4 (1960): he has dived with a camera, to look for a sea serpent
+  - Donald: THE LOCH IS SO FULL OF PHOTOGRAPHERS THERE'S NO ROOM FOR MONSTERS!
+- [x] **A56** *Turkey Trouble*, p. 1 (1960): Daisy's club is meeting
+  - Donald: EVERY TIME THOSE WOMEN GET TOGETHER THEY DREAM UP SOME WACKY BUSINESS FOR DUCKBURG'S MEN TO DO!
+- [x] **A57** *The Golden Nugget Boat*, p. 9 (1961): Gladstone has just won every prize in an Alaskan town
+  - Scrooge: DRAG ME AWAY TO THE SLAG DUMP, BOYS! THE WORSE I TREAT THAT GANDER, THE LUCKIER HE BECOMES!
+- [ ] **A58** **(?)** *The Golden Nugget Boat*, p. 13 (1961): he is waiting for Uncle Scrooge to dig up a nugget that they have hidden
+  - Donald: UH, OH! EVERYTHING'S LOOKING TOO ROSY ALL AT ONCE!
+- [ ] **A59** *Clothes Make the Duck*, p. 6 (1960): he is running away from an invitation to a party
+  - Scrooge (thinks): I IMAGINE I'M THE FIRST TRAMP THAT EVER STOLE A RIDE ON ONE OF HIS OWN RAILROADS!
+  - Scrooge (thinks): AND THE FIRST TRAMP THAT EVER GOT CHASED OFF BY ONE OF HIS OWN BRAKEMEN!
+- [ ] **A60** **(?)** *Gift Lion*, p. 3 (1961): a Beagle Boy in disguise is offering Uncle Scrooge a lion
+  - The Beagle Boys: I WANT TO MAKE YOU A PRESENT OF LEO! I AM A GREAT ADMIRER OF YOURS, MR. McDUCK, AND I THOUGHT YOU MIGHT LIKE HIM FOR A PET!
+  - Scrooge: STAY AT THAT END OF THE GUN, ADMIRER!
+- [x] **A61** *The Bear Tamer*, p. 4 (1959): Gladstone is looking for the bear repellent
+  - Gyro: HURRY WHILE MOST OF ME IS STILL OUTSIDE THE BEAR!
+- [x] **A62** *Deep Down Doings*, p. 7 (1961): he tied his pearls to the tails of some salmon, and does not know where they are going
+  - Scrooge: I GUESS I WAS TOO SMART FOR MY OWN GOOD! I'VE GONE AND FRUSTRATED MYSELF!
+- [x] **A63** *Tricky Experiment*, pp. 7–8 (1962): Uncle Scrooge's money has just been stolen
+  - Donald: UNCLE SCROOGE, YOU'RE THE GUY WHO BRAGGED A WHILE AGO THAT HE NO LONGER NEEDED THE POLICE!
+  - Scrooge: I NEED 'EM NOW! WHERE'S MY MONEY TANK? WHERE ARE THE COPS? ... COPS ARE NEVER AROUND WHEN YOU NEED 'EM!
+- [ ] **A64** **(?)** *Finny Fun*, p. 3 (1962): his performing porpoises got no applause, and the pretty girls did
+  - Gyro: GO ON BACK TO THE SEA, PORPOISES! YOU AND I JUST HAVEN'T ANY GLAMOR!
+
+### More: Insults and Threats
+
+5 quotes, 4 ticked to start with.
+
+- [x] **I89** *Rocks to Riches*, p. 8 (1960): Donald's rock polisher has ground his diamonds down to the size of peas
+  - Scrooge: YOU BRIGAND! YOU OUTLAW! YOUR MACHINE RUINED MY FORTUNE IN DIAMONDS! I'LL SUE YOU FOR YOUR BACK TEETH!
+- [x] **I90** *Missile Fizzle*, p. 6 (1960): of a professor who sends fruit flies into space
+  - Louie: I WOULDN'T TRUST HIM AS FAR AS A FRUIT FLY COULD THROW HIM BY HIS WHISKERS!
+- [x] **I91** *The Madball Pitcher*, p. 3 (1959): the baseball team has found that it cannot hit a straight pitch
+  - Donald: HAVE YOU ANY IDEAS, GYRO?
+  - Gyro: NONE THAT I WOULD MENTION OUT LOUD!
+- [x] **I92** *Madcap Inventors*, p. 1 (1961): Gyro has just made a plum tree bear breadfruit
+  - the neighbor: I'D SAY THAT WAS QUITE AN INVENTION, NEIGHBOR, IF I HADN'T SEEN BETTER!
+- [x] **I93** **(?)** *Madcap Inventors*, p. 2 (1961): his new neighbor invents things too
+  - Gyro (thinks): A MASTER, IS HE? .. OF ALL THE WORLD'S PEOPLE, INVENTORS ARE THE ONES I CAN'T STAND!
+
+### More: The Nephews Reply
+
+4 quotes, 4 ticked to start with.
+
+- [x] **N84** *Froggy Farmer*, p. 2 (1959): Donald is raising frogs, to sell their legs
+  - a nephew: IT TAKES OUR UNCA DONALD TO GET RICH THE SLOW WAY!
+- [x] **N85** *Mystery of the Loch*, p. 3 (1960): Donald has taken them abroad, to photograph a wonder of the world
+  - Dewey: I FORGOT TO ASK THE CUSTOMS OFFICER WHAT COUNTRY THIS IS WE'VE LANDED IN!
+  - Huey: IT DOESN'T MATTER! WE'RE STUCK WITH IT!
+- [x] **N86** *Clothes Make the Duck*, p. 3 (1960): Daisy wants Uncle Scrooge to come to her club party, in formal clothes
+  - Dewey: IMAGINE UNCA SCROOGE BUYING A COSTLY CUT-AWAY COAT TO GO TO A PARTY!
+  - Louie: IT WOULD SPOIL HIS WHOLE EVENING!
+- [x] **N87** *The Midas Touch*, p. 16 (1961): Magica is about to melt Uncle Scrooge's first dime, and he and Donald are in danger
+  - Dewey: PHOOEY ON A DIME! WE'VE GOT KINFOLKS TO SAVE!
+
+### More: Rogues
+
+12 quotes, 10 ticked to start with.
+
+- [ ] **R59** *Turkey Trouble*, p. 5 (1960): he has just sold Donald a patch of forest
+  - I.M. Slick (thinks): HAW! THAT OLD TURKEY TRICK AND THE HIDDEN HUNTING SIGN HAVE SOLD MORE PLOTS OF THIS WORTHLESS FOREST THAN A FOOL COULD COUNT!
+- [x] **R60** *That's No Fable!*, pp. 2–3 (1960): he wants cheap land in Florida, to build a city on
+  - Scrooge: IN A SWAMP! FORTY MILES FROM THE NEAREST ROAD!
+  - J. Slick: SURE! BUT WHO WANTS ROADS? IN FLORIDA PEOPLE USE BOATS!
+- [x] **R61** *Billions in the Hole*, p. 3 (1960): there is a new janitor at his satellite factory
+  - Scrooge: WHY, HE HAS PAROLE PAPERS FROM FIVE DIFFERENT PRISONS SAYING HE'S JUST A WONDERFULLY GOOD BOY!
+- [x] **R62** *Billions in the Hole*, p. 14 (1960): to the ants that are about to eat him
+  - The Beagle Boys: WE'VE GOT TO REPORT TO OUR PROBATION OFFICER TOMORROW!
+- [x] **R63** *Gift Lion*, p. 2 (1961): they have tapped the telephone at the money bin
+  - The Beagle Boys: AFTER TEN YEARS OF LISTENING TO SCROOGE'S PHONE CALLS WE FINALLY HEAR SOMETHING USEFUL!
+- [x] **R64** *Gift Lion*, p. 3 (1961): they are on their way into the money bin
+  - The Beagle Boys: SHALL WE TAKE A BILLION DOLLARS OR JUST A FEW TRILLION?
+  - The Beagle Boys: WHICH IS THE MOST?
+- [x] **R65** *Deep Down Doings*, p. 7 (1961): the treasure box that they dived for is empty
+  - The Beagle Boys: MAYBE OYSTERS CAME AND GOBBLED THEM UP!
+  - The Beagle Boys: OYSTERS DON'T LIKE POILS! OYSTERS HATE THEM!
+- [x] **R66** *The Unsafe Safe*, p. 7 (1961): they have been told to stop blowing up Uncle Scrooge's safe
+  - Chief O'Teal: BECAUSE A LITTLE OLD LADY ACROSS THE STREET HAS COMPLAINED ABOUT THE NOISE!
+  - The Beagle Boys: OUR UNION RULES WON'T LET US DISTURB LITTLE OLD LADIES!
+- [x] **R67** *The Unsafe Safe*, p. 10 (1961): Magica has asked to borrow every instrument in a music shop
+  - the music merchant: I DON'T LEND INSTRUMENTS TO JUST ANYBODY, MISS! WHAT'S YOUR NAME?
+  - Magica De Spell: MAGICA DE SPELL! SEE IF YOU CAN REMEMBER THAT WHEN YOU COME TO!
+- [x] **R68** *Tricky Experiment*, p. 5 (1962): they have cornered a tank full of million-dollar bills
+  - The Beagle Boys: NEVER HAVE WE BEAGLE BOYS BEEN NEARER TO HAVING GIANTISM OF THE POCKET BOOK!
+- [x] **R69** **(?)** *Oddball Odyssey*, p. 6 (1962): Magica, in disguise, is pretending to have a treasure for sale
+  - Donald: YOU SURE LOOK ENCHANTING MAM'SELLE.
+  - Magica De Spell: I WORK AT IT, SIGNORS!
+- [ ] **R70** **(?)** *Oddball Odyssey*, p. 9 (1962): the nephews have rescued Uncle Scrooge from her
+  - Magica De Spell: (SST! SFT! SPUT!) THEY'VE FOILED ME ... THE IMPS! I'M SO MAD I COULD KICK HOLES IN BRICK WALLS!
+  - Magica De Spell: WAK! I DID KICK A HOLE IN THAT BRICK WALL! WHAT'S BEHIND THERE, ANYWAY?
+
+### More: Words to Live By
+
+15 quotes, 14 ticked to start with.
+
+- [x] **L88** *The Fraidy Falcon*, p. 3 (1960): a gentle young falcon has been put out of falcon school
+  - Huey: THAT TRAINER TOSSED THIS LITTLE FELLOW OUT INTO THE CRUEL WORLD FOR MERELY BEING PLEASANT!
+- [x] **L89** *The Golden Nugget Boat*, p. 11 (1961): he can find no gold in hills that others have picked over
+  - Scrooge: COME ON, BOYS! THERE HAS TO BE SOME COUNTRY AHEAD SO WILD NOBODY'S CAUGHT UP TO IT!
+- [x] **L90** *The Golden Nugget Boat*, p. 12 (1961): he has dug for days where he once struck it rich, and found nothing
+  - Scrooge: I'VE GOT TO STOP AND REST, BOYS! I-I GUESS I'M NOT AS TOUGH AS I USED TO BE!
+  - Scrooge: OR AS GOOD A PROSPECTOR! MAYBE WHEN I FOUND MY FORTUNE, ANYBODY COULD GET RICH!
+- [x] **L91** *The Golden Nugget Boat*, p. 17 (1961): his nephews had secretly buried some gold for him to find
+  - Scrooge: I DON'T MIND LOSING THE GOLD BOAT OR THE CONTEST, BOYS! IT'S THE FACT THAT YOU HAD TO HELP ME THAT HURTS!
+- [ ] **L92** **(?)** *Mythtic Mystery*, p. 6 (1960): Donald has said that surely a guest does not have to fight
+  - a Valhallan warrior: IN VALHALLA IT'S SOCIAL GOOD MANNERS FOR GUESTS AND HOSTS TO FIGHT!
+- [x] **L93** *Mythtic Mystery*, p. 13 (1960): two strangers from a quiet little planet are shown Duckburg
+  - Vulcan: WHAT NOISE! WHAT SMOKE! WHAT CONFUSION!
+  - Thor: ADZOOKS! WHAT TRAFFIC JAMS! IS IT LIKE THIS ALL THE TIME?
+- [x] **L94** *The Midas Touch*, p. 2 (1961): a sorceress has come to his office
+  - Scrooge: OF COURSE! ANYONE WACKY ENOUGH TO THINK HERSELF A SORCERESS IS BOUND TO BE HARMLESS!
+- [x] **L95** *The Bear Tamer*, p. 2 (1959): Gladstone needs help to win a title at his lodge
+  - Gladstone: THE ROYAL ORDER OF HORSESHOE KIDS IS CHOOSING A NEW KING OF LUCK, AND THE WINNER WILL BE THE FIRST MEMBER TO SUBDUE A BEAR BAREHANDED!
+  - Gyro: I'D JOIN ANOTHER LODGE!
+- [x] **L96** *You Can't Win*, p. 1 (1960): Gyro would rather go fishing
+  - a lady: LOOK AT THE TREES AROUND THE LIBRARY, FOR INSTANCE! SURELY YOU CAN INVENT WAYS TO MAKE THEM LOOK BETTER!
+  - Gyro: THEY LOOK FINE TO ME!
+- [x] **L97** *Duckburg's Day of Peril*, p. 2 (1961): a giant robot is heading for town, and someone has called for a cannon
+  - a crewman: IT'S UNLAWFUL TO SHOOT CANNONS IN THE CITY LIMITS! HE'LL DESTROY DUCKBURG BEFORE WE CAN GET THE LAW REPEALED!
+- [x] **L98** *Cave of Ali Baba*, p. 2 (1961): he has been told that the hill they are on was once a city
+  - Dewey: GOLLY! THIS MOUND OF DUST WAS HOUSES AND PALACES THAT PEOPLE LIVED IN!
+- [x] **L99** *Much Luck McDuck*, p. 7 (1961): Uncle Scrooge has found the makings of cement under the field where they play
+  - a nephew: WE END UP WITH A CEMENT FACTORY ON OUR ONE-TIME PLAYGROUND!
+- [x] **L100** *Oddball Odyssey*, p. 16 (1962): Magica has taken his first dime, and turned his nephews into animals
+  - Scrooge: MY NEPHEWS ARE LOST — ALL THAT I VALUED IN THE WORLD IS LOST!
+- [ ] **L101** *Buffaloed by Buffaloes*, p. 4 (1961): Gyro has invented a power plant that is worked by buffaloes, to save labor
+  - Mr. Quacksoap: IT'S TAKING MORE MEN TO PUSH THE BUFFALOES THAN IT USED TO TAKE TO PUMP THE WATER!
+- [x] **L102** *Madcap Inventors*, p. 1 (1961): a publisher has sent him a book to try
+  - Gyro (thinks): "HOW TO GET ALONG WITH YOUR ENEMIES"! HA! I HAVE NO ENEMIES!
+  - Gyro (thinks): I'M TOO BUSY INVENTING THINGS TO EVEN HAVE FRIENDS!
+
+### More: Out of the Blue
+
+11 quotes, 3 ticked to start with.
+
+- [ ] **O109** **(?)** *Balloonatics*, p. 9 (1960): Donald, in a balloon ten stories tall, has drifted over an air base
+  - a pilot: THE GENERAL'S ORDERS ARE DESTROY THAT DUCK! IT CAN'T BE THAT BIG AND BE HARMLESS!
+- [x] **O110** *The Village Blacksmith*, p. 8 (1960): the mayor has said that the town's last cannon will be made into plowshares
+  - a voice in the crowd: BUT WHO WANTS TO PLOW?
+- [ ] **O111** **(?)** *The Village Blacksmith*, p. 10 (1960): the town's old cannon was loaded, and has gone off at the picnic
+  - Louie: YES! A CANNON BALL IN THE ICE CREAM IS BAD ENOUGH, BUT A RED-HOT CANNON BALL IS THE VERY END!
+- [x] **O112** **(?)** *The Fraidy Falcon*, p. 2 (1960): he runs a school for falcons
+  - the falcon trainer: WE EXPECT ALL OF OUR GRADUATE BIRDS TO BE KEEN OF EYE, STRONG OF WING, AND MEAN AS SUMMER LIGHTNING!
+- [x] **O113** *The Golden Nugget Boat*, p. 3 (1961): asked on a television quiz how cold it was in Alaska
+  - Scrooge: ONCE WHEN I WAS ATTACKED BY WOLVES IT WAS SO COLD NONE OF US DARED STOP FIGHTING LEST WE FREEZE STIFF!
+  - Scrooge: WE FOUGHT TILL SPRING, AND, EVEN THEN, THE FIRST WOLF THAT STOPPED FROZE SOLID, AND THE OTHERS HAD TO HUFF AT HIM ALL SUMMER TO THAW HIM OUT!
+- [ ] **O114** **(?)** *Chugwagon Derby*, p. 5 (1960): before a race for antique cars
+  - an announcer: ATTENTION, DRIVERS! TO PEP UP THIS RACE, WE HAVE THROWN AWAY THE RULE BOOK! YOU MAY USE ANY FOUL MEANS TO BEAT THE OTHER FELLOW! JUST FOLLOW THE MARKED COURSE, AND MAY THE WORST DRIVER WIN!
+  - the drivers: OH, BOY! THAT MAKES ME THE WINNER!
+- [x] **O115** **(?)** *The Madball Pitcher*, p. 8 (1959): a ball that cannot be hit has met a bat that cannot miss
+  - the umpire: IT'S A STRIKE! IT'S A BALL! IT'S A MESS!
+- [ ] **O116** **(?)** *The Call of the Wild* (1959): he is listening to the other hunters in the woods
+  - the hunter: HOW DO THEY EVER EXPECT TO LURE A MOOSE WHEN EVEN A HUNTER CAN TELL THE CALLS ARE FAKES?
+- [x] **O117** *You Can't Win*, p. 4 (1960): Gyro has invented a tree that grows into a house
+  - a buyer: IT'S QUITE A DEAL, ALL RIGHT, MR. GEARLOOSE! BUT —
+  - a buyer: IT DOESN'T SEEM TO COME WITH WALL-TO-WALL CARPETS!
+- [ ] **O118** **(?)** *Buffaloed by Buffaloes*, p. 4 (1961): his great invention has made more work than it saves
+  - Gyro: I-I THINK I'D BETTER GET OUT OF THE COUNTRY BEFORE I HAVE ANOTHER IDEA! OH, ME!
+- [ ] **O119** **(?)** *The Great Pop Up*, p. 4 (1961): the first explorers on the moon report to Earth
+  - an astronaut: OH, OH! FIRST OFF WE SEE A SLICE OF TOAST!
+  - an astronaut: TOAST! PLAIN OLD DUCKBURG-TYPE TOAST!
+
+### More: Last Words
+
+10 quotes, 7 ticked to start with.
+
+- [ ] **E70** **(?)** *Balloonatics*, p. 10 (1960): the leaves he had raked into a pile now cover the whole yard
+  - Donald: GRAB RAKES, EVERYBODY, AND PITCH IN! THE LEAVES ARE GAINING!
+- [x] **E71** *Froggy Farmer*, p. 10 (1959): he runs a café, and has just caught Donald, who was wearing a frog suit
+  - Buck: WHAT YOU NEED IS A GOOD FEED, DONALD — SOMETHING NOURISHING!
+  - Buck: HOW ABOUT DEEP-FRIED FROG LEGS?
+- [ ] **E72** **(?)** *Rocks to Riches*, p. 10 (1960): he has just told them that the diamonds they must pay for were not real
+  - Scrooge: HEY! ... YOU'VE ALL COLLAPSED! .. I-I HAD NO IDEA THE JOKE WAS THAT FUNNY!
+- [x] **E73** *Missile Fizzle*, p. 10 (1960): he was a sweeper at the missile base, until a spy strapped him into a rocket
+  - Donald: PROF. SLYRAT HAD NO IDEA HOW MUCH MUSCLE I'D BUILT UP PUSHING THAT DOGGONED BROOM!
+- [x] **E74** *Clothes Make the Duck*, p. 8 (1960): Daisy's club took him for a hobo, and dressed him up to be its guest
+  - Scrooge (thinks): I'M IN DEEPEST DISGRACE! DAISY SAYS SHE'LL NEVER INVITE ME TO A PARTY AGAIN!
+  - Scrooge (thinks): AND BESIDES HAVING THAT TO BE THANKFUL FOR, I'VE ALSO ENDED UP WITH THIS RITZY SUIT OF THREADS!
+- [x] **E75** *Gift Lion*, p. 4 (1961): the lion that he was given was a Beagle Boy
+  - Scrooge: I IGNORED THE ADVICE ABOUT GIFT HORSES,
+  - Scrooge: AND LOOKED THIS GIFT "LION" IN THE MOUTH!
+- [x] **E76** *The Madball Pitcher*, p. 8 (1959): he invented one team's bats and the other team's ball, and has spoiled the game
+  - Gyro (thinks): I FEEL THAT I WASN'T SO HOT AS A PITCHER, BUT I'M JUST BEGINNING TO WARM UP AS A RUNNER!
+- [x] **E77** *Fast Away Castaway*, p. 4 (1961): his survival kit for castaways has buried him in ice cream
+  - Gyro: FIRST ONE I EVER INVENTED THAT FAILED ITS TEST BY BEING TOO MUCH OF A SUCCESS! ZZZZZZZ
+- [ ] **E78** **(?)** *Much Luck McDuck*, p. 7 (1961): the nephews say that Uncle Scrooge gets rich by being lucky
+  - Donald: MAYBE SO! BUT ANYBODY WHO CAN RATTLE OFF JIVE ABOUT ARGILLACEOUS AND CALCAREOUS ROCKS DOESN'T NEED MUCH LUCK!
+- [x] **E79** *Posthasty Postman*, p. 4 (1962): Gyro the postman has delivered a special letter to the main post office
+  - a post office clerk: YOU WANT ME TO READ THIS LETTER, MISTER INVENTOR GEARLOOSE? IT SAYS, "YOU'RE FIRED!"
+  - Gyro (thinks): GOLLY! THE POST OFFICE PEOPLE EVEN GIVE THEIR EX-POSTMEN A BIG SEND-OFF, TOO!
+
+### More: The Narrator
+
+4 quotes, 3 ticked to start with.
+
+- [x] **C41** *The Village Blacksmith*, p. 10 (1960): the end of Donald's day as a blacksmith
+  - (the caption): AS TOILING, REJOICING, BUNGLING, ONWARD THROUGH LIFE HE THUMPS! EACH MORNING SEES SOME TASK BEGUN THAT ENDS UP IN THE DUMPS! SOMETHING ATTEMPTED, NOTHING DONE, HE HAS EARNED HIS DAILY LUMPS!
+- [x] **C42** *Missile Fizzle*, p. 1 (1960): the opening line
+  - (the caption): AT DUCKBURG'S BUSY MISSILE BASE, TIRED, BEFUDDLED MEN TEST TOWERING ROCKETS WHICH NEVER SEEM TO GET OFF THE GROUND!
+- [x] **C43** **(?)** *That's No Fable!*, p. 1 (1960): the opening line
+  - (the caption): THROUGHOUT THE AGES THE DREAM OF EVERY DUCK HAS BEEN TO HAVE ETERNAL YOUTH!
+- [x] **C44** *The Madball Pitcher*, p. 4 (1959): Gyro has invented a baseball bat that cannot miss
+  - (the caption): LIFE WOULD BE SWEET IF ALL ITS PROBLEMS COULD BE SOLVED SO SIMPLY!

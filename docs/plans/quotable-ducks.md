@@ -3,11 +3,11 @@
 > Status: **the trial list was marked on 2026-12-28, and 101 of its 121 quotes are kept.**
 > Stage 2 is under way: volumes 5, 7 and 8 gave 92 of 146 kept, volumes 9, 10 and 11
 > gave 92 of 119, volumes 12, 13 and 15 gave 103 of 124, volumes 16, 17 and 18 gave 116 of 139,
-> volumes 19, 20 and 21 gave 89 of 113, and volumes 22, 23 and 24 gave 93 of 114.
-> That is 686 quotes so far. No code is written.
+> volumes 19, 20 and 21 gave 89 of 113, volumes 22, 23 and 24 gave 93 of 114, and volumes 25, 26
+> and 28 gave 89 of 108. That is 775 quotes so far. No code is written.
 >
 > - [x] Stage 1, the trial list: three volumes (2026-12-28)
-> - [ ] Stage 2, the other twenty-eight volumes (eighteen done: 5, 7 to 13 and 15 to 24)
+> - [ ] Stage 2, the other twenty-eight volumes (twenty-one done: all but 1 to 4 and 29 to 31)
 > - [ ] Stage 3, what the Ledger and this can share
 > - [ ] Stage 4, the table and its checks
 > - [ ] Stage 5, the chapters and the screen
@@ -242,6 +242,35 @@ What the marks say:
 - **Trimming hard first pays.** The first draft had 129 ticks, and I cut it to 90 before showing it.
 - **A doubtful line on work is not always worth a tick.** None of the three was rescued this time,
   W71, W72 and W74, nor any of the four doubtful last words.
+
+## The eighth batch
+
+Volumes 25, 26 and 28, picked and marked on 2026-12-29. **89 of the 108 are kept:** 81 of the 84 that
+were ticked to start with, and 8 of the 24 that were not. Volume 28 has a *Pied Piper of Duckburg*
+too, and it is left out like volume 24's.
+
+- **The bar stays where it is.** 81 of 84 ticks stood, a shade better than the seventh batch.
+- **The whole library now looks like about 975,** not 900. The twenty-four volumes read so far have
+  some 460,000 words that count and gave 775. The seven that are left have about 119,000, which at
+  the same rate is 200 more.
+
+| Chapter | Kept | | Chapter | Kept |
+|---|---|---|---|---|
+| On Money | 14 of 15 | | Rogues | 10 of 12 |
+| Work, and How to Avoid It | 14 of 15 | | Words to Live By | 13 of 15 |
+| Donald on Donald | 6 of 6 | | Out of the Blue | 5 of 11 |
+| Donald Against the World | 7 of 11 | | Last Words | 7 of 10 |
+| Insults and Threats | 5 of 5 | | The Narrator | 4 of 4 |
+| The Nephews Reply | 4 of 4 | | | |
+
+What the marks say:
+
+- **Only three ticks were dropped:** A59, R59 and L101. Each leans on its own plot.
+- **Exchanges held up.** One of the three, A59, is of two balloons. But most of the doubtful ones
+  that stayed out of the list are jokes that need their scene too.
+- **Doubtful last words are 0 of 7 over two batches.** If the end of a story is not plainly good, it
+  can be left out altogether.
+- **Doubtful lines on work came back,** with W85 and W91 rescued of three. So they are worth showing.
 
 ## The chapters
 
