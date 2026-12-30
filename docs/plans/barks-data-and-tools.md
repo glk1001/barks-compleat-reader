@@ -2,8 +2,9 @@
 
 <!-- cspell:ignore cbarks Datasette -->
 
-> Status: **draft for discussion, 2026-12-30**. Nothing is built. The maintainer's answers so far
-> are under *Decided*, and what is still open is at the end, under *To decide*.
+> Status: **draft for discussion, 2026-12-30**. Of the export and its tools nothing is built; the
+> speech track has begun. The maintainer's answers so far are under *Decided*, and what is still
+> open is at the end, under *To decide*.
 >
 > - [ ] Stage 1, clean-up
 > - [ ] Stage 2, the export: the core tables, and extra info moved to a text file
@@ -15,8 +16,8 @@
 >
 > The speech has its own track, which waits for none of these:
 >
-> - [x] Speech 1, a review of the audits (2026-12-30; what it found is not fixed yet)
-> - [ ] Speech 2, the grid of checks and volumes
+> - [x] Speech 1, a review of the audits (2026-12-30; most of what it found is fixed)
+> - [ ] Speech 2, the grid of checks and volumes (built 2026-12-30 on a barks-ocr branch)
 > - [ ] Speech 3, each volume to *finished*
 
 The three repos hold some 200 scripts and commands, many of them a different way of asking the
@@ -176,7 +177,7 @@ they import. Only `ocr_check` and `bubble_trails` are named by any test. For eac
 It ends with tests for each audit kept, a list of the kinds of mistake that none of them catches,
 and the audits that can go.
 
-**What the review found (2026-12-30).** Nothing has been changed yet. For the last question, 989
+**What the review found (2026-12-30)**, as it was before anything was changed. For the last question, 989
 old mistakes that had got past a speaker review were put back in a scratch copy, one a page at
 most, and `volume_audit` was run over all 31 volumes with and without them.
 
@@ -223,10 +224,28 @@ had been split in two, with none of its words lost.
 9. **Some text is out of date.** `speaker_census` says that both engines are counted, and
    `audit_groups` that a repeated note was compared, which it does not do.
 
+**What has been done about it (2026-12-30, all in barks-ocr).**
+
+| Finding | Now |
+|---|---|
+| 1, 7, 8 | Fixed |
+| 2 | Fixed. The ten findings are dealt with. 791 pages still cannot be judged, and the audit says which |
+| 3 | Partly. The raw OCR check is in, and lists 40 pages. The brief for the text-only read is a file, `docs/script-read-brief.md`. Wrong words still need a reader |
+| 4 | The grid records which volumes have had each check |
+| 5 | Fixed. "Mark OK" remembers what it was given for, and lapses when that changes. The 3,358 older marks have nothing recorded and hold as before, until it is filled in |
+| 6 | 936 warnings now. `end logo` is down to none: the last panels of the 401 stories without the logo were looked at, and no group is missing |
+| 9 | `audit_groups` is put right, `speaker_census` is not |
+
+The test with old mistakes is a script now, `audit_mutation_test.py`. Run again with the new
+checks, it took out 79 groups, and 25 of them were not noticed.
+
+**A page capture is not proof that something is absent.** A pass that misses a piece of lettering
+leaves it out of the capture as well, so only the art can say.
+
 **Not covered.** `caption_sweep` needs the working files of a vision pass and was only read, as
 were `cap_mismatch`, `audit_drift` and `closeout.sh`. About half of `ocr_check.py` was read.
 
-**The order to fix them in.** First 1, 7, 8 and 9, which are small, with tests. Then 2: let
+**The order they were to be fixed in.** First 1, 7, 8 and 9, which are small, with tests. Then 2: let
 the skipped captures in, have the check say which pages it could not judge, and add the raw OCR
 check below. Then 5 and 6, which the grid needs. Then 4, as columns of the grid. For 3, and for who
 is speaking, it takes a reader: the text-only read finds some, and the reading against the art is
@@ -252,12 +271,26 @@ their own. Most were run once and deleted, and only their lists are left, in `~/
   repeat the first one's mistakes, and did so twice.
 
 **Speech 2, the grid.** A row for each volume and a column for each check: clean, open, never run,
-or out of date because the text or the check has changed since. A new rule then shows at once which
-volumes it has not reached. The quick checks are run again each time and need no record. Only the
-reading against the art is recorded, page by page with a fingerprint of the text read, since it is
-slow and is a judgement. What is accepted is in several places now (`printed-slips.txt`,
+or out of date because the text has changed since. A new rule then shows at once which volumes it
+has not reached. The quick checks are run again each time and need no record. The slow ones are
+recorded: the text-only read, the bold, the balloon types and the reading against the art. What is
+accepted is in several places now (`printed-slips.txt`,
 `rare-word-allow.txt`, `missed-text-ignore.txt`, and marks on the groups), and one command should
 list it all.
+
+It is `speech_grid.py` in barks-ocr, and takes half a minute for all 31 volumes. A reading is
+recorded in `speech-reads.txt` by the commit of the speech repo that it left behind, not by a
+fingerprint of each page. Git has the page as it was then, so a reading is due again only when what
+it looked at has changed. The first grid, 2026-12-30:
+
+- Nothing fails, and 936 warnings are open: 435 near typos, 213 speakers who name themselves, 134
+  names to rewrite, 69 odd characters, 42 of layout, 40 of raw text and 3 others.
+- The text-only read is due again on 72 pages of 21 volumes, the balloon types on 10 pages, and the
+  bold on 3, besides volumes 14 to 20, which it had not reached.
+- **No volume has been read against the art** in the full sense agreed above. The vision pass is
+  not counted: it did not compare the bold, and thousands of groups have changed since.
+
+One command to list all that has been accepted is still to be written.
 
 **Speech 3, the volumes**, brought to *finished* one at a time.
 
