@@ -17,7 +17,7 @@
 > The speech has its own track, which waits for none of these:
 >
 > - [x] Speech 1, a review of the audits (2026-12-30; most of what it found is fixed)
-> - [ ] Speech 2, the grid of checks and volumes (built 2026-12-30 on a barks-ocr branch)
+> - [x] Speech 2, the grid of checks and volumes (2026-12-30; a list of what is accepted is to come)
 > - [ ] Speech 3, each volume to *finished*
 
 The three repos hold some 200 scripts and commands, many of them a different way of asking the
