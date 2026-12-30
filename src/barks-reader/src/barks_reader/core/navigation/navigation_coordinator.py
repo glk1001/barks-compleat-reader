@@ -351,7 +351,8 @@ class NavigationCoordinator:
                 under that tag in the tree view does.
 
         Returns:
-            False if the title was not found in the title dictionary.
+            True if the title view now shows the title, as `navigate_to_chrono_title`: a
+            click then takes the keys off the search, which on False may still be on show.
 
         """
         title_str = ComicBookInfo.get_title_str_from_display_title(title_str)
@@ -372,11 +373,11 @@ class NavigationCoordinator:
                 ErrorTypes.ArchiveVolumeNotAvailable,
                 get_volume_not_available_error_info(image_info),
             )
-            return True
+            return False
         if pages and went_there:
             logger.debug(f'Setting tags goto page for ({[t.value for t in tags]}, "{title_str}").')
             self._offer_tagged_pages(title, pages[0], pages)
-        return True
+        return went_there
 
     # === Content-opening paths ===
 

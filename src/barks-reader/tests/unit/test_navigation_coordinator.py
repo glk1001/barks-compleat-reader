@@ -718,8 +718,8 @@ class TestNavigateToSearchResult:
         offers: bool = True,
     ) -> None:
         nav_coord_deps["comic_reader_manager"].get_last_read_page.return_value = None
-        with patch.object(nav_coord, "navigate_to_chrono_title") as chrono:
-            assert nav_coord.navigate_to_search_result(title, tags)
+        with patch.object(nav_coord, "navigate_to_chrono_title", return_value=True) as chrono:
+            assert nav_coord.navigate_to_search_result(title, tags) is True
         # With pages to offer, this offer is the one: the chrono path makes none.
         chrono.assert_called_once_with(
             ImageInfo(from_title=STR_TITLE_TO_ENUM[title]), offer_page=not offers
@@ -781,7 +781,8 @@ class TestNavigateToSearchResult:
         title = Titles.ATTIC_ANTICS
         assert title not in ALL_FANTA_COMIC_BOOK_INFO
 
-        assert nav_coord.navigate_to_search_result(f"({ENUM_TO_STR_TITLE[title]})")
+        shown = nav_coord.navigate_to_search_result(f"({ENUM_TO_STR_TITLE[title]})")
+        assert shown is False  # the search is still on show, and keeps the keys
 
         error_type, error_info = nav_coord_deps["user_error_handler"].handle_error.call_args.args
         assert error_type is ErrorTypes.ArchiveVolumeNotAvailable
@@ -1167,9 +1168,9 @@ class TestNoPageOfferedForATitleNotGoneTo:
                 return_value=["7"],
             ),
         ):
-            found = nav_coord.navigate_to_search_result("Lost in the Andes!", (Tags.ALASKA,))
+            shown = nav_coord.navigate_to_search_result("Lost in the Andes!", (Tags.ALASKA,))
 
-        assert found is True  # the title is a real one, as the result says
+        assert shown is False
         nav_coord_deps["bottom_title_view_screen"].show_goto_page.assert_not_called()
 
     def test_a_title_gone_to_says_so(
