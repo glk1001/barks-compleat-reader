@@ -2,13 +2,13 @@
 
 <!-- cspell:ignore cbarks Datasette -->
 
-> Status: **under way, 2026-12-31**. The export has its core tables, and the speech track has
-> begun; the other tools are not built. The maintainer's answers so far are under *Decided*, and
-> what is still open is at the end, under *To decide*.
+> Status: **under way, 2026-12-31**. The export is whole, `barks-speech` is built, and the speech
+> track has begun; the other tools are not built. The maintainer's answers so far are under
+> *Decided*, and what is still open is at the end, under *To decide*.
 >
 > - [x] Stage 1, clean-up (2026-12-31)
 > - [x] Stage 2, the export: the core tables, and extra info moved to a text file (2026-12-31)
-> - [ ] Stage 3, the export: speech and panels, and the speech tools
+> - [x] Stage 3, the export: speech and panels, and the speech tools (2026-12-31)
 > - [ ] Stage 4, `barks`, the lookup command
 > - [ ] Stage 5, one status report
 > - [ ] Stage 6, the Workbench
@@ -327,6 +327,24 @@ any search can write a queue for `kivy_editor`.
 | `barks-speech replace`, a dry run unless told | `string_replacer` |
 | `barks-speech script` | `speech_script` |
 
+It was built on 2026-12-31, and each part compared with the older tool over all 31 volumes:
+
+- `find` has every balloon the old queue of `other:` speakers had, and 63 more, on one-pagers that
+  `speaker_queue` never looks at.
+- `stats` has the counts of `speaker_census`. Its checks of the names (spellings, near duplicates,
+  names in no cast) are not in it: they are for `barks-speech check`. Nor is the list of unread
+  titles of `vision_status`, as all are read.
+- `replace` makes the same changes, and names those it leaves because the words run over a line
+  break, which `string_replacer` passes over without a word. It does not do that tool's other job,
+  of giving a panel to a group that has none.
+- `script` gives the same script for 420 of 467 stories. In the other 47 the old one has pages of
+  the one-pagers beside them. The 147 one-pagers have scripts too.
+
+It keeps a table of its own in `~/.cache/barks-ocr`, made again when a prelim file has changed (5
+seconds; a search is 1), so there is no export to run first. The older commands are still there
+until the maintainer says they can go. `closeout.sh` uses the queue and the census,
+`docs/script-read-brief.md` the script, and `fix-common-prelim-json-errors.sh` the replacer.
+
 A `barks-speech check` waits for the review to say which audits it should run. Once every volume is
 finished, the version of the speech is tagged, so that an analysis can say which one it used.
 
@@ -407,6 +425,7 @@ guess is never taken for a fact.
 - [x] **The tables**, 2026-12-31. `barks-data export --with-speech` adds 43,124 panels, 15,494
   tags, 316,353 scores and 77,572 speech groups to the export. `pages` comes from the repo alone,
   so it is in every export: 5,926 pages.
+- [x] **`barks-speech`**, 2026-12-31, in barks-ocr: *Querying and analysis* above.
 - **A label and a score are in two tables**, not in one with a column to tell them apart. Nobody
   can then take a guess for a fact by forgetting to look at the column. Of the labels for
   silhouettes, 278 are a model's, and say so.
