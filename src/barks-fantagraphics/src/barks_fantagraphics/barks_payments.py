@@ -697,8 +697,8 @@ BARKS_PAYMENTS = {
     Titles.KING_SCROOGE_THE_FIRST: PaymentInfo(Titles.KING_SCROOGE_THE_FIRST, 21, 22, 6, 1966, 276.0),
     # TODO(glk): Placeholder payment rows for the script-only titles added from the Barrier
     # bibliography: accepted date = Barrier submission date; payment amount unknown (-1.0).
-    Titles.PAWNS_OF_THE_LOUP_GAROU: PaymentInfo(Titles.PAWNS_OF_THE_LOUP_GAROU, 21, 21, 3, 1967, -1.0),
-    Titles.OFFICER_OF_THE_DAY: PaymentInfo(Titles.OFFICER_OF_THE_DAY, 14, 6, 11, 1968, -1.0),
+    Titles.PAWNS_OF_THE_LOUP_GAROU: PaymentInfo(Titles.PAWNS_OF_THE_LOUP_GAROU, 21, 21, 3, 1967, 241.50),
+    Titles.OFFICER_OF_THE_DAY: PaymentInfo(Titles.OFFICER_OF_THE_DAY, 14, 1, 11, 1968, 161.0),
     Titles.PERIL_OF_THE_BLACK_FOREST: PaymentInfo(Titles.PERIL_OF_THE_BLACK_FOREST, 14, 3, 10, 1969, 161),
     Titles.LIFE_SAVERS: PaymentInfo(Titles.LIFE_SAVERS, 5, 3, 10, 1969, 57.50),
     Titles.WHALE_OF_A_GOOD_DEED: PaymentInfo(Titles.WHALE_OF_A_GOOD_DEED, 14, 1, 1, 1970, 161),
@@ -1021,6 +1021,7 @@ ACCEPTED_BEFORE_SUBMITTED_TITLES = frozenset(
         Titles.DONALD_DUCK_TELLS_ABOUT_KITES,
         Titles.DOG_SITTER_THE,
         Titles.MYSTERY_OF_THE_LOCH,
+        Titles.OFFICER_OF_THE_DAY,
         Titles.LIFE_SAVERS,
         Titles.EAGLE_SAVERS,
     }

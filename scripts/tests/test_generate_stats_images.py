@@ -516,11 +516,11 @@ class TestNoteMiddle:
 
 
 class TestConsecutiveRuns:
-    def test_the_pay_rate_breaks_at_the_years_with_no_amount(self) -> None:
-        # The line once ran from 1966 to 1969 through two years of no record.
+    def test_the_pay_rate_has_an_amount_for_every_year_to_1971(self) -> None:
+        # The two scripts of 1967 and 1968 had none until 2026-12-31, and broke the line.
         years = [int(year) for year in payment_rate().labels]
         runs = [[years[i] for i in run] for run in gen.consecutive_runs(years)]
-        assert [(run[0], run[-1]) for run in runs] == [(1942, 1966), (1969, 1971)]
+        assert [(run[0], run[-1]) for run in runs] == [(1942, 1971)]
 
     @pytest.mark.parametrize(
         ("years", "runs"),
@@ -556,10 +556,10 @@ class TestYearsInWords:
 
     def test_the_pay_charts_name_the_years_with_no_amount(self) -> None:
         assert gen._missing_amounts(payment_rate(), _SPAN) == (  # noqa: SLF001
-            " No amount is recorded for 1967, 1968, 1972 or 1973."
+            " No amount is recorded for 1972 or 1973."
         )
         assert gen._missing_amounts(payment_rate(), _SPAN, (1970, 1971)) == (  # noqa: SLF001
-            " No amount is recorded for 1967, 1968, 1972 or 1973, and only part of 1970 and 1971."
+            " No amount is recorded for 1972 or 1973, and only part of 1970 and 1971."
         )
         assert gen._missing_amounts(stories_per_year(), _SPAN) == ""  # noqa: SLF001
 

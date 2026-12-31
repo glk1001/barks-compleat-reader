@@ -132,24 +132,16 @@ To check, by a person:
       later year for its first month: US 4, "Dec.-Feb. 1954", is December 1954, and should be
       December 1953. So are US 8 to 36, every fourth, and FC 1047 and 1055. The fix is in
       `experiments/bibliography/parse_bibliography.py`, which writes the module.
-- [ ] **Twenty stories with no known payment** — six are explained in the plan. The other 14 are
-      late scripts, "Pawns of the Loup Garou" (1967) to "Captains Outrageous" (1973). The saved
-      pages of cbarks.dk stop at 1969 and list two of them, both as scripts: "Pawns of the Loup
-      Garou", 21 pages, March 21 (1967 by Barrier's submission date), $241.50, and "Officer for a
-      Day", which is "Officer of the Day", 14 pages, November 1 (1968), $161. Enter those two, and
-      see whether the site has pages for later years.
-- [ ] **Sixteen stories accepted before they were submitted** — by 7 to 104 days, "Lost in the
-      Andes!" (accepted October 14, submitted October 21, 1948) and "A Christmas for Shacktown"
-      among them. The accepted dates looked up are as cbarks.dk has them, and the submission dates
-      are Barrier's, so the two sources differ. "Life Savers" and "Eagle Savers", from after its
-      pages stop, have the accepted date of another story in the same issue.
+- [ ] **Eighteen stories with no known payment** — six are explained in the plan. The other 12
+      are late scripts, "A Day in a Duck's Life" (1970) to "Captains Outrageous" (1973). The saved
+      pages of cbarks.dk stop at 1969: see whether the site has any for later years.
 
 Values in the modules that would mislead someone who took them as they are:
 
-- [ ] **Accepted dates that are not a record** — of the 283 payments with no amount, 272 have the
+- [ ] **Accepted dates that are not a record** — of the 281 payments with no amount, 270 have the
       submission date for the accepted date. `b1dde680` filled 102 rows in that way.
       Ten more have no date. The last, "Somethin' Fishy Here", has a real one, but only its month,
-      September 1952, is known: the 1st is a stand-in. The export leaves out all 283.
+      September 1952, is known: the 1st is a stand-in. The export leaves out all 281.
 - [ ] **Submission dates of the Pied Piper story** — both versions have January 1, 1959, and it
       was never submitted (`UNLISTED_ROLES`).
 - [ ] **The issues of "Silent Night" and "The Milkman"** — WDCS 64 and 215, though Western

@@ -45,7 +45,7 @@ Counted on 2026-12-30 by importing the modules, unless it says otherwise.
 |---|---|---|
 | Titles | `barks_titles.py`, `comic_book_info.py` | 954, of which 161 one-pagers and 264 covers |
 | Bibliography | `barks_bibliography.py` | 994 entries in 514 issues |
-| Payments | `barks_payments.py` | 947 rows, 564 of them with an amount |
+| Payments | `barks_payments.py` | 947 rows, 666 of them with an amount |
 | Volumes and colorists | `fanta_series_data.py`, `fanta_comics_info.py` | 813 titles in 31 volumes |
 | Tags | `barks_tags_enums.py`, `barks_tags_data.py` | 587 tags, 1,701 title and tag pairs |
 | Places | `barks_tags_data.py` | 80 positions, 89 parents |
@@ -78,7 +78,7 @@ position on rights: Barrier's facts go in, and his descriptions and notes stay o
   import `barks_reader` or Kivy; import-linter holds it to that.
 - **Every table says where it came from and whether it may be released**, in a `sources` table.
   The export makes a private file with everything, and a public one with only what is cleared.
-- **An unknown is empty**, not a marker value. 283 payments are recorded as less than zero, which
+- **An unknown is empty**, not a marker value. 281 payments are recorded as less than zero, which
   means unknown (263 are covers), and would spoil any sum.
 
 ### What happens to the data in Python
@@ -96,8 +96,8 @@ What decides it is whether the data is settled. The commits are those since 2026
   Reader's own code names 136 titles and 223 tags, and the type checkers catch a misspelt one.
 - **Payments are put right where they are.** Done on 2026-12-31: of the 106 zeros, the saved
   cbarks.dk pages had an amount for 100, all one-pagers. The other six are unknown, not nothing, so
-  they are -1.0 like the covers, and a test keeps zeros out. With 14 more that had -1.0 before,
-  20 stories and one-pagers have no known payment.
+  they are -1.0 like the covers, and a test keeps zeros out. With 12 more that had -1.0 before,
+  18 stories and one-pagers have no known payment.
 - **Extra info has moved to one text file** (`src/barks-fantagraphics/data/extra-info.md`), a
   heading for each story and its note below. It is prose, and in Python it was cut into quoted
   strings, with the quotation marks escaped and dropped sentences left as comments. The module
@@ -360,13 +360,12 @@ Gaps in what we know of the sources:
 - **Payments** come from cbarks.dk: the pages `bs-the-payments.py` in barks-comic-building reads
   are saved in `Misc/Pay Slips/html-source` and carry its address. `barks_payments.py` says
   so. The site's owner should be asked before a release, and credited in it.
-- **Twenty stories and one-pagers have no known payment.** Fourteen are late scripts, from "Pawns
-  of the Loup Garou" (1967) to "Captains Outrageous" (1973). The saved pages stop at 1969 and list
-  two of them, still to be entered (`docs/BACKLOG.md`). The other six are "Somethin' Fishy Here",
-  "The Sleepies" and "The Nose Knows", which cbarks.dk lists as not registered, and "No Noise is
-  Good Noise" and the two titles of the Pied Piper story, which it does not list. Barks was paid
-  $31.50 on February 28, 1958 for a page he called "Counts Piggy Banks", said never to be
-  published, which may be "The Sleepies".
+- **Eighteen stories and one-pagers have no known payment.** Twelve are late scripts, from "A Day
+  in a Duck's Life" (1970) to "Captains Outrageous" (1973): the saved pages of cbarks.dk stop at
+  1969. The other six are "Somethin' Fishy Here", "The Sleepies" and "The Nose Knows", which
+  cbarks.dk lists as not registered, and "No Noise is Good Noise" and the two titles of the Pied
+  Piper story, which it does not list. Barks was paid $31.50 on February 28, 1958 for a page he
+  called "Counts Piggy Banks", said never to be published, which may be "The Sleepies".
 - **Tags.** Some came from INDUCKS. `barks_tags_data.py` names the four that are certain, by the
   history of the script that read them.
 - **Printed page numbers** began as INDUCKS data, as `printed_pages.py` says.

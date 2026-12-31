@@ -438,7 +438,7 @@ def consecutive_runs(years: Sequence[int]) -> list[list[int]]:
 
     A line drawn through a run joins only years that follow one another: the pay
     rate once ran straight from 1966 to 1969, a steady fall through two years the
-    ledger has no amount for.
+    ledger then had no amount for.
 
     Args:
         years: The years, ascending.
