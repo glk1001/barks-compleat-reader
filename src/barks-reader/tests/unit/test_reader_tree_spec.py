@@ -71,6 +71,7 @@ from barks_reader.core.navigation import (
     TagYearRangeDestination,
     ThisMonthDestination,
     TitleDestination,
+    WhyUncensoredDocDestination,
     YearRangeKind,
     build_reader_tree_spec,
 )
@@ -1380,6 +1381,40 @@ class TestSearchAppendixIndex:
                 DocumentChapter(root / "03-learning", "Learning the Medium"),
             ),
         )
+
+    @pytest.mark.parametrize("folder_is_there", [False, True])
+    def test_the_appendix_shows_no_essay_without_its_pages(
+        self,
+        reader_settings: MagicMock,
+        title_lists: dict[str, list[FantaComicBookInfo]],
+        tmp_path: Path,
+        folder_is_there: bool,
+    ) -> None:
+        doc_dir = tmp_path / "why-uncensored"
+        if folder_is_there:
+            doc_dir.mkdir()
+        reader_settings.sys_file_paths.get_why_uncensored_doc_dir.return_value = doc_dir
+
+        appendix = _build_specs(reader_settings, title_lists)[4]
+
+        _assert_snapshot(appendix, _APPENDIX_SNAPSHOT)
+
+    def test_the_appendix_has_the_essay_just_before_the_censorship_fixes(
+        self,
+        reader_settings: MagicMock,
+        title_lists: dict[str, list[FantaComicBookInfo]],
+        tmp_path: Path,
+    ) -> None:
+        (tmp_path / "page-1.jpg").write_bytes(b"")
+        reader_settings.sys_file_paths.get_why_uncensored_doc_dir.return_value = tmp_path
+
+        rows = _build_specs(reader_settings, title_lists)[4].children
+
+        texts = [row.text for row in rows]
+        essay = rows[texts.index("Why Uncensored?")]
+        assert texts.index("Censorship Fixes and Other Changes") == rows.index(essay) + 1
+        assert essay.destination == WhyUncensoredDocDestination()
+        assert essay.press_action is PressAction.OPEN_WHY_UNCENSORED_DOC
 
     def test_index_without_wiki_bundle(self, specs: tuple[NodeSpec, ...]) -> None:
         _assert_snapshot(specs[5], _INDEX_SNAPSHOT)

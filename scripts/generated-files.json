@@ -51,7 +51,7 @@
       "page-1.jpg": "9c9154af81fd7127b6dea09f4af63f9e4cebd88b4d4e626b09f7a678eb7bf560",
       "page-10.jpg": "036ebcc570fe016e3c0a09ab3211d2f40e0e7c337ae007fe4921ad966a4eebf9",
       "page-2.jpg": "f9d7fe97420efe971220c7c314e5ce1f0d363d873c2634262ff9e779032bc801",
-      "page-3.jpg": "d2d801d98d7717e5d0131ebe578da23c626904b10f1eb7b35eec39bede0d090e",
+      "page-3.jpg": "64dbbe34ae15e167fbbc7503cd0f8c605da38a41f7f5bed43f70cd3f74be33b4",
       "page-4.jpg": "3290045fb0d49a098ddb070f5a717b5317e3104357672f533f5d308dd4dadb45",
       "page-5.jpg": "2c4f4aa76b04c0885b2cf6fc760534937c678a219ee9ed2465f3a60c8e6a655b",
       "page-6.jpg": "2f79965a84d8fbc6c206150397db701ac4c723dfd597cbfaac42ee51e9101c32",
@@ -73,7 +73,7 @@
       "docs/how-to-press-the-picture.jpg": "73157f88ee02c8b0a1c42eea94a3be525d3309e5e1c0572a59253c5c4f591634",
       "docs/how-to-reader-bar-hidden.jpg": "6e8d60613f9c1c30f875310007ac9c90e7d693ea05b180db48fa9a0f2959a449",
       "docs/how-to-reader-bar-shown.jpg": "0839f51f0bb0e67e52f83a3eed9c1823244d83e47a6594574af2eeada627e65b",
-      "docs/how-to-use.md": "556533238829249416248450c6659c8307f43abdb8b64a2e46c57c209c10f439",
+      "docs/how-to-use.md": "cadbeb9782458993d75ff5367d7dc5bb7a502122d3c6a9f30dac264c7a0b9fc5",
       "docs/icon-back-arrow.png": "ef7a33735dde17a133fb3f129c71565a5727a7d02ae788293c7518168e594c97",
       "docs/icon-close.png": "de943f966ca046af99b54a174606c7638d3386ab1a2f2d0029fc3854fdc1dafe",
       "docs/icon-collapse.png": "4fb70bcfeef4a065e9b4ecc1dad492d96f4c67848b8941b97eda669a6fd19a31",
@@ -155,11 +155,11 @@
   },
   "introduction": {
     "outputs": {
-      "page-1.jpg": "4177101e335f686dc74cea23c0547d5a559818b0c0dbab071a6dc9abe0837127"
+      "page-1.jpg": "cd5d164de7940834df4b8dccffada5df85e3edd6f91411399017542de13d57d6"
     },
     "sources": {
       "docs/intro-to-barks-reader-bgnd.png": "73218e4442e65299a38d21d688ba807f0f27ea8c81e598d19352f3f69fd2a59a",
-      "docs/intro-to-barks-reader.md": "144431980b4b622927d5acf9a492f5db4ebddaa744e01c642dca33fb6765b28d",
+      "docs/intro-to-barks-reader.md": "1123d07c741bcfb35d4d5d65eacc645322097f2455287b6c3618cf2c6b9f7846",
       "scripts/intro-style.css": "b3e493e6eb7f1cccf8365847ce7797b424653eab72d0b1a5dac32d6d47935e42",
       "src/barks-fantagraphics/data/fonts/Carl Barks Script.ttf": "d77c56b44f8965d45aeff07717ab8d2d9218e25a602aba6c591ac23f9f24f930",
       "src/barks-fantagraphics/data/fonts/SourceSerif4SmText-Bold.ttf": "072c77a0dbffbcb7e99dda31de16e096bd99d1345fd6037d3e153ea315547c25",

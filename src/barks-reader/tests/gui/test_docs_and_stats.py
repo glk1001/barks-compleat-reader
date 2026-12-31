@@ -233,6 +233,23 @@ def test_the_how_to_opens_from_its_node_a_page_at_a_time_and_closes_onto_it(
     assert d.current_node() == nodes.HOW_TO_DOCUMENT
 
 
+def test_the_essay_on_censorship_opens_from_its_node_and_closes_onto_it(boot: AppBoot) -> None:
+    """Its two pages are one pair on the two-page spread, and a turn on the single page."""
+    doc_dir = expected.why_uncensored_document_dir()
+    if not doc_dir.is_dir():
+        pytest.skip("the essay's pages are not in this data pack")
+    d = boot(nodes.APPENDIX)
+    open_document(d, nodes.WHY_UNCENSORED_DOCUMENT)
+    if last_field(d, markers.MAIN_LAYOUT_MODE, "mode") == MainLayoutMode.SPREAD.value:
+        assert fields_of(d, markers.DOCUMENT_RIGHT_PAGE, "page") == ["2"]
+    else:
+        d.key_then_wait(pattern(markers.DOCUMENT_PAGE, page=2), "Right")
+    pages = _pages_opened(d, nodes.WHY_UNCENSORED_DOCUMENT)
+    assert pages == expected.document_page_count(doc_dir)
+    _close_document(d)
+    assert d.current_node() == nodes.WHY_UNCENSORED_DOCUMENT
+
+
 def test_the_censorship_document_turns_pages(boot: AppBoot) -> None:
     """Right turns a page, or on the two-page spread a pair (pages 1 and 2, then 3 and 4)."""
     d = boot(nodes.APPENDIX)

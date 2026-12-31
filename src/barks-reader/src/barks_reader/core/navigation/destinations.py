@@ -187,6 +187,11 @@ class StatisticsDestination(Destination):
 
 
 @dataclass(frozen=True, slots=True)
+class WhyUncensoredDocDestination(Destination):
+    """The 'Why Uncensored?' appendix entry, an essay (opens the document reader)."""
+
+
+@dataclass(frozen=True, slots=True)
 class CensorshipFixesDocDestination(Destination):
     """The 'Censorship Fixes' appendix entry (opens the document reader)."""
 

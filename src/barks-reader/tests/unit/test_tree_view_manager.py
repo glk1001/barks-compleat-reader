@@ -1590,6 +1590,20 @@ class TestWhatOnlyTheGuiTestsRan:
         nav.open_corpus_stats.assert_not_called()
         assert "Signs and headlines node pressed." in loguru_sink
 
+    def test_the_essay_s_node_opens_its_pages(
+        self, tree_view_manager: TreeViewManager, tree_view_manager_deps: dict[str, Any]
+    ) -> None:
+        paths = MagicMock()
+        tree_view_manager._sys_file_paths = paths
+
+        tree_view_manager.on_why_uncensored_doc_pressed(MagicMock())
+
+        tree_view_manager_deps["nav_coordinator"].open_document.assert_called_once_with(
+            paths.get_why_uncensored_doc_dir.return_value,
+            barks_reader.ui.tree_view_manager.APPENDIX_WHY_UNCENSORED_NODE_TEXT,
+            ViewStates.ON_APPENDIX_WHY_UNCENSORED_NODE,
+        )
+
     def test_the_censorship_fixes_node_opens_its_appendix(
         self, tree_view_manager: TreeViewManager, tree_view_manager_deps: dict[str, Any]
     ) -> None:

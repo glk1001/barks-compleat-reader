@@ -15,7 +15,8 @@ are restored, the missing page of *"The Bill Collectors"* (WDCS #74) is back, an
 are coloured in the flat Fantagraphics style. Dialogue changes have been reverted to the
 original US editions, and I've brought back the Harpies in *"The Golden Fleecing"*, the
 "Deah" dialect in *"Lost in the Andes!"* and Bombie's blank eyes in *"Voodoo Hoodoo"*. Not
-everyone will agree with these choices — if you don't, you can turn each one off in Settings.
+everyone will agree with these last three, so you can turn each one off in Settings. For my
+reasons, see *Why Uncensored?* in the Appendix.
 
 I also wanted to show how Barks' stories evolved. You can browse the library by his actual
 submission dates and watch his style develop over his quarter-century career. You can also

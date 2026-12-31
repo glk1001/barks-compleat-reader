@@ -160,6 +160,11 @@ def how_to_document_dir() -> Path:
     return system_paths().get_how_to_doc_dir()
 
 
+def why_uncensored_document_dir() -> Path:
+    """Return the directory of the essay on censorship, which an older data pack has not got."""
+    return system_paths().get_why_uncensored_doc_dir()
+
+
 def censorship_document_dir() -> Path:
     """Return the directory of the censorship fixes document."""
     return system_paths().get_censorship_fixes_doc_dir()

@@ -169,6 +169,7 @@ _EXPECTED_TOP_VIEW_IMAGE: dict[ViewStates, ImageInfo] = {
     ViewStates.ON_WORD_SEARCH_NODE: ImageInfo(Path("search")),
     ViewStates.ON_HISTORY_NODE: ImageInfo(Path("history")),
     ViewStates.ON_READING_NODE: ImageInfo(Path("history")),
+    ViewStates.ON_APPENDIX_WHY_UNCENSORED_NODE: ImageInfo(Path("censor")),
     ViewStates.ON_APPENDIX_CENSORSHIP_FIXES_NODE: ImageInfo(Path("censor")),
 }
 

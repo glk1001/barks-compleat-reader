@@ -43,7 +43,7 @@ from barks_fantagraphics.fanta_comics_info import (
     get_num_comic_book_titles,
 )
 
-from barks_reader.core.document_chapters import find_document_chapters
+from barks_reader.core.document_chapters import find_document_chapters, has_page_images
 from barks_reader.core.filtered_title_lists import FilteredTitleLists
 from barks_reader.core.playlists import PLAYLISTS, Playlist, get_playlist_title_infos
 from barks_reader.core.read_state import ReadState, ReadStates
@@ -52,6 +52,7 @@ from barks_reader.core.reader_consts_and_types import (
     APPENDIX_CENSORSHIP_FIXES_NODE_TEXT,
     APPENDIX_NODE_TEXT,
     APPENDIX_STATISTICS_NODE_TEXT,
+    APPENDIX_WHY_UNCENSORED_NODE_TEXT,
     ARTICLE_TITLE_TEXTS,
     ATLAS_NODE_TEXT,
     CATEGORIES_NODE_TEXT,
@@ -169,6 +170,7 @@ from .destinations import (
     TagYearRangeDestination,
     ThisMonthDestination,
     TitleSearchDestination,
+    WhyUncensoredDocDestination,
     WikiIndexDestination,
     WordSearchDestination,
     YearRangeDestination,
@@ -212,6 +214,7 @@ class PressAction(Enum):
     OPEN_INTRO_DOC = auto()
     OPEN_HOW_TO_DOC = auto()
     OPEN_ARTICLE = auto()
+    OPEN_WHY_UNCENSORED_DOC = auto()
     OPEN_CENSORSHIP_FIXES_DOC = auto()
     OPEN_WIKI_INDEX = auto()
     OPEN_CORPUS_STATS = auto()
@@ -935,6 +938,7 @@ class _SpecBuilder:
                     ViewStates.ON_APPENDIX_GEORGE_LUCAS_AN_APPRECIATION_NODE,
                     Titles.GEORGE_LUCAS___AN_APPRECIATION,
                 ),
+                *self._why_uncensored_specs(),
                 NodeSpec(
                     kind=NodeKind.MAIN,
                     text=APPENDIX_CENSORSHIP_FIXES_NODE_TEXT,
@@ -947,6 +951,20 @@ class _SpecBuilder:
                     destination=StatisticsDestination(),
                     press_action=PressAction.SET_VIEW_STATE,
                 ),
+            ),
+        )
+
+    def _why_uncensored_specs(self) -> tuple[NodeSpec, ...]:
+        """Return the essay's node; none on Reader Files that have not got its pages."""
+        doc_dir = self._reader_settings.sys_file_paths.get_why_uncensored_doc_dir()
+        if not doc_dir.is_dir() or not has_page_images(doc_dir):
+            return ()
+        return (
+            NodeSpec(
+                kind=NodeKind.MAIN,
+                text=APPENDIX_WHY_UNCENSORED_NODE_TEXT,
+                destination=WhyUncensoredDocDestination(),
+                press_action=PressAction.OPEN_WHY_UNCENSORED_DOC,
             ),
         )
 

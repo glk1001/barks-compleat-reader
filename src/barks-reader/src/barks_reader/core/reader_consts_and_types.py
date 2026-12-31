@@ -89,6 +89,7 @@ APPENDIX_RICH_TOMMASO_ON_COLORING_BARKS_TEXT = "Rich Tommaso: On Coloring Barks"
 APPENDIX_DON_AULT_LIFE_AMONG_DUCKS_TEXT = "Don Ault: Life Among the Ducks"
 APPENDIX_MAGGIE_THOMPSON_COMICS_READERS_FIND_COMIC_BOOK_GOLD_TEXT = "Maggie Thompson: Comics Readers Find..."  # noqa: E501
 APPENDIX_GEORGE_LUCAS_AN_APPRECIATION_TEXT = "George Lucas: An Appreciation"
+APPENDIX_WHY_UNCENSORED_NODE_TEXT = "Why Uncensored?"
 APPENDIX_CENSORSHIP_FIXES_NODE_TEXT = "Censorship Fixes and Other Changes"
 # The articles by title, named as their tree nodes are, for a bar over an open one (the
 # comic reader's): an article is a non-Barks title, which the reader otherwise names

@@ -209,6 +209,12 @@ class ViewPipeline:
         ViewStates.ON_APPENDIX_STATISTICS_NODE,
     }
 
+    # The essay on censorship shows the same pictures as the fixes: the stories put right.
+    _CENSORSHIP_VIEW_STATES: ClassVar[set[ViewStates]] = {
+        ViewStates.ON_APPENDIX_WHY_UNCENSORED_NODE,
+        ViewStates.ON_APPENDIX_CENSORSHIP_FIXES_NODE,
+    }
+
     _INDEX_VIEW_STATES: ClassVar[set[ViewStates]] = {
         ViewStates.ON_INDEX_NODE,
         ViewStates.ON_INDEX_MAIN_NODE,
@@ -501,7 +507,7 @@ class ViewPipeline:
                 lambda: self._set_top_view_image_fixed(Titles.FABULOUS_PHILOSOPHERS_STONE_THE),
             ),
             (
-                {ViewStates.ON_APPENDIX_CENSORSHIP_FIXES_NODE},
+                self._CENSORSHIP_VIEW_STATES,
                 self._set_top_view_image_for_appendix_censorship_fixes,
             ),
             (
@@ -717,7 +723,7 @@ class ViewPipeline:
         self._search_screen_image_info = image_info
 
     def _get_next_fun_view_image_info(self) -> ImageInfo:
-        if self._view_state == ViewStates.ON_APPENDIX_CENSORSHIP_FIXES_NODE:
+        if self._view_state in self._CENSORSHIP_VIEW_STATES:
             fanta_title_list = self._get_fanta_title_list(
                 BARKS_TAGGED_TITLES[Tags.CENSORED_STORIES_BUT_FIXED]
             )

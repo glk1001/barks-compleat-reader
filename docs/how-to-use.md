@@ -155,7 +155,8 @@ The tree on the left is the primary way to find stories. Its top-level sections 
   - *History* — a journal of the comics you've read, grouped by day. The Reader records this
     automatically (it can be turned off with the *Record Reading History* setting), and the
     history can be cleared from within the view.
-- **Appendix** — supplementary articles, a censorship-fixes summary, and reading *Statistics*.
+- **Appendix** — supplementary articles, *Why Uncensored?* (why the Reader undoes the
+  censorship), a censorship-fixes summary, and reading *Statistics*.
 - **Indexes** — the *Main Index* (alphabetic) and the *Speech Bubble Index* (with *Words*, *Names*,
   and *Locations* sub-indexes), and the *Carl Barks Wiki*, whenever the wiki is installed (by default
   the copy that comes with the Reader's files).

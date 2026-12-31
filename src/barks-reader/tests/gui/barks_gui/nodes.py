@@ -46,6 +46,7 @@ APPENDIX = ["Appendix", "root"]
 # their parent.
 INTRO_DOCUMENT = "The Compleat Barks Disney Reader"
 HOW_TO_DOCUMENT = "How to Use the Barks Reader"
+WHY_UNCENSORED_DOCUMENT = "Why Uncensored?"
 CENSORSHIP_DOCUMENT = "Censorship Fixes and Other Changes"
 BY_THE_NUMBERS = "By the Numbers"
 # Under Explorations, first.

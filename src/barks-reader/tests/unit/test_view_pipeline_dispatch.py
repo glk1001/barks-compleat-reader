@@ -996,9 +996,16 @@ class TestSearchScreenImage:
 class TestFunImageSelectionArguments:
     """The fun image's *arguments* are the whole behaviour — the return is a mock."""
 
-    def test_censorship_fixes_draws_from_the_fixed_stories_tag(self) -> None:
+    @pytest.mark.parametrize(
+        "view_state",
+        [
+            ViewStates.ON_APPENDIX_CENSORSHIP_FIXES_NODE,
+            ViewStates.ON_APPENDIX_WHY_UNCENSORED_NODE,
+        ],
+    )
+    def test_censorship_nodes_draw_from_the_fixed_stories_tag(self, view_state: ViewStates) -> None:
         pipeline = make_pipeline()
-        pipeline._view_state = ViewStates.ON_APPENDIX_CENSORSHIP_FIXES_NODE
+        pipeline._view_state = view_state
         fanta = _fake_fcbi(Titles.ATTIC_ANTICS)
 
         from barks_fantagraphics import fanta_comics_info as fci_module  # noqa: PLC0415
