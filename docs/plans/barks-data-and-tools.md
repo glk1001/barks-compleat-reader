@@ -149,14 +149,14 @@ correction outstanding, every speaker reviewed, no lettering missed. None says t
 right. Volumes 4, 8 and 29 all pass today, and volume 4 does so with 83 warnings. Reading volumes
 28 to 31 against the art on 2026-12-29 found 17 wrong wordings, and reading order and speakers too.
 
-**When a volume is finished.** Agreed 2026-12-30, all three:
+**When a volume is finished.** Agreed 2026-12-30, all three (the italics added 2026-12-31):
 
 1. **Nothing fails.**
 2. **No warning is left unanswered.** Each is fixed or accepted, and an accepted one stays accepted
    until that text changes. So the count for a finished volume is zero, and a new one stands out.
 3. **Every balloon has been read against the art** since its text last changed, for its words,
-   bold, order and speaker. No program can stand in for this: a misread that makes a real word
-   looks right to all of them.
+   bold, italics, order and speaker. No program can stand in for this: a misread that makes a real
+   word looks right to all of them.
 
 **Speech 1, the review of the audits.** `volume_audit.py`, `ocr_check.py`, `bold_check.py`,
 `audit_missed_text.py`, `audit_groups.py`, `audit_drift.py`, `bubble_trails.py`,
@@ -291,6 +291,16 @@ it looked at has changed. The first grid, 2026-12-30:
   not counted: it did not compare the bold, and thousands of groups have changed since.
 
 One command to list all that has been accepted is still to be written.
+
+*2026-12-31.* 501 warnings are open. The near typos are answered: all 435 were compared with the
+art, one was a misread, and the rest are accepted each in its one place (`near-typos-ok.txt`). The
+bold and the text-only read are up to date in all 31 volumes.
+
+**Italics are an open item.** No audit looks at them, and no reading but the one against the art.
+The standard lettering's forward lean is not italic; only a different typeface is. Volumes 13, 14,
+19 and 21 have 212 groups that are wholly in italics and were tagged before that was settled. They
+are to be judged story by story, in barks-ocr. Sixteen other volumes have such groups too, most of
+them in 27 and 23, and it is not known whether those were judged by the same rule.
 
 **Speech 3, the volumes**, brought to *finished* one at a time.
 
