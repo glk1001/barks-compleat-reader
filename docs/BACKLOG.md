@@ -140,6 +140,8 @@ Values in the modules that would mislead someone who took them as they are:
 
 - [ ] **Accepted dates that are not a record** — of the 283 payments with no amount, 272 have the
       submission date for the accepted date. `b1dde680` filled 102 rows in that way.
+      Ten more have no date. The last, "Somethin' Fishy Here", has a real one, but only its month,
+      September 1952, is known: the 1st is a stand-in. The export leaves out all 283.
 - [ ] **Submission dates of the Pied Piper story** — both versions have January 1, 1959, and it
       was never submitted (`UNLISTED_ROLES`).
 - [ ] **The issues of "Silent Night" and "The Milkman"** — WDCS 64 and 215, though Western
@@ -163,6 +165,8 @@ To decide before anything is released; the export marks each private until then:
       release.
 - [ ] **The words in `censorship-fixes.csv`** — 107 of the 274 rows quote the lettering.
 - [ ] **Barrier's headings** in the bibliography, as he printed them.
+- [ ] **The reasons for the corrected roles** in the bibliography — our own words, but they cite
+      INDUCKS.
 
 For a barks-wiki session:
 

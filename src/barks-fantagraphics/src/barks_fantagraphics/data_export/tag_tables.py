@@ -46,7 +46,7 @@ _TAG_USES: Final = Rights(
     credit="INDUCKS; cbarks.dk; everygeek.net; Peter Schilling, Carl Barks' Duck",
     rights="Our own work and facts from others' research, not told apart",
     release=Release.PRIVATE,
-    why="Some came from INDUCKS, whose license is to be read, and nothing records which",
+    why="Some came from INDUCKS, whose license is to be read, and only four are known",
 )
 _TAG_REFERENCE: Final = Reference(("tag",), "tags")
 _IS_DERIVED: Final = Column(
