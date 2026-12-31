@@ -132,9 +132,17 @@ To check, by a person:
       later year for its first month: US 4, "Dec.-Feb. 1954", is December 1954, and should be
       December 1953. So are US 8 to 36, every fourth, and FC 1047 and 1055. The fix is in
       `experiments/bibliography/parse_bibliography.py`, which writes the module.
-- [ ] **Twenty stories with no known payment**, not six as the plan says: the other 14 are late
-      scripts, "Pawns of the Loup Garou" (1967) to "Captains Outrageous" (1973). Does
-      cbarks.dk list any of them?
+- [ ] **Twenty stories with no known payment** — six are explained in the plan. The other 14 are
+      late scripts, "Pawns of the Loup Garou" (1967) to "Captains Outrageous" (1973). The saved
+      pages of cbarks.dk stop at 1969 and list two of them, both as scripts: "Pawns of the Loup
+      Garou", 21 pages, March 21 (1967 by Barrier's submission date), $241.50, and "Officer for a
+      Day", which is "Officer of the Day", 14 pages, November 1 (1968), $161. Enter those two, and
+      see whether the site has pages for later years.
+- [ ] **Sixteen stories accepted before they were submitted** — by 7 to 104 days, "Lost in the
+      Andes!" (accepted October 14, submitted October 21, 1948) and "A Christmas for Shacktown"
+      among them. The accepted dates looked up are as cbarks.dk has them, and the submission dates
+      are Barrier's, so the two sources differ. "Life Savers" and "Eagle Savers", from after its
+      pages stop, have the accepted date of another story in the same issue.
 
 Values in the modules that would mislead someone who took them as they are:
 
