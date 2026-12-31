@@ -23,6 +23,7 @@ source_modules =
     barks_fantagraphics
 forbidden_modules =
     barks_reader
+    barks_kivy_ui
 
 [importlinter:contract:3]
 name = comic_utils must not import barks_reader or barks_fantagraphics
@@ -60,3 +61,10 @@ forbidden_modules =
     barks_reader
     barks_fantagraphics
 
+[importlinter:contract:7]
+name = The Reader must not read the data export, which is made for others
+type = forbidden
+source_modules =
+    barks_reader
+forbidden_modules =
+    barks_fantagraphics.data_export

@@ -30,6 +30,17 @@ If main has moved, `land` stops, and says how to rebase and which tests to run a
 work in a session folder as they are: never run `prek install` there. A sibling repo's own tests
 use the main folder's shared packages, so for a change to those, run them after landing.
 
+<!-- cspell:ignore datasette -->
+**Export the Barks data** for others to use, as a SQLite file (about half a second, from the repo
+alone; made from the modules each time, and never put in git). What each table came from and
+whether it may be released is in its `sources` table:
+```bash
+uv run barks-data export                # to build/barks-data; --output DIR for another folder
+uvx datasette build/barks-data/private/barks-data-private.sqlite    # look through it
+```
+The private file holds text we may not release: keep it to yourself. The design is in
+`docs/plans/barks-data-and-tools.md`.
+
 **See whose turn it is.** GUI test runs and benchmarks take turns on a machine, whichever folder
 each starts from: one that finds another going waits for it, and says whose it is. So start one
 when you need it, without looking for other runs first. `--no-wait` gives up instead (exit code

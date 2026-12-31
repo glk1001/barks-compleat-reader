@@ -147,6 +147,8 @@ Values in the modules that would mislead someone who took them as they are:
 - [ ] **Six covers with the issue "EX"** — they have a real one, but no member of `Issues`:
       Merry Christmas 39, Donald Duck Album 1 (two), Gyro Gearloose 1, Daisy and Donald 25,
       and Uncle Donald and His Nephews Family Fun 1.
+- [ ] **"Uncle Scrooge and Donald Duck" 1 is `Issues.USA` in the bibliography** — that is
+      Uncle Scrooge Adventures, another comic.
 - [ ] **`FantaBook.title` and `num_pages`** — the title ends in the name of whoever made the
       scan, and the count may be of scans and not of the book's pages.
 

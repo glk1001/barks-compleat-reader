@@ -1772,6 +1772,19 @@ SYNTHETIC_TITLES = [
     Titles.ALL_COVERS,
 ]
 
+# The titles whose submission date nobody recorded: it was chosen to put them in order. The
+# comment above each one's row says how.
+GUESSED_SUBMITTED_DATES: frozenset[Titles] = frozenset(
+    {
+        Titles.COMICS_AND_STORIES_137_COVER,
+        Titles.COMICS_AND_STORIES_138_COVER,
+        Titles.COMICS_AND_STORIES_140_COVER,
+        Titles.COMICS_AND_STORIES_142_COVER,
+        Titles.UNCLE_SCROOGE_6_COVER,
+        Titles.UNCLE_SCROOGE_16_COVER,
+    }
+)
+
 # The essays and the collections have no title page: nothing in their ini files is a
 # TITLE page, so no title is lettered for them.
 TITLES_WITHOUT_TITLE_PAGE = frozenset(
