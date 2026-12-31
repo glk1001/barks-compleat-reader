@@ -38,17 +38,18 @@ RUNNERS = {
 }
 BUSY = 75
 SOON = 20.0
-# pytest's stand-in: notes that it began, leaves a child behind as the probe leaves an X
-# server (Python closes the lock for it, as pytest does), and runs until it is let go.
+# pytest's stand-in: leaves a child behind as the probe leaves an X server (Python closes the
+# lock for it, as pytest does), notes that it began, and runs until it is let go. The note is
+# last: a test that has seen it reads the child's file.
 STAND_IN = f"""#!{sys.executable}
 import os, pathlib, subprocess, sys, time
 here = pathlib.Path({{here!r}})
-with (here / "log").open("a") as log:
-    log.write(f"began {{{{os.getpid()}}}}\\n")
 child = subprocess.Popen(
     ["sleep", "60"], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
 )
 (here / "child").write_text(str(child.pid))
+with (here / "log").open("a") as log:
+    log.write(f"began {{{{os.getpid()}}}}\\n")
 while not (here / "go").exists():
     time.sleep(0.02)
 with (here / "log").open("a") as log:
