@@ -78,14 +78,17 @@ class TestGetSplashPages:
         [
             pytest.param(0.352, 0.493, True, id="an L, one corner given up"),
             pytest.param(0.370, 0.588, True, id="a corner given up, and slanted edges"),
-            pytest.param(0.334, 0.47, True, id="just over both lines"),
-            pytest.param(0.333, 0.49, False, id="just under a third itself"),
+            pytest.param(
+                0.289, 0.494, True, id="two corners given up, and still the page's picture"
+            ),
+            pytest.param(0.285, 0.47, True, id="just on both lines"),
+            pytest.param(0.284, 0.49, False, id="just under the outline's line"),
             pytest.param(0.278, 0.492, False, id="a zigzag strip, two corners given up"),
             pytest.param(0.242, 0.492, False, id="a slanted strip between panels"),
             pytest.param(0.419, 0.469, False, id="big, but not laid out as half the page"),
         ],
     )
-    def test_a_panel_that_is_no_rectangle_must_cover_a_third_of_the_page_itself(
+    def test_a_panel_that_is_no_rectangle_must_cover_enough_of_the_page_itself(
         self, area: float, box: float, is_splash: bool
     ) -> None:
         pages = {"1": _EIGHT_PANELS, "2": [PanelFractions(area, box), *[_EIGHTH] * 5]}

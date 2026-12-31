@@ -2,7 +2,8 @@
 
 A splash panel is laid out as half the page or more, whatever the story's layout: that is
 its box. It may give up a corner of that to a small panel, which leaves it L-shaped, and
-is still a splash while it covers a third of the page itself: that is its outline.
+is still a splash while it covers more than a quarter of the page itself: that is its
+outline.
 """
 
 from __future__ import annotations
@@ -16,18 +17,19 @@ if TYPE_CHECKING:
 
 # How much of the area a page's panels span a splash's box must cover: half, less the
 # gutters, which bring a half-page panel to about 0.49.
-# Measured over every story (2026-10-23): off page 1 each splash covers at least 0.493
-# and no other panel more than 0.353. On page 1 the title panels fall in two groups,
-# 0.40 to 0.459 (left out) and half-page ones from 0.472 up; those of them judged by eye
+# Measured over every story (2026-12-31): off page 1 each splash's box covers at least 0.491,
+# and no other panel's more than 0.441, but for the five strips below. On page 1 the title
+# panels fall in two groups, up to 0.459 (left out) and from 0.472; those of them judged by eye
 # not to be splashes are left out by hand in SPLASH_EXCEPTIONS. Phase 12 of
 # validate-barks-reader-files.py fails on any page that crosses the line either way.
 SPLASH_MIN_FRACTION: Final = 0.47
 
 # How much of that area the panel itself must cover, for one that is not a rectangle.
-# Of the 12 pages with a half-page box round a smaller panel (2026-12-23), the ten judged
-# by eye to be splashes cover 0.352 to 0.410, a corner cut out of them; the other two, a
-# zigzag strip and a slanted one between other panels, 0.278 and 0.242.
-SPLASH_MIN_OUTLINE_FRACTION: Final = 1 / 3
+# With every volume's outlines drawn (2026-12-31), the panels with a half-page box judged by
+# eye to be splashes cover 0.289 up. The five that are not, strips that zigzag or slant
+# between other panels, cover 0.242 to 0.278. The gap is a narrow one: a page whose outline
+# is drawn again can cross it, and is then for the eye to judge.
+SPLASH_MIN_OUTLINE_FRACTION: Final = 0.285
 
 
 class PanelFractions(NamedTuple):
