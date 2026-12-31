@@ -317,7 +317,7 @@ class TestPaymentSection:
     """The ledger's -1 sentinel must never be summed as a real amount."""
 
     def test_sentinel_records_are_excluded(self) -> None:
-        assert len(get_paid_records()) == 564
+        assert len(get_paid_records()) == 664
         assert len(get_paid_records()) < len(BARKS_PAYMENTS)
 
     def test_every_kept_record_has_a_real_amount_and_year(self) -> None:
@@ -335,7 +335,7 @@ class TestPaymentSection:
             assert get_paid_records() == [dollar]
 
     def test_nominal_total_exceeds_a_blind_sum(self, stats: CorpusStats) -> None:
-        # Blindly summing the column subtracts a dollar for each of the 383
+        # Blindly summing the column subtracts a dollar for each of the 283
         # sentinel rows, so the correct total is the larger of the two.
         blind = sum(p.payment for p in BARKS_PAYMENTS.values())
         correct = sum(p.payment for p in get_paid_records())
@@ -350,8 +350,8 @@ class TestPaymentSection:
     @pytest.mark.parametrize(
         ("label", "expected"),
         [
-            ("Total paid", "$216,894"),
-            ("Paid pages", "6,250"),
+            ("Total paid", "$221,018"),
+            ("Paid pages", "6,350"),
         ],
     )
     def test_row(self, stats: CorpusStats, label: str, expected: str) -> None:
@@ -398,7 +398,7 @@ class TestPaymentSection:
     def test_footnote_states_the_coverage(self, stats: CorpusStats) -> None:
         footnote = _section(stats, "Payment").footnote
         assert footnote is not None
-        assert "564 of 947" in footnote
+        assert "664 of 947" in footnote
 
 
 class TestAgainstTheShippedCpiTable:

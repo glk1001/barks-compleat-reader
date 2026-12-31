@@ -78,7 +78,7 @@ position on rights: Barrier's facts go in, and his descriptions and notes stay o
   import `barks_reader` or Kivy; import-linter holds it to that.
 - **Every table says where it came from and whether it may be released**, in a `sources` table.
   The export makes a private file with everything, and a public one with only what is cleared.
-- **An unknown is empty**, not a marker value. 277 payments are recorded as less than zero, which
+- **An unknown is empty**, not a marker value. 283 payments are recorded as less than zero, which
   means unknown (263 are covers), and would spoil any sum.
 
 ### What happens to the data in Python
@@ -94,9 +94,9 @@ What decides it is whether the data is settled. The commits are those since 2026
 - **Settled facts stay** because a move would risk them and gain nothing: the export is how anyone
   else reads them. The names among them (`Titles`, `Tags`, `Issues`) would stay in any case. The
   Reader's own code names 136 titles and 223 tags, and the type checkers catch a misspelt one.
-- **Payments are put right where they are.** The 106 zeros can be checked against the saved
-  cbarks.dk pages by a script. A payment that was really nothing then needs a way to say so, or it
-  goes on looking like one not reached yet.
+- **Payments are put right where they are.** Done on 2026-12-31: of the 106 zeros, the saved
+  cbarks.dk pages had an amount for 100, all one-pagers. The other six are unknown, not nothing, so
+  they are -1.0 like the covers, and a test keeps zeros out.
 - **Extra info moves to one text file**, a heading for each story and its note below. It is prose,
   and in Python it is cut into quoted strings, with the quotation marks escaped and dropped
   sentences left as comments. The module keeps `BARKS_EXTRA_INFO` and loads the file, so nothing
@@ -345,11 +345,12 @@ first row needs a decision and a license of its own.
 Gaps in what we know of the sources:
 
 - **Payments** come from cbarks.dk: the pages `bs-the-payments.py` in barks-comic-building reads
-  are saved in `Misc/Pay Slips/html-source` and carry its address. `barks_payments.py` does not say
-  so, and should. The site's owner should be asked before a release, and credited in it.
-- **106 payments are exactly zero**, 103 of them for one-pagers; 58 other one-pagers have an
-  amount. The rest are "Somethin' Fishy Here" and the two titles of the Pied Piper story. The
-  export marks them all "to check", which makes them a list to work down.
+  are saved in `Misc/Pay Slips/html-source` and carry its address. `barks_payments.py` says
+  so. The site's owner should be asked before a release, and credited in it.
+- **Six stories have no known payment**: "Somethin' Fishy Here", "The Sleepies" and "The Nose
+  Knows", which cbarks.dk lists as not registered, and "No Noise is Good Noise" and the two titles
+  of the Pied Piper story, which it does not list. Barks was paid $31.50 on February 28, 1958 for
+  a page he called "Counts Piggy Banks", said never to be published, which may be "The Sleepies".
 - **Tags.** Some came from INDUCKS, by way of `bs-test.py`. Nothing records which.
 - **Printed page numbers** began as INDUCKS data, as `printed_pages.py` says.
 

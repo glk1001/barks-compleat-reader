@@ -93,6 +93,11 @@ class TestTheRealPaymentData:
     def test_one_pagers_agree_with_the_payment_and_bibliography_page_counts(self) -> None:
         assert get_one_pager_page_count_errors() == []
 
+    def test_no_payment_is_zero(self) -> None:
+        # An amount nobody has is -1.0. A zero is a placeholder that was never filled in.
+        zeros = [t.name for t, info in bp_module.BARKS_PAYMENTS.items() if info.payment == 0]
+        assert zeros == []
+
     def test_the_payments_are_in_submission_order(self) -> None:
         # Titles are in submission order, so the payments' titles must only ever rise.
         titles = list(bp_module.BARKS_PAYMENTS)

@@ -182,7 +182,7 @@ class TestPaymentCharts:
 
     def test_the_stories_with_an_amount_and_the_years_with_part_of_one(self) -> None:
         # 43 of the 81 pages of 1971 have no amount, and its column said nothing of it.
-        assert num_stories_with_pay() == 563  # noqa: PLR2004
+        assert num_stories_with_pay() == 663  # noqa: PLR2004
         assert years_partly_paid() == (1970, 1971)
 
     def test_money_is_rounded_to_cents(self) -> None:
