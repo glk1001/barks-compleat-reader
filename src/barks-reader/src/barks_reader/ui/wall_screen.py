@@ -1,4 +1,4 @@
-"""The screen a wall of pictures is on: the sound effects', the characters', the signs'.
+"""The screen a wall of pictures is on: sound effects, characters, signs or splashes.
 
 A full-window screen opened from its row under The Stories > Explorations, as the Ledger is
 from its own: a bar with a Close button over a box shaped like a comic page. The wall
@@ -18,8 +18,8 @@ wall has such lists.
 
 A wall opens in the order of its file. The bar's other button puts the tiles in the wall's
 second order, and back; closed by Close, it opens in the first again. The plans are
-``docs/plans/sound-effects-wall.md``, ``docs/plans/character-wall.md`` and
-``docs/plans/sign-wall.md``.
+``docs/plans/sound-effects-wall.md``, ``docs/plans/character-wall.md``,
+``docs/plans/sign-wall.md`` and ``docs/plans/splash-kinds.md``.
 """
 
 from __future__ import annotations
@@ -303,7 +303,7 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         except WallFileError as exc:
             logger.error(log_markers.NO_WALL.format(wall=self._of.log_name, reason=exc))
             self.name_text = self.story_text = ""
-            self.count_text = f"The {self._of.title.lower()} could not be read."
+            self.count_text = f"{self._of.title} could not be read."
         self._tiles = self._order.arrange(self._tiles_as_read)
 
     def _put_in_order(self, order: WallOrder[Any]) -> None:

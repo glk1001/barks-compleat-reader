@@ -122,6 +122,9 @@ TIMED: dict[str, str] = {
     "signs wall up": markers.for_wall(markers.WALL_UP, "Signs and headlines"),
     "signs panel up": markers.for_wall(markers.WALL_PANEL_UP, "Signs and headlines"),
     "signs wallpaper up": markers.for_wall(markers.WALL_WALLPAPER_UP, "Signs and headlines"),
+    "splashes wall up": markers.for_wall(markers.WALL_UP, "On the wall"),
+    "splashes panel up": markers.for_wall(markers.WALL_PANEL_UP, "On the wall"),
+    "splashes wallpaper up": markers.for_wall(markers.WALL_WALLPAPER_UP, "On the wall"),
 }
 
 # Seconds, the committed fallback: calibrated on 2026-09-23 from the slowest of
@@ -165,6 +168,10 @@ BUDGETS: dict[str, float] = {
     "signs wall up": 4.0,  # 1.1s
     "signs panel up": 4.0,  # 1.2s
     "signs wallpaper up": 2.0,  # 0.3s
+    # 2026-12-31: the same again. Fewer tiles, and larger.
+    "splashes wall up": 4.0,
+    "splashes panel up": 4.0,
+    "splashes wallpaper up": 2.0,
 }
 
 _ELAPSED_RE = re.compile(r"^(\d+(?:\.\d+)?)(ms|s)$")

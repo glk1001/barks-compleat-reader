@@ -134,6 +134,8 @@ The tree on the left is the primary way to find stories. Its top-level sections 
       [Sound Effects](#sound-effects) below.
     - *Signs and Headlines* — a wall of the shop signs, newspapers and notices in Barks' scenes:
       see [Signs and Headlines](#signs-and-headlines) below.
+    - *On the Wall* — the splash pages most worth hanging on one: see
+      [On the Wall](#on-the-wall) below.
 - **Search** — *All* searches titles, tags, words and the wiki at once; or find stories by
   *Titles*, by *Tags*, or by *Words* (speech-bubble text). Words and tags can be combined,
   narrowed to an era, and a word search to who says it or to a tag's stories: see
@@ -410,6 +412,20 @@ letters.
 
 ---
 
+## On the Wall
+
+**The Stories → Explorations → On the Wall** is a wall of splash pages: the big pictures, of half
+a page or more, that Barks stopped a story for. These are the sixty-nine most worth hanging on
+one, and they are larger than the pictures of the other walls.
+
+- **They are in the order of their stories**, from 1947 on. **By kind** in the bar puts the full
+  splashes first, then the ones that gave up a corner to a smaller panel, then the title pages;
+  the button then says **By year**, which puts them back.
+- **Press a picture** to see which story and page it is from, and **press it again** to go to
+  that page. All the stories with a splash page are under **Categories → Themes → splash pages**.
+
+---
+
 <!-- cspell:ignore irline duckin -->
 
 ## Searching
@@ -546,7 +562,7 @@ listed changes with them. <kbd>Enter</kbd> goes into a chapter's sums or quotes,
 story. <kbd>Esc</kbd> goes back to the chapters, and from there to the bar, where <kbd>Enter</kbd> on **Close**
 returns to the tree.
 
-In **Characters**, **Sound Effects** and **Signs and Headlines**, the arrow keys move from picture to picture, and
+In **Characters**, **Sound Effects**, **Signs and Headlines** and **On the Wall**, the arrow keys move from picture to picture, and
 <kbd>Enter</kbd> opens the story of the one in focus. <kbd>Esc</kbd> lifts focus to the bar, where <kbd>Enter</kbd> on **Close** returns to the
 tree, and the button to the left of it changes the order. <kbd>Left</kbd> once more goes to **All stories**,
 for a character who has it.

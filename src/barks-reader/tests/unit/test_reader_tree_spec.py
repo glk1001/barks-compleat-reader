@@ -66,6 +66,7 @@ from barks_reader.core.navigation import (
     ReadingDestination,
     SignsDestination,
     SoundEffectsDestination,
+    SplashesDestination,
     TagDestination,
     TagGroupDestination,
     TagYearRangeDestination,
@@ -154,6 +155,7 @@ def reader_settings(tmp_path: Path) -> MagicMock:
     settings.sys_file_paths.get_sound_effects_file.return_value = wall_file
     settings.sys_file_paths.get_characters_file.return_value = wall_file
     settings.sys_file_paths.get_signs_file.return_value = wall_file
+    settings.sys_file_paths.get_splashes_file.return_value = wall_file
     return settings
 
 
@@ -281,6 +283,7 @@ STORY_GROUP text='[b]Explorations[/b]' dest=ExplorationsDestination() press=TOGG
   STORY_GROUP text='[b]Characters[/b]' dest=CharactersDestination() press=OPEN_CHARACTERS register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Sound Effects[/b]' dest=SoundEffectsDestination() press=OPEN_SOUND_EFFECTS register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Signs and Headlines[/b]' dest=SignsDestination() press=OPEN_SIGNS register=None lazy=False repopulate=False
+  STORY_GROUP text='[b]On the Wall[/b]' dest=SplashesDestination() press=OPEN_SPLASHES register=None lazy=False repopulate=False
 """  # noqa: E501
 
 _SEARCH_SNAPSHOT = """
@@ -414,7 +417,7 @@ class TestStoriesSubtree:
         assert all(child.kind is NodeKind.STORY_GROUP for child in stories.children)
         assert stories.children[-1].destination == ExplorationsDestination()
 
-    def test_the_explorations_hold_the_six_screens(self, specs: tuple[NodeSpec, ...]) -> None:
+    def test_the_explorations_hold_the_seven_screens(self, specs: tuple[NodeSpec, ...]) -> None:
         _assert_snapshot(specs[1].children[3], _EXPLORATIONS_SNAPSHOT)
 
     def test_the_atlas_is_a_row_with_nothing_under_it_that_opens_its_screen(
@@ -471,12 +474,22 @@ class TestStoriesSubtree:
         assert signs.children == ()
         assert signs.lazy_children is None
 
+    def test_the_splashes_are_a_row_with_nothing_under_it_that_opens_its_screen(
+        self, specs: tuple[NodeSpec, ...]
+    ) -> None:
+        splashes = specs[1].children[3].children[6]
+        assert splashes.destination == SplashesDestination()
+        assert splashes.press_action is PressAction.OPEN_SPLASHES
+        assert splashes.children == ()
+        assert splashes.lazy_children is None
+
     @pytest.mark.parametrize(
-        ("missing", "left"),
+        ("missing", "gone"),
         [
-            ("get_characters_file", [SoundEffectsDestination(), SignsDestination()]),
-            ("get_sound_effects_file", [CharactersDestination(), SignsDestination()]),
-            ("get_signs_file", [CharactersDestination(), SoundEffectsDestination()]),
+            ("get_characters_file", CharactersDestination()),
+            ("get_sound_effects_file", SoundEffectsDestination()),
+            ("get_signs_file", SignsDestination()),
+            ("get_splashes_file", SplashesDestination()),
         ],
     )
     def test_a_data_pack_without_a_walls_file_has_no_row_for_it(
@@ -485,15 +498,21 @@ class TestStoriesSubtree:
         title_lists: dict[str, list[FantaComicBookInfo]],
         tmp_path: Path,
         missing: str,
-        left: list[Destination],
+        gone: Destination,
     ) -> None:
         getattr(reader_settings.sys_file_paths, missing).return_value = tmp_path / "none.zip"
         explorations = _build_specs(reader_settings, title_lists)[1].children[3]
+        walls = (
+            CharactersDestination(),
+            SoundEffectsDestination(),
+            SignsDestination(),
+            SplashesDestination(),
+        )
         assert [each.destination for each in explorations.children] == [
             AtlasDestination(),
             LedgerDestination(),
             QuotesDestination(),
-            *left,
+            *(wall for wall in walls if wall != gone),
         ]
 
     def test_chrono_year_ranges(self, specs: tuple[NodeSpec, ...]) -> None:

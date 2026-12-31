@@ -1,0 +1,59 @@
+# The wall of splash pages: the splashes on it.
+#
+# The wall (docs/plans/splash-kinds.md) has one tile for each page here, and no others. A line
+# is a story and its pages, as the reader numbers them:
+#
+#     Lost in the Andes! = 17
+#
+# Each must be tagged as a splash of one of the three kinds. The maintainer picked them by eye
+# on 2026-12-31 (docs/plans/splash-wall-entries.md), by the year of the story here.
+# scripts/generate_splash_tiles.py reads it, and is to be run again after a change.
+#
+# cspell:disable
+
+The Ghost of the Grotto = 20
+Darkest Africa = 20
+Lost in the Andes! = 17
+Letter to Santa = 1, 9, 24
+Luck of the North = 19, 30
+Land of the Totem Poles = 23
+Vacation Time = 1, 29
+The Magic Hourglass = 1
+You Can't Guess! = 25
+Dangerous Disguise = 1
+No Such Varmint = 11, 15
+The Big Bin on Killmotor Hill = 1
+Statuesque Spendthrifts = 6
+Only a Poor Old Man = 1, 26
+The Gilded Man = 1, 19
+Trick or Treat = 1, 32
+Flip Decision = 5
+Back to the Klondike = 1, 14
+The Horseradish Story = 1
+Bee Bumbles = 4
+The Secret of Atlantis = 18
+Salmon Derby = 1
+Tralla La = 10
+The Seven Cities of Cibola = 1, 21, 26
+The Mysterious Stone Ray = 19
+The Lemming with the Locket = 15
+Secret of Hondorica = 7, 19
+The Fabulous Philosopher's Stone = 1, 13, 15
+The Unorthodox Ox = 9
+The Golden Fleecing = 28
+Land Beneath the Ground! = 8, 26
+A Whale of a Story = 5
+The Lost Crown of Genghis Khan! = 15
+The Runaway Train = 9
+Land of the Pygmy Indians = 9
+Forbidden Valley = 25
+The Mines of King Solomon = 18, 26
+The Black Pearls of Tabu Yama = 1, 10
+City of Golden Roofs = 15, 23
+The Twenty-four Carat Moon = 5, 13, 20
+The Forbidium Money Bin = 6
+The Flying Dutchman = 1, 11, 18
+Pyramid Scheme = 5
+The Prize of Pizarro = 1, 12
+The Status Seeker = 14
+Lost Beneath the Sea = 14

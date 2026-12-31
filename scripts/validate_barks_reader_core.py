@@ -61,7 +61,11 @@ from barks_fantagraphics.pages import get_srce_and_dest_pages_in_order
 from barks_fantagraphics.speech_groupers import join_line_breaks
 from barks_fantagraphics.speech_markup import strip_markup
 from barks_fantagraphics.speech_types import BACKGROUND, SOUND_EFFECT
-from barks_fantagraphics.splash_pages import get_panel_fractions, get_splash_kind
+from barks_fantagraphics.splash_pages import (
+    get_panel_fractions,
+    get_splash_kind,
+    get_splash_panel,
+)
 from barks_fantagraphics.whoosh_search_engine import (
     ENTITY_TYPES,
     SearchEngine,
@@ -100,6 +104,7 @@ from barks_reader.core.speech_statistics import (
     bubbles_from_stored_fields,
     speech_series,
 )
+from barks_reader.core.splash_wall import read_splash_wall
 from barks_reader.core.statistics_series import (
     CHART_DATA_FILE,
     CHART_FILES,
@@ -398,6 +403,7 @@ def _check_word_clouds(phase: PhaseResult, path: Path) -> None:
 GENERATE_SOUND_EFFECTS = "scripts/generate_sound_effect_tiles.py"
 GENERATE_CHARACTERS = "scripts/generate_character_tiles.py"
 GENERATE_SIGNS = "scripts/generate_sign_tiles.py"
+GENERATE_SPLASHES = "scripts/generate_splash_tiles.py"
 # How far a tile's shape may be from the table's: its pixels are whole ones.
 _ASPECT_TOLERANCE = 0.01
 
@@ -425,6 +431,11 @@ SIGNS_FILE = WallFile(
     "signs_file",
     lambda file: [(tile.name, tile) for tile in read_sign_wall(file)],
     GENERATE_SIGNS,
+)
+SPLASHES_FILE = WallFile(
+    "splashes_file",
+    lambda file: [(tile.name, tile) for tile in read_splash_wall(file)],
+    GENERATE_SPLASHES,
 )
 
 
@@ -468,6 +479,28 @@ def _check_wall_file(
                 )
     for image in sorted(there - {tile.image for _name, tile in tiles}):
         phase.add(f"{wall.label}: {image} is the picture of no tile")
+
+
+def _check_splash_panels(phase: PhaseResult, wall_file: Path, segments_root_dir: Path) -> None:
+    """Check each tile of the wall of splashes is of its page's splash panel.
+
+    A page whose panels are found again may number them anew. That the page is tagged as a
+    splash at all is checked where the file is read.
+    """
+    try:
+        tiles = read_splash_wall(wall_file)
+    except WallFileError:
+        return  # _check_wall_file has said so
+    for tile in tiles:
+        segments_file = get_segments_file(segments_root_dir, tile)
+        if not segments_file.is_file():
+            continue  # and so of this
+        segments = json.loads(segments_file.read_text(encoding="utf-8"))
+        if get_splash_panel(get_panel_fractions(segments)) != tile.panel - 1:
+            phase.add(
+                f"{SPLASHES_FILE.label}: panel {tile.panel} is not the splash of {tile.name}"
+                f" (rerun {GENERATE_SPLASHES})"
+            )
 
 
 # The folders that hold nothing but files the app names, by their label among the
@@ -589,8 +622,10 @@ def phase2_system_file_paths(
         (sys_paths.get_sound_effects_file(), SOUND_EFFECTS_FILE),
         (sys_paths.get_characters_file(), CHARACTERS_FILE),
         (sys_paths.get_signs_file(), SIGNS_FILE),
+        (sys_paths.get_splashes_file(), SPLASHES_FILE),
     ):
         _check_wall_file(phase, path, wall, segments_root_dir)
+    _check_splash_panels(phase, sys_paths.get_splashes_file(), segments_root_dir)
     _check_generated_files(phase, sys_paths)
     _check_no_unnamed_files(phase, sys_paths)
 

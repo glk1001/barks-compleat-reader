@@ -64,6 +64,7 @@ from barks_reader.core.speech_statistics import (
     bubbles_from_stored_fields,
     speech_series,
 )
+from barks_reader.core.splash_wall import SplashTile
 from barks_reader.core.statistics_series import (
     CHART_DATA_FILE,
     CHART_FILES,
@@ -1044,6 +1045,7 @@ def _index(
     sys_paths.get_sound_effects_file.return_value = tmp_path / "Sound Effects.zip"
     sys_paths.get_characters_file.return_value = tmp_path / "Characters.zip"
     sys_paths.get_signs_file.return_value = tmp_path / "Signs and Headlines.zip"
+    sys_paths.get_splashes_file.return_value = tmp_path / "On the Wall.zip"
     return sys_paths
 
 
@@ -1071,7 +1073,7 @@ def _sign(name: str = "KEEP OUT!", **changes: Any) -> SignTile:  # noqa: ANN401
 
 def _write_wall(
     file: Path,
-    tiles: Sequence[SoundEffectTile | CharacterTile | SignTile],
+    tiles: Sequence[SoundEffectTile | CharacterTile | SignTile | SplashTile],
     pictures: dict[str, bytes] | None = None,
 ) -> None:
     """Write the wall's file, with a picture twice as wide as it is tall for each tile."""
@@ -1921,6 +1923,42 @@ class TestTheWallOfCharacters:
         hassan = core.Character("Hassan", frozenset({"Hassan"}), frozenset({unpublished}), 1)
         with patch.object(type(self), "_CHARACTERS", (*self._CHARACTERS, hassan)):
             assert self._run(tmp_path, *self._wall()) == []
+
+
+class TestTheWallOfSplashes:
+    """Each tile is held to its page's splash panel: here the second of two."""
+
+    _TILE = SplashTile(core.Titles.FORBIDIUM_MONEY_BIN_THE, "6", 22, "056", 2, "tiles/001.jpg", 1.2)
+
+    def _run(self, tmp_path: Path, *tiles: SplashTile, has_segments: bool = True) -> list[str]:
+        file = tmp_path / "On the Wall.zip"
+        if tiles:
+            _write_wall(file, tiles)
+        if has_segments:
+            segments_file = get_segments_file(tmp_path, self._TILE)
+            segments_file.parent.mkdir()
+            segments = {
+                "overall_bounds": [0, 0, 99, 199],
+                "panels": [[0, 0, 100, 60], [0, 62, 100, 138]],
+            }
+            segments_file.write_text(json.dumps(segments), encoding="utf-8")
+        phase = core.PhaseResult("System File Paths")
+        core._check_splash_panels(phase, file, tmp_path)  # noqa: SLF001
+        return phase.errors
+
+    def test_a_tile_of_the_splash_is_current(self, tmp_path: Path) -> None:
+        assert self._run(tmp_path, self._TILE) == []
+
+    def test_a_tile_of_another_panel_is_said(self, tmp_path: Path) -> None:
+        (error,) = self._run(tmp_path, self._TILE, replace(self._TILE, panel=1))
+        assert error == (
+            "splashes_file: panel 1 is not the splash of The Forbidium Money Bin, page 6"
+            " (rerun scripts/generate_splash_tiles.py)"
+        )
+
+    def test_what_the_wall_s_own_check_has_said_is_not_said_again(self, tmp_path: Path) -> None:
+        assert self._run(tmp_path, has_segments=False) == []
+        assert self._run(tmp_path, self._TILE, has_segments=False) == []
 
 
 class TestTheWallOfSigns:

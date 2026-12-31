@@ -39,7 +39,8 @@ CHRONOLOGICAL_NODE_TEXT = "Chronological"
 SERIES_NODE_TEXT = "Series"
 CATEGORIES_NODE_TEXT = "Categories"
 # The Stories' row over the screens that look across every story at one thing: the
-# atlas, the Ledger, the quotes, the characters, the sound effects, and the signs.
+# atlas, the Ledger, the quotes, the characters, the sound effects, the signs, and the
+# splash pages.
 EXPLORATIONS_NODE_TEXT = "Explorations"
 # The atlas: its node under Explorations and the title in its screen's bar.
 ATLAS_NODE_TEXT = "Atlas"
@@ -54,6 +55,8 @@ SOUND_EFFECTS_NODE_TEXT = "Sound Effects"
 CHARACTERS_NODE_TEXT = "Characters"
 # The wall of signs and headlines, alike.
 SIGNS_NODE_TEXT = "Signs and Headlines"
+# The wall of splash pages, alike.
+SPLASHES_NODE_TEXT = "On the Wall"
 SEARCH_NODE_TEXT = "Search"
 ALL_SEARCH_NODE_TEXT = "All"
 TITLE_SEARCH_NODE_TEXT = "Titles"

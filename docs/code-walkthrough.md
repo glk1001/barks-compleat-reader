@@ -86,9 +86,10 @@ organized around them:
   visibility.
 - **The comic reader** (section 6): open a title → load its pages off-thread →
   paint textures. This is a separate top-level screen pushed over the main one.
-- **The screen manager** (section 7): a fixed registry of eleven top-level screens
+- **The screen manager** (section 7): a fixed registry of twelve top-level screens
   (main, comic reader, document reader, wiki, *By the Numbers*, the atlas, the Ledger,
-  *Quotable Barks*, the sound effects, the characters, the signs) with named switch/close callbacks.
+  *Quotable Barks*, the sound effects, the characters, the signs, the splashes) with named
+  switch/close callbacks.
 
 ---
 
@@ -180,8 +181,8 @@ Numbered, in the order it actually happens:
    `_finalize_window_setup()`; return the root `ScreenManager`.
 9. **`_build_screens()`** (`ui/barks_reader_app.py`) instantiates the
    `MainScreen` and all its sub-screens plus the comic/document/wiki reader
-   *By the Numbers*, atlas, Ledger, *Quotable Barks*, sound effects, characters and signs screens, and
-   registers the eleven top-level screens with the `ReaderScreenManager`.
+   *By the Numbers*, atlas, Ledger, *Quotable Barks*, sound effects, characters, signs and splashes
+   screens, and registers the twelve top-level screens with the `ReaderScreenManager`.
 10. **`build_tree_view()`** (`ui/main_screen.py`) builds a `ReaderTreeBuilder`
     and hands off to `AppInitializer.start` (`ui/app_initializer.py`), which
     **defers** the actual tree construction to the next frame with
@@ -1355,7 +1356,7 @@ always pulled in via `from .adapters import …`.
   (panel-image sources, incl. the encrypted-zip handling), `ReaderFilePathsResolver`
   (a thin `resolve(...)` adapter over it, consumed by `ImageSelector`), and
   `SystemFilePaths` (app assets: icons, backgrounds, docs, statistics, the walls of
-  sound effects, characters and signs). All three
+  sound effects, characters, signs and splashes). All three
   are bootstrapped by the Kivy-free `bootstrap_reader_environment`
   (`core/reader_setup.py`), shared by the app and CLI scripts.
 - **Also in the tree**, not walked through above. In `core/`:
@@ -1372,8 +1373,8 @@ always pulled in via `from .adapters import …`.
   tests about its live widgets), `linux_desktop_entry.py` (the `.desktop` file
   and icon the app writes under XDG data on Linux, from `barks_reader_app.py`),
   `reader_utils.py`, `reader_tree_view_utils.py`, `sound_effects.py`,
-  `character_wall.py` and `sign_wall.py` (the walls' tables), `wall_file.py` (the file a wall comes in) and
-  `system_file_paths.py`. In `ui/`: the bottom-pane screens
+  `character_wall.py`, `sign_wall.py` and `splash_wall.py` (the walls' tables), `wall_file.py`
+  (the file a wall comes in) and `system_file_paths.py`. In `ui/`: the bottom-pane screens
   `bottom_title_view_screen.py`, `fun_image_view_screen.py`,
   `main_index_screen.py` and `speech_index_screen.py`; the window plumbing
   `app_window_geometry.py`, `main_screen_window.py`, `platform_window_utils.py`

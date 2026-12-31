@@ -15,7 +15,7 @@ import json
 import zipfile
 from dataclasses import dataclass
 from threading import Thread
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from barks_fantagraphics.comic_book_info import ONE_PAGERS, get_one_pager_file
 from barks_fantagraphics.comics_database import get_fanta_title_for_volume
@@ -28,10 +28,17 @@ from PIL import Image
 from .fantagraphics_volumes import PageSourceKind, VolumeScanError
 from .image_pipeline import convert_mode
 from .panel_image_loader import load_panel_pil
-from .panel_trim import art_mask, is_rectangle, outline_art_mask, trimmed
+from .panel_trim import (
+    art_mask,
+    is_rectangle,
+    outline_art_mask,
+    trimmed,
+    without_cleared_strips,
+    without_paper_strips,
+)
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
     from pathlib import Path
 
     from .fantagraphics_volumes import FantagraphicsArchive
@@ -137,10 +144,29 @@ def cut_panel(place: PanelPlace, within: tuple[int, int]) -> Image.Image:
 
     """
     segments = json.loads(place.segments_file.read_text(encoding="utf-8"))
-    left, top, width, height = segments["panels"][place.panel - 1]
-    outline = get_panel_outlines(segments)[place.panel - 1]
     with zipfile.ZipFile(place.archive) as opened:
         page = load_panel_pil(zipfile.Path(opened, place.page), encrypted_zip=place.is_encrypted)
+    return _fitted(cut_from_page(page, segments, place.panel), within)
+
+
+def cut_from_page(
+    page: Image.Image, segments: Mapping[str, Any], panel: int, *, for_a_tile: bool = False
+) -> Image.Image:
+    """Cut a panel out of its page, trimmed to its art.
+
+    Args:
+        page: The page, of any size.
+        segments: The page's panel-segments JSON.
+        panel: Which of its panels, from 1.
+        for_a_tile: Whether it is to have a plain ground, on which a strip along its edge that
+            is all but cleared would show.
+
+    Returns:
+        The panel, at the page's size, with what is not its art transparent.
+
+    """
+    left, top, width, height = segments["panels"][panel - 1]
+    outline = get_panel_outlines(segments)[panel - 1]
     # The segments are in the pixels of the page they were made from. A reader's own scan
     # may be another size.
     across, down = page.width / segments["size"][0], page.height / segments["size"][1]
@@ -151,7 +177,11 @@ def cut_panel(place: PanelPlace, within: tuple[int, int]) -> Image.Image:
         if outline is None or is_rectangle(outline)
         else outline_art_mask(outline, box.size, corner, (across, down))
     )
-    return _fitted(trimmed(box, art), within)
+    scale = (across + down) / 2
+    cut = trimmed(box, art)
+    if for_a_tile:
+        cut = without_cleared_strips(cut, scale)
+    return without_paper_strips(cut, scale)
 
 
 def enlarge_tile(wall_file: Path, tile: WallTile, within: tuple[int, int]) -> Image.Image:

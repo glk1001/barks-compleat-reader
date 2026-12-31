@@ -116,6 +116,7 @@ class _Asset(Enum):
     SOUND_EFFECTS_PATH = _Where("Sound Effects.zip", _Need.OPTIONAL)
     CHARACTERS_PATH = _Where("Characters.zip", _Need.OPTIONAL)
     SIGNS_PATH = _Where("Signs and Headlines.zip", _Need.OPTIONAL)
+    SPLASHES_PATH = _Where("On the Wall.zip", _Need.OPTIONAL)
 
 
 class SystemFilePaths:
@@ -194,6 +195,10 @@ class SystemFilePaths:
     def get_signs_file(self) -> Path:
         """Return the wall of signs and headlines, its table and its tiles, which may not exist."""
         return self._path(_Asset.SIGNS_PATH)
+
+    def get_splashes_file(self) -> Path:
+        """Return the wall of splash pages, its table and its tiles, which may not exist."""
+        return self._path(_Asset.SPLASHES_PATH)
 
     def get_barks_reader_fantagraphics_overrides_root_dir(self) -> Path:
         """Return the folder of page overrides for the Fantagraphics volumes."""

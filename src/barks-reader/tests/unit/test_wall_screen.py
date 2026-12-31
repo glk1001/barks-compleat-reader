@@ -557,7 +557,7 @@ class TestTheWall:
         with _reading(screen, side_effect=WallFileError("torn")):
             _open(screen)
         screen._lay_the_wall()
-        assert screen.count_text == "The sound effects could not be read."
+        assert screen.count_text == "Sound Effects could not be read."
         assert log_markers.NO_WALL.format(wall="Sound effects", reason="torn") in loguru_sink
         screen.ids["wall"].hang.assert_not_called()
         _press(screen, KEY_DOWN, KEY_ENTER)

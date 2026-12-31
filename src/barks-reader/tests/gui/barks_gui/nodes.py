@@ -16,8 +16,8 @@ YEAR_RANGE_NODE = re.compile(r"19\d\d-19\d\d")
 
 # --- group nodes ---------------------------------------------------------------
 THE_STORIES = ["The Stories", "root"]
-# Booted onto, it lies open on the Atlas, Dollars and Cents, Characters, Sound Effects, and
-# Signs and Headlines rows.
+# Booted onto, it lies open on the Atlas, Dollars and Cents, Characters, Sound Effects,
+# Signs and Headlines, and On the Wall rows.
 EXPLORATIONS = ["Explorations", "The Stories", "root"]
 SERIES = ["Series", "The Stories", "root"]
 CHRONO_RANGE = ["1947-1950", "Chronological", "The Stories", "root"]
@@ -61,6 +61,8 @@ CHARACTERS = "Characters"
 SOUND_EFFECTS = "Sound Effects"
 # Under Explorations, after Sound Effects, on the same terms.
 SIGNS = "Signs and Headlines"
+# Under Explorations, after Signs and Headlines, on the same terms.
+SPLASHES = "On the Wall"
 # Under Introduction, before By the Numbers; there only when Reader Files holds chapters.
 ILLUSTRATED_HISTORY = "A Short Illustrated History"
 WIKI_NODE = "Carl Barks Wiki"

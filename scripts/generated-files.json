@@ -49,15 +49,15 @@
   "how-to": {
     "outputs": {
       "page-1.jpg": "9c9154af81fd7127b6dea09f4af63f9e4cebd88b4d4e626b09f7a678eb7bf560",
-      "page-10.jpg": "036ebcc570fe016e3c0a09ab3211d2f40e0e7c337ae007fe4921ad966a4eebf9",
+      "page-10.jpg": "c08c5d77d3d867470193f403b9701ffd7a7c0e1949b6e4be91e7a07bd1431bfd",
       "page-2.jpg": "f9d7fe97420efe971220c7c314e5ce1f0d363d873c2634262ff9e779032bc801",
-      "page-3.jpg": "64dbbe34ae15e167fbbc7503cd0f8c605da38a41f7f5bed43f70cd3f74be33b4",
+      "page-3.jpg": "c81a8810eeef30da43fc49c1b5076fbc1187068b07ed04ae36c16350373c7a89",
       "page-4.jpg": "3290045fb0d49a098ddb070f5a717b5317e3104357672f533f5d308dd4dadb45",
       "page-5.jpg": "2c4f4aa76b04c0885b2cf6fc760534937c678a219ee9ed2465f3a60c8e6a655b",
       "page-6.jpg": "2f79965a84d8fbc6c206150397db701ac4c723dfd597cbfaac42ee51e9101c32",
-      "page-7.jpg": "77df7cab8872baf299b3385afee60db715bf3b53a4f068e080b8896cf9d138b0",
-      "page-8.jpg": "3472fa2a98169863ee6906e95db35b4a11c6d17fbd7730e4a3068de75b7b1133",
-      "page-9.jpg": "2143a6c83f62905425be92e5229be7fcb92860ccc06efba8bd112292abf37e9c"
+      "page-7.jpg": "df1ed7d5bc5695d95b6e398e94ca04913b7aef7433a7164f2925b675a48ef515",
+      "page-8.jpg": "119efaa36c209ba75f210276c8f823379e75c6d1ac6eb0cd4acbb48430c63e08",
+      "page-9.jpg": "40726f900cdfc51368de8ae23313142ca8f1db52b0924f00ec0b1dd664ef7c31"
     },
     "sources": {
       "Fantagraphics-fixes-and-additions/Carl Barks Vol. 12 - Uncle Scrooge - Only a Poor Old Man (Digital-Empire)/images/249.jpg": "6f754665ddee9bf28c4d34e51d514a376698910967541b1212cdb03c96ff52a1",
@@ -73,7 +73,7 @@
       "docs/how-to-press-the-picture.jpg": "73157f88ee02c8b0a1c42eea94a3be525d3309e5e1c0572a59253c5c4f591634",
       "docs/how-to-reader-bar-hidden.jpg": "6e8d60613f9c1c30f875310007ac9c90e7d693ea05b180db48fa9a0f2959a449",
       "docs/how-to-reader-bar-shown.jpg": "0839f51f0bb0e67e52f83a3eed9c1823244d83e47a6594574af2eeada627e65b",
-      "docs/how-to-use.md": "cadbeb9782458993d75ff5367d7dc5bb7a502122d3c6a9f30dac264c7a0b9fc5",
+      "docs/how-to-use.md": "fc2483a368d08bc52c8565cf0f2f2101942229f68872cfda07b04a583d23d157",
       "docs/icon-back-arrow.png": "ef7a33735dde17a133fb3f129c71565a5727a7d02ae788293c7518168e594c97",
       "docs/icon-close.png": "de943f966ca046af99b54a174606c7638d3386ab1a2f2d0029fc3854fdc1dafe",
       "docs/icon-collapse.png": "4fb70bcfeef4a065e9b4ecc1dad492d96f4c67848b8941b97eda669a6fd19a31",
@@ -210,6 +210,14 @@
     "sources": {
       "scripts/sound_effect_choices.txt": "770b3d8d7239e48f3262a6705d218a1f5bd835de9047402fa5d4558bb59d57bf",
       "the search index": "39a98c5d970f9f53538434a89baaef7074044380f9195f49d53c622520c515fa"
+    }
+  },
+  "splashes": {
+    "outputs": {
+      "On the Wall.zip": "870bb1e5ab1ce5c85d61f9b48adcfca278aaca287482b48c9cced8ca601b85d0"
+    },
+    "sources": {
+      "scripts/splash_choices.txt": "afe2fa262647eeae6447220ccb703dadaeaeedca37bb91bf96e1ceb548c63ea6"
     }
   },
   "why-uncensored": {

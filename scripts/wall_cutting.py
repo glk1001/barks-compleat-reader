@@ -88,15 +88,22 @@ def sharp_page_image_file(comics_database: ComicsDatabase, volume: int, page: st
     return file if file.is_file() else page_image_file(comics_database, volume, page)
 
 
-def tile_from(picture: Image.Image) -> CutTile:
-    """Return a picture as a tile, no bigger than it was."""
+def tile_from(picture: Image.Image, height: int = TILE_HEIGHT, ground: str = "white") -> CutTile:
+    """Return a picture as a tile, no bigger than it was.
+
+    Args:
+        picture: The picture.
+        height: The most pixels the tile is to have down it.
+        ground: The colour of what is transparent in the picture.
+
+    """
     if "A" in picture.getbands() or "transparency" in picture.info:
         whole = picture.convert("RGBA")
-        picture = Image.alpha_composite(Image.new("RGBA", whole.size, "white"), whole)
+        picture = Image.alpha_composite(Image.new("RGBA", whole.size, ground), whole)
     picture = picture.convert("RGB")
-    if picture.height > TILE_HEIGHT:
-        width = max(round(TILE_HEIGHT * picture.width / picture.height), 1)
-        picture = picture.resize((width, TILE_HEIGHT), Image.Resampling.LANCZOS)
+    if picture.height > height:
+        width = max(round(height * picture.width / picture.height), 1)
+        picture = picture.resize((width, height), Image.Resampling.LANCZOS)
     data = io.BytesIO()
     picture.save(data, "JPEG", quality=_TILE_QUALITY)
     return CutTile(data.getvalue(), round(picture.width / picture.height, 4))

@@ -5,7 +5,14 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
-from barks_reader.core.panel_trim import art_mask, is_rectangle, outline_art_mask, trimmed
+from barks_reader.core.panel_trim import (
+    art_mask,
+    is_rectangle,
+    outline_art_mask,
+    trimmed,
+    without_cleared_strips,
+    without_paper_strips,
+)
 from PIL import Image, ImageDraw
 
 if TYPE_CHECKING:
@@ -203,3 +210,79 @@ class TestTrimmed:
     def test_with_nothing_kept_the_box_is_whole(self) -> None:
         box = Image.new("RGB", (100, 80), _RED)
         assert trimmed(box, Image.new("L", (100, 80), _CLEAR)).size == (100, 80)
+
+
+def _with_strip(strip: tuple[int, int, int, int], colour: tuple[int, ...] = _CREAM) -> Image.Image:
+    """Return a blue panel with a strip of another colour over part of it."""
+    panel = Image.new("RGBA", _SIZE, _BLUE)
+    panel.paste(colour, strip)
+    return panel
+
+
+class TestWithoutPaperStrips:
+    @pytest.mark.parametrize(
+        ("strip", "expected"),
+        [
+            ((0, 0, 7, 200), (292, 200)),
+            ((293, 0, 300, 200), (292, 200)),
+            ((0, 0, 300, 7), (300, 192)),
+            ((0, 193, 300, 200), (300, 192)),
+        ],
+        ids=["left", "right", "top", "bottom"],
+    )
+    def test_a_strip_of_paper_along_an_edge_is_cut_off(
+        self, strip: tuple[int, int, int, int], expected: tuple[int, int]
+    ) -> None:
+        # The strip, and the one paler line where it meets the art.
+        panel = without_paper_strips(_with_strip(strip))
+        assert panel.size == expected
+        assert _colours(panel) == {_BLUE}
+
+    def test_a_panel_with_no_strip_is_left_as_it_is(self) -> None:
+        assert without_paper_strips(Image.new("RGBA", _SIZE, _BLUE)).size == _SIZE
+
+    def test_the_lettering_of_a_balloon_along_the_edge_is_kept(self) -> None:
+        panel = _with_strip((0, 0, 300, 60))
+        for left in range(0, 300, 10):
+            panel.paste(_BLACK, (left, 12, left + 4, 30))
+        assert without_paper_strips(panel).size == _SIZE
+
+    def test_a_strip_already_cleared_is_left(self) -> None:
+        panel = _with_strip((0, 0, 300, 9), (*_CREAM, _CLEAR))
+        assert without_paper_strips(panel).size == _SIZE
+
+    def test_pale_art_that_goes_on_is_kept(self) -> None:
+        assert without_paper_strips(_with_strip((0, 120, 300, 200))).size == _SIZE
+
+    def test_pale_art_that_thins_out_is_kept(self) -> None:
+        panel = _with_strip((0, 0, 300, 6))
+        panel.paste(_CREAM, (0, 6, 240, 60))
+        assert without_paper_strips(panel).size == _SIZE
+
+    def test_a_strip_of_another_light_colour_is_art(self) -> None:
+        assert without_paper_strips(_with_strip((0, 0, 300, 7), (250, 240, 150))).size == _SIZE
+
+    def test_lengths_grow_with_the_scan(self) -> None:
+        # Too deep for a strip at the segments' size, and not at twice it.
+        panel = _with_strip((0, 0, 300, 40))
+        assert without_paper_strips(panel).size == _SIZE
+        assert without_paper_strips(panel, 2.0).size == (300, 158)
+
+
+class TestWithoutClearedStrips:
+    def test_a_strip_cleared_but_for_a_speck_is_cut_off(self) -> None:
+        panel = _with_strip((0, 0, 300, 9), (*_CREAM, _CLEAR))
+        panel.putpixel((40, 0), (*_BLACK, _OPAQUE))
+        assert without_cleared_strips(panel).size == (300, 190)
+
+    def test_a_strip_that_art_breaks_out_over_is_kept(self) -> None:
+        panel = _with_strip((0, 0, 300, 9), (*_CREAM, _CLEAR))
+        panel.paste(_RED, (40, 0, 80, 9))
+        assert without_cleared_strips(panel).size == _SIZE
+
+    def test_a_cut_away_corner_is_kept(self) -> None:
+        panel = _with_strip((0, 0, 150, 100), (*_CREAM, _CLEAR))
+        assert without_cleared_strips(panel).size == _SIZE
+
+    def test_paper_is_kept(self) -> None:
+        assert without_cleared_strips(_with_strip((0, 0, 300, 9))).size == _SIZE

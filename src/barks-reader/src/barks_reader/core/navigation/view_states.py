@@ -72,4 +72,5 @@ class ViewStates(IntEnum):
     ON_SOUND_EFFECTS_NODE = auto()
     ON_CHARACTERS_NODE = auto()
     ON_SIGNS_NODE = auto()
+    ON_SPLASHES_NODE = auto()
     ON_TITLE_NODE = auto()

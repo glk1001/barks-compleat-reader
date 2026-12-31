@@ -43,6 +43,7 @@ def _dirs(root: Path) -> ReaderDirs:
         sound_effects=root / "Sound Effects.zip",
         characters=root / "Characters.zip",
         signs=root / "Signs and Headlines.zip",
+        splashes=root / "On the Wall.zip",
         indexes=root / "Indexes",
         reader_files=root,
     )
@@ -77,6 +78,9 @@ class _AppPaths:
 
     def get_signs_file(self) -> Path:
         return self._root / "Signs and Headlines.zip"
+
+    def get_splashes_file(self) -> Path:
+        return self._root / "On the Wall.zip"
 
     def get_barks_reader_indexes_dir(self) -> Path:
         return self._root / "Indexes"
@@ -536,6 +540,17 @@ class TestTheSetsThereAre:
         found = generated_files.current(signs, _dirs(root))
         assert found["sources"].keys() == {INDEX_SOURCE, "scripts/sign_choices.txt"}
         assert list(found["outputs"]) == ["Signs and Headlines.zip"]
+
+    def test_the_splashes_are_made_from_their_list(self, tmp_path: Path) -> None:
+        root = write_tree(tmp_path / "reader", {"Indexes/a.seg": b"a"})
+        (splashes,) = [s for s in GENERATED_SETS if s.name == generated_files.SPLASHES]
+
+        assert splashes.outputs(_dirs(root)) == []
+        write_tree(root, {"On the Wall.zip": b"the wall"})
+
+        found = generated_files.current(splashes, _dirs(root))
+        assert found["sources"].keys() == {"scripts/splash_choices.txt"}
+        assert list(found["outputs"]) == ["On the Wall.zip"]
 
     def test_a_picture_of_the_maintainer_s_own_is_a_source_where_there_is_a_folder_of_them(
         self, tmp_path: Path

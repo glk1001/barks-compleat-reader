@@ -68,6 +68,21 @@ _MIN_WIDTHS = 0.1
 # a rectangle, and the look at the pixels does better than the trace.
 _RECTANGLE_CORNERS = 4
 
+# A bare strip along an edge is no deeper than this, in the segments' pixels, and the art is
+# there again this soon after it. Measured on the 69 splashes of On the Wall, whose deepest is
+# 21 pixels, and on the 1,448 panels of the other three walls.
+_MOST_STRIP = 24
+_STRIP_END = 3
+# Paper is at least this light in its darkest colour, and no more coloured than this: that of
+# the volumes is a cream.
+_STRIP_PAPER = 215
+_STRIP_CHROMA = 45
+# Of 255: a line that is all bare but for a speck, and one that is mostly art again. A line of
+# lettering is more paper than ink.
+_ALL_BARE = 247
+_ART_AGAIN = 115
+
+_LEVELS = 256
 _OPAQUE = 255
 _CLEAR = 0
 # Turns a line of 1s (paper-like) and 0s into a mask's: 1 is cut, 0 is kept.
@@ -176,6 +191,75 @@ def trimmed(box: Image.Image, mask: Image.Image) -> Image.Image:
     panel.putalpha(ImageChops.multiply(panel.getchannel("A"), mask))
     left = mask.getbbox()
     return panel if left is None else panel.crop(left)
+
+
+def without_paper_strips(panel: Image.Image, scale: float = 1.0) -> Image.Image:
+    """Return a trimmed panel without the thin strips of bare paper left along its edges.
+
+    A panel with no border drawn has nothing to say where its art begins, and one cut by its
+    outline may be a little out. What is left is paper from end to end of the edge, and stops at
+    once where the art starts. The paper of a speech balloon does not: only lettering follows.
+
+    Args:
+        panel: The panel in RGBA, as ``trimmed`` returns it.
+        scale: How many of its pixels there are to one of the segments' page.
+
+    Returns:
+        The panel, cut along each edge that has such a strip.
+
+    """
+    red, green, blue, alpha = panel.split()
+    lightest = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+    darkest = ImageChops.darker(ImageChops.darker(red, green), blue)
+    chroma = ImageChops.subtract(lightest, darkest)
+    paper = ImageChops.darker(
+        darkest.point(_flags(_STRIP_PAPER, _LEVELS)), chroma.point(_flags(0, _STRIP_CHROMA))
+    )
+    return _without_strips(panel, ImageChops.darker(paper, alpha), scale)
+
+
+def without_cleared_strips(panel: Image.Image, scale: float = 1.0) -> Image.Image:
+    """Return a trimmed panel without the strips along its edges that a few specks hold open.
+
+    They are cleared but for a speck of the border or the little that breaks out over it, so
+    over a picture they are not seen. A tile has a plain ground, on which they are a dark edge.
+
+    Args:
+        panel: The panel in RGBA, as ``trimmed`` returns it.
+        scale: How many of its pixels there are to one of the segments' page.
+
+    Returns:
+        The panel, cut along each edge that has such a strip.
+
+    """
+    cleared = panel.getchannel("A").point(_flags(0, _OPAQUE // 2))
+    return _without_strips(panel, cleared, scale)
+
+
+def _without_strips(panel: Image.Image, bare: Image.Image, scale: float) -> Image.Image:
+    """Return a panel cut along each edge that has a strip of what the mask says is bare."""
+    left, right, top, bottom = (
+        _strip_depth(_turned(bare, turn), scale) for turn, _turn_back in _EDGES
+    )
+    return panel.crop((left, top, panel.width - right, panel.height - bottom))
+
+
+def _flags(start: int, end: int) -> list[int]:
+    """Return a table for ``Image.point``: opaque for the levels from one up to another."""
+    return [_OPAQUE if start <= level < end else _CLEAR for level in range(_LEVELS)]
+
+
+def _strip_depth(bare: Image.Image, scale: float) -> int:
+    """Return how deep the bare strip along the left edge is; 0 if there is none."""
+    step = math.ceil(_STRIP_END * scale)
+    depth = min(round(_MOST_STRIP * scale) + step, bare.width)
+    # How much of each line is bare: a row of one pixel for each, the mean of its line.
+    shares = bare.crop((0, 0, depth, bare.height)).resize((depth, 1), Image.Resampling.BOX)
+    levels = shares.tobytes()
+    strip = [line for line, level in enumerate(levels[: depth - step]) if level >= _ALL_BARE]
+    if not strip or levels[strip[-1] + step] > _ART_AGAIN:
+        return 0
+    return strip[-1] + 1 + round(scale)
 
 
 @dataclass(frozen=True, slots=True)

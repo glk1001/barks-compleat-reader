@@ -88,6 +88,7 @@ READER_FILES_ENTRIES = (
     "Fantagraphics Volumes Overrides",
     "Fantagraphics-panel-segments",
     "Indexes",
+    "On the Wall.zip",
     "Reader Icons",
     "Signs and Headlines.zip",
     "Sound Effects.zip",

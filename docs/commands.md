@@ -110,6 +110,14 @@ uv run scripts/generate_sign_tiles.py --indexes-dir "~/opt/barks-reader/Reader F
 uv run scripts/generate_sign_tiles.py --indexes-dir "~/opt/barks-reader/Reader Files/Indexes" --review-file build/sign-wall.html --wall-file "~/opt/barks-reader/Reader Files/Signs and Headlines.zip"
 ```
 
+**Make the wall of splash pages** (`docs/plans/splash-kinds.md`; the main PC only, as above): it cuts
+the splash panel of each page in `scripts/splash_choices.txt`, and a page there with no splash is an
+error that names it. Without `--wall-file` it only checks the picks. After a change to the list,
+`--record splashes` goes after it, below. It takes a minute:
+```bash
+uv run scripts/generate_splash_tiles.py --segments-dir "~/opt/barks-reader/Reader Files/Fantagraphics-panel-segments" --wall-file "~/opt/barks-reader/Reader Files/On the Wall.zip"
+```
+
 **Make the atlas's outlines** (the land in triangles, the coasts and the borders, from six
 files of Natural Earth that are fetched once into the ignored `build` folder and held to
 hashes in the script; the file is `core/atlas_outlines.dat` in the app's package; `--check`
@@ -161,7 +169,7 @@ uv run scripts/generate_article_pages.py rich-tommaso --install
 
 **Check the generated files are current** (the how-to's pages, the introduction's page,
 the censorship fixes' pages, the essay's, the app's icons, the Statistics screen's speech charts and word clouds,
-the walls of sound effects, characters and signs,
+the walls of sound effects, characters, signs and splashes,
 each generated article's pages and the atlas's outlines, each held to the hashes of its sources
 and of its files in `scripts/generated-files.json`; `validate` runs the same check;
 `--list`; after regenerating a set, `--record NAME` or `--record all`, then commit the record;

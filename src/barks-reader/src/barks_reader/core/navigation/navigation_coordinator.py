@@ -590,6 +590,11 @@ class NavigationCoordinator:
         self._on_active_changed(False)  # noqa: FBT003
         self._screen_switchers.switch_to_signs()
 
+    def open_splashes(self) -> None:
+        """Open the wall of splashes as a full-window screen."""
+        self._on_active_changed(False)  # noqa: FBT003
+        self._screen_switchers.switch_to_splashes()
+
     def open_wiki_page_for_title(self, title: Titles) -> bool:
         """Open the Carl Barks Wiki at ``title``'s story page.
 

@@ -74,6 +74,7 @@ _REOPEN_ON_BACK: dict[ReopenKind, Callable[[NavigationCoordinator, Destination |
     ReopenKind.SOUND_EFFECTS: lambda nav, _destination: nav.open_sound_effects(),
     ReopenKind.CHARACTERS: lambda nav, _destination: nav.open_characters(),
     ReopenKind.SIGNS: lambda nav, _destination: nav.open_signs(),
+    ReopenKind.SPLASHES: lambda nav, _destination: nav.open_splashes(),
 }
 
 
@@ -688,6 +689,11 @@ class TreeViewManager:
         """Open the wall of signs."""
         logger.info(log_markers.SIGNS_NODE_PRESSED)
         self._nav.open_signs()
+
+    def on_splashes_node_pressed(self, _node: ButtonTreeViewNode) -> None:
+        """Open the wall of splashes."""
+        logger.info(log_markers.SPLASHES_NODE_PRESSED)
+        self._nav.open_splashes()
 
     def on_names_index_node_created(self, names_index_node: MainTreeViewNode) -> None:
         """Give the names index screen its tree node, where it keeps its place."""

@@ -122,6 +122,11 @@ class SignsDestination(Destination):
 
 
 @dataclass(frozen=True, slots=True)
+class SplashesDestination(Destination):
+    """'On the Wall' node under Explorations: the wall of the best splash pages."""
+
+
+@dataclass(frozen=True, slots=True)
 class SearchDestination(Destination):
     """The 'Search' parent node."""
 

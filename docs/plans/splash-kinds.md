@@ -1,11 +1,12 @@
 # Plan: kinds of splash
 
-> Status: **stages 1 and 2 are built; the wall is next.**
+> Status: **built.** 69 splashes of 46 stories are on it.
+> Its file goes out in the next data pack; with an older one the tree has no row for the wall.
 >
 > - [x] Stage 1, the three kinds, as tags with their pages
 > - [x] Stage 2, the nightly check
-> - [ ] Stage 3, picking the ones for the wall
-> - [ ] Stage 4, finish
+> - [x] Stage 3, the wall, under *Explorations*
+> - [x] Stage 4, finish
 
 The Reader's *splash pages* list (The Stories → Categories → Themes) has 95 stories and 169 pages
 in it, and treats them all alike. This sorts them into kinds, best first, and adds a mark for the
@@ -39,19 +40,34 @@ rocket of *The Forbidium Money Bin* can, corners or no.
 
 ## How it shows
 
-*splash pages* becomes a group with four lists in it, as *firsts* is a group now:
+*splash pages* becomes a group with three lists in it, as *firsts* is a group now:
 
-1. *on the wall*
-2. *full splashes*
-3. *cut splashes*
-4. *title splashes*
+1. *full splashes*
+2. *cut splashes*
+3. *title splashes*
 
-A story is in each list it has a page for, and offers only that list's pages. The last three keep
+A story is in each list it has a page for, and offers only that list's pages. They keep
 the year ranges *splash pages* has now.
 
 The app's tag groups already do this in the tree, the search and the Main Index, so no new screen
 is needed. Two things change with it: a group shows no count beside its name, and a search for
 "splash" finds the group, whose lists are then one press further.
+
+### On the Wall
+
+The wall was to be a fourth list in that group. Tried, it hid the pictures it was picked for, so on
+2026-12-31 it became a wall of pictures instead: *On the Wall*, last under *Explorations*, after
+*Signs and Headlines* (`docs/plans/sign-wall.md`). It works as the other walls do, except:
+
+- **The tiles are the largest of any wall**, some four or five to a page: `rows_across` is 2.4. The
+  size was the maintainer's choice of three in a mock-up.
+- **A tile is the whole splash panel.** The corners a cut one gave up are as dark as the wall.
+  A strip of bare paper along its edge is cut off, as it is from every wall's panel in the app.
+- **It opens by year**, and the button in the bar puts the splashes by kind: full, cut, title.
+- **What is said of a tile** is its story, its kind, its page and the year.
+
+The kind is not in the wall's file: it is the tag of the page. The picks are
+`scripts/splash_choices.txt`, and `scripts/generate_splash_tiles.py` makes the file from them.
 
 ## Stages
 
@@ -65,9 +81,9 @@ is needed. Two things change with it: a group shows no count beside its name, an
 2. **The check.** Phase 12 of `scripts/validate-barks-reader-files.py` holds each list to the panel
    data, as it does the one list now, so a page that changes kind is reported.
 3. **The wall.** Picture sheets of all 169 pages, numbered, with a suggested pick, and a list to
-   mark in Obsidian. The picks become a fourth tag. The check fails on a pick that is
-   no longer a splash.
-4. **Finish.** The how-to if it names the list, a GUI test of the group, and the backlog's *Idle
-   picture show* told that the wall's pages are there to use.
+   mark in Obsidian (`docs/plans/splash-wall-entries.md`), and then the wall. The nightly check
+   fails on a pick that is no longer a splash, or whose panel is numbered anew.
+4. **Finish.** The wall in the how-to with its pages, GUI tests of the group and the wall, and the
+   backlog's *Idle picture show* told that the wall's pages are there to use.
 
 Stages 1 and 2 go in one commit, as the check would fail between them.

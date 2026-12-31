@@ -180,6 +180,7 @@ class ViewPipeline:
         ViewStates.ON_SOUND_EFFECTS_NODE,
         ViewStates.ON_CHARACTERS_NODE,
         ViewStates.ON_SIGNS_NODE,
+        ViewStates.ON_SPLASHES_NODE,
         ViewStates.ON_TITLE_NODE,
     }
 

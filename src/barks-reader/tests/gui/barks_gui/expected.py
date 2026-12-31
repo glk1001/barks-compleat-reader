@@ -42,6 +42,7 @@ from barks_reader.core.page_info_adapters import FantagraphicsPanelSegmentsAdapt
 from barks_reader.core.sign_wall import read_sign_wall
 from barks_reader.core.sound_effects import read_wall
 from barks_reader.core.speech_hits import MAX_WORD_SEARCH_TITLE_AND_PAGES_LEN, speech_hit_rows
+from barks_reader.core.splash_wall import read_splash_wall
 from barks_reader.core.system_file_paths import SystemFilePaths
 from barks_reader.core.wiki_integration import wiki_page_for_title
 
@@ -55,6 +56,7 @@ if TYPE_CHECKING:
     from barks_reader.core.comic_book_page_info import ComicLayout
     from barks_reader.core.sign_wall import SignTile
     from barks_reader.core.sound_effects import SoundEffectTile
+    from barks_reader.core.splash_wall import SplashTile
 
 # The page image types the document reader shows.
 DOCUMENT_IMAGE_SUFFIXES = PAGE_IMAGE_EXTENSIONS
@@ -211,6 +213,17 @@ def signs() -> tuple[SignTile, ...]:
     """Return the wall's tiles, in the order it shows them; skip the test if there is no wall."""
     _skip_without(signs_file())
     return read_sign_wall(signs_file())
+
+
+def splashes_file() -> Path:
+    """Return the file of the splashes' wall, which an older data pack has not got."""
+    return system_paths().get_splashes_file()
+
+
+def splashes() -> tuple[SplashTile, ...]:
+    """Return the wall's tiles, in the order it shows them; skip the test if there is no wall."""
+    _skip_without(splashes_file())
+    return read_splash_wall(splashes_file())
 
 
 def _skip_without(wall_file: Path) -> None:

@@ -52,6 +52,7 @@ QUOTES_SCREEN = "quotes"
 SOUND_EFFECTS_SCREEN = "sound_effects"
 CHARACTERS_SCREEN = "characters"
 SIGNS_SCREEN = "signs"
+SPLASHES_SCREEN = "splashes"
 
 
 class _ReleasesFrameBuffers(ShaderTransition):
@@ -157,6 +158,9 @@ class ReaderScreen(Screen):
     def on_signs_closed(self) -> None:
         pass
 
+    def on_splashes_closed(self) -> None:
+        pass
+
 
 @dataclass(frozen=True, slots=True)
 class ReaderScreens:
@@ -171,6 +175,7 @@ class ReaderScreens:
     sound_effects_screen: WallScreen
     characters_screen: WallScreen
     signs_screen: WallScreen
+    splashes_screen: WallScreen
 
 
 @dataclass(frozen=True, slots=True)
@@ -203,8 +208,10 @@ class ScreenSwitchers:
 
     switch_to_characters: Callable[[], None]
     switch_to_signs: Callable[[], None]
+    switch_to_splashes: Callable[[], None]
     close_characters: Callable[[], None]
     close_signs: Callable[[], None]
+    close_splashes: Callable[[], None]
 
 
 class ReaderScreenManager:
@@ -253,8 +260,10 @@ class ReaderScreenManager:
             close_sound_effects=self._close_sound_effects,
             switch_to_characters=self._switch_to_characters,
             switch_to_signs=self._switch_to_signs,
+            switch_to_splashes=self._switch_to_splashes,
             close_characters=self._close_characters,
             close_signs=self._close_signs,
+            close_splashes=self._close_splashes,
         )
 
     def add_screens(self, reader_screens: ReaderScreens) -> ScreenManager:
@@ -274,6 +283,7 @@ class ReaderScreenManager:
         root.add_widget(self._reader_screens.sound_effects_screen)
         root.add_widget(self._reader_screens.characters_screen)
         root.add_widget(self._reader_screens.signs_screen)
+        root.add_widget(self._reader_screens.splashes_screen)
 
         root.current = MAIN_READER_SCREEN
 
@@ -551,6 +561,18 @@ class ReaderScreenManager:
         self._screen_manager.current = SIGNS_SCREEN
         logger.info(log_markers.SIGNS_ACTIVE)
 
+    def _switch_to_splashes(self) -> None:
+        logger.debug(log_markers.SWITCHING_TO_SPLASHES)
+        assert self._reader_screens
+        self._finish_running_transition("splashes")
+        self._reader_screens.splashes_screen.app_icon_filepath = (
+            self._reader_screens.main_screen.app_icon_filepath
+        )
+        self._reader_screens.splashes_screen.open()
+        self._hand_window_drag_to(self._reader_screens.splashes_screen)
+        self._screen_manager.current = SPLASHES_SCREEN
+        logger.info(log_markers.SPLASHES_ACTIVE)
+
     def _close_characters(self) -> None:
         logger.debug("Closing the wall of characters and switching back to main screen...")
         assert self._reader_screens
@@ -565,6 +587,14 @@ class ReaderScreenManager:
         self._return_to_main(
             self._reader_screens.main_screen.on_signs_closed,
             log_markers.FROM_SIGNS,
+        )
+
+    def _close_splashes(self) -> None:
+        logger.debug("Closing the wall of splashes and switching back to main screen...")
+        assert self._reader_screens
+        self._return_to_main(
+            self._reader_screens.main_screen.on_splashes_closed,
+            log_markers.FROM_SPLASHES,
         )
 
     def _switch_to_wiki_reader(

@@ -238,6 +238,7 @@ class TestMain:
             sound_effects=tmp_path,
             characters=tmp_path,
             signs=tmp_path,
+            splashes=tmp_path,
             indexes=tmp_path,
             reader_files=tmp_path / "Reader Files",
         )

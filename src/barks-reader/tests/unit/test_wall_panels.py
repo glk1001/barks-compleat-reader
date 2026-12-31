@@ -32,6 +32,7 @@ from barks_reader.core.wall_panels import (
     PanelPlace,
     WallPanelLoader,
     WallPanels,
+    cut_from_page,
     cut_panel,
     enlarge_tile,
 )
@@ -219,6 +220,21 @@ class TestTrimming:
         corner = panel.getpixel((panel.width - 2, panel.height - 2))
         assert isinstance(corner, tuple)
         assert corner[3] == _CLEAR
+
+    def test_a_strip_held_open_by_a_speck_goes_from_a_tile_alone(self) -> None:
+        """Behind the app's panel is a picture, and behind a tile a plain ground."""
+        page = Image.new("RGB", (400, 300), _RED)
+        # Cut to an outline that is 10 in from the top, but for a spike 2 wide.
+        spike = [[0, 10], [200, 10], [200, 0], [202, 0], [202, 10], [399, 10]]
+        segments = {
+            "size": [400, 300],
+            "panels": [[0, 0, 400, 300]],
+            "outlines": [[*spike, [399, 299], [200, 299], [0, 200]]],
+        }
+        in_the_app = cut_from_page(page, segments, 1)
+        for_a_tile = cut_from_page(page, segments, 1, for_a_tile=True)
+        assert for_a_tile.width == in_the_app.width
+        assert in_the_app.height - 15 < for_a_tile.height < in_the_app.height
 
 
 class TestTheTileInstead:

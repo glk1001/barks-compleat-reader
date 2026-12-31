@@ -105,6 +105,21 @@ def get_splash_pages(pages: Mapping[str, Sequence[PanelFractions]]) -> list[str]
     return [page for page, panels in pages.items() if any(map(_is_splash, panels))]
 
 
+def get_splash_panel(panels: Sequence[PanelFractions]) -> int | None:
+    """Return which of a page's panels is its splash.
+
+    Args:
+        panels: The page's panels' fractions (see `get_panel_fractions`).
+
+    Returns:
+        Its place among them, from 0; the biggest one's where there are several; None for a
+        page with no splash.
+
+    """
+    splashes = [index for index, panel in enumerate(panels) if _is_splash(panel)]
+    return max(splashes, key=lambda index: panels[index].area, default=None)
+
+
 def get_splash_kind(page: str, panels: Sequence[PanelFractions]) -> Tags | None:
     """Return the kind of splash a page has.
 
@@ -117,9 +132,10 @@ def get_splash_kind(page: str, panels: Sequence[PanelFractions]) -> Tags | None:
         splash.
 
     """
-    splash = max(filter(_is_splash, panels), key=lambda panel: panel.area, default=None)
-    if splash is None:
+    index = get_splash_panel(panels)
+    if index is None:
         return None
+    splash = panels[index]
     if page == _TITLE_PAGE:
         return Tags.SPLASH_FULL if splash.area >= FULL_PAGE_MIN_FRACTION else Tags.SPLASH_TITLE
     is_uncut = splash.area >= UNCUT_MIN_BOX_SHARE * splash.box

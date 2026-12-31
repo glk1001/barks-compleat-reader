@@ -9,8 +9,9 @@ the Statistics screen's word table and word clouds from the search index and the
 of slang in ``slang_words.txt``, the wall of sound effects from the index and the
 choices in ``sound_effect_choices.txt``, the wall of characters from the index and the
 boxes and choices in ``character_tile_boxes.txt`` and ``character_tile_choices.txt``, the wall
-of signs from the index and the list in ``sign_choices.txt``, the app's icons from the SVGs
-in ``assets/reader-icon-sources``, an appendix article's pages from its markdown in
+of signs from the index and the list in ``sign_choices.txt``, the wall of splashes from the
+list in ``splash_choices.txt``, the app's icons from the SVGs in
+``assets/reader-icon-sources``, an appendix article's pages from its markdown in
 ``docs/articles``, the atlas's outlines from Natural Earth's by
 ``generate_atlas_outlines.py``. Edit a source and nothing redoes the file: the how-to's
 pages lacked a button for days after its text gained one, and every check passed.
@@ -64,6 +65,7 @@ from typing import TYPE_CHECKING, Protocol
 
 import character_tiles
 import sign_tiles
+import splash_tiles
 from article_pages import (
     ARTICLES,
     Article,
@@ -119,6 +121,7 @@ WORD_STATISTICS = "word-statistics"
 SOUND_EFFECTS = "sound-effects"
 CHARACTERS = "characters"
 SIGNS = "signs"
+SPLASHES = "splashes"
 ICONS = "icons"
 ATLAS_OUTLINES = "atlas-outlines"
 INDEX_SOURCE = "the search index"
@@ -147,6 +150,7 @@ class _Paths(Protocol):
     def get_sound_effects_file(self) -> Path: ...
     def get_characters_file(self) -> Path: ...
     def get_signs_file(self) -> Path: ...
+    def get_splashes_file(self) -> Path: ...
     def get_barks_reader_indexes_dir(self) -> Path: ...
     def get_reader_icon_files_dir(self) -> Path: ...
 
@@ -163,6 +167,7 @@ class ReaderDirs:
     sound_effects: Path
     characters: Path
     signs: Path
+    splashes: Path
     indexes: Path
     reader_files: Path
 
@@ -366,6 +371,10 @@ def _signs_file(dirs: ReaderDirs) -> list[Path]:
     return [dirs.signs] if dirs.signs.is_file() else []
 
 
+def _splashes_file(dirs: ReaderDirs) -> list[Path]:
+    return [dirs.splashes] if dirs.splashes.is_file() else []
+
+
 def own_picture_sources(choices: str, pictures_dir: Path) -> Hashes:
     """Hash the maintainer's own pictures on the wall of characters, which are outside the repo.
 
@@ -444,6 +453,14 @@ GENERATED_SETS: tuple[GeneratedSet, ...] = (
         _signs_file,
         "scripts/generate_sign_tiles.py --indexes-dir <the indexes folder>"
         " --wall-file <the signs' zip>",
+    ),
+    # Its panels are the panel segments', which the validator holds the wall to itself.
+    GeneratedSet(
+        SPLASHES,
+        lambda _dirs: _hashes([splash_tiles.CHOICES_FILE]),
+        _splashes_file,
+        "scripts/generate_splash_tiles.py --segments-dir <the panel segments folder>"
+        " --wall-file <the splashes' zip>",
     ),
     GeneratedSet(
         ICONS,
@@ -609,6 +626,7 @@ def dirs_from(sys_paths: _Paths) -> ReaderDirs:
         sound_effects=sys_paths.get_sound_effects_file(),
         characters=sys_paths.get_characters_file(),
         signs=sys_paths.get_signs_file(),
+        splashes=sys_paths.get_splashes_file(),
         indexes=sys_paths.get_barks_reader_indexes_dir(),
         # The icons' folder is directly in Reader Files, which has no getter of its own.
         reader_files=sys_paths.get_reader_icon_files_dir().parent,
