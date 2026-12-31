@@ -2,12 +2,12 @@
 
 <!-- cspell:ignore cbarks Datasette -->
 
-> Status: **draft for discussion, 2026-12-30**. Of the export and its tools nothing is built; the
-> speech track has begun. The maintainer's answers so far are under *Decided*, and what is still
-> open is at the end, under *To decide*.
+> Status: **under way, 2026-12-31**. The export has its core tables, and the speech track has
+> begun; the other tools are not built. The maintainer's answers so far are under *Decided*, and
+> what is still open is at the end, under *To decide*.
 >
 > - [x] Stage 1, clean-up (2026-12-31)
-> - [ ] Stage 2, the export: the core tables, and extra info moved to a text file
+> - [x] Stage 2, the export: the core tables, and extra info moved to a text file (2026-12-31)
 > - [ ] Stage 3, the export: speech and panels, and the speech tools
 > - [ ] Stage 4, `barks`, the lookup command
 > - [ ] Stage 5, one status report
@@ -96,11 +96,13 @@ What decides it is whether the data is settled. The commits are those since 2026
   Reader's own code names 136 titles and 223 tags, and the type checkers catch a misspelt one.
 - **Payments are put right where they are.** Done on 2026-12-31: of the 106 zeros, the saved
   cbarks.dk pages had an amount for 100, all one-pagers. The other six are unknown, not nothing, so
-  they are -1.0 like the covers, and a test keeps zeros out.
-- **Extra info moves to one text file**, a heading for each story and its note below. It is prose,
-  and in Python it is cut into quoted strings, with the quotation marks escaped and dropped
-  sentences left as comments. The module keeps `BARKS_EXTRA_INFO` and loads the file, so nothing
-  that imports it changes. A heading that is not a title is an error that names the line.
+  they are -1.0 like the covers, and a test keeps zeros out. With 14 more that had -1.0 before,
+  20 stories and one-pagers have no known payment.
+- **Extra info has moved to one text file** (`src/barks-fantagraphics/data/extra-info.md`), a
+  heading for each story and its note below. It is prose, and in Python it was cut into quoted
+  strings, with the quotation marks escaped and dropped sentences left as comments. The module
+  keeps `BARKS_EXTRA_INFO` and loads the file, so nothing that imports it changes. A heading that
+  is not a title is an error that names the line.
 
 ### The keys
 
@@ -292,9 +294,12 @@ it looked at has changed. The first grid, 2026-12-30:
 
 One command to list all that has been accepted is still to be written.
 
-*2026-12-31.* 501 warnings are open. The near typos are answered: all 435 were compared with the
+*2026-12-31.* 443 warnings are open. The near typos are answered: all 435 were compared with the
 art, one was a misread, and the rest are accepted each in its one place (`near-typos-ok.txt`). The
-bold and the text-only read are up to date in all 31 volumes.
+bold is up to date in all 31 volumes, and the text-only read in all but 18 pages of two, where
+speakers have changed since. The Harpies of *The Golden Fleecing* are a troop now, like the Beagle
+Boys, which with the Bey of El Dagga took the names to rewrite from 134 to 76. All 76 were looked
+at and are right as they are.
 
 **Italics are an open item.** No audit looks at them, and no reading but the one against the art.
 The standard lettering's forward lean is not italic; only a different typeface is. Volumes 13, 14,
@@ -337,20 +342,31 @@ first row needs a decision and a license of its own.
 
 | Group | Tables | Proposed |
 |---|---|---|
-| Our own work | `tags` and their uses, `places`, `panels`, `panel_tags`, `censorship_fixes`, the speakers and types in `speech` | Release |
+| Our own work | `tags`, `places`, `panels`, `panel_tags`, `censorship_fixes`, the speakers and types in `speech` | Release |
 | Facts from others' research | `titles`, `issues`, `covers`, `payments`, `volumes`, the facts of `bibliography` | Release with credit, once each source is checked |
 | Others' prose | descriptions and notes in `bibliography`, quotations in `extra_info` | Keep private |
 | Barks's words | the text in `speech`, `quotes`, `ledger` | Not yet: release once there is advice |
+
+The export is stricter, until someone decides otherwise. It keeps private as well:
+
+- `payments`, until the owner of cbarks.dk has been asked;
+- `title_tags` and `page_tags`, until the terms of INDUCKS have been read;
+- the descriptions of the covers, which are Barrier's sentences, and his headings;
+- the words in `censorship_fixes`, which quote the lettering;
+- the reasons for the corrected roles in `bibliography`, which cite INDUCKS.
 
 Gaps in what we know of the sources:
 
 - **Payments** come from cbarks.dk: the pages `bs-the-payments.py` in barks-comic-building reads
   are saved in `Misc/Pay Slips/html-source` and carry its address. `barks_payments.py` says
   so. The site's owner should be asked before a release, and credited in it.
-- **Six stories have no known payment**: "Somethin' Fishy Here", "The Sleepies" and "The Nose
-  Knows", which cbarks.dk lists as not registered, and "No Noise is Good Noise" and the two titles
-  of the Pied Piper story, which it does not list. Barks was paid $31.50 on February 28, 1958 for
-  a page he called "Counts Piggy Banks", said never to be published, which may be "The Sleepies".
+- **Twenty stories and one-pagers have no known payment.** Fourteen are late scripts, from "Pawns
+  of the Loup Garou" (1967) to "Captains Outrageous" (1973). The saved pages stop at 1969 and list
+  two of them, still to be entered (`docs/BACKLOG.md`). The other six are "Somethin' Fishy Here",
+  "The Sleepies" and "The Nose Knows", which cbarks.dk lists as not registered, and "No Noise is
+  Good Noise" and the two titles of the Pied Piper story, which it does not list. Barks was paid
+  $31.50 on February 28, 1958 for a page he called "Counts Piggy Banks", said never to be
+  published, which may be "The Sleepies".
 - **Tags.** Some came from INDUCKS. `barks_tags_data.py` names the four that are certain, by the
   history of the script that read them.
 - **Printed page numbers** began as INDUCKS data, as `printed_pages.py` says.
@@ -377,9 +393,20 @@ source's, and every key to a title. *Done when* Datasette opens the file and can
 answer: which stories set in South America were submitted before 1950, and what was Barks paid for
 them?
 
+- [x] Done on 2026-12-31: 18 tables in the private file and 11 in the public one. How to run it is
+  in `docs/commands.md`. The answer is "Volcano Valley", $690, and "Lost in the Andes!", $800.
+- [ ] What it turned up in the data, for a person to check, is in `docs/BACKLOG.md`, "Found while
+  designing the data export".
+
 **3. Speech, then panels.** From the JSON on the main PC, with `barks-speech` built on the `speech`
 table. In the panel tags, what a person said is kept apart from what a model scored, so that a
 guess is never taken for a fact.
+
+- A table is added as a `Table` (`data_export/schema.py`), put in `_DATA_TABLES` in `tables.py`
+  after those it refers to. `sources`, the public file, JSON and CSV follow from its rights.
+  `test_data_export.py` fails until it has the row count, and the list of what is private.
+- The export runs from the repo alone, and a test holds it to that. Speech and panels are outside
+  the repo, so they need a way of their own.
 
 **4. `barks`.** One lookup command, reading the modules directly, with `--json` on every answer.
 
