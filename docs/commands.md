@@ -17,6 +17,19 @@ staged), the one hook not from the uv venv: prek builds its pinned release once 
 bash scripts/run_benchmark.sh
 ```
 
+**Work in a session folder** (a git worktree in `.claude/worktrees/NAME`, on a branch of its own,
+ready to run the app and every check in about a second), so that unfinished code stays out of the
+main folder, where other sessions commit and the nightly run tests whatever is there:
+```bash
+bash scripts/session-worktree.sh start NAME    # prints the folder; work and commit there
+bash scripts/session-worktree.sh list          # each one: its commits and unfinished work
+bash scripts/session-worktree.sh land NAME     # its commits go on local main; never pushes
+bash scripts/session-worktree.sh remove NAME   # refuses while anything would be lost
+```
+If main has moved, `land` stops, and says how to rebase and which tests to run again. The hooks
+work in a session folder as they are: never run `prek install` there. A sibling repo's own tests
+use the main folder's shared packages, so for a change to those, run them after landing.
+
 **See whose turn it is.** GUI test runs and benchmarks take turns on a machine, whichever folder
 each starts from: one that finds another going waits for it, and says whose it is. So start one
 when you need it, without looking for other runs first. `--no-wait` gives up instead (exit code

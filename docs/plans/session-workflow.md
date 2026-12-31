@@ -4,7 +4,7 @@
 > [Decided](#decided).
 >
 > - [x] Stage 1, the queue for GUI tests and benchmarks
-> - [ ] Stage 2, a folder of its own for each session
+> - [x] Stage 2, a folder of its own for each session
 > - [ ] Stage 3, the command that shows a change
 > - [ ] Stage 4, the workflow in `CLAUDE.md`
 
@@ -83,22 +83,25 @@ named. None of them boots the app.
 
 ## Stage 2: a folder for each session
 
-`bash scripts/session-worktree.sh start NAME` makes a git worktree in `.claude/worktrees/NAME`, at <!-- docs-refs: ok -->
+`bash scripts/session-worktree.sh start NAME` makes a git worktree in `.claude/worktrees/NAME`, at
 local main, and makes it ready: `.env.runtime`, the two generated modules, `.benchmarks/`, and
 `uv sync --locked`. Timed on 2026-12-31: under a second in all, and about 550 MB on
 disk, nearly all of it the Python packages.
 
 - `list` shows each one with its branch point and whether it has uncommitted work.
-- `land` puts its commits on local main. It goes no further unless the main folder is clean and main
-  has not moved; if it has moved, the session rebases and checks again. It never pushes.
-- `remove` refuses while anything in it is uncommitted or not on main.
+- `land` puts its commits on local main. If main has moved, it stops and says how to rebase and what
+  to run again (decision 3, below). It never pushes. Unfinished work in the main folder does not stop
+  it, as documents and lists being ticked live there; git refuses if a commit changes the same file.
+- `remove` refuses while anything in it is uncommitted or not on main, while a process is working in
+  it, or while the git hooks run from it.
 
 It never runs `prek install`: the hooks are shared, and installing from a worktree once broke every
 commit after the worktree had gone.
 
-Two known gaps stay. The docs check reports paths in `../barks-wiki`, which is not beside a worktree:
-the script gives the worktrees folder a link to each sibling repo, which should cure it, and stage 2
-proves that. And data that a change makes, such as a wall's zip, is not in git: see stage 3.
+The docs check used to report paths in `../barks-wiki`, which is not beside a worktree. A link to each
+sibling repo in the worktrees folder cures that. Two gaps stay. A sibling's own tests use the main
+folder's shared packages, so a change to those meets them only once it has landed. And data that a
+change makes, such as a wall's zip, is not in git: see stage 3.
 
 ## Stage 3: the command that shows a change
 
