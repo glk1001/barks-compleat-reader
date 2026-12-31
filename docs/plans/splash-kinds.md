@@ -15,8 +15,8 @@ ones worth hanging on a wall.
 
 | Kind | What it is | Pages | Stories |
 |---|---|---|---|
-| Full splashes | A panel of half the page or more, uncut, after page 1; and a full-page title panel | 51 | 43 |
-| Cut splashes | A half-page panel that gives up corners to the panels beside it | 52 | 39 |
+| Full splashes | A panel of half the page or more, uncut, after page 1; and a full-page title panel | 47 | 41 |
+| Cut splashes | A panel of half the page or more that gives up corners to the panels beside it | 56 | 41 |
 | Title splashes | A title panel on page 1 that is less than the full page | 66 | 66 |
 
 Decided on 2026-12-31:
@@ -25,11 +25,14 @@ Decided on 2026-12-31:
   *You Can't Guess!*.
 - The six title panels of about two-thirds of a page are still titles.
 - Cut splashes rank above titles.
+- A cut splash is a cut one however big it is. Four are so big that they still cover about
+  half the page or more: *No Such Varmint* page 15, *The Black Pearls of Tabu Yama* pages 10 and
+  18, and *Christmas in Duckburg* page 20.
 
 *The Magic Hourglass* page 1 is both a title and cut. It is counted as a title.
 
-**The panel data gives the kind**, so nobody has to judge it. No cut splash covers more than 0.421
-of its page, and no full one less than 0.489. A line at 0.45 is well clear of both.
+**The panel data gives the kind**, so nobody has to judge it. A cut splash covers at most 0.851 of
+the box round it, and a full one at least 0.993. The line is at 0.9.
 
 **On the wall** is not a kind but a mark, picked by eye. A splash of any kind can have it, so the
 rocket of *The Forbidium Money Bin* can, corners or no.

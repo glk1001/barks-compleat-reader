@@ -6,8 +6,8 @@ is still a splash while it covers more than a quarter of the page itself: that i
 outline.
 
 There are three kinds, each a tag. A full splash is uncut, inside the story, or a title
-panel that is the whole of page 1. A cut one has given up its corners. A title splash is any
-other title panel, of page 1.
+panel that is the whole of page 1. A cut one has given up its corners, however big it is. A
+title splash is any other title panel, of page 1.
 """
 
 from __future__ import annotations
@@ -37,9 +37,10 @@ SPLASH_MIN_FRACTION: Final = 0.47
 # is drawn again can cross it, and is then for the eye to judge.
 SPLASH_MIN_OUTLINE_FRACTION: Final = 0.285
 
-# How much of that area an uncut splash covers itself. Of the splashes after page 1
-# (2026-12-31), the cut ones cover at most 0.421 and the others at least 0.489.
-FULL_SPLASH_MIN_FRACTION: Final = 0.45
+# How much of its own box an uncut splash covers. Of the splashes after page 1 (2026-12-31),
+# the ones with a corner cut cover at most 0.851 of theirs, and the others at least 0.993. The
+# share of the page is no guide: four cut ones are so big that they still cover about half.
+UNCUT_MIN_BOX_SHARE: Final = 0.9
 
 # How much of it a title panel must cover to be a full splash: the whole page. Three cover
 # 1.0, and no other more than 0.715.
@@ -116,13 +117,13 @@ def get_splash_kind(page: str, panels: Sequence[PanelFractions]) -> Tags | None:
         splash.
 
     """
-    splashes = [panel.area for panel in panels if _is_splash(panel)]
-    if not splashes:
+    splash = max(filter(_is_splash, panels), key=lambda panel: panel.area, default=None)
+    if splash is None:
         return None
-    area = max(splashes)
     if page == _TITLE_PAGE:
-        return Tags.SPLASH_FULL if area >= FULL_PAGE_MIN_FRACTION else Tags.SPLASH_TITLE
-    return Tags.SPLASH_FULL if area >= FULL_SPLASH_MIN_FRACTION else Tags.SPLASH_CUT
+        return Tags.SPLASH_FULL if splash.area >= FULL_PAGE_MIN_FRACTION else Tags.SPLASH_TITLE
+    is_uncut = splash.area >= UNCUT_MIN_BOX_SHARE * splash.box
+    return Tags.SPLASH_FULL if is_uncut else Tags.SPLASH_CUT
 
 
 def _is_splash(panel: PanelFractions) -> bool:

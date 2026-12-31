@@ -116,8 +116,9 @@ class TestGetSplashKind:
         [
             pytest.param("17", _rectangle(0.49), Tags.SPLASH_FULL, id="half a page"),
             pytest.param("15", _rectangle(0.66), Tags.SPLASH_FULL, id="two-thirds of a page"),
-            pytest.param("9", PanelFractions(0.45, 0.49), Tags.SPLASH_FULL, id="on the line"),
-            pytest.param("9", PanelFractions(0.449, 0.49), Tags.SPLASH_CUT, id="under the line"),
+            pytest.param("9", PanelFractions(0.45, 0.5), Tags.SPLASH_FULL, id="on the line"),
+            pytest.param("9", PanelFractions(0.449, 0.5), Tags.SPLASH_CUT, id="under the line"),
+            pytest.param("15", PanelFractions(0.63, 0.748), Tags.SPLASH_CUT, id="big but cut"),
             pytest.param("6", PanelFractions(0.358, 0.654), Tags.SPLASH_CUT, id="corners cut"),
             pytest.param("1", _rectangle(1.0), Tags.SPLASH_FULL, id="a full-page title panel"),
             pytest.param("1", _rectangle(0.715), Tags.SPLASH_TITLE, id="a big title panel"),
@@ -126,7 +127,7 @@ class TestGetSplashKind:
             pytest.param("7", _EIGHTH, None, id="no splash"),
         ],
     )
-    def test_the_kind_is_by_the_page_and_the_panels_own_area(
+    def test_the_kind_is_by_the_page_and_whether_the_panel_is_cut(
         self, page: str, panel: PanelFractions, kind: Tags | None
     ) -> None:
         assert get_splash_kind(page, [_EIGHTH, panel]) is kind
