@@ -72,11 +72,11 @@ panels-info volume:
 
 # Width of an inset image at the given height (inset aspect ratio 1.036)
 inset-width height:
-    @bash "{{source_dir()}}/scripts/inset_width.sh" {{height}}
+    @bash "{{source_dir()}}/scripts/image_width.sh" inset {{height}}
 
 # Width of a view image at the given height (view aspect ratio 1.31)
 view-width height:
-    @bash "{{source_dir()}}/scripts/view_width.sh" {{height}}
+    @bash "{{source_dir()}}/scripts/image_width.sh" view {{height}}
 
 # Run the Barks reader CI locally
 act-ci:
