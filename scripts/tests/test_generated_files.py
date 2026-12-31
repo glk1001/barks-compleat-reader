@@ -665,7 +665,7 @@ class TestTheSetsThereAre:
 
         assert "docs/why-uncensored.md" in sources
         assert "scripts/why-uncensored-style.css" in sources
-        assert "docs/censorship-backgrounds/page-2.jpg" in sources
+        assert "docs/why-uncensored-backgrounds/page-2.jpg" in sources
         assert generated_files.MISSING not in sources.values()
         assert essay.outputs(dirs) == [tmp_path / "why-uncensored" / "page-1.jpg"]
 

@@ -47,10 +47,11 @@ HOW_TO_BACKGROUNDS: Backgrounds = (
 
 CENSORSHIP_BACKGROUNDS_DIR = Path(__file__).resolve().parent.parent / "docs/censorship-backgrounds"
 
-# Stand-ins: the second has Bombie and "Deah dey blows!", which the essay's second page is about.
+# The first is general censorship. The second has "Deah dey blows!", which the essay's second page
+# is about, and Foola Zoola of "Voodoo Hoodoo".
 WHY_UNCENSORED_BACKGROUNDS: tuple[Path, ...] = (
     CENSORSHIP_BACKGROUNDS_DIR / "page-1.jpg",
-    CENSORSHIP_BACKGROUNDS_DIR / "page-2.jpg",
+    CENSORSHIP_BACKGROUNDS_DIR.parent / "why-uncensored-backgrounds/page-2.jpg",
 )
 
 _NUMBERED = re.compile(r"page-(\d+)\.jpg")

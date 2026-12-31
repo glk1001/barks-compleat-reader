@@ -223,11 +223,11 @@
   "why-uncensored": {
     "outputs": {
       "page-1.jpg": "6f6c04bec2a4b13aaf8d700f28ee6511b43360e136ddd68c7d8981ab2234fbee",
-      "page-2.jpg": "0ca2a8a6eae79286860be41082b4674f444f5b57ef460e4adc8c57c0c752a029"
+      "page-2.jpg": "9bb1c7bf2ac6863675b2dbf87d1a4edb9246e5cb85dd4af4f828c1fb84399696"
     },
     "sources": {
       "docs/censorship-backgrounds/page-1.jpg": "1290ffdd949c9e1ae1fe8b55908a6958d1a1cc3cae5e34886f691fe4ccdfcd65",
-      "docs/censorship-backgrounds/page-2.jpg": "64f81fdef84a6665cc82f3b03e432fa72299d136100f212dc2f620db1cadad2c",
+      "docs/why-uncensored-backgrounds/page-2.jpg": "0a1a186286d787a4057020643388042fbc67594458e0598ce06ee13ccf7a7d0c",
       "docs/why-uncensored.md": "c51f8549bab23b8a870bae62459392a3de0fa1288d43c5d06e277a694264f7c1",
       "scripts/why-uncensored-style.css": "80f4d458e760d242b04813f823971e38483a550db6a2b89312437474f7f5bb77",
       "src/barks-fantagraphics/data/fonts/Carl Barks Script.ttf": "d77c56b44f8965d45aeff07717ab8d2d9218e25a602aba6c591ac23f9f24f930",
