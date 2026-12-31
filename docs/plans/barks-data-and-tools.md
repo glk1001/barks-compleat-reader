@@ -6,7 +6,7 @@
 > speech track has begun. The maintainer's answers so far are under *Decided*, and what is still
 > open is at the end, under *To decide*.
 >
-> - [ ] Stage 1, clean-up
+> - [x] Stage 1, clean-up (2026-12-31)
 > - [ ] Stage 2, the export: the core tables, and extra info moved to a text file
 > - [ ] Stage 3, the export: speech and panels, and the speech tools
 > - [ ] Stage 4, `barks`, the lookup command
@@ -351,23 +351,25 @@ Gaps in what we know of the sources:
   Knows", which cbarks.dk lists as not registered, and "No Noise is Good Noise" and the two titles
   of the Pied Piper story, which it does not list. Barks was paid $31.50 on February 28, 1958 for
   a page he called "Counts Piggy Banks", said never to be published, which may be "The Sleepies".
-- **Tags.** Some came from INDUCKS, by way of `bs-test.py`. Nothing records which.
+- **Tags.** Some came from INDUCKS. `barks_tags_data.py` names the four that are certain, by the
+  history of the script that read them.
 - **Printed page numbers** began as INDUCKS data, as `printed_pages.py` says.
 
 ## The stages
 
 **1. Clean-up.** Small, and independent of the rest. Each deletion is confirmed first.
 
-- Delete `bs-test.py`, `title-stats.py`, `list_models.py` and `migrate_emphasis_markup.py`. Before
-  `bs-test.py` goes, `barks_tags_data.py` should say that some of its tags came from INDUCKS.
-- Ask about those nothing refers to: `compare-barks-panel-sources.py`,
-  `copy-reader-pngs-to-jpgs.py`, `check_random_title_images.py`,
-  `fantagraphics-rsync-panel-segments-to-reader.py` and
-  `fantagraphics-write-mods-to-overrides-dir.py`.
-- Make `inset_width.sh` and `view_width.sh` one, and the four `compare_*` scripts of
-  barks-comic-building one command with subcommands.
-- Drop the yearly page count and payments graphs of barks-comic-building, if
-  `generate_stats_images.py` shows all they do.
+- [x] Deleted: the INDUCKS tag reader, the title lengths, the list of Gemini models, the emphasis
+  migration, the comparison of the panel PNGs with their zip, and the random title images.
+- [x] Kept: `copy-reader-pngs-to-jpgs.py` and `fantagraphics-write-mods-to-overrides-dir.py`, each
+  the only maker of a file the Reader needs, and `fantagraphics-rsync-panel-segments-to-reader.py`,
+  which `barks-outline-page` runs.
+- [x] The two width scripts are one, `image_width.sh`, and the four `compare_*` scripts of
+  barks-comic-building are one command, `barks-compare`.
+- [x] The yearly page count and payments graphs of barks-comic-building are gone. They were not
+  quite what `generate_stats_images.py` draws: pay was by the year submitted, not accepted, and
+  pages were those of the built comics, not those paid for. The export can answer the first
+  (`titles` and `payments`), and in stage 3 the second.
 
 **2. The core tables.** `barks-data export`, from the repo alone, so it runs in CI and on any
 machine. Extra info moves to its text file here. Tests hold each table's row count to its
