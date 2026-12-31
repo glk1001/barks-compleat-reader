@@ -31,14 +31,15 @@ work in a session folder as they are: never run `prek install` there. A sibling 
 use the main folder's shared packages, so for a change to those, run them after landing.
 
 <!-- cspell:ignore datasette -->
-**Export the Barks data** for others to use, as a SQLite file (about half a second, from the repo
-alone; made from the modules each time, and never put in git). What each table came from and
-whether it may be released is in its `sources` table:
+**Export the Barks data** for others to use, as SQLite, JSON and CSV (about a second, from the repo
+alone; made from the modules each time, and never put in git). There is a public file, and a
+private one with everything. What each table came from, and whether it may be released, is in the
+`sources` table:
 ```bash
 uv run barks-data export                # to build/barks-data; --output DIR for another folder
 uvx datasette build/barks-data/private/barks-data-private.sqlite    # look through it
 ```
-The private file holds text we may not release: keep it to yourself. The design is in
+The private folder holds text we may not release: keep it to yourself. The design is in
 `docs/plans/barks-data-and-tools.md`.
 
 **See whose turn it is.** GUI test runs and benchmarks take turns on a machine, whichever folder

@@ -1,8 +1,9 @@
-"""Every table of the export, and the `sources` table, which is made from their rights."""
+"""The tables that go in each file, and the `sources` table, which is made from their rights."""
 
 from __future__ import annotations
 
-from typing import Final
+from dataclasses import replace
+from typing import TYPE_CHECKING, Final
 
 from .schema import Column, Release, Rights, Row, Table
 from .tag_tables import PAGE_TAGS, PLACES, TAG_HEADINGS, TAGS, TITLE_TAGS
@@ -16,6 +17,9 @@ from .title_tables import (
     VOLUME_TITLES,
     VOLUMES,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 # What `column_name` says on the row that is for the table.
 WHOLE_TABLE: Final = "*"
@@ -55,9 +59,9 @@ def _get_source_row(table: Table, column_name: str, about: str, rights: Rights) 
     }
 
 
-def _get_source_rows() -> list[Row]:
+def _get_source_rows(tables: Sequence[Table]) -> list[Row]:
     rows: list[Row] = []
-    for table in TABLES:
+    for table in tables:
         rows.append(_get_source_row(table, WHOLE_TABLE, table.about, table.rights))
         rows.extend(
             _get_source_row(table, column.name, column.about, column.rights)
@@ -67,9 +71,9 @@ def _get_source_rows() -> list[Row]:
     return rows
 
 
-SOURCES: Final = Table(
+_SOURCES: Final = Table(
     name="sources",
-    about="Where a table came from, and whether it may be released",
+    about="Where a table of this file came from, and whether it may be released",
     columns=(
         Column("table_name", "The table"),
         Column("column_name", "A column with rights of its own, or * for the rest of the table"),
@@ -87,7 +91,47 @@ SOURCES: Final = Table(
         rights="Our own work",
         release=Release.PUBLIC,
     ),
-    get_rows=_get_source_rows,
+    get_rows=list,
 )
 
-TABLES: Final[tuple[Table, ...]] = (*_DATA_TABLES, SOURCES)
+# Every name a table of the export has, whichever file it is in.
+TABLE_NAMES: Final = frozenset({table.name for table in _DATA_TABLES} | {_SOURCES.name})
+
+
+def _get_public_part(table: Table) -> Table:
+    """Return a public table without its private columns, and what refers to private tables."""
+    columns = tuple(
+        column
+        for column in table.columns
+        if column.rights is None or column.rights.release == Release.PUBLIC
+    )
+    names = [column.name for column in columns]
+    public_tables = {other.name for other in _DATA_TABLES if other.rights.release == Release.PUBLIC}
+    return replace(
+        table,
+        columns=columns,
+        references=tuple(ref for ref in table.references if ref.table in public_tables),
+        get_rows=lambda: [{name: row[name] for name in names} for row in table.get_rows()],
+    )
+
+
+def get_tables(release: Release) -> tuple[Table, ...]:
+    """Return the tables of one of the two files, each after the ones it refers to.
+
+    Args:
+        release: Which file: the private one has everything, and the public one only the
+            tables and columns that are marked public.
+
+    Returns:
+        The tables, `sources` last. It lists only what is in the same file.
+
+    """
+    data_tables = _DATA_TABLES
+    if release == Release.PUBLIC:
+        data_tables = tuple(
+            _get_public_part(table)
+            for table in _DATA_TABLES
+            if table.rights.release == Release.PUBLIC
+        )
+    listed = (*data_tables, _SOURCES)
+    return (*data_tables, replace(_SOURCES, get_rows=lambda: _get_source_rows(listed)))

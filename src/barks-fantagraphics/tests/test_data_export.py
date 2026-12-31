@@ -6,7 +6,9 @@ who opens the file gets.
 
 from __future__ import annotations
 
+import csv
 import inspect
+import json
 import re
 import sqlite3
 import subprocess
@@ -45,6 +47,7 @@ from barks_fantagraphics.comic_book_info import (
 )
 from barks_fantagraphics.comic_issues import Issues
 from barks_fantagraphics.data_export import cli
+from barks_fantagraphics.data_export.errors import ExportError
 from barks_fantagraphics.data_export.issue_keys import (
     NEVER_IN_THEIR_ISSUE,
     get_issue_of_each_title,
@@ -58,8 +61,8 @@ from barks_fantagraphics.data_export.schema import (
     SqlType,
     Table,
 )
-from barks_fantagraphics.data_export.sqlite_file import ExportError, write_sqlite
-from barks_fantagraphics.data_export.tables import TABLES, WHOLE_TABLE
+from barks_fantagraphics.data_export.sqlite_file import write_sqlite
+from barks_fantagraphics.data_export.tables import WHOLE_TABLE, get_tables
 from barks_fantagraphics.data_export.tag_tables import LEFT_OUT_TAGS
 from barks_fantagraphics.data_export.title_tables import NEVER_SUBMITTED
 from barks_fantagraphics.data_export.values import (
@@ -71,6 +74,11 @@ from barks_fantagraphics.fanta_comics_info import ALL_FANTA_COMIC_BOOK_INFO, FAN
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
+
+TABLES = get_tables(Release.PRIVATE)  # Every one, whole.
+PUBLIC_TABLES = get_tables(Release.PUBLIC)
+PRIVATE_FILE = cli.SQLITE_FILES[Release.PRIVATE]
+PUBLIC_FILE = cli.SQLITE_FILES[Release.PUBLIC]
 
 # Anders And & Co 47 and Uncle Scrooge Adventures 21, with the two Pied Pipers of Duckburg.
 NUM_ISSUES_NOT_IN_BIBLIOGRAPHY = 2
@@ -216,6 +224,90 @@ class TestSources:
             "quotes.*",
             "title_tags.*",
         }
+
+
+@pytest.fixture(scope="module")
+def output_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """Both files of a whole export, with their JSON and CSV."""
+    folder = tmp_path_factory.mktemp("output")
+    assert cli.main(["export", "--output", str(folder)]) == 0
+    return folder
+
+
+class TestThePublicFile:
+    def test_it_has_only_what_is_marked_public(self) -> None:
+        for table in PUBLIC_TABLES:
+            rights = [table.rights, *(column.rights for column in table.columns if column.rights)]
+            assert {each.release for each in rights} == {Release.PUBLIC}
+        private = {table.name for table in TABLES if table.rights.release == Release.PRIVATE}
+        assert {table.name for table in PUBLIC_TABLES} == {table.name for table in TABLES} - private
+
+    def test_no_private_text_is_in_any_public_file(
+        self, output_dir: Path, data: sqlite3.Connection
+    ) -> None:
+        """Look for the words themselves, wherever they might have got in."""
+        all_titles = "\n".join(ENUM_TO_STR_TITLE)
+        texts = [
+            text
+            for table, column in (
+                ("bibliography", "description"),
+                ("bibliography", "notes"),
+                ("bibliography", "correction_note"),
+                ("censorship_fixes", "change_from"),
+                ("censorship_fixes", "change_to"),
+                ("covers", "description"),
+                ("extra_info", "note"),
+                ("issues", "notes"),
+                ("ledger", "quote"),
+                ("quote_balloons", "text"),
+                ("quotes", "setting"),
+                ("sources", "why"),
+                ("title_tags", "caption"),
+            )
+            for text in _get_column(data, f"SELECT DISTINCT {column} FROM {table}")  # noqa: S608
+            # A short one could be anywhere, and a caption can be a part of the story's title.
+            if text is not None and len(text) >= 15 and text not in all_titles  # noqa: PLR2004
+        ]
+        assert len(texts) > 3000  # noqa: PLR2004
+        files = [path for path in (output_dir / "public").rglob("*") if path.is_file()]
+        assert {path.suffix for path in files} == {".sqlite", ".json", ".csv"}
+        contents = b"\n".join(path.read_bytes() for path in files)
+        assert [text for text in texts if text.encode() in contents] == []
+
+    def test_its_keys_and_references_hold(self, output_dir: Path) -> None:
+        with closing(sqlite3.connect(output_dir / PUBLIC_FILE)) as public:
+            assert _get_column(public, "PRAGMA foreign_key_check") == []
+            names = _get_column(public, "SELECT name FROM sqlite_master WHERE type = 'table'")
+            assert set(names) == {table.name for table in PUBLIC_TABLES}
+
+    def test_its_sources_are_of_its_own_tables(self, output_dir: Path) -> None:
+        with closing(sqlite3.connect(output_dir / PUBLIC_FILE)) as public:
+            rows = public.execute("SELECT table_name, column_name, release FROM sources").fetchall()
+        assert set(rows) == {(table.name, WHOLE_TABLE, "public") for table in PUBLIC_TABLES}
+
+
+class TestJsonAndCsv:
+    @pytest.mark.parametrize("release", list(Release))
+    def test_they_say_what_the_sqlite_file_does(self, output_dir: Path, release: Release) -> None:
+        file = output_dir / cli.SQLITE_FILES[release]
+        tables = get_tables(release)
+        for folder in ("json", "csv"):
+            names = {path.name for path in (file.parent / folder).iterdir()}
+            assert names == {f"{table.name}.{folder}" for table in tables}
+
+        with closing(sqlite3.connect(file)) as connection:
+            connection.row_factory = sqlite3.Row
+            for table in tables:
+                query = f"SELECT * FROM {table.name} ORDER BY {', '.join(table.key)}"  # noqa: S608
+                rows = [dict(row) for row in connection.execute(query)]
+                json_file = file.parent / "json" / f"{table.name}.json"
+                assert json.loads(json_file.read_text(encoding="utf-8")) == rows
+                csv_file = file.parent / "csv" / f"{table.name}.csv"
+                with csv_file.open(encoding="utf-8", newline="") as stream:
+                    assert list(csv.DictReader(stream)) == [
+                        {name: "" if cell is None else str(cell) for name, cell in row.items()}
+                        for row in rows
+                    ]
 
 
 class TestTitles:
@@ -469,15 +561,34 @@ class TestCommand:
         for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"):
             monkeypatch.delenv(name, raising=False)
 
-    def test_it_writes_the_private_file(
+    def test_it_writes_both_files_and_says_what_is_in_them(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
     ) -> None:
         assert cli.main(["export", "--output", str(tmp_path / "new" / "folder")]) == 0
-        file = tmp_path / "new" / "folder" / cli.PRIVATE_FILE
-        assert file.is_file()
-        output = capsys.readouterr().out
-        assert f"{EXPECTED_COUNTS['title_tags']:,} title_tags" in output
-        assert str(file) in output
+        assert (tmp_path / "new" / "folder" / PRIVATE_FILE).is_file()
+        assert (tmp_path / "new" / "folder" / PUBLIC_FILE).is_file()
+        lines = [line.split() for line in capsys.readouterr().out.splitlines()]
+        assert [f"{EXPECTED_COUNTS['title_tags']:,}", "-", "title_tags"] in lines
+        assert ["952", "952", "titles"] in lines
+
+    def test_a_table_that_was_public_does_not_stay_in_the_public_folder(
+        self, tmp_path: Path
+    ) -> None:
+        old = tmp_path / "public" / "csv" / "payments.csv"
+        old.parent.mkdir(parents=True)
+        old.write_text("title,amount\n", encoding="utf-8")
+        assert cli.main(["export", "--output", str(tmp_path)]) == 0
+        assert not old.exists()
+
+    def test_a_file_that_is_not_the_exports_stops_it(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        own = tmp_path / "public" / "json" / "my-notes.json"
+        own.parent.mkdir(parents=True)
+        own.write_text("{}", encoding="utf-8")
+        assert cli.main(["export", "--output", str(tmp_path)]) == 1
+        assert "my-notes.json" in capsys.readouterr().err
+        assert [path for path in tmp_path.rglob("*") if path.is_file()] == [own]
 
     def test_it_refuses_a_folder_git_would_track(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
@@ -509,5 +620,5 @@ class TestCommand:
         subprocess.run(  # noqa: S603
             [sys.executable, "-c", code, "export", "--output", str(output)], check=True
         )
-        assert (output / cli.PRIVATE_FILE).is_file()
+        assert (output / PRIVATE_FILE).is_file()
         assert list(home.iterdir()) == []

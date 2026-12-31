@@ -11,15 +11,13 @@ import sqlite3
 from contextlib import closing
 from typing import TYPE_CHECKING
 
+from .errors import ExportError
+
 if TYPE_CHECKING:
     from collections.abc import Sequence
     from pathlib import Path
 
     from .schema import Column, Row, Table
-
-
-class ExportError(Exception):
-    """The export would not be right, and was not written."""
 
 
 def get_sorted_rows(table: Table) -> list[Row]:

@@ -8,14 +8,21 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
-from .sqlite_file import ExportError, write_sqlite
-from .tables import TABLES
+from .errors import ExportError
+from .schema import Release
+from .sqlite_file import write_sqlite
+from .tables import get_tables
+from .text_files import check_text_folders, write_json_and_csv
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
 DEFAULT_OUTPUT_DIR: Final = Path("build/barks-data")
-PRIVATE_FILE: Final = Path("private/barks-data-private.sqlite")
+SQLITE_FILES: Final = {
+    Release.PUBLIC: Path("public/barks-data.sqlite"),
+    # Its name says so too, for when it is copied somewhere else.
+    Release.PRIVATE: Path("private/barks-data-private.sqlite"),
+}
 
 
 def _would_git_track(folder: Path) -> bool:
@@ -42,11 +49,21 @@ def _export(output_dir: Path) -> None:
     if _would_git_track(output_dir):
         msg = f'Git would track what is written to "{output_dir}": choose a folder it ignores.'
         raise ExportError(msg)
-    file = output_dir / PRIVATE_FILE
-    counts = write_sqlite(TABLES, file)
-    for name, count in counts.items():
-        print(f"{count:>7,} {name}")  # noqa: T201
-    print(f"Written, and not to be released: {file}")  # noqa: T201
+    for name in SQLITE_FILES.values():
+        check_text_folders((output_dir / name).parent)
+
+    counts: dict[Release, dict[str, int]] = {}
+    for release, name in SQLITE_FILES.items():
+        tables = get_tables(release)
+        counts[release] = write_sqlite(tables, output_dir / name)
+        write_json_and_csv(output_dir / name, tables)
+
+    print(f"{'private':>8} {'public':>8}")  # noqa: T201
+    for name, count in counts[Release.PRIVATE].items():
+        public_count = counts[Release.PUBLIC].get(name)
+        shown = "-" if public_count is None else f"{public_count:,}"
+        print(f"{count:>8,} {shown:>8} {name}")  # noqa: T201
+    print(f"Written to {output_dir}. What is in its private folder is not to be released.")  # noqa: T201
 
 
 def main(args: Sequence[str] | None = None) -> int:
@@ -61,7 +78,7 @@ def main(args: Sequence[str] | None = None) -> int:
     """
     parser = argparse.ArgumentParser(prog="barks-data", description="The Barks data, for others.")
     commands = parser.add_subparsers(required=True, metavar="command")
-    export = commands.add_parser("export", help="write the data to a SQLite file")
+    export = commands.add_parser("export", help="write the data as SQLite, JSON and CSV")
     export.add_argument(
         "--output",
         type=Path,
