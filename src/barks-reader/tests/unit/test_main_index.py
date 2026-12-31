@@ -54,6 +54,19 @@ class TestBuildMainIndex:
         assert Titles.ALL_COVERS in indexed_ids
         assert Titles.DONALD_DUCK_FINDS_PIRATE_GOLD in indexed_ids
 
+    def test_the_kinds_of_splash_are_beside_their_group_and_the_whole_tag_is_not_listed(
+        self, index: dict[str, list[IndexItem]]
+    ) -> None:
+        ids = {item.id for items in index.values() for item in items}
+        assert Tags.SPLASH not in ids
+        splashes = [i for i in index["S"] if i.display_text.startswith("splash pages")]
+        assert [item.id for item in splashes] == [
+            TagGroups.SPLASH_PAGES,
+            Tags.SPLASH_CUT,
+            Tags.SPLASH_FULL,
+            Tags.SPLASH_TITLE,
+        ]
+
     def test_tags_are_listed_by_their_index_headings(
         self, index: dict[str, list[IndexItem]]
     ) -> None:

@@ -1,9 +1,9 @@
 # Plan: kinds of splash
 
-> Status: **a proposal, nothing is built.**
+> Status: **stages 1 and 2 are built; the wall is next.**
 >
-> - [ ] Stage 1, the three kinds, as tags with their pages
-> - [ ] Stage 2, the nightly check
+> - [x] Stage 1, the three kinds, as tags with their pages
+> - [x] Stage 2, the nightly check
 > - [ ] Stage 3, picking the ones for the wall
 > - [ ] Stage 4, finish
 
@@ -56,7 +56,7 @@ is needed. Two things change with it: a group shows no count beside its name, an
    `BARKS_TAGGED_PAGES`. The kind of a page is worked out in
    `barks_fantagraphics/splash_pages.py`, and `scripts/find-splash-pages.py` prints the three
    lists. `TAG_YEAR_RANGES` and the "splash" and "splashes" search words follow.
-   `Tags.SPLASH` stays, made from the three and no longer listed by itself, because
+   `Tags.SPLASH` stays, made from the three in `barks_tags_data` and no longer listed, because
    `../barks-wiki` reads its pages for the history. A saved place in the old list must open
    somewhere sensible.
 2. **The check.** Phase 12 of `scripts/validate-barks-reader-files.py` holds each list to the panel

@@ -1,7 +1,9 @@
 import pytest
+from barks_fantagraphics.barks_tags_enums import Tags
 from barks_fantagraphics.splash_pages import (
     PanelFractions,
     get_panel_fractions,
+    get_splash_kind,
     get_splash_pages,
 )
 
@@ -106,6 +108,31 @@ class TestGetSplashPages:
     def test_pages_with_no_panels_are_never_splashes(self) -> None:
         assert get_splash_pages({"1": [], "2": _EIGHT_PANELS}) == []
         assert get_splash_pages({"1": []}) == []
+
+
+class TestGetSplashKind:
+    @pytest.mark.parametrize(
+        ("page", "panel", "kind"),
+        [
+            pytest.param("17", _rectangle(0.49), Tags.SPLASH_FULL, id="half a page"),
+            pytest.param("15", _rectangle(0.66), Tags.SPLASH_FULL, id="two-thirds of a page"),
+            pytest.param("9", PanelFractions(0.45, 0.49), Tags.SPLASH_FULL, id="on the line"),
+            pytest.param("9", PanelFractions(0.449, 0.49), Tags.SPLASH_CUT, id="under the line"),
+            pytest.param("6", PanelFractions(0.358, 0.654), Tags.SPLASH_CUT, id="corners cut"),
+            pytest.param("1", _rectangle(1.0), Tags.SPLASH_FULL, id="a full-page title panel"),
+            pytest.param("1", _rectangle(0.715), Tags.SPLASH_TITLE, id="a big title panel"),
+            pytest.param("1", _rectangle(0.49), Tags.SPLASH_TITLE, id="a title panel"),
+            pytest.param("1", PanelFractions(0.379, 0.494), Tags.SPLASH_TITLE, id="a cut title"),
+            pytest.param("7", _EIGHTH, None, id="no splash"),
+        ],
+    )
+    def test_the_kind_is_by_the_page_and_the_panels_own_area(
+        self, page: str, panel: PanelFractions, kind: Tags | None
+    ) -> None:
+        assert get_splash_kind(page, [_EIGHTH, panel]) is kind
+
+    def test_a_page_with_no_panels_has_no_kind(self) -> None:
+        assert get_splash_kind("2", []) is None
 
 
 class TestGetPanelFractionsWithOutlines:

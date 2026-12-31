@@ -25,6 +25,7 @@ import pytest
 import validate_barks_reader_core as core
 from barks_fantagraphics.barks_ledger import LedgerChapter, LedgerEntry, SumKind
 from barks_fantagraphics.barks_quotes import QuoteBalloon, QuoteEntry, QuoteTheme
+from barks_fantagraphics.barks_tags import Tags
 from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, STR_TITLE_TO_ENUM, Titles
 from barks_fantagraphics.comic_book_info import (
     NON_COMIC_TITLES,
@@ -717,9 +718,9 @@ def _write_segments(segments_dir: Path, stem: str, panels: list[list[int]]) -> N
     (segments_dir / f"{stem}.json").write_text(json.dumps(segments), encoding="utf-8")
 
 
-class TestFindTitleSplashPages:
+class TestFindTitleSplashes:
     @staticmethod
-    def _find(tmp_path: Path, page_types: list[PageType]) -> list[str]:
+    def _find(tmp_path: Path, page_types: list[PageType]) -> dict[str, Tags]:
         page_map = {
             str(num): PageInfo(
                 num - 1,
@@ -734,26 +735,28 @@ class TestFindTitleSplashPages:
         db.get_fantagraphics_volume_title.return_value = VOLUME_DIR
         layout = MagicMock()
         layout.page_map = page_map
-        return core.find_title_splash_pages(db, MagicMock(), layout, tmp_path)
+        return core.find_title_splashes(db, MagicMock(), layout, tmp_path)
 
     def test_a_splash_is_found_by_its_page_number(self, tmp_path: Path) -> None:
         (tmp_path / VOLUME_DIR).mkdir()
         for stem, panels in (("001", _NORMAL_PAGE), ("002", _NORMAL_PAGE), ("003", _SPLASH_PAGE)):
             _write_segments(tmp_path / VOLUME_DIR, stem, panels)
-        assert self._find(tmp_path, [PageType.BODY] * 3) == ["3"]
+        assert self._find(tmp_path, [PageType.BODY] * 3) == {"3": Tags.SPLASH_FULL}
 
     def test_page_1_can_be_a_splash(self, tmp_path: Path) -> None:
         (tmp_path / VOLUME_DIR).mkdir()
         for stem, panels in (("001", _SPLASH_PAGE), ("002", _NORMAL_PAGE), ("003", _NORMAL_PAGE)):
             _write_segments(tmp_path / VOLUME_DIR, stem, panels)
-        assert self._find(tmp_path, [PageType.BODY] * 3) == ["1"]
+        assert self._find(tmp_path, [PageType.BODY] * 3) == {"1": Tags.SPLASH_TITLE}
 
     def test_only_body_pages_are_read(self, tmp_path: Path) -> None:
         # The back-matter page has no JSON: reading it would raise.
         (tmp_path / VOLUME_DIR).mkdir()
         for stem, panels in (("001", _NORMAL_PAGE), ("002", _SPLASH_PAGE)):
             _write_segments(tmp_path / VOLUME_DIR, stem, panels)
-        assert self._find(tmp_path, [PageType.BODY, PageType.BODY, PageType.BACK_MATTER]) == ["2"]
+        assert self._find(tmp_path, [PageType.BODY, PageType.BODY, PageType.BACK_MATTER]) == {
+            "2": Tags.SPLASH_FULL
+        }
 
 
 _SPLASH_STORY = Titles.LOST_IN_THE_ANDES
@@ -778,24 +781,29 @@ class TestPhase12SplashTags:
         titles_filter: list[str] | None = None,
         story_titles: list[Titles] | None = None,
         exceptions: dict[Titles, list[str]] | None = None,
+        tagged_kind: Tags = Tags.SPLASH_FULL,
     ) -> core.PhaseResult:
-        def find(_db: object, comic: MagicMock, _layout: object, _root: Path) -> list[str]:
+        def find(_db: object, comic: MagicMock, _layout: object, _root: Path) -> dict[str, Tags]:
             result = found.get(STR_TITLE_TO_ENUM[comic.title_str], [])
             if isinstance(result, Exception):
                 raise result
-            return result
+            return dict.fromkeys(result, Tags.SPLASH_FULL)
 
         stories = [ENUM_TO_STR_TITLE[t] for t in (story_titles or list(found))]
         built = _built_layouts(*stories)
         collector = core.ErrorCollector()
         with (
             patch.object(core, "get_splash_story_titles", return_value=stories),
-            patch.object(core, "find_title_splash_pages", side_effect=find),
+            patch.object(core, "find_title_splashes", side_effect=find),
             patch.object(core, "BARKS_TAGGED_TITLES", {core.Tags.SPLASH: list(tagged)}),
             patch.object(
                 core,
                 "BARKS_TAGGED_PAGES",
-                {(core.Tags.SPLASH, title): pages for title, pages in tagged.items()},
+                {
+                    (tag, title): pages
+                    for title, pages in tagged.items()
+                    for tag in (Tags.SPLASH, tagged_kind)
+                },
             ),
             patch.object(core, "SPLASH_EXCEPTIONS", exceptions or {}),
         ):
@@ -821,6 +829,13 @@ class TestPhase12SplashTags:
         phase = self._run({_SPLASH_STORY: ["7", "20"]}, {_SPLASH_STORY: ["7"]})
         assert _kinds(phase) == ["kind=splash_pages_differ"]
         assert "found=7,20 tagged=7" in phase.errors[0]
+
+    def test_a_page_tagged_as_another_kind_of_splash(self) -> None:
+        phase = self._run(
+            {_SPLASH_STORY: ["7"]}, {_SPLASH_STORY: ["7"]}, tagged_kind=Tags.SPLASH_CUT
+        )
+        assert _kinds(phase) == ["kind=splash_kind_differs"]
+        assert "page=7 found=SPLASH_FULL tagged=SPLASH_CUT" in phase.errors[0]
 
     def test_a_story_whose_pages_cannot_be_read_is_unchecked(self) -> None:
         phase = self._run({_SPLASH_STORY: FileNotFoundError("no json")}, {_SPLASH_STORY: ["7"]})

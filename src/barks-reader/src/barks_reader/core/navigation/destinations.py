@@ -279,7 +279,7 @@ class TagDestination(Destination):
 
 @dataclass(frozen=True, slots=True)
 class TagYearRangeDestination(Destination):
-    """A year-range group of a long tag's titles (e.g., Tags.SPLASH, 1953-1956)."""
+    """A year-range group of a long tag's titles (e.g., Tags.SPLASH_FULL, 1953-1956)."""
 
     tag: Tags
     start: int

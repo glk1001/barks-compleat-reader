@@ -425,8 +425,11 @@ def _fanta_infos(titles: Iterable[Titles]) -> list[FantaComicBookInfo]:
 
 # Tags with titles enough to split into year groups in the tree, by submitted year as
 # Chronological splits. Every tagged title must fall in one of its tag's ranges.
+_SPLASH_YEAR_RANGES = ((1947, 1952), (1953, 1956), (1957, 1959), (1960, 1973))
 TAG_YEAR_RANGES: dict[Tags, tuple[tuple[int, int], ...]] = {
-    Tags.SPLASH: ((1947, 1952), (1953, 1956), (1957, 1959), (1960, 1973)),
+    Tags.SPLASH_FULL: _SPLASH_YEAR_RANGES,
+    Tags.SPLASH_CUT: _SPLASH_YEAR_RANGES,
+    Tags.SPLASH_TITLE: _SPLASH_YEAR_RANGES,
 }
 
 

@@ -23,7 +23,12 @@ from typing import NamedTuple
 import generated_files
 from barks_fantagraphics.barks_ledger import BARKS_LEDGER
 from barks_fantagraphics.barks_quotes import BARKS_QUOTES
-from barks_fantagraphics.barks_tags import BARKS_TAGGED_PAGES, BARKS_TAGGED_TITLES, Tags
+from barks_fantagraphics.barks_tags import (
+    BARKS_TAG_PARTS,
+    BARKS_TAGGED_PAGES,
+    BARKS_TAGGED_TITLES,
+    Tags,
+)
 from barks_fantagraphics.barks_tags_data import SPLASH_EXCEPTIONS
 from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, STR_TITLE_TO_ENUM, Titles
 from barks_fantagraphics.comic_book import ComicBook
@@ -56,7 +61,7 @@ from barks_fantagraphics.pages import get_srce_and_dest_pages_in_order
 from barks_fantagraphics.speech_groupers import join_line_breaks
 from barks_fantagraphics.speech_markup import strip_markup
 from barks_fantagraphics.speech_types import BACKGROUND, SOUND_EFFECT
-from barks_fantagraphics.splash_pages import get_panel_fractions, get_splash_pages
+from barks_fantagraphics.splash_pages import get_panel_fractions, get_splash_kind
 from barks_fantagraphics.whoosh_search_engine import (
     ENTITY_TYPES,
     SearchEngine,
@@ -2598,11 +2603,15 @@ def _story_dirs(title_enum: Titles) -> str:
 # Phase 12 - Splash tags
 # ---------------------------------------------------------------------------
 #
-# Tags.SPLASH and its pages in BARKS_TAGGED_PAGES are written by hand (from
+# The tag of each kind of splash (Tags.SPLASH's parts in BARKS_TAG_PARTS) and its pages in
+# BARKS_TAGGED_PAGES are written by hand (from
 # scripts/find-splash-pages.py); the panel-segments JSONs say which pages are
 # splashes. Page 1 is judged too, but its title panel can come within a few percent of
 # half the page, so SPLASH_EXCEPTIONS leaves out by hand each page the panel boxes call
 # a splash that is not one. The pages are numbered by the layouts Phase 10 built.
+
+
+_SPLASH_KINDS = BARKS_TAG_PARTS[Tags.SPLASH]
 
 
 def get_splash_story_titles(titles_filter: list[str] | None = None) -> list[str]:
@@ -2625,10 +2634,10 @@ def get_splash_story_titles(titles_filter: list[str] | None = None) -> list[str]
     ]
 
 
-def find_title_splash_pages(
+def find_title_splashes(
     db: ComicsDatabase, comic: ComicBook, layout: ComicLayout, panel_segments_root: Path
-) -> list[str]:
-    """Return a story's splash pages, numbered as the reader numbers them.
+) -> dict[str, Tags]:
+    """Return a story's splash pages, numbered as the reader numbers them, and their kinds.
 
     Args:
         db: The comics database.
@@ -2637,22 +2646,21 @@ def find_title_splash_pages(
         panel_segments_root: The directory holding each volume's panel-segments JSONs.
 
     Returns:
-        The splash pages' numbers, in page order.
+        Each splash page's number, in page order, and the tag of its kind.
 
     """
     segments_dir = _get_panel_segments_dir(db, panel_segments_root, comic)
-    pages = {
-        page.display_page_num: get_panel_fractions(
-            json.loads(
-                _get_panel_segments_file(
-                    segments_dir, Path(page.srce_page.page_filename).stem
-                ).read_text(encoding="utf-8")
-            )
+    splashes = {}
+    for page in layout.page_map.values():
+        if page.page_type != PageType.BODY:
+            continue
+        segments_file = _get_panel_segments_file(
+            segments_dir, Path(page.srce_page.page_filename).stem
         )
-        for page in layout.page_map.values()
-        if page.page_type == PageType.BODY
-    }
-    return get_splash_pages(pages)
+        panels = get_panel_fractions(json.loads(segments_file.read_text(encoding="utf-8")))
+        if kind := get_splash_kind(page.display_page_num, panels):
+            splashes[page.display_page_num] = kind
+    return splashes
 
 
 def get_expected_splash_pages(title: Titles, found: Sequence[str]) -> list[str]:
@@ -2699,7 +2707,7 @@ def phase12_splash_tags(
     built: BuiltLayouts | None,
     titles_filter: list[str] | None = None,
 ) -> None:
-    """Phase 12: check Tags.SPLASH and its pages against the panel-segments JSONs.
+    """Phase 12: check Tags.SPLASH, its pages and their kinds against the panel-segments JSONs.
 
     The pages SPLASH_EXCEPTIONS lists are left out of what the tag should hold, and an
     exception that names no splash page fails.
@@ -2746,10 +2754,11 @@ def _check_title_splash_tags(
         return
     comic, layout = built.layouts[title_str]
     try:
-        found = find_title_splash_pages(built.db, comic, layout, built.panel_segments_root)
+        splashes = find_title_splashes(built.db, comic, layout, built.panel_segments_root)
     except Exception as exc:  # noqa: BLE001 - Phase 10 says why; here it goes unchecked
         phase.add(f"Title:{title_str} kind=splash_unchecked reason={type(exc).__name__}: {exc}")
         return
+    found = list(splashes)
     stale = get_stale_splash_exception_pages(title, found)
     if stale is not None:
         detail = f"pages={','.join(stale)}" if stale else "reason=no splash pages"
@@ -2766,6 +2775,14 @@ def _check_title_splash_tags(
             f"Title:{title_str} kind=splash_pages_differ"
             f" found={','.join(found)} tagged={','.join(tagged)}"
         )
+    for page in found:
+        # A page tagged as no kind at all is reported above.
+        kinds = [k for k in _SPLASH_KINDS if page in BARKS_TAGGED_PAGES.get((k, title), [])]
+        if kinds and kinds != [splashes[page]]:
+            phase.add(
+                f"Title:{title_str} kind=splash_kind_differs page={page}"
+                f" found={splashes[page].name} tagged={','.join(k.name for k in kinds)}"
+            )
 
 
 # ---------------------------------------------------------------------------

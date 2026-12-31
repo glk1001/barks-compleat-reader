@@ -1,5 +1,7 @@
-# ruff: noqa: SIM117
+import subprocess
+import sys
 
+# ruff: noqa: SIM117
 from copy import deepcopy
 from dataclasses import replace
 from enum import Enum  # For creating mock enums in tests
@@ -245,7 +247,65 @@ def test_a_whole_tag_offers_its_parts_pages() -> None:
     for whole, parts in barks_tags.BARKS_TAG_PARTS.items():
         for (tag, title), part_pages in list(pages.items()):
             if tag in parts:
-                assert pages[(whole, title)] == part_pages, (whole, tag, title)
+                assert set(part_pages) <= set(pages[(whole, title)]), (whole, tag, title)
+
+
+def test_a_whole_tag_offers_the_pages_of_every_part_a_story_is_in() -> None:
+    """The Forbidium Money Bin has a splash of each kind, and Tags.SPLASH has all three."""
+    pages = barks_tags.BARKS_TAGGED_PAGES
+    story = Titles.FORBIDIUM_MONEY_BIN_THE
+    assert pages[(Tags.SPLASH_TITLE, story)] == ["1"]
+    assert pages[(Tags.SPLASH_CUT, story)] == ["6"]
+    assert pages[(Tags.SPLASH_FULL, story)] == ["15"]
+    assert pages[(Tags.SPLASH, story)] == ["1", "6", "15"]
+
+
+def test_every_splash_is_a_story_of_one_of_the_kinds() -> None:
+    kinds = barks_tags.BARKS_TAG_PARTS[Tags.SPLASH]
+    titles = barks_tags.BARKS_TAGGED_TITLES
+    assert titles[Tags.SPLASH] == sorted({title for kind in kinds for title in titles[kind]})
+    assert barks_tags.BARKS_TAG_GROUPS[TagGroups.SPLASH_PAGES] == list(kinds)
+
+
+def test_the_data_module_alone_has_every_splash() -> None:
+    """The barks-wiki repo reads Tags.SPLASH from it, and never imports barks_tags."""
+    code = (
+        "import sys\n"
+        "from barks_fantagraphics.barks_tags_data import BARKS_TAGGED_PAGES, BARKS_TAGGED_TITLES\n"
+        "from barks_fantagraphics.barks_tags_enums import Tags\n"
+        "assert 'barks_fantagraphics.barks_tags' not in sys.modules\n"
+        "pages = {t: p for (tag, t), p in BARKS_TAGGED_PAGES.items() if tag is Tags.SPLASH}\n"
+        "assert sorted(pages) == BARKS_TAGGED_TITLES[Tags.SPLASH]\n"
+        "print(len(pages))\n"
+    )
+    run = subprocess.run(  # noqa: S603
+        [sys.executable, "-c", code], capture_output=True, text=True, check=True
+    )
+    assert int(run.stdout) == len(barks_tags.BARKS_TAGGED_TITLES[Tags.SPLASH]) > 0
+
+
+def test_splash_names_the_group_and_not_the_unlisted_tag() -> None:
+    for name in ("splash", "splashes", "splash pages"):
+        assert name not in BARKS_TAG_ALIASES
+        assert BARKS_TAG_GROUPS_ALIASES[name] == TagGroups.SPLASH_PAGES
+
+
+def test_a_splash_page_of_two_kinds_fails() -> None:
+    story = Titles.FORBIDIUM_MONEY_BIN_THE
+    with (
+        patch.dict(barks_tags.BARKS_TAGGED_PAGES, {(Tags.SPLASH_CUT, story): ["6", "15"]}),
+        pytest.raises(AssertionError, match="page 15 is SPLASH_FULL and SPLASH_CUT"),
+    ):
+        barks_tags.validate_tag_data()
+
+
+def test_a_splash_story_with_no_page_fails() -> None:
+    story = Titles.FORBIDIUM_MONEY_BIN_THE
+    with (
+        patch.dict(barks_tags.BARKS_TAGGED_PAGES, {(Tags.SPLASH_CUT, story): []}),
+        pytest.raises(AssertionError, match="In SPLASH_CUT with no page"),
+    ):
+        barks_tags.validate_tag_data()
 
 
 def test_a_whole_tag_keeps_the_pages_it_tags_itself() -> None:

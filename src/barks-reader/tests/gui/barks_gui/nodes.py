@@ -97,10 +97,11 @@ LOST_IN_THE_ANDES_UNDER_AWFULTONIANS = [
     "The Stories",
     "root",
 ]
-# And under the splash tag, which groups its titles by year: its splash is page 17.
+# And under a splash tag, which groups its titles by year: its splash is page 17.
 LOST_IN_THE_ANDES_UNDER_SPLASH = [
     "LOST_IN_THE_ANDES",
     "1947-1952",
+    "full splashes",
     "splash pages",
     "Themes",
     "Categories",

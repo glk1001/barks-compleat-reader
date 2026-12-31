@@ -229,6 +229,10 @@ TAG_INDEX_HEADINGS: dict[Tags, str] = {
     Tags.FIRST_REAL_NEIGHBOR_JONES: "Neighbor Jones: first real appearance",
     Tags.FIRST_UNCLE_SCROOGE: "Uncle Scrooge: first appearance",
     Tags.FIRST_WORRY_ROOM: "worry room: first appearance",
+    # The kinds of splash, beside their group.
+    Tags.SPLASH_CUT: "splash pages: cut",
+    Tags.SPLASH_FULL: "splash pages: full",
+    Tags.SPLASH_TITLE: "splash pages: title",
     # Wording.
     Tags.WIKI_NOTABLE_STORIES: "notable stories (wiki)",
     Tags.SCROOGE_NOT_IN_US: "Uncle Scrooge: outside the Uncle Scrooge series",

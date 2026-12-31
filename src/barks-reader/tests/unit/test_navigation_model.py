@@ -312,9 +312,11 @@ def test_view_state_for_tag(model: NavigationModel) -> None:
 
 
 def test_view_state_for_a_tags_year_group_is_the_tags(model: NavigationModel) -> None:
-    request = model.view_state_for(TagYearRangeDestination(tag=Tags.SPLASH, start=1953, end=1956))
+    request = model.view_state_for(
+        TagYearRangeDestination(tag=Tags.SPLASH_FULL, start=1953, end=1956)
+    )
     assert request.view_state is ViewStates.ON_TAG_NODE
-    assert request.tag == Tags.SPLASH
+    assert request.tag == Tags.SPLASH_FULL
 
 
 # --- view_state_for: article ----------------------------------------
@@ -488,8 +490,8 @@ def test_tag_context_extracts_tag(model: NavigationModel) -> None:
 
 
 def test_tag_context_extracts_the_tag_of_its_year_group(model: NavigationModel) -> None:
-    destination = TagYearRangeDestination(tag=Tags.SPLASH, start=1947, end=1952)
-    assert model.tag_context(destination) is Tags.SPLASH
+    destination = TagYearRangeDestination(tag=Tags.SPLASH_FULL, start=1947, end=1952)
+    assert model.tag_context(destination) is Tags.SPLASH_FULL
 
 
 def test_tag_context_extracts_tag_group(model: NavigationModel) -> None:

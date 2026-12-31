@@ -497,8 +497,17 @@ def _cast_section() -> StatSection:
 
 
 # Tags that hold part of another tag's stories, not a character, place or thing of
-# their own: counting them would count Gyro three times and Scrooge twice.
-PART_TAGS: Final = frozenset({Tags.GYRO_IN_GG, Tags.GYRO_NOT_IN_GG, Tags.SCROOGE_NOT_IN_US})
+# their own: counting them would count Gyro three times and Scrooge twice. The three kinds
+# of splash are one theme, which the full splashes stand for here.
+PART_TAGS: Final = frozenset(
+    {
+        Tags.GYRO_IN_GG,
+        Tags.GYRO_NOT_IN_GG,
+        Tags.SCROOGE_NOT_IN_US,
+        Tags.SPLASH_CUT,
+        Tags.SPLASH_TITLE,
+    }
+)
 
 
 def _num_tags_with_stories(category: TagCategories) -> int:

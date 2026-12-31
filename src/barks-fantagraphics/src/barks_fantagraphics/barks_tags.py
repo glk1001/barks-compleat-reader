@@ -20,6 +20,7 @@ from .barks_tags_data import (
     BARKS_TAGGED_PAGES,
     BARKS_TAGGED_TITLES,
     ONE_OFF_CHARACTER_LETTERS,
+    SPLASH_KINDS,
 )
 from .barks_tags_enums import TagCategories, TagGroups, Tags
 from .barks_titles import US_ISSUE_AS_FC_ISSUE, Titles
@@ -94,8 +95,6 @@ BARKS_TAG_EXTRA_ALIASES = {
     "snozzie": Tags.GENERAL_SNOZZIE,
     "south pole": Tags.ANTARCTICA,
     "spell": Tags.MAGICA_DE_SPELL,
-    "splash": Tags.SPLASH,
-    "splashes": Tags.SPLASH,
     "squattie": Tags.SIWASH,
     "swamphole": Tags.SWAMPHOLE_MCDUCK,
     "teengiggle": Tags.APPLECHEEKS_TEENGIGGLE,
@@ -110,7 +109,13 @@ BARKS_TAG_EXTRA_ALIASES = {
     "zoola": Tags.FOOLA_ZOOLA,
 }
 
-BARKS_TAG_ALIASES = {str(t.value).lower(): t for t in Tags} | BARKS_TAG_EXTRA_ALIASES
+# Tags kept for their stories and pages but listed nowhere: the tag group of the same name
+# is what the reader sees. Every splash is Tags.SPLASH; `../barks-wiki` reads it.
+BARKS_UNLISTED_TAGS: frozenset[Tags] = frozenset({Tags.SPLASH})
+
+BARKS_TAG_ALIASES = {
+    str(t.value).lower(): t for t in Tags if t not in BARKS_UNLISTED_TAGS
+} | BARKS_TAG_EXTRA_ALIASES
 
 # A role's name, lower-cased, to the character's tag and the one story it plays it in.
 BARKS_ROLE_ALIASES: dict[str, tuple[Tags, Titles]] = {
@@ -145,6 +150,9 @@ BARKS_FIRSTS_MAP: dict[Tags, Tags] = {
 # character already.
 BARKS_TAG_GROUPS_ALIASES: dict[str, TagGroups] = {
     str(t.value).lower(): t for t in TagGroups if t not in ONE_OFF_CHARACTER_LETTERS
+} | {
+    "splash": TagGroups.SPLASH_PAGES,
+    "splashes": TagGroups.SPLASH_PAGES,
 }
 
 BARKS_TAG_CATEGORIES_DICT = {cat.value: cat for cat in TagCategories}
@@ -309,6 +317,18 @@ def _validate_little_helper_tags() -> None:
     assert not not_gyro, f"In LITTLE_HELPER but not in GYRO_GEARLOOSE: {not_gyro}"
 
 
+def _validate_splash_tags() -> None:
+    """Each splash page is of one kind, and each story of a kind has a page of it."""
+    kind_of: dict[tuple[Titles, str], Tags] = {}
+    for kind in BARKS_TAG_PARTS[Tags.SPLASH]:
+        for title in BARKS_TAGGED_TITLES[kind]:
+            pages = BARKS_TAGGED_PAGES.get((kind, title))
+            assert pages, f"In {kind.name} with no page: {title.name}"
+            for page in pages:
+                other = kind_of.setdefault((title, page), kind)
+                assert other == kind, f"{title.name} page {page} is {other.name} and {kind.name}"
+
+
 def _validate_uncle_scrooge_tags() -> None:
     us_not_in_us_titles = set(BARKS_TAGGED_TITLES[Tags.SCROOGE_NOT_IN_US])
     wrong_titles = [
@@ -356,9 +376,11 @@ def _set_tag_alias(main_tag: Tags, alias_tag: Tags) -> None:
 
 _set_tag_alias(Tags.CAMERAS, Tags.PHOTOGRAPHY)
 
-# A tag split into parts: every story of the whole is in one of them (_validate_gyro_tags).
+# A tag split into parts: every story of the whole is in one of them (_validate_gyro_tags,
+# and barks_tags_data, which makes Tags.SPLASH from its parts).
 BARKS_TAG_PARTS: dict[Tags, tuple[Tags, ...]] = {
     Tags.GYRO_GEARLOOSE: (Tags.GYRO_IN_GG, Tags.GYRO_NOT_IN_GG),
+    Tags.SPLASH: SPLASH_KINDS,
 }
 
 
@@ -505,6 +527,7 @@ def validate_tag_data() -> None:
     _validate_firsts_tags()
     _validate_gyro_tags()
     _validate_little_helper_tags()
+    _validate_splash_tags()
     _validate_chronological_order()
     _validate_unique_titles()
     _validate_uncle_scrooge_tags()

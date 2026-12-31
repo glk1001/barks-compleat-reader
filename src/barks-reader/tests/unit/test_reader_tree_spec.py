@@ -773,12 +773,12 @@ class TestTagYearRanges:
         assert titles == get_sorted_tagged_titles(tag)
 
     def test_a_title_outside_every_range_fails_loudly(self) -> None:
-        titles = get_sorted_tagged_titles(Tags.SPLASH)
+        titles = get_sorted_tagged_titles(Tags.SPLASH_FULL)
         with (
-            patch.dict(TAG_YEAR_RANGES, {Tags.SPLASH: ((1947, 1952),)}),
+            patch.dict(TAG_YEAR_RANGES, {Tags.SPLASH_FULL: ((1947, 1952),)}),
             pytest.raises(AssertionError, match="year-range groups hold"),
         ):
-            _tag_year_range_specs(Tags.SPLASH, _fanta_infos(titles))
+            _tag_year_range_specs(Tags.SPLASH_FULL, _fanta_infos(titles))
 
     def test_any_other_tag_lists_its_titles_directly(self, specs: tuple[NodeSpec, ...]) -> None:
         assert Tags.AWFULTONIANS not in TAG_YEAR_RANGES

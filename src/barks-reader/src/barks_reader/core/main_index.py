@@ -16,6 +16,7 @@ from barks_fantagraphics.barks_tags import (
     BARKS_TAG_GROUPS,
     BARKS_TAGGED_PAGES,
     BARKS_TAGGED_TITLES,
+    BARKS_UNLISTED_TAGS,
     ONE_OFF_CHARACTER_LETTERS,
     TagGroups,
     Tags,
@@ -110,6 +111,8 @@ def build_main_index() -> dict[str, list[IndexItem]]:
         index[index_letter(title_str)].append(IndexItem(title, title_str))
 
     for tag in Tags:
+        if tag in BARKS_UNLISTED_TAGS:
+            continue  # its tag group is indexed
         heading = tag_heading(tag)
         index[index_letter(heading)].append(IndexItem(tag, heading))
     for name, tag in SEE_REFERENCES.items():

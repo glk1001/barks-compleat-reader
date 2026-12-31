@@ -204,7 +204,10 @@ class TestYearRangeNodeWidth:
         ("destination", "kind"),
         [
             (YearRangeDestination(start=1942, end=1946, kind=YearRangeKind.CS), YearRangeKind.CS),
-            (TagYearRangeDestination(tag=Tags.SPLASH, start=1947, end=1952), YearRangeKind.TAG),
+            (
+                TagYearRangeDestination(tag=Tags.SPLASH_FULL, start=1947, end=1952),
+                YearRangeKind.TAG,
+            ),
         ],
     )
     def test_a_year_range_node_is_as_wide_as_its_destination_s_kind_says(
