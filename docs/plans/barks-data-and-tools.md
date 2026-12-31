@@ -133,8 +133,9 @@ What decides it is whether the data is settled. The commits are those since 2026
 | `sources` | table: its source, its rights, whether it may be released | 2 |
 | `pages` | page: its three numbers and its type | 3 |
 | `panels` | panel: its box | 3 |
-| `panel_tags` | tag on a panel: the score, and whether a person or a model gave it | 3 |
-| `speech` | speech group: text, type, speaker, how sure, and whether reviewed | 3 |
+| `panel_tags` | thing a panel was looked at for: yes or no, and whether a person or a model said so | 3 |
+| `panel_scores` | thing a model scored a panel for: the score, and which model | 3 |
+| `speech` | speech group: text, type, speaker, how sure and by what, and whether reviewed | 3 |
 
 Panel boxes are pixels on one set of scans, so the export gives them **as fractions of the page**
 as well. Someone with another copy of the book can then use them, as far as its margins agree.
@@ -350,7 +351,9 @@ first row needs a decision and a license of its own.
 The export is stricter, until someone decides otherwise. It keeps private as well:
 
 - `payments`, until the owner of cbarks.dk has been asked;
-- `title_tags` and `page_tags`, until the terms of INDUCKS have been read;
+- `title_tags`, `page_tags` and the printed page in `pages`, until the terms of INDUCKS have been
+  read;
+- `panel_scores`, until the terms of the model that gave them, TypeSafe's Jev, have been read;
 - the descriptions of the covers, which are Barrier's sentences, and his headings;
 - the words in `censorship_fixes`, which quote the lettering;
 - the reasons for the corrected roles in `bibliography`, which cite INDUCKS.
@@ -401,11 +404,25 @@ them?
 table. In the panel tags, what a person said is kept apart from what a model scored, so that a
 guess is never taken for a fact.
 
-- A table is added as a `Table` (`data_export/schema.py`), put in `_DATA_TABLES` in `tables.py`
-  after those it refers to. `sources`, the public file, JSON and CSV follow from its rights.
-  `test_data_export.py` fails until it has the row count, and the list of what is private.
-- The export runs from the repo alone, and a test holds it to that. Speech and panels are outside
-  the repo, so they need a way of their own.
+- [x] **The tables**, 2026-12-31. `barks-data export --with-speech` adds 43,124 panels, 15,494
+  tags, 316,353 scores and 77,572 speech groups to the export. `pages` comes from the repo alone,
+  so it is in every export: 5,926 pages.
+- **A label and a score are in two tables**, not in one with a column to tell them apart. Nobody
+  can then take a guess for a fact by forgetting to look at the column. Of the labels for
+  silhouettes, 278 are a model's, and say so.
+- **A score under 0.1 is left out.** There are over a million, and nearly all of the low ones are
+  for things that are not there.
+- **What is wrong stops the export**, and it names the file: a speech group in no panel, a tag on a
+  panel that has moved since, a file for a page that no title has. None is so today.
+- **Left out**: the outlines of the panels that are not rectangles (`share_of_box` says which they
+  are), the boxes of the balloons, and the tag for a page of irregular panels.
+- Each page is one title's. A one-pager that the Reader shows with a story is the one-pager's.
+- A table is added as a `Table` (`data_export/schema.py`), put in `_REPO_TABLES` in `tables.py`
+  after those it refers to, or in `_SPEECH_TABLES` if it needs files from outside the repo.
+  `sources`, the public file, JSON and CSV follow from its rights. `test_data_export.py` fails
+  until it has the row count, and the list of what is private.
+- The export runs from the repo alone unless it is asked for the speech, and a test holds it to
+  that.
 
 **4. `barks`.** One lookup command, reading the modules directly, with `--json` on every answer.
 

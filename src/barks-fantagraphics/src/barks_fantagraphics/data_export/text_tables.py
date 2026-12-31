@@ -25,11 +25,11 @@ from .values import get_html_from_kivy_markup, get_words
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
 
-_BARKS_WORDS: Final = "Barks's words, in copyright"
-_WAITS_FOR_ADVICE: Final = "Barks's words: to be released once there is advice on it"
+BARKS_WORDS: Final = "Barks's words, in copyright"
+WAITS_FOR_ADVICE: Final = "Barks's words: to be released once there is advice on it"
 _NOT_LASTING: Final = "from 1; it can change when one is added"
 _PAGE_ABOUT: Final = "The page of the story; empty for a one-pager"
-_SPEAKER_ABOUT: Final = (
+SPEAKER_ABOUT: Final = (
     "Who says it: narrator is a caption, none a sign, and other: goes before a description"
 )
 
@@ -42,7 +42,7 @@ def _number_within_title[T](items: Iterable[tuple[str, T]]) -> Iterator[tuple[st
         yield title, counts[title], item
 
 
-def _get_speaker(speaker: str) -> str | None:
+def get_speaker(speaker: str) -> str | None:
     return None if speaker == UNKNOWN_SPEAKER else speaker
 
 
@@ -73,7 +73,7 @@ def _get_quote_balloon_rows() -> list[Row]:
             "title": title,
             "quote_number": number,
             "balloon_number": balloon_number,
-            "speaker": _get_speaker(balloon.speaker),
+            "speaker": get_speaker(balloon.speaker),
             "type": balloon.type,
             "text": balloon.text,
             "page": balloon.page or entry.page,
@@ -90,7 +90,7 @@ def _get_ledger_rows() -> list[Row]:
             "sum_number": number,
             "chapter": chapter.value,
             "page": entry.page,
-            "speaker": _get_speaker(entry.speaker),
+            "speaker": get_speaker(entry.speaker),
             "quote": entry.quote,
             "thing": entry.thing,
             "kind": get_words(entry.kind),
@@ -155,9 +155,9 @@ def _get_censorship_fix_rows() -> list[Row]:
 _QUOTE_RIGHTS: Final = Rights(
     source="barks_quotes.py, from the speech of the stories",
     credit="Carl Barks",
-    rights=_BARKS_WORDS,
+    rights=BARKS_WORDS,
     release=Release.PRIVATE,
-    why=_WAITS_FOR_ADVICE,
+    why=WAITS_FOR_ADVICE,
 )
 
 QUOTES: Final = Table(
@@ -183,7 +183,7 @@ QUOTE_BALLOONS: Final = Table(
         Column("title", TITLE_ABOUT),
         Column("quote_number", "The quotation", SqlType.INTEGER),
         Column("balloon_number", "Its place in the quotation, from 1", SqlType.INTEGER),
-        Column("speaker", _SPEAKER_ABOUT, is_optional=True),
+        Column("speaker", SPEAKER_ABOUT, is_optional=True),
         Column("type", "dialogue, thought or narration"),
         Column("text", "The words, as lettered; sometimes cut"),
         Column("page", _PAGE_ABOUT, is_optional=True),
@@ -202,7 +202,7 @@ LEDGER: Final = Table(
         Column("sum_number", f"Its place among the title's, {_NOT_LASTING}", SqlType.INTEGER),
         Column("chapter", "The chapter of the Reader's Ledger it is in"),
         Column("page", _PAGE_ABOUT, is_optional=True),
-        Column("speaker", _SPEAKER_ABOUT, is_optional=True),
+        Column("speaker", SPEAKER_ABOUT, is_optional=True),
         Column("quote", "The words, cut to the sentences with the sum"),
         Column("thing", "What the sum is for"),
         Column(
@@ -217,9 +217,9 @@ LEDGER: Final = Table(
     rights=Rights(
         source="barks_ledger.py, from the speech of the stories",
         credit="Carl Barks",
-        rights=_BARKS_WORDS,
+        rights=BARKS_WORDS,
         release=Release.PRIVATE,
-        why=_WAITS_FOR_ADVICE,
+        why=WAITS_FOR_ADVICE,
     ),
     get_rows=_get_ledger_rows,
     references=(TITLE_REFERENCE,),

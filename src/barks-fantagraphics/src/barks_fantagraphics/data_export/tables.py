@@ -5,7 +5,10 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING, Final
 
+from .page_tables import PAGES
+from .panel_tables import PANEL_SCORES, PANEL_TAGS, PANELS
 from .schema import Column, Release, Rights, Row, Table
+from .speech_table import SPEECH
 from .tag_tables import PAGE_TAGS, PLACES, TAG_HEADINGS, TAGS, TITLE_TAGS
 from .text_tables import CENSORSHIP_FIXES, EXTRA_INFO, LEDGER, QUOTE_BALLOONS, QUOTES
 from .title_tables import (
@@ -24,8 +27,8 @@ if TYPE_CHECKING:
 # What `column_name` says on the row that is for the table.
 WHOLE_TABLE: Final = "*"
 
-# Each table comes after the ones it refers to.
-_DATA_TABLES: Final[tuple[Table, ...]] = (
+# Each table comes after the ones it refers to. These are made from the repo alone.
+_REPO_TABLES: Final[tuple[Table, ...]] = (
     ISSUES,
     TITLES,
     COVERS,
@@ -33,6 +36,7 @@ _DATA_TABLES: Final[tuple[Table, ...]] = (
     PAYMENTS,
     VOLUMES,
     VOLUME_TITLES,
+    PAGES,
     TAGS,
     TAG_HEADINGS,
     TITLE_TAGS,
@@ -44,6 +48,11 @@ _DATA_TABLES: Final[tuple[Table, ...]] = (
     EXTRA_INFO,
     CENSORSHIP_FIXES,
 )
+
+# These are made from the files for each page under ~/Books, which few machines have.
+_SPEECH_TABLES: Final[tuple[Table, ...]] = (PANELS, PANEL_TAGS, PANEL_SCORES, SPEECH)
+
+_DATA_TABLES: Final = _REPO_TABLES + _SPEECH_TABLES
 
 
 def _get_source_row(table: Table, column_name: str, about: str, rights: Rights) -> Row:
@@ -115,22 +124,23 @@ def _get_public_part(table: Table) -> Table:
     )
 
 
-def get_tables(release: Release) -> tuple[Table, ...]:
+def get_tables(release: Release, *, with_speech: bool = False) -> tuple[Table, ...]:
     """Return the tables of one of the two files, each after the ones it refers to.
 
     Args:
         release: Which file: the private one has everything, and the public one only the
             tables and columns that are marked public.
+        with_speech: Whether to add the panels and the speech, which are not in the repo.
 
     Returns:
         The tables, `sources` last. It lists only what is in the same file.
 
     """
-    data_tables = _DATA_TABLES
+    data_tables = _DATA_TABLES if with_speech else _REPO_TABLES
     if release == Release.PUBLIC:
         data_tables = tuple(
             _get_public_part(table)
-            for table in _DATA_TABLES
+            for table in data_tables
             if table.rights.release == Release.PUBLIC
         )
     listed = (*data_tables, _SOURCES)

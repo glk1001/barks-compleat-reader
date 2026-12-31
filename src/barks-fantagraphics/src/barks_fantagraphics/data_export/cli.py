@@ -8,6 +8,8 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
 
+from loguru import logger
+
 from .errors import ExportError
 from .schema import Release
 from .sqlite_file import write_sqlite
@@ -45,7 +47,7 @@ def _would_git_track(folder: Path) -> bool:
     return is_in_repo and ask_git("check-ignore", "-q", str(folder.absolute() / "file")) != 0
 
 
-def _export(output_dir: Path) -> None:
+def _export(output_dir: Path, *, with_speech: bool) -> None:
     if _would_git_track(output_dir):
         msg = f'Git would track what is written to "{output_dir}": choose a folder it ignores.'
         raise ExportError(msg)
@@ -54,7 +56,7 @@ def _export(output_dir: Path) -> None:
 
     counts: dict[Release, dict[str, int]] = {}
     for release, name in SQLITE_FILES.items():
-        tables = get_tables(release)
+        tables = get_tables(release, with_speech=with_speech)
         counts[release] = write_sqlite(tables, output_dir / name)
         write_json_and_csv(output_dir / name, tables)
 
@@ -86,11 +88,20 @@ def main(args: Sequence[str] | None = None) -> int:
         metavar="DIR",
         help=f"where to write it (default: {DEFAULT_OUTPUT_DIR})",
     )
+    export.add_argument(
+        "--with-speech",
+        action="store_true",
+        help="add the panels and the speech, from the files under ~/Books/Carl Barks",
+    )
     options = parser.parse_args(args)
 
+    # It logs each story it looks up, many times over.
+    logger.disable("barks_fantagraphics.comics_database")
     try:
-        _export(options.output)
+        _export(options.output, with_speech=options.with_speech)
     except ExportError as error:
         print(f"barks-data: {error}", file=sys.stderr)  # noqa: T201
         return 1
+    finally:
+        logger.enable("barks_fantagraphics.comics_database")
     return 0

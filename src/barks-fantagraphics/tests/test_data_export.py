@@ -83,6 +83,11 @@ PUBLIC_FILE = cli.SQLITE_FILES[Release.PUBLIC]
 # Anders And & Co 47 and Uncle Scrooge Adventures 21, with the two Pied Pipers of Duckburg.
 NUM_ISSUES_NOT_IN_BIBLIOGRAPHY = 2
 
+# The pages Barks drew, the articles' and the covers, as far as they are located. Count the
+# `BODY`, `FRONT_MATTER` and `BACK_MATTER` lines of the ini files, and then the one-pagers and
+# covers with a location that no ini file has.
+NUM_PAGES = 5926
+
 # How many rows each table must have, counted from its source and not from the export.
 EXPECTED_COUNTS = {
     "issues": sum(len(series.issues) for series in BIBLIOGRAPHY) + NUM_ISSUES_NOT_IN_BIBLIOGRAPHY,
@@ -92,6 +97,7 @@ EXPECTED_COUNTS = {
     "payments": len(BARKS_PAYMENTS),
     "volumes": len(FANTA_SOURCE_COMICS),
     "volume_titles": len(ALL_FANTA_COMIC_BOOK_INFO) - len(SYNTHETIC_TITLES),
+    "pages": NUM_PAGES,
     "tags": len(Tags) - len(LEFT_OUT_TAGS),
     "tag_headings": (
         sum(map(len, BARKS_TAG_CATEGORIES.values()))
@@ -219,6 +225,7 @@ class TestSources:
             "issues.notes",
             "ledger.*",
             "page_tags.*",
+            "pages.printed_page",
             "payments.*",
             "quote_balloons.*",
             "quotes.*",
@@ -428,6 +435,44 @@ class TestVolumes:
         names = _get_column(data, "SELECT name FROM volumes ORDER BY volume")
         assert names[:2] == ["Finds Pirate Gold", "Frozen Gold"]
         assert not [name for name in names if "(" in name or "Carl Barks" in name]
+
+
+class TestPages:
+    @pytest.mark.parametrize(
+        ("volume", "image", "expected"),
+        [
+            (5, "030", ("Donald's Posy Patch", "body", None)),
+            (5, "026", ("Fashion in Flight", "one-pager", 2)),
+        ],
+    )
+    def test_a_page_is_of_one_title(
+        self,
+        data: sqlite3.Connection,
+        volume: int,
+        image: str,
+        expected: tuple[str, str, int | None],
+    ) -> None:
+        query = "SELECT title, type, issue_page FROM pages WHERE volume = ? AND image = ?"
+        assert tuple(data.execute(query, (volume, image)).fetchone()) == expected
+
+    def test_a_page_of_a_story_is_there_once(self, data: sqlite3.Connection) -> None:
+        query = """SELECT title, story_page FROM pages WHERE story_page IS NOT NULL
+                   GROUP BY title, story_page HAVING count(*) > 1"""
+        assert data.execute(query).fetchall() == []
+
+    def test_only_a_story_has_story_pages(self, data: sqlite3.Connection) -> None:
+        query = "SELECT DISTINCT type FROM pages WHERE story_page IS NULL"
+        assert set(_get_column(data, query)) == {"one-pager", "cover"}
+
+    @pytest.mark.parametrize("table", ["page_tags", "quote_balloons", "ledger"])
+    def test_a_page_given_elsewhere_is_one_of_the_story(
+        self, data: sqlite3.Connection, table: str
+    ) -> None:
+        # A story in no volume yet, such as House of Haunts, has no pages here.
+        query = f"""SELECT title, page FROM {table} WHERE page IS NOT NULL
+                    AND title IN (SELECT title FROM pages)
+                    EXCEPT SELECT title, story_page FROM pages"""  # noqa: S608
+        assert data.execute(query).fetchall() == []
 
 
 class TestTagsAndPlaces:

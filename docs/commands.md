@@ -37,8 +37,11 @@ private one with everything. What each table came from, and whether it may be re
 `sources` table:
 ```bash
 uv run barks-data export                # to build/barks-data; --output DIR for another folder
+uv run barks-data export --with-speech  # the panels and speech too; some 20 seconds
 uvx datasette build/barks-data/private/barks-data-private.sqlite    # look through it
 ```
+`--with-speech` reads the panel, panel tag and speech files under `~/Books/Carl Barks`, which are
+in no repo of ours that is public, so it works only on a machine that has them.
 The private folder holds text we may not release: keep it to yourself. The design is in
 `docs/plans/barks-data-and-tools.md`.
 
