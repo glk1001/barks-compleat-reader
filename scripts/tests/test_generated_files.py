@@ -38,6 +38,7 @@ def _dirs(root: Path) -> ReaderDirs:
         how_to=root / "how-to",
         intro=root / "intro",
         censorship=root / "censorship-fixes",
+        why_uncensored=root / "why-uncensored",
         statistics=root / "Statistics",
         sound_effects=root / "Sound Effects.zip",
         characters=root / "Characters.zip",
@@ -45,6 +46,43 @@ def _dirs(root: Path) -> ReaderDirs:
         indexes=root / "Indexes",
         reader_files=root,
     )
+
+
+class _AppPaths:
+    """The app's own paths, as `dirs_from` asks for them, under one folder."""
+
+    def __init__(self, root: Path) -> None:
+        self._root = root
+
+    def get_how_to_doc_dir(self) -> Path:
+        return self._root / "how-to"
+
+    def get_intro_doc_dir(self) -> Path:
+        return self._root / "intro"
+
+    def get_censorship_fixes_doc_dir(self) -> Path:
+        return self._root / "censorship-fixes"
+
+    def get_why_uncensored_doc_dir(self) -> Path:
+        return self._root / "why-uncensored"
+
+    def get_statistics_dir(self) -> Path:
+        return self._root / "Statistics"
+
+    def get_sound_effects_file(self) -> Path:
+        return self._root / "Sound Effects.zip"
+
+    def get_characters_file(self) -> Path:
+        return self._root / "Characters.zip"
+
+    def get_signs_file(self) -> Path:
+        return self._root / "Signs and Headlines.zip"
+
+    def get_barks_reader_indexes_dir(self) -> Path:
+        return self._root / "Indexes"
+
+    def get_reader_icon_files_dir(self) -> Path:
+        return self._root / "Reader Files" / "Reader Icons"
 
 
 @pytest.fixture
@@ -583,35 +621,9 @@ class TestTheSetsThereAre:
     def test_the_reader_files_folder_is_the_one_the_icons_folder_is_in(
         self, tmp_path: Path
     ) -> None:
-        class Paths:
-            def get_how_to_doc_dir(self) -> Path:
-                return tmp_path / "how-to"
-
-            def get_intro_doc_dir(self) -> Path:
-                return tmp_path / "intro"
-
-            def get_censorship_fixes_doc_dir(self) -> Path:
-                return tmp_path / "censorship-fixes"
-
-            def get_statistics_dir(self) -> Path:
-                return tmp_path / "Statistics"
-
-            def get_sound_effects_file(self) -> Path:
-                return tmp_path / "Sound Effects.zip"
-
-            def get_characters_file(self) -> Path:
-                return tmp_path / "Characters.zip"
-
-            def get_signs_file(self) -> Path:
-                return tmp_path / "Signs and Headlines.zip"
-
-            def get_barks_reader_indexes_dir(self) -> Path:
-                return tmp_path / "Indexes"
-
-            def get_reader_icon_files_dir(self) -> Path:
-                return tmp_path / "Reader Files" / "Reader Icons"
-
-        assert generated_files.dirs_from(Paths()).reader_files == tmp_path / "Reader Files"
+        assert (
+            generated_files.dirs_from(_AppPaths(tmp_path)).reader_files == tmp_path / "Reader Files"
+        )
 
     def test_the_censorship_fixes_are_made_from_the_csv_the_table_s_code_and_the_stylesheet(
         self, tmp_path: Path
@@ -627,6 +639,20 @@ class TestTheSetsThereAre:
         assert any(name.endswith("Carl Barks Script.ttf") for name in sources)
         assert generated_files.MISSING not in sources.values()
         assert fixes.outputs(dirs) == [tmp_path / "censorship-fixes" / "page-1.jpg"]
+
+    def test_the_essay_is_made_from_its_text_the_stylesheet_and_two_backgrounds(
+        self, tmp_path: Path
+    ) -> None:
+        (essay,) = [s for s in GENERATED_SETS if s.name == generated_files.WHY_UNCENSORED]
+        dirs = _dirs(write_tree(tmp_path, {"why-uncensored/page-1.jpg": b"one"}))
+
+        sources = essay.sources(dirs)
+
+        assert "docs/why-uncensored.md" in sources
+        assert "scripts/why-uncensored-style.css" in sources
+        assert "docs/censorship-backgrounds/page-2.jpg" in sources
+        assert generated_files.MISSING not in sources.values()
+        assert essay.outputs(dirs) == [tmp_path / "why-uncensored" / "page-1.jpg"]
 
     def test_an_article_is_made_from_its_text_and_ini_and_found_among_its_volume_s_fixes(
         self, tmp_path: Path

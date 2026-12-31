@@ -3,7 +3,8 @@
 
 Some of the Reader's files are made from sources that live elsewhere: the how-to
 pages from ``docs/how-to-use.md``, the introduction page from its markdown and art,
-the censorship fixes' pages from ``censorship-fixes.csv``,
+the censorship fixes' pages from ``censorship-fixes.csv``, the essay's on them from its
+markdown,
 the Statistics screen's word table and word clouds from the search index and the list
 of slang in ``slang_words.txt``, the wall of sound effects from the index and the
 choices in ``sound_effect_choices.txt``, the wall of characters from the index and the
@@ -81,6 +82,7 @@ from generate_atlas_outlines import OUTLINES_FILE
 from page_backgrounds import (
     CENSORSHIP_BACKGROUNDS_DIR,
     HOW_TO_BACKGROUNDS,
+    WHY_UNCENSORED_BACKGROUNDS,
     Backgrounds,
     backgrounds_by_name,
     fixes_root_dir,
@@ -104,12 +106,15 @@ INTRO_BACKGROUND = REPO_ROOT / "docs" / "intro-to-barks-reader-bgnd.png"
 CENSORSHIP_CSS = REPO_ROOT / "scripts" / "censorship-style.css"
 # The document's words and the shape of its tables are in the code that writes them.
 CENSORSHIP_TABLE = REPO_ROOT / "scripts" / "censorship_table.py"
+WHY_UNCENSORED_MD = REPO_ROOT / "docs" / "why-uncensored.md"
+WHY_UNCENSORED_CSS = REPO_ROOT / "scripts" / "why-uncensored-style.css"
 ATLAS_OUTLINES_SCRIPT = REPO_ROOT / "scripts" / "generate_atlas_outlines.py"
 ATLAS_OUTLINES_FORM = OUTLINES_FILE.with_suffix(".py")
 
 HOW_TO = "how-to"
 INTRODUCTION = "introduction"
 CENSORSHIP_FIXES = "censorship-fixes"
+WHY_UNCENSORED = "why-uncensored"
 WORD_STATISTICS = "word-statistics"
 SOUND_EFFECTS = "sound-effects"
 CHARACTERS = "characters"
@@ -137,6 +142,7 @@ class _Paths(Protocol):
     def get_how_to_doc_dir(self) -> Path: ...
     def get_intro_doc_dir(self) -> Path: ...
     def get_censorship_fixes_doc_dir(self) -> Path: ...
+    def get_why_uncensored_doc_dir(self) -> Path: ...
     def get_statistics_dir(self) -> Path: ...
     def get_sound_effects_file(self) -> Path: ...
     def get_characters_file(self) -> Path: ...
@@ -152,6 +158,7 @@ class ReaderDirs:
     how_to: Path
     intro: Path
     censorship: Path
+    why_uncensored: Path
     statistics: Path
     sound_effects: Path
     characters: Path
@@ -402,6 +409,14 @@ GENERATED_SETS: tuple[GeneratedSet, ...] = (
         "scripts/generate_censorship_pages.py --output-dir <the censorship fixes' folder>",
     ),
     GeneratedSet(
+        WHY_UNCENSORED,
+        lambda _dirs: document_sources(
+            WHY_UNCENSORED_MD, WHY_UNCENSORED_CSS, *WHY_UNCENSORED_BACKGROUNDS
+        ),
+        lambda dirs: _pages(dirs.why_uncensored),
+        "scripts/generate_why_uncensored_pages.py --output-dir <the essay's folder>",
+    ),
+    GeneratedSet(
         WORD_STATISTICS,
         _word_statistics_sources,
         lambda dirs: _word_statistics_files(dirs.statistics),
@@ -589,6 +604,7 @@ def dirs_from(sys_paths: _Paths) -> ReaderDirs:
         how_to=sys_paths.get_how_to_doc_dir(),
         intro=sys_paths.get_intro_doc_dir(),
         censorship=sys_paths.get_censorship_fixes_doc_dir(),
+        why_uncensored=sys_paths.get_why_uncensored_doc_dir(),
         statistics=sys_paths.get_statistics_dir(),
         sound_effects=sys_paths.get_sound_effects_file(),
         characters=sys_paths.get_characters_file(),

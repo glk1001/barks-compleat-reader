@@ -1,4 +1,4 @@
-"""The art behind each page of the how-to and of the censorship fixes, and where it is.
+"""The art behind each page of the how-to, the censorship fixes and the essay on them.
 
 The how-to's backgrounds are not in the repo: each is a page of extra art already in
 a volume's directory of fixes (``Fantagraphics-fixes-and-additions``), named here by
@@ -10,10 +10,14 @@ the fixes are to, and belong to no volume: they are in the repo, in
 ``docs/censorship-backgrounds``, as ``page-1.jpg``, ``page-2.jpg``, ... To give a
 longer document another page, add the next file.
 
-``generate_how_to_pages.py`` and ``generate_censorship_pages.py`` lay their pages over
-them and ``generated_files.py`` records their hashes, so the pages are reported stale
-when one changes. Kept apart from the generators so that the record's check need not
-import WeasyPrint, which only a Linux machine is sure to have.
+The essay's (``docs/why-uncensored.md``) are two of the censorship fixes', until it has
+art of its own.
+
+``generate_how_to_pages.py``, ``generate_censorship_pages.py`` and
+``generate_why_uncensored_pages.py`` lay their pages over them and ``generated_files.py``
+records their hashes, so the pages are reported stale when one changes. Kept apart from
+the generators so that the record's check need not import WeasyPrint, which only a Linux
+machine is sure to have.
 """
 
 from __future__ import annotations
@@ -42,6 +46,12 @@ HOW_TO_BACKGROUNDS: Backgrounds = (
 )
 
 CENSORSHIP_BACKGROUNDS_DIR = Path(__file__).resolve().parent.parent / "docs/censorship-backgrounds"
+
+# Stand-ins: the second has Bombie and "Deah dey blows!", which the essay's second page is about.
+WHY_UNCENSORED_BACKGROUNDS: tuple[Path, ...] = (
+    CENSORSHIP_BACKGROUNDS_DIR / "page-1.jpg",
+    CENSORSHIP_BACKGROUNDS_DIR / "page-2.jpg",
+)
 
 _NUMBERED = re.compile(r"page-(\d+)\.jpg")
 

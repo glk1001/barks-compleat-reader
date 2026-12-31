@@ -138,6 +138,16 @@ uv run scripts/generate_censorship_pages.py
 uv run scripts/generate_censorship_pages.py --output-dir DIR
 ```
 
+**Generate the pages of the essay on censorship** (`docs/why-uncensored.md`, laid over the
+backgrounds listed for it in `scripts/page_backgrounds.py`, or over `--background FILE`, once
+per page; styling in `scripts/why-uncensored-style.css`; with no `--output-dir` the pages go to
+`docs/why-uncensored-pages`, gitignored, to look at; name the Reader's
+`Various/documents/why-uncensored` to replace the pages there, then record the set, below):
+```bash
+uv run scripts/generate_why_uncensored_pages.py
+uv run scripts/generate_why_uncensored_pages.py --output-dir DIR
+```
+
 **Generate an appendix article's pages** (from its markdown and pictures in `docs/articles`
 and its stylesheet in `scripts`; the pages are named as the article's ini file in
 `data/story-titles` lists them, and a text of more or fewer pages is refused; the articles
@@ -150,7 +160,7 @@ uv run scripts/generate_article_pages.py rich-tommaso --install
 ```
 
 **Check the generated files are current** (the how-to's pages, the introduction's page,
-the censorship fixes' pages, the app's icons, the Statistics screen's speech charts and word clouds,
+the censorship fixes' pages, the essay's, the app's icons, the Statistics screen's speech charts and word clouds,
 the walls of sound effects, characters and signs,
 each generated article's pages and the atlas's outlines, each held to the hashes of its sources
 and of its files in `scripts/generated-files.json`; `validate` runs the same check;

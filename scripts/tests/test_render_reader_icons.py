@@ -233,6 +233,7 @@ class TestMain:
             how_to=tmp_path,
             intro=tmp_path,
             censorship=tmp_path,
+            why_uncensored=tmp_path,
             statistics=tmp_path,
             sound_effects=tmp_path,
             characters=tmp_path,

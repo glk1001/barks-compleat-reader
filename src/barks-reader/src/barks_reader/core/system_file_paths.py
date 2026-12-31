@@ -110,6 +110,7 @@ class _Asset(Enum):
     )
     # Optional: the app shows what needs them only when they are there.
     ILLUSTRATED_HISTORY_DOC_DIR = _Where("Various/documents/illustrated-history", _Need.OPTIONAL)
+    WHY_UNCENSORED_DOC_DIR = _Where("Various/documents/why-uncensored", _Need.OPTIONAL)
     FANTAGRAPHICS_PANEL_SEGMENTS_ROOT_DIR = _Where("Fantagraphics-panel-segments", _Need.OPTIONAL)
     STATISTICS_DIR = _Where("Statistics", _Need.OPTIONAL)
     SOUND_EFFECTS_PATH = _Where("Sound Effects.zip", _Need.OPTIONAL)
@@ -325,6 +326,10 @@ class SystemFilePaths:
     def get_censorship_fixes_doc_dir(self) -> Path:
         """Return the folder of the censorship-fixes document's pages."""
         return self._path(_Asset.CENSORSHIP_FIXES_DOC_DIR)
+
+    def get_why_uncensored_doc_dir(self) -> Path:
+        """Return the folder of the essay on censorship's pages, which may not exist."""
+        return self._path(_Asset.WHY_UNCENSORED_DOC_DIR)
 
     def get_how_to_doc_dir(self) -> Path:
         """Return the folder of the how-to guide's pages."""

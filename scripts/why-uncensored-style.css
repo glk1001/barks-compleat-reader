@@ -1,0 +1,95 @@
+/* Theme for the essay on censorship (scripts/generate_why_uncensored_pages.py).
+ *
+ * After the introduction's (scripts/intro-style.css): the text renders on a transparent
+ * background and the script lays it over each page's art. The sheet below is what keeps
+ * the words readable: the art shows at full strength round it and faintly through it.
+ * Every visual choice lives here; no Python changes needed.
+ *
+ * Page size 2120x3200 px. The type is larger than the introduction's, so that the text
+ * fills two pages, which the two-page spread shows side by side.
+ */
+
+/* The app's own faces: its title script for the title, its notes serif for text. */
+@font-face {
+    font-family: "Barks Script";
+    src: url("../src/barks-fantagraphics/data/fonts/Carl Barks Script.ttf");
+}
+
+@font-face {
+    font-family: "Source Serif";
+    src: url("../src/barks-fantagraphics/data/fonts/SourceSerif4SmText-Regular.ttf");
+}
+
+@font-face {
+    font-family: "Source Serif";
+    font-weight: bold;
+    src: url("../src/barks-fantagraphics/data/fonts/SourceSerif4SmText-Bold.ttf");
+}
+
+@font-face {
+    font-family: "Source Serif";
+    font-style: italic;
+    src: url("../src/barks-fantagraphics/data/fonts/SourceSerif4SmText-It.ttf");
+}
+
+@font-face {
+    font-family: "Source Serif";
+    font-weight: bold;
+    font-style: italic;
+    src: url("../src/barks-fantagraphics/data/fonts/SourceSerif4SmText-BoldIt.ttf");
+}
+
+@page {
+    size: 2120px 3200px;
+    margin: 400px 290px 330px;    /* top  left/right  bottom: where the text sits */
+}
+
+html,
+body {
+    background: transparent;
+    color: #000000;
+    font-family: "Source Serif", "Liberation Serif", "DejaVu Serif", Georgia, serif;
+    font-size: 56px;
+    line-height: 1.5;
+}
+
+/* The paper: a pale sheet behind the text, reaching past it on every side. Its last
+ * number is how solid it is: 0 is no sheet at all, 1 hides the art behind the text. */
+body::before {
+    content: "";
+    position: fixed;
+    top: -130px;
+    right: -130px;
+    bottom: -90px;
+    left: -130px;
+    z-index: -1;
+    background: rgba(255, 250, 235, 0.84);
+    border: 6px solid rgba(179, 38, 30, 0.85);
+    border-radius: 40px;
+}
+
+p {
+    margin: 0 0 40px;
+    text-align: justify;
+    hyphens: auto;
+}
+
+/* The title, in the app's script and its red. */
+h1 {
+    font-family: "Barks Script", "Liberation Serif", serif;
+    font-weight: normal;
+    font-size: 120px;
+    line-height: 1.1;
+    color: #b3261e;
+    text-align: center;
+    margin: 0 0 56px;
+}
+
+/* The signature. */
+p:last-of-type {
+    font-family: "Barks Script", "Liberation Serif", serif;
+    font-size: 58px;
+    color: #b3261e;
+    text-align: right;
+    margin: 20px 0 0;
+}

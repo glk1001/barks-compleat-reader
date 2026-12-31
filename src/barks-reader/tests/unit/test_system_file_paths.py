@@ -32,6 +32,7 @@ _EXPECTED_PATHS: tuple[tuple[str, str], ...] = (
     # Document directories.
     ("get_intro_doc_dir", "Various/documents/intro-to-barks-reader"),
     ("get_censorship_fixes_doc_dir", "Various/documents/censorship-fixes"),
+    ("get_why_uncensored_doc_dir", "Various/documents/why-uncensored"),
     ("get_how_to_doc_dir", "Various/documents/how-to"),
     ("get_illustrated_history_doc_dir", "Various/documents/illustrated-history"),
     # 'Various' files.
@@ -250,6 +251,7 @@ class TestSetBarksReaderFilesDirValidation:
             "Signs and Headlines.zip",
             "Fantagraphics-panel-segments",
             "Various/documents/illustrated-history",
+            "Various/documents/why-uncensored",
         ],
     )
     def test_an_optional_entry_may_be_absent(self, tmp_path: Path, optional: str) -> None:

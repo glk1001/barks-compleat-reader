@@ -1,4 +1,4 @@
-"""The how-to and introduction generators: markdown to page images.
+"""The how-to, introduction and essay generators: markdown to page images.
 
 WeasyPrint needs system libraries (Pango) that a Windows or macOS machine may not
 have, and pypdfium2 is installed on Linux alone (``pyproject.toml``), where the
@@ -18,6 +18,7 @@ from PIL import Image
 try:
     import generate_how_to_pages as how_to
     import generate_intro_page as intro
+    import generate_why_uncensored_pages as essay
 except (ImportError, OSError) as error:  # pypdfium2 absent, or WeasyPrint's libraries
     pytest.skip(f"The document generators cannot be imported: {error}", allow_module_level=True)
 
@@ -246,3 +247,46 @@ class TestIntroPage:
 
         assert refused.value.exit_code == 1
         assert "no-such.png" in capsys.readouterr().err
+
+
+class TestWhyUncensoredPages:
+    def test_the_listed_backgrounds_are_used_and_each_page_is_written(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        md_path, css_path = _sources(tmp_path, "One.\n\n# Two\n")
+        background = _background(tmp_path)
+
+        with patch.object(essay, "WHY_UNCENSORED_BACKGROUNDS", (background, background)):
+            essay.main(md_path, css_path, tmp_path / "out")
+
+        assert [path.name for path in sorted((tmp_path / "out").iterdir())] == [
+            "page-1.jpg",
+            "page-2.jpg",
+        ]
+        assert "Wrote 2 page(s)" in capsys.readouterr().out
+
+    def test_the_essay_itself_fits_the_backgrounds_listed_for_it(self) -> None:
+        pages = how_to.render_page_images(essay.DEFAULT_MD, essay.DEFAULT_CSS)
+
+        assert len(pages) == len(essay.WHY_UNCENSORED_BACKGROUNDS)
+
+    def test_more_pages_than_backgrounds_is_reported_and_exits_1(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        md_path, css_path = _sources(tmp_path, "One.\n\n# Two\n")
+
+        with pytest.raises(essay.typer.Exit) as refused:
+            essay.main(md_path, css_path, tmp_path / "out", [_background(tmp_path)])
+
+        assert refused.value.exit_code == 1
+        assert "The essay takes 2 pages" in capsys.readouterr().err
+        assert not (tmp_path / "out").exists()
+
+    def test_a_missing_source_is_named_and_exits_1(
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        with pytest.raises(essay.typer.Exit) as refused:
+            essay.main(tmp_path / "no-such.md")
+
+        assert refused.value.exit_code == 1
+        assert "no-such.md" in capsys.readouterr().err
