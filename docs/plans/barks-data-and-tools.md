@@ -341,9 +341,11 @@ It was built on 2026-12-31, and each part compared with the older tool over all 
   the one-pagers beside them. The 147 one-pagers have scripts too.
 
 It keeps a table of its own in `~/.cache/barks-ocr`, made again when a prelim file has changed (5
-seconds; a search is 1), so there is no export to run first. The older commands are still there
-until the maintainer says they can go. `closeout.sh` uses the queue and the census,
-`docs/script-read-brief.md` the script, and `fix-common-prelim-json-errors.sh` the replacer.
+seconds; a search is 1), so there is no export to run first.
+
+The maintainer said on 2027-01-01 that the older commands could go. The word search, the speaker
+queue, the replacer and the script are deleted, and what used them uses `barks-speech`.
+`speaker_census` and `vision_status` stay, for the checks above that `barks-speech` does not have.
 
 A `barks-speech check` waits for the review to say which audits it should run. Once every volume is
 finished, the version of the speech is tagged, so that an analysis can say which one it used.

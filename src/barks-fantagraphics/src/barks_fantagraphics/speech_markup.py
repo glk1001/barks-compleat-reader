@@ -5,8 +5,8 @@ markup — ``[b]WORD[/b]`` — rather than as character offsets held in a separa
 field.
 
 The reason is drift.  Offsets index a string that other tools edit: the kivy
-editor rewrites ``ai_text``, ``string_replacer`` runs bulk regex substitutions
-over it, and applying a queued vision correction changes its length.  Every one
+editor rewrites ``ai_text``, ``barks-speech replace`` runs substitutions over
+it, and applying a queued vision correction changes its length.  Every one
 of those silently moves the text out from under a stored offset, and the result
 stays *in range*, so a bounds check cannot see it.  The pilot's ``077 g1``
 carries a bold span ``[26, 35]`` over the last word, and a queued correction
