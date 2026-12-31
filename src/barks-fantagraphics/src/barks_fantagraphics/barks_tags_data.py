@@ -944,6 +944,9 @@ BARKS_PLACE_PARENTS: dict[Tags, Tags | TagGroups] = {
     Tags.MOON: TagGroups.OFF_THE_EARTH,
 }
 
+# Some of these lists began as story lists from INDUCKS (inducks.org), and have been edited
+# since: Duckburg, Daisy, the Junior Woodchucks and Scrooge outside the US for certain. The
+# script that read them also had files for a dozen characters, but nothing says which it used.
 BARKS_TAGGED_TITLES: dict[Tags, list[Titles]] = {
     Tags.ABDUCTION_STORIES: [
         # From barks-wiki okf/concept/topics/abduction-stories.md (cbarks.dk)
