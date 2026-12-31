@@ -302,11 +302,17 @@ speakers have changed since. The Harpies of *The Golden Fleecing* are a troop no
 Boys, which with the Bey of El Dagga took the names to rewrite from 134 to 76. All 76 were looked
 at and are right as they are.
 
-**Italics are an open item.** No audit looks at them, and no reading but the one against the art.
-The standard lettering's forward lean is not italic; only a different typeface is. Volumes 13, 14,
-19 and 21 have 212 groups that are wholly in italics and were tagged before that was settled. They
-are to be judged story by story, in barks-ocr. Sixteen other volumes have such groups too, most of
-them in 27 and 23, and it is not known whether those were judged by the same rule.
+*2027-01-01.* 236 warnings are open: 76 of hidden cast, 69 odd characters, 42 of layout, 40 of raw
+text, 6 speakers who name themselves and 3 others. The other 206 who name themselves were checked by
+the maintainer and are marked OK. The six are nephews whose caps are the wrong color in the art, and
+wait for the maintainer's list of those. The text-only read is due again on 19 pages (17 in volume
+14, and one each in 9 and 23), where only speakers have changed, and the balloon types on 14 pages
+of 12 volumes.
+
+**Italics are settled (2026-12-31).** `[i]` marks a different typeface only, never the forward lean
+of the standard capitals. 349 groups in 18 volumes lost it. What is left is the joined script of
+Daisy's Diary and the like, 78 groups in volume 23 and 125 in volume 27. No audit looks at them, so a
+new slip shows only in the reading against the art.
 
 **Speech 3, the volumes**, brought to *finished* one at a time.
 
