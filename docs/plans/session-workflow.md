@@ -3,7 +3,7 @@
 > Status: **agreed 2026-12-31**, with its three proposals taken as they stood: see
 > [Decided](#decided).
 >
-> - [ ] Stage 1, the queue for GUI tests and benchmarks
+> - [x] Stage 1, the queue for GUI tests and benchmarks
 > - [ ] Stage 2, a folder of its own for each session
 > - [ ] Stage 3, the command that shows a change
 > - [ ] Stage 4, the workflow in `CLAUDE.md`
@@ -57,12 +57,12 @@ not in `$XDG_RUNTIME_DIR`, which the nightly job may not have.
   ```
 
 - **How long it waits:** until its turn. `--no-wait` gives up at once with exit code 75, and
-  `BARKS_GUI_LOCK_WAIT` sets a limit in seconds, which the overnight run sets to an hour.
-- **Who is in it:** `bash scripts/gui-queue.sh` lists the run that has the lock and those waiting. <!-- docs-refs: ok -->
+  `BARKS_GUI_LOCK_WAIT` sets a limit in seconds, which the overnight runs set to an hour.
+- **Who is in it:** `bash scripts/gui-queue.sh` lists the run that has the lock and those waiting.
 - **A killed run frees it.** The kernel drops the lock with the process. One trap: a child that
   inherits the lock keeps it (tried 2026-12-31: it does), so a leftover Xvfb would block every later
-  run. The lock is therefore closed for everything the runner starts, and a test kills a runner with
-  `-9` to prove it.
+  run. As built, pytest keeps it and what pytest starts does not: pytest outlives a runner killed
+  with `-9` and goes on driving its displays, so the next run has to wait for it. Tests prove both.
 
 An app opened by hand with `scripts/gui-probe.sh` does not take the lock: one forgotten overnight
 would block everything. Instead:
@@ -70,9 +70,10 @@ would block everything. Instead:
 - `start` refuses while a run has the lock, and says whose it is. `--wait` waits; `--beside` starts
   anyway.
 - It stops using `:2`, the runs' first display. Its default comes from the folder it is run in, from
-  `:20` up, so every command of one session finds the same app and two sessions never share one.
-  `BARKS_PROBE_DISPLAY` still beats it. The `verify` skill and the scripts that assume `:2`
-  (`gui_driver.py`, `gui_probe.py`, `record_demo.py`, `popup_gallery.py`) change with it.
+  `:100` to `:999`, so every command of one folder finds the same app and another folder has its
+  own. Two sessions in the same folder still share one, which stage 2 ends.
+  `BARKS_PROBE_DISPLAY` still beats it. The `verify` skill and `gui_driver.py`, which the demo
+  recorder and the popup gallery go through, change with it.
 
 Linux only. The Windows and Mac machines have one desktop and one run a night.
 

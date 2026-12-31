@@ -64,6 +64,11 @@
 # failure's in build/gui-tests/<run>/, for reading what a run did when nothing
 # failed (a transition's log lines, this machine's timings). Off by default.
 #
+# One run at a time on a machine: a run waits for another GUI run or a benchmark to
+# end, saying whose it is (_gui_lock.sh; `bash scripts/gui-queue.sh` lists them).
+# --no-wait gives up at once instead, with exit code 75; BARKS_GUI_LOCK_WAIT=<seconds>
+# waits no longer than that.
+#
 # BARKS_PROBE_COVERAGE=<dir> measures the app's coverage (gui-probe.sh runs it
 # under `coverage run --parallel-mode`); each boot writes about 2 MB, so the run
 # merges its boots into <dir>/.coverage.gui as it ends, appending to what earlier
@@ -91,6 +96,7 @@ quiet=""
 soak=""
 notes_fit=""
 calibrate=""
+lock_wait=()
 # Run-wide settings, handed to the harness as "key=value;key=value".
 add_ini() {
     export BARKS_GUI_INI="${BARKS_GUI_INI:+$BARKS_GUI_INI;}$1"
@@ -107,6 +113,10 @@ while [[ "${1:-}" == --* ]]; do
         ;;
     --progress)
         quiet=progress
+        shift
+        ;;
+    --no-wait)
+        lock_wait=(0)
         shift
         ;;
     --keep-logs)
@@ -191,6 +201,11 @@ parallel=()
 [[ "$workers" -gt 1 ]] && parallel=(-n "$workers" --dist load)
 # The load rule in the timing budgets discounts this run's own workers.
 export BARKS_GUI_WORKER_COUNT="$workers"
+
+# From here until this run and its tests are gone, no other GUI run or benchmark starts.
+# shellcheck source=scripts/_gui_lock.sh
+source "${SCRIPT_DIR}/_gui_lock.sh"
+gui_lock_take run_gui_tests "a GUI run" "${lock_wait[@]}"
 
 # One artifacts directory for the whole run, whichever worker writes into it.
 export BARKS_GUI_RUN_STAMP

@@ -30,7 +30,7 @@ The profile
 
 Assumes
     - ``scripts/gui-probe.sh doctor`` passes, and nothing else is on its display
-      (``BARKS_PROBE_DISPLAY``, ``:2``).
+      (``BARKS_PROBE_DISPLAY``, else this checkout's own).
     - Xvfb, xwininfo and ImageMagick (``import``, ``montage``) on the PATH, and the
       own-window display (``BARKS_POPUP_GALLERY_DISPLAY``, ``:12``) free.
     - ``.env.runtime`` names the reader's folders, as for any workspace run.

@@ -78,6 +78,7 @@ scripts/gui-probe.sh geometry               # app window WxH+X+Y on the nested d
 scripts/gui-probe.sh resize 900 1100        # resize the app window from outside the app
 scripts/gui-probe.sh tap 120 300            # tap at app-window pixels (click, or a touch too)
 scripts/gui-probe.sh tail 30                # last N app log lines
+scripts/gui-probe.sh display                # print the nested display, e.g. :537
 scripts/gui-probe.sh log                    # print the log path for your own grep
 scripts/gui-probe.sh stop                   # kills both, restores the user's config
 scripts/gui-probe.sh cleanup                # stop what a killed run left, on any display
@@ -94,9 +95,16 @@ Xephyr window opens at the top-left of the second (non-primary) monitor; move it
 `BARKS_PROBE_HEADLESS=1` the probe runs on Xvfb instead: no window, no desktop session
 needed (over ssh, from cron), software OpenGL; screenshots still work, you just cannot
 watch. `apt install xvfb`. The probe keeps one run directory per display
-(`$XDG_RUNTIME_DIR/barks-gui-probe-<n>`), so several can run at once on :2, :3, ...;
+(`$XDG_RUNTIME_DIR/barks-gui-probe-<n>`), so several can run at once;
 `scripts/gui-probe.sh log` prints the current one's log path.
-Display defaults to `:2` (`BARKS_PROBE_DISPLAY`).
+
+The display is this checkout's own, a number from `:100` to `:999` made from its folder, so
+a session in another worktree never meets your app, but one in the same folder does.
+`BARKS_PROBE_DISPLAY` beats it; the GUI tests use `:2` and up.
+
+`start` refuses while a GUI test run or a benchmark has the machine, and says whose it is:
+`start --wait` waits for it (`bash scripts/gui-queue.sh` shows who else is waiting), and
+`start --beside` starts anyway, which can spoil the run's times.
 
 ## Read the log, not just the pixels
 
@@ -126,10 +134,13 @@ you need something the probe does not wrap — a chord, or confirmation that the
 pointer actually landed:
 
 ```bash
-DISPLAY=:2 xdotool mousemove 400 600
-DISPLAY=:2 xdotool getmouselocation      # x:400 y:600 ...
-DISPLAY=:2 xdotool key ctrl+a
+D=$(scripts/gui-probe.sh display)
+DISPLAY=$D xdotool mousemove 400 600
+DISPLAY=$D xdotool getmouselocation      # x:400 y:600 ...
+DISPLAY=$D xdotool key ctrl+a
 ```
+
+Never `export DISPLAY`: the next `start` would open its window on the nested display itself.
 
 It is optional; `doctor` reports it but never fails on it.
 

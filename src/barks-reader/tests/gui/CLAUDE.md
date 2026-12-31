@@ -7,6 +7,9 @@ minutes for the suite (some 190 tests); on Windows and macOS,
 `scripts/gui_probe.py`'s backend for each, `gui_probe_win32.py` and `gui_probe_darwin.py`;
 macOS plan: `docs/plans/macos-gui-tests.md`.
 
+One run at a time on a machine: a second one waits its turn, and `bash scripts/gui-queue.sh`
+lists them (`docs/commands.md`).
+
 The marker text is written once, in `barks_reader.core.log_markers`
 (`okf_reader.core.log_markers` for the wiki viewer): the app logs it with `.format`, a
 GUI test waits on it with `pattern()`. Plan and status: `docs/plans/gui-test-suite.md`.

@@ -112,6 +112,9 @@ if command -v systemd-inhibit >/dev/null; then
     trap '[[ -n "$inhibitor" ]] && kill "$inhibitor" 2>/dev/null || true' EXIT
 fi
 
+# As in run_overnight.sh: wait for another GUI run, but not for ever (_gui_lock.sh).
+export BARKS_GUI_LOCK_WAIT="${BARKS_GUI_LOCK_WAIT:-3600}"
+
 # Let blanked monitors stay blank: see SDL_VIDEO_ALLOW_SCREENSAVER in run_overnight.sh.
 export SDL_VIDEO_ALLOW_SCREENSAVER=1
 

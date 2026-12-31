@@ -73,8 +73,8 @@ monitor: the nested screen is landscape (``DEMO_SCREEN``), and the profile's Mai
 screen layout setting has to allow the spread - the recorder checks what the app came
 up on and refuses to film the single page, since it never writes the ini.
 
-Env overrides: BARKS_PROBE_DISPLAY (:2), BARKS_PROBE_SCREEN (``DEMO_SCREEN`` unless
-set) - both are passed straight through to gui-probe.sh.
+Env overrides: BARKS_PROBE_DISPLAY (this checkout's own), BARKS_PROBE_SCREEN (``DEMO_SCREEN``
+unless set) - both are passed straight through to gui-probe.sh.
 """
 
 # cspell:ignore windowmove windowsize

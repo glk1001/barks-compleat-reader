@@ -17,6 +17,16 @@ staged), the one hook not from the uv venv: prek builds its pinned release once 
 bash scripts/run_benchmark.sh
 ```
 
+**See whose turn it is.** GUI test runs and benchmarks take turns on a machine, whichever folder
+each starts from: one that finds another going waits for it, and says whose it is. So start one
+when you need it, without looking for other runs first. `--no-wait` gives up instead (exit code
+75), and `BARKS_GUI_LOCK_WAIT` is the longest wait in seconds, an hour for the overnight runs.
+An app opened by hand with `scripts/gui-probe.sh start` is refused while a run is going
+(`--wait`, `--beside`). How it works: `scripts/_gui_lock.sh`. This lists the runs:
+```bash
+bash scripts/gui-queue.sh
+```
+
 **Run the whole repo overnight** (results in `build/overnight/<stamp>/summary.txt`; on Windows
 or macOS, `uv run python scripts/run_overnight_desktop.py`). Setting up another machine, the
 desktop runner, the nightly schedule, macOS permissions and cross-platform coverage: the

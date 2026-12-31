@@ -21,8 +21,10 @@ _peak_clock_under_load() {
     local peak=0 sample f v
 
     # Busy-spin in the background, then sample while it runs. The first sleep gives
-    # the scheduler and the frequency governor a moment to respond to the load.
-    (while :; do :; done) &
+    # the scheduler and the frequency governor a moment to respond to the load. It ends
+    # by itself, or a script killed just here would leave a core busy, and the GUI lock
+    # held (_gui_lock.sh), for good.
+    (SECONDS=0; while ((SECONDS < 5)); do :; done) &
     local busy_pid=$!
 
     for sample in 1 2 3 4 5 6; do

@@ -15,6 +15,7 @@ workspace venv.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -36,7 +37,22 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 # the same.
 _DESKTOP_PROBE = sys.platform in {"win32", "darwin"}
 PROBE = REPO_ROOT / "scripts" / ("gui_probe.py" if _DESKTOP_PROBE else "gui-probe.sh")
-DISPLAY = os.environ.get("BARKS_PROBE_DISPLAY", ":2")
+
+
+def default_display(folder: Path = REPO_ROOT) -> str:
+    """Return the display ``gui-probe.sh`` uses when none is named: one for each checkout.
+
+    The same sum as the probe's ``folder_display``, so a script that draws on the display
+    itself (the demo recorder) finds the app the probe opened. The desktop probe has one
+    desktop, and only names its run directory after this.
+    """
+    if _DESKTOP_PROBE:
+        return ":2"
+    digest = hashlib.md5(os.fsencode(folder), usedforsecurity=False).hexdigest()
+    return f":{100 + int(digest[:8], 16) % 900}"
+
+
+DISPLAY = os.environ.get("BARKS_PROBE_DISPLAY") or default_display()
 # The app reads this on startup and seeds its random module from it; gui-probe
 # launches the app as a child, so setting it here is enough to reach it.
 RANDOM_SEED_ENV_VAR = "BARKS_READER_RANDOM_SEED"

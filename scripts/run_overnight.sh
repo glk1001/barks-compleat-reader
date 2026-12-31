@@ -132,6 +132,9 @@ if [[ -f .env.overnight ]]; then
     done <.env.overnight
 fi
 
+# An unattended run must not wait for ever behind someone else's GUI run (_gui_lock.sh).
+export BARKS_GUI_LOCK_WAIT="${BARKS_GUI_LOCK_WAIT:-3600}"
+
 STAGES=(data validate panel-sources build-check wiki-order wiki-copy lint audit pytest random-order
     dep-drift siblings build smoke gui gui-timings coverage dead-code docs-refs mutation tidy)
 SIBLINGS=(../barks-comic-building ../barks-ocr)

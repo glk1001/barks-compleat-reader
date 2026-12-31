@@ -18,6 +18,9 @@
 #   scripts/gui-probe.sh start [X,Y]      # Xephyr + app, waits until ready; the
 #                                         # window opens at host pixel X,Y (default:
 #                                         # the top-left of the second monitor)
+#   scripts/gui-probe.sh start --wait     # wait for a GUI run or benchmark to end first,
+#                                         # where a plain start refuses
+#   scripts/gui-probe.sh start --beside   # start beside it anyway (its times may suffer)
 #   BARKS_PROBE_HEADLESS=1 scripts/gui-probe.sh start   # same, on an invisible Xvfb
 #   scripts/gui-probe.sh shot out.png     # fresh full-screen capture
 #   scripts/gui-probe.sh geometry         # app window WxH+X+Y on the nested display
@@ -33,6 +36,7 @@
 #   scripts/gui-probe.sh type "pirate gold"
 #   scripts/gui-probe.sh wait 'Goto title' 10
 #   scripts/gui-probe.sh settle           # block until rendering has stopped
+#   scripts/gui-probe.sh display          # print the nested display, for xdotool and such
 #   scripts/gui-probe.sh log              # print the app log path
 #   scripts/gui-probe.sh config           # print the app config (json) path
 #   scripts/gui-probe.sh tail 20          # last N app log lines
@@ -43,7 +47,10 @@
 #                                         # any profile backup; --all for every display,
 #                                         # --owner PID for one run's (see cmd_cleanup)
 #
-# Env overrides: BARKS_PROBE_DISPLAY (:2), BARKS_PROBE_SCREEN (900x1300),
+# Env overrides: BARKS_PROBE_DISPLAY (default: a number from :100 to :999 made from this
+# checkout's folder, so every command given in one folder finds the same app, and a
+# session in another folder has its own; the GUI tests set :2 and up),
+# BARKS_PROBE_SCREEN (900x1300),
 # BARKS_PROBE_ORIGIN (X,Y where the Xephyr window opens; `start X,Y` beats it),
 # BARKS_PROBE_HEADLESS=1 (run on Xvfb instead of Xephyr: no host window, no
 # graphical session needed; the app draws through Mesa's software renderer),
@@ -71,7 +78,13 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-DPY="${BARKS_PROBE_DISPLAY:-:2}"
+# This checkout's own display; gui_driver.py works out the same one.
+folder_display() {
+    local digest
+    digest="$(printf '%s' "$(cd "$REPO_ROOT" && pwd -P)" | md5sum)"
+    echo ":$((100 + 16#${digest:0:8} % 900))"
+}
+DPY="${BARKS_PROBE_DISPLAY:-$(folder_display)}"
 SCREEN="${BARKS_PROBE_SCREEN:-900x1300}"
 # Where the Xephyr window opens on the host display, as "X,Y" in host pixels.
 # Empty means the top-left of the second (non-primary) monitor, so the probe
@@ -362,7 +375,33 @@ cmd_doctor() {
     fi
 }
 
+# Hold back an app opened by hand while a GUI run or a benchmark has the machine: it
+# would slow what they time. It does not take the lock itself: one forgotten overnight
+# would block every run. A run's own boots (BARKS_PROBE_OWNER_PID) are not asked.
+heed_the_queue() {
+    [[ -z "${BARKS_PROBE_OWNER_PID:-}" && "$1" != beside ]] || return 0
+    # shellcheck source=scripts/_gui_lock.sh
+    source "$REPO_ROOT/scripts/_gui_lock.sh"
+    if [[ "$1" == wait ]]; then
+        # In a subshell: the lock is let go again before anything is started.
+        (gui_lock_wait gui-probe "an app opened by hand") || die "not started"
+    elif gui_lock_taken; then
+        die "not started beside $(gui_lock_holder): 'start --wait' waits for it," \
+            "'start --beside' starts anyway"
+    fi
+}
+
 cmd_start() {
+    local queue=""
+    while [[ "${1:-}" == --* ]]; do
+        case "$1" in
+        --wait) queue=wait ;;
+        --beside) queue=beside ;;
+        *) die "usage: gui-probe.sh start [--wait | --beside] [X,Y]" ;;
+        esac
+        shift
+    done
+    heed_the_queue "$queue"
     local origin="${1:-${ORIGIN:-$(second_monitor_origin)}}"
     local offset
     offset="$(screen_offset "$origin")"
@@ -856,6 +895,7 @@ key) shift && cmd_key "$@" ;;
 type) shift && cmd_type "$@" ;;
 wait) shift && cmd_wait "$@" ;;
 settle) shift && cmd_settle "$@" ;;
+display) echo "$DPY" ;;
 log) echo "$APP_LOG" ;;
 config) config_file ;;
 tail) tail -n "${2:-20}" "$APP_LOG" ;;

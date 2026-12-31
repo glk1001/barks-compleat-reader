@@ -3,6 +3,9 @@
 #
 # --quiet prints the pytest command, then only the result tables and the
 # summary line (for full-lint.sh). Extra arguments go to pytest.
+#
+# It waits for a GUI run or another benchmark to end first, as either would spoil the
+# times (_gui_lock.sh); --no-wait gives up at once instead, with exit code 75.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,13 +15,21 @@ cd "$REPO_ROOT"
 source "${SCRIPT_DIR}/_benchmark_cpu_guard.sh"
 # shellcheck source=scripts/_show_cmd.sh
 source "${SCRIPT_DIR}/_show_cmd.sh"
+# shellcheck source=scripts/_gui_lock.sh
+source "${SCRIPT_DIR}/_gui_lock.sh"
 
 quiet=""
-if [[ "${1:-}" == "--quiet" ]]; then
-    quiet=1
+lock_wait=()
+while [[ "${1:-}" == --quiet || "${1:-}" == --no-wait ]]; do
+    if [[ "$1" == --quiet ]]; then
+        quiet=1
+    else
+        lock_wait=(0)
+    fi
     shift
-fi
+done
 
+gui_lock_take run_benchmark "a benchmark" "${lock_wait[@]}"
 require_stable_cpu
 
 # Auto-pick the newest recorded baseline (highest NNNN_ prefix among *_baseline.json).
