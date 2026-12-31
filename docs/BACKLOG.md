@@ -3,7 +3,7 @@
 Enhancement ideas grouped by area. Checkboxes track status. This is a living
 document; add items as they surface and tick them off as they land.
 
-Last updated: 2026-12-28.
+Last updated: 2026-12-31.
 
 **Other to-do lists** (counts as of 2026-11-12; each list is the source of truth):
 
@@ -113,6 +113,60 @@ Known limitation (intentional, not a reader fix): links under the bundle's
       `experiments/bibliography/PLAN-one-to-one.md`.
 - [x] **Tag data validation** — the last `NEED TO CHECK THESE` marker in
       `barks_tags_data.py` went with the Gyro split (`579da591`, 2026-10-08).
+
+### Found while designing the data export (2026-12-31)
+
+Counted from the modules at `4a7dc1c5`. The export (`docs/plans/barks-data-and-tools.md`, stage
+2) works round the misleading values; the modules still hold them.
+
+To check, by a person:
+
+- [ ] **Two page counts** — "Let Sleeping Bones Lie" was paid for as 4 pages ($46) and Barrier
+      has 14; "Whale of a Good Deed" as 14 ($161) and Barrier has 17.
+- [ ] **Two issues with two dates** — FC 1095 is March 1960 for its cover and April for its
+      stories, FC 1184 May 1961 and June. Barrier prints "Apr.-June 1960 ([March] 1960)" and
+      "May-July 1961". The export uses the cover's.
+- [ ] **Two issue dates that differ from Barrier's** — CID 1 is October 1957 here and
+      "(December) 1957" there, FC 1150 is December 1960 here and "[(November) 1960]" there.
+- [ ] **The year of 11 issues in `barks_bibliography.py`** — a range over the new year took the
+      later year for its first month: US 4, "Dec.-Feb. 1954", is December 1954, and should be
+      December 1953. So are US 8 to 36, every fourth, and FC 1047 and 1055. The fix is in
+      `experiments/bibliography/parse_bibliography.py`, which writes the module.
+- [ ] **Twenty stories with no known payment**, not six as the plan says: the other 14 are late
+      scripts, "Pawns of the Loup Garou" (1967) to "Captains Outrageous" (1973). Does
+      cbarks.dk list any of them?
+
+Values in the modules that would mislead someone who took them as they are:
+
+- [ ] **Accepted dates that are not a record** — of the 283 payments with no amount, 272 have the
+      submission date for the accepted date. `b1dde680` filled 102 rows in that way.
+- [ ] **Submission dates of the Pied Piper story** — both versions have January 1, 1959, and it
+      was never submitted (`UNLISTED_ROLES`).
+- [ ] **The issues of "Silent Night" and "The Milkman"** — WDCS 64 and 215, though Western
+      rejected both and Barrier lists neither there.
+- [ ] **Six covers with the issue "EX"** — they have a real one, but no member of `Issues`:
+      Merry Christmas 39, Donald Duck Album 1 (two), Gyro Gearloose 1, Daisy and Donald 25,
+      and Uncle Donald and His Nephews Family Fun 1.
+- [ ] **`FantaBook.title` and `num_pages`** — the title ends in the name of whoever made the
+      scan, and the count may be of scans and not of the book's pages.
+
+To decide before anything is released; the export marks each private until then:
+
+- [ ] **Payments** — ask the owner of cbarks.dk.
+- [ ] **Which stories and pages have a tag** — some came from INDUCKS, whose license is to be
+      read (<https://inducks.org/bolderbast/xxlicence.html>: it is said to ask for credit, and
+      for derived data to be shared alike), some from lists of cbarks.dk, everygeek.net and
+      Peter Schilling's book.
+- [ ] **The descriptions of the covers** — Barrier's own sentences, in a table the plan would
+      release.
+- [ ] **The words in `censorship-fixes.csv`** — 107 of the 274 rows quote the lettering.
+- [ ] **Barrier's headings** in the bibliography, as he printed them.
+
+For a barks-wiki session:
+
+- [ ] **`lint_quote_fidelity.py` reads the notes out of `barks_extra_info.py` as source text**,
+      and stops with an error when it finds fewer than 50. It has to import `BARKS_EXTRA_INFO`
+      instead before the notes move to their text file.
 
 ## Speakers (cross-repo follow-ups in `../barks-ocr`)
 
