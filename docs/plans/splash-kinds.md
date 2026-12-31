@@ -1,0 +1,70 @@
+# Plan: kinds of splash
+
+> Status: **a proposal, nothing is built.**
+>
+> - [ ] Stage 1, the three kinds, as tags with their pages
+> - [ ] Stage 2, the nightly check
+> - [ ] Stage 3, picking the ones for the wall
+> - [ ] Stage 4, finish
+
+The Reader's *splash pages* list (The Stories → Categories → Themes) has 95 stories and 169 pages
+in it, and treats them all alike. This sorts them into kinds, best first, and adds a mark for the
+ones worth hanging on a wall.
+
+## The kinds
+
+| Kind | What it is | Pages | Stories |
+|---|---|---|---|
+| Full splashes | A panel of half the page or more, uncut, after page 1; and a full-page title panel | 51 | 43 |
+| Cut splashes | A half-page panel that gives up corners to the panels beside it | 52 | 39 |
+| Title splashes | A title panel on page 1 that is less than the full page | 66 | 66 |
+
+Decided on 2026-12-31:
+
+- The full-page title panels are full splashes: *Letter to Santa*, *Vacation Time* and
+  *You Can't Guess!*.
+- The six title panels of about two-thirds of a page are still titles.
+- Cut splashes rank above titles.
+
+*The Magic Hourglass* page 1 is both a title and cut. It is counted as a title.
+
+**The panel data gives the kind**, so nobody has to judge it. No cut splash covers more than 0.421
+of its page, and no full one less than 0.489. A line at 0.45 is well clear of both.
+
+**On the wall** is not a kind but a mark, picked by eye. A splash of any kind can have it, so the
+rocket of *The Forbidium Money Bin* can, corners or no.
+
+## How it shows
+
+*splash pages* becomes a group with four lists in it, as *firsts* is a group now:
+
+1. *on the wall*
+2. *full splashes*
+3. *cut splashes*
+4. *title splashes*
+
+A story is in each list it has a page for, and offers only that list's pages. The last three keep
+the year ranges *splash pages* has now.
+
+The app's tag groups already do this in the tree, the search and the Main Index, so no new screen
+is needed. Two things change with it: a group shows no count beside its name, and a search for
+"splash" finds the group, whose lists are then one press further.
+
+## Stages
+
+1. **The kinds.** Three new tags, in a new group in `TagGroups`, with the pages of each in
+   `BARKS_TAGGED_PAGES`. The kind of a page is worked out in
+   `barks_fantagraphics/splash_pages.py`, and `scripts/find-splash-pages.py` prints the three
+   lists. `TAG_YEAR_RANGES` and the "splash" and "splashes" search words follow.
+   `Tags.SPLASH` stays, made from the three and no longer listed by itself, because
+   `../barks-wiki` reads its pages for the history. A saved place in the old list must open
+   somewhere sensible.
+2. **The check.** Phase 12 of `scripts/validate-barks-reader-files.py` holds each list to the panel
+   data, as it does the one list now, so a page that changes kind is reported.
+3. **The wall.** Picture sheets of all 169 pages, numbered, with a suggested pick, and a list to
+   mark in Obsidian. The picks become a fourth tag. The check fails on a pick that is
+   no longer a splash.
+4. **Finish.** The how-to if it names the list, a GUI test of the group, and the backlog's *Idle
+   picture show* told that the wall's pages are there to use.
+
+Stages 1 and 2 go in one commit, as the check would fail between them.
