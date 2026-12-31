@@ -149,6 +149,7 @@ def test_a_tap_goes_to_a_character_and_the_next_opens_the_story(boot: AppBoot) -
     with d.expect(_in_focus(tile)), d.expect(CHARACTERS_ENTERED):
         d.go_back()
     d.key_then_wait(_in_focus(first), "Left")
+    d.settle()  # the words come with the panel, once it is loaded
     with d.expect(_opening(first)), d.expect(MAIN_ENTERED):
         taps.tap(d, kv_id="wall_panel_words")
 
