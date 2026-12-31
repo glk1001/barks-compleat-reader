@@ -234,7 +234,7 @@ EXTRA_INFO: Final = Table(
     ),
     key=("title",),
     rights=Rights(
-        source="barks_extra_info.py, by GLK, with quotations from letters and interviews",
+        source="data/extra-info.md, by GLK, with quotations from letters and interviews",
         credit="GLK; Carl Barks; the authors and interviewers each note names",
         rights="Our own work and others' prose, mixed",
         release=Release.PRIVATE,

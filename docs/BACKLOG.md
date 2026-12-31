@@ -171,8 +171,9 @@ To decide before anything is released; the export marks each private until then:
 For a barks-wiki session:
 
 - [ ] **`lint_quote_fidelity.py` reads the notes out of `barks_extra_info.py` as source text**,
-      and stops with an error when it finds fewer than 50. It has to import `BARKS_EXTRA_INFO`
-      instead before the notes move to their text file.
+      and stops with an error when it finds fewer than 50. The notes are now in
+      `src/barks-fantagraphics/data/extra-info.md`, so it has to import `BARKS_EXTRA_INFO`
+      instead, as `lint_db_note_drift.py` does.
 
 ## Speakers (cross-repo follow-ups in `../barks-ocr`)
 
