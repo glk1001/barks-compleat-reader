@@ -17,10 +17,11 @@ story lost a very scary edge. Fantagraphics, to its credit, printed both stories
 drawings intact.
 
 The third is completeness. I want modern readers to see the stories as Barks first drew them.
-Fantagraphics left out *"Good Deeds"* and *"Silent Night"*, and a page of *"The Bill
-Collectors"*. The books don't tell you. Volume 1, which is missing *"Good Deeds"*, carries a
-Disney notice that says "Rather than remove this content, we want to acknowledge its harmful
-impact, learn from it". I agree with that sentence. I wish the book had followed it.
+And I want ***all*** his Disney stories included. Fantagraphics left out *"Good Deeds"* and
+*"Silent Night"*, and a page of *"The Bill Collectors"*. The books don't even tell you what's
+missing. Volume 1, the one without *"Good Deeds"*, carries a Disney notice that says "Rather
+than remove this content, we want to acknowledge its harmful impact, learn from it". I agree
+with that sentence. I wish the book had followed it.
 
 The last is honesty about the past. George Santayana wrote that "Those who cannot remember the
 past are condemned to repeat it", and I really think that's important. These comics were
@@ -32,11 +33,11 @@ accepted in its day, but I'm not in the firing line of the racial stereotypes th
 depict. Someone who is may see it very differently, and I can't answer for them. Putting the
 drawings back is not a defence of them.
 
-Three restorations come with a switch: the Harpies in *"The Golden Fleecing"*, the Southern
-dialect in *"Lost in the Andes!"* and Bombie's blank eyes in *"Voodoo Hoodoo"*. These undo much
-older changes, made by Barks' own publisher before the stories were first printed. The switch
-isn't there because I doubt they belong. I did those restorations myself, and I'm not a
-professional restorer. If you'd rather see the pages without my work, turn it off.
+Three restorations come with an on/off switch: the Harpies in *"The Golden Fleecing"*, the
+Southern dialect in *"Lost in the Andes!"* and Bombie's blank eyes in *"Voodoo Hoodoo"*. These
+undo much older changes, made by Barks' own publisher before the stories were first printed.
+The switch isn't there because I doubt they belong. I did those restorations myself, and I'm
+not a professional restorer. If you'd rather see the pages without my work, turn it off.
 
 The wiki page *Censored for Modern Audiences* has the full history, and the arguments on both
 sides.
