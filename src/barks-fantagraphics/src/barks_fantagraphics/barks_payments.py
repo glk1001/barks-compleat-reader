@@ -997,10 +997,13 @@ BARKS_PAYMENTS = {
 # fmt: on
 
 
-# The titles whose accepted date, from Barrier's bibliography, is before the date
-# Barks submitted them. Several share one accepted date, so these look like the
-# source's dates rather than typing slips. `validate_payment_data` fails on any other
-# title accepted before it was submitted, and on a title here that no longer is.
+# The titles whose accepted date is before the date Barks submitted them. The accepted
+# dates are those of cbarks.dk's payment pages, except for "Life Savers" and "Eagle
+# Savers", which the pages do not have. The submitted dates agree with Barrier's
+# bibliography. For some one-pagers the accepted date is the day the idea was accepted,
+# before the art was drawn. "Somethin' Fishy Here" has no day on the site, only
+# September, so its 1st is a stand-in. `validate_payment_data` fails on any other title
+# accepted before it was submitted, and on a title here that no longer is.
 ACCEPTED_BEFORE_SUBMITTED_TITLES = frozenset(
     {
         Titles.LOST_IN_THE_ANDES,
