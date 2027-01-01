@@ -2,15 +2,15 @@
 
 <!-- cspell:ignore cbarks Datasette -->
 
-> Status: **under way, 2027-01-01**. The export is whole, `barks-speech` and `barks` are built, and
-> the speech track has begun; the other tools are not built. The maintainer's answers so far are under
-> *Decided*, and what is still open is at the end, under *To decide*.
+> Status: **under way, 2027-01-01**. The export is whole, `barks-speech`, `barks` and the
+> status report are built, and the speech track has begun. The maintainer's answers so far are
+> under *Decided*, and what is still open is at the end, under *To decide*.
 >
 > - [x] Stage 1, clean-up (2026-12-31)
 > - [x] Stage 2, the export: the core tables, and extra info moved to a text file (2026-12-31)
 > - [x] Stage 3, the export: speech and panels, and the speech tools (2026-12-31)
 > - [x] Stage 4, `barks`, the lookup command (2027-01-01)
-> - [ ] Stage 5, one status report
+> - [x] Stage 5, `barks-status`, one status report (2027-01-01)
 > - [ ] Stage 6, the Workbench
 > - [ ] Stage 7, a public release of the data
 >
@@ -480,8 +480,17 @@ The `just` recipes keep their names and call the new command.
   payments checks for the first, and for over thirteen months.
 
 **5. One status report.** One row a volume: upscaled, restored, panels, OCR, vision pass, built.
-It reads what `fantagraphics_info`, `cover_info`, `one_pager_info`, `restore_status`,
-`upscale_status` and `vision_status` read now. It spans two repos, so where it lives is open.
+**Done, 2027-01-01**: `barks-status`, or `just status`, in `barks-comic-building`.
+
+- **It counts what is left**, not what is done: a dot is a finished stage. Each page or title that
+  is left is named under the table with why, and the one-pagers are counted by reason. All 31
+  volumes take about five seconds, and `--json` has everything.
+- **It has no rule of its own.** It asks the functions behind the older reports, and told of a new
+  recipe it counts the same pages as `restore_status` and `upscale_status` do in six volumes.
+- **The OCR and the vision pass are read from the speech files**, as `barks-comic-building` does
+  not depend on `barks-ocr`. The state of the speech itself stays with the grid there.
+- **The six older reports stay**: they have the rows for each title, the estimates, the failures
+  and the list of pages for the vision pass.
 
 **6. The Workbench.** A separate app around one page: the original, restored and fixed images, with
 panel boxes, speech, speakers and tags over them, each correctable in place. It would take in
