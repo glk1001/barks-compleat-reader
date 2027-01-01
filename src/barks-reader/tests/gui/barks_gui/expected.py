@@ -40,6 +40,7 @@ from barks_reader.core.document_links import StoryLink, load_story_links
 from barks_reader.core.filtered_title_lists import FilteredTitleLists
 from barks_reader.core.page_info_adapters import FantagraphicsPanelSegmentsAdapter
 from barks_reader.core.sign_wall import read_sign_wall
+from barks_reader.core.silhouette_wall import read_silhouette_wall
 from barks_reader.core.sound_effects import read_wall
 from barks_reader.core.speech_hits import MAX_WORD_SEARCH_TITLE_AND_PAGES_LEN, speech_hit_rows
 from barks_reader.core.splash_wall import read_splash_wall
@@ -55,6 +56,7 @@ if TYPE_CHECKING:
     from barks_reader.core.character_wall import CharacterTile
     from barks_reader.core.comic_book_page_info import ComicLayout
     from barks_reader.core.sign_wall import SignTile
+    from barks_reader.core.silhouette_wall import SilhouetteTile
     from barks_reader.core.sound_effects import SoundEffectTile
     from barks_reader.core.splash_wall import SplashTile
 
@@ -224,6 +226,17 @@ def splashes() -> tuple[SplashTile, ...]:
     """Return the wall's tiles, in the order it shows them; skip the test if there is no wall."""
     _skip_without(splashes_file())
     return read_splash_wall(splashes_file())
+
+
+def silhouettes_file() -> Path:
+    """Return the file of the silhouettes' wall, which an older data pack has not got."""
+    return system_paths().get_silhouettes_file()
+
+
+def silhouettes() -> tuple[SilhouetteTile, ...]:
+    """Return the wall's tiles, in the order it shows them; skip the test if there is no wall."""
+    _skip_without(silhouettes_file())
+    return read_silhouette_wall(silhouettes_file())
 
 
 def _skip_without(wall_file: Path) -> None:

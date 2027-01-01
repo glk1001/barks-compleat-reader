@@ -66,6 +66,7 @@ from barks_reader.core.navigation import (
     RandomTitlesDestination,
     ReadingDestination,
     SignsDestination,
+    SilhouettesDestination,
     SoundEffectsDestination,
     SplashesDestination,
     TagDestination,
@@ -157,6 +158,7 @@ def reader_settings(tmp_path: Path) -> MagicMock:
     settings.sys_file_paths.get_characters_file.return_value = wall_file
     settings.sys_file_paths.get_signs_file.return_value = wall_file
     settings.sys_file_paths.get_splashes_file.return_value = wall_file
+    settings.sys_file_paths.get_silhouettes_file.return_value = wall_file
     return settings
 
 
@@ -285,6 +287,7 @@ STORY_GROUP text='[b]Explorations[/b]' dest=ExplorationsDestination() press=TOGG
   STORY_GROUP text='[b]Sound Effects[/b]' dest=SoundEffectsDestination() press=OPEN_SOUND_EFFECTS register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Signs and Headlines[/b]' dest=SignsDestination() press=OPEN_SIGNS register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Splashes[/b]' dest=SplashesDestination() press=OPEN_SPLASHES register=None lazy=False repopulate=False
+  STORY_GROUP text='[b]Silhouettes[/b]' dest=SilhouettesDestination() press=OPEN_SILHOUETTES register=None lazy=False repopulate=False
 """  # noqa: E501
 
 _SEARCH_SNAPSHOT = """
@@ -418,7 +421,7 @@ class TestStoriesSubtree:
         assert all(child.kind is NodeKind.STORY_GROUP for child in stories.children)
         assert stories.children[-1].destination == ExplorationsDestination()
 
-    def test_the_explorations_hold_the_seven_screens(self, specs: tuple[NodeSpec, ...]) -> None:
+    def test_the_explorations_hold_the_eight_screens(self, specs: tuple[NodeSpec, ...]) -> None:
         _assert_snapshot(specs[1].children[3], _EXPLORATIONS_SNAPSHOT)
 
     def test_the_atlas_is_a_row_with_nothing_under_it_that_opens_its_screen(
@@ -484,6 +487,15 @@ class TestStoriesSubtree:
         assert splashes.children == ()
         assert splashes.lazy_children is None
 
+    def test_the_silhouettes_are_a_row_with_nothing_under_it_that_opens_its_screen(
+        self, specs: tuple[NodeSpec, ...]
+    ) -> None:
+        silhouettes = specs[1].children[3].children[7]
+        assert silhouettes.destination == SilhouettesDestination()
+        assert silhouettes.press_action is PressAction.OPEN_SILHOUETTES
+        assert silhouettes.children == ()
+        assert silhouettes.lazy_children is None
+
     @pytest.mark.parametrize(
         ("missing", "gone"),
         [
@@ -491,6 +503,7 @@ class TestStoriesSubtree:
             ("get_sound_effects_file", SoundEffectsDestination()),
             ("get_signs_file", SignsDestination()),
             ("get_splashes_file", SplashesDestination()),
+            ("get_silhouettes_file", SilhouettesDestination()),
         ],
     )
     def test_a_data_pack_without_a_walls_file_has_no_row_for_it(
@@ -508,6 +521,7 @@ class TestStoriesSubtree:
             SoundEffectsDestination(),
             SignsDestination(),
             SplashesDestination(),
+            SilhouettesDestination(),
         )
         assert [each.destination for each in explorations.children] == [
             AtlasDestination(),

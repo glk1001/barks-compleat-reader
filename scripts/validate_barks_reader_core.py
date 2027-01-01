@@ -94,6 +94,7 @@ from barks_reader.core.image_pipeline import load_pil as reader_load_pil
 from barks_reader.core.page_info_adapters import FantagraphicsPanelSegmentsAdapter
 from barks_reader.core.reader_utils import is_blank_page, is_title_page
 from barks_reader.core.sign_wall import SignTile, read_sign_wall
+from barks_reader.core.silhouette_wall import read_silhouette_wall
 from barks_reader.core.sound_effects import SoundEffectTile, read_wall
 from barks_reader.core.speech_statistics import (
     CLOUD_GLOB,
@@ -404,6 +405,7 @@ GENERATE_SOUND_EFFECTS = "scripts/generate_sound_effect_tiles.py"
 GENERATE_CHARACTERS = "scripts/generate_character_tiles.py"
 GENERATE_SIGNS = "scripts/generate_sign_tiles.py"
 GENERATE_SPLASHES = "scripts/generate_splash_tiles.py"
+GENERATE_SILHOUETTES = "scripts/generate_silhouette_tiles.py"
 # How far a tile's shape may be from the table's: its pixels are whole ones.
 _ASPECT_TOLERANCE = 0.01
 
@@ -436,6 +438,11 @@ SPLASHES_FILE = WallFile(
     "splashes_file",
     lambda file: [(tile.name, tile) for tile in read_splash_wall(file)],
     GENERATE_SPLASHES,
+)
+SILHOUETTES_FILE = WallFile(
+    "silhouettes_file",
+    lambda file: [(tile.name, tile) for tile in read_silhouette_wall(file)],
+    GENERATE_SILHOUETTES,
 )
 
 
@@ -623,6 +630,7 @@ def phase2_system_file_paths(
         (sys_paths.get_characters_file(), CHARACTERS_FILE),
         (sys_paths.get_signs_file(), SIGNS_FILE),
         (sys_paths.get_splashes_file(), SPLASHES_FILE),
+        (sys_paths.get_silhouettes_file(), SILHOUETTES_FILE),
     ):
         _check_wall_file(phase, path, wall, segments_root_dir)
     _check_splash_panels(phase, sys_paths.get_splashes_file(), segments_root_dir)

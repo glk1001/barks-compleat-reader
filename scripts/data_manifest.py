@@ -91,6 +91,7 @@ READER_FILES_ENTRIES = (
     "On the Wall.zip",
     "Reader Icons",
     "Signs and Headlines.zip",
+    "Silhouettes.zip",
     "Sound Effects.zip",
     "Statistics",
     "Various",

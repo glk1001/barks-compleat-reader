@@ -1,8 +1,9 @@
 """What a wall of pictures is: its tiles, their orders, and what is said of each. Kivy-free.
 
-A wall (the sound effects', the characters', the signs', the splashes') is a full-window screen
-of tiles, each a picture cut from a panel, which opens the story it is from. The walls look and
-work alike, so all of that is shared: how the tiles are laid and where each key goes
+A wall (the sound effects', the characters', the signs', the splashes', the silhouettes') is a
+full-window screen of tiles, each a picture cut from a panel, which opens the story it is from.
+The walls look and work alike, so all of that is shared: how the tiles are laid and where each
+key goes
 (``wall_layout.py``), their pictures (``wall_pictures.py``), the whole panel
 (``wall_panels.py``), the file they come in (``wall_file.py``) and the screen
 (``ui/wall_screen.py``). A `Wall` is what is left: what one wall has that another has not.

@@ -21,6 +21,7 @@ from barks_reader.ui.reader_screens import (
     MAIN_READER_SCREEN,
     QUOTES_SCREEN,
     SIGNS_SCREEN,
+    SILHOUETTES_SCREEN,
     SOUND_EFFECTS_SCREEN,
     SPLASHES_SCREEN,
     WIKI_READER_SCREEN,
@@ -63,6 +64,7 @@ def mock_reader_screens() -> ReaderScreens:
     characters_screen = MagicMock()
     signs_screen = MagicMock()
     splashes_screen = MagicMock()
+    silhouettes_screen = MagicMock()
 
     return ReaderScreens(
         main_screen=main_screen,
@@ -77,6 +79,7 @@ def mock_reader_screens() -> ReaderScreens:
         characters_screen=characters_screen,
         signs_screen=signs_screen,
         splashes_screen=splashes_screen,
+        silhouettes_screen=silhouettes_screen,
     )
 
 
@@ -99,7 +102,7 @@ class TestReaderScreenManager:
 
         mock_sm = reader_screen_manager._screen_manager
 
-        assert mock_sm.add_widget.call_count == 12  # noqa: PLR2004
+        assert mock_sm.add_widget.call_count == 13  # noqa: PLR2004
         mock_sm.add_widget.assert_any_call(mock_reader_screens.main_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.comic_reader_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.document_reader_screen)
@@ -112,6 +115,7 @@ class TestReaderScreenManager:
         mock_sm.add_widget.assert_any_call(mock_reader_screens.characters_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.signs_screen)
         mock_sm.add_widget.assert_any_call(mock_reader_screens.splashes_screen)
+        mock_sm.add_widget.assert_any_call(mock_reader_screens.silhouettes_screen)
 
         assert mock_sm.current == MAIN_READER_SCREEN
         assert root == mock_sm
@@ -237,6 +241,7 @@ class TestReaderScreenManager:
             lambda manager: manager._switch_to_characters(),
             lambda manager: manager._switch_to_signs(),
             lambda manager: manager._switch_to_splashes(),
+            lambda manager: manager._switch_to_silhouettes(),
         ],
         ids=[
             "document-reader",
@@ -248,6 +253,7 @@ class TestReaderScreenManager:
             "characters",
             "signs",
             "splashes",
+            "silhouettes",
         ],
     )
     def test_a_switch_keeping_its_transition_still_finishes_a_running_one(
@@ -310,6 +316,10 @@ class TestReaderScreenManager:
                 lambda screens: screens.splashes_screen.open,
             ),
             (
+                lambda manager: manager._switch_to_silhouettes(),
+                lambda screens: screens.silhouettes_screen.open,
+            ),
+            (
                 lambda manager: manager._switch_to_wiki_reader(Path("/wiki"), None),
                 lambda screens: screens.wiki_reader_screen.open_wiki,
             ),
@@ -354,6 +364,10 @@ class TestReaderScreenManager:
                 lambda screens: screens.main_screen.on_splashes_closed,
             ),
             (
+                lambda manager: manager._close_silhouettes(),
+                lambda screens: screens.main_screen.on_silhouettes_closed,
+            ),
+            (
                 lambda manager: manager._close_wiki_reader(),
                 lambda screens: screens.main_screen.on_wiki_reader_closed,
             ),
@@ -368,6 +382,7 @@ class TestReaderScreenManager:
             "characters",
             "signs",
             "splashes",
+            "silhouettes",
             "wiki-reader",
             "close-comic",
             "close-document",
@@ -379,6 +394,7 @@ class TestReaderScreenManager:
             "close-characters",
             "close-signs",
             "close-splashes",
+            "close-silhouettes",
             "close-wiki",
         ],
     )
@@ -540,6 +556,7 @@ class TestReaderScreenManager:
         reader_screen_manager._close_characters()
         reader_screen_manager._close_signs()
         reader_screen_manager._close_splashes()
+        reader_screen_manager._close_silhouettes()
         reader_screen_manager._close_wiki_reader()
         joined = "\n".join(loguru_sink)
         for origin in (
@@ -553,6 +570,7 @@ class TestReaderScreenManager:
             "characters",
             "signs and headlines",
             "splash pages",
+            "silhouettes",
             "wiki reader",
         ):
             assert f"Main screen is active (from {origin})." in joined
@@ -570,6 +588,7 @@ class TestReaderScreenManager:
             ("characters_screen", "_switch_to_characters", "_close_characters"),
             ("signs_screen", "_switch_to_signs", "_close_signs"),
             ("splashes_screen", "_switch_to_splashes", "_close_splashes"),
+            ("silhouettes_screen", "_switch_to_silhouettes", "_close_silhouettes"),
             ("wiki_reader_screen", "_switch_to_wiki_reader", "_close_wiki_reader"),
         ],
     )
@@ -835,6 +854,23 @@ class TestReaderScreenManager:
         assert "Switching to the splash pages..." in loguru_sink
         assert "Splash pages screen is active." in loguru_sink
 
+    def test_switching_to_the_silhouettes_opens_and_announces_them(
+        self,
+        reader_screen_manager: ReaderScreenManager,
+        mock_reader_screens: ReaderScreens,
+        loguru_sink: list[str],
+    ) -> None:
+        reader_screen_manager.add_screens(mock_reader_screens)
+
+        reader_screen_manager._switch_to_silhouettes()
+
+        silhouettes_screen = cast("MagicMock", mock_reader_screens.silhouettes_screen)
+        silhouettes_screen.open.assert_called_once_with()
+        assert silhouettes_screen.app_icon_filepath == "icon.png"
+        assert reader_screen_manager._screen_manager.current == SILHOUETTES_SCREEN
+        assert "Switching to the silhouettes..." in loguru_sink
+        assert "Silhouettes screen is active." in loguru_sink
+
     def test_closing_the_characters_tells_the_main_screen_and_shows_it(
         self,
         reader_screen_manager: ReaderScreenManager,
@@ -878,6 +914,21 @@ class TestReaderScreenManager:
         ).assert_called_once_with()
         assert reader_screen_manager._screen_manager.current == MAIN_READER_SCREEN
 
+    def test_closing_the_silhouettes_tells_the_main_screen_and_shows_it(
+        self,
+        reader_screen_manager: ReaderScreenManager,
+        mock_reader_screens: ReaderScreens,
+    ) -> None:
+        reader_screen_manager.add_screens(mock_reader_screens)
+        reader_screen_manager._switch_to_silhouettes()
+
+        reader_screen_manager._close_silhouettes()
+
+        cast(
+            "MagicMock", mock_reader_screens.main_screen.on_silhouettes_closed
+        ).assert_called_once_with()
+        assert reader_screen_manager._screen_manager.current == MAIN_READER_SCREEN
+
     def test_the_screen_switchers_open_and_close_the_characters(
         self, reader_screen_manager: ReaderScreenManager
     ) -> None:
@@ -898,6 +949,13 @@ class TestReaderScreenManager:
         switchers = reader_screen_manager.screen_switchers
         assert switchers.switch_to_splashes == reader_screen_manager._switch_to_splashes
         assert switchers.close_splashes == reader_screen_manager._close_splashes
+
+    def test_the_screen_switchers_open_and_close_the_silhouettes(
+        self, reader_screen_manager: ReaderScreenManager
+    ) -> None:
+        switchers = reader_screen_manager.screen_switchers
+        assert switchers.switch_to_silhouettes == reader_screen_manager._switch_to_silhouettes
+        assert switchers.close_silhouettes == reader_screen_manager._close_silhouettes
 
     def test_close_wiki_reader(
         self,
@@ -940,6 +998,7 @@ class TestReaderScreen:
             "on_characters_closed",
             "on_signs_closed",
             "on_splashes_closed",
+            "on_silhouettes_closed",
         ],
     )
     def test_a_screen_that_overrides_no_close_hook_does_nothing_on_it(self, hook: str) -> None:

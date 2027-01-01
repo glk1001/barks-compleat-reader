@@ -136,6 +136,8 @@ The tree on the left is the primary way to find stories. Its top-level sections 
       see [Signs and Headlines](#signs-and-headlines) below.
     - *Splashes* — the splash pages most worth hanging on a wall: see
       [Splashes](#splashes) below.
+    - *Silhouettes* — a wall of the panels Barks drew in silhouette: see
+      [Silhouettes](#silhouettes) below.
 - **Search** — *All* searches titles, tags, words and the wiki at once; or find stories by
   *Titles*, by *Tags*, or by *Words* (speech-bubble text). Words and tags can be combined,
   narrowed to an era, and a word search to who says it or to a tag's stories: see
@@ -426,6 +428,19 @@ and they are larger than the pictures of the other walls.
 
 ---
 
+## Silhouettes
+
+**The Stories → Explorations → Silhouettes** is a wall of the panels Barks drew in silhouette: more
+than two hundred, from a monster in a doorway to ducks on a ridge at sundown.
+
+- **They are in the order of their stories**, from 1942 on. **By kind** in the bar puts the classics
+  first, where the silhouette is the point of the picture, then the plays of light and dark, the
+  figures far off, and the scenery; the button then says **By year**, which puts them back.
+- **Press a picture** to see what kind of silhouette it is and which story and page it is from, and
+  **press it again** to go to that page.
+
+---
+
 <!-- cspell:ignore irline duckin -->
 
 ## Searching
@@ -562,7 +577,7 @@ listed changes with them. <kbd>Enter</kbd> goes into a chapter's sums or quotes,
 story. <kbd>Esc</kbd> goes back to the chapters, and from there to the bar, where <kbd>Enter</kbd> on **Close**
 returns to the tree.
 
-In **Characters**, **Sound Effects**, **Signs and Headlines** and **Splashes**, the arrow keys move from picture to picture, and
+In **Characters**, **Sound Effects**, **Signs and Headlines**, **Splashes** and **Silhouettes**, the arrow keys move from picture to picture, and
 <kbd>Enter</kbd> opens the story of the one in focus. <kbd>Esc</kbd> lifts focus to the bar, where <kbd>Enter</kbd> on **Close** returns to the
 tree, and the button to the left of it changes the order. <kbd>Left</kbd> once more goes to **All stories**,
 for a character who has it.

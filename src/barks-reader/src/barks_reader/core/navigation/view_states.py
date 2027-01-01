@@ -73,4 +73,5 @@ class ViewStates(IntEnum):
     ON_CHARACTERS_NODE = auto()
     ON_SIGNS_NODE = auto()
     ON_SPLASHES_NODE = auto()
+    ON_SILHOUETTES_NODE = auto()
     ON_TITLE_NODE = auto()

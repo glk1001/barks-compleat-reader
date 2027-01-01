@@ -63,6 +63,7 @@ from .destinations import (
     SearchDestination,
     SeriesDestination,
     SignsDestination,
+    SilhouettesDestination,
     SoundEffectsDestination,
     SpeechIndexDestination,
     SpeechWordsDestination,
@@ -119,6 +120,7 @@ _SIMPLE_DESTINATION_TO_VIEW_STATE: dict[type[Destination], ViewStates] = {
     CharactersDestination: ViewStates.ON_CHARACTERS_NODE,
     SignsDestination: ViewStates.ON_SIGNS_NODE,
     SplashesDestination: ViewStates.ON_SPLASHES_NODE,
+    SilhouettesDestination: ViewStates.ON_SILHOUETTES_NODE,
     SearchDestination: ViewStates.ON_SEARCH_NODE,
     AllSearchDestination: ViewStates.ON_ALL_SEARCH_NODE,
     TitleSearchDestination: ViewStates.ON_TITLE_SEARCH_NODE,
@@ -190,6 +192,7 @@ class ReopenKind(Enum):
     CHARACTERS = auto()
     SIGNS = auto()
     SPLASHES = auto()
+    SILHOUETTES = auto()
 
 
 # The Words node under the Speech Bubble Index shows the speech index's own screen.
@@ -217,6 +220,7 @@ _DESTINATION_TO_REOPEN_KIND: dict[type[Destination], ReopenKind] = {
     CharactersDestination: ReopenKind.CHARACTERS,
     SignsDestination: ReopenKind.SIGNS,
     SplashesDestination: ReopenKind.SPLASHES,
+    SilhouettesDestination: ReopenKind.SILHOUETTES,
 }
 
 

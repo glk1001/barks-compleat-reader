@@ -21,51 +21,33 @@ from __future__ import annotations
 
 import json
 import os
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Final, NamedTuple
+from typing import TYPE_CHECKING, Annotated, Final
 
 import typer
-from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE, Titles
-from barks_fantagraphics.comic_book_info import BARKS_TITLE_INFO
-from barks_fantagraphics.comics_consts import PageType
+from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE
 from barks_fantagraphics.comics_database import ComicsDatabase
 from barks_fantagraphics.splash_pages import get_panel_fractions, get_splash_panel
 from barks_reader.core.splash_wall import SplashTile
 from barks_reader.core.wall_file import TILES_DIR
-from barks_reader.core.wall_panels import cut_from_page
 from comic_utils.comic_consts import JSON_FILE_EXT
 from dotenv import load_dotenv
-from PIL import Image
 from sound_effect_tiles import ChoicesError
 from splash_tiles import CHOICES_FILE, read_splash_choices
 from validate_barks_reader_core import make_layout_builder
-from wall_cutting import CutTile, sharp_page_image_file, tile_from
 from wall_zip import KEY_VARIABLE, write_wall_file
+from whole_panels import PickedPanel, cut_whole_panels, order_drawn, volume_pages
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
 
+    from barks_fantagraphics.barks_titles import Titles
     from barks_reader.core.comic_book_page_info import ComicLayoutBuilder
+    from wall_cutting import CutTile
 
 REPO_ROOT: Final = Path(__file__).resolve().parent.parent
 # A tile's height in pixels: that of the wall's highest rows on a page as tall as a 4K screen.
 _TILE_HEIGHT: Final = 720
-# What a cut splash's corners are filled with: the ground the wall is on (`wall_screen.kv`).
-_WALL_GROUND: Final = "#141414"
-# An upscaled page is some 300 MB when decoded, and there may be two of it for a moment.
-_MOST_WORKERS: Final = 4
-
-
-class Splash(NamedTuple):
-    """A pick, and where its panel is."""
-
-    title: Titles
-    page: str
-    volume: int
-    fanta_page: str
-    panel: int
-    segments_file: Path
 
 
 def find_splashes(
@@ -73,7 +55,7 @@ def find_splashes(
     builder: ComicLayoutBuilder,
     segments_dir: Path,
     choices: Mapping[Titles, Sequence[str]],
-) -> list[Splash]:
+) -> list[PickedPanel]:
     """Return where the splash panel of each pick is.
 
     Args:
@@ -90,20 +72,10 @@ def find_splashes(
         ChoicesError: A story has no such page, or the page has no splash.
 
     """
-
-    def drawn(title: Titles) -> tuple[int, int]:
-        return BARKS_TITLE_INFO[title].submitted_year, title
-
     splashes = []
-    for title in sorted(choices, key=drawn):
-        comic = comics_database.get_comic_book(ENUM_TO_STR_TITLE[title])
-        volume = comic.get_fanta_volume()
+    for title in sorted(choices, key=order_drawn):
+        volume, fanta_pages = volume_pages(comics_database, builder, title)
         volume_dir = segments_dir / comics_database.get_fantagraphics_volume_title(volume)
-        fanta_pages = {
-            page.display_page_num: Path(page.srce_page.page_filename).stem
-            for page in builder.build(comic).page_map.values()
-            if page.page_type == PageType.BODY
-        }
         for page in sorted(choices[title], key=int):
             fanta_page = fanta_pages.get(page)
             if fanta_page is None:
@@ -115,34 +87,12 @@ def find_splashes(
             if index is None:
                 msg = f'"{ENUM_TO_STR_TITLE[title]}" page {page} has no splash.'
                 raise ChoicesError(msg)
-            splashes.append(Splash(title, page, volume, fanta_page, index + 1, segments_file))
+            picked = PickedPanel(title, page, volume, fanta_page, index + 1, segments_file)
+            splashes.append(picked)
     return splashes
 
 
-def cut_splash(page_image: Path, splash: Splash) -> CutTile:
-    """Cut a splash from its page, with the corners it gave up as dark as the wall.
-
-    Args:
-        page_image: The restored page, of any size.
-        splash: The splash.
-
-    """
-    # An upscaled page has more pixels than Pillow takes for a safe picture's.
-    Image.MAX_IMAGE_PIXELS = None
-    segments = json.loads(splash.segments_file.read_text(encoding="utf-8"))
-    with Image.open(page_image) as page:
-        panel = cut_from_page(page.convert("RGB"), segments, splash.panel, for_a_tile=True)
-    return tile_from(panel, _TILE_HEIGHT, _WALL_GROUND)
-
-
-def cut_splashes(comics_database: ComicsDatabase, splashes: Sequence[Splash]) -> list[CutTile]:
-    """Return the tile of every splash, in their order."""
-    pages = [sharp_page_image_file(comics_database, s.volume, s.fanta_page) for s in splashes]
-    with ProcessPoolExecutor(max_workers=_MOST_WORKERS) as pool:
-        return list(pool.map(cut_splash, pages, splashes))
-
-
-def wall_table(splashes: Iterable[Splash], cuts: Iterable[CutTile]) -> list[SplashTile]:
+def wall_table(splashes: Iterable[PickedPanel], cuts: Iterable[CutTile]) -> list[SplashTile]:
     """Return the wall's tiles as the app reads them, in the order of the splashes.
 
     Args:
@@ -185,7 +135,7 @@ def main(
 
     load_dotenv(REPO_ROOT / ".env.runtime")
     wall_file = wall_file.expanduser()
-    cuts = cut_splashes(comics_database, splashes)
+    cuts = cut_whole_panels(comics_database, splashes, _TILE_HEIGHT)
     table = wall_table(splashes, cuts)
     pictures = {tile.image: cut.image for tile, cut in zip(table, cuts, strict=True)}
     write_wall_file(wall_file, table, pictures.__getitem__, os.environ[KEY_VARIABLE])

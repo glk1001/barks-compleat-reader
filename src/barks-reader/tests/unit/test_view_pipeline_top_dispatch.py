@@ -146,6 +146,7 @@ _EXPECTED_TOP_VIEW_IMAGE: dict[ViewStates, ImageInfo] = {
     ViewStates.ON_CHARACTERS_NODE: _random_from(f"list:{ALL_LISTS}"),
     ViewStates.ON_SIGNS_NODE: _random_from(f"list:{ALL_LISTS}"),
     ViewStates.ON_SPLASHES_NODE: _random_from(f"list:{ALL_LISTS}"),
+    ViewStates.ON_SILHOUETTES_NODE: _random_from(f"list:{ALL_LISTS}"),
     ViewStates.ON_TITLE_NODE: _random_from(f"list:{ALL_LISTS}"),
     ViewStates.ON_CHOOSE_FOR_ME_NODE: _random_from(f"list:{ALL_LISTS}"),
     ViewStates.ON_PLAYLISTS_NODE: _random_from(f"list:{ALL_LISTS}"),

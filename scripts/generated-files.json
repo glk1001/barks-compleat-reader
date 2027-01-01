@@ -203,6 +203,15 @@
       "the search index": "39a98c5d970f9f53538434a89baaef7074044380f9195f49d53c622520c515fa"
     }
   },
+  "silhouettes": {
+    "outputs": {
+      "Silhouettes.zip": "d996fc48d0552094297b6ffe9f6fb42958523ae3c9bb59890fe81ede6b24279f"
+    },
+    "sources": {
+      "scripts/silhouette_choices.txt": "27751739fd230fbba9f5930b1996692eaef4469f7353d9aacfa9e7da3a74e6d8",
+      "the silhouettes' panels": "ac153bc110e9224899f6a6ca25b0d7bca3ddbbb90084a5146fe831f7a53bbaad"
+    }
+  },
   "sound-effects": {
     "outputs": {
       "Sound Effects.zip": "bfd91d969b7262135bb20e542ff2f6dfbcb5bbae9cc33be433a4e8d6aa5cde40"

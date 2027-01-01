@@ -239,6 +239,7 @@ class TestMain:
             characters=tmp_path,
             signs=tmp_path,
             splashes=tmp_path,
+            silhouettes=tmp_path,
             indexes=tmp_path,
             reader_files=tmp_path / "Reader Files",
         )

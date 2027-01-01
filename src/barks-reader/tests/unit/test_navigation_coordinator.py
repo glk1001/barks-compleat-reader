@@ -1049,6 +1049,16 @@ def test_the_splashes_open_over_a_main_screen_made_inactive(
     nav_coord_deps["screen_switchers"].switch_to_atlas.assert_not_called()
 
 
+def test_the_silhouettes_open_over_a_main_screen_made_inactive(
+    nav_coord: NavigationCoordinator, nav_coord_deps: dict[str, MagicMock]
+) -> None:
+    nav_coord.open_silhouettes()
+
+    nav_coord_deps["on_active_changed"].assert_called_once_with(False)  # noqa: FBT003
+    nav_coord_deps["screen_switchers"].switch_to_silhouettes.assert_called_once_with()
+    nav_coord_deps["screen_switchers"].switch_to_atlas.assert_not_called()
+
+
 def test_by_the_numbers_opens_over_a_main_screen_made_inactive(
     nav_coord: NavigationCoordinator, nav_coord_deps: dict[str, MagicMock]
 ) -> None:

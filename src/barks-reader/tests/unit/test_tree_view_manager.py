@@ -29,6 +29,7 @@ from barks_reader.core.navigation import (
     ReopenKind,
     SearchDestination,
     SignsDestination,
+    SilhouettesDestination,
     SoundEffectsDestination,
     SpeechIndexDestination,
     SpeechWordsDestination,
@@ -446,6 +447,25 @@ class TestTreeViewManager:
 
         screen_mocks["tree_view"].select_node.assert_called_with(splashes_node)
         tree_view_manager_deps["nav_coordinator"].open_splashes.assert_called_once_with()
+        tree_view_manager_deps["nav_coordinator"].open_corpus_stats.assert_not_called()
+        mock_setup.assert_not_called()
+
+    def test_go_back_to_the_silhouettes_reopens_them(
+        self,
+        tree_view_manager: TreeViewManager,
+        tree_view_manager_deps: dict[str, MagicMock],
+        screen_mocks: dict[str, MagicMock],
+    ) -> None:
+        mock_tree = screen_mocks["tree_view"].ids.reader_tree_view
+        silhouettes_node = MagicMock(spec=ButtonTreeViewNode)
+        silhouettes_node.destination = SilhouettesDestination()
+        _remember(mock_tree, silhouettes_node)
+
+        with patch.object(tree_view_manager, "setup_and_select_node") as mock_setup:
+            tree_view_manager.go_back_to_previous_node()
+
+        screen_mocks["tree_view"].select_node.assert_called_with(silhouettes_node)
+        tree_view_manager_deps["nav_coordinator"].open_silhouettes.assert_called_once_with()
         tree_view_manager_deps["nav_coordinator"].open_corpus_stats.assert_not_called()
         mock_setup.assert_not_called()
 
@@ -1636,6 +1656,19 @@ class TestWhatOnlyTheGuiTestsRan:
         nav.open_splashes.assert_called_once_with()
         nav.open_corpus_stats.assert_not_called()
         assert "Splash pages node pressed." in loguru_sink
+
+    def test_the_silhouettes_node_opens_the_silhouettes(
+        self,
+        tree_view_manager: TreeViewManager,
+        tree_view_manager_deps: dict[str, Any],
+        loguru_sink: list[str],
+    ) -> None:
+        tree_view_manager.on_silhouettes_node_pressed(MagicMock())
+
+        nav = tree_view_manager_deps["nav_coordinator"]
+        nav.open_silhouettes.assert_called_once_with()
+        nav.open_corpus_stats.assert_not_called()
+        assert "Silhouettes node pressed." in loguru_sink
 
     def test_the_censorship_fixes_node_opens_its_appendix(
         self, tree_view_manager: TreeViewManager, tree_view_manager_deps: dict[str, Any]

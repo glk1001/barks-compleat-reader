@@ -296,6 +296,7 @@ FROM_SOUND_EFFECTS: Final = "sound effects"
 FROM_CHARACTERS: Final = "characters"
 FROM_SIGNS: Final = "signs and headlines"
 FROM_SPLASHES: Final = "splash pages"
+FROM_SILHOUETTES: Final = "silhouettes"
 SWITCHING_TO_DOCUMENT_READER: Final = 'Switching to document reader for "{title}"...'
 DOCUMENT_READER_ACTIVE: Final = 'Document reader screen is active: "{title}".'
 SWITCHING_TO_BY_THE_NUMBERS: Final = "Switching to the By the Numbers page..."
@@ -312,9 +313,11 @@ SOUND_EFFECTS_ACTIVE: Final = "Sound effects screen is active."
 SWITCHING_TO_CHARACTERS: Final = "Switching to the characters..."
 SWITCHING_TO_SIGNS: Final = "Switching to the signs and headlines..."
 SWITCHING_TO_SPLASHES: Final = "Switching to the splash pages..."
+SWITCHING_TO_SILHOUETTES: Final = "Switching to the silhouettes..."
 CHARACTERS_ACTIVE: Final = "Characters screen is active."
 SIGNS_ACTIVE: Final = "Signs and headlines screen is active."
 SPLASHES_ACTIVE: Final = "Splash pages screen is active."
+SILHOUETTES_ACTIVE: Final = "Silhouettes screen is active."
 
 # --------------------------------------------------- the document reader --
 DOCUMENT_OPENED: Final = 'Document reader opened "{title}" with {pages} pages.'
@@ -425,6 +428,7 @@ SOUND_EFFECTS_NODE_PRESSED: Final = "Sound effects node pressed."
 CHARACTERS_NODE_PRESSED: Final = "Characters node pressed."
 SIGNS_NODE_PRESSED: Final = "Signs and headlines node pressed."
 SPLASHES_NODE_PRESSED: Final = "Splash pages node pressed."
+SILHOUETTES_NODE_PRESSED: Final = "Silhouettes node pressed."
 
 # ------------------------------------------------------- a wall of pictures --
 # Those of every wall. `wall` is `Wall.log_name`: "Sound effects".

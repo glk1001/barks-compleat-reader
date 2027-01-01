@@ -1794,6 +1794,7 @@ class TestWhatTheMainScreenHandsOn:
             "on_characters_closed",
             "on_signs_closed",
             "on_splashes_closed",
+            "on_silhouettes_closed",
         ],
     )
     def test_a_reader_closing_makes_the_screen_active_and_puts_its_focus_back(

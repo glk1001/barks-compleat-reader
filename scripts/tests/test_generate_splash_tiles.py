@@ -11,6 +11,7 @@ from unittest.mock import MagicMock, patch
 import generate_splash_tiles as gen
 import pytest
 import wall_cutting as cutting
+import whole_panels
 from barks_fantagraphics.barks_titles import Titles
 from barks_fantagraphics.comics_consts import PageType
 from barks_reader.core.splash_wall import SplashTile, get_kind_of_splash, read_splash_wall
@@ -18,6 +19,7 @@ from cryptography.fernet import Fernet
 from PIL import Image
 from sound_effect_tiles import ChoicesError
 from splash_tiles import CHOICES_FILE, read_splash_choices
+from whole_panels import PickedPanel
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -108,7 +110,7 @@ class TestFindSplashes:
     ) -> None:
         (splash,) = gen.find_splashes(database, builder, segments_dir, {BIN: ["6"]})
         file = segments_dir / VOLUME_TITLE / "056.json"
-        assert splash == gen.Splash(BIN, "6", 22, "056", 2, file)
+        assert splash == PickedPanel(BIN, "6", 22, "056", 2, file)
 
     def test_they_are_in_the_order_of_their_years(
         self, database: MagicMock, builder: MagicMock, segments_dir: Path
@@ -142,14 +144,14 @@ def page_image(tmp_path: Path) -> Path:
 
 
 @pytest.fixture
-def splash(segments_dir: Path) -> gen.Splash:
-    return gen.Splash(BIN, "6", 22, "056", 2, segments_dir / VOLUME_TITLE / "056.json")
+def splash(segments_dir: Path) -> PickedPanel:
+    return PickedPanel(BIN, "6", 22, "056", 2, segments_dir / VOLUME_TITLE / "056.json")
 
 
 def test_the_corner_a_splash_gave_up_is_as_dark_as_the_wall(
-    page_image: Path, splash: gen.Splash
+    page_image: Path, splash: PickedPanel
 ) -> None:
-    cut = gen.cut_splash(page_image, splash)
+    cut = whole_panels.cut_whole_panel(page_image, splash, 720)
     with Image.open(io.BytesIO(cut.image)) as tile:
         corner = tile.convert("RGB").getpixel((20, 20))
         middle = tile.convert("RGB").getpixel((tile.width // 2, tile.height * 3 // 4))
@@ -191,8 +193,8 @@ def test_the_wall_s_file_is_one_the_app_reads(
         patch.object(gen, "CHOICES_FILE", choices),
         patch.object(gen, "ComicsDatabase", return_value=database),
         patch.object(gen, "make_layout_builder", return_value=builder),
-        patch.object(gen, "sharp_page_image_file", return_value=page_image),
-        patch.object(gen, "ProcessPoolExecutor", _Here),
+        patch.object(whole_panels, "sharp_page_image_file", return_value=page_image),
+        patch.object(whole_panels, "ProcessPoolExecutor", _Here),
         patch.object(gen, "load_dotenv"),
     ):
         gen.main(segments_dir)

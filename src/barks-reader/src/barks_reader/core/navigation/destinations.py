@@ -127,6 +127,11 @@ class SplashesDestination(Destination):
 
 
 @dataclass(frozen=True, slots=True)
+class SilhouettesDestination(Destination):
+    """'Silhouettes' node under Explorations: the wall of the best silhouettes."""
+
+
+@dataclass(frozen=True, slots=True)
 class SearchDestination(Destination):
     """The 'Search' parent node."""
 

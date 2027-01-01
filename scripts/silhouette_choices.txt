@@ -1,0 +1,193 @@
+# The wall of silhouettes: the panels on it.
+#
+# The wall (docs/plans/silhouette-wall.md) has one tile for each panel here, and no others. Under
+# each kind, a line is a story and its panels: the page, as the reader numbers it, and which panel
+# of that page, from 1:
+#
+#     Back to the Klondike = 19/3
+#
+# A one-pager is page 1 of itself. The maintainer picked them by eye on 2027-01-01
+# (docs/plans/silhouette-wall-entries.md), by the year of the story here.
+# scripts/generate_silhouette_tiles.py reads it, and is to be run again after a change.
+#
+# cspell:disable
+
+[Classic]
+Donald Duck Finds Pirate Gold = 26/3, 46/6, 49/6, 56/4
+The Victory Garden = 4/3
+Donald Duck and the Mummy's Ring = 1/5
+The Hard Loser = 1/2, 4/3, 4/4, 4/5, 6/3
+Too Many Pets = 19/3
+Good Neighbors = 9/4
+Salesman Donald = 2/6
+Snow Fun = 2/2, 2/3
+Donald's Bay Lot = 8/2
+Frozen Gold = 8/8
+Mystery of the Swamp = 24/4
+The Long Race to Pumpkinburg = 6/3
+Webfooted Wrangler = 4/3
+The Riddle of the Red Hat = 3/2
+The Firebug = 8/6, 12/9
+Silent Night = 10/9
+Master Ice Fisher = 4/6
+Santa's Stormy Visit = 8/4
+The Cantankerous Cat = 3/1
+Volcano Valley = 23/1
+Magical Misery = 10/8
+Adventure Down Under = 16/2
+The Ghost of the Grotto = 16/3, 17/7
+The Terrible Turkey = 8/8
+Darkest Africa = 9/3, 9/6
+The Old Castle's Secret = 5/1, 28/2
+Rocket Race to the Moon = 5/7
+Sheriff of Bullet Valley = 3/7, 11/4, 28/7, 32/1
+Pearls of Wisdom = 9/8
+The Crazy Quiz Show = 7/8
+Toyland = 1/3
+Pizen Spring Dude Ranch = 5/7
+Lost in the Andes! = 7/8, 14/6, 22/3
+Race to the South Seas! = 6/8
+Voodoo Hoodoo = 8/2, 18/1
+Letter to Santa = 12/7
+Luck of the North = 10/7, 11/6
+Trail of the Unicorn = 11/3, 20/2
+In Ancient Persia = 8/5, 14/4
+The Magic Hourglass = 13/6, 15/8, 22/5
+Dangerous Disguise = 18/7
+In Old California! = 20/1
+Gladstone's Terrible Secret = 9/3
+The Golden Helmet = 30/1
+Gemstone Hunters = 10/8
+Trick or Treat = 30/7
+Back to the Klondike = 16/7, 18/1, 18/2, 19/8, 20/3, 24/2, 24/4, 24/5, 25/4
+The Horseradish Story = 3/3, 21/3
+The Menehune Mystery = 19/3
+Turkey Trot at One Whistle = 7/7
+Cheltenham's Choice = 6/8, 7/3
+Travelling Truants = 9/3
+The Seven Cities of Cibola = 7/4, 24/4
+The Mysterious Stone Ray = 9/8
+The Ghost Sheriff of Last Gasp = 9/8
+Dogcatcher Duck = 6/8
+Heirloom Watch = 8/1
+Donald's Raucous Role = 6/8
+Riches, Riches, Everywhere! = 10/5
+The Custard Gun = 2/1
+The Golden Fleecing = 20/6
+Land Beneath the Ground! = 13/3, 14/2
+The Master = 10/7
+The Lost Crown of Genghis Khan! = 16/7
+Faulty Fortune = 8/6
+Borderline Hero = 3/5
+The Second-Richest Duck = 16/7
+In Kakimaw Country = 10/9
+The Lost Peg Leg Mine = 5/8, 10/8
+Losing Face = 3/7
+Special Delivery = 8/7
+Land of the Pygmy Indians = 11/7, 13/7, 19/7
+Forbidden Valley = 3/1, 3/8, 5/7
+High Rider = 1/5
+The Mines of King Solomon = 22/5
+City of Golden Roofs = 1/3
+The Half-Baked Baker = 10/7
+The Money Well = 2/2, 16/4, 26/4
+The Milkman = 2/4
+The Twenty-four Carat Moon = 2/7, 16/1
+The Littlest Chicken Thief = 10/8
+The Flying Dutchman = 18/1
+The Money Champ = 12/3, 16/1
+The Wax Museum = 10/4
+Fun? What's That? = 9/3, 9/4
+The Witching Stick = 4/5
+Oodles of Oomph = 2/4
+The Master Glasser = 5/7
+Hound of the Whiskervilles = 6/4
+Riding the Pony Express = 1/2
+Pipeline to Danger = 5/5
+Yoicks! The Fox! = 9/4
+Rocks to Riches = 3/3, 7/5
+All at Sea = 7/7, 7/8
+Sitting High = 6/4
+The Madcap Mariner = 2/8
+Mythtic Mystery = 1/3
+The Midas Touch = 11/1, 13/5
+The Candy Kid = 9/7
+Raven Mad = 10/8
+Crown of the Mayas = 16/7
+Dueling Tycoons = 1/5
+Isle of Golden Geese = 10/5, 15/3
+
+[Light and dark]
+The Hard Loser = 9/1
+Too Many Pets = 4/2, 4/5, 18/4
+Snow Fun = 10/6
+Santa's Stormy Visit = 6/3
+Magical Misery = 5/4
+The Old Castle's Secret = 10/4, 26/8
+Gladstone Returns = 2/4
+Sheriff of Bullet Valley = 12/8
+Voodoo Hoodoo = 18/2
+In Ancient Persia = 20/1
+In Old California! = 4/2, 11/8
+Back to the Klondike = 16/8, 19/6, 20/4, 20/7, 30/6, 32/3
+The Horseradish Story = 1/4
+The Hammy Camel = 9/7
+The Seven Cities of Cibola = 24/7
+The Custard Gun = 9/6
+The Golden Fleecing = 7/7
+Borderline Hero = 5/5
+The Second-Richest Duck = 8/6
+Migrating Millions = 2/5
+Wishing Stone Island = 10/6
+City of Golden Roofs = 17/5, 23/3
+Dramatic Donald = 9/1
+The Golden River = 6/6
+The Magic Ink = 4/5
+Tracking Sandy = 4/2
+The Littlest Chicken Thief = 10/1
+Rocket-Roasted Christmas Turkey = 8/1
+Return to Pizen Bluff = 3/5
+The Wax Museum = 6/7
+Island in the Sky = 12/5
+Hound of the Whiskervilles = 6/5
+Pipeline to Danger = 5/7, 6/1
+All at Sea = 7/3
+Cave of Ali Baba = 11/1
+Raven Mad = 1/4
+The Thrifty Spendthrift = 8/2
+
+[Far off]
+Donald Duck Finds Pirate Gold = 48/3
+Donald Duck and the Mummy's Ring = 19/7
+Salesman Donald = 4/1
+High-wire Daredevils = 4/5
+Frozen Gold = 5/6
+Mystery of the Swamp = 6/8, 9/8
+Days at the Lazy K = 8/5
+Donald Mines His Own Business = 10/8
+Pearls of Wisdom = 3/4
+Race to the South Seas! = 7/8
+Luck of the North = 23/7
+In Ancient Persia = 8/3
+Faulty Fortune = 5/5
+Gyro's Imagination Invention = 1/2
+The Prize of Pizarro = 11/8, 17/1
+Island in the Sky = 2/6
+Cave of Ali Baba = 10/3
+
+[Scenery]
+Donald Duck Finds Pirate Gold = 25/1, 48/5
+The Firebug = 10/9
+Santa's Stormy Visit = 3/4
+Adventure Down Under = 6/4
+Fireman Donald = 5/7
+Sheriff of Bullet Valley = 26/1
+The Horseradish Story = 12/1
+The Menehune Mystery = 8/3
+Search for the Cuspidoria = 8/1
+The Fabulous Philosopher's Stone = 3/5
+Heirloom Watch = 8/2
+The Runaway Train = 5/3, 9/1
+His Handy Andy = 3/4
+All at Sea = 6/2
+The Midas Touch = 13/1

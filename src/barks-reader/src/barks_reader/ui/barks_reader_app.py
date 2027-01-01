@@ -52,6 +52,7 @@ from barks_reader.core.reader_utils import COMIC_PAGE_ASPECT_RATIO
 from barks_reader.core.screen_metrics import SCREEN_METRICS
 from barks_reader.core.settings_notifier import settings_notifier
 from barks_reader.core.sign_wall import SIGNS_WALL
+from barks_reader.core.silhouette_wall import SILHOUETTE_WALL
 from barks_reader.core.sound_effects import SOUND_EFFECTS_WALL
 from barks_reader.core.splash_wall import SPLASH_WALL
 from barks_reader.core.system_info import log_system_info
@@ -100,6 +101,7 @@ from .reader_screens import (
     MAIN_READER_SCREEN,
     QUOTES_SCREEN,
     SIGNS_SCREEN,
+    SILHOUETTES_SCREEN,
     SOUND_EFFECTS_SCREEN,
     SPLASHES_SCREEN,
     WIKI_READER_SCREEN,
@@ -183,6 +185,7 @@ class BarksReaderApp(App):
         self._characters_screen: WallScreen | None = None
         self._signs_screen: WallScreen | None = None
         self._splashes_screen: WallScreen | None = None
+        self._silhouettes_screen: WallScreen | None = None
         self._window_manager: WindowManager | None = None
         self._on_stop_done = False
 
@@ -517,6 +520,7 @@ class BarksReaderApp(App):
             self._characters_screen,
             self._signs_screen,
             self._splashes_screen,
+            self._silhouettes_screen,
         ) = self._build_walls(comic_reader_screen.comic_book_reader.get_volume_archive)
 
         reader_screens = ReaderScreens(
@@ -532,6 +536,7 @@ class BarksReaderApp(App):
             self._characters_screen,
             self._signs_screen,
             self._splashes_screen,
+            self._silhouettes_screen,
         )
 
         return self._reader_screen_manager.add_screens(reader_screens)
@@ -563,8 +568,8 @@ class BarksReaderApp(App):
 
     def _build_walls(
         self, get_volume_archive: Callable[[int], FantagraphicsArchive | None]
-    ) -> tuple[WallScreen, WallScreen, WallScreen, WallScreen]:
-        """Return the screens of the walls of pictures: sound effects, characters, signs, splashes.
+    ) -> tuple[WallScreen, WallScreen, WallScreen, WallScreen, WallScreen]:
+        """Return the screens of the walls of pictures, in the order of their rows in the tree.
 
         Args:
             get_volume_archive: Returns what is known of a volume, which the walls cut the
@@ -618,6 +623,12 @@ class BarksReaderApp(App):
                 sys_paths.get_splashes_file,
                 switchers.close_splashes,
             ),
+            build(
+                SILHOUETTES_SCREEN,
+                SILHOUETTE_WALL,
+                sys_paths.get_silhouettes_file,
+                switchers.close_silhouettes,
+            ),
         )
 
     def _set_layout_mode(self, mode: MainLayoutMode) -> None:
@@ -640,6 +651,7 @@ class BarksReaderApp(App):
         assert self._characters_screen is not None
         assert self._signs_screen is not None
         assert self._splashes_screen is not None
+        assert self._silhouettes_screen is not None
         self._main_screen.set_layout_mode(mode)
         self._comic_reader_screen.layout_mode = mode.value
         self._document_reader_screen.layout_mode = mode.value
@@ -652,6 +664,7 @@ class BarksReaderApp(App):
         self._characters_screen.layout_mode = mode.value
         self._signs_screen.layout_mode = mode.value
         self._splashes_screen.layout_mode = mode.value
+        self._silhouettes_screen.layout_mode = mode.value
 
     def _set_custom_title_bar(self) -> None:
         assert self._main_screen is not None

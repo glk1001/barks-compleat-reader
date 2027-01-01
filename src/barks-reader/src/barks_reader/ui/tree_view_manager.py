@@ -75,6 +75,7 @@ _REOPEN_ON_BACK: dict[ReopenKind, Callable[[NavigationCoordinator, Destination |
     ReopenKind.CHARACTERS: lambda nav, _destination: nav.open_characters(),
     ReopenKind.SIGNS: lambda nav, _destination: nav.open_signs(),
     ReopenKind.SPLASHES: lambda nav, _destination: nav.open_splashes(),
+    ReopenKind.SILHOUETTES: lambda nav, _destination: nav.open_silhouettes(),
 }
 
 
@@ -694,6 +695,11 @@ class TreeViewManager:
         """Open the wall of splashes."""
         logger.info(log_markers.SPLASHES_NODE_PRESSED)
         self._nav.open_splashes()
+
+    def on_silhouettes_node_pressed(self, _node: ButtonTreeViewNode) -> None:
+        """Open the wall of silhouettes."""
+        logger.info(log_markers.SILHOUETTES_NODE_PRESSED)
+        self._nav.open_silhouettes()
 
     def on_names_index_node_created(self, names_index_node: MainTreeViewNode) -> None:
         """Give the names index screen its tree node, where it keeps its place."""

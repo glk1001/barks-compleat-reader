@@ -37,6 +37,8 @@ navigation and a visually engaging interface.
           Each opens its story, with its page offered.
         - **Splashes**: The splash pages most worth hanging on a wall: sixty-nine of the big pictures Barks stopped a
           story for, by the year of their stories or by kind. Each opens its story, with its page offered.
+        - **Silhouettes**: A wall of the panels Barks drew in silhouette: more than two hundred, by the year of their
+          stories or by kind. Each opens its story, with its page offered.
 - **Search**: Quickly find titles by name, stories by specific tags, or stories by the words in their speech
   bubbles (the *Words* search) using the integrated search boxes.
 - **Rich User Interface**: A dynamic 'TreeView' provides easy navigation, while the main view displays context-aware

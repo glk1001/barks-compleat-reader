@@ -3,14 +3,20 @@
 from __future__ import annotations
 
 import json
+import zipfile
 from typing import TYPE_CHECKING
 from unittest.mock import patch
 
 import generated_files
 import pytest
+from barks_fantagraphics.barks_titles import Titles
+from barks_reader.core.silhouette_wall import SilhouetteTile
+from barks_reader.core.wall_file import WALL_TABLE, table_to_json
+from barks_reader.core.wall_panels import get_segments_file
 from generated_files import (
     GENERATED_SETS,
     INDEX_SOURCE,
+    SILHOUETTE_PANELS,
     GeneratedSet,
     ReaderDirs,
     background_sources,
@@ -44,6 +50,7 @@ def _dirs(root: Path) -> ReaderDirs:
         characters=root / "Characters.zip",
         signs=root / "Signs and Headlines.zip",
         splashes=root / "On the Wall.zip",
+        silhouettes=root / "Silhouettes.zip",
         indexes=root / "Indexes",
         reader_files=root,
     )
@@ -81,6 +88,9 @@ class _AppPaths:
 
     def get_splashes_file(self) -> Path:
         return self._root / "On the Wall.zip"
+
+    def get_silhouettes_file(self) -> Path:
+        return self._root / "Silhouettes.zip"
 
     def get_barks_reader_indexes_dir(self) -> Path:
         return self._root / "Indexes"
@@ -551,6 +561,39 @@ class TestTheSetsThereAre:
         found = generated_files.current(splashes, _dirs(root))
         assert found["sources"].keys() == {"scripts/splash_choices.txt"}
         assert list(found["outputs"]) == ["On the Wall.zip"]
+
+    def test_the_silhouettes_are_made_from_their_list_and_the_panels_they_are(
+        self, tmp_path: Path
+    ) -> None:
+        root = write_tree(tmp_path / "reader", {"Indexes/a.seg": b"a"})
+        (silhouettes,) = [s for s in GENERATED_SETS if s.name == generated_files.SILHOUETTES]
+        sources = {"scripts/silhouette_choices.txt", SILHOUETTE_PANELS}
+
+        found = generated_files.current(silhouettes, _dirs(root))
+        assert found["sources"].keys() == sources
+        assert found["sources"][SILHOUETTE_PANELS] == generated_files.MISSING
+        assert found["outputs"] == {}
+
+        tile = SilhouetteTile(
+            Titles.FORBIDIUM_MONEY_BIN_THE, "6", "Classic", 22, "056", 2, "tiles/001.jpg", 1.2
+        )
+        with zipfile.ZipFile(root / "Silhouettes.zip", "w") as wall:
+            wall.writestr(WALL_TABLE, table_to_json([tile]))
+        segments_file = get_segments_file(root / "Fantagraphics-panel-segments", tile)
+
+        def panels_hash(*panels: list[int]) -> str:
+            segments_file.parent.mkdir(parents=True, exist_ok=True)
+            segments_file.write_text(json.dumps({"panels": panels}), encoding="utf-8")
+            return generated_files.current(silhouettes, _dirs(root))["sources"][SILHOUETTE_PANELS]
+
+        one, two, three = [0, 0, 9, 9], [10, 0, 9, 9], [20, 0, 9, 9]
+        as_made = panels_hash(one, two)
+        # Another panel of the page is no matter of the wall's; one numbered anew is.
+        assert panels_hash(three, two) == as_made
+        assert len({as_made, panels_hash(two, one), panels_hash(one)}) == 3  # noqa: PLR2004
+        assert list(generated_files.current(silhouettes, _dirs(root))["outputs"]) == [
+            "Silhouettes.zip"
+        ]
 
     def test_a_picture_of_the_maintainer_s_own_is_a_source_where_there_is_a_folder_of_them(
         self, tmp_path: Path

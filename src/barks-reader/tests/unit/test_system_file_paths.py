@@ -22,6 +22,7 @@ _EXPECTED_PATHS: tuple[tuple[str, str], ...] = (
     ("get_characters_file", "Characters.zip"),
     ("get_signs_file", "Signs and Headlines.zip"),
     ("get_splashes_file", "On the Wall.zip"),
+    ("get_silhouettes_file", "Silhouettes.zip"),
     (
         "get_barks_reader_fantagraphics_overrides_root_dir",
         "Fantagraphics Volumes Overrides",
@@ -112,7 +113,13 @@ _EXPECTED_PATHS: tuple[tuple[str, str], ...] = (
 )
 # The walls of pictures, which a data pack from before them has not got.
 _WALLS = frozenset(
-    {"Sound Effects.zip", "Characters.zip", "Signs and Headlines.zip", "On the Wall.zip"}
+    {
+        "Sound Effects.zip",
+        "Characters.zip",
+        "Signs and Headlines.zip",
+        "On the Wall.zip",
+        "Silhouettes.zip",
+    }
 )
 
 
@@ -253,6 +260,7 @@ class TestSetBarksReaderFilesDirValidation:
             "Characters.zip",
             "Signs and Headlines.zip",
             "On the Wall.zip",
+            "Silhouettes.zip",
             "Fantagraphics-panel-segments",
             "Various/documents/illustrated-history",
             "Various/documents/why-uncensored",

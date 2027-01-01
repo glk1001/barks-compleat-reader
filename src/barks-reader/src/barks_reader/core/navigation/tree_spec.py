@@ -94,6 +94,7 @@ from barks_reader.core.reader_consts_and_types import (
     SEARCH_NODE_TEXT,
     SERIES_NODE_TEXT,
     SIGNS_NODE_TEXT,
+    SILHOUETTES_NODE_TEXT,
     SOUND_EFFECTS_NODE_TEXT,
     SPLASHES_NODE_TEXT,
     SURPRISE_ME_NODE_TEXT,
@@ -161,6 +162,7 @@ from .destinations import (
     SearchDestination,
     SeriesDestination,
     SignsDestination,
+    SilhouettesDestination,
     SoundEffectsDestination,
     SpeechIndexDestination,
     SpeechWordsDestination,
@@ -229,6 +231,7 @@ class PressAction(Enum):
     OPEN_CHARACTERS = auto()
     OPEN_SIGNS = auto()
     OPEN_SPLASHES = auto()
+    OPEN_SILHOUETTES = auto()
     TICK_ONLY_UNREAD = auto()
 
 
@@ -729,6 +732,15 @@ class _SpecBuilder:
                     text=get_bold_markup_text(SPLASHES_NODE_TEXT),
                     destination=SplashesDestination(),
                     press_action=PressAction.OPEN_SPLASHES,
+                ),
+            ),
+            (
+                sys_paths.get_silhouettes_file(),
+                NodeSpec(
+                    kind=NodeKind.STORY_GROUP,
+                    text=get_bold_markup_text(SILHOUETTES_NODE_TEXT),
+                    destination=SilhouettesDestination(),
+                    press_action=PressAction.OPEN_SILHOUETTES,
                 ),
             ),
         )

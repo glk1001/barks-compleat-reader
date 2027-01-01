@@ -10,7 +10,8 @@ of slang in ``slang_words.txt``, the wall of sound effects from the index and th
 choices in ``sound_effect_choices.txt``, the wall of characters from the index and the
 boxes and choices in ``character_tile_boxes.txt`` and ``character_tile_choices.txt``, the wall
 of signs from the index and the list in ``sign_choices.txt``, the wall of splashes from the
-list in ``splash_choices.txt``, the app's icons from the SVGs in
+list in ``splash_choices.txt``, the wall of silhouettes from the one in
+``silhouette_choices.txt``, the app's icons from the SVGs in
 ``assets/reader-icon-sources``, an appendix article's pages from its markdown in
 ``docs/articles``, the atlas's outlines from Natural Earth's by
 ``generate_atlas_outlines.py``. Edit a source and nothing redoes the file: the how-to's
@@ -65,6 +66,7 @@ from typing import TYPE_CHECKING, Protocol
 
 import character_tiles
 import sign_tiles
+import silhouette_tiles
 import splash_tiles
 from article_pages import (
     ARTICLES,
@@ -74,11 +76,14 @@ from article_pages import (
     article_pages_dir,
 )
 from barks_fantagraphics.censorship_fixes import CENSORSHIP_FIXES_CSV
+from barks_reader.core.silhouette_wall import read_silhouette_wall
 from barks_reader.core.speech_statistics import (
     CLOUD_GLOB,
     PAGE_SPEECH_CHART_FILES,
     SPEECH_CHART_FILES,
 )
+from barks_reader.core.wall_file import WallFileError
+from barks_reader.core.wall_panels import get_segments_file
 from dotenv import load_dotenv
 from generate_atlas_outlines import OUTLINES_FILE
 from page_backgrounds import (
@@ -122,9 +127,12 @@ SOUND_EFFECTS = "sound-effects"
 CHARACTERS = "characters"
 SIGNS = "signs"
 SPLASHES = "splashes"
+SILHOUETTES = "silhouettes"
 ICONS = "icons"
 ATLAS_OUTLINES = "atlas-outlines"
 INDEX_SOURCE = "the search index"
+SILHOUETTE_PANELS = "the silhouettes' panels"
+PANEL_SEGMENTS_DIR_NAME = "Fantagraphics-panel-segments"
 MISSING = "missing"
 # In place of a hash: this machine has nowhere to look for the source.
 UNCHECKED = "not on this machine"
@@ -151,6 +159,7 @@ class _Paths(Protocol):
     def get_characters_file(self) -> Path: ...
     def get_signs_file(self) -> Path: ...
     def get_splashes_file(self) -> Path: ...
+    def get_silhouettes_file(self) -> Path: ...
     def get_barks_reader_indexes_dir(self) -> Path: ...
     def get_reader_icon_files_dir(self) -> Path: ...
 
@@ -168,6 +177,7 @@ class ReaderDirs:
     characters: Path
     signs: Path
     splashes: Path
+    silhouettes: Path
     indexes: Path
     reader_files: Path
 
@@ -375,6 +385,31 @@ def _splashes_file(dirs: ReaderDirs) -> list[Path]:
     return [dirs.splashes] if dirs.splashes.is_file() else []
 
 
+def _silhouettes_file(dirs: ReaderDirs) -> list[Path]:
+    return [dirs.silhouettes] if dirs.silhouettes.is_file() else []
+
+
+def _silhouettes_sources(dirs: ReaderDirs) -> Hashes:
+    """Hash the picks, and where each tile's panel is now on its page.
+
+    A page whose panels are found again may number them anew, and a tile would then be of
+    another panel than it opens.
+    """
+    picks = _hashes([silhouette_tiles.CHOICES_FILE])
+    try:
+        tiles = read_silhouette_wall(dirs.silhouettes)
+    except WallFileError:
+        return picks | {SILHOUETTE_PANELS: MISSING}
+    segments_dir = dirs.reader_files / PANEL_SEGMENTS_DIR_NAME
+    boxes = []
+    for tile in tiles:
+        file = get_segments_file(segments_dir, tile)
+        panels = json.loads(file.read_text(encoding="utf-8"))["panels"] if file.is_file() else []
+        boxes.append([tile.name, *panels[tile.panel - 1 : tile.panel]])
+    digest = hashlib.sha256(json.dumps(boxes).encode()).hexdigest()
+    return picks | {SILHOUETTE_PANELS: digest}
+
+
 def own_picture_sources(choices: str, pictures_dir: Path) -> Hashes:
     """Hash the maintainer's own pictures on the wall of characters, which are outside the repo.
 
@@ -461,6 +496,13 @@ GENERATED_SETS: tuple[GeneratedSet, ...] = (
         _splashes_file,
         "scripts/generate_splash_tiles.py --segments-dir <the panel segments folder>"
         " --wall-file <the splashes' zip>",
+    ),
+    GeneratedSet(
+        SILHOUETTES,
+        _silhouettes_sources,
+        _silhouettes_file,
+        "scripts/generate_silhouette_tiles.py --segments-dir <the panel segments folder>"
+        " --wall-file <the silhouettes' zip>",
     ),
     GeneratedSet(
         ICONS,
@@ -627,6 +669,7 @@ def dirs_from(sys_paths: _Paths) -> ReaderDirs:
         characters=sys_paths.get_characters_file(),
         signs=sys_paths.get_signs_file(),
         splashes=sys_paths.get_splashes_file(),
+        silhouettes=sys_paths.get_silhouettes_file(),
         indexes=sys_paths.get_barks_reader_indexes_dir(),
         # The icons' folder is directly in Reader Files, which has no getter of its own.
         reader_files=sys_paths.get_reader_icon_files_dir().parent,

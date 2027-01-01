@@ -187,3 +187,8 @@ class ScreenSwitcherPort(Protocol):
     def switch_to_splashes(self) -> Callable[[], None]:
         """Open the wall of splashes."""
         ...
+
+    @property
+    def switch_to_silhouettes(self) -> Callable[[], None]:
+        """Open the wall of silhouettes."""
+        ...
