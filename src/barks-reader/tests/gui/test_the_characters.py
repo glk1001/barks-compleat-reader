@@ -172,6 +172,7 @@ def test_a_characters_stories_are_listed_in_the_tree_and_go_back_returns(
     d.key_then_wait(d.MENU_ENTERED, "Escape")
     d.key("Left")
     d.key("Left")
+    d.key("Left")
     list_opens = (
         pattern(markers.WALL_STORIES_OPENING, wall=WALL, name=tile.name),
         CLOSING,

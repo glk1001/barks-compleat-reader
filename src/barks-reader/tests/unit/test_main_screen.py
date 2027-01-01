@@ -1407,6 +1407,76 @@ class TestAtlasGoto:
         main_screen._nav.focus_title_portal_after_goto.assert_not_called()
 
 
+class TestReadingAPageFromAWall:
+    """The wall's own button opens the comic, and the comic's close is the wall again."""
+
+    @pytest.fixture
+    def clock(self) -> Generator[MagicMock]:
+        with patch.object(barks_reader.ui.main_screen, "Clock") as clock:
+            yield clock
+
+    @staticmethod
+    def _next_frame(clock: MagicMock) -> None:
+        callbacks = [call.args[0] for call in clock.schedule_once.call_args_list]
+        clock.reset_mock()
+        for callback in callbacks:
+            callback(0)
+
+    @pytest.mark.parametrize("in_the_bottom_view", [True, False])
+    def test_the_comic_opens_at_the_page_and_its_close_goes_back(
+        self, main_screen: MainScreen, clock: MagicMock, in_the_bottom_view: bool
+    ) -> None:
+        main_screen._nav.is_in_bottom_focus = in_the_bottom_view
+        main_screen._app_initializer.is_fanta_volumes_state_ok.return_value = (True, "")
+        main_screen.read_title_at_page(Titles.LOST_IN_THE_ANDES, "7")
+        main_screen._nav_coord.navigate_to_title_with_page.assert_called_once_with(
+            ImageInfo(from_title=Titles.LOST_IN_THE_ANDES, filename=None), "7", ("7",)
+        )
+        assert main_screen._nav.exit_bottom_focus.called is in_the_bottom_view
+        main_screen._nav_coord.read_comic.assert_not_called()
+        self._next_frame(clock)
+        main_screen._nav_coord.read_comic.assert_called_once_with()
+
+        go_back = main_screen._tree_view_manager.go_back_to_previous_node
+        main_screen.on_comic_closed()
+        go_back.assert_not_called()  # the main screen is not the one shown yet
+        self._next_frame(clock)
+        go_back.assert_called_once_with()
+
+        main_screen.on_comic_closed()  # the next comic's, which was opened elsewhere
+        self._next_frame(clock)
+        go_back.assert_called_once_with()
+
+    def test_a_one_pager_is_selected_with_no_page(
+        self, main_screen: MainScreen, clock: MagicMock
+    ) -> None:
+        main_screen.read_title_at_page(Titles.HIGH_RIDER, None)
+        main_screen._nav_coord.navigate_to_chrono_title.assert_called_once_with(
+            ImageInfo(from_title=Titles.HIGH_RIDER, filename=None)
+        )
+        clock.schedule_once.assert_called_once()
+
+    def test_a_comic_that_does_not_open_leaves_nothing_to_go_back_from(
+        self, main_screen: MainScreen, clock: MagicMock
+    ) -> None:
+        main_screen._app_initializer.is_fanta_volumes_state_ok.return_value = (True, "")
+        main_screen._nav_coord.read_comic.return_value = False
+        main_screen.read_title_at_page(Titles.LOST_IN_THE_ANDES, "7")
+        self._next_frame(clock)
+        main_screen.on_comic_closed()
+        self._next_frame(clock)
+        main_screen._tree_view_manager.go_back_to_previous_node.assert_not_called()
+
+    def test_a_story_in_no_volume_is_not_opened(
+        self, main_screen: MainScreen, clock: MagicMock
+    ) -> None:
+        error = TitleNotInFantaInfoError("x")
+        main_screen._nav_coord.navigate_to_title_with_page.side_effect = error
+        main_screen.read_title_at_page(Titles.SO_FAR_AND_NO_SAFARI, "1")
+        main_screen._user_error_handler.handle_error.assert_called_once()
+        clock.schedule_once.assert_not_called()
+
+
 @pytest.mark.parametrize("in_the_bottom_view", [True, False])
 def test_a_tags_list_is_gone_to_with_the_keys_on_the_tree(
     main_screen: MainScreen, in_the_bottom_view: bool

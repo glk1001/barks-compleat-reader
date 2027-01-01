@@ -131,6 +131,9 @@ As the wall of sound effects does, in keys, taps, focus frame, Close and Go Back
   picture from a story where the character plays a role says so: "Black Pete, as Blacksnake
   McQuirt".
 - **Return opens the story the picture is from**, at the tile's page, on every tile.
+- **A button under the words**, *Read this page*, has been on every wall since 2027-01-01. It opens the
+  comic at the tile's page with no stop at the title view, as a speech bubble does, and the comic's
+  close comes back to the tile. A press of the tile still goes to the title view.
 - **A button beside the name**, *All stories*, opens the character's list in the tree. It is there
   only while the tile in focus is of a character tagged in more than one story: 25 of them, from
   two stories to Daisy's 90. It is the first screen that goes to a tag's row in the tree.

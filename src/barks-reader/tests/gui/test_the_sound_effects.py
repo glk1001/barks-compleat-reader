@@ -9,11 +9,13 @@ Back, which opens the wall again on that tile.
 
 from __future__ import annotations
 
+import contextlib
 import re
 from typing import TYPE_CHECKING
 
 import pytest
-from barks_gui import expected, memory, nodes, taps
+from barks_fantagraphics.barks_titles import ENUM_TO_STR_TITLE
+from barks_gui import expected, harness, memory, nodes, taps
 from barks_reader.core import log_markers as markers
 from barks_reader.core.log_markers import pattern
 from barks_reader.core.main_layout import SINGLE_PAGE, TWO_PAGE_SPREAD
@@ -298,6 +300,84 @@ def test_a_tap_on_the_panel_or_its_words_opens_the_story(boot: AppBoot, layout: 
     ):
         d.go_back()
     _tap_opens_the_story(d, tile, "wall_panel")
+
+
+READ_THIS_PAGE = "Read this page"
+
+
+def _reading(tile: SoundEffectTile) -> str:
+    return pattern(
+        markers.WALL_PAGE_READING,
+        wall=WALL,
+        title=tile.title.name,
+        page=tile.page,
+        name=tile.word,
+    )
+
+
+@pytest.mark.parametrize("layout", [SINGLE_PAGE, TWO_PAGE_SPREAD])
+def test_a_page_is_read_from_the_wall_and_its_close_is_the_wall_again(
+    boot: AppBoot, layout: str
+) -> None:
+    """The button under the words goes straight into the comic: by the bar's keys, or a tap."""
+    _, tile = expected.sound_effects()[:2]
+    assert tile.page is not None
+    d = _open_the_sound_effects_from_its_node(boot, {"main_screen_layout": layout})
+    d.key_then_wait(_in_focus(tile), "Right")
+    d.settle()
+
+    # Escape is on Close. The order's button is beside it, and this one beside that.
+    d.key_then_wait(d.MENU_ENTERED, "Escape")
+    d.key("Left")
+    d.key("Left")
+    with d.expect(_reading(tile)), d.expect(CLOSING), d.expect(d.ALL_IMAGES_LOADED, timeout=30):
+        d.key("Return")
+    title = ENUM_TO_STR_TITLE[tile.title]
+    two_up = harness.booted_two_up(boot.scratch)
+    assert d.current_page() == expected.page_index_shown(title, tile.page, two_up=two_up)
+
+    back_on_the_wall = (
+        pattern(markers.GOING_BACK_TO_NODE, name=nodes.SOUND_EFFECTS),
+        pattern(markers.WALL_RESUMED, wall=WALL, name=tile.word),
+        _in_focus(tile),
+        SOUND_EFFECTS_ENTERED,
+    )
+    with contextlib.ExitStack() as stack:
+        for line in back_on_the_wall:
+            stack.enter_context(d.expect(line))
+        d.close_reader()
+    assert d.current_node() == nodes.SOUND_EFFECTS
+    d.settle()
+
+    with d.expect(_reading(tile)), d.expect(d.ALL_IMAGES_LOADED, timeout=30):
+        taps.tap(d, text=READ_THIS_PAGE)
+    with contextlib.ExitStack() as stack:
+        for line in back_on_the_wall:
+            stack.enter_context(d.expect(line))
+        d.close_reader()
+
+    # The wall has the keys, and the tree has them after it.
+    d.key_then_wait(d.MENU_ENTERED, "Escape")
+    with d.expect(CLOSING), d.expect(MAIN_ENTERED):
+        d.key("Return")
+    with d.expect(pattern(markers.NEW_SELECTED_NODE, previous=nodes.SOUND_EFFECTS)):
+        d.key("Up")
+
+
+def test_round_trips_to_a_page_and_back_leave_nothing_behind(boot: AppBoot) -> None:
+    """From the wall into the comic and back to the wall: again and again."""
+    d = _open_the_sound_effects_from_its_node(boot, {"main_screen_layout": SINGLE_PAGE})
+    d.settle()
+
+    def round_trip() -> None:
+        with d.expect(d.ALL_IMAGES_LOADED, timeout=30):
+            taps.tap(d, text=READ_THIS_PAGE)
+        with d.expect(RESUMED), d.expect(SOUND_EFFECTS_ENTERED):
+            d.close_reader()
+        d.settle()
+
+    round_trip()
+    memory.assert_round_trips_leave_nothing(d, round_trip)
 
 
 def test_round_trips_to_the_wall_leave_no_tiles_behind(boot: AppBoot) -> None:

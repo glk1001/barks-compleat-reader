@@ -394,6 +394,8 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         self._place_settings_close_button: Callable[..., None] | None = None
         self._action_bar_hide_event: ClockEvent | None = None
         self._active = True
+        # The comic that is open was opened from a wall of pictures, and its close goes back there.
+        self._is_read_from_a_wall = False
 
         self._set_initial_state()
 
@@ -1347,6 +1349,10 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         self._is_active(active=True)
         self._nav.restore_focus_after_reader()
         self._nav_coord.on_comic_closed()
+        if self._is_read_from_a_wall:
+            self._is_read_from_a_wall = False
+            # Not now: whoever is closing the comic makes this screen the one shown after this.
+            Clock.schedule_once(lambda _dt: self._tree_view_manager.go_back_to_previous_node(), 0)
 
     @override
     def on_wiki_reader_closed(self) -> None:
@@ -1438,6 +1444,11 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
         The atlas pins every story set in a place, some in no Fantagraphics volume:
         one of those gets the volume notice, as from the search, where it ended the app.
         """
+        if self._select_title_with_pages(title, pages):
+            self._nav.focus_title_portal_after_goto(keyboard_initiated=keyboard_initiated)
+
+    def _select_title_with_pages(self, title: Titles, pages: tuple[str, ...]) -> bool:
+        """Select ``title`` with ``pages`` offered, or say that it is in no volume."""
         image_info = ImageInfo(from_title=title, filename=None)
         try:
             if pages:
@@ -1446,8 +1457,30 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
                 self._nav_coord.navigate_to_chrono_title(image_info)
         except TitleNotInFantaInfoError as e:
             self._give_the_volume_notice(image_info, e)
+            return False
+        return True
+
+    def read_title_at_page(self, title: Titles, page: str | None) -> None:
+        """Open a comic at a page, for a wall of pictures, and come back to the wall after it.
+
+        The wall closes itself first. The story is selected on the way, as for a speech
+        bubble, so Go Back from there is the wall again, and the comic's close takes it. A
+        comic that does not open leaves the reader at the story's title view.
+
+        Args:
+            title: The story.
+            page: The page, or None for a one-pager, which is read among the others.
+
+        """
+        if not self._select_title_with_pages(title, () if page is None else (page,)):
             return
-        self._nav.focus_title_portal_after_goto(keyboard_initiated=keyboard_initiated)
+        # The wall takes the keys when it is back, and gives them to the tree when it closes.
+        if self._nav.is_in_bottom_focus:
+            self._nav.exit_bottom_focus()
+        Clock.schedule_once(self._read_page_for_a_wall, 0)
+
+    def _read_page_for_a_wall(self, _dt: float) -> None:
+        self._is_read_from_a_wall = self._open_selected_comic("Wall's page button pressed")
 
     def goto_tag(self, tag: Tags) -> None:
         """Go to the list of a tag's stories in the tree, for the wall of characters.

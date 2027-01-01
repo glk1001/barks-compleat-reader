@@ -37,8 +37,8 @@ from barks_reader.ui import wall_screen as wall_screen_module
 from barks_reader.ui.reader_keyboard_nav import ActionBarNavMixin
 from barks_reader.ui.reader_screens import ReaderScreen
 from barks_reader.ui.wall_screen import (
+    WallChipButton,
     WallScreen,
-    WallStoriesButton,
     WallWordsButton,
     get_wall_screen,
 )
@@ -85,6 +85,7 @@ def screen() -> Iterator[WallScreen]:
         def side_effect(instance: WallScreen, **_kwargs: object) -> None:
             instance.ids = {
                 "stories_button": MagicMock(),
+                "read_button": MagicMock(),
                 "order_button": MagicMock(),
                 "close_button": MagicMock(),
                 "wall_action_bar": MagicMock(),
@@ -102,6 +103,7 @@ def screen() -> Iterator[WallScreen]:
             on_close_screen=MagicMock(),
             on_open_story=MagicMock(),
             on_open_tag=MagicMock(),
+            on_read_page=MagicMock(),
         )
         setup_nav.assert_called_once_with(
             [built.ids["order_button"], built.ids["close_button"]], default_focus_idx=1
@@ -244,8 +246,11 @@ class TestThePages:
         words = names["wall_panel_words"] = SimpleNamespace(minimum_height=100.0)
         work_out(words, _kv_sums("wall_panel_words"), "x", "width", "height", "y")
         has_edges(words)
-        button = SimpleNamespace(width=90.0, height=26.0)
-        work_out(button, _kv_sums("stories_button"), "x", "y")
+        button = names["read_button"] = SimpleNamespace(width=130.0, height=26.0)
+        work_out(button, _kv_sums("read_button"), "x", "y")
+        has_edges(button)
+        stories = SimpleNamespace(width=90.0, height=26.0)
+        work_out(stories, _kv_sums("stories_button"), "x", "y")
         # As wide or as tall as its room lets it be.
         root.panel_texture = "a texture"
         panel = SimpleNamespace(width=room.width, height=room.height)
@@ -257,7 +262,8 @@ class TestThePages:
             wall=has_edges(wall),
             room=room,
             words=words,
-            button=has_edges(button),
+            button=button,
+            stories=has_edges(stories),
             panel=has_edges(panel),
         )
 
@@ -288,6 +294,10 @@ class TestThePages:
         below, above = boxes.button.y - boxes.aside.y, boxes.aside.top - boxes.words.top
         assert below == pytest.approx(above, abs=1)
         assert boxes.button.center_x == pytest.approx(boxes.words.center_x, abs=1)
+        # The other is under that one, and not off the page.
+        assert boxes.page.y < boxes.stories.y
+        assert boxes.stories.top < boxes.button.y
+        assert boxes.stories.center_x == pytest.approx(boxes.words.center_x, abs=1)
 
     def test_on_the_spread_the_wall_has_the_left_page_from_top_to_foot(self) -> None:
         boxes = self._on_the_spread()
@@ -306,6 +316,16 @@ class TestThePages:
         assert boxes.words.top < boxes.panel.y
         assert boxes.page.y < boxes.button.y
         assert boxes.button.top < boxes.words.y
+        assert boxes.stories.top < boxes.button.y
+        assert boxes.stories.center_x == pytest.approx(boxes.words.center_x, abs=1)
+
+    @pytest.mark.parametrize("page_height", [600.0, 750.0, PAGE_HEIGHT])
+    def test_on_the_spread_both_buttons_are_on_the_page_however_small(
+        self, page_height: float
+    ) -> None:
+        boxes = self._boxes("spread", 4 * self.PAGE_WIDTH, page_height + self.BAR)
+        assert boxes.page.y < boxes.stories.y
+        assert boxes.words.top < boxes.room.y < boxes.room.top
 
     def test_on_one_page_the_words_shrink_with_the_page_down_to_what_can_be_read(self) -> None:
         def font_sizes(width: float, layout: str = "single") -> tuple[float, float]:
@@ -335,7 +355,9 @@ class TestTheBar:
     def test_the_bar_takes_the_window_drag(self, screen: WallScreen) -> None:
         assert screen.drag_region is screen.ids["wall_action_bar"].drag_region
 
-    @pytest.mark.parametrize("button_id", ["stories_button", "order_button", "close_button"])
+    @pytest.mark.parametrize(
+        "button_id", ["stories_button", "read_button", "order_button", "close_button"]
+    )
     def test_a_button_acts_on_release_as_the_readers_bar_buttons_do(self, button_id: str) -> None:
         """So the screen does not change under a held press, which can slide off to cancel."""
         button = _kv_rule(button_id)
@@ -348,6 +370,7 @@ class TestTheBar:
             "wall",
             "wall_panel_room",
             "stories_button",
+            "read_button",
             "order_button",
             "close_button",
         ):
@@ -960,9 +983,11 @@ class TestTheStoriesButton:
     @staticmethod
     def _bar(screen: WallScreen) -> list[str]:
         """Return the buttons the keys go through from the bar, first to last."""
-        names = {id(screen.ids[f"{name}_button"]): name for name in ("stories", "order", "close")}
+        every = ("stories", "read", "order", "close")
+        names = {id(screen.ids[f"{name}_button"]): name for name in every}
         reached = [names[id(button)] for button in screen._menu_buttons]
         assert screen.has_stories is ("stories" in reached)
+        assert bool(screen.name_text) is ("read" in reached)
         return reached
 
     @staticmethod
@@ -971,17 +996,17 @@ class TestTheStoriesButton:
         _rest_and_hand_over(screen)
 
     def test_a_wall_with_no_lists_never_has_it(self, up: WallScreen) -> None:
-        assert self._bar(up) == ["order", "close"]
+        assert self._bar(up) == ["read", "order", "close"]
         self._step(up)
-        assert self._bar(up) == ["order", "close"]
+        assert self._bar(up) == ["read", "order", "close"]
 
     def test_it_comes_with_a_tile_that_has_a_list_and_goes_with_it(
         self, listed: WallScreen
     ) -> None:
         self._step(listed)
-        assert self._bar(listed) == ["stories", "order", "close"]
+        assert self._bar(listed) == ["stories", "read", "order", "close"]
         self._step(listed)
-        assert self._bar(listed) == ["order", "close"]
+        assert self._bar(listed) == ["read", "order", "close"]
 
     def test_the_keys_still_land_on_close(self, listed: WallScreen) -> None:
         self._step(listed)
@@ -1005,13 +1030,13 @@ class TestTheStoriesButton:
 
     def test_it_goes_with_the_words_and_is_for_their_tile(self, listed: WallScreen) -> None:
         _press(listed, KEY_RIGHT)
-        assert self._bar(listed) == ["order", "close"]
+        assert self._bar(listed) == ["read", "order", "close"]
         _rest(listed)
         _hand_over(listed)
-        assert self._bar(listed) == ["stories", "order", "close"]
+        assert self._bar(listed) == ["stories", "read", "order", "close"]
 
         _press(listed, KEY_RIGHT)  # the page still has the tile before
-        assert self._bar(listed) == ["stories", "order", "close"]
+        assert self._bar(listed) == ["stories", "read", "order", "close"]
         with patch.object(wall_screen_module, "Window"):
             listed.on_stories_pressed()
         listed._on_open_tag.assert_called_once_with(Tags.BLACK_PETE)
@@ -1020,13 +1045,13 @@ class TestTheStoriesButton:
     def test_it_goes_with_the_wall_once_that_is_off_the_window(self, listed: WallScreen) -> None:
         self._step(listed)
         _close(listed)
-        assert self._bar(listed) == ["stories", "order", "close"]
+        assert self._bar(listed) == ["stories", "read", "order", "close"]
         with patch.object(ReaderScreen, "on_leave"):
             listed.on_leave()
         assert self._bar(listed) == ["order", "close"]
 
     def test_hidden_it_takes_no_tap_from_the_words_it_lies_over(self) -> None:
-        button = WallStoriesButton(size=(100, 30))
+        button = WallChipButton(size=(100, 30))
         assert button.collide_point(50, 10)
         assert not button.collide_point(150, 10)
         button.opacity = 0
@@ -1049,8 +1074,53 @@ class TestTheStoriesButton:
         _open(listed)
         listed._lay_the_wall()
         assert listed.name_text == "ZOW"
-        assert self._bar(listed) == ["stories", "order", "close"]
+        assert self._bar(listed) == ["stories", "read", "order", "close"]
         assert listed._menu_buttons[listed._last_used_btn_idx] is listed.ids["close_button"]
+
+
+class TestReadThisPage:
+    """The button that opens the comic itself, at the page of the tile the words are of."""
+
+    def test_it_comes_with_the_words(self, screen: WallScreen) -> None:
+        _open(screen)
+        screen._lay_the_wall()
+        assert screen.ids["read_button"] not in screen._menu_buttons
+        _rest_and_hand_over(screen)
+        assert screen._menu_buttons[0] is screen.ids["read_button"]
+
+    def test_it_closes_the_wall_and_opens_the_comic_there(
+        self, up: WallScreen, loguru_sink: list[str]
+    ) -> None:
+        _press(up, KEY_RIGHT)
+        _rest_and_hand_over(up)
+        _press(up, KEY_RIGHT)  # the page still has the words of the tile before
+        tile = up._tiles[1]
+        with patch.object(wall_screen_module, "Window"):
+            up.on_read_pressed()
+        up._on_close_screen.assert_called_once_with()
+        up._on_read_page.assert_called_once_with(tile.title, tile.page)
+        up._on_open_story.assert_not_called()
+        said = log_markers.WALL_PAGE_READING.format(
+            wall="Sound effects", title=tile.title.name, page=tile.page, name=tile.name
+        )
+        assert said in loguru_sink
+        up.on_read_pressed()  # on its way off the window
+        up._on_read_page.assert_called_once()
+
+        _open(up)
+        up._lay_the_wall()
+        assert up._index == 1
+
+    def test_a_one_pager_has_no_page_to_give(self, up: WallScreen) -> None:
+        up._tiles = (replace(up._tiles[0], page=None), *up._tiles[1:])
+        with patch.object(wall_screen_module, "Window"):
+            up.on_read_pressed()
+        up._on_read_page.assert_called_once_with(up._tiles[0].title, None)
+
+    def test_before_the_wall_is_laid_it_does_nothing(self, screen: WallScreen) -> None:
+        _open(screen)
+        screen.on_read_pressed()
+        screen._on_read_page.assert_not_called()
 
 
 class TestMarkers:
@@ -1077,8 +1147,8 @@ class TestTouch:
 
 class TestTheFactory:
     def test_it_loads_the_kv_file_and_builds_the_screen_under_its_name(self) -> None:
-        font_manager, selector, get_file, panels, on_close, on_story, on_tag = (
-            MagicMock() for _ in range(7)
+        font_manager, selector, get_file, panels, on_close, on_story, on_tag, on_read = (
+            MagicMock() for _ in range(8)
         )
         with (
             patch.object(wall_screen_module, "Builder") as builder,
@@ -1095,6 +1165,7 @@ class TestTheFactory:
                 on_close,
                 on_story,
                 on_tag,
+                on_read,
             )
         builder.load_file.assert_called_once_with(str(_KV_FILE))
         screen_class.assert_called_once_with(
@@ -1106,6 +1177,7 @@ class TestTheFactory:
             on_close,
             on_story,
             on_tag,
+            on_read,
             name="sound_effects",
         )
         assert built is screen_class.return_value
@@ -1116,5 +1188,5 @@ class TestTheFactory:
             patch.object(wall_screen_module, "Builder", files=[str(_KV_FILE)]) as builder,
             patch.object(wall_screen_module, "WallScreen"),
         ):
-            get_wall_screen("characters", _WALL, *(MagicMock() for _ in range(7)))
+            get_wall_screen("characters", _WALL, *(MagicMock() for _ in range(8)))
         builder.load_file.assert_not_called()

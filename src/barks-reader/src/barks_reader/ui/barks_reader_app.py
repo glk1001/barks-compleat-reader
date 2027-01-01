@@ -600,6 +600,7 @@ class BarksReaderApp(App):
                 on_close_screen,
                 main_screen.goto_title_with_pages,
                 main_screen.goto_tag,
+                main_screen.read_title_at_page,
             )
 
         switchers = self._screen_switchers

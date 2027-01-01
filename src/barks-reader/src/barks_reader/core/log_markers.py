@@ -457,6 +457,9 @@ NO_WALL: Final = "{wall}: no wall: {reason}"
 # A tile chosen: the wall closes and the main screen selects its story. `title` is the
 # title's enum name, `page` is empty for a one-pager.
 WALL_STORY_OPENING: Final = '{wall}: opening "{title}" at page "{page}" from "{name}".'
+# The button that opens the comic at a tile's page pressed: the wall closes, and the comic's
+# close comes back to it.
+WALL_PAGE_READING: Final = '{wall}: reading "{title}" at page "{page}" from "{name}".'
 # The button for a tile's stories pressed: the wall closes, and the tree goes to their list.
 WALL_STORIES_OPENING: Final = '{wall}: opening the list of stories of "{name}".'
 # The wall opened where it was left for a story, or for a list of them.

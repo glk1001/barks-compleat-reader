@@ -132,6 +132,23 @@ def test_a_story_is_opened_from_its_sign_and_go_back_returns_there(
         d.key("Return")
 
 
+def test_a_one_pager_is_read_from_its_sign_among_the_others(boot: AppBoot) -> None:
+    """It has no page of its own to open at: it is a page of all the one-pagers."""
+    by_kind = BY_KIND.arrange(expected.signs())
+    index, tile = next((i, t) for i, t in enumerate(by_kind) if t.page is None)
+    d = _open_the_signs_from_their_node(boot, {"main_screen_layout": SINGLE_PAGE})
+    with d.expect(_in_the_order(BY_KIND)), d.expect(_in_focus(by_kind[0])):
+        taps.tap(d, text=BY_KIND.text)
+    for step in by_kind[1 : index + 1]:
+        d.key_then_wait(_in_focus(step), "Right")
+    d.settle()
+    with d.expect(d.ALL_IMAGES_LOADED, timeout=30):
+        taps.tap(d, text="Read this page")
+    assert d.current_page() > 0
+    with d.expect(pattern(markers.WALL_RESUMED, wall=WALL, name=tile.name)):
+        d.close_reader()
+
+
 def test_round_trips_to_the_signs_and_a_story_leave_nothing_behind(boot: AppBoot) -> None:
     """By kind, to a story, back to the wall, and out: again and again.
 

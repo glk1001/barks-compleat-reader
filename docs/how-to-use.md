@@ -380,7 +380,9 @@ characters, each with one picture of them cut from a page. Scroll down for the r
 - **Press it again** to go to the story's title view, with the page offered by the *Goto page*
   checkbox. Pressing the panel or the words does the same. **Go Back** there returns to the
   picture you left.
-- **All stories**, under the words, is there for a character in more than one. It goes to the
+- **Read this page**, under the words, goes straight into the comic at that page. Closing the
+  comic returns to the picture. Every wall of pictures has this button.
+- **All stories**, under that, is there for a character in more than one. It goes to the
   character in the tree, with the stories listed. **Go Back** there returns to the wall.
   Donald, Scrooge and the nephews have no such list: they are in nearly every story.
 - **Close** returns to the tree.
@@ -579,8 +581,8 @@ returns to the tree.
 
 In **Characters**, **Sound Effects**, **Signs and Headlines**, **Splashes** and **Silhouettes**, the arrow keys move from picture to picture, and
 <kbd>Enter</kbd> opens the story of the one in focus. <kbd>Esc</kbd> lifts focus to the bar, where <kbd>Enter</kbd> on **Close** returns to the
-tree, and the button to the left of it changes the order. <kbd>Left</kbd> once more goes to **All stories**,
-for a character who has it.
+tree, and the button to the left of it changes the order. <kbd>Left</kbd> once more goes to **Read this page**,
+and again to **All stories**, for a character who has it.
 
 ---
 

@@ -12,9 +12,10 @@ another has not, its tiles above all, is its ``core.wall.Wall``.
 
 Opening a tile's story closes the wall and hands the story to the main screen, with the
 tile's page offered. The wall opened next, by Go Back or from its row, is where it was left.
-Closed by its Close button, it starts on the first tile again. A button beside
-what is said of a tile opens the list of the stories it stands for in the same way, where the
-wall has such lists.
+Closed by its Close button, it starts on the first tile again. A button under
+what is said of a tile opens the comic itself at the tile's page, and the comic's close comes
+back to the tile. Another opens the list of the stories the tile stands for, where the wall has
+such lists.
 
 A wall opens in the order of its file. The bar's other button puts the tiles in the wall's
 second order, and back; closed by Close, it opens in the first again. The plans are
@@ -111,8 +112,8 @@ class WallPanelButton(_HidingButton, Image):
     """The panel a tile is from, which opens the story."""
 
 
-class WallStoriesButton(_HidingButton, Button):
-    """What opens the list of a tile's stories."""
+class WallChipButton(_HidingButton, Button):
+    """A button under a tile's words: to read its page, or for the list of its stories."""
 
 
 class WallScreen(ReaderScreen, ActionBarNavMixin):
@@ -128,6 +129,8 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         on_open_story: Called, once the wall has closed, to select the story of a tile
             chosen from it.
         on_open_tag: Called, once the wall has closed, to go to the list of a tag's stories.
+        on_read_page: Called, once the wall has closed, to open the comic at a tile's page,
+            which is None for a one-pager, and to come back to the wall when that closes.
 
     """
 
@@ -176,6 +179,7 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         on_close_screen: Callable[[], None],
         on_open_story: OpenStory,
         on_open_tag: Callable[[Tags], None],
+        on_read_page: Callable[[Titles, str | None], None],
         **kwargs: str,
     ) -> None:
         super().__init__(**kwargs)
@@ -189,6 +193,7 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         self._on_close_screen = on_close_screen
         self._on_open_story = on_open_story
         self._on_open_tag = on_open_tag
+        self._on_read_page = on_read_page
         self._of = wall
         # Read at the first open, and kept.
         self._tiles_as_read: tuple[WallTile, ...] = ()
@@ -290,7 +295,7 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
             self._wall.clear()
             self._take_the_panel_down()
             self.name_text = self.count_text = self.story_text = ""
-            self._offer_the_stories(wanted=False)
+            self._offer_the_buttons(stories=False)
 
     # --- The wall --------------------------------------------------------
 
@@ -371,7 +376,7 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         self.name_text = caption.name
         self.count_text = caption.count
         self.story_text = caption.story
-        self._offer_the_stories(wanted=self._of.tag_of(self._tiles[index]) is not None)
+        self._offer_the_buttons(stories=self._of.tag_of(self._tiles[index]) is not None)
 
     # --- The panel -------------------------------------------------------
 
@@ -470,16 +475,44 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         super()._exit_menu_mode()
         self._show_the_focus()
 
-    def _offer_the_stories(self, *, wanted: bool) -> None:
-        """Show the button for a tile's stories, or hide it, with its place in the keys' way.
+    def _offer_the_buttons(self, *, stories: bool) -> None:
+        """Give the keys the buttons that are under the words now, as the kv file shows them.
 
-        The keys reach it from the bar, as its first button: every arrow is the wall's own.
+        The keys reach them from the bar, before its own: every arrow is the wall's own.
+
+        Args:
+            stories: Whether the tile stands for a list of stories. Any tile has a page to
+                read, so that button goes with the words.
+
         """
-        if wanted == self.has_stories:
-            return
-        self.has_stories = wanted
+        self.has_stories = stories
         buttons = [self.ids.order_button, self.ids.close_button]
-        self._set_menu_buttons([self.ids.stories_button, *buttons] if wanted else buttons)
+        if self.name_text:
+            buttons.insert(0, self.ids.read_button)
+        if stories:
+            buttons.insert(0, self.ids.stories_button)
+        if buttons != self._menu_buttons:
+            self._set_menu_buttons(buttons)
+
+    def _leave_from_the_words(self) -> None:
+        """Close the wall for the tile the words are of, to open on it again."""
+        self._index = self._index_said
+        self._was_left_for_a_story = True
+        self.close()
+
+    def on_read_pressed(self) -> None:
+        """Close the wall and open the comic at the page of the tile the words are of."""
+        if not self._is_open or self._cursor is None:
+            return
+        tile = self._tiles[self._index_said]
+        self._log(
+            log_markers.WALL_PAGE_READING,
+            title=tile.title.name,
+            page=tile.page or "",
+            name=tile.name,
+        )
+        self._leave_from_the_words()
+        self._on_read_page(tile.title, tile.page)
 
     def on_stories_pressed(self) -> None:
         """Close the wall and go to the list of the stories of the tile the words are of."""
@@ -490,9 +523,7 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         if tag is None:
             return
         self._log(log_markers.WALL_STORIES_OPENING, name=tile.name)
-        self._index = self._index_said
-        self._was_left_for_a_story = True
-        self.close()
+        self._leave_from_the_words()
         self._on_open_tag(tag)
 
     def _act_on(self, outcome: Outcome, *, by_keyboard: bool) -> None:
@@ -574,6 +605,7 @@ def get_wall_screen(
     on_close_screen: Callable[[], None],
     on_open_story: OpenStory,
     on_open_tag: Callable[[Tags], None],
+    on_read_page: Callable[[Titles, str | None], None],
 ) -> WallScreen:
     """Load the walls' kv, the first time, and build a wall's screen.
 
@@ -588,6 +620,8 @@ def get_wall_screen(
         on_open_story: Called, once the wall has closed, to select the story of a tile
             chosen from it.
         on_open_tag: Called, once the wall has closed, to go to the list of a tag's stories.
+        on_read_page: Called, once the wall has closed, to open the comic at a tile's page,
+            which is None for a one-pager, and to come back to the wall when that closes.
 
     Returns:
         The screen, not yet opened.
@@ -606,5 +640,6 @@ def get_wall_screen(
         on_close_screen,
         on_open_story,
         on_open_tag,
+        on_read_page,
         name=screen_name,
     )
