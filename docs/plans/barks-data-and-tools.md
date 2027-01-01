@@ -309,6 +309,11 @@ wait for the maintainer's list of those. The text-only read is due again on 19 p
 14, and one each in 9 and 23), where only speakers have changed, and the balloon types on 14 pages
 of 12 volumes.
 
+*Later on 2027-01-01.* **Volumes 17, 21 and 22 are finished**, the first three. Each was read blind
+against the art with `art_read.py` in barks-ocr, compared with what is stored, and changed only as the
+maintainer ticked. Volumes 21 and 22 needed 57 changes in 4,724 balloons and signs. The other 28
+volumes are still to be read against the art.
+
 **Italics are settled (2026-12-31).** `[i]` marks a different typeface only, never the forward lean
 of the standard capitals. 349 groups in 18 volumes lost it. What is left is the joined script of
 Daisy's Diary and the like, 78 groups in volume 23 and 125 in volume 27. No audit looks at them, so a
