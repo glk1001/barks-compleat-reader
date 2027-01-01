@@ -38,12 +38,12 @@
   },
   "characters": {
     "outputs": {
-      "Characters.zip": "63805cd29423f8e41b4a8ae0b2e03d8fe279b754bb42c28de7ac6a07abec7cb4"
+      "Characters.zip": "59c0f78fb057841a2c25aba0ad713a3c365d74d8c044b450d08b44b3977fd7c3"
     },
     "sources": {
-      "scripts/character_tile_boxes.txt": "a7341576aee8ea7663ad80cc896aa43675032b2478167269ba0bf98e9be57972",
+      "scripts/character_tile_boxes.txt": "ccc6a467b62b42c8f221ca0f8bd9839e4ecf20a50ba2027ec00c3538664a4b5f",
       "scripts/character_tile_choices.txt": "4d7cabfc0c90655f6d9f5a10960b74d9d9383c5183531f1c2f5fea5b1527cddb",
-      "the search index": "39a98c5d970f9f53538434a89baaef7074044380f9195f49d53c622520c515fa"
+      "the search index": "b97b2d677b83e5c171187316ea7f8ee0af4f59b2f3b9b73cd72891df7b7e868f"
     }
   },
   "how-to": {
@@ -198,11 +198,11 @@
   },
   "signs": {
     "outputs": {
-      "Signs and Headlines.zip": "99294d42adbe37b7cdcfe4722663e04a2482c9b065fbe64ae96fde508e0ed471"
+      "Signs and Headlines.zip": "c1a9c66e18c3868c5ec6bbc24276a1c2d9395352fd052b592f75b1cb38e0d582"
     },
     "sources": {
-      "scripts/sign_choices.txt": "addcd51bbc8a95ce4667741e0440dd8b587619c3f028b3af9a8814192f46aaba",
-      "the search index": "39a98c5d970f9f53538434a89baaef7074044380f9195f49d53c622520c515fa"
+      "scripts/sign_choices.txt": "498b7888c4103238183c14b1cc7c469870c7c0aabe88306d0a5b45fb2f6ec248",
+      "the search index": "b97b2d677b83e5c171187316ea7f8ee0af4f59b2f3b9b73cd72891df7b7e868f"
     }
   },
   "silhouettes": {
@@ -216,11 +216,11 @@
   },
   "sound-effects": {
     "outputs": {
-      "Sound Effects.zip": "bfd91d969b7262135bb20e542ff2f6dfbcb5bbae9cc33be433a4e8d6aa5cde40"
+      "Sound Effects.zip": "a05406c50f5f44d358debf22e63cf7e8b7f5732732e5445e7b6a5522b673917e"
     },
     "sources": {
-      "scripts/sound_effect_choices.txt": "770b3d8d7239e48f3262a6705d218a1f5bd835de9047402fa5d4558bb59d57bf",
-      "the search index": "39a98c5d970f9f53538434a89baaef7074044380f9195f49d53c622520c515fa"
+      "scripts/sound_effect_choices.txt": "04dd7503a441425cc97ac5c1c0da0e841ae623efb444f8ccc170487d0c251d6f",
+      "the search index": "b97b2d677b83e5c171187316ea7f8ee0af4f59b2f3b9b73cd72891df7b7e868f"
     }
   },
   "splashes": {
@@ -250,8 +250,8 @@
   },
   "word-statistics": {
     "outputs": {
-      "cloud_1942-46-page.png": "3bb9dc4a410c2b83eebf401f42eae63ea98720d00b170fcce574e6eb51ecbc4e",
-      "cloud_1942-46.png": "0a6aae7fb8129aa982be67b0667ba371cd7cecb77d2b90556032c0143c6ca70b",
+      "cloud_1942-46-page.png": "eaafb26a1f4180889278385a4c56c4e085eb87d48296cad1f4e1804a00bf2d8f",
+      "cloud_1942-46.png": "2559192af0e6ed99409708df2b57b197dd9bfe3ea7228133bfdbb921b935c805",
       "cloud_1947-50-page.png": "213d2cee1d2e699880b69863a0e291d7392c7ca329af9dbbdbcaa9ce0c8dd7ba",
       "cloud_1947-50.png": "1c3a218469882029b042450b3637a015946ee3711e7e7c0ede19b5cb2fed325e",
       "cloud_1951-55-page.png": "16a83d8b814750f2ac3dc7bf754fd4fc1fff14408b2ca320a6a18665910c9828",
@@ -259,53 +259,53 @@
       "cloud_1956-59-page.png": "d381edde2f6c79acdd89d403b11d298a5bb604a8a38cbe1fcfcababd47951d29",
       "cloud_1956-59.png": "ad265a29e889e8a1776ea89ed3eaea505f21d66db626c443af657e3818c50b32",
       "cloud_1960-63-page.png": "0cd5d8ed50963f35418798835574c8be04ee348a6a4ab990713b7ac6c1c550b9",
-      "cloud_1960-63.png": "5a38be940bd9b25d65b9d3ccd487e820152809fca9641a14ae2fcaaa6d0c526d",
+      "cloud_1960-63.png": "c7cf6eb2c5cab9bc82d68c5289a7a8701fecda1a363d771b0ef3d1cc34480f95",
       "cloud_1969-73-page.png": "40a91f3c412a73ee233733cbd1036af06c5aaa842553c958fb27310d81542f53",
       "cloud_1969-73.png": "0911bae02ec2d98644f5f5c2f2f14210d6ee3e9047ab8305983629cdf6ff1dab",
-      "cloud_beagle_boys-page.png": "bacb7560f257545a47f5b3f7455787032b4e58fde72cb9d36d8685e328ed9fc7",
-      "cloud_beagle_boys.png": "8cef913c27a2f6320f85673c66ea4d1205d6d2265497f12f962dd4b2af779faf",
+      "cloud_beagle_boys-page.png": "e784acb8a8435efb673ebf5a9edcd5f4055357ebc017a2d13ad16ca6927a8439",
+      "cloud_beagle_boys.png": "a7007a846c2bfccf6bcfa5a4b5c779e45ae5fbec7fbfbcf16be00cc8a192c811",
       "cloud_daisy-page.png": "2a94fde606434714d9752851caae0f378ef286d857225a35dbbdc9ebd3d8beea",
       "cloud_daisy.png": "dc2d4ed8593d906987fd4cc9b257c2440f56efb7495a664e88d79888c2143b76",
-      "cloud_donald-page.png": "306544d4270b1dbefb62d605c672aea83519450c62b81a32102a74f963b31a87",
-      "cloud_donald.png": "0b213c031ade111de27e2718113e3539d6eb08e65b56a3b0f33f3790c4453d1e",
-      "cloud_exclamations-page.png": "1c8b82218e9d55ca87bdd6f739df888d5c89ffa5dcd6a1671ec798c7fee80600",
-      "cloud_exclamations.png": "fa310a2d66cc9eeb1511c30cdca6cef0c23fe0228f761a898446520a2cc6b9ba",
+      "cloud_donald-page.png": "a880e60334b9c60b57165cb80457c9a71b8e794eb6ffab5fc9a9a92520a57395",
+      "cloud_donald.png": "6414210232d44260dba51c548807724e5325f706029951e783ee2acbe0913285",
+      "cloud_exclamations-page.png": "ed8764259a0c1155a725dfb9f8c91213bc230820438d17aea22f1c7519db23d4",
+      "cloud_exclamations.png": "c5b1e4ebec01dbb6adc9ec3edd2da8bfe420a36ba59d1eb07c7017e4290c7e73",
       "cloud_gladstone-page.png": "65dc4aea9ee9f1c03245eef8376371a0a58ee3db8c28b18399408252039c2ee2",
       "cloud_gladstone.png": "801bfeebbdd378160fb61dc382fec2d98be73403886d53be7d17f178e890c554",
       "cloud_grandma-page.png": "d61fbf13b03f7f096a91511af09b60fc30033e8b4a1731a5b0061f68fddddf5a",
       "cloud_grandma.png": "fe38032c15a84044b1142580a4fa2a56b3041e8c590b682b80c9ec77280675e7",
-      "cloud_gyro-page.png": "bd18afb89f948377e0c42d4f1f3d5ac4f2a1a6443ef91093351f291925b60177",
-      "cloud_gyro.png": "2992fe1ec260ea1e2fcc1cf94ab6949a8fcb5298aa0a532bd01afc9a533ca579",
+      "cloud_gyro-page.png": "01b07a97e6e5b9eb49eef5685656960dd112eeac46ace86d14688d437b081ff4",
+      "cloud_gyro.png": "8ff0f64a1044a99da70934f1a265cb453f6914bc009edc8ab605afbf07f4ee67",
       "cloud_made_up_words-page.png": "e2a0a98aefcab01523b5fc9f11624d6b2b37b117b09ff191d560f9b6c7a2ba6a",
       "cloud_made_up_words.png": "04b1fe5cfda63f88ca0de4eec5b2b58d8d92277c5b2d0eba350d7cbbe73fda60",
-      "cloud_magica-page.png": "de35dfaf88811a5675eb1dc9158f6d57dab1c139d15e61f0824f48201fbf5c0e",
-      "cloud_magica.png": "a71064ee02e3c85de37dc478b383e2448ad8b425487e275ee6b2c365b3e403ef",
+      "cloud_magica-page.png": "c7c88bf30d6f53b441625f81e4a96a77156d988bdb77bb1859a31f22fefeec2b",
+      "cloud_magica.png": "ea992cc778b9c0b4246251e8dcbbba229ea7ee85878d2f6e33a3735863ebb606",
       "cloud_nephews-page.png": "16f0d371f9765bfbc4ce21c5833415b5f919a4f9a904f6a1b3e03cabb1cd6d8b",
       "cloud_nephews.png": "33895a66c76eeb1ff07660ebe7d5cefa4ba90341c3676dccc06eb9830af8b676",
-      "cloud_scrooge-page.png": "b6b2a41c670dede2d0d7300956703e32fb23bf149415c4dcf1030cb5442927ec",
-      "cloud_scrooge.png": "08e9f033fa9752e060ed086beb934477ebc554d74c1146bde0f9fd3707a0126f",
-      "cloud_signs-page.png": "56624c2ef0ef435a2a638108a5bd53c9022ce50656283154b451f47a8892ce5d",
-      "cloud_signs.png": "d9e329f8158689d4d2cd34b07f71266c875804b8fb14cdc601479aa0bbace1fd",
+      "cloud_scrooge-page.png": "4dd146ec45429107fb049c1020026ac03866e9eb0212a2f0954961ab5a066f3c",
+      "cloud_scrooge.png": "abdc6c87863f6f9676c2f4828bbc528bbd959d43ff22d4668bf064b010f28988",
+      "cloud_signs-page.png": "676b92fcd7530e51b52b3ee5bac68c0ec7fa4277938e9310156207d7c6fe6624",
+      "cloud_signs.png": "d9e84fc43ca4e0d5e929a05f0cb3467153ad3415b911126b212d86ce270837b7",
       "cloud_slang-page.png": "1171f75133e41a34f9edca1147ad8a50e2cf5e2f4e2a5b38c7bde1c3e0a148fc",
       "cloud_slang.png": "b0469a29fbb969dd8e290dc9428570ae1be17804e93c4fa3e987f8be60f8c8be",
-      "cloud_slang_1942-50-page.png": "42f67dc32098a0ef866eb023b7eb9e93aff4f9aa474b2b20f672497172d5fdd8",
-      "cloud_slang_1942-50.png": "f7c28af9a78fa1ffb3567f4984a37c9d9e1560859c21396e422f372d2fcf473c",
-      "cloud_slang_1951-73-page.png": "b9b230e8b84b5a8b44c62a01af71f51bca7fde15c45d79681c283a6e68a191b0",
-      "cloud_slang_1951-73.png": "6fc6cae86e6bc4416336259b8777c0fad3639df7631bff2ba0d00b808c7d221f",
-      "cloud_sound_effects-page.png": "bce2126b819d6361c393f514e8f972064fd0482167812e5949160d9f2fd406ad",
-      "cloud_sound_effects.png": "2d93d99cdabb00af49ba0875ef6c16a7010269c6b734dd984fe80e99591d9a11",
-      "dialogue_and_thought_by_year-page.png": "b373667fda7870516c4ea2a55ed7cb339677043a131bf1da17f57d7cbb3f9c9f",
-      "dialogue_and_thought_by_year.png": "a40d6194792bf7f0b781452ce5b1389462adfa3bde7f4e124ab75ffd05cccbd1",
+      "cloud_slang_1942-50-page.png": "e2b8d9efd7396fa16cfd14d0c76b525bf5bdc713c804b6f6702790a3f877b7c9",
+      "cloud_slang_1942-50.png": "23e8fbe326a44d094f1e465582e8af0dd1deb679812945b8cd3cb9bca04906dc",
+      "cloud_slang_1951-73-page.png": "56577d88e3e2879e4c6c3f8964613e7a0b7d63cdb676a5a05b93b2f93b0b84b2",
+      "cloud_slang_1951-73.png": "fda5add6357ebb8fc33002c331807f31b2b61b5a079ad502f3010c1e21e6658d",
+      "cloud_sound_effects-page.png": "eaaee44124fda2b4db65775c3b3f3482d5a16f2d6559e874216ec7cd3ed28a6a",
+      "cloud_sound_effects.png": "5fedb2caf4176e6c41a97bc39c132e6914ba2036ad0f69e17ea6282d08b7847b",
+      "dialogue_and_thought_by_year-page.png": "ca22df021cd983b094a1a2bd3b715fb6064ee864a7cf3fc7246462fb42ce4acb",
+      "dialogue_and_thought_by_year.png": "493b259b481be78641184177d502a7c8099f4cd3cf7b9677704c87665f5dadd2",
       "talk_by_year-page.png": "2f3b5ec3aed1e677ba9479d9d309ab112c26772fa48ce62ee2615308044a77e3",
       "talk_by_year.png": "27b2763cf63548c81889561212b752054151fdb6a3d2a7ecc919b14206053ca0",
       "talkiest_stories-page.png": "6523f9a7f260ecf9ef8277e506ff65f38dc3381282ada5dcface227b8fa8ad3c",
       "talkiest_stories.png": "23fceb860f3d0635f7e5160c8f065033bd03bff21ba9f2dbcf45c1b59c98fbe9",
-      "thought_by_speaker-page.png": "5f5e9448e7f8e3926f14eb1f4b7ca9c72f925c493e0450294cef600584197ed1",
-      "thought_by_speaker.png": "77981c6bf513ee39581f2186d63524e82aa44f7124ac3dcacad8279859b4565b",
-      "thought_by_year-page.png": "53e1ef29682b1026dd8d64d57713e98ea53d99e5956540bab4b54f4a62342640",
-      "thought_by_year.png": "f2c608888ed74dbb5407c6f9603676c7a8e5b7927bbf017c6641db59e60c37f1",
-      "words_by_speaker-page.png": "47b9026358f9197efe502afa31b805624d6a6ef9bc04e92693bd8feef7915df2",
-      "words_by_speaker.png": "e862a8f6bd8f9bb03fb45c40f3a6ea8d687074ede6565cd0de57640d7a817c36",
+      "thought_by_speaker-page.png": "c7b9dc53545af390d5efd3ca4298293f5ca8472d8e4042791b1f8a2c69d595d6",
+      "thought_by_speaker.png": "0f7b69fecdb8b4c57ba0a9a70e982548cd4c27646a2bead8c1db7a03172d7b91",
+      "thought_by_year-page.png": "04b47710fdc32b460dde0bf6e3492cbb4821f2dc663988cbb1fd5c1abb5aebe1",
+      "thought_by_year.png": "ed15a4b210ed736e8a596518fb837f392d01c81adc033222739796e4e25bf639",
+      "words_by_speaker-page.png": "03744a38143bd817e9442b09d5c3651fcf09875cfae824f5c989544a4142bde0",
+      "words_by_speaker.png": "aad2f92f6a60fb0f152a09aef4d524d2464cf44e18cc04ceebf47272b800f361",
       "words_per_balloon-page.png": "49cb0e07ec7238c916b95989dbb908505940c283f91c8f6b3f5607ecd1585b43",
       "words_per_balloon.png": "6d5b187dec1b10d3f58b6915339ebf3bc176ee642b660f31eb328994fe7f3ee4",
       "words_per_page-page.png": "e57182c946ce6234017e7ea517ed33f713a9b6acb5d003c1e3fc0333197ed6f7",
@@ -313,7 +313,7 @@
     },
     "sources": {
       "scripts/slang_words.txt": "8b86a35aa0fd42d069535eb69c3b86cbbce3e0b64f256863d09ecdaf28c9e1c8",
-      "the search index": "f9d8681778fc52ad9dc3a32e467908432b3a68360ed3566846668f504c4f0eec"
+      "the search index": "b97b2d677b83e5c171187316ea7f8ee0af4f59b2f3b9b73cd72891df7b7e868f"
     }
   }
 }

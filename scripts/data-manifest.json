@@ -1,9 +1,14 @@
 {
   "entries": {
     "Barks Panels.zip": {
-      "bytes": 1370284109,
+      "bytes": 1370286658,
       "files": 1,
-      "md5": "fe8b825bf2187ffec0e37a0e3aea6a2e"
+      "md5": "400b72db3137e1ca3714f499fe935eda"
+    },
+    "Characters.zip": {
+      "bytes": 15824550,
+      "files": 1,
+      "md5": "ca33c5a63aab9f3c9c35a7d29784b788"
     },
     "Fantagraphics Volumes Overrides": {
       "bytes": 1363715576,
@@ -11,34 +16,49 @@
       "md5": "169d899593e9fc1ff6a24562553cffd3"
     },
     "Fantagraphics-panel-segments": {
-      "bytes": 6193014,
+      "bytes": 7510510,
       "files": 5845,
-      "md5": "c6ca1796e35e792f485ee8cd80c9706a"
+      "md5": "c28a81a261e89454122e906be3df8031"
     },
     "Indexes": {
-      "bytes": 48076714,
+      "bytes": 48117611,
       "files": 47,
-      "md5": "970a450c42f20159e22f71e14023c14b"
+      "md5": "1aee0e478f7a9562a52efdcb555fd550"
+    },
+    "On the Wall.zip": {
+      "bytes": 16930667,
+      "files": 1,
+      "md5": "63c939ebd0878828de7c5f59b44fbb1a"
     },
     "PNG panels": {
-      "bytes": 4448627926,
+      "bytes": 4448587225,
       "files": 3918,
-      "md5": "d4ef965d7ff55d40bde9e85a147d63e3"
+      "md5": "068e021c53aadc764c21c70e0cb3e7ea"
     },
     "Reader Icons": {
       "bytes": 11498261,
       "files": 58,
       "md5": "4cfc142f94cb2c00480ff81c77bce411"
     },
+    "Signs and Headlines.zip": {
+      "bytes": 23133385,
+      "files": 1,
+      "md5": "8e504ec1cc84c2a42b555ea09ed2f853"
+    },
     "Silhouettes.zip": {
       "bytes": 13604164,
       "files": 1,
       "md5": "34347f1c001dbc84ea340127375ad27f"
     },
+    "Sound Effects.zip": {
+      "bytes": 18312083,
+      "files": 1,
+      "md5": "3ec8c5713ec43e3f521111b6338f93f3"
+    },
     "Statistics": {
-      "bytes": 51837089,
+      "bytes": 51761738,
       "files": 83,
-      "md5": "39c395650c9ed021e6fd9cdb9353fd75"
+      "md5": "d052f1fc35e862604c3d4b5b7a684099"
     },
     "Various": {
       "bytes": 259757349,
@@ -46,11 +66,11 @@
       "md5": "b545a7e7ebf82055184317b280623aae"
     },
     "prebuilt comics": {
-      "bytes": 9746954469,
+      "bytes": 9746670067,
       "files": 474,
-      "md5": "df1e77ba66e537676b3eb8a64ce9ee31"
+      "md5": "29f2a3f69450b5f77cf333bc06001e0b"
     }
   },
-  "written_at": "2026-12-23T04:10:13+00:00",
+  "written_at": "2027-01-01T09:32:38+00:00",
   "written_on": "gregspc2"
 }
