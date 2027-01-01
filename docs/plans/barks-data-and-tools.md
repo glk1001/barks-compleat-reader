@@ -9,7 +9,7 @@
 > - [x] Stage 1, clean-up (2026-12-31)
 > - [x] Stage 2, the export: the core tables, and extra info moved to a text file (2026-12-31)
 > - [x] Stage 3, the export: speech and panels, and the speech tools (2026-12-31)
-> - [ ] Stage 4, `barks`, the lookup command (built 2027-01-01; the older scripts are still there)
+> - [x] Stage 4, `barks`, the lookup command (2027-01-01)
 > - [ ] Stage 5, one status report
 > - [ ] Stage 6, the Workbench
 > - [ ] Stage 7, a public release of the data
@@ -466,8 +466,9 @@ The `just` recipes keep their names and call the new command.
 - [x] **The command**, 2027-01-01: `barks_fantagraphics.lookup`, with its examples in
   `docs/commands.md`. It reads the tables of the export, made from the modules on each call, so the
   two cannot say different things.
-- [ ] **The older scripts go**, each confirmed first, and the recipes in barks-comic-building call
-  `barks`.
+- [x] **The older scripts are gone**, 2027-01-01: the eight that `barks` replaces whole. The recipes
+  `show-volume`, `show-title`, `verify-title` and `page-count` call it. `fantagraphics_info`,
+  `cover_info` and `one_pager_info` stay for stage 5, as they say what is built.
 - **Checked against the older scripts**: the scan of each of the 5,579 story pages is the same, and
   so are the splash pages, 169 in 95 stories.
 - **Splashes are by their tags**, which the nightly check holds to the panels. So `barks splashes`
