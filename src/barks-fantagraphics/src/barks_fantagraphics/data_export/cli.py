@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -26,12 +27,16 @@ SQLITE_FILES: Final = {
     Release.PRIVATE: Path("private/barks-data-private.sqlite"),
 }
 
+# A git hook can have these set, and git then answers for the hook's repo wherever it is asked.
+_GIT_PLACE_VARS: Final = frozenset({"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_PREFIX"})
+
 
 def _would_git_track(folder: Path) -> bool:
     """Return whether git would take a file put in a folder, which need not exist yet."""
     existing = folder.absolute()
     while not existing.is_dir():
         existing = existing.parent
+    env = {name: value for name, value in os.environ.items() if name not in _GIT_PLACE_VARS}
 
     def ask_git(*args: str) -> int:
         try:
@@ -39,6 +44,7 @@ def _would_git_track(folder: Path) -> bool:
                 ["git", "-C", str(existing), *args],  # noqa: S607
                 capture_output=True,
                 check=False,
+                env=env,
             ).returncode
         except FileNotFoundError:
             return -1  # No git, so nothing for it to take.

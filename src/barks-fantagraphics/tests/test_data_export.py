@@ -602,7 +602,7 @@ class TestWriteSqlite:
 class TestCommand:
     @pytest.fixture(autouse=True)
     def _outside_any_hook(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        # A git hook sets these, and git would then answer for this repo wherever it is asked.
+        # A git hook sets these, and the `git init` of a test would then be of this repo.
         for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"):
             monkeypatch.delenv(name, raising=False)
 
@@ -644,6 +644,15 @@ class TestCommand:
         assert "Git would track" in capsys.readouterr().err
         assert not (tmp_path / "data").exists()
         assert cli.main(["export", "--output", str(tmp_path / "build" / "data")]) == 0
+
+    def test_run_by_a_git_hook_it_still_asks_about_its_own_folder(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        hooks_repo, other = tmp_path / "repo", tmp_path / "other"
+        subprocess.run(["git", "init", "-q", str(hooks_repo)], check=True)  # noqa: S603, S607
+        monkeypatch.setenv("GIT_DIR", str(hooks_repo / ".git"))
+        assert cli.main(["export", "--output", str(other)]) == 0
+        assert cli.main(["export", "--output", str(hooks_repo / "data")]) == 1
 
     def test_it_needs_no_git(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         def fail(*_args: object, **_kwargs: object) -> None:
