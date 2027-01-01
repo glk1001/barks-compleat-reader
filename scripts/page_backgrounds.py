@@ -43,6 +43,7 @@ HOW_TO_BACKGROUNDS: Backgrounds = (
     (7, "247.jpg"),
     (8, "248.jpg"),
     (12, "251.jpg"),
+    (7, "254.jpg"),  # Donald and the boys with the square eggs
 )
 
 CENSORSHIP_BACKGROUNDS_DIR = Path(__file__).resolve().parent.parent / "docs/censorship-backgrounds"
