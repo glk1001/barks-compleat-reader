@@ -1576,7 +1576,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             setting="on Donald's mail route",
             balloons=(
                 QuoteBalloon("other:a fisherman", "CONFOUND IT! YOU BRING NOTHING BUT BILLS, BILLS, BILLS!"),
-                QuoteBalloon("Donald", "BILLS — AND JOY TO LONELY LIVES! AND MAIL-ORDER HATS TO RUSTIC WIVES!"),
+                QuoteBalloon("Donald", "BILLS — AND JOY TO LONELY LIVES! AND MAIL-ORDER HATS TO RUSTIC ♪ WIVES! ♫"),
             ),
         ),
         QuoteEntry(
@@ -5694,7 +5694,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.DONALD_DUCK_AND_THE_MUMMYS_RING, page="24",
             setting="the Bey of El Dagga works out that there are live people in his mummy cases",
             balloons=(
-                QuoteBalloon("other:the Bey", "I DIDN'T ATTEND YARVARD UNIVERSITY WITHOUT LEARNING SOMETHING! MUMMIES DON'T EAT!"),
+                QuoteBalloon("Bey of El Dagga", "I DIDN'T ATTEND YARVARD UNIVERSITY WITHOUT LEARNING SOMETHING! MUMMIES DON'T EAT!"),
             ),
         ),
         QuoteEntry(
@@ -5897,7 +5897,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.SCREAMING_COWBOY_THE, page="1",
             setting="the song he has sold",
             balloons=(
-                QuoteBalloon("Donald", "OH, BURY ME THAR WITH MY BATTERED GIT-TAR A-SCREAMIN' MY HEART OUT FER YEW"),
+                QuoteBalloon("Donald", "OH, BURY ME THAR ♪ ♫ WITH MY BATTERED GIT-TAR ♯ ♩ ♭ A-SCREAMIN' MY HEART OUT FER YEW ♫"),
             ),
         ),
         QuoteEntry(
@@ -6035,7 +6035,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.SECRET_OF_HONDORICA, page="6",
             setting="setting off to find a treasure",
             balloons=(
-                QuoteBalloon("Gladstone", "I DON'T KNOW WHETHER HONDORICA IS NORTH OF ALASKA OR SOUTH OF PHILADELPHIA, SO I'LL HAVE TO DEPEND ON MY SUPER GOOD LUCK TO GET ME THERE!"),
+                QuoteBalloon("Gladstone", "I DON'T KNOW WHETHER HONDORICA IS NORTH OF ALASKA OR SOUTH OF PHILADELPHIA, SO I'LL HAVE TO DEPEND ON MY SUPER GOOD LUCK TO GET ME THERE!", THOUGHT),
             ),
         ),
         QuoteEntry(
@@ -6049,7 +6049,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.DONALDS_RAUCOUS_ROLE, page="10",
             setting="a retired cheese-taster takes down his alpenhorn",
             balloons=(
-                QuoteBalloon("other:the cheese-taster", "AND I MUST BLOW IT! I, WHOSE LOUDEST SOUND TO DATE WAS MADE ONCE WHEN MY TEETH CRUNCHED A CARAWAY SEED IN A BIT OF SPICED GRUYERE!", THOUGHT),
+                QuoteBalloon("other:the cheese-taster", "AND I MUST BLOW IT! I, WHOSE LOUDEST SOUND TO DATE WAS MADE ONCE WHEN MY TEETH CRUNCHED A CARAWAY SEED IN A BIT OF SPICED GRUYÈRE!", THOUGHT),
             ),
         ),
         QuoteEntry(
@@ -6573,7 +6573,7 @@ BARKS_QUOTES: dict[QuoteTheme, tuple[QuoteEntry, ...]] = {
             title=Titles.NO_SUCH_VARMINT, page="28",
             setting="Donald is a snake charmer again",
             balloons=(
-                QuoteBalloon("Dewey", "PEOPLE ARE FUNNY! SOME ARE GREAT-"),
+                QuoteBalloon("Dewey", "PEOPLE ARE FUNNY! SOME ARE GREAT —"),
                 QuoteBalloon("nephews", "AND SOME ARE LIKE UNCA DONALD!"),
             ),
         ),
