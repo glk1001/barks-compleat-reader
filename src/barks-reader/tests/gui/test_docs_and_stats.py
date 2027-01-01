@@ -227,7 +227,12 @@ def test_the_how_to_opens_from_its_node_a_page_at_a_time_and_closes_onto_it(
         open_document(d, nodes.HOW_TO_DOCUMENT)
     pages = _pages_opened(d, nodes.HOW_TO_DOCUMENT)
     assert pages == expected.document_page_count(expected.how_to_document_dir())
-    d.key_then_wait(pattern(markers.DOCUMENT_PAGE, page=2), "Right")
+    # Every page, as they are numbered: the tenth is after the ninth, not after the first.
+    for page in range(2, pages + 1):
+        d.key_then_wait(pattern(markers.DOCUMENT_PAGE, page=page), "Right")
+    assert fields_of(d, markers.DOCUMENT_PAGE, "filename") == [
+        f"page-{page}.jpg" for page in range(1, pages + 1)
+    ]
     assert fields_of(d, markers.DOCUMENT_RIGHT_PAGE, "page") == []
     _close_document(d)
     assert d.current_node() == nodes.HOW_TO_DOCUMENT

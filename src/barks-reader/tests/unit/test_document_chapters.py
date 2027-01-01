@@ -132,6 +132,20 @@ class TestListDocumentPages:
             tmp_path / "page-002.JPG",
         ]
 
+    def test_the_tenth_page_comes_after_the_ninth(self, tmp_path: Path) -> None:
+        names = [f"page-{number}.jpg" for number in range(1, 13)]
+        for name in sorted(names):
+            (tmp_path / name).touch()
+
+        assert [p.name for p in list_document_pages(tmp_path)] == names
+
+    def test_names_with_no_number_or_only_a_number_are_ordered_too(self, tmp_path: Path) -> None:
+        names = ["2.png", "10.png", "cover.png", "page-001.png", "page-2.png", "page-010.png"]
+        for name in names:
+            (tmp_path / name).touch()
+
+        assert [p.name for p in list_document_pages(tmp_path)] == names
+
     def test_a_missing_folder_has_no_pages(self, tmp_path: Path, loguru_sink: list[str]) -> None:
         """Raised from the press that opens it, a folder a data pack lacks ended the app."""
         gone = tmp_path / "How To"

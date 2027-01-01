@@ -19,6 +19,7 @@ reader asks).
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -32,6 +33,8 @@ if TYPE_CHECKING:
 
 PAGE_IMAGE_EXTENSIONS = frozenset({".jpg", ".jpeg", ".png"})
 DOCUMENT_INFO_FILE = "document.json"
+
+_NUMBER_IN_NAME = re.compile(r"([0-9]+)")
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,7 +59,9 @@ def has_page_images(doc_dir: Path) -> bool:
 
 
 def list_document_pages(doc_dir: Path) -> list[Path]:
-    """Return a document folder's page images, in file-name order.
+    """Return a document folder's page images, in the order of their numbers.
+
+    Going by the letters alone would put ``page-10.jpg`` before ``page-2.jpg``.
 
     Args:
         doc_dir: The folder.
@@ -67,7 +72,10 @@ def list_document_pages(doc_dir: Path) -> list[Path]:
 
     """
     try:
-        return sorted(p for p in doc_dir.iterdir() if p.suffix.lower() in PAGE_IMAGE_EXTENSIONS)
+        return sorted(
+            (p for p in doc_dir.iterdir() if p.suffix.lower() in PAGE_IMAGE_EXTENSIONS),
+            key=_page_order,
+        )
     except OSError as e:
         logger.warning(log_markers.DOCUMENT_FOLDER_UNREADABLE.format(path=doc_dir, error=e))
         return []
@@ -122,6 +130,13 @@ def adjacent_chapter(
     if index is None or not 0 <= index + step < len(chapters):
         return None
     return chapters[index + step]
+
+
+def _page_order(page: Path) -> tuple[list[str | int], str]:
+    # Split on a captured pattern, the numbers are always the odd parts: so two names are
+    # compared text with text and number with number.
+    parts = _NUMBER_IN_NAME.split(page.name)
+    return [int(part) if i % 2 else part for i, part in enumerate(parts)], page.name
 
 
 def _chapter_title(doc_dir: Path) -> str:
