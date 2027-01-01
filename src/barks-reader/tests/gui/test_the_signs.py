@@ -35,6 +35,11 @@ def _in_focus(tile: SignTile) -> str:
     return pattern(markers.NAV_FOCUS, widget=f'WallTileButton "{logged_text(tile.name)}"')
 
 
+def _panel_up(tile: SignTile) -> str:
+    """Return the line of its panel, which the words and their buttons come with."""
+    return pattern(markers.WALL_PANEL_UP, wall=WALL, name=tile.name)
+
+
 def _in_the_order(order: WallOrder[SignTile]) -> str:
     return pattern(markers.WALL_ORDER_CHANGED, wall=WALL, order=order.text)
 
@@ -139,9 +144,9 @@ def test_a_one_pager_is_read_from_its_sign_among_the_others(boot: AppBoot) -> No
     d = _open_the_signs_from_their_node(boot, {"main_screen_layout": SINGLE_PAGE})
     with d.expect(_in_the_order(BY_KIND)), d.expect(_in_focus(by_kind[0])):
         taps.tap(d, text=BY_KIND.text)
-    for step in by_kind[1 : index + 1]:
-        d.key_then_wait(_in_focus(step), "Right")
-    d.settle()
+    with d.expect(_panel_up(tile)):
+        for step in by_kind[1 : index + 1]:
+            d.key_then_wait(_in_focus(step), "Right")
     with d.expect(d.ALL_IMAGES_LOADED, timeout=30):
         taps.tap(d, text="Read this page")
     assert d.current_page() > 0

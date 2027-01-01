@@ -323,8 +323,8 @@ def test_a_page_is_read_from_the_wall_and_its_close_is_the_wall_again(
     _, tile = expected.sound_effects()[:2]
     assert tile.page is not None
     d = _open_the_sound_effects_from_its_node(boot, {"main_screen_layout": layout})
-    d.key_then_wait(_in_focus(tile), "Right")
-    d.settle()
+    with d.expect(_in_focus(tile)), d.expect(_panel_up(tile, ANY_SOURCE)):
+        d.key("Right")  # the button comes with the words, once the panel is loaded
 
     # Escape is on Close. The order's button is beside it, and this one beside that.
     d.key_then_wait(d.MENU_ENTERED, "Escape")
@@ -340,6 +340,7 @@ def test_a_page_is_read_from_the_wall_and_its_close_is_the_wall_again(
         pattern(markers.GOING_BACK_TO_NODE, name=nodes.SOUND_EFFECTS),
         pattern(markers.WALL_RESUMED, wall=WALL, name=tile.word),
         _in_focus(tile),
+        _panel_up(tile, ANY_SOURCE),
         SOUND_EFFECTS_ENTERED,
     )
     with contextlib.ExitStack() as stack:
@@ -347,7 +348,6 @@ def test_a_page_is_read_from_the_wall_and_its_close_is_the_wall_again(
             stack.enter_context(d.expect(line))
         d.close_reader()
     assert d.current_node() == nodes.SOUND_EFFECTS
-    d.settle()
 
     with d.expect(_reading(tile)), d.expect(d.ALL_IMAGES_LOADED, timeout=30):
         taps.tap(d, text=READ_THIS_PAGE)
@@ -366,13 +366,14 @@ def test_a_page_is_read_from_the_wall_and_its_close_is_the_wall_again(
 
 def test_round_trips_to_a_page_and_back_leave_nothing_behind(boot: AppBoot) -> None:
     """From the wall into the comic and back to the wall: again and again."""
+    panel_up = _panel_up(expected.sound_effects()[0], ANY_SOURCE)
     d = _open_the_sound_effects_from_its_node(boot, {"main_screen_layout": SINGLE_PAGE})
-    d.settle()
+    d.wait_for(panel_up)
 
     def round_trip() -> None:
         with d.expect(d.ALL_IMAGES_LOADED, timeout=30):
             taps.tap(d, text=READ_THIS_PAGE)
-        with d.expect(RESUMED), d.expect(SOUND_EFFECTS_ENTERED):
+        with d.expect(RESUMED), d.expect(panel_up), d.expect(SOUND_EFFECTS_ENTERED):
             d.close_reader()
         d.settle()
 

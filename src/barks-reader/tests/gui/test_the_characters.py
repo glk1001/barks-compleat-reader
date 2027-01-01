@@ -41,6 +41,11 @@ def _in_the_order(order: WallOrder[CharacterTile]) -> str:
     return pattern(markers.WALL_ORDER_CHANGED, wall=WALL, order=order.text)
 
 
+def _panel_up(tile: CharacterTile) -> str:
+    """Return the line of its panel, which the words and their buttons come with."""
+    return pattern(markers.WALL_PANEL_UP, wall=WALL, name=tile.name)
+
+
 def _opening(tile: CharacterTile) -> str:
     return pattern(
         markers.WALL_STORY_OPENING,
@@ -148,8 +153,8 @@ def test_a_tap_goes_to_a_character_and_the_next_opens_the_story(boot: AppBoot) -
     # A tap leaves the keys with the tree, so Go Back needs no Escape first.
     with d.expect(_in_focus(tile)), d.expect(CHARACTERS_ENTERED):
         d.go_back()
-    d.key_then_wait(_in_focus(first), "Left")
-    d.settle()  # the words come with the panel, once it is loaded
+    with d.expect(_in_focus(first)), d.expect(_panel_up(first)):
+        d.key("Left")
     with d.expect(_opening(first)), d.expect(MAIN_ENTERED):
         taps.tap(d, kv_id="wall_panel_words")
 
@@ -164,9 +169,9 @@ def test_a_characters_stories_are_listed_in_the_tree_and_go_back_returns(
     d = _open_the_characters_from_its_node(boot, {"main_screen_layout": layout})
     _, shown = taps.targets(d)
     assert not [each for each in shown if each.text == ALL_STORIES]
-    for step in by_stories[1 : index + 1]:
-        d.key_then_wait(_in_focus(step), "Right")
-    d.settle()  # the button comes with the words, once the panel is loaded
+    with d.expect(_panel_up(tile)):
+        for step in by_stories[1 : index + 1]:
+            d.key_then_wait(_in_focus(step), "Right")
 
     # Escape is on Close, and the button is the first of those the keys reach from the bar.
     d.key_then_wait(d.MENU_ENTERED, "Escape")
@@ -192,10 +197,10 @@ def test_a_characters_stories_are_listed_in_the_tree_and_go_back_returns(
     with (
         d.expect(pattern(markers.WALL_RESUMED, wall=WALL, name=tile.name)),
         d.expect(_in_focus(tile)),
+        d.expect(_panel_up(tile)),
         d.expect(CHARACTERS_ENTERED),
     ):
         d.go_back()
-    d.settle()
     with contextlib.ExitStack() as stack:
         for line in list_opens:
             stack.enter_context(d.expect(line))
@@ -213,9 +218,9 @@ def test_round_trips_to_the_characters_and_a_list_leave_nothing_behind(boot: App
     d = _open_the_characters_from_its_node(boot, {"main_screen_layout": SINGLE_PAGE})
 
     def to_the_list_and_out() -> None:
-        for step in by_stories[1 : index + 1]:
-            d.key_then_wait(_in_focus(step), "Right")
-        d.settle()
+        with d.expect(_panel_up(tile)):
+            for step in by_stories[1 : index + 1]:
+                d.key_then_wait(_in_focus(step), "Right")
         with d.expect(pattern(markers.GOTO_TAG, tag=tile.name)), d.expect(MAIN_ENTERED):
             taps.tap(d, text=ALL_STORIES)
         with d.expect(_in_focus(tile)), d.expect(CHARACTERS_ENTERED):
