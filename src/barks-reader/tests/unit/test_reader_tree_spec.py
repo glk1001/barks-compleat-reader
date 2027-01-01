@@ -17,6 +17,7 @@ from barks_fantagraphics.barks_tags import (
     BARKS_TAG_CATEGORIES,
     BARKS_TAG_CATEGORIES_TITLES,
     BARKS_TAG_GROUPS,
+    ONE_OFF_CHARACTER_LETTERS,
     TagCategories,
     TagGroups,
     Tags,
@@ -658,9 +659,22 @@ class TestStoriesSubtree:
             elif isinstance(destination, TagGroupDestination):
                 seen["group"] += 1
                 assert spec.text == f"[b]{destination.tag_group.value}[/b]"
-                assert spec.lazy_children is None
+                members = BARKS_TAG_GROUPS[destination.tag_group]
+                # Only the one-off characters, by far the most rows, wait to be opened.
+                children = spec.children
+                if destination.tag_group in ONE_OFF_CHARACTER_LETTERS:
+                    assert children == ()
+                    assert spec.lazy_children is not None
+                    assert spec.lazy_tags == tuple(members)
+                    children = spec.lazy_children()
+                else:
+                    assert spec.lazy_children is None
+                    assert spec.lazy_tags == ()
                 # A group node is only useful if it holds the group's tags.
-                assert len(spec.children) == len(BARKS_TAG_GROUPS[destination.tag_group])
+                assert len(children) == len(members)
+                for child in children:
+                    check(child)
+                return
             elif isinstance(destination, TagDestination):
                 seen["tag"] += 1
                 # Favourites are patched to an empty list by the `specs` fixture. The

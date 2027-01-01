@@ -274,7 +274,49 @@ class TestLookupNodeCollection:
         _build_with_spec(tree_builder, *specs)
 
         added = [c.args[0] for c in mock_dependencies["reader_tree_view"].add_node.call_args_list]
-        assert tree_builder.tag_nodes == {Tags.BLACK_PETE: added[0], Tags.GUS_GOOSE: added[1]}
+        assert tree_builder.find_tag_node(Tags.BLACK_PETE) is added[0]
+        assert tree_builder.find_tag_node(Tags.GUS_GOOSE) is added[1]
+        assert tree_builder.find_tag_node(Tags.AIRPLANES) is None
+
+    @pytest.mark.parametrize("lazy_first", [True, False])
+    def test_a_lazy_groups_tag_is_made_when_it_is_looked_for(
+        self,
+        tree_builder: ReaderTreeBuilder,
+        mock_dependencies: dict[str, MagicMock],
+        lazy_first: bool,
+    ) -> None:
+        # The Gneezles are a one-off character and a cultural group: the first is kept.
+        def tag_spec(text: str, tag: Tags) -> NodeSpec:
+            return NodeSpec(
+                kind=NodeKind.STORY_GROUP, text=text, destination=TagDestination(tag=tag)
+            )
+
+        group = NodeSpec(
+            kind=NodeKind.STORY_GROUP,
+            text="G",
+            lazy_children=lambda: (
+                tag_spec("lazy Gneezles", Tags.GNEEZLES),
+                tag_spec("lazy Gus", Tags.GUS_GOOSE),
+            ),
+            lazy_tags=(Tags.GNEEZLES, Tags.GUS_GOOSE),
+        )
+        made_at_once = tag_spec("Gneezles", Tags.GNEEZLES)
+        specs = (group, made_at_once) if lazy_first else (made_at_once, group)
+        add_node = mock_dependencies["reader_tree_view"].add_node
+
+        _build_with_spec(tree_builder, *specs)
+        assert add_node.call_count == len(specs)  # the lazy rows are not made
+
+        gneezles = tree_builder.find_tag_node(Tags.GNEEZLES)
+        gus = tree_builder.find_tag_node(Tags.GUS_GOOSE)
+
+        assert gneezles is not None
+        assert gneezles.text == ("lazy Gneezles" if lazy_first else "Gneezles")
+        assert gus is not None
+        assert gus.text == "lazy Gus"
+        assert tree_builder.find_tag_node(Tags.GNEEZLES) is gneezles
+        # Made once, however often they are looked for.
+        assert add_node.call_count == len(specs) + len(group.lazy_tags)
 
     def test_cs_year_range_nodes_are_not_indexed(self, tree_builder: ReaderTreeBuilder) -> None:
         spec = NodeSpec(

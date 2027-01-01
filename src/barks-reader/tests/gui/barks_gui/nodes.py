@@ -27,6 +27,14 @@ THEMES = ["Themes", "Categories", "The Stories", "root"]
 # Booted onto, Places heads the tree's view, its 68 rows running past the bottom at any
 # window height the app picks.
 PLACES = ["Places", "Categories", "The Stories", "root"]
+# Its letter groups' rows are made as each is opened, and not at startup.
+ONE_OFF_CHARACTERS = [
+    "One-off Characters",
+    "Characters",
+    "Categories",
+    "The Stories",
+    "root",
+]
 SPEECH_INDEX = ["Speech Bubble Index", "Indexes", "root"]
 MAIN_INDEX = ["Main Index", "Indexes", "root"]
 NAMES_INDEX = ["Names", "Speech Bubble Index", "Indexes", "root"]
@@ -100,6 +108,8 @@ LOST_IN_THE_ANDES_UNDER_AWFULTONIANS = [
     "The Stories",
     "root",
 ]
+# A story under its one-off character, the first of the first letter group.
+GOOD_DEEDS_UNDER_ALVIS_LESSLY = ["GOOD_DEEDS_THE", "Alvis Lessly", "A", *ONE_OFF_CHARACTERS]
 # And under a splash tag, which groups its titles by year: its splash is page 17.
 LOST_IN_THE_ANDES_UNDER_SPLASH = [
     "LOST_IN_THE_ANDES",

@@ -19,6 +19,7 @@ from barks_fantagraphics.barks_tags import (
     BARKS_TAG_CATEGORIES,
     BARKS_TAG_CATEGORIES_TITLES,
     BARKS_TAG_GROUPS,
+    ONE_OFF_CHARACTER_LETTERS,
     TagCategories,
     TagGroups,
     Tags,
@@ -246,8 +247,10 @@ class NodeSpec:
     """One navigable node: everything the walker needs to build its widget.
 
     `children` are built immediately; `lazy_children` is a zero-arg factory
-    whose specs are built on the node's first expansion (title rows are
-    deferred this way to keep the startup tree build fast). With
+    whose specs are built on the node's first expansion (title rows, and the
+    hundreds of one-off characters, are deferred this way to keep the startup
+    tree build fast). `lazy_tags` names the tags those specs will be of, so that
+    one can be gone to before its row is made. With
     `repopulate_on_expand`, the factory is instead re-run on *every*
     expansion, replacing the previous children (the random-title nodes).
     """
@@ -260,6 +263,7 @@ class NodeSpec:
     fanta_info: FantaComicBookInfo | None = None
     children: tuple[NodeSpec, ...] = field(default=())
     lazy_children: Callable[[], tuple[NodeSpec, ...]] | None = None
+    lazy_tags: tuple[Tags, ...] = ()
     repopulate_on_expand: bool = False
     # A tick-box row's: asked when the row is made, for whether it starts ticked.
     ticked: Callable[[], bool] | None = None
@@ -1224,11 +1228,23 @@ class _SpecBuilder:
         return tuple(specs)
 
     def _tag_group_spec(self, tag_group: TagGroups) -> NodeSpec:
+        members = BARKS_TAG_GROUPS[tag_group]
+        text = get_bold_markup_text(tag_group.value)
+        destination = TagGroupDestination(tag_group=tag_group)
+        if tag_group in ONE_OFF_CHARACTER_LETTERS:
+            # Two rows in five of the whole tree, were they made at startup.
+            return NodeSpec(
+                kind=NodeKind.STORY_GROUP,
+                text=text,
+                destination=destination,
+                lazy_children=partial(self._tag_or_group_specs, members),
+                lazy_tags=tuple(tag for tag in members if isinstance(tag, Tags)),
+            )
         return NodeSpec(
             kind=NodeKind.STORY_GROUP,
-            text=get_bold_markup_text(tag_group.value),
-            destination=TagGroupDestination(tag_group=tag_group),
-            children=self._tag_or_group_specs(BARKS_TAG_GROUPS[tag_group]),
+            text=text,
+            destination=destination,
+            children=self._tag_or_group_specs(members),
         )
 
     def _tag_spec(self, tag: Tags) -> NodeSpec:

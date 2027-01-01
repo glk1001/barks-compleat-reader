@@ -145,7 +145,7 @@ class TestNavigationCoordinator:
     ) -> None:
         tree_manager, pete = MagicMock(), MagicMock()
         nav_coord.set_tree_view_manager(tree_manager)
-        nav_coord.set_tag_nodes({Tags.BLACK_PETE: pete, Tags.GUS_GOOSE: MagicMock()})
+        nav_coord.set_tag_node_finder({Tags.BLACK_PETE: pete, Tags.GUS_GOOSE: MagicMock()}.get)
 
         nav_coord.navigate_to_tag(Tags.BLACK_PETE)
 

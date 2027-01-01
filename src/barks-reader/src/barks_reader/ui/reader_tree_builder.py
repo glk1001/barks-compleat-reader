@@ -94,7 +94,9 @@ class ReaderTreeBuilder:
         # no row of its own, lands on the node of its series.
         self.series_nodes: dict[str, ButtonTreeViewNode] = {}
         # Each tag's node, with its stories under it: the first, of a tag in two groups.
-        self.tag_nodes: dict[Tags, ButtonTreeViewNode] = {}
+        self._tag_nodes: dict[Tags, ButtonTreeViewNode] = {}
+        # The node each tag's own is made under, of the tags whose rows are made lazily.
+        self._lazy_tag_parents: dict[Tags, ButtonTreeViewNode] = {}
 
         self._press_handlers: dict[PressAction, Callable | None] = {
             PressAction.TOGGLE_ONLY: None,
@@ -150,6 +152,20 @@ class ReaderTreeBuilder:
 
         self._reader_tree_events.finished_building()
 
+    def find_tag_node(self, tag: Tags) -> ButtonTreeViewNode | None:
+        """Return the node of `tag`, making the rows of the group it is in if they are not yet.
+
+        Args:
+            tag: The tag.
+
+        Returns:
+            Its node, the first of a tag in two groups; None if the tree has none.
+
+        """
+        if (parent := self._lazy_tag_parents.get(tag)) is not None:
+            parent.ensure_populated()
+        return self._tag_nodes.get(tag)
+
     def _add_node(self, spec: NodeSpec, parent: ButtonTreeViewNode | None) -> None:
         if spec.kind is NodeKind.TITLE_ROW:
             assert spec.fanta_info is not None
@@ -179,7 +195,7 @@ class ReaderTreeBuilder:
         if spec.register_as is not None:
             self._registration_hooks[spec.register_as](node)
 
-        self._collect_lookup_node(spec, node)
+        self._collect_lookup_node(spec, node, parent)
 
         for child_spec in spec.children:
             self._add_node(child_spec, parent=node)
@@ -242,7 +258,9 @@ class ReaderTreeBuilder:
         {YearRangeKind.CHRONO, YearRangeKind.ONE_PAGER, YearRangeKind.COVER}
     )
 
-    def _collect_lookup_node(self, spec: NodeSpec, node: ButtonTreeViewNode) -> None:
+    def _collect_lookup_node(
+        self, spec: NodeSpec, node: ButtonTreeViewNode, parent: ButtonTreeViewNode | None
+    ) -> None:
         """Index the nodes the `NavigationCoordinator` needs for its goto flows."""
         destination = spec.destination
         if (
@@ -253,8 +271,16 @@ class ReaderTreeBuilder:
             self.year_range_nodes[key] = node
         elif isinstance(destination, SeriesDestination):
             self.series_nodes[destination.series_name] = node
-        elif isinstance(destination, TagDestination):
-            self.tag_nodes.setdefault(destination.tag, node)
+        elif (
+            isinstance(destination, TagDestination)
+            # A tag of an earlier group whose rows are made lazily is that group's.
+            and self._lazy_tag_parents.get(destination.tag, parent) is parent
+        ):
+            self._tag_nodes.setdefault(destination.tag, node)
+
+        for tag in spec.lazy_tags:
+            if tag not in self._tag_nodes:
+                self._lazy_tag_parents.setdefault(tag, node)
 
     def _defer_node_population(
         self,

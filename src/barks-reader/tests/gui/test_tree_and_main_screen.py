@@ -68,6 +68,35 @@ def test_series_covers_expands_into_year_ranges(boot: AppBoot) -> None:
     d.key_then_wait(pattern(markers.NEW_SELECTED_NODE, name=nodes.YEAR_RANGE_NODE), "Down")
 
 
+def test_a_letter_of_one_off_characters_makes_its_rows_as_it_opens(boot: AppBoot) -> None:
+    """The letter's characters are made on its opening, once, and one opens on its story."""
+    story, character, letter = nodes.GOOD_DEEDS_UNDER_ALVIS_LESSLY[:3]
+    made = pattern(markers.POPULATED_NODE, name=letter)
+    d = boot(nodes.ONE_OFF_CHARACTERS)
+    assert d.match_count(made) == 0
+    d.select_node(letter)
+    d.key_then_wait(made, "Return")
+    d.key_then_wait(pattern(markers.NEW_SELECTED_NODE, name=character), "Down")
+    d.key_then_wait(pattern(markers.NEW_SELECTED_NODE, name=story), "Return")
+
+    d.key_then_wait(pattern(markers.NEW_SELECTED_NODE, name=character), "Left")
+    d.key_then_wait(pattern(markers.NEW_SELECTED_NODE, name=letter), "Up")
+    d.key_then_wait(pattern(markers.NODE_COLLAPSED, name=letter), "Left")
+    d.key_then_wait(pattern(markers.NODE_EXPANDED, name=letter), "Return")
+    d.key_then_wait(pattern(markers.NEW_SELECTED_NODE, name=character), "Down")
+    assert d.match_count(made) == 1
+
+
+def test_a_story_left_under_a_one_off_character_is_restored(boot: AppBoot) -> None:
+    """The rows down to it are made as the app starts on it, and no other letter's."""
+    d = boot(nodes.GOOD_DEEDS_UNDER_ALVIS_LESSLY)
+    story, character, letter = nodes.GOOD_DEEDS_UNDER_ALVIS_LESSLY[:3]
+    assert d.current_node() == story
+    for name in (letter, character):
+        assert d.match_count(pattern(markers.POPULATED_NODE, name=name)) == 1
+    assert d.match_count(pattern(markers.POPULATED_NODE, name="B")) == 0
+
+
 def test_menu_mode_wraps_both_ways(boot: AppBoot) -> None:
     """The action-bar menu opens on Go Back and wraps at both ends."""
     d = boot(nodes.GHOST_OF_THE_GROTTO)

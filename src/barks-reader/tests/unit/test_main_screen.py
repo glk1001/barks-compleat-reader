@@ -1750,7 +1750,7 @@ class TestWhatTheMainScreenHandsOn:
         coordinator = main_screen._nav_coord
         coordinator.set_year_range_nodes.assert_called_once_with(builder.year_range_nodes)
         coordinator.set_series_nodes.assert_called_once_with(builder.series_nodes)
-        coordinator.set_tag_nodes.assert_called_once_with(builder.tag_nodes)
+        coordinator.set_tag_node_finder.assert_called_once_with(builder.find_tag_node)
         main_screen._app_initializer.start.assert_called_once_with(
             builder, main_screen._on_tree_build_finished
         )

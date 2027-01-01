@@ -858,7 +858,7 @@ class MainScreen(ReaderScreen, DropdownNavMixin, ActionBarNavMixin):
 
         self._nav_coord.set_year_range_nodes(tree_builder.year_range_nodes)
         self._nav_coord.set_series_nodes(tree_builder.series_nodes)
-        self._nav_coord.set_tag_nodes(tree_builder.tag_nodes)
+        self._nav_coord.set_tag_node_finder(tree_builder.find_tag_node)
         self._app_initializer.start(tree_builder, self._on_tree_build_finished)
 
     def _show_read_states(self) -> None:

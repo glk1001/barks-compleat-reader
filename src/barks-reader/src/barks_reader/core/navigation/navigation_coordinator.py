@@ -131,7 +131,7 @@ class NavigationCoordinator:
         self._tree: TreePort | None = None
         self._year_range_nodes: Mapping[YearRangeKey, GroupNodePort] = {}
         self._series_nodes: Mapping[str, TreeNode] = {}
-        self._tag_nodes: Mapping[Tags, TreeNode] = {}
+        self._find_tag_node: Callable[[Tags], TreeNode | None] = lambda _tag: None
         self._current_fanta_info: FantaComicBookInfo | None = None
         self._read_comic_view_state: ViewStates | None = None
         # A tag's pages in the comic open now, for the goto-page row when it closes.
@@ -150,9 +150,9 @@ class NavigationCoordinator:
         """Set each series' node, by the series' name (deferred: filled by the tree build)."""
         self._series_nodes = series_nodes
 
-    def set_tag_nodes(self, tag_nodes: Mapping[Tags, TreeNode]) -> None:
-        """Set each tag's node (deferred: filled by the tree build)."""
-        self._tag_nodes = tag_nodes
+    def set_tag_node_finder(self, find_tag_node: Callable[[Tags], TreeNode | None]) -> None:
+        """Set what returns a tag's node, made if need be (deferred: the tree builder's)."""
+        self._find_tag_node = find_tag_node
 
     # === State queries ===
 
@@ -332,7 +332,7 @@ class NavigationCoordinator:
             RuntimeError: The tree has no node for it.
 
         """
-        tag_node = self._tag_nodes.get(tag)
+        tag_node = self._find_tag_node(tag)
         if tag_node is None:
             msg = f"No node found for the tag '{tag.value}'."
             raise RuntimeError(msg)
