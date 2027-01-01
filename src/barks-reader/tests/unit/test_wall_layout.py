@@ -52,37 +52,60 @@ def wall() -> WallLayout:
     return WallLayout(100, 34, boxes, rows)
 
 
+# The property tests are at module level, not methods of the classes below: mutmut calls
+# pytest.main() many times in one process, and a class's @given then trips Hypothesis's
+# differing_executors check, which stops the whole mutation run (docs/mutation-testing.md).
+
+
+@given(aspects=_ASPECTS, width=_WIDTHS)
+def test_every_tile_is_laid_once_and_in_order(aspects: list[float], width: int) -> None:
+    wall = lay_the_wall(aspects, width, _GAP, _ROWS_ACROSS)
+    assert len(wall.boxes) == len(aspects)
+    laid = [index for row in wall.rows for index in range(row.first, row.end)]
+    assert laid == list(range(len(aspects)))
+
+
+@given(aspects=_ASPECTS, width=_WIDTHS)
+def test_every_row_fills_the_width_with_the_gap_between_its_tiles(
+    aspects: list[float], width: int
+) -> None:
+    wall = lay_the_wall(aspects, width, _GAP, _ROWS_ACROSS)
+    for row in wall.rows:
+        boxes = wall.boxes[row.first : row.end]
+        assert boxes[0].left == 0
+        assert boxes[-1].left + boxes[-1].width == width
+        for before, after in itertools.pairwise(boxes):
+            assert after.left - (before.left + before.width) == _GAP
+        assert {(box.top, box.height) for box in boxes} == {(row.top, row.height)}
+
+
+@given(aspects=_ASPECTS, width=_WIDTHS)
+def test_the_rows_are_one_under_another_down_to_the_walls_foot(
+    aspects: list[float], width: int
+) -> None:
+    wall = lay_the_wall(aspects, width, _GAP, _ROWS_ACROSS)
+    assert wall.rows[0].top == 0
+    for above, below in itertools.pairwise(wall.rows):
+        assert below.top - (above.top + above.height) == _GAP
+    assert wall.rows[-1].top + wall.rows[-1].height == wall.height
+
+
+@given(aspects=st.lists(st.floats(0.8, 2.2), min_size=20, max_size=60), data=st.data())
+def test_as_many_up_as_down_is_the_tile_it_was(aspects: list[float], data: st.DataObject) -> None:
+    """The rows' tiles do not line up, and going by each one's own middle would drift."""
+    wall = lay_the_wall(aspects, 800, _GAP, _ROWS_ACROSS)
+    start = data.draw(st.integers(0, len(aspects) - 1))
+    cursor = WallCursor(wall, start)
+    steps = len(wall.rows) - 1 - wall.row_of(start)
+    for _ in range(steps):
+        cursor.press(KEY_DOWN)
+    assert wall.row_of(cursor.index) == len(wall.rows) - 1
+    for _ in range(steps):
+        cursor.press(KEY_UP)
+    assert cursor.index == start
+
+
 class TestTheRows:
-    @given(aspects=_ASPECTS, width=_WIDTHS)
-    def test_every_tile_is_laid_once_and_in_order(self, aspects: list[float], width: int) -> None:
-        wall = lay_the_wall(aspects, width, _GAP, _ROWS_ACROSS)
-        assert len(wall.boxes) == len(aspects)
-        laid = [index for row in wall.rows for index in range(row.first, row.end)]
-        assert laid == list(range(len(aspects)))
-
-    @given(aspects=_ASPECTS, width=_WIDTHS)
-    def test_every_row_fills_the_width_with_the_gap_between_its_tiles(
-        self, aspects: list[float], width: int
-    ) -> None:
-        wall = lay_the_wall(aspects, width, _GAP, _ROWS_ACROSS)
-        for row in wall.rows:
-            boxes = wall.boxes[row.first : row.end]
-            assert boxes[0].left == 0
-            assert boxes[-1].left + boxes[-1].width == width
-            for before, after in itertools.pairwise(boxes):
-                assert after.left - (before.left + before.width) == _GAP
-            assert {(box.top, box.height) for box in boxes} == {(row.top, row.height)}
-
-    @given(aspects=_ASPECTS, width=_WIDTHS)
-    def test_the_rows_are_one_under_another_down_to_the_walls_foot(
-        self, aspects: list[float], width: int
-    ) -> None:
-        wall = lay_the_wall(aspects, width, _GAP, _ROWS_ACROSS)
-        assert wall.rows[0].top == 0
-        for above, below in itertools.pairwise(wall.rows):
-            assert below.top - (above.top + above.height) == _GAP
-        assert wall.rows[-1].top + wall.rows[-1].height == wall.height
-
     def test_a_tile_keeps_its_shape(self) -> None:
         aspects = [0.9, 1.3, 2.0, 1.1] * 10
         wall = lay_the_wall(aspects, 800, _GAP, _ROWS_ACROSS)
@@ -162,22 +185,6 @@ class TestTheKeys:
         cursor = WallCursor(wall, 1)
         assert cursor.press(KEY_UP) is Outcome.NOTHING
         assert cursor.index == 1
-
-    @given(aspects=st.lists(st.floats(0.8, 2.2), min_size=20, max_size=60), data=st.data())
-    def test_as_many_up_as_down_is_the_tile_it_was(
-        self, aspects: list[float], data: st.DataObject
-    ) -> None:
-        """The rows' tiles do not line up, and going by each one's own middle would drift."""
-        wall = lay_the_wall(aspects, 800, _GAP, _ROWS_ACROSS)
-        start = data.draw(st.integers(0, len(aspects) - 1))
-        cursor = WallCursor(wall, start)
-        steps = len(wall.rows) - 1 - wall.row_of(start)
-        for _ in range(steps):
-            cursor.press(KEY_DOWN)
-        assert wall.row_of(cursor.index) == len(wall.rows) - 1
-        for _ in range(steps):
-            cursor.press(KEY_UP)
-        assert cursor.index == start
 
     def test_a_step_across_sets_out_from_a_new_place(self, wall: WallLayout) -> None:
         cursor = WallCursor(wall, 0)
