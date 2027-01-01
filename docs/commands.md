@@ -45,6 +45,20 @@ in no repo of ours that is public, so it works only on a machine that has them.
 The private folder holds text we may not release: keep it to yourself. The design is in
 `docs/plans/barks-data-and-tools.md`.
 
+**Look up a title or a page** (`just barks ...` does the same from any folder under the repo). Each
+answer is made from the modules, in under a second, and each command takes `--json`:
+```bash
+uv run barks find "gold fleece"        # as the Reader's title search: words, "CS 104" or covers
+uv run barks title "Lost in the Andes" # all that is known of it: dates, pay, pages, tags, notes
+uv run barks page 7 30                 # which page of which title it is; --open shows it
+uv run barks page "Lost in the Andes" 17
+uv run barks list --year 1949-1951 --tag Peru       # also --volume 7-9 and --kind story
+uv run barks splashes --volume 7
+```
+A title can be any words that only it has. When nothing is found, it says what comes near, and
+the exit code is 1. Splash pages are by their tags, which `scripts/find-splash-pages.py` prints
+from the panels.
+
 **See whose turn it is.** GUI test runs and benchmarks take turns on a machine, whichever folder
 each starts from: one that finds another going waits for it, and says whose it is. So start one
 when you need it, without looking for other runs first. `--no-wait` gives up instead (exit code

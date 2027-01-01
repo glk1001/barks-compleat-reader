@@ -62,9 +62,10 @@ forbidden_modules =
     barks_fantagraphics
 
 [importlinter:contract:7]
-name = The Reader must not read the data export, which is made for others
+name = The Reader must not read the data export or its lookup, which are made for others
 type = forbidden
 source_modules =
     barks_reader
 forbidden_modules =
     barks_fantagraphics.data_export
+    barks_fantagraphics.lookup

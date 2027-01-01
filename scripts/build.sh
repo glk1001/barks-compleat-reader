@@ -178,8 +178,9 @@ NUITKA_START=$SECONDS
 #     kivy.extras.highlight. It was the largest package in the build (324 modules).
 #   - numpy: imported inside functions of Pillow and toml and by Kivy's camera providers.
 #     It brought its OpenBLAS and Fortran runtime libraries with it.
-# So is barks_fantagraphics.data_export, which --include-package would take in: it is the
-# `barks-data` command, for those with the source, and import-linter keeps the app off it.
+# So are barks_fantagraphics.data_export and its lookup, which --include-package would take in:
+# they are the `barks-data` and `barks` commands, for those with the source, and import-linter
+# keeps the app off them.
 # Test a change here with the smoke test and the built-app GUI stage: a wrongly excluded
 # package fails only when the code that imports it runs.
 uv run python -m nuitka \
@@ -199,6 +200,7 @@ uv run python -m nuitka \
     --nofollow-import-to=pygments \
     --nofollow-import-to=numpy \
     --nofollow-import-to=barks_fantagraphics.data_export \
+    --nofollow-import-to=barks_fantagraphics.lookup \
     --include-data-dir=src/barks-fantagraphics/data=barks_fantagraphics/data \
     --output-dir="${NUITKA_OUT_DIR}" \
     --output-filename="${EXE}" \

@@ -58,6 +58,11 @@ edit-comic title type comic-page-panel: (comics::edit-comic title type comic-pag
 [group('comics')]
 show-panel-bounds volume page: (comics::show-panel-bounds volume page)
 
+# Look up titles and pages: just barks find andes, just barks page 7 30 --open
+[positional-arguments]
+barks *args:
+    @{{uv_run}} barks "$@"
+
 # Fire up the Compleat Barks Reader
 reader win_left="-1" win_height="0":
     {{uv_run}} "{{source_dir()}}/main.py" --win-left {{win_left}} --win-height {{win_height}}

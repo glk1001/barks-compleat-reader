@@ -5,6 +5,7 @@ requires-python = ">=3.13,<3.15"
 dependencies = ["comic-utils"]
 
 [project.scripts]
+barks = "barks_fantagraphics.lookup.cli:main"
 barks-data = "barks_fantagraphics.data_export.cli:main"
 
 [build-system]

@@ -2,14 +2,14 @@
 
 <!-- cspell:ignore cbarks Datasette -->
 
-> Status: **under way, 2026-12-31**. The export is whole, `barks-speech` is built, and the speech
-> track has begun; the other tools are not built. The maintainer's answers so far are under
+> Status: **under way, 2027-01-01**. The export is whole, `barks-speech` and `barks` are built, and
+> the speech track has begun; the other tools are not built. The maintainer's answers so far are under
 > *Decided*, and what is still open is at the end, under *To decide*.
 >
 > - [x] Stage 1, clean-up (2026-12-31)
 > - [x] Stage 2, the export: the core tables, and extra info moved to a text file (2026-12-31)
 > - [x] Stage 3, the export: speech and panels, and the speech tools (2026-12-31)
-> - [ ] Stage 4, `barks`, the lookup command
+> - [ ] Stage 4, `barks`, the lookup command (built 2027-01-01; the older scripts are still there)
 > - [ ] Stage 5, one status report
 > - [ ] Stage 6, the Workbench
 > - [ ] Stage 7, a public release of the data
@@ -462,6 +462,21 @@ guess is never taken for a fact.
 | `barks splashes` | `fantagraphics_story_splashes` |
 
 The `just` recipes keep their names and call the new command.
+
+- [x] **The command**, 2027-01-01: `barks_fantagraphics.lookup`, with its examples in
+  `docs/commands.md`. It reads the tables of the export, made from the modules on each call, so the
+  two cannot say different things.
+- [ ] **The older scripts go**, each confirmed first, and the recipes in barks-comic-building call
+  `barks`.
+- **Checked against the older scripts**: the scan of each of the 5,579 story pages is the same, and
+  so are the splash pages, 169 in 95 stories.
+- **Splashes are by their tags**, which the nightly check holds to the panels. So `barks splashes`
+  needs nothing from outside the repo, and has no rule of its own.
+- **Pages are those of the title.** `fantagraphics_stories_page_count` counted the built comic's,
+  with its title page and blanks, and it stops with an error on Volume 1.
+- **Not carried over** from `barks_chronological_titles`: the numbering without one-pagers, and the
+  mark on a payment accepted before the title was submitted or over six months after. A test of the
+  payments checks for the first, and for over thirteen months.
 
 **5. One status report.** One row a volume: upscaled, restored, panels, OCR, vision pass, built.
 It reads what `fantagraphics_info`, `cover_info`, `one_pager_info`, `restore_status`,

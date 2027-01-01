@@ -59,7 +59,7 @@ _ISSUE = re.compile(r"([a-z]+)(\d+)")
 _MORE_ISSUE_NAMES = {"Walt Disney's Comics and Stories": Issues.CS}
 
 
-def _words_only(text: str) -> str:
+def words_only(text: str) -> str:
     """Return the text lowercased, with apostrophes dropped and other punctuation as spaces.
 
     So "The Gold-Finder" reads "the gold finder" and "The Rabbit's Foot" "the rabbits foot".
@@ -68,11 +68,11 @@ def _words_only(text: str) -> str:
 
 
 def _issue_name_key(name: str) -> str:
-    """Return a text as `_words_only` reads it, run together with no spaces.
+    """Return a text as `words_only` reads it, run together with no spaces.
 
     So "Four Color #223", "four-color 223" and "FourColor223" all read the same.
     """
-    return _words_only(name).replace(" ", "")
+    return words_only(name).replace(" ", "")
 
 
 @cache
@@ -106,7 +106,7 @@ _COVER_WORDS = frozenset({"cover", "covers"})
 _NO_DATE = -1
 
 
-def _when_submitted(title: Titles) -> tuple[int, int, int, int]:
+def when_submitted(title: Titles) -> tuple[int, int, int, int]:
     """Return a title's place in time: when Barks handed it in, then its chronological number.
 
     Stories and covers are each numbered in the order they were handed in, but every
@@ -134,13 +134,13 @@ def _typed_stems(typed: str) -> frozenset[str]:
 @dataclass(frozen=True, slots=True)
 class _SearchableTitle:
     title: Titles
-    text: str  # as `_words_only` reads it
+    text: str  # as `words_only` reads it
     bare: str  # the same without a leading "the", "a" or "an"
     words: tuple[str, ...]
     stems: frozenset[str]  # every stem each word may be a form of: fleecing, fleece
 
     def is_found_by(self, text: str, typed_words: list[str]) -> bool:
-        """Whether a typed text, as `_words_only` reads it, finds this title.
+        """Whether a typed text, as `words_only` reads it, finds this title.
 
         See `BarksTitleSearch.find_titles` for the rules.
         """
@@ -167,7 +167,7 @@ class BarksTitleSearch:
         for info in BARKS_TITLE_INFO:
             if info.issue_name == Issues.EXTRAS:
                 continue
-            text = _words_only(info.get_title_str())
+            text = words_only(info.get_title_str())
             article = next((a for a in _ARTICLES if text.startswith(a)), "")
             words = tuple(text.split())
             stems = frozenset(stem for word in words for stem in _stems_of(word))
@@ -204,7 +204,7 @@ class BarksTitleSearch:
             Each title found, once.
 
         """
-        text = _words_only(query)
+        text = words_only(query)
         if not text:
             return []
         typed_words = text.split()
@@ -214,7 +214,7 @@ class BarksTitleSearch:
             return found
         if text in _COVER_WORDS:
             covers = [s.title for s in self._searchable if s.title in COVERS_SET]
-            return sorted(covers, key=_when_submitted)
+            return sorted(covers, key=when_submitted)
         return [
             s.title
             for s in self._searchable
@@ -264,7 +264,7 @@ class BarksTitleSearch:
             for info in BARKS_TITLE_INFO
             if (info.issue_name, info.issue_number) in numbers
         ]
-        return sorted(in_issues, key=_when_submitted)
+        return sorted(in_issues, key=when_submitted)
 
     @staticmethod
     def get_tags_matching(text: str) -> list[TagMatch]:
