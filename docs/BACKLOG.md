@@ -415,7 +415,7 @@ stories under *Reading*). The rest, and what those two left behind:
       with the remote's six keys.
 - [ ] **Idle picture show** — after a time with no key pressed, show a slow run of panels
       and splash pictures full screen, for a TV left on; any key returns. The 69 splashes of
-      *On the Wall* (`scripts/splash_choices.txt`) are the ones to start with.
+      *Splashes* (`scripts/splash_choices.txt`) are the ones to start with.
 - [ ] **Browse by original issue** — the tree groups stories by series, then year range,
       then title; it never shows one comic book as it was sold. A node per issue would
       matter most for *Uncle Scrooge*, the *Donald Duck* issues and the giants, where an

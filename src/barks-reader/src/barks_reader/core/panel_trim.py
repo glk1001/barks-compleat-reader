@@ -69,7 +69,7 @@ _MIN_WIDTHS = 0.1
 _RECTANGLE_CORNERS = 4
 
 # A bare strip along an edge is no deeper than this, in the segments' pixels, and the art is
-# there again this soon after it. Measured on the 69 splashes of On the Wall, whose deepest is
+# there again this soon after it. Measured on the 69 splashes of their wall, whose deepest is
 # 21 pixels, and on the 1,448 panels of the other three walls.
 _MOST_STRIP = 24
 _STRIP_END = 3

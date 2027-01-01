@@ -1,4 +1,4 @@
-"""The wall of splash pages, On the Wall: the best of them, a full-window screen.
+"""The wall of splash pages, Splashes: the best of them, a full-window screen.
 
 It is the sound effects' screen with another wall on it, so `test_the_sound_effects.py` has
 the tests of how a wall works. These are of what is this one's own: its row in the tree, its

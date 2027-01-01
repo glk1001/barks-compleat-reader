@@ -56,7 +56,7 @@ CHARACTERS_NODE_TEXT = "Characters"
 # The wall of signs and headlines, alike.
 SIGNS_NODE_TEXT = "Signs and Headlines"
 # The wall of splash pages, alike.
-SPLASHES_NODE_TEXT = "On the Wall"
+SPLASHES_NODE_TEXT = "Splashes"
 SEARCH_NODE_TEXT = "Search"
 ALL_SEARCH_NODE_TEXT = "All"
 TITLE_SEARCH_NODE_TEXT = "Titles"

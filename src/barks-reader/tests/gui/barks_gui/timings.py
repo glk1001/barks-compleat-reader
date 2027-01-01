@@ -122,9 +122,9 @@ TIMED: dict[str, str] = {
     "signs wall up": markers.for_wall(markers.WALL_UP, "Signs and headlines"),
     "signs panel up": markers.for_wall(markers.WALL_PANEL_UP, "Signs and headlines"),
     "signs wallpaper up": markers.for_wall(markers.WALL_WALLPAPER_UP, "Signs and headlines"),
-    "splashes wall up": markers.for_wall(markers.WALL_UP, "On the wall"),
-    "splashes panel up": markers.for_wall(markers.WALL_PANEL_UP, "On the wall"),
-    "splashes wallpaper up": markers.for_wall(markers.WALL_WALLPAPER_UP, "On the wall"),
+    "splashes wall up": markers.for_wall(markers.WALL_UP, "Splashes"),
+    "splashes panel up": markers.for_wall(markers.WALL_PANEL_UP, "Splashes"),
+    "splashes wallpaper up": markers.for_wall(markers.WALL_WALLPAPER_UP, "Splashes"),
 }
 
 # Seconds, the committed fallback: calibrated on 2026-09-23 from the slowest of

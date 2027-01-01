@@ -35,7 +35,7 @@ navigation and a visually engaging interface.
         - **Signs and Headlines**: A wall of what Barks lettered in his scenes for the ducks to read: nearly five
           hundred shop signs, headlines, warnings, price lists and letters, by the year of their stories or by kind.
           Each opens its story, with its page offered.
-        - **On the Wall**: The splash pages most worth hanging on one: sixty-nine of the big pictures Barks stopped a
+        - **Splashes**: The splash pages most worth hanging on a wall: sixty-nine of the big pictures Barks stopped a
           story for, by the year of their stories or by kind. Each opens its story, with its page offered.
 - **Search**: Quickly find titles by name, stories by specific tags, or stories by the words in their speech
   bubbles (the *Words* search) using the integrated search boxes.

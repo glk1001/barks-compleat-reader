@@ -284,7 +284,7 @@ STORY_GROUP text='[b]Explorations[/b]' dest=ExplorationsDestination() press=TOGG
   STORY_GROUP text='[b]Characters[/b]' dest=CharactersDestination() press=OPEN_CHARACTERS register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Sound Effects[/b]' dest=SoundEffectsDestination() press=OPEN_SOUND_EFFECTS register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Signs and Headlines[/b]' dest=SignsDestination() press=OPEN_SIGNS register=None lazy=False repopulate=False
-  STORY_GROUP text='[b]On the Wall[/b]' dest=SplashesDestination() press=OPEN_SPLASHES register=None lazy=False repopulate=False
+  STORY_GROUP text='[b]Splashes[/b]' dest=SplashesDestination() press=OPEN_SPLASHES register=None lazy=False repopulate=False
 """  # noqa: E501
 
 _SEARCH_SNAPSHOT = """

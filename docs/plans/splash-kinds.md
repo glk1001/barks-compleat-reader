@@ -53,11 +53,12 @@ The app's tag groups already do this in the tree, the search and the Main Index,
 is needed. Two things change with it: a group shows no count beside its name, and a search for
 "splash" finds the group, whose lists are then one press further.
 
-### On the Wall
+### The wall
 
 The wall was to be a fourth list in that group. Tried, it hid the pictures it was picked for, so on
-2026-12-31 it became a wall of pictures instead: *On the Wall*, last under *Explorations*, after
-*Signs and Headlines* (`docs/plans/sign-wall.md`). It works as the other walls do, except:
+2026-12-31 it became a wall of pictures instead, under *Explorations* after *Signs and Headlines*
+(`docs/plans/sign-wall.md`). It was *On the Wall* until 2027-01-01, and is *Splashes* since; its file
+in Reader Files kept the old name. It works as the other walls do, except:
 
 - **The tiles are the largest of any wall**, some four or five to a page: `rows_across` is 2.4. The
   size was the maintainer's choice of three in a mock-up.
