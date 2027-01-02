@@ -11,7 +11,8 @@ choices in ``sound_effect_choices.txt``, the wall of characters from the index a
 boxes and choices in ``character_tile_boxes.txt`` and ``character_tile_choices.txt``, the wall
 of signs from the index and the list in ``sign_choices.txt``, the wall of splashes from the
 list in ``splash_choices.txt``, the wall of silhouettes from the one in
-``silhouette_choices.txt``, the app's icons from the SVGs in
+``silhouette_choices.txt``, the wall of irregular panels from the one in
+``irregular_choices.txt``, the app's icons from the SVGs in
 ``assets/reader-icon-sources``, an appendix article's pages from its markdown in
 ``docs/articles``, the atlas's outlines from Natural Earth's by
 ``generate_atlas_outlines.py``. Edit a source and nothing redoes the file: the how-to's
@@ -65,6 +66,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 import character_tiles
+import irregular_tiles
 import sign_tiles
 import silhouette_tiles
 import splash_tiles
@@ -76,6 +78,7 @@ from article_pages import (
     article_pages_dir,
 )
 from barks_fantagraphics.censorship_fixes import CENSORSHIP_FIXES_CSV
+from barks_reader.core.irregular_wall import read_irregular_wall
 from barks_reader.core.silhouette_wall import read_silhouette_wall
 from barks_reader.core.speech_statistics import (
     CLOUD_GLOB,
@@ -100,7 +103,9 @@ from slang_words import SLANG_WORDS_FILE
 from sound_effect_tiles import CHOICES_FILE
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterable
+
+    from barks_reader.core.wall import WallTile
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RECORD_PATH = Path(__file__).with_name("generated-files.json")
@@ -128,10 +133,12 @@ CHARACTERS = "characters"
 SIGNS = "signs"
 SPLASHES = "splashes"
 SILHOUETTES = "silhouettes"
+IRREGULAR_PANELS = "irregular panels"
 ICONS = "icons"
 ATLAS_OUTLINES = "atlas-outlines"
 INDEX_SOURCE = "the search index"
 SILHOUETTE_PANELS = "the silhouettes' panels"
+IRREGULAR_OUTLINES = "the irregular panels' outlines"
 PANEL_SEGMENTS_DIR_NAME = "Fantagraphics-panel-segments"
 MISSING = "missing"
 # In place of a hash: this machine has nowhere to look for the source.
@@ -160,6 +167,7 @@ class _Paths(Protocol):
     def get_signs_file(self) -> Path: ...
     def get_splashes_file(self) -> Path: ...
     def get_silhouettes_file(self) -> Path: ...
+    def get_irregular_panels_file(self) -> Path: ...
     def get_barks_reader_indexes_dir(self) -> Path: ...
     def get_reader_icon_files_dir(self) -> Path: ...
 
@@ -178,6 +186,7 @@ class ReaderDirs:
     signs: Path
     splashes: Path
     silhouettes: Path
+    irregular_panels: Path
     indexes: Path
     reader_files: Path
 
@@ -389,25 +398,47 @@ def _silhouettes_file(dirs: ReaderDirs) -> list[Path]:
     return [dirs.silhouettes] if dirs.silhouettes.is_file() else []
 
 
-def _silhouettes_sources(dirs: ReaderDirs) -> Hashes:
-    """Hash the picks, and where each tile's panel is now on its page.
+def _panels_digest(tiles: Iterable[WallTile], dirs: ReaderDirs, *, with_outlines: bool) -> str:
+    """Hash where each tile's panel is now on its page, and what outline it has there.
 
     A page whose panels are found again may number them anew, and a tile would then be of
     another panel than it opens.
     """
+    segments_dir = dirs.reader_files / PANEL_SEGMENTS_DIR_NAME
+    found = []
+    for tile in tiles:
+        file = get_segments_file(segments_dir, tile)
+        segments = json.loads(file.read_text(encoding="utf-8")) if file.is_file() else {}
+        this_one = slice(tile.panel - 1, tile.panel)
+        of_tile = [tile.name, *segments.get("panels", [])[this_one]]
+        if with_outlines:
+            of_tile += (segments.get("outlines") or [])[this_one]
+        found.append(of_tile)
+    return hashlib.sha256(json.dumps(found).encode()).hexdigest()
+
+
+def _silhouettes_sources(dirs: ReaderDirs) -> Hashes:
+    """Hash the picks, and where each tile's panel is now on its page."""
     picks = _hashes([silhouette_tiles.CHOICES_FILE])
     try:
         tiles = read_silhouette_wall(dirs.silhouettes)
     except WallFileError:
         return picks | {SILHOUETTE_PANELS: MISSING}
-    segments_dir = dirs.reader_files / PANEL_SEGMENTS_DIR_NAME
-    boxes = []
-    for tile in tiles:
-        file = get_segments_file(segments_dir, tile)
-        panels = json.loads(file.read_text(encoding="utf-8"))["panels"] if file.is_file() else []
-        boxes.append([tile.name, *panels[tile.panel - 1 : tile.panel]])
-    digest = hashlib.sha256(json.dumps(boxes).encode()).hexdigest()
-    return picks | {SILHOUETTE_PANELS: digest}
+    return picks | {SILHOUETTE_PANELS: _panels_digest(tiles, dirs, with_outlines=False)}
+
+
+def _irregular_panels_file(dirs: ReaderDirs) -> list[Path]:
+    return [dirs.irregular_panels] if dirs.irregular_panels.is_file() else []
+
+
+def _irregular_panels_sources(dirs: ReaderDirs) -> Hashes:
+    """Hash the picks, the round ones' shapes, and where each tile's panel and outline are now."""
+    picks = _hashes([irregular_tiles.CHOICES_FILE, irregular_tiles.ROUND_SHAPES_FILE])
+    try:
+        tiles = read_irregular_wall(dirs.irregular_panels)
+    except WallFileError:
+        return picks | {IRREGULAR_OUTLINES: MISSING}
+    return picks | {IRREGULAR_OUTLINES: _panels_digest(tiles, dirs, with_outlines=True)}
 
 
 def own_picture_sources(choices: str, pictures_dir: Path) -> Hashes:
@@ -503,6 +534,13 @@ GENERATED_SETS: tuple[GeneratedSet, ...] = (
         _silhouettes_file,
         "scripts/generate_silhouette_tiles.py --segments-dir <the panel segments folder>"
         " --wall-file <the silhouettes' zip>",
+    ),
+    GeneratedSet(
+        IRREGULAR_PANELS,
+        _irregular_panels_sources,
+        _irregular_panels_file,
+        "scripts/generate_irregular_tiles.py --segments-dir <the panel segments folder>"
+        " --wall-file <the irregular panels' zip>",
     ),
     GeneratedSet(
         ICONS,
@@ -670,6 +708,7 @@ def dirs_from(sys_paths: _Paths) -> ReaderDirs:
         signs=sys_paths.get_signs_file(),
         splashes=sys_paths.get_splashes_file(),
         silhouettes=sys_paths.get_silhouettes_file(),
+        irregular_panels=sys_paths.get_irregular_panels_file(),
         indexes=sys_paths.get_barks_reader_indexes_dir(),
         # The icons' folder is directly in Reader Files, which has no getter of its own.
         reader_files=sys_paths.get_reader_icon_files_dir().parent,

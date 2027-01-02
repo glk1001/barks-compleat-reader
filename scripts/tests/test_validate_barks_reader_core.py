@@ -1047,6 +1047,7 @@ def _index(
     sys_paths.get_signs_file.return_value = tmp_path / "Signs and Headlines.zip"
     sys_paths.get_splashes_file.return_value = tmp_path / "On the Wall.zip"
     sys_paths.get_silhouettes_file.return_value = tmp_path / "Silhouettes.zip"
+    sys_paths.get_irregular_panels_file.return_value = tmp_path / "Irregular Panels.zip"
     return sys_paths
 
 

@@ -16,9 +16,12 @@ from barks_fantagraphics.barks_titles import Titles
 from barks_reader.core.sound_effects import SoundEffectTile
 from barks_reader.core.wall_layout import WallLayout, lay_the_wall
 from barks_reader.core.wall_pictures import WantedPicture
+from barks_reader.core.wall_shapes import NEIGHBORS_SHARE, WallShapes
 from barks_reader.ui import wall_view as view_module
 from barks_reader.ui.wall_view import WallView
-from kivy.graphics import Line
+from kivy.graphics import Line, SmoothLine
+from kivy.graphics.texture import Texture  # ty: ignore[import-not-found]
+from PIL import Image
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -316,3 +319,161 @@ class TestScrolling:
     def test_with_no_wall_there_is_nothing_to_bring(self, view: WallView) -> None:
         view.bring_into_view(3)
         assert view.shown == {}
+
+
+# A panel with its lower right corner cut off, for a note to go in.
+_SHAPE = ((0.0, 0.0), (1.0, 0.0), (1.0, 0.2), (0.2, 1.0), (0.0, 1.0))
+_MARKED = 2
+
+
+def _note_of(tile: SoundEffectTile) -> str | None:
+    return "A note" if tile is _TILES[_MARKED] else None
+
+
+class TestTilesWithShapes:
+    @pytest.fixture
+    def shaped(self, view: WallView, layout: WallLayout) -> WallView:
+        shapes = WallShapes(lambda _tile: _SHAPE, _note_of)
+        view.hang(_FILE, _TILES, layout, MagicMock(), MagicMock(), shapes)
+        view.bring_into_view(0, at_once=True)
+        return view
+
+    def _put_up(self, view: WallView, *indexes: int) -> None:
+        for index in indexes:
+            tile = view.shown[index]
+            picture = Image.new("RGBA", tile.picture_size)
+            view._on_picture(
+                WantedPicture(index, _TILES[index].image, tile.picture_size, _SHAPE), picture
+            )
+
+    def test_their_pictures_are_asked_for_cut_to_their_shapes(
+        self, hung: WallView, layout: WallLayout
+    ) -> None:
+        assert {wanted.shape for wanted in _asked_for(hung)} == {None}
+        shapes = WallShapes(lambda _tile: _SHAPE, _note_of)
+        hung.hang(_FILE, _TILES, layout, MagicMock(), MagicMock(), shapes)
+        hung.bring_into_view(0, at_once=True)
+        assert {wanted.shape for wanted in _asked_for(hung)} == {_SHAPE}
+
+    def test_there_is_no_brick_before_the_picture(self, shaped: WallView) -> None:
+        tile = shaped.shown[0]
+        assert tile._color.a == 0
+        self._put_up(shaped, 0)
+        assert tuple(tile._color.rgba) == (1, 1, 1, 1)
+
+    def test_the_frame_goes_round_the_shape(self, shaped: WallView) -> None:
+        shaped.focus_tile(0)
+        tile = shaped.shown[0]
+        assert tile.canvas is not None
+        lines = [each for each in tile.canvas.after.children if isinstance(each, SmoothLine)]
+        assert len(lines) == 2
+        points = lines[-1].points
+        corners = set(zip(points[::2], points[1::2], strict=True))
+        assert (tile.x, tile.top) in corners
+        assert (tile.right, tile.y) not in corners
+
+    def test_one_marked_out_is_smaller_with_a_line_round_it_that_is_its_frame(
+        self, shaped: WallView
+    ) -> None:
+        tile = shaped.shown[_MARKED]
+        assert tile.picture_size[0] < tile.width
+        assert (_MARKED, tile.picture_size) in [(w.index, w.size) for w in _asked_for(shaped)]
+        assert tile._mark_color is not None
+        assert tuple(tile._mark_color.rgba) == pytest.approx(view_module._CREAM)
+        shaped.focus_tile(_MARKED)
+        assert tuple(tile._mark_color.rgba) == pytest.approx(view_module._FRAME_COLOR)
+        assert not _is_framed(shaped, _MARKED)
+        shaped.focus_tile(0)
+        assert tuple(tile._mark_color.rgba) == pytest.approx(view_module._CREAM)
+
+    def test_a_note_there_is_no_room_for_is_left_out(
+        self, view: WallView, layout: WallLayout
+    ) -> None:
+        shapes = WallShapes(lambda _tile: _SHAPE, lambda _tile: "A note too long by far " * 9)
+        view.hang(_FILE, _TILES, layout, MagicMock(), MagicMock(), shapes)
+        view.bring_into_view(0, at_once=True)
+        assert view.shown[0]._mark_color is not None
+        assert view.shown[0]._note_color is None
+
+
+class TestTheNeighbors:
+    """What they have round each panel, which is in the tiles' own pictures."""
+
+    @pytest.fixture
+    def shaped(self, view: WallView, layout: WallLayout) -> Iterator[WallView]:
+        shapes = WallShapes(lambda _tile: _SHAPE, _note_of)
+        view.hang(_FILE, _TILES, layout, MagicMock(), MagicMock(), shapes)
+        view.bring_into_view(0, at_once=True)
+        texture = Texture.create(size=(1, 1))
+        with patch.object(view_module, "pil_to_texture", return_value=texture):
+            for index in list(view.shown):
+                self._put_up(view, index)
+            yield view
+
+    def _put_up(self, view: WallView, index: int) -> None:
+        size = view.shown[index].picture_size
+        view._on_picture(
+            WantedPicture(index, _TILES[index].image, size, _SHAPE), Image.new("RGBA", size)
+        )
+
+    def _fade_to(self, view: WallView, share: float) -> None:
+        """Go to the end of the fade that was started last, as the clock would."""
+        fade = view._fade
+        assert isinstance(fade, MagicMock)
+        view.neighbors_share = share
+        fade.bind.call_args.kwargs["on_complete"]()
+
+    def test_at_first_there_are_none(self, shaped: WallView) -> None:
+        assert not any(tile.has_neighbors for tile in shaped.shown.values())
+        assert shaped.neighbors_share == 0
+
+    def test_shown_every_picture_is_asked_for_again_and_has_them(self, shaped: WallView) -> None:
+        shaped.show_neighbors(is_on=True)
+        assert {wanted.index for wanted in _asked_for(shaped)} == set(shaped.shown)
+        self._put_up(shaped, 0)
+        assert shaped.shown[0].has_neighbors
+        assert shaped.shown[0]._neighbors_color.a == 0  # they fade in
+        self._fade_to(shaped, NEIGHBORS_SHARE)
+        assert shaped.shown[0]._neighbors_color.a == pytest.approx(NEIGHBORS_SHARE)
+        # One whose picture is still to come would be a white box.
+        assert shaped.shown[1]._neighbors_color.a == 0
+        self._put_up(shaped, 1)
+        assert shaped.shown[1]._neighbors_color.a == pytest.approx(NEIGHBORS_SHARE)
+
+    def test_hidden_they_fade_out_and_are_let_go(self, shaped: WallView) -> None:
+        shaped.show_neighbors(is_on=True, at_once=True)
+        self._put_up(shaped, 0)
+        shaped.show_neighbors(is_on=False)
+        assert shaped.shown[0].has_neighbors
+        self._fade_to(shaped, 0)
+        assert not shaped.shown[0].has_neighbors
+        assert shaped.shown[0].has_picture
+
+    def test_changed_again_before_it_ends_a_fade_is_dropped(self, shaped: WallView) -> None:
+        shaped.show_neighbors(is_on=True)
+        fade = shaped._fade
+        assert isinstance(fade, MagicMock)
+        shaped.show_neighbors(is_on=False, at_once=True)
+        fade.cancel.assert_called_once_with(shaped)
+        assert shaped.neighbors_share == 0
+
+    def test_a_note_gives_way_to_them(self, shaped: WallView) -> None:
+        note = shaped.shown[_MARKED]._note_color
+        assert note is not None
+        assert note.a == 1
+        shaped.show_neighbors(is_on=True, at_once=True)
+        assert note.a == 0
+        shaped.show_neighbors(is_on=False, at_once=True)
+        assert note.a == 1
+
+    def test_set_before_there_is_a_wall_they_are_there_when_it_is_hung(
+        self, view: WallView, layout: WallLayout
+    ) -> None:
+        view.show_neighbors(is_on=True, at_once=True)
+        shapes = WallShapes(lambda _tile: _SHAPE, _note_of)
+        view.hang(_FILE, _TILES, layout, MagicMock(), MagicMock(), shapes)
+        view.bring_into_view(0, at_once=True)
+        texture = Texture.create(size=(1, 1))
+        with patch.object(view_module, "pil_to_texture", return_value=texture):
+            self._put_up(view, 0)
+        assert view.shown[0]._neighbors_color.a == pytest.approx(NEIGHBORS_SHARE)

@@ -168,3 +168,14 @@ def test_wanting_more_after_all_are_done_starts_again(loading: _Loading) -> None
 def test_wanting_nothing_starts_no_worker(loading: _Loading) -> None:
     loading.want()
     assert loading.workers == []
+
+
+def test_a_picture_with_a_shape_is_cut_to_it(loading: _Loading) -> None:
+    upper_left = ((0.0, 0.0), (1.0, 0.0), (0.0, 1.0))
+    loading.loader.want(loading.file, [WantedPicture(1, "tiles/1.jpg", (30, 20), upper_left)])
+    loading.finish()
+    ((_, picture),) = loading.got
+    assert picture is not None
+    assert picture.size == (30, 20)
+    assert picture.getpixel((2, 2)) == (0, 0, 0, 255)
+    assert picture.getpixel((27, 17)) == (0, 0, 0, 0)

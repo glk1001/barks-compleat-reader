@@ -1,18 +1,18 @@
 """What a wall of pictures is: its tiles, their orders, and what is said of each. Kivy-free.
 
-A wall (the sound effects', the characters', the signs', the splashes', the silhouettes') is a
-full-window screen of tiles, each a picture cut from a panel, which opens the story it is from.
-The walls look and work alike, so all of that is shared: how the tiles are laid and where each
-key goes
-(``wall_layout.py``), their pictures (``wall_pictures.py``), the whole panel
-(``wall_panels.py``), the file they come in (``wall_file.py``) and the screen
-(``ui/wall_screen.py``). A `Wall` is what is left: what one wall has that another has not.
+A wall (the sound effects', the characters', the signs', the splashes', the silhouettes', the
+irregular panels') is a full-window screen of tiles, each a picture cut from a panel, which opens
+the story it is from. The walls look and work alike, so all of that is shared: how the tiles are
+laid and where each key goes (``wall_layout.py``), their pictures (``wall_pictures.py``), the
+whole panel (``wall_panels.py``), the shapes of tiles that have them (``wall_shapes.py``), the
+file they come in (``wall_file.py``) and the screen (``ui/wall_screen.py``). A `Wall` is what is
+left: what one wall has that another has not.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Protocol
+from typing import TYPE_CHECKING, Any, Final, Protocol
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -20,6 +20,11 @@ if TYPE_CHECKING:
 
     from barks_fantagraphics.barks_tags import Tags
     from barks_fantagraphics.barks_titles import Titles
+
+    from .wall_shapes import WallShapes
+
+# The near-black that a wall is on, seen between its tiles.
+DARK_GROUND: Final = "#141414"
 
 
 class WallTile(Protocol):
@@ -109,6 +114,9 @@ class Wall[Tile: WallTile]:
         tag_of: Returns the tag whose stories a tile stands for: a button beside what is said
             of such a tile goes to their list in the tree. None where there is no list to go
             to, as on a wall of anything but tags.
+        ground: What color the wall is on, as "#141414".
+        shapes: The shapes of its tiles, where they are not rectangles. Such a wall has a button
+            that shows their neighbors, and beside it the whole page with the panel lit.
 
     """
 
@@ -118,6 +126,8 @@ class Wall[Tile: WallTile]:
     read: Callable[[Path], tuple[Tile, ...]]
     caption: Callable[[Tile], WallCaption]
     tag_of: Callable[[Tile], Tags | None] = _no_tag
+    ground: str = DARK_GROUND
+    shapes: WallShapes | None = None
 
     @property
     def log_name(self) -> str:

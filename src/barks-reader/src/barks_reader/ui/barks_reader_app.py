@@ -22,6 +22,7 @@ from barks_reader.core.boot_splash import close_boot_splash
 from barks_reader.core.character_wall import CHARACTERS_WALL
 from barks_reader.core.config_info import APP_NAME
 from barks_reader.core.filtered_title_lists import FilteredTitleLists
+from barks_reader.core.irregular_wall import IRREGULAR_WALL
 from barks_reader.core.keys import (
     get_alt_escape_key,
     keycode_from_setting,
@@ -97,6 +98,7 @@ from .reader_screens import (
     COMIC_BOOK_READER_SCREEN,
     CORPUS_STATS_SCREEN,
     DOCUMENT_READER_SCREEN,
+    IRREGULAR_PANELS_SCREEN,
     LEDGER_SCREEN,
     MAIN_READER_SCREEN,
     QUOTES_SCREEN,
@@ -186,6 +188,7 @@ class BarksReaderApp(App):
         self._signs_screen: WallScreen | None = None
         self._splashes_screen: WallScreen | None = None
         self._silhouettes_screen: WallScreen | None = None
+        self._irregular_panels_screen: WallScreen | None = None
         self._window_manager: WindowManager | None = None
         self._on_stop_done = False
 
@@ -521,6 +524,7 @@ class BarksReaderApp(App):
             self._signs_screen,
             self._splashes_screen,
             self._silhouettes_screen,
+            self._irregular_panels_screen,
         ) = self._build_walls(comic_reader_screen.comic_book_reader.get_volume_archive)
 
         reader_screens = ReaderScreens(
@@ -537,6 +541,7 @@ class BarksReaderApp(App):
             self._signs_screen,
             self._splashes_screen,
             self._silhouettes_screen,
+            self._irregular_panels_screen,
         )
 
         return self._reader_screen_manager.add_screens(reader_screens)
@@ -568,7 +573,7 @@ class BarksReaderApp(App):
 
     def _build_walls(
         self, get_volume_archive: Callable[[int], FantagraphicsArchive | None]
-    ) -> tuple[WallScreen, WallScreen, WallScreen, WallScreen, WallScreen]:
+    ) -> tuple[WallScreen, WallScreen, WallScreen, WallScreen, WallScreen, WallScreen]:
         """Return the screens of the walls of pictures, in the order of their rows in the tree.
 
         Args:
@@ -630,6 +635,12 @@ class BarksReaderApp(App):
                 sys_paths.get_silhouettes_file,
                 switchers.close_silhouettes,
             ),
+            build(
+                IRREGULAR_PANELS_SCREEN,
+                IRREGULAR_WALL,
+                sys_paths.get_irregular_panels_file,
+                switchers.close_irregular_panels,
+            ),
         )
 
     def _set_layout_mode(self, mode: MainLayoutMode) -> None:
@@ -653,6 +664,7 @@ class BarksReaderApp(App):
         assert self._signs_screen is not None
         assert self._splashes_screen is not None
         assert self._silhouettes_screen is not None
+        assert self._irregular_panels_screen is not None
         self._main_screen.set_layout_mode(mode)
         self._comic_reader_screen.layout_mode = mode.value
         self._document_reader_screen.layout_mode = mode.value
@@ -666,6 +678,7 @@ class BarksReaderApp(App):
         self._signs_screen.layout_mode = mode.value
         self._splashes_screen.layout_mode = mode.value
         self._silhouettes_screen.layout_mode = mode.value
+        self._irregular_panels_screen.layout_mode = mode.value
 
     def _set_custom_title_bar(self) -> None:
         assert self._main_screen is not None

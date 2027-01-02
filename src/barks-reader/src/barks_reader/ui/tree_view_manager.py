@@ -76,6 +76,7 @@ _REOPEN_ON_BACK: dict[ReopenKind, Callable[[NavigationCoordinator, Destination |
     ReopenKind.SIGNS: lambda nav, _destination: nav.open_signs(),
     ReopenKind.SPLASHES: lambda nav, _destination: nav.open_splashes(),
     ReopenKind.SILHOUETTES: lambda nav, _destination: nav.open_silhouettes(),
+    ReopenKind.IRREGULAR_PANELS: lambda nav, _destination: nav.open_irregular_panels(),
 }
 
 
@@ -700,6 +701,11 @@ class TreeViewManager:
         """Open the wall of silhouettes."""
         logger.info(log_markers.SILHOUETTES_NODE_PRESSED)
         self._nav.open_silhouettes()
+
+    def on_irregular_panels_node_pressed(self, _node: ButtonTreeViewNode) -> None:
+        """Open the wall of irregular panels."""
+        logger.info(log_markers.IRREGULAR_PANELS_NODE_PRESSED)
+        self._nav.open_irregular_panels()
 
     def on_names_index_node_created(self, names_index_node: MainTreeViewNode) -> None:
         """Give the names index screen its tree node, where it keeps its place."""

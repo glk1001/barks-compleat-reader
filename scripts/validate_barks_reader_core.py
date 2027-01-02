@@ -91,6 +91,7 @@ from barks_reader.core.fantagraphics_volumes import (
     has_archive_extension,
 )
 from barks_reader.core.image_pipeline import load_pil as reader_load_pil
+from barks_reader.core.irregular_wall import read_irregular_wall
 from barks_reader.core.page_info_adapters import FantagraphicsPanelSegmentsAdapter
 from barks_reader.core.reader_utils import is_blank_page, is_title_page
 from barks_reader.core.sign_wall import SignTile, read_sign_wall
@@ -406,6 +407,7 @@ GENERATE_CHARACTERS = "scripts/generate_character_tiles.py"
 GENERATE_SIGNS = "scripts/generate_sign_tiles.py"
 GENERATE_SPLASHES = "scripts/generate_splash_tiles.py"
 GENERATE_SILHOUETTES = "scripts/generate_silhouette_tiles.py"
+GENERATE_IRREGULAR_PANELS = "scripts/generate_irregular_tiles.py"
 # How far a tile's shape may be from the table's: its pixels are whole ones.
 _ASPECT_TOLERANCE = 0.01
 
@@ -443,6 +445,11 @@ SILHOUETTES_FILE = WallFile(
     "silhouettes_file",
     lambda file: [(tile.name, tile) for tile in read_silhouette_wall(file)],
     GENERATE_SILHOUETTES,
+)
+IRREGULAR_PANELS_FILE = WallFile(
+    "irregular_panels_file",
+    lambda file: [(tile.name, tile) for tile in read_irregular_wall(file)],
+    GENERATE_IRREGULAR_PANELS,
 )
 
 
@@ -631,6 +638,7 @@ def phase2_system_file_paths(
         (sys_paths.get_signs_file(), SIGNS_FILE),
         (sys_paths.get_splashes_file(), SPLASHES_FILE),
         (sys_paths.get_silhouettes_file(), SILHOUETTES_FILE),
+        (sys_paths.get_irregular_panels_file(), IRREGULAR_PANELS_FILE),
     ):
         _check_wall_file(phase, path, wall, segments_root_dir)
     _check_splash_panels(phase, sys_paths.get_splashes_file(), segments_root_dir)

@@ -82,6 +82,7 @@ from barks_reader.core.reader_consts_and_types import (
     INTRO_HOW_TO_TEXT,
     INTRO_ILLUSTRATED_HISTORY_TEXT,
     INTRO_NODE_TEXT,
+    IRREGULAR_PANELS_NODE_TEXT,
     LEDGER_NODE_TEXT,
     NOTHING_TO_CONTINUE_TEXT,
     NOTHING_UNREAD_TEXT,
@@ -149,6 +150,7 @@ from .destinations import (
     IndexDestination,
     IntroDestination,
     IntroDocDestination,
+    IrregularPanelsDestination,
     LedgerDestination,
     LocationsIndexDestination,
     MainIndexDestination,
@@ -232,6 +234,7 @@ class PressAction(Enum):
     OPEN_SIGNS = auto()
     OPEN_SPLASHES = auto()
     OPEN_SILHOUETTES = auto()
+    OPEN_IRREGULAR_PANELS = auto()
     TICK_ONLY_UNREAD = auto()
 
 
@@ -741,6 +744,15 @@ class _SpecBuilder:
                     text=get_bold_markup_text(SILHOUETTES_NODE_TEXT),
                     destination=SilhouettesDestination(),
                     press_action=PressAction.OPEN_SILHOUETTES,
+                ),
+            ),
+            (
+                sys_paths.get_irregular_panels_file(),
+                NodeSpec(
+                    kind=NodeKind.STORY_GROUP,
+                    text=get_bold_markup_text(IRREGULAR_PANELS_NODE_TEXT),
+                    destination=IrregularPanelsDestination(),
+                    press_action=PressAction.OPEN_IRREGULAR_PANELS,
                 ),
             ),
         )

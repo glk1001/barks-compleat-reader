@@ -6,7 +6,8 @@ from where the comic reader gets it: the volume's archive, or the bundled page t
 one of the archive's.
 
 The panel is trimmed to its art, inside its border, by ``panel_trim``: what is cut away is
-transparent, and the picture behind the panel shows there.
+transparent, and the picture behind the panel shows there. A panel that is looked at for its shape
+is shown on its page instead, the rest of which is dimmed (``wall_shapes.py``).
 """
 
 from __future__ import annotations
@@ -36,6 +37,7 @@ from .panel_trim import (
     without_cleared_strips,
     without_paper_strips,
 )
+from .wall_shapes import box_round, cut_to_shape, lit_page
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -44,9 +46,17 @@ if TYPE_CHECKING:
     from .fantagraphics_volumes import FantagraphicsArchive
     from .ports import Scheduler
     from .wall import WallTile
+    from .wall_shapes import Shape
 
 # How far past its own pixels a tile is drawn, where it stands in for its panel.
 _MAX_TILE_ENLARGED = 2
+# A lit page is cut to its panels and this part of its width past them.
+_PAGE_MARGIN = 0.014
+# The frame round its panel, as a part of the page's height as drawn, and no thinner in pixels.
+_PAGE_FRAME = 1 / 280
+_THINNEST_FRAME = 2
+# Between the page and the panel beside it, as a part of the room's width.
+_PAGE_GAP = 0.03
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,6 +97,22 @@ def get_segments_file(segments_root_dir: Path, tile: WallTile) -> Path:
     if tile.title in ONE_PAGERS:
         return get_one_pager_file(tile.title, volume_dir, JSON_FILE_EXT)
     return volume_dir(tile.volume) / (tile.fanta_page + JSON_FILE_EXT)
+
+
+@dataclass(frozen=True, slots=True)
+class PageView:
+    """How a panel is shown on its page.
+
+    Attributes:
+        shape: The panel's shape.
+        ground: What the rest of the page is dimmed toward: the wall's ground.
+        with_panel: Whether the panel is beside its page as well, for where the page is small.
+
+    """
+
+    shape: Shape
+    ground: str
+    with_panel: bool
 
 
 class WallPanels:
@@ -149,6 +175,63 @@ def cut_panel(place: PanelPlace, within: tuple[int, int]) -> Image.Image:
     return _fitted(cut_from_page(page, segments, place.panel), within)
 
 
+def show_on_page(place: PanelPlace, view: PageView, within: tuple[int, int]) -> Image.Image:
+    """Return a panel's page, dimmed but for the panel, at the size it is to be drawn.
+
+    Slow: the whole page is decoded.
+
+    Args:
+        place: Where the panel is.
+        view: How it is to be shown.
+        within: The width and height the page is to fill as much of as its shape allows, or the
+            page and the panel beside it.
+
+    Returns:
+        The page in RGBA, with the panel at its right if that was asked for and there is room.
+
+    """
+    segments = json.loads(place.segments_file.read_text(encoding="utf-8"))
+    with zipfile.ZipFile(place.archive) as opened:
+        page = load_panel_pil(zipfile.Path(opened, place.page), encrypted_zip=place.is_encrypted)
+    across, down = segments["size"]
+    left, top, right, foot = segments["overall_bounds"]
+    margin = _PAGE_MARGIN * across
+    # The part of the page that is shown, as parts of the page. A panel may reach past the rest.
+    x0, y0, x1, y1 = box_round(
+        (
+            (max(left - margin, 0) / across, max(top - margin, 0) / down),
+            (min(right + margin, across) / across, min(foot + margin, down) / down),
+            *view.shape,
+        )
+    )
+    shown = page.crop(_in_pixels((x0, y0, x1, y1), page.size))
+    shape = tuple(((x - x0) / (x1 - x0), (y - y0) / (y1 - y0)) for x, y in view.shape)
+    small = _fitted(shown, within)
+    lit = lit_page(small, shape, view.ground, max(small.height * _PAGE_FRAME, _THINNEST_FRAME))
+    lit = lit.convert("RGBA")
+    gap = round(within[0] * _PAGE_GAP)
+    room = (within[0] - lit.width - gap, within[1])
+    if not view.with_panel or room[0] < lit.width / 2:
+        return lit
+    panel = _fitted(shown.crop(_in_pixels(box_round(shape), shown.size)), room)
+    both = Image.new("RGBA", (lit.width + gap + panel.width, max(lit.height, panel.height)))
+    both.paste(lit, (0, (both.height - lit.height) // 2))
+    both.paste(cut_to_shape(panel, shape), (lit.width + gap, (both.height - panel.height) // 2))
+    return both
+
+
+def _in_pixels(
+    parts: tuple[float, float, float, float], size: tuple[int, int]
+) -> tuple[int, int, int, int]:
+    left, top, right, foot = parts
+    return (
+        round(left * size[0]),
+        round(top * size[1]),
+        round(right * size[0]),
+        round(foot * size[1]),
+    )
+
+
 def cut_from_page(
     page: Image.Image, segments: Mapping[str, Any], panel: int, *, for_a_tile: bool = False
 ) -> Image.Image:
@@ -184,13 +267,16 @@ def cut_from_page(
     return without_paper_strips(cut, scale)
 
 
-def enlarge_tile(wall_file: Path, tile: WallTile, within: tuple[int, int]) -> Image.Image:
+def enlarge_tile(
+    wall_file: Path, tile: WallTile, within: tuple[int, int], shape: Shape | None = None
+) -> Image.Image:
     """Return a tile's own picture enlarged, to stand in for a panel that is not to be had.
 
     Args:
         wall_file: The wall's file.
         tile: The tile.
         within: The width and height there are for it.
+        shape: The shape it is to be cut to, if any.
 
     Returns:
         The picture, enlarged no further than it can bear.
@@ -199,7 +285,8 @@ def enlarge_tile(wall_file: Path, tile: WallTile, within: tuple[int, int]) -> Im
     with zipfile.ZipFile(wall_file) as opened:
         picture = load_panel_pil(zipfile.Path(opened, tile.image))
     most = (picture.width * _MAX_TILE_ENLARGED, picture.height * _MAX_TILE_ENLARGED)
-    return _fitted(picture, (min(within[0], most[0]), min(within[1], most[1])))
+    enlarged = _fitted(picture, (min(within[0], most[0]), min(within[1], most[1])))
+    return enlarged if shape is None else cut_to_shape(enlarged, shape)
 
 
 def _fitted(picture: Image.Image, within: tuple[int, int]) -> Image.Image:
@@ -245,6 +332,7 @@ class WallPanelLoader:
         tile: WallTile,
         within: tuple[int, int],
         on_loaded: PanelCallback,
+        on_page: PageView | None = None,
     ) -> None:
         """Load a tile's panel, in place of any asked for before.
 
@@ -253,6 +341,7 @@ class WallPanelLoader:
             tile: The tile.
             within: The width and height there are for the panel.
             on_loaded: Called on the UI thread with the panel.
+            on_page: How to show it on its page; None for the panel alone.
 
         """
         self._generation += 1
@@ -263,7 +352,9 @@ class WallPanelLoader:
                 on_loaded(panel)
 
         def work() -> None:
-            panel = self._load(wall_file, tile, within, lambda: self._generation == generation)
+            panel = self._load(
+                wall_file, tile, within, on_page, lambda: self._generation == generation
+            )
             if panel is not None:
                 self._scheduler.schedule_once(lambda: deliver(panel))
 
@@ -278,6 +369,7 @@ class WallPanelLoader:
         wall_file: Path,
         tile: WallTile,
         within: tuple[int, int],
+        on_page: PageView | None,
         is_wanted: Callable[[], bool],
     ) -> LoadedPanel | None:
         """Return a tile's panel, or None if it was overtaken while its page was looked for."""
@@ -286,11 +378,17 @@ class WallPanelLoader:
             if not is_wanted():  # the volumes may have been scanned, and that is slow
                 return None
             if place is not None:
-                return LoadedPanel(convert_mode(cut_panel(place, within), "RGBA"), is_whole=True)
+                picture = (
+                    cut_panel(place, within)
+                    if on_page is None
+                    else show_on_page(place, on_page, within)
+                )
+                return LoadedPanel(convert_mode(picture, "RGBA"), is_whole=True)
         except Exception:  # noqa: BLE001
             logger.exception(f'Error cutting the panel of the wall\'s tile "{tile.name}":')
         try:
-            picture = convert_mode(enlarge_tile(wall_file, tile, within), "RGBA")
+            shape = None if on_page is None else on_page.shape
+            picture = convert_mode(enlarge_tile(wall_file, tile, within, shape), "RGBA")
         except Exception:  # noqa: BLE001
             logger.exception(f'Error loading the wall\'s picture "{tile.image}":')
             picture = None

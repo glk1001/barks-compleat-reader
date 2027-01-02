@@ -3,22 +3,37 @@
 Where each tile goes is ``core.wall_layout``'s. A wall is some eighteen pages long,
 so only the rows in view and a few either side of them are there as widgets, with their
 pictures: the rest are made as the reader comes near, and let go as the reader leaves.
+
+The tiles of a wall of irregular panels have shapes (``core.wall_shapes``): the wall's ground shows
+where a panel gave up a corner, or what its neighbors have there, dimmed.
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from barks_fantagraphics.comics_consts import INTRO_PUB_TEXT_ITALIC_FONT_FILE
 from barks_kivy_ui.scrolling import ReaderScrollView
 from kivy.animation import Animation
-from kivy.graphics import Color, Line, Rectangle
+from kivy.graphics import Color, Line, Rectangle, SmoothLine
 from kivy.metrics import dp
-from kivy.properties import StringProperty  # ty: ignore[import-not-found]
+from kivy.properties import NumericProperty, StringProperty  # ty: ignore[import-not-found]
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.widget import Widget
 
 from barks_reader.core.nav_focus import log_nav_focus
 from barks_reader.core.wall_pictures import WallPictureLoader, WantedPicture
+from barks_reader.core.wall_shapes import (
+    FRAME_RGB,
+    MARK_RGB,
+    NEIGHBORS_SHARE,
+    grown,
+    note_words,
+    place_of_note,
+    placed,
+    size_drawn,
+    turned_words,
+)
 
 from .adapters import KivyClockScheduler
 from .panel_texture_loader import pil_to_texture
@@ -31,6 +46,7 @@ if TYPE_CHECKING:
 
     from barks_reader.core.wall import WallTile
     from barks_reader.core.wall_layout import TileBox, WallLayout
+    from barks_reader.core.wall_shapes import Shape, WallShapes
 
 # Between the tiles and the scroll bar, which is drawn over the pane's right edge.
 _BAR_GAP = 4  # dp
@@ -44,10 +60,23 @@ _SCROLL_SECS = 0.2
 _BRICK_COLOR = (0.13, 0.13, 0.13, 1.0)
 # The frame is the comics' own yellow, not the theme's paler ring: it has to stand out from
 # pictures of every color. The black line inside it does that where the drawing is yellow.
-_FRAME_COLOR = (1.0, 0.82, 0.0, 1.0)
+_FRAME_COLOR = (*(level / 255 for level in FRAME_RGB), 1.0)
 _FRAME_EDGE_COLOR = (0.0, 0.0, 0.0, 1.0)
 _FRAME_WIDTH = 5  # dp
 _FRAME_GROUP = "wall_focus"
+
+# The panel of a tile that is marked out is this much smaller each way, in dp, for a line to go
+# round it a little way off, with the ground between. In focus that line is the frame.
+_MARK_ROOM = 7
+_MARK_OFF = 5.3
+_MARK_WIDTH = 3.2
+_MARK_WIDTH_IN_FOCUS = 4
+_CREAM = (*(level / 255 for level in MARK_RGB), 1.0)
+# What is written at it, along the edge of the corner it leaves empty: how far past the line, and
+# how large, smaller where there is no room for it.
+_NOTE_OFF = 6  # dp
+_NOTE_SIZES = (14, 13, 12, 11, 10)  # dp
+_NEIGHBORS_SECS = 0.3
 
 
 class WallTileButton(ButtonBehavior, Widget):
@@ -57,60 +86,163 @@ class WallTileButton(ButtonBehavior, Widget):
         name: What it is of.
         box: Where it is on the wall.
         wall_height: How tall the wall is: a widget's place is counted from its foot.
+        shape: The shape its picture is cut to, if any.
+        note: What is written at it, for one that is marked out.
 
     """
 
     # What the log's focus line and a GUI test's tap name the tile by.
     text = StringProperty()
 
-    def __init__(self, name: str, box: TileBox, wall_height: int) -> None:
+    def __init__(
+        self,
+        name: str,
+        box: TileBox,
+        wall_height: int,
+        shape: Shape | None = None,
+        note: str | None = None,
+    ) -> None:
         super().__init__(
             size_hint=(None, None),
             size=(box.width, box.height),
             pos=(box.left, wall_height - box.top - box.height),
         )
         self.text = name
+        room = 0 if note is None else round(dp(_MARK_ROOM))
+        # The size its picture is drawn.
+        self.picture_size = (max(box.width - 2 * room, 1), max(box.height - 2 * room, 1))
+        self.shape = shape
+        # The panel's corners, in pixels from the tile's top left.
+        self._corners = None if shape is None else placed(shape, room, room, *self.picture_size)
+        pos = (self.x + room, self.y + room)
         canvas = self.canvas
         assert canvas is not None  # Kivy sets it in Widget.__init__.
         with canvas:
-            self._color = Color(*_BRICK_COLOR)
-            self._picture = Rectangle(pos=self.pos, size=self.size)
+            self._neighbors_color = Color(1, 1, 1, 0)
+            self._neighbors = Rectangle(pos=pos, size=self.picture_size)
+            # A brick would be a rectangle: a tile with a shape is not there until its picture is.
+            self._color = Color(*(_BRICK_COLOR if shape is None else (0, 0, 0, 0)))
+            self._picture = Rectangle(pos=pos, size=self.picture_size)
+        self._mark_color: Color | None = None
+        self._mark_line: SmoothLine | None = None
+        self._note_color: Color | None = None
+        if note is not None and self._corners is not None:
+            self._mark_out(self._corners, note)
         self.has_picture = False
+        # Whether what its neighbors have round its panel is there to show. Kivy gives a rectangle
+        # with no texture a white one.
+        self.has_neighbors = False
 
-    def put_up(self, picture: Image.Image | None) -> None:
-        """Show the tile's picture; None leaves the bare brick, and it is not asked for again."""
-        self.has_picture = True
-        if picture is not None:
-            self._color.rgba = (1, 1, 1, 1)
-            self._picture.texture = pil_to_texture(picture)
+    def _from_the_foot(self, corners: Shape) -> list[float]:
+        """Return some corners of the tile as a canvas has them, one after the other."""
+        return [part for x, y in corners for part in (self.x + x, self.top - y)]
 
-    def frame(self, *, is_on: bool) -> None:
-        """Put the frame of the tile in focus on, inside the tile's edges, or take it off."""
+    def _mark_out(self, corners: Shape, note: str) -> None:
+        """Put the line round the panel, and the note in the corner that it leaves empty."""
         canvas = self.canvas
         assert canvas is not None
+        with canvas:
+            self._mark_color = Color(*_CREAM)
+            self._mark_line = SmoothLine(
+                points=self._from_the_foot(grown(corners, dp(_MARK_OFF))),
+                close=True,
+                width=dp(_MARK_WIDTH) / 2,
+            )
+        for points in _NOTE_SIZES:
+            words = note_words(note, INTRO_PUB_TEXT_ITALIC_FONT_FILE, dp(points))
+            clear = dp(_MARK_OFF + _MARK_WIDTH / 2 + _NOTE_OFF)
+            place = place_of_note(corners, self.size, size_drawn(words), clear)
+            if place is None:
+                continue
+            turned = turned_words(words, place.angle)
+            # On whole pixels: between them, the letters would blur.
+            left = round(self.x + place.center[0] - turned.width / 2)
+            foot = round(self.top - place.center[1] - turned.height / 2)
+            with canvas:
+                self._note_color = Color(1, 1, 1, 1)
+                Rectangle(texture=pil_to_texture(turned), pos=(left, foot), size=turned.size)
+            return
+
+    def put_up(self, picture: Image.Image | None, *, with_neighbors: bool = False) -> None:
+        """Show the tile's picture; None leaves the bare brick, and it is not asked for again.
+
+        Args:
+            picture: The picture. What its shape leaves out is there still, but transparent.
+            with_neighbors: Whether to have that ready too, for `show_neighbors`.
+
+        """
+        self.has_picture = True
+        if picture is None:
+            return
+        self._color.rgba = (1, 1, 1, 1)
+        self._picture.texture = pil_to_texture(picture)
+        if with_neighbors:
+            self._neighbors.texture = pil_to_texture(picture.convert("RGB").convert("RGBA"))
+            self.has_neighbors = True
+
+    def show_neighbors(self, share: float) -> None:
+        """Show what the neighbors have round the panel, over the wall's ground.
+
+        The note is where a neighbor is, and gives way to it.
+
+        Args:
+            share: How much of their own color they have, from 0 to `NEIGHBORS_SHARE`.
+
+        """
+        self._neighbors_color.a = share if self.has_neighbors else 0
+        if self._note_color is not None:
+            self._note_color.a = 1 - share / NEIGHBORS_SHARE
+
+    def drop_neighbors(self) -> None:
+        """Let go of what the neighbors have."""
+        self.has_neighbors = False
+        self._neighbors.texture = None
+        self._neighbors_color.a = 0
+
+    def frame(self, *, is_on: bool) -> None:
+        """Put the frame of the tile in focus on, or take it off.
+
+        It is inside the edges of a tile that is a rectangle, and along the edge of a panel with a
+        shape: the wall's gap has room for the half of it that is outside. On a tile marked out,
+        the line that is there is the frame.
+        """
+        canvas = self.canvas
+        assert canvas is not None
+        if self._mark_color is not None and self._mark_line is not None:
+            self._mark_color.rgba = _FRAME_COLOR if is_on else _CREAM
+            self._mark_line.width = dp(_MARK_WIDTH_IN_FOCUS if is_on else _MARK_WIDTH) / 2
         canvas.after.remove_group(_FRAME_GROUP)
         if not is_on:
             return
+        wide = dp(_FRAME_WIDTH)
         with canvas.after:
-            wide = dp(_FRAME_WIDTH)
-            for color, width, inset in (
-                (_FRAME_EDGE_COLOR, dp(1), wide + dp(0.5)),
-                (_FRAME_COLOR, wide, wide / 2),
-            ):
-                left, right = self.x + inset, self.right - inset
-                foot, top = self.y + inset, self.top - inset
-                Color(*color, group=_FRAME_GROUP)
-                Line(
-                    points=(left, foot, left, top, right, top, right, foot),
-                    close=True,
-                    width=width / 2,
-                    joint="miter",
-                    group=_FRAME_GROUP,
-                )
+            if self._corners is None:
+                for color, width, inset in (
+                    (_FRAME_EDGE_COLOR, dp(1), wide + dp(0.5)),
+                    (_FRAME_COLOR, wide, wide / 2),
+                ):
+                    left, right = self.x + inset, self.right - inset
+                    foot, top = self.y + inset, self.top - inset
+                    Color(*color, group=_FRAME_GROUP)
+                    Line(
+                        points=(left, foot, left, top, right, top, right, foot),
+                        close=True,
+                        width=width / 2,
+                        joint="miter",
+                        group=_FRAME_GROUP,
+                    )
+            elif self._mark_color is None:
+                corners = self._from_the_foot(self._corners)
+                for color, width in ((_FRAME_EDGE_COLOR, wide + dp(2)), (_FRAME_COLOR, wide)):
+                    Color(*color, group=_FRAME_GROUP)
+                    SmoothLine(points=corners, close=True, width=width / 2, group=_FRAME_GROUP)
 
 
 class WallView(ReaderScrollView):
     """The scroll pane the wall is in."""
+
+    # How much of their own color the neighbors of its panels have now: 0 while they are hidden.
+    neighbors_share = NumericProperty(0)
 
     def __init__(self, **kwargs: object) -> None:
         super().__init__(**kwargs)
@@ -120,6 +252,9 @@ class WallView(ReaderScrollView):
         self._tiles: tuple[WallTile, ...] = ()
         self._file: Path | None = None
         self._layout: WallLayout | None = None
+        self._shapes: WallShapes | None = None
+        self._has_neighbors = False
+        self._fade: Animation | None = None
         self._on_tile: Callable[[int], None] = lambda _index: None
         self._on_up: Callable[[], None] | None = None
         # The tiles there are widgets for, by their place on the wall.
@@ -148,6 +283,7 @@ class WallView(ReaderScrollView):
         layout: WallLayout,
         on_tile: Callable[[int], None],
         on_up: Callable[[], None],
+        shapes: WallShapes | None = None,
     ) -> None:
         """Hang the wall, in place of any there.
 
@@ -157,11 +293,13 @@ class WallView(ReaderScrollView):
             layout: Where each goes.
             on_tile: Called with a tile's place on the wall when it is tapped.
             on_up: Called once, when every tile in view has its picture.
+            shapes: The shapes of the tiles, where they are not rectangles.
 
         """
         self.clear()
         self._file, self._tiles, self._layout = file, tiles, layout
         self._on_tile, self._on_up = on_tile, on_up
+        self._shapes = shapes
         self._wall.size = (layout.width, layout.height)
 
     def clear(self) -> None:
@@ -173,6 +311,45 @@ class WallView(ReaderScrollView):
         self._layout = None
         self._focus = self._going_to = None
         self._on_up = None
+
+    def show_neighbors(self, *, is_on: bool, at_once: bool = False) -> None:
+        """Show what the neighbors of the panels have in the gaps of the wall, or hide it.
+
+        No tile moves. It fades in and out, unless it is to be there at once.
+
+        Args:
+            is_on: Whether to show it.
+            at_once: Whether it is not to fade.
+
+        """
+        fade, self._fade = self._fade, None
+        if fade is not None:
+            fade.cancel(self)
+        self._has_neighbors = is_on
+        if is_on and self._layout is not None:
+            # Theirs is in the tiles' own pictures, which have been let go since.
+            for tile in self._shown.values():
+                tile.has_picture = tile.has_picture and tile.has_neighbors
+            self._ask_for_pictures(self._view_top(), self._layout)
+        share = NEIGHBORS_SHARE if is_on else 0
+        if at_once:
+            self.neighbors_share = share
+            self._drop_the_hidden()
+            return
+        self._fade = Animation(neighbors_share=share, d=_NEIGHBORS_SECS)
+        self._fade.bind(on_complete=self._drop_the_hidden)
+        self._fade.start(self)
+
+    def on_neighbors_share(self, _instance: Widget, share: float) -> None:
+        """Show the neighbors of the tiles there are as much as is said now."""
+        for tile in self._shown.values():
+            tile.show_neighbors(share)
+
+    def _drop_the_hidden(self, *_args: object) -> None:
+        self._fade = None
+        if not self._has_neighbors:
+            for tile in self._shown.values():
+                tile.drop_neighbors()
 
     def focus_tile(self, index: int | None) -> None:
         """Put the frame on a tile, whose row `bring_into_view` has made; None takes it off."""
@@ -248,7 +425,10 @@ class WallView(ReaderScrollView):
         self._ask_for_pictures(top, layout)
 
     def _make(self, index: int, layout: WallLayout) -> WallTileButton:
-        tile = WallTileButton(self._tiles[index].name, layout.boxes[index], layout.height)
+        of, shapes = self._tiles[index], self._shapes
+        shape, note = (None, None) if shapes is None else (shapes.shape_of(of), shapes.note_of(of))
+        tile = WallTileButton(of.name, layout.boxes[index], layout.height, shape, note)
+        tile.show_neighbors(self.neighbors_share)
         tile.bind(on_release=lambda _tile: self._on_tile(index))
         tile.frame(is_on=index == self._focus)
         self._wall.add_widget(tile)
@@ -272,7 +452,9 @@ class WallView(ReaderScrollView):
         self._loader.want(
             self._file,
             [
-                WantedPicture(i, self._tiles[i].image, (boxes[i].width, boxes[i].height))
+                WantedPicture(
+                    i, self._tiles[i].image, self._shown[i].picture_size, self._shown[i].shape
+                )
                 for i in bare
             ],
         )
@@ -284,11 +466,12 @@ class WallView(ReaderScrollView):
         at its place before.
         """
         tile = self._shown.get(wanted.index)
-        if tile is None or tuple(tile.size) != wanted.size:
+        if tile is None or tile.picture_size != wanted.size:
             return
         if self._tiles[wanted.index].image != wanted.image:
             return
-        tile.put_up(picture)
+        tile.put_up(picture, with_neighbors=self._has_neighbors)
+        tile.show_neighbors(self.neighbors_share)
         if self._on_up is not None and self._view_is_full():
             on_up, self._on_up = self._on_up, None
             on_up()

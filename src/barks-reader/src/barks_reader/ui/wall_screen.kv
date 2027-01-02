@@ -54,7 +54,7 @@
         # The ground the wall is on, seen between its tiles.
         canvas.before:
             Color:
-                rgba: 0.08, 0.08, 0.08, 1
+                rgba: root.ground
             Rectangle:
                 pos: self.pos
                 size: self.size
@@ -187,7 +187,15 @@
         icon_source: root.app_icon_filepath
         title_text: root.action_bar_title
 
-        # Words and not an icon: there is no picture that says an order.
+        # Words and not icons: there is no picture that says either. The screen takes the first
+        # out of the bar of a wall whose tiles are rectangles.
+        ChromeBarButton:
+            id: neighbors_button
+            text: root.neighbors_button_text
+            color: reader_palette.theme().icon_tint
+            important: True
+            on_release: root.on_neighbors_pressed()
+
         ChromeBarButton:
             id: order_button
             text: root.order_button_text

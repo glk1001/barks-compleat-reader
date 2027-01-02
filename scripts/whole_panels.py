@@ -1,7 +1,8 @@
-"""Cutting whole panels for a wall's tiles, as the walls of splashes and of silhouettes have them.
+"""Cutting whole panels for a wall's tiles, or the rectangles round them.
 
-Which panels those are is each wall's own to say. The other walls' tiles are parts of panels, and
-``wall_cutting.py`` cuts those.
+The walls of splashes, of silhouettes and of irregular panels have such tiles. Which panels those
+are is each wall's own to say. The other walls' tiles are parts of panels, and ``wall_cutting.py``
+cuts those.
 """
 
 from __future__ import annotations
@@ -112,3 +113,46 @@ def cut_whole_panels(
     pages = [_page_image_of(comics_database, picked) for picked in picks]
     with ProcessPoolExecutor(max_workers=_MOST_WORKERS) as pool:
         return list(pool.map(cut_whole_panel, pages, picks, [height] * len(picks)))
+
+
+def cut_part_of_page(
+    page_image: Path, part: tuple[float, float, float, float], height: int
+) -> CutTile:
+    """Cut a rectangle out of a page, whatever it has there.
+
+    Args:
+        page_image: The restored page, of any size.
+        part: The rectangle's left, top, right and foot, as parts of the page.
+        height: The most pixels the tile is to have down it.
+
+    """
+    Image.MAX_IMAGE_PIXELS = None  # as above
+    left, top, right, foot = part
+    with Image.open(page_image) as page:
+        box = (
+            round(left * page.width),
+            round(top * page.height),
+            round(right * page.width),
+            round(foot * page.height),
+        )
+        return tile_from(page.crop(box), height)
+
+
+def cut_parts_of_pages(
+    comics_database: ComicsDatabase,
+    picks: Sequence[PickedPanel],
+    parts: Sequence[tuple[float, float, float, float]],
+    height: int,
+) -> list[CutTile]:
+    """Return the rectangle round every panel as a tile, in their order.
+
+    Args:
+        comics_database: Where the volumes' directories are.
+        picks: The panels.
+        parts: The rectangle of each, as ``cut_part_of_page``.
+        height: The most pixels a tile is to have down it.
+
+    """
+    pages = [_page_image_of(comics_database, picked) for picked in picks]
+    with ProcessPoolExecutor(max_workers=_MOST_WORKERS) as pool:
+        return list(pool.map(cut_part_of_page, pages, parts, [height] * len(picks)))

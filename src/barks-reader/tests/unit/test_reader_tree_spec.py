@@ -55,6 +55,7 @@ from barks_reader.core.navigation import (
     ExplorationsDestination,
     HistoryDestination,
     IllustratedHistoryDestination,
+    IrregularPanelsDestination,
     LedgerDestination,
     NodeKind,
     NodeSpec,
@@ -159,6 +160,7 @@ def reader_settings(tmp_path: Path) -> MagicMock:
     settings.sys_file_paths.get_signs_file.return_value = wall_file
     settings.sys_file_paths.get_splashes_file.return_value = wall_file
     settings.sys_file_paths.get_silhouettes_file.return_value = wall_file
+    settings.sys_file_paths.get_irregular_panels_file.return_value = wall_file
     return settings
 
 
@@ -288,6 +290,7 @@ STORY_GROUP text='[b]Explorations[/b]' dest=ExplorationsDestination() press=TOGG
   STORY_GROUP text='[b]Signs and Headlines[/b]' dest=SignsDestination() press=OPEN_SIGNS register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Splashes[/b]' dest=SplashesDestination() press=OPEN_SPLASHES register=None lazy=False repopulate=False
   STORY_GROUP text='[b]Silhouettes[/b]' dest=SilhouettesDestination() press=OPEN_SILHOUETTES register=None lazy=False repopulate=False
+  STORY_GROUP text='[b]Irregular Panels[/b]' dest=IrregularPanelsDestination() press=OPEN_IRREGULAR_PANELS register=None lazy=False repopulate=False
 """  # noqa: E501
 
 _SEARCH_SNAPSHOT = """
@@ -421,7 +424,7 @@ class TestStoriesSubtree:
         assert all(child.kind is NodeKind.STORY_GROUP for child in stories.children)
         assert stories.children[-1].destination == ExplorationsDestination()
 
-    def test_the_explorations_hold_the_eight_screens(self, specs: tuple[NodeSpec, ...]) -> None:
+    def test_the_explorations_hold_the_nine_screens(self, specs: tuple[NodeSpec, ...]) -> None:
         _assert_snapshot(specs[1].children[3], _EXPLORATIONS_SNAPSHOT)
 
     def test_the_atlas_is_a_row_with_nothing_under_it_that_opens_its_screen(
@@ -496,6 +499,15 @@ class TestStoriesSubtree:
         assert silhouettes.children == ()
         assert silhouettes.lazy_children is None
 
+    def test_the_irregular_panels_are_a_row_with_nothing_under_it_that_opens_its_screen(
+        self, specs: tuple[NodeSpec, ...]
+    ) -> None:
+        irregular_panels = specs[1].children[3].children[8]
+        assert irregular_panels.destination == IrregularPanelsDestination()
+        assert irregular_panels.press_action is PressAction.OPEN_IRREGULAR_PANELS
+        assert irregular_panels.children == ()
+        assert irregular_panels.lazy_children is None
+
     @pytest.mark.parametrize(
         ("missing", "gone"),
         [
@@ -504,6 +516,7 @@ class TestStoriesSubtree:
             ("get_signs_file", SignsDestination()),
             ("get_splashes_file", SplashesDestination()),
             ("get_silhouettes_file", SilhouettesDestination()),
+            ("get_irregular_panels_file", IrregularPanelsDestination()),
         ],
     )
     def test_a_data_pack_without_a_walls_file_has_no_row_for_it(
@@ -522,6 +535,7 @@ class TestStoriesSubtree:
             SignsDestination(),
             SplashesDestination(),
             SilhouettesDestination(),
+            IrregularPanelsDestination(),
         )
         assert [each.destination for each in explorations.children] == [
             AtlasDestination(),

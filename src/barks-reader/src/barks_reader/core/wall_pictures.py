@@ -18,12 +18,14 @@ from PIL import Image
 
 from .image_pipeline import convert_mode
 from .panel_image_loader import load_panel_pil
+from .wall_shapes import cut_to_shape
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
     from pathlib import Path
 
     from .ports import Scheduler
+    from .wall_shapes import Shape
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,12 +36,14 @@ class WantedPicture:
         index: The tile's place on the wall.
         image: The picture's name in the wall's file.
         size: Its width and height on the screen, in pixels.
+        shape: The shape it is to be cut to, if any.
 
     """
 
     index: int
     image: str
     size: tuple[int, int]
+    shape: Shape | None = None
 
 
 type PictureCallback = Callable[[WantedPicture, Image.Image | None], None]
@@ -115,4 +119,6 @@ def _load(opened: zipfile.ZipFile, wanted: WantedPicture) -> Image.Image:
     if wanted.size[1] < picture.height:
         # Made to the size it is drawn, it is sharper than one the graphics card shrinks.
         picture = picture.resize(wanted.size, Image.Resampling.LANCZOS)
+    if wanted.shape is not None:
+        return cut_to_shape(picture, wanted.shape)
     return convert_mode(picture, "RGBA")

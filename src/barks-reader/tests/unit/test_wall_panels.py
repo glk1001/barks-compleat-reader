@@ -29,12 +29,14 @@ from barks_reader.core.sound_effects import SoundEffectTile
 from barks_reader.core.testing.fakes import FakeScheduler
 from barks_reader.core.wall_panels import (
     LoadedPanel,
+    PageView,
     PanelPlace,
     WallPanelLoader,
     WallPanels,
     cut_from_page,
     cut_panel,
     enlarge_tile,
+    show_on_page,
 )
 from PIL import Image
 
@@ -237,6 +239,63 @@ class TestTrimming:
         assert in_the_app.height - 15 < for_a_tile.height < in_the_app.height
 
 
+class TestOnItsPage:
+    """The page is dimmed toward the wall's ground, but for the panel, which has a frame."""
+
+    # The red panel's upper left half, as parts of the page.
+    _SHAPE = ((0.5, 50 / 300), (0.9, 50 / 300), (0.5, 90 / 300))
+
+    def _shown(
+        self, tmp_path: Path, within: tuple[int, int], *, with_panel: bool = False
+    ) -> Image.Image:
+        place = _place(tmp_path, scale=2)
+        segments = {
+            "size": _PAGE_SIZE,
+            "overall_bounds": [0, 0, 199, 299],
+            "panels": [[0, 0, 90, 40], _PANEL],
+        }
+        place.segments_file.write_text(json.dumps(segments), encoding="utf-8")
+        return show_on_page(place, PageView(self._SHAPE, "#000000", with_panel), within)
+
+    def test_the_panel_alone_is_lit(self, tmp_path: Path) -> None:
+        page = self._shown(tmp_path, (1000, 600))
+        assert page.size == pytest.approx((400, 600), abs=1)
+        assert page.mode == "RGBA"
+        assert page.getpixel((220, 120)) == (*_RED, _OPAQUE)
+        white_dimmed = page.getpixel((50, 400))
+        assert isinstance(white_dimmed, tuple)
+        assert white_dimmed[0] < 80  # noqa: PLR2004
+        # The panel's other half is a neighbor's.
+        red_dimmed = page.getpixel((350, 175))
+        assert isinstance(red_dimmed, tuple)
+        assert 60 < red_dimmed[0] < 90  # noqa: PLR2004
+
+    def test_it_is_cut_to_its_panels_but_for_one_that_goes_past_them(self, tmp_path: Path) -> None:
+        place = _place(tmp_path)
+        bounds = [100, 100, 149, 199]  # the panel's top is above them, and its right past them
+        place.segments_file.write_text(
+            json.dumps({"size": _PAGE_SIZE, "overall_bounds": bounds}), encoding="utf-8"
+        )
+        page = show_on_page(place, PageView(self._SHAPE, "#000000", with_panel=False), (1000, 153))
+        # From just left of the bounds to the panel's right, and from its top to just below them.
+        assert page.size == pytest.approx((83, 153), abs=1)
+
+    def test_the_panel_is_beside_it_cut_to_its_shape(self, tmp_path: Path) -> None:
+        both = self._shown(tmp_path, (1000, 600), with_panel=True)
+        assert both.height == 600  # noqa: PLR2004
+        assert 980 <= both.width <= 1000  # noqa: PLR2004
+        middle = both.height // 2
+        assert both.getpixel((460, middle - 100)) == (*_RED, _OPAQUE)
+        lower_right = both.getpixel((both.width - 10, middle + 120))
+        between = both.getpixel((412, middle))
+        assert isinstance(lower_right, tuple)
+        assert isinstance(between, tuple)
+        assert lower_right[3] == between[3] == _CLEAR
+
+    def test_with_little_room_beside_the_page_it_is_alone(self, tmp_path: Path) -> None:
+        assert self._shown(tmp_path, (500, 600), with_panel=True).width <= 400  # noqa: PLR2004
+
+
 class TestTheTileInstead:
     @pytest.mark.parametrize(
         ("within", "size"),
@@ -253,6 +312,17 @@ class TestTheTileInstead:
         with patch.object(panels_module, "load_panel_pil", return_value=tile) as load:
             assert enlarge_tile(file, _TILE, within).size == size
         assert load.call_args.args[0].name == "CRASH.jpg"
+
+    def test_it_is_cut_to_its_shape(self, tmp_path: Path) -> None:
+        file = tmp_path / "wall.zip"
+        with zipfile.ZipFile(file, "w") as opened:
+            opened.writestr(_TILE.image, b"")
+        tile = Image.new("RGB", (60, 40))
+        upper_left = ((0.0, 0.0), (1.0, 0.0), (0.0, 1.0))
+        with patch.object(panels_module, "load_panel_pil", return_value=tile):
+            picture = enlarge_tile(file, _TILE, (60, 40), upper_left)
+        assert picture.getpixel((2, 2)) == (*_BLACK, _OPAQUE)
+        assert picture.getpixel((57, 37)) == (*_BLACK, _CLEAR)
 
 
 class _Loading:
@@ -363,3 +433,15 @@ class TestLoading:
             loading.finish()
         cut.assert_called_once()
         assert len(loading.got) == 1
+
+    def test_asked_for_on_its_page_it_is_shown_there(self, loading: _Loading) -> None:
+        view = PageView(((0.0, 0.0), (1.0, 0.0), (0.0, 1.0)), "#000000", with_panel=False)
+        page = Image.new("RGBA", (20, 30))
+        with patch.object(panels_module, "show_on_page", return_value=page) as show:
+            loading.loader.load(Path("wall.zip"), _TILE, (80, 40), loading.got.append, view)
+            loading.finish()
+        show.assert_called_once_with(loading.place, view, (80, 40))
+        (got,) = loading.got
+        assert got.is_whole
+        assert got.picture is not None
+        assert got.picture.size == page.size

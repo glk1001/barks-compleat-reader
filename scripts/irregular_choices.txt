@@ -1,0 +1,142 @@
+# The wall of irregular panels: the panels on it.
+#
+# The wall (docs/plans/irregular-panels-wall.md) has one tile for each panel here, and no others.
+# Under each kind, a line is a story and its panels: the page, as the reader numbers it, and which
+# panel of that page, from 1:
+#
+#     Vacation Time = 11/3, 22/5
+#
+# The maintainer picked them by eye on 2027-01-02 (docs/plans/irregular-panels-entries.md), by the
+# year of the story here. A panel's shape is its outline in the panel segments; but a round one's is
+# in irregular_round_shapes.json, as most of those have no outline there.
+# scripts/generate_irregular_tiles.py reads both, and is to be run again after a change.
+#
+# cspell:disable
+
+[Slanted]
+Donald's Monster Kite = 10/1, 10/2
+The Terror of the River!! = 6/3, 6/4, 22/4
+Donald Mines His Own Business = 9/8
+Lost in the Andes! = 17/1, 17/3
+Super Snooper = 8/2
+Letter to Santa = 5/3, 8/5, 8/7, 13/4, 18/1, 24/1, 24/2
+Trail of the Unicorn = 15/1
+Serum to Codfish Cove = 5/3, 5/4
+Wild about Flowers = 4/1, 9/1
+In Ancient Persia = 18/7
+Vacation Time = 2/2, 7/5, 9/5, 22/1, 26/6
+Camp Counselor = 7/7
+The Pixilated Parrot = 10/1, 16/7
+The Magic Hourglass = 14/4, 22/6
+Big-Top Bedlam = 12/3, 12/6, 25/1, 25/5
+Dangerous Disguise = 12/2
+No Such Varmint = 20/4, 21/1, 21/2
+A Financial Fable = 6/2
+Gladstone's Luck = 7/3
+A Christmas for Shacktown = 25/7
+Terror of the Beagle Boys = 10/5
+Back to the Klondike = 29/8
+The Fantastic River Race = 14/2
+The Titanic Ants! = 7/5
+Old Froggie Catapult = 5/4
+Water Ski Race = 3/2
+The Twenty-four Carat Moon = 5/5, 6/2
+The House on Cyclone Hill = 4/1
+The Forbidium Money Bin = 6/5
+The Prize of Pizarro = 5/5
+Cave of the Winds = 9/4
+Mythtic Mystery = 3/2
+
+[Zigzag]
+Lifeguard Daze = 10/1
+The Terror of the River!! = 18/7, 21/3
+Donald Mines His Own Business = 9/6, 9/7
+Super Snooper = 8/3
+The Great Duckburg Frog-Jumping Contest = 6/3
+Letter to Santa = 4/5, 4/6, 5/6, 7/4, 12/4, 19/7
+Serum to Codfish Cove = 5/1
+Vacation Time = 2/1, 2/5, 7/6, 7/7, 12/2, 15/3, 15/4, 22/5
+The Pixilated Parrot = 1/4, 10/4, 18/7
+The Magic Hourglass = 25/8
+Big-Top Bedlam = 10/2, 11/6, 11/8, 12/1, 12/5, 13/7
+Dangerous Disguise = 10/1, 10/4, 10/6, 28/5
+No Such Varmint = 18/2, 20/5, 20/6, 22/8
+Operation St. Bernard = 8/5, 8/7
+The April Foolers = 10/2
+Gladstone's Luck = 7/1
+A Christmas for Shacktown = 7/5, 28/5, 28/7
+The Truant Nephews = 4/7
+Statuesque Spendthrifts = 8/6
+Rocket Wing Saves the Day = 3/4
+My Lucky Valentine = 6/5, 6/7
+The Money Stairs = 5/4, 6/4, 7/4
+The Mysterious Stone Ray = 20/7
+The Fabulous Philosopher's Stone = 13/6
+The Mines of King Solomon = 11/7
+The Prize of Pizarro = 5/7
+The Watchful Parents = 3/2, 3/4
+The Master Glasser = 5/6, 5/7
+Mythtic Mystery = 3/3
+Buffaloed by Buffaloes = 4/3
+Isle of Golden Geese = 16/5
+
+[Inset]
+Vacation Time = 11/3
+Donald's Grandma Duck = 14/6
+Big-Top Bedlam = 12/2
+Dangerous Disguise = 10/2
+No Such Varmint = 15/4
+A Christmas for Shacktown = 25/6
+The Big Bin on Killmotor Hill = 3/6
+The Gilded Man = 19/6
+The Seven Cities of Cibola = 26/6
+The Fabulous Philosopher's Stone = 12/6, 15/2
+The Day Duckburg Got Dyed = 7/2
+Land of the Pygmy Indians = 9/2
+The Twenty-four Carat Moon = 5/6
+The Forbidium Money Bin = 6/4
+The Flying Dutchman = 18/6
+The Prize of Pizarro = 5/6
+Northeaster on Cape Quack = 10/5
+
+[Stepped]
+Snow Fun = 3/1, 3/3
+The Golden Christmas Tree = 12/5, 12/7
+Wild about Flowers = 3/6, 6/2
+In Ancient Persia = 5/8
+Vacation Time = 10/2, 10/3, 10/4
+Big-Top Bedlam = 16/2, 16/4
+The Black Pearls of Tabu Yama = 16/3
+The Many Faces of Magica De Spell = 10/6, 10/8
+
+[Round]
+Lifeguard Daze = 4/4, 10/2
+The Mighty Trapper = 3/3, 7/4
+Playin' Hookey = 2/5
+The Gold-Finder = 10/5
+Maharajah Donald = 4/6, 20/5
+Donald Duck's Atom Bomb = 1/8
+The Masters of Melody = 8/2
+Fireman Donald = 4/5, 9/3
+Christmas on Bear Mountain = 3/3, 6/5, 12/4
+Rocket Race to the Moon = 6/3
+Sheriff of Bullet Valley = 25/6
+Managing the Echo System = 9/5
+Plenty of Pets = 9/6
+Letter to Santa = 3/7
+Luck of the North = 8/5
+Trail of the Unicorn = 4/4, 19/4
+Land of the Totem Poles = 2/5
+Vacation Time = 17/3
+The Pixilated Parrot = 5/5
+The Magic Hourglass = 3/4, 7/6
+You Can't Guess! = 6/3
+Dangerous Disguise = 27/4
+In Old California! = 17/4
+Gladstone's Luck = 2/4
+A Christmas for Shacktown = 30/5
+My Lucky Valentine = 8/4
+Back to the Klondike = 20/6
+The Money Stairs = 5/3
+The Golden Fleecing = 5/5
+The Pied Piper of Duckburg = 7/2

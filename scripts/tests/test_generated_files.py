@@ -10,12 +10,14 @@ from unittest.mock import patch
 import generated_files
 import pytest
 from barks_fantagraphics.barks_titles import Titles
+from barks_reader.core.irregular_wall import IrregularTile
 from barks_reader.core.silhouette_wall import SilhouetteTile
 from barks_reader.core.wall_file import WALL_TABLE, table_to_json
 from barks_reader.core.wall_panels import get_segments_file
 from generated_files import (
     GENERATED_SETS,
     INDEX_SOURCE,
+    IRREGULAR_OUTLINES,
     SILHOUETTE_PANELS,
     GeneratedSet,
     ReaderDirs,
@@ -39,6 +41,9 @@ CSS = '@font-face { src: url("fonts/script.ttf"); }\nbody { color: black; }\n'
 GUIDE = "guide"
 
 
+_SHAPE = ((0.1, 0.1), (0.4, 0.1), (0.4, 0.3))
+
+
 def _dirs(root: Path) -> ReaderDirs:
     return ReaderDirs(
         how_to=root / "how-to",
@@ -51,6 +56,7 @@ def _dirs(root: Path) -> ReaderDirs:
         signs=root / "Signs and Headlines.zip",
         splashes=root / "On the Wall.zip",
         silhouettes=root / "Silhouettes.zip",
+        irregular_panels=root / "Irregular Panels.zip",
         indexes=root / "Indexes",
         reader_files=root,
     )
@@ -91,6 +97,9 @@ class _AppPaths:
 
     def get_silhouettes_file(self) -> Path:
         return self._root / "Silhouettes.zip"
+
+    def get_irregular_panels_file(self) -> Path:
+        return self._root / "Irregular Panels.zip"
 
     def get_barks_reader_indexes_dir(self) -> Path:
         return self._root / "Indexes"
@@ -593,6 +602,55 @@ class TestTheSetsThereAre:
         assert len({as_made, panels_hash(two, one), panels_hash(one)}) == 3  # noqa: PLR2004
         assert list(generated_files.current(silhouettes, _dirs(root))["outputs"]) == [
             "Silhouettes.zip"
+        ]
+
+    def test_the_irregular_panels_are_made_from_their_list_and_their_outlines(
+        self, tmp_path: Path
+    ) -> None:
+        root = write_tree(tmp_path / "reader", {"Indexes/a.seg": b"a"})
+        (irregular_panels,) = [
+            s for s in GENERATED_SETS if s.name == generated_files.IRREGULAR_PANELS
+        ]
+        sources = {
+            "scripts/irregular_choices.txt",
+            "scripts/irregular_round_shapes.json",
+            IRREGULAR_OUTLINES,
+        }
+
+        found = generated_files.current(irregular_panels, _dirs(root))
+        assert found["sources"].keys() == sources
+        assert found["sources"][IRREGULAR_OUTLINES] == generated_files.MISSING
+        assert found["outputs"] == {}
+
+        tile = IrregularTile(
+            Titles.FORBIDIUM_MONEY_BIN_THE,
+            "6",
+            "Zigzag",
+            22,
+            "056",
+            2,
+            "tiles/001.jpg",
+            1.2,
+            _SHAPE,
+        )
+        with zipfile.ZipFile(root / "Irregular Panels.zip", "w") as wall:
+            wall.writestr(WALL_TABLE, table_to_json([tile]))
+        segments_file = get_segments_file(root / "Fantagraphics-panel-segments", tile)
+
+        def outlines_hash(*outlines: list[list[int]]) -> str:
+            segments_file.parent.mkdir(parents=True, exist_ok=True)
+            segments = {"panels": [[0, 0, 9, 9]] * len(outlines), "outlines": outlines}
+            segments_file.write_text(json.dumps(segments), encoding="utf-8")
+            found = generated_files.current(irregular_panels, _dirs(root))
+            return found["sources"][IRREGULAR_OUTLINES]
+
+        one, two, three = [[0, 0], [9, 0], [9, 9]], [[0, 0], [9, 9], [0, 9]], [[0, 0]]
+        as_made = outlines_hash(one, two)
+        # Another panel of the page is no matter of the wall's; one drawn anew is.
+        assert outlines_hash(three, two) == as_made
+        assert len({as_made, outlines_hash(two, one), outlines_hash(one)}) == 3  # noqa: PLR2004
+        assert list(generated_files.current(irregular_panels, _dirs(root))["outputs"]) == [
+            "Irregular Panels.zip"
         ]
 
     def test_a_picture_of_the_maintainer_s_own_is_a_source_where_there_is_a_folder_of_them(

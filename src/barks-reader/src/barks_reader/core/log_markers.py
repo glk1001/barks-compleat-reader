@@ -297,6 +297,7 @@ FROM_CHARACTERS: Final = "characters"
 FROM_SIGNS: Final = "signs and headlines"
 FROM_SPLASHES: Final = "splash pages"
 FROM_SILHOUETTES: Final = "silhouettes"
+FROM_IRREGULAR_PANELS: Final = "irregular panels"
 SWITCHING_TO_DOCUMENT_READER: Final = 'Switching to document reader for "{title}"...'
 DOCUMENT_READER_ACTIVE: Final = 'Document reader screen is active: "{title}".'
 SWITCHING_TO_BY_THE_NUMBERS: Final = "Switching to the By the Numbers page..."
@@ -314,10 +315,12 @@ SWITCHING_TO_CHARACTERS: Final = "Switching to the characters..."
 SWITCHING_TO_SIGNS: Final = "Switching to the signs and headlines..."
 SWITCHING_TO_SPLASHES: Final = "Switching to the splash pages..."
 SWITCHING_TO_SILHOUETTES: Final = "Switching to the silhouettes..."
+SWITCHING_TO_IRREGULAR_PANELS: Final = "Switching to the irregular panels..."
 CHARACTERS_ACTIVE: Final = "Characters screen is active."
 SIGNS_ACTIVE: Final = "Signs and headlines screen is active."
 SPLASHES_ACTIVE: Final = "Splash pages screen is active."
 SILHOUETTES_ACTIVE: Final = "Silhouettes screen is active."
+IRREGULAR_PANELS_ACTIVE: Final = "Irregular panels screen is active."
 
 # --------------------------------------------------- the document reader --
 DOCUMENT_OPENED: Final = 'Document reader opened "{title}" with {pages} pages.'
@@ -429,6 +432,7 @@ CHARACTERS_NODE_PRESSED: Final = "Characters node pressed."
 SIGNS_NODE_PRESSED: Final = "Signs and headlines node pressed."
 SPLASHES_NODE_PRESSED: Final = "Splash pages node pressed."
 SILHOUETTES_NODE_PRESSED: Final = "Silhouettes node pressed."
+IRREGULAR_PANELS_NODE_PRESSED: Final = "Irregular panels node pressed."
 
 # ------------------------------------------------------- a wall of pictures --
 # Those of every wall. `wall` is `Wall.log_name`: "Sound effects".
@@ -436,6 +440,10 @@ WALL_OPENED: Final = "{wall}: opened."
 WALL_CLOSING: Final = "{wall}: closing."
 # The reader changed the order the tiles are in, by the bar's button; the wall is laid again.
 WALL_ORDER_CHANGED: Final = '{wall}: the tiles are in the order "{order}".'
+# The neighbors of a wall's panels shown or hidden, by the bar's button: nothing is laid again.
+WALL_NEIGHBORS_CHANGED: Final = "{wall}: the neighbors are {state}."
+NEIGHBORS_SHOWN: Final = "shown"
+NEIGHBORS_HIDDEN: Final = "hidden"
 # The wall laid out, and every tile in view with its picture: once at each open or change of
 # order, `elapsed` from it. The tile in focus logs itself, as every ring does (`NAV_FOCUS`).
 WALL_UP: Final = (

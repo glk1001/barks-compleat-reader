@@ -119,6 +119,7 @@ class ReaderTreeBuilder:
             PressAction.OPEN_SIGNS: tree_view_manager.on_signs_node_pressed,
             PressAction.OPEN_SPLASHES: tree_view_manager.on_splashes_node_pressed,
             PressAction.OPEN_SILHOUETTES: tree_view_manager.on_silhouettes_node_pressed,
+            PressAction.OPEN_IRREGULAR_PANELS: tree_view_manager.on_irregular_panels_node_pressed,
             PressAction.TICK_ONLY_UNREAD: self._on_only_unread_pressed,
         }
         assert set(self._press_handlers) == set(PressAction), (

@@ -170,6 +170,16 @@
       "src/barks-fantagraphics/data/fonts/SourceSerif4SmText-Regular.ttf": "54379656e8fa22bfbb7a783f8fe4269c9ae4eb966c1c3fcb17ee3b50cba95813"
     }
   },
+  "irregular panels": {
+    "outputs": {
+      "Irregular Panels.zip": "7221ee2afe5f31b31259bf672a94417a1b3c3a9cb00ac16d8e51cc0087b3c71c"
+    },
+    "sources": {
+      "scripts/irregular_choices.txt": "5dffe86445a6d7bd628b9ccf2449c1d88b8654fe35c34726f4a509f57eb31d08",
+      "scripts/irregular_round_shapes.json": "2008d159f07be1047b9ace1823e5c7f835450be536d99743c489893db18d654f",
+      "the irregular panels' outlines": "1c5ab4390d544abb5ee6f66a4a2e4a4a37e2134de170304f3396faa8b776ba83"
+    }
+  },
   "rich-tommaso": {
     "outputs": {
       "260.jpg": "36ebe565ec57276bef44d28837018d2115c5594081576b2fe27a3bd18a0fcace",

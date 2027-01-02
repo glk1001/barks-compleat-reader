@@ -13,7 +13,7 @@ from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, cast
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, call, patch
 
 import pytest
 from barks_fantagraphics.barks_tags import Tags
@@ -32,7 +32,8 @@ from barks_reader.core.main_layout import SPREAD_WIDTH_IN_PAGES, MainLayoutMode
 from barks_reader.core.reader_consts_and_types import SOUND_EFFECTS_NODE_TEXT
 from barks_reader.core.sound_effects import SOUND_EFFECTS_WALL, SoundEffectTile
 from barks_reader.core.wall_file import WallFileError
-from barks_reader.core.wall_panels import LoadedPanel
+from barks_reader.core.wall_panels import LoadedPanel, PageView
+from barks_reader.core.wall_shapes import WallShapes
 from barks_reader.ui import wall_screen as wall_screen_module
 from barks_reader.ui.reader_keyboard_nav import ActionBarNavMixin
 from barks_reader.ui.reader_screens import ReaderScreen
@@ -48,6 +49,7 @@ from PIL import Image
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Iterator
 
+    from barks_reader.core.wall import Wall
     from kivy.lang.parser import ParserRule
 
 _KV_FILE = Path(wall_screen_module.__file__).with_suffix(".kv")
@@ -63,6 +65,10 @@ _TILES = tuple(
 )
 # As its file is read.
 _WALL = replace(SOUND_EFFECTS_WALL, read=lambda _file: _TILES)
+_SHAPE = ((0.1, 0.1), (0.5, 0.1), (0.3, 0.4))
+_SHAPED_WALL = replace(
+    _WALL, ground="#3c4a56", shapes=WallShapes(lambda _tile: _SHAPE, lambda _tile: None)
+)
 # Four tiles of these to a row.
 _ROOM = 800
 _PANEL_ROOM = (600, 500)
@@ -71,8 +77,10 @@ _KEY_TAB = 9
 _WALLPAPER = ImageInfo(filename=Path("021-3.png"), from_title=Titles.LOST_IN_THE_ANDES)
 
 
-@pytest.fixture
-def screen() -> Iterator[WallScreen]:
+@contextmanager
+def _built(wall: Wall[Any], *buttons: str) -> Generator[WallScreen]:
+    """Make the screen of a wall, whose bar is to have the buttons named."""
+    neighbors_button = MagicMock()
     with (
         patch.object(ReaderScreen, "__init__", autospec=True) as mock_screen_init,
         patch.object(WallScreen, "_setup_action_bar_nav") as setup_nav,
@@ -86,6 +94,7 @@ def screen() -> Iterator[WallScreen]:
             instance.ids = {
                 "stories_button": MagicMock(),
                 "read_button": MagicMock(),
+                "neighbors_button": neighbors_button,
                 "order_button": MagicMock(),
                 "close_button": MagicMock(),
                 "wall_action_bar": MagicMock(),
@@ -95,7 +104,7 @@ def screen() -> Iterator[WallScreen]:
 
         mock_screen_init.side_effect = side_effect
         built = WallScreen(
-            _WALL,
+            wall,
             font_manager=MagicMock(),
             image_selector=MagicMock(),
             get_wall_file=MagicMock(return_value=_WALL_FILE),
@@ -105,13 +114,28 @@ def screen() -> Iterator[WallScreen]:
             on_open_tag=MagicMock(),
             on_read_page=MagicMock(),
         )
-        setup_nav.assert_called_once_with(
-            [built.ids["order_button"], built.ids["close_button"]], default_focus_idx=1
-        )
+        taken_out = neighbors_button.parent.remove_widget.call_args_list
+        assert taken_out == ([] if "neighbors_button" in buttons else [call(neighbors_button)])
+        on_the_bar = [built.ids[button] for button in buttons]
+        last = len(buttons) - 1
+        setup_nav.assert_called_once_with(on_the_bar, default_focus_idx=last)
         # What the set-up that is patched out leaves.
-        ActionBarNavMixin._setup_action_bar_nav(
-            built, [built.ids["order_button"], built.ids["close_button"]], default_focus_idx=1
-        )
+        ActionBarNavMixin._setup_action_bar_nav(built, on_the_bar, default_focus_idx=last)
+        yield built
+
+
+@pytest.fixture
+def screen() -> Iterator[WallScreen]:
+    with _built(_WALL, "order_button", "close_button") as built:
+        yield built
+
+
+@pytest.fixture
+def shaped() -> Iterator[WallScreen]:
+    """Return the screen of a wall whose tiles have shapes, opened, its wall laid."""
+    with _built(_SHAPED_WALL, "neighbors_button", "order_button", "close_button") as built:
+        _open(built)
+        built._lay_the_wall()
         yield built
 
 
@@ -458,6 +482,91 @@ class TestLifecycle:
         screen._on_close_screen.assert_called_once_with()
 
 
+class TestAWallWithShapes:
+    """It has one button more, its own ground, and the page with the panel lit beside it."""
+
+    def _page_view(self, screen: WallScreen) -> PageView | None:
+        _rest(screen)
+        return screen._panel_loader.load.call_args.args[4]
+
+    def test_another_wall_has_none_of_it(self, up: WallScreen) -> None:
+        # Nor a name that is left behind for a button that is gone.
+        assert "neighbors_button" not in up.ids
+        assert up.ids["wall"].hang.call_args.args[5] is None
+        assert [round(part * 255) for part in up.ground[:3]] == [0x14] * 3
+        assert self._page_view(up) is None
+
+    def test_its_tiles_are_hung_with_their_shapes_on_its_ground(self, shaped: WallScreen) -> None:
+        assert shaped._bar_buttons[0] is shaped.ids["neighbors_button"]
+        assert shaped.ids["wall"].hang.call_args.args[5] is _SHAPED_WALL.shapes
+        assert [round(part * 255) for part in shaped.ground[:3]] == [0x3C, 0x4A, 0x56]
+
+    def test_the_button_shows_the_neighbors_and_hides_them(
+        self, shaped: WallScreen, loguru_sink: list[str]
+    ) -> None:
+        assert shaped.neighbors_button_text == "Show neighbors"
+        shaped.on_neighbors_pressed()
+        show = shaped.ids["wall"].show_neighbors
+        show.assert_called_once_with(is_on=True, at_once=False)
+        assert shaped.neighbors_button_text == "Hide neighbors"
+        assert "Sound effects: the neighbors are shown." in loguru_sink
+
+        shaped.on_neighbors_pressed()
+        show.assert_called_with(is_on=False, at_once=False)
+        assert shaped.neighbors_button_text == "Show neighbors"
+        assert "Sound effects: the neighbors are hidden." in loguru_sink
+
+    def test_nothing_is_laid_again_for_them(self, shaped: WallScreen) -> None:
+        _press(shaped, KEY_RIGHT)
+        shaped.ids["wall"].hang.reset_mock()
+        shaped.on_neighbors_pressed()
+        shaped.ids["wall"].hang.assert_not_called()
+        assert shaped._cursor is not None
+        assert shaped._cursor.index == 1
+
+    def test_before_the_wall_is_laid_it_does_nothing(self) -> None:
+        with _built(_SHAPED_WALL, "neighbors_button", "order_button", "close_button") as built:
+            built.on_neighbors_pressed()
+            _open(built)
+            built.on_neighbors_pressed()
+            built.ids["wall"].show_neighbors.assert_not_called()
+
+    def test_opened_after_a_story_they_are_as_they_were_left(self, shaped: WallScreen) -> None:
+        shaped.on_neighbors_pressed()
+        _rest_and_hand_over(shaped)
+        with patch.object(wall_screen_module, "Window"):
+            _press(shaped, KEY_ENTER)
+        _open(shaped)
+        assert shaped.neighbors_button_text == "Hide neighbors"
+        shaped.ids["wall"].show_neighbors.assert_called_once()
+
+    def test_opened_after_close_they_are_hidden_at_once(self, shaped: WallScreen) -> None:
+        shaped.on_neighbors_pressed()
+        _close(shaped)
+        _open(shaped)
+        assert shaped.neighbors_button_text == "Show neighbors"
+        shaped.ids["wall"].show_neighbors.assert_called_with(is_on=False, at_once=True)
+
+    def test_its_panel_is_shown_on_its_page(
+        self, shaped: WallScreen, loguru_sink: list[str]
+    ) -> None:
+        _lay_out(shaped, MainLayoutMode.SPREAD)
+        assert self._page_view(shaped) == PageView(_SHAPE, "#3c4a56", with_panel=False)
+        _hand_over(shaped)
+        assert any("the whole page, 600 x 400 pixels" in line for line in loguru_sink)
+
+    def test_on_one_page_the_panel_is_beside_it(self, shaped: WallScreen) -> None:
+        _lay_out(shaped, MainLayoutMode.SINGLE)
+        assert self._page_view(shaped) == PageView(_SHAPE, "#3c4a56", with_panel=True)
+
+    def test_its_button_stays_when_the_words_bring_theirs(self, shaped: WallScreen) -> None:
+        _rest_and_hand_over(shaped)
+        assert shaped._menu_buttons == [
+            shaped.ids[name]
+            for name in ("read_button", "neighbors_button", "order_button", "close_button")
+        ]
+
+
 class TestTheOrder:
     """The bar's button hangs the tiles by the alphabet, and by use again."""
 
@@ -648,7 +757,7 @@ class TestThePanel:
     def test_it_is_the_panel_of_the_tile_in_focus_in_the_room_there_is(
         self, up: WallScreen
     ) -> None:
-        file, tile, room, _ = up._panel_loader.load.call_args.args
+        file, tile, room, *_ = up._panel_loader.load.call_args.args
         assert (file, tile, room) == (_WALL_FILE, _TILES[0], _PANEL_ROOM)
         assert up.panel_texture == "t(600, 400)"
         assert up.name_text == "CRASH"

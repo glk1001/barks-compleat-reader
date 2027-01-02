@@ -54,6 +54,7 @@ CHARACTERS_SCREEN = "characters"
 SIGNS_SCREEN = "signs"
 SPLASHES_SCREEN = "splashes"
 SILHOUETTES_SCREEN = "silhouettes"
+IRREGULAR_PANELS_SCREEN = "irregular_panels"
 
 
 class _ReleasesFrameBuffers(ShaderTransition):
@@ -165,6 +166,9 @@ class ReaderScreen(Screen):
     def on_silhouettes_closed(self) -> None:
         pass
 
+    def on_irregular_panels_closed(self) -> None:
+        pass
+
 
 @dataclass(frozen=True, slots=True)
 class ReaderScreens:
@@ -181,6 +185,7 @@ class ReaderScreens:
     signs_screen: WallScreen
     splashes_screen: WallScreen
     silhouettes_screen: WallScreen
+    irregular_panels_screen: WallScreen
 
 
 @dataclass(frozen=True, slots=True)
@@ -215,10 +220,12 @@ class ScreenSwitchers:
     switch_to_signs: Callable[[], None]
     switch_to_splashes: Callable[[], None]
     switch_to_silhouettes: Callable[[], None]
+    switch_to_irregular_panels: Callable[[], None]
     close_characters: Callable[[], None]
     close_signs: Callable[[], None]
     close_splashes: Callable[[], None]
     close_silhouettes: Callable[[], None]
+    close_irregular_panels: Callable[[], None]
 
 
 class ReaderScreenManager:
@@ -269,10 +276,12 @@ class ReaderScreenManager:
             switch_to_signs=self._switch_to_signs,
             switch_to_splashes=self._switch_to_splashes,
             switch_to_silhouettes=self._switch_to_silhouettes,
+            switch_to_irregular_panels=self._switch_to_irregular_panels,
             close_characters=self._close_characters,
             close_signs=self._close_signs,
             close_splashes=self._close_splashes,
             close_silhouettes=self._close_silhouettes,
+            close_irregular_panels=self._close_irregular_panels,
         )
 
     def add_screens(self, reader_screens: ReaderScreens) -> ScreenManager:
@@ -294,6 +303,7 @@ class ReaderScreenManager:
         root.add_widget(self._reader_screens.signs_screen)
         root.add_widget(self._reader_screens.splashes_screen)
         root.add_widget(self._reader_screens.silhouettes_screen)
+        root.add_widget(self._reader_screens.irregular_panels_screen)
 
         root.current = MAIN_READER_SCREEN
 
@@ -595,6 +605,18 @@ class ReaderScreenManager:
         self._screen_manager.current = SILHOUETTES_SCREEN
         logger.info(log_markers.SILHOUETTES_ACTIVE)
 
+    def _switch_to_irregular_panels(self) -> None:
+        logger.debug(log_markers.SWITCHING_TO_IRREGULAR_PANELS)
+        assert self._reader_screens
+        self._finish_running_transition("irregular panels")
+        self._reader_screens.irregular_panels_screen.app_icon_filepath = (
+            self._reader_screens.main_screen.app_icon_filepath
+        )
+        self._reader_screens.irregular_panels_screen.open()
+        self._hand_window_drag_to(self._reader_screens.irregular_panels_screen)
+        self._screen_manager.current = IRREGULAR_PANELS_SCREEN
+        logger.info(log_markers.IRREGULAR_PANELS_ACTIVE)
+
     def _close_characters(self) -> None:
         logger.debug("Closing the wall of characters and switching back to main screen...")
         assert self._reader_screens
@@ -625,6 +647,14 @@ class ReaderScreenManager:
         self._return_to_main(
             self._reader_screens.main_screen.on_silhouettes_closed,
             log_markers.FROM_SILHOUETTES,
+        )
+
+    def _close_irregular_panels(self) -> None:
+        logger.debug("Closing the wall of irregular panels and switching back to main screen...")
+        assert self._reader_screens
+        self._return_to_main(
+            self._reader_screens.main_screen.on_irregular_panels_closed,
+            log_markers.FROM_IRREGULAR_PANELS,
         )
 
     def _switch_to_wiki_reader(

@@ -40,7 +40,7 @@ SERIES_NODE_TEXT = "Series"
 CATEGORIES_NODE_TEXT = "Categories"
 # The Stories' row over the screens that look across every story at one thing: the
 # atlas, the Ledger, the quotes, the characters, the sound effects, the signs, the
-# splash pages, and the silhouettes.
+# splash pages, the silhouettes, and the irregular panels.
 EXPLORATIONS_NODE_TEXT = "Explorations"
 # The atlas: its node under Explorations and the title in its screen's bar.
 ATLAS_NODE_TEXT = "Atlas"
@@ -59,6 +59,8 @@ SIGNS_NODE_TEXT = "Signs and Headlines"
 SPLASHES_NODE_TEXT = "Splashes"
 # The wall of silhouettes, alike.
 SILHOUETTES_NODE_TEXT = "Silhouettes"
+# The wall of irregular panels, alike.
+IRREGULAR_PANELS_NODE_TEXT = "Irregular Panels"
 SEARCH_NODE_TEXT = "Search"
 ALL_SEARCH_NODE_TEXT = "All"
 TITLE_SEARCH_NODE_TEXT = "Titles"

@@ -18,9 +18,12 @@ back to the tile. Another opens the list of the stories the tile stands for, whe
 such lists.
 
 A wall opens in the order of its file. The bar's other button puts the tiles in the wall's
-second order, and back; closed by Close, it opens in the first again. The plans are
+second order, and back; closed by Close, it opens in the first again. A wall whose tiles have
+shapes has one more, which shows what the neighbors of each panel have round it, and beside such a
+wall is the whole page with the panel lit. The plans are
 ``docs/plans/sound-effects-wall.md``, ``docs/plans/character-wall.md``,
-``docs/plans/sign-wall.md``, ``docs/plans/splash-kinds.md`` and ``docs/plans/silhouette-wall.md``.
+``docs/plans/sign-wall.md``, ``docs/plans/splash-kinds.md``, ``docs/plans/silhouette-wall.md`` and
+``docs/plans/irregular-panels-wall.md``.
 """
 
 from __future__ import annotations
@@ -35,6 +38,7 @@ from kivy.lang import Builder
 from kivy.metrics import dp
 from kivy.properties import (  # ty: ignore[import-not-found]
     BooleanProperty,
+    ColorProperty,
     NumericProperty,
     ObjectProperty,
     StringProperty,
@@ -63,7 +67,7 @@ from barks_reader.core.reader_utils import COMIC_PAGE_ASPECT_RATIO
 from barks_reader.core.story_wallpaper import pick_from_stories
 from barks_reader.core.wall_file import WallFileError
 from barks_reader.core.wall_layout import Outcome, WallCursor, lay_the_wall
-from barks_reader.core.wall_panels import WallPanelLoader
+from barks_reader.core.wall_panels import PageView, WallPanelLoader
 
 from .action_bar_helpers import ACTION_BAR_SIZE_Y
 from .adapters import KivyClockScheduler
@@ -95,6 +99,8 @@ _WALL_KEYS = (KEY_ENTER, KEY_NUMPAD_ENTER, KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT
 _TILE_GAP = 3  # dp
 # How long the focus is on a tile before its panel is loaded: longer than a held key's step.
 _REST_SECS = 0.15
+_SHOW_NEIGHBORS = "Show neighbors"
+_HIDE_NEIGHBORS = "Hide neighbors"
 
 
 class _HidingButton(ButtonBehavior, Widget):
@@ -150,6 +156,10 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
     # The bar's button is named by the order it puts the tiles in, which is not the one they
     # are in.
     order_button_text = StringProperty()
+    # Named by what it does next, too. Only a wall whose tiles have shapes has it.
+    neighbors_button_text = StringProperty()
+    # What the wall is on, seen between its tiles.
+    ground = ColorProperty()
     app_icon_filepath = StringProperty()
     # The main screen's layout ("single" or "spread"); the app sets it, the kv file
     # makes the page a pair on the spread.
@@ -201,6 +211,9 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         self._tiles: tuple[WallTile, ...] = ()
         self._order: WallOrder[Any] = wall.orders[0]
         self.order_button_text = wall.order_after(self._order).text
+        self.ground = wall.ground
+        self._has_neighbors = False
+        self.neighbors_button_text = _SHOW_NEIGHBORS
         # The tile in focus. Kept when the wall closes for a story, or a list of them, so that
         # it opens there again; back to the first after any other close.
         self._index = 0
@@ -219,8 +232,16 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         self._load_the_panel_soon = Clock.create_trigger(self._load_the_panel, _REST_SECS)
 
         # Escape lands on Close, as on every screen with an X.
+        self._bar_buttons = [self.ids.order_button, self.ids.close_button]
+        neighbors_button = self.ids.neighbors_button
+        if wall.shapes is None:
+            neighbors_button.parent.remove_widget(neighbors_button)
+            # Its name goes with it: Kivy keeps a weak reference there, soon to nothing.
+            del self.ids["neighbors_button"]
+        else:
+            self._bar_buttons.insert(0, neighbors_button)
         self._setup_action_bar_nav(
-            [self.ids.order_button, self.ids.close_button], default_focus_idx=1
+            list(self._bar_buttons), default_focus_idx=len(self._bar_buttons) - 1
         )
         # A new width lays the wall anew, once however many times it changes in a frame.
         self._lay_soon = Clock.create_trigger(self._lay_the_wall)
@@ -260,6 +281,7 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         if not resumed:
             self._index = 0
             self._put_in_order(self._of.orders[0])
+            self._show_neighbors(is_on=False, at_once=True)
         self._index_said = self._index  # no words are up: the last ones went with the wall
         self._cursor = None
         self._is_open = True
@@ -335,6 +357,25 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
         self._panel_wanted = None
         self._lay_the_wall()
 
+    def _show_neighbors(self, *, is_on: bool, at_once: bool = False) -> None:
+        if is_on == self._has_neighbors:
+            return
+        self._has_neighbors = is_on
+        self.neighbors_button_text = _HIDE_NEIGHBORS if is_on else _SHOW_NEIGHBORS
+        self._wall.show_neighbors(is_on=is_on, at_once=at_once)
+
+    def on_neighbors_pressed(self) -> None:
+        """Show what the neighbors of each panel have round it, or hide it. No tile moves."""
+        if not self._is_open or self._cursor is None:
+            return
+        self._show_neighbors(is_on=not self._has_neighbors)
+        self._log(
+            log_markers.WALL_NEIGHBORS_CHANGED,
+            state=log_markers.NEIGHBORS_SHOWN
+            if self._has_neighbors
+            else log_markers.NEIGHBORS_HIDDEN,
+        )
+
     def _lay_the_wall(self, *_args: object) -> None:
         """Lay the wall at the width there is, with the tile in focus in the middle of it."""
         room = self._wall.room
@@ -358,7 +399,12 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
             )
 
         self._wall.hang(
-            self._get_wall_file(), self._tiles, layout, self._on_tile_pressed, say_it_is_up
+            self._get_wall_file(),
+            self._tiles,
+            layout,
+            self._on_tile_pressed,
+            say_it_is_up,
+            self._of.shapes,
         )
         self._wall.bring_into_view(self._index, at_once=True)
         self._show_the_focus()
@@ -411,6 +457,8 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
             return
         tile = self._tiles[index]
         timing = Timing()
+        on_page = self._page_view(tile)
+        whole = "the whole panel" if on_page is None else "the whole page"
 
         def show(panel: LoadedPanel) -> None:
             picture = panel.picture
@@ -421,13 +469,24 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
                 self._log(
                     log_markers.WALL_PANEL_UP,
                     name=tile.name,
-                    source="the whole panel" if panel.is_whole else "its tile",
+                    source=whole if panel.is_whole else "its tile",
                     width=picture.width,
                     height=picture.height,
                     elapsed=timing.get_elapsed_time_with_unit(),
                 )
 
-        self._panel_loader.load(self._get_wall_file(), tile, room, show)
+        self._panel_loader.load(self._get_wall_file(), tile, room, show, on_page)
+
+    def _page_view(self, tile: WallTile) -> PageView | None:
+        """Return how a tile's panel is shown on its page, if it has a shape: else it is alone.
+
+        On one page there is little room, and the panel is beside its page as well.
+        """
+        shapes = self._of.shapes
+        if shapes is None:
+            return None
+        is_small = self.layout_mode != MainLayoutMode.SPREAD.value
+        return PageView(shapes.shape_of(tile), self._of.ground, with_panel=is_small)
 
     def _hang_the_wallpaper(self, tile: WallTile) -> None:
         """Pick a picture from the tile's story, and put it behind the panel once loaded.
@@ -486,7 +545,7 @@ class WallScreen(ReaderScreen, ActionBarNavMixin):
 
         """
         self.has_stories = stories
-        buttons = [self.ids.order_button, self.ids.close_button]
+        buttons = list(self._bar_buttons)
         if self.name_text:
             buttons.insert(0, self.ids.read_button)
         if stories:

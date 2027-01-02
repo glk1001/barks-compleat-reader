@@ -50,6 +50,7 @@ def test_the_layout_mode_reaches_every_full_window_screen() -> None:
         _signs_screen=MagicMock(),
         _splashes_screen=MagicMock(),
         _silhouettes_screen=MagicMock(),
+        _irregular_panels_screen=MagicMock(),
     )
     BarksReaderApp._set_layout_mode(app, MainLayoutMode.SPREAD)
     app._main_screen.set_layout_mode.assert_called_once_with(MainLayoutMode.SPREAD)
@@ -65,6 +66,7 @@ def test_the_layout_mode_reaches_every_full_window_screen() -> None:
     assert app._signs_screen.layout_mode == "spread"
     assert app._splashes_screen.layout_mode == "spread"
     assert app._silhouettes_screen.layout_mode == "spread"
+    assert app._irregular_panels_screen.layout_mode == "spread"
 
 
 def test_settings_before_any_window_is_refused() -> None:

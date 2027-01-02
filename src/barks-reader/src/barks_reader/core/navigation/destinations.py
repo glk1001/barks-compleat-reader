@@ -132,6 +132,11 @@ class SilhouettesDestination(Destination):
 
 
 @dataclass(frozen=True, slots=True)
+class IrregularPanelsDestination(Destination):
+    """'Irregular Panels' node under Explorations: the wall of irregular panels."""
+
+
+@dataclass(frozen=True, slots=True)
 class SearchDestination(Destination):
     """The 'Search' parent node."""
 

@@ -118,6 +118,7 @@ class _Asset(Enum):
     SIGNS_PATH = _Where("Signs and Headlines.zip", _Need.OPTIONAL)
     SPLASHES_PATH = _Where("On the Wall.zip", _Need.OPTIONAL)
     SILHOUETTES_PATH = _Where("Silhouettes.zip", _Need.OPTIONAL)
+    IRREGULAR_PANELS_PATH = _Where("Irregular Panels.zip", _Need.OPTIONAL)
 
 
 class SystemFilePaths:
@@ -204,6 +205,10 @@ class SystemFilePaths:
     def get_silhouettes_file(self) -> Path:
         """Return the wall of silhouettes, its table and its tiles, which may not exist."""
         return self._path(_Asset.SILHOUETTES_PATH)
+
+    def get_irregular_panels_file(self) -> Path:
+        """Return the wall of irregular panels, its table and its tiles, which may not exist."""
+        return self._path(_Asset.IRREGULAR_PANELS_PATH)
 
     def get_barks_reader_fantagraphics_overrides_root_dir(self) -> Path:
         """Return the folder of page overrides for the Fantagraphics volumes."""

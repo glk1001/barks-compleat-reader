@@ -44,7 +44,7 @@ _MOST_BORDER = 10  # ink any thicker is art too: a black sky meeting the border
 _BORDER_INK = 5  # a border's ink, where art as dark as it hides how thick it is
 _MARGIN = 2  # cut this far past the ink, for the paler pixels inside it
 _OFF_LINE = 4  # a border's end this far from the line through the others is art's
-_BORDER_WIDTH = 7  # taken off a traced outline, which runs round the outside of the ink
+BORDER_WIDTH = 7  # taken off a traced outline, which runs round the outside of the ink
 _MIN_BAND = 6
 
 # How far in from the box's edge a border is looked for, as a part of the panel's width or
@@ -171,7 +171,7 @@ def outline_art_mask(
     points = [(x * scale[0] - corner[0], y * scale[1] - corner[1]) for x, y in outline]
     draw = ImageDraw.Draw(mask)
     draw.polygon(points, fill=_OPAQUE)
-    border = 2 * round(_BORDER_WIDTH * (scale[0] + scale[1]) / 2) + 1
+    border = 2 * round(BORDER_WIDTH * (scale[0] + scale[1]) / 2) + 1
     draw.line([*points, points[0]], fill=_CLEAR, width=border, joint="curve")
     return mask
 

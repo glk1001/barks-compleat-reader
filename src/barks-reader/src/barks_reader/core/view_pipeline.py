@@ -182,6 +182,7 @@ class ViewPipeline:
         ViewStates.ON_SIGNS_NODE,
         ViewStates.ON_SPLASHES_NODE,
         ViewStates.ON_SILHOUETTES_NODE,
+        ViewStates.ON_IRREGULAR_PANELS_NODE,
         ViewStates.ON_TITLE_NODE,
     }
 
