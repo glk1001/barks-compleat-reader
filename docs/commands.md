@@ -178,6 +178,17 @@ or to the panels of a page on it, `--record silhouettes` goes after it, below. I
 uv run scripts/generate_silhouette_tiles.py --segments-dir "~/opt/barks-reader/Reader Files/Fantagraphics-panel-segments" --wall-file "~/opt/barks-reader/Reader Files/Silhouettes.zip"
 ```
 
+**Make the wall of irregular panels** (`docs/plans/irregular-panels-wall.md`; the main PC only, as
+above): it cuts the rectangle round each panel in `scripts/irregular_choices.txt`, with what its
+neighbors have there, and puts the panel's shape in the wall's table. The shape is the outline in the
+panel segments, or for a round panel the one in `scripts/irregular_round_shapes.json`, which a new round
+pick needs as well. Without `--wall-file` it only checks the picks and the shapes. After a change to
+either, or to the panels of a page on it, `--record "irregular panels"` goes after it, below. It takes
+just over a minute:
+```bash
+uv run scripts/generate_irregular_tiles.py --segments-dir "~/opt/barks-reader/Reader Files/Fantagraphics-panel-segments" --wall-file "~/opt/barks-reader/Reader Files/Irregular Panels.zip"
+```
+
 **Make the atlas's outlines** (the land in triangles, the coasts and the borders, from six
 files of Natural Earth that are fetched once into the ignored `build` folder and held to
 hashes in the script; the file is `core/atlas_outlines.dat` in the app's package; `--check`
@@ -229,7 +240,7 @@ uv run scripts/generate_article_pages.py rich-tommaso --install
 
 **Check the generated files are current** (the how-to's pages, the introduction's page,
 the censorship fixes' pages, the essay's, the app's icons, the Statistics screen's speech charts and word clouds,
-the walls of sound effects, characters, signs, splashes and silhouettes,
+the walls of sound effects, characters, signs, splashes, silhouettes and irregular panels,
 each generated article's pages and the atlas's outlines, each held to the hashes of its sources
 and of its files in `scripts/generated-files.json`; `validate` runs the same check;
 `--list`; after regenerating a set, `--record NAME` or `--record all`, then commit the record;

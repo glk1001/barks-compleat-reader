@@ -39,6 +39,9 @@ navigation and a visually engaging interface.
           story for, by the year of their stories or by kind. Each opens its story, with its page offered.
         - **Silhouettes**: A wall of the panels Barks drew in silhouette: more than two hundred, by the year of their
           stories or by kind. Each opens its story, with its page offered.
+        - **Irregular Panels**: A wall of the panels Barks drew in some other shape than a rectangle: nearly two hundred,
+          each in its own shape, by the year of their stories or by kind, with its whole page beside the wall. Each
+          opens its story, with its page offered.
 - **Search**: Quickly find titles by name, stories by specific tags, or stories by the words in their speech
   bubbles (the *Words* search) using the integrated search boxes.
 - **Rich User Interface**: A dynamic 'TreeView' provides easy navigation, while the main view displays context-aware

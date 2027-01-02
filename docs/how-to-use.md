@@ -138,6 +138,8 @@ The tree on the left is the primary way to find stories. Its top-level sections 
       [Splashes](#splashes) below.
     - *Silhouettes* — a wall of the panels Barks drew in silhouette: see
       [Silhouettes](#silhouettes) below.
+    - *Irregular Panels* — a wall of the panels Barks drew in some other shape than a rectangle: see
+      [Irregular Panels](#irregular-panels) below.
 - **Search** — *All* searches titles, tags, words and the wiki at once; or find stories by
   *Titles*, by *Tags*, or by *Words* (speech-bubble text). Words and tags can be combined,
   narrowed to an era, and a word search to who says it or to a tag's stories: see
@@ -443,6 +445,23 @@ than two hundred, from a monster in a doorway to ducks on a ridge at sundown.
 
 ---
 
+## Irregular Panels
+
+**The Stories → Explorations → Irregular Panels** is a wall of the panels Barks drew in some other shape than
+a rectangle: nearly two hundred of them (out of some fifteen hundred in all), slanted, zigzag or round.
+Each hangs in its own shape.
+
+- **They are in the order of their stories**, from 1943 on. **By kind** in the bar puts the slanted
+  ones first, then the zigzags, the large panels with a small one set into a corner, the stepped
+  ones, and the round ones; the button then says **By year**, which puts them back.
+- **Show neighbors** in the bar fills the gaps between the pictures with what is there on the page,
+  dimmed. The button then says **Hide neighbors**.
+- **Press a picture** to see its whole page, with the panel lit and the rest dimmed. Under the page, or
+  beside it, are the story, the shape and the page number. **Press it again** to go to that page.
+- **One has a cream line round it**: the rocket bomb of 1947, the first panel to break right out of the grid.
+
+---
+
 <!-- cspell:ignore irline duckin -->
 
 ## Searching
@@ -579,10 +598,11 @@ listed changes with them. <kbd>Enter</kbd> goes into a chapter's sums or quotes,
 story. <kbd>Esc</kbd> goes back to the chapters, and from there to the bar, where <kbd>Enter</kbd> on **Close**
 returns to the tree.
 
-In **Characters**, **Sound Effects**, **Signs and Headlines**, **Splashes** and **Silhouettes**, the arrow keys move from picture to picture, and
+In **Characters**, **Sound Effects**, **Signs and Headlines**, **Splashes**, **Silhouettes** and **Irregular Panels**, the arrow keys move from picture to picture, and
 <kbd>Enter</kbd> opens the story of the one in focus. <kbd>Esc</kbd> lifts focus to the bar, where <kbd>Enter</kbd> on **Close** returns to the
 tree, and the button to the left of it changes the order. <kbd>Left</kbd> once more goes to **Read this page**,
-and again to **All stories**, for a character who has it.
+and again to **All stories**, for a character who has it. In **Irregular Panels**, **Show neighbors** comes
+before **Read this page**.
 
 ---
 

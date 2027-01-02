@@ -25,6 +25,11 @@
       "files": 47,
       "md5": "1aee0e478f7a9562a52efdcb555fd550"
     },
+    "Irregular Panels.zip": {
+      "bytes": 23237734,
+      "files": 1,
+      "md5": "118b141450b356334e2e5270508b32a6"
+    },
     "On the Wall.zip": {
       "bytes": 16930667,
       "files": 1,
@@ -61,9 +66,9 @@
       "md5": "d052f1fc35e862604c3d4b5b7a684099"
     },
     "Various": {
-      "bytes": 259757349,
+      "bytes": 260092250,
       "files": 262,
-      "md5": "b545a7e7ebf82055184317b280623aae"
+      "md5": "922f2d175bb2eceb9faf017429a57b96"
     },
     "prebuilt comics": {
       "bytes": 9746666859,
@@ -71,6 +76,6 @@
       "md5": "d75647f915b993cf6c6bcdb03cc1ac4a"
     }
   },
-  "written_at": "2027-01-01T23:58:06+00:00",
+  "written_at": "2027-01-02T09:12:52+00:00",
   "written_on": "gregspc2"
 }
