@@ -314,6 +314,12 @@ against the art with `art_read.py` in barks-ocr, compared with what is stored, a
 maintainer ticked. Volumes 21 and 22 needed 57 changes in 4,724 balloons and signs. The other 28
 volumes are still to be read against the art.
 
+*2027-01-02.* **Volumes 1 and 2 are finished too**, which makes five of the 31. They needed 132
+changes in 4,487 balloons and signs, 50 of them boxes that held two or three boys' balloons and now
+hold one each. As a further step, 205 balloons stored as the nephews' have a name, worked out from
+the order of the caps where the tails run in that order. Where no color shows on the caps, they stay
+the nephews'. The other 26 volumes are still to be read.
+
 **Italics are settled (2026-12-31).** `[i]` marks a different typeface only, never the forward lean
 of the standard capitals. 349 groups in 18 volumes lost it. What is left is the joined script of
 Daisy's Diary and the like, 78 groups in volume 23 and 125 in volume 27. No audit looks at them, so a
