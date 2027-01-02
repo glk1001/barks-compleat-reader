@@ -8,13 +8,15 @@ from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock, patch
 
 import generate_silhouette_tiles as gen
+import panel_choices
 import pytest
 import whole_panels
 from barks_fantagraphics.barks_titles import Titles
 from barks_reader.core.silhouette_wall import SILHOUETTE_KINDS, read_silhouette_wall
 from cryptography.fernet import Fernet
+from panel_choices import PanelChoice
 from PIL import Image
-from silhouette_tiles import CHOICES_FILE, SilhouetteChoice, read_silhouette_choices
+from silhouette_tiles import CHOICES_FILE, read_silhouette_choices
 from sound_effect_tiles import ChoicesError
 from wall_cutting import CutTile
 
@@ -32,16 +34,16 @@ SEGMENTS: dict[str, Any] = {
 }
 
 
-class TestReadSilhouetteChoices:
+class TestReadPanelChoices:
     def test_a_kind_and_the_panels_of_its_stories(self) -> None:
         text = (
             "# a note\n\n[Classic]\nBack to the Klondike = 19/3, 21/5\n"
             "\n[Far off]\nBack to the Klondike = 2/1\n"
         )
         assert read_silhouette_choices(text) == [
-            SilhouetteChoice(KLONDIKE, 19, 3, "Classic"),
-            SilhouetteChoice(KLONDIKE, 21, 5, "Classic"),
-            SilhouetteChoice(KLONDIKE, 2, 1, "Far off"),
+            PanelChoice(KLONDIKE, 19, 3, "Classic"),
+            PanelChoice(KLONDIKE, 21, 5, "Classic"),
+            PanelChoice(KLONDIKE, 2, 1, "Far off"),
         ]
 
     @pytest.mark.parametrize(
@@ -85,16 +87,16 @@ def segments_dir(tmp_path: Path) -> Path:
 
 
 def _find(
-    database: MagicMock, segments_dir: Path, *choices: SilhouetteChoice
+    database: MagicMock, segments_dir: Path, *choices: PanelChoice
 ) -> list[tuple[str, whole_panels.PickedPanel]]:
     """Find the picks, in stories whose page 19 is page 062 of volume 12."""
-    with patch.object(gen, "volume_pages", return_value=(12, {"19": "062"})):
-        return gen.find_silhouettes(database, MagicMock(), segments_dir, choices)
+    with patch.object(panel_choices, "volume_pages", return_value=(12, {"19": "062"})):
+        return panel_choices.find_picked_panels(database, MagicMock(), segments_dir, choices)
 
 
-class TestFindSilhouettes:
+class TestFindPickedPanels:
     def test_a_pick_is_where_its_panel_is(self, database: MagicMock, segments_dir: Path) -> None:
-        pick = SilhouetteChoice(KLONDIKE, 19, 2, "Classic")
+        pick = PanelChoice(KLONDIKE, 19, 2, "Classic")
         file = segments_dir / "Vol. 12" / "062.json"
         assert _find(database, segments_dir, pick) == [
             ("Classic", whole_panels.PickedPanel(KLONDIKE, "19", 12, "062", 2, file))
@@ -102,7 +104,7 @@ class TestFindSilhouettes:
 
     def test_a_one_pager_is_at_its_own_page(self, database: MagicMock, segments_dir: Path) -> None:
         file = segments_dir / "Vol. 20" / "126.json"
-        assert _find(database, segments_dir, SilhouetteChoice(GAG, 1, 2, "Classic")) == [
+        assert _find(database, segments_dir, PanelChoice(GAG, 1, 2, "Classic")) == [
             ("Classic", whole_panels.PickedPanel(GAG, "1", 20, "126", 2, file))
         ]
 
@@ -110,9 +112,9 @@ class TestFindSilhouettes:
         self, database: MagicMock, segments_dir: Path
     ) -> None:
         picks = [
-            SilhouetteChoice(KLONDIKE, 19, 2, "Classic"),
-            SilhouetteChoice(KLONDIKE, 19, 1, "Scenery"),
-            SilhouetteChoice(ANDES, 19, 1, "Far off"),
+            PanelChoice(KLONDIKE, 19, 2, "Classic"),
+            PanelChoice(KLONDIKE, 19, 1, "Scenery"),
+            PanelChoice(ANDES, 19, 1, "Far off"),
         ]
         found = _find(database, segments_dir, *picks)
         assert [(picked.title, picked.panel, kind) for kind, picked in found] == [
@@ -129,16 +131,18 @@ class TestFindSilhouettes:
         self, database: MagicMock, segments_dir: Path, page: int, panel: int, message: str
     ) -> None:
         with pytest.raises(ChoicesError, match=f"Back to the Klondike.*{message}"):
-            _find(database, segments_dir, SilhouetteChoice(KLONDIKE, page, panel, "Classic"))
+            _find(database, segments_dir, PanelChoice(KLONDIKE, page, panel, "Classic"))
 
     def test_a_one_pager_in_no_known_volume_is_named(
         self, database: MagicMock, segments_dir: Path
     ) -> None:
         with (
-            patch.object(gen, "get_one_pager_fanta_vol_and_page", return_value=(None, None)),
+            patch.object(
+                panel_choices, "get_one_pager_fanta_vol_and_page", return_value=(None, None)
+            ),
             pytest.raises(ChoicesError, match=r"High Rider.* in no known volume"),
         ):
-            _find(database, segments_dir, SilhouetteChoice(GAG, 1, 2, "Classic"))
+            _find(database, segments_dir, PanelChoice(GAG, 1, 2, "Classic"))
 
 
 def test_a_one_pager_s_tile_has_no_page_to_offer(segments_dir: Path) -> None:
@@ -161,7 +165,7 @@ def test_the_wall_s_file_is_one_the_app_reads(
         patch.object(gen, "CHOICES_FILE", choices),
         patch.object(gen, "ComicsDatabase", return_value=database),
         patch.object(gen, "make_layout_builder"),
-        patch.object(gen, "volume_pages", return_value=(12, {"19": "062"})),
+        patch.object(panel_choices, "volume_pages", return_value=(12, {"19": "062"})),
         patch.object(gen, "cut_whole_panels", return_value=[CutTile(data.getvalue(), 2.0)]),
         patch.object(gen, "load_dotenv"),
     ):
