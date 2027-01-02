@@ -530,7 +530,8 @@ Play:
 Looking across the whole corpus:
 
 - [ ] **A character through time** — Donald or Scrooge, one panel a year, with a scrubber
-      from 1943 to 1966.
+      from 1942 to 1963, the last year the volumes have a story he drew. Planned 2027-01-02,
+      as any two years side by side: `docs/plans/through-the-years.md`.
 - [x] **A wall of sound effects** — a screen packed edge to edge with Barks's lettering, one
       tile for each of some 670 sound words, the most used first; Return opens the story.
       Layout agreed 2026-12-24: `docs/plans/sound-effects-wall.md`.
@@ -554,6 +555,21 @@ Looking across the whole corpus:
       dense the talk is, so the rhythm of a ten-pager can be seen.
 - [ ] **Lineage** — for each story, what it led to: Don Rosa's sequels, the *DuckTales*
       episodes made from it, the boulder in *Raiders of the Lost Ark*.
+- [ ] **The world behind the stories** — the real places, people, legends and books Barks drew
+      on: the Klondike, Cibola, Hiram Bingham, *The Rime of the Ancient Mariner*. Each has a
+      few lines, a panel and its stories. The wiki's glossary has well over a hundred entries
+      to start from.
+- [ ] **More walls** — ideas of 2027-01-02, each to be picked by hand as the others were. A model
+      has scored every panel for 25 things that may be in it (the panel tags); the scores are
+      unchecked, and the terms of the model are still to be read, so they are only for finding
+      panels to pick from. The counts are of panels scored 0.8 or more.
+    - [ ] **Pictures on the wall** — the paintings and portraits hanging in Barks's rooms, which
+          most readers go straight past: about 360 panels. The one to do first.
+    - [ ] **Boats** — from rowboats to galleons: about 2,700 panels, so it needs hard choosing.
+    - [ ] **Landscapes** — mountains, rivers and lost valleys, with little or no talk over them.
+          Some are already on *Splashes* or *Silhouettes*.
+    - [ ] **Inventions** — Gyro's machines and everyone else's. Nothing marks them yet, so
+          finding them is slower.
 - [ ] **Ask in plain words** — "the one where Donald is a night watchman", answered by a
       search on meaning over the bubbles and the wiki, and "more like this" on a title view.
 
